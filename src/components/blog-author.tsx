@@ -38,10 +38,10 @@ export default function Author({
           className="rounded-full"
         />
         <div className="flex flex-col">
-          <p className="text-sm text-gray-500">Written by {name}</p>
+          <p className="text-sm text-neutral-500">Written by {name}</p>
           <time
             dateTime={updatedAt}
-            className="text-sm font-light text-gray-400"
+            className="text-sm font-light text-neutral-400"
           >
             Last updated {formatDate(updatedAt)}
           </time>
@@ -66,7 +66,7 @@ export default function Author({
       />
       <div className="flex flex-col">
         <p className="font-semibold text-gray-700">{name}</p>
-        <p className="text-sm text-gray-500">@{twitterUsername}</p>
+        <p className="text-sm text-neutral-500">@{twitterUsername}</p>
       </div>
     </Link>
   );

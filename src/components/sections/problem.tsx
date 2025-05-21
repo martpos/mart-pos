@@ -1,26 +1,26 @@
 import BlurFade from "@/components/magicui/blur-fade";
 import Section from "@/components/section";
 import { Card, CardContent } from "@/components/ui/card";
-import { Brain, Shield, Zap } from "lucide-react";
+import { Settings, CloudOff, LayoutTemplate } from "lucide-react";
 
 const problems = [
   {
-    title: "Data Overload",
+    title: "Setup Complexity",
     description:
-      "Businesses struggle to make sense of vast amounts of complex data, missing out on valuable insights that could drive growth and innovation.",
-    icon: Brain,
+      "Most POS systems require device-specific installation, technical configuration, and even in-person setup. This slows down onboarding and increases frustration for business owners.",
+    icon: Settings,
   },
   {
-    title: "Slow Decision-Making",
+    title: "No Cloud Sync",
     description:
-      "Traditional data processing methods are too slow, causing businesses to lag behind market changes and miss crucial opportunities.",
-    icon: Zap,
+      "Without cloud sync, updates made on one terminal don’t reflect on others. This causes duplicate work, inventory mismatches, and operational chaos across multiple devices.",
+    icon: CloudOff,
   },
   {
-    title: "Data Security Concerns",
+    title: "Rigid Product Structure",
     description:
-      "With increasing cyber threats, businesses worry about the safety of their sensitive information when adopting new technologies.",
-    icon: Shield,
+      "Most POS systems force a fixed product schema. Whether you sell by weight, offer bundles, or use special units — your system should adapt to you, not the other way around.",
+    icon: LayoutTemplate,
   },
 ];
 
@@ -28,7 +28,8 @@ export default function Component() {
   return (
     <Section
       title="Problem"
-      subtitle="Manually entering your data is a hassle."
+      subtitle="What’s Broken With Today’s POS Solutions"
+      description="Old systems create more problems than they solve. Here’s what’s holding most businesses back."
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
         {problems.map((problem, index) => (

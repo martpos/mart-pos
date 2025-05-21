@@ -1,3 +1,5 @@
+"use client";
+
 import BlurFade from "@/components/magicui/blur-fade";
 import Section from "@/components/section";
 import {
@@ -10,15 +12,15 @@ import {
 import Image from "next/image";
 import { MdOutlineFormatQuote } from "react-icons/md";
 
-const companies = [
-  "Google",
-  "Microsoft",
-  "Amazon",
-  "Netflix",
-  "YouTube",
-  "Instagram",
-  "Uber",
-  "Spotify",
+const testimonials = [
+  {
+    quote:
+      "We’re building Mart POS with small business owners in mind simple, flexible, and made to fit the real way you work. Early users are helping shape the future of point of sale.",
+    author: "Coming Soon",
+    role: "Future Mart POS User",
+    company: "Mart POS",
+    logo: "/mart-pos-logotipo-ligth.svg",
+  },
 ];
 
 export default function Component() {
@@ -30,19 +32,14 @@ export default function Component() {
       <Carousel>
         <div className="max-w-2xl mx-auto relative">
           <CarouselContent>
-            {Array.from({ length: 7 }).map((_, index) => (
+            {testimonials.map((testimonial, index) => (
               <CarouselItem key={index}>
                 <div className="p-2 pb-5">
                   <div className="text-center">
                     <MdOutlineFormatQuote className="text-4xl text-themeDarkGray my-4 mx-auto" />
                     <BlurFade delay={0.25} inView>
                       <h4 className="text-1xl font-semibold max-w-lg mx-auto px-10">
-                        There is a lot of exciting stuff going on in the stars
-                        above us that make astronomy so much fun. The truth is
-                        the universe is a constantly changing, moving, some
-                        would say “living” thing because you just never know
-                        what you are going to see on any given night of
-                        stargazing.
+                        {testimonial.quote}
                       </h4>
                     </BlurFade>
                     <BlurFade delay={0.25 * 2} inView>
@@ -50,26 +47,23 @@ export default function Component() {
                         <Image
                           width={0}
                           height={40}
-                          key={index}
-                          src={`https://cdn.magicui.design/companies/${
-                            companies[index % companies.length]
-                          }.svg`}
-                          alt={`${companies[index % companies.length]} Logo`}
-                          className="mx-auto w-auto h-[40px] grayscale opacity-30"
+                          src={testimonial.logo}
+                          alt={`${testimonial.company} Logo`}
+                          className="mx-auto invert dark:invert-0 w-auto h-[15px]"
                         />
                       </div>
                     </BlurFade>
                     <div className="">
                       <BlurFade delay={0.25 * 3} inView>
                         <h4 className="text-1xl font-semibold my-2">
-                          Leslie Alexander
+                          {testimonial.author}
                         </h4>
                       </BlurFade>
                     </div>
                     <BlurFade delay={0.25 * 4} inView>
                       <div className=" mb-3">
                         <span className="text-sm text-themeDarkGray">
-                          UI Designer
+                          {testimonial.role}
                         </span>
                       </div>
                     </BlurFade>
@@ -79,7 +73,7 @@ export default function Component() {
             ))}
           </CarouselContent>
           <div className="pointer-events-none absolute inset-y-0 left-0 h-full w-2/12 bg-gradient-to-r from-background"></div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 h-full  w-2/12 bg-gradient-to-l from-background"></div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/12 bg-gradient-to-l from-background"></div>
         </div>
         <div className="md:block hidden">
           <CarouselPrevious />

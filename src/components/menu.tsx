@@ -64,16 +64,14 @@ export default function NavigationMenuDemo() {
                 </NavigationMenuContent>
               </>
             ) : (
-              <Link
-                href={item.href || ""}
-                target="_arya"
-                legacyBehavior
-                passHref
+              <NavigationMenuLink
+                className={navigationMenuTriggerStyle()}
+                asChild
               >
-                <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                <Link href={item.href || ""} target="_arya" passHref>
                   {item.label}
-                </NavigationMenuLink>
-              </Link>
+                </Link>
+              </NavigationMenuLink>
             )}
           </NavigationMenuItem>
         ))}

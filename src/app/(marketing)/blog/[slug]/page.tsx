@@ -111,7 +111,7 @@ export default async function Blog({
             <div className="flex items-center space-x-2">
               <time
                 dateTime={post.metadata.publishedAt}
-                className="text-sm text-gray-500"
+                className="text-sm text-neutral-500"
               >
                 {formatDate(post.metadata.publishedAt)}
               </time>
