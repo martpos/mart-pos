@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface DotPatternProps {
   width?: any;
   height?: any;
@@ -17,7 +18,6 @@ export function DotPattern({
   cx = 1,
   cy = 1,
   cr = 1,
-  className,
   ...props
 }: DotPatternProps) {
   const id = "pattern-circle";

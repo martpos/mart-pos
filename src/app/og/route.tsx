@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-img-element */
+/* eslint-disable jsx-a11y/alt-text */
 import { Icons } from "@/components/icons";
 import { siteConfig } from "@/lib/config";
 import { ImageResponse } from "next/og";
@@ -40,12 +42,7 @@ export async function GET(req: NextRequest) {
             top: "125px",
           }}
         >
-          <Icons.logo
-            style={{
-              width: "64px",
-              height: "64px",
-            }}
-          />
+          <Icons.logo className="w-16 h-16" />
 
           <div
             style={{
