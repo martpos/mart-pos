@@ -12,11 +12,12 @@ import { Suspense } from "react";
 export async function generateMetadata({
   params,
 }: {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }): Promise<Metadata | undefined> {
-  let post = await getPost(params.slug);
+  const allParams = await params;
+  let post = await getPost(allParams.slug);
   let {
     title,
     publishedAt: publishedTime,
@@ -51,11 +52,12 @@ export async function generateMetadata({
 export default async function Blog({
   params,
 }: {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }) {
-  let post = await getPost(params.slug);
+  const allParams = await params;
+  let post = await getPost(allParams.slug);
   if (!post) {
     notFound();
   }
