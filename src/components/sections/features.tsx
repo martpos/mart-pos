@@ -1,41 +1,45 @@
 import Features from "@/components/features-horizontal";
 import Section from "@/components/section";
-import { BarChart3, Brain, FileText, LineChart } from "lucide-react";
+import { Layers3, RefreshCw, MonitorSmartphone, Cloud } from "lucide-react";
 
 const data = [
   {
     id: 1,
-    title: "AI-Powered Dashboard",
-    content: "Visualize trends and gain insights at a glance.",
+    title: "Flexible Inventory System",
+    content:
+      "Create and manage products by unit, weight, or bundle Mart POS adapts to how you sell.",
     image: "/dashboard.png",
-    icon: <BarChart3 className="h-6 w-6 text-primary" />,
+    icon: <Layers3 className="h-6 w-6 text-primary" />,
   },
   {
     id: 2,
-    title: "Natural Language Processing",
-    content: "Analyze text and extract sentiment effortlessly.",
+    title: "Real Time",
+    content:
+      "Sales, products, and changes update instantly across all your registers and devices.",
     image: "/dashboard.png",
-    icon: <Brain className="h-6 w-6 text-primary" />,
+    icon: <RefreshCw className="h-6 w-6 text-primary" />,
   },
   {
     id: 3,
-    title: "Predictive Analytics",
-    content: "Forecast trends and make data-driven decisions.",
+    title: "Built In",
+    content:
+      "Create sales registers and assign specific inventories perfect for multi-counter stores.",
     image: "/dashboard.png",
-    icon: <LineChart className="h-6 w-6 text-primary" />,
+    icon: <MonitorSmartphone className="h-6 w-6 text-primary" />,
   },
   {
     id: 4,
-    title: "Automated Reporting",
-    content: "Generate comprehensive reports with one click.",
+    title: "Cloud Based",
+    content:
+      "Access Mart POS from anywhere, without installations or hardware limitations.",
     image: "/dashboard.png",
-    icon: <FileText className="h-6 w-6 text-primary" />,
+    icon: <Cloud className="h-6 w-6 text-primary" />,
   },
 ];
 
 export default function Component() {
   return (
-    <Section title="Features" subtitle="User Flows and Navigational Structures">
+    <Section title="Features" subtitle="What You Can Do With Mart POS">
       <Features collapseDelay={5000} linePosition="bottom" data={data} />
     </Section>
   );

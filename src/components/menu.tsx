@@ -23,7 +23,9 @@ export default function NavigationMenuDemo() {
           <NavigationMenuItem key={index}>
             {item.trigger ? (
               <>
-                <NavigationMenuTrigger>{item.trigger}</NavigationMenuTrigger>
+                <NavigationMenuTrigger className="bg-transparent">
+                  {item.trigger}
+                </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul
                     className={`grid gap-3 p-6 ${
@@ -65,7 +67,9 @@ export default function NavigationMenuDemo() {
               </>
             ) : (
               <NavigationMenuLink
-                className={navigationMenuTriggerStyle()}
+                className={navigationMenuTriggerStyle({
+                  className: "bg-transparent",
+                })}
                 asChild
               >
                 <Link href={item.href || ""} target="_arya" passHref>

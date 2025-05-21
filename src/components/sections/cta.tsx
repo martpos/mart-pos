@@ -7,19 +7,19 @@ export default function CtaSection() {
   return (
     <Section
       id="cta"
-      title="Ready to get started?"
-      subtitle="Start your free trial today."
+      title="Be the first to use Mart POS"
+      subtitle="Get early access to Mart POS."
       className="bg-primary/10 rounded-xl py-16"
     >
       <div className="flex flex-col w-full sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
         <Link
           href="/signup"
           className={cn(
-            buttonVariants({ variant: "default" }),
+            buttonVariants({ variant: "default", size: "lg" }),
             "w-full sm:w-auto text-background flex gap-2"
           )}
         >
-          Get started for free
+          Notify me when {"it's"} ready
         </Link>
       </div>
     </Section>

@@ -1,7 +1,4 @@
 import { Icons } from "@/components/icons";
-import { Twitter } from "lucide-react";
-import { Youtube } from "lucide-react";
-import { Instagram } from "lucide-react";
 
 export const BLUR_FADE_DELAY = 0.15;
 
@@ -99,54 +96,60 @@ export const siteConfig = {
   ],
   pricing: [
     {
-      name: "BASIC",
+      name: "STARTER",
       href: "#",
-      price: "$19",
+      price: "$9",
       period: "month",
-      yearlyPrice: "$16",
+      yearlyPrice: "$6",
       features: [
-        "1 User",
-        "5GB Storage",
-        "Basic Support",
-        "Limited API Access",
-        "Standard Analytics",
+        "1 Inventory",
+        "1 Cash Register",
+        "Up to 1,500 Products",
+        "Daily closing reports",
+        "Automatic invoicing",
+        "Inventory-based permission control",
+        "Cloud storage and syncing",
       ],
-      description: "Perfect for individuals and small projects",
-      buttonText: "Subscribe",
+      description: "Ideal for small shops and solo businesses",
+      buttonText: "Get started",
       isPopular: false,
     },
     {
-      name: "PRO",
+      name: "GROW",
       href: "#",
-      price: "$49",
+      price: "$25",
       period: "month",
-      yearlyPrice: "$40",
+      yearlyPrice: "$23",
       features: [
-        "5 Users",
-        "50GB Storage",
-        "Priority Support",
-        "Full API Access",
-        "Advanced Analytics",
+        "Up to 10 Inventories",
+        "Up to 5 Cash Registers",
+        "Unlimited Products",
+        "Daily closing reports",
+        "Automatic invoicing",
+        "Inventory-based permission control",
+        "Cloud storage and syncing",
       ],
-      description: "Ideal for growing businesses and teams",
-      buttonText: "Subscribe",
+      description: "Perfect for growing businesses with higher volume",
+      buttonText: "Choose plan",
       isPopular: true,
     },
     {
-      name: "ENTERPRISE",
+      name: "SCALE",
       href: "#",
-      price: "$99",
+      price: "$49",
       period: "month",
-      yearlyPrice: "$82",
+      yearlyPrice: "$47",
       features: [
-        "Unlimited Users",
-        "500GB Storage",
-        "24/7 Premium Support",
-        "Custom Integrations",
-        "AI-Powered Insights",
+        "Unlimited Inventories",
+        "Unlimited Cash Registers",
+        "Unlimited Products",
+        "Daily closing reports",
+        "Automatic invoicing",
+        "Inventory-based permission control",
+        "Cloud storage and syncing",
       ],
-      description: "For large-scale operations and high-volume users",
-      buttonText: "Subscribe",
+      description: "Designed for large stores or high-volume chains",
+      buttonText: "Contact sales",
       isPopular: false,
     },
   ],
@@ -155,51 +158,51 @@ export const siteConfig = {
       question: "What is Mart POS?",
       answer: (
         <span>
-          Mart POS is a platform that helps you build and manage your AI-powered
-          applications. It provides tools and services to streamline the
-          development and deployment of AI solutions.
+          Mart POS is a modern, cloud-based point of sale system designed to
+          help businesses manage inventory, sales, and operations with ease.
+          {"It's"} built to adapt to real-world store needs — no complex setups
+          or expensive hardware required.
         </span>
       ),
     },
     {
-      question: "How can I get started with Mart POS?",
+      question: "How do I get started with Mart POS?",
       answer: (
         <span>
-          You can get started with Mart POS by signing up for an account on our
-          website, creating a new project, and following our quick-start guide.
-          We also offer tutorials and documentation to help you along the way.
+          Simply sign up for an account, create your first inventory, set up a
+          cash register, and start selling. You’ll be able to track sales,
+          manage products, and view reports all in one place.
         </span>
       ),
     },
     {
-      question: "What types of AI models does Mart POS support?",
+      question: "What types of businesses can use Mart POS?",
       answer: (
         <span>
-          Mart POS supports a wide range of AI models, including but not limited
-          to natural language processing, computer vision, and predictive
-          analytics. We continuously update our platform to support the latest
-          AI technologies.
+          Mart POS is built for physical product-based businesses like clothing
+          stores, hardware shops, bakeries, convenience stores, pharmacies, and
+          more. {"It's"} not designed for restaurants or service-only
+          businesses.
         </span>
       ),
     },
     {
-      question: "Is Mart POS suitable for beginners in AI development?",
+      question: "Do I need technical skills to use Mart POS?",
       answer: (
         <span>
-          Yes, Mart POS is designed to be user-friendly for both beginners and
-          experienced developers. We offer intuitive interfaces, pre-built
-          templates, and extensive learning resources to help users of all skill
-          levels create AI-powered applications.
+          Not at all. Mart POS is designed to be simple and intuitive. Whether
+          you’re just starting or managing a growing business, you can use it
+          without technical experience.
         </span>
       ),
     },
     {
-      question: "What kind of support does Mart POS provide?",
+      question: "Is my data stored in the cloud?",
       answer: (
         <span>
-          Mart POS provides comprehensive support including documentation, video
-          tutorials, a community forum, and dedicated customer support. We also
-          offer premium support plans for enterprises with more complex needs.
+          Yes. All your products, sales, and inventory data are stored securely
+          in the cloud and synced across your devices, so you can access
+          everything from anywhere.
         </span>
       ),
     },
@@ -211,46 +214,21 @@ export const siteConfig = {
         { href: "#", text: "Features", icon: null },
         { href: "#", text: "Pricing", icon: null },
         { href: "#", text: "Documentation", icon: null },
-        { href: "#", text: "API", icon: null },
       ],
     },
     {
       title: "Company",
       links: [
         { href: "#", text: "About Us", icon: null },
-        { href: "#", text: "Careers", icon: null },
         { href: "#", text: "Blog", icon: null },
-        { href: "#", text: "Press", icon: null },
-        { href: "#", text: "Partners", icon: null },
       ],
     },
     {
       title: "Resources",
       links: [
-        { href: "#", text: "Community", icon: null },
         { href: "#", text: "Contact", icon: null },
         { href: "#", text: "Support", icon: null },
         { href: "#", text: "Status", icon: null },
-      ],
-    },
-    {
-      title: "Social",
-      links: [
-        {
-          href: "#",
-          text: "Twitter",
-          icon: <Twitter />,
-        },
-        {
-          href: "#",
-          text: "Instagram",
-          icon: <Instagram />,
-        },
-        {
-          href: "#",
-          text: "Youtube",
-          icon: <Youtube />,
-        },
       ],
     },
   ],

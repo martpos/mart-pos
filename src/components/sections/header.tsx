@@ -29,7 +29,7 @@ export default function Header() {
 
   return (
     <header className={"sticky top-0 z-50 py-2 bg-background/60 backdrop-blur"}>
-      <div className="flex md:px-22 justify-between items-center container">
+      <div className="flex px-3 md:px-22 justify-between items-center container">
         <Link
           href="/"
           title="brand-logo"
@@ -47,19 +47,13 @@ export default function Header() {
 
             <div className="gap-2 flex">
               <Link
-                href="/login"
-                className={buttonVariants({ variant: "outline" })}
-              >
-                Login
-              </Link>
-              <Link
                 href="/signup"
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "w-full sm:w-auto text-background flex gap-2"
                 )}
               >
-                Get Started for Free
+                Get Access
               </Link>
             </div>
           </div>
