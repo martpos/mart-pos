@@ -11,6 +11,7 @@ import { ArrowRightIcon } from "lucide-react";
 
 const ease = [0.16, 1, 0.3, 1];
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function HeroPill() {
   return (
     <div className="z-10 flex items-center justify-center">
@@ -91,13 +92,13 @@ function HeroCTA() {
         transition={{ delay: 0.8, duration: 0.8, ease }}
       >
         <Link
-          href="/signup"
+          href="#cta"
           className={cn(
-            buttonVariants({ variant: "default" }),
+            buttonVariants({ variant: "default", size: "lg" }),
             "w-full sm:w-auto text-background flex gap-2"
           )}
         >
-          Get early access
+          Join the Waitlist
         </Link>
       </motion.div>
       <motion.p
@@ -106,7 +107,7 @@ function HeroCTA() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.0, duration: 0.8 }}
       >
-        No credit card required.
+        Be the first to use Mart POS
       </motion.p>
     </>
   );
@@ -135,7 +136,7 @@ export default function Hero2() {
   return (
     <section id="hero">
       <div className="relative flex w-full flex-col items-center justify-start px-4 pt-32 sm:px-6 sm:pt-24 md:pt-32 lg:px-8">
-        <HeroPill />
+        {/* <HeroPill /> */}
         <HeroTitles />
         <HeroCTA />
         <HeroImage />

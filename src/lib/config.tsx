@@ -16,7 +16,7 @@ export const siteConfig = {
     "Point of Sistem",
   ],
   links: {
-    email: "support@mart.lat",
+    email: "support@martpos.app",
     twitter: "https://twitter.com/magicuidesign",
     discord: "https://discord.gg/87p2vpsat5",
     github: "https://github.com/magicuidesign/magicui",
@@ -211,26 +211,26 @@ export const siteConfig = {
     {
       title: "Product",
       links: [
-        { href: "#", text: "Features", icon: null },
-        { href: "#", text: "Pricing", icon: null },
-        { href: "#", text: "Documentation", icon: null },
+        { href: "#features", text: "Features", icon: null },
+        // { href: "#", text: "Pricing", icon: null },
+        // { href: "#", text: "Documentation", icon: null },
       ],
     },
     {
       title: "Company",
       links: [
-        { href: "#", text: "About Us", icon: null },
-        { href: "#", text: "Blog", icon: null },
+        // { href: "#", text: "About Us", icon: null },
+        { href: "/blog", text: "Blog", icon: null },
       ],
     },
-    {
-      title: "Resources",
-      links: [
-        { href: "#", text: "Contact", icon: null },
-        { href: "#", text: "Support", icon: null },
-        { href: "#", text: "Status", icon: null },
-      ],
-    },
+    // {
+    //   title: "Resources",
+    //   links: [
+    //     { href: "#", text: "Contact", icon: null },
+    //     { href: "#", text: "Support", icon: null },
+    //     { href: "#", text: "Status", icon: null },
+    //   ],
+    // },
   ],
 };
 

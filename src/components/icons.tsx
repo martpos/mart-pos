@@ -15,8 +15,8 @@ export const Icons = {
   logotipo: (props: { className?: string }) => (
     <Imagen
       className={clsx("w-8 h-8 invert dark:invert-0", props.className)}
-      width="24"
-      height="24"
+      width={20}
+      height={20}
       alt="Logo"
       src={"/mart-pos-logotipo-ligth.svg"}
     />

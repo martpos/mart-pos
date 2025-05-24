@@ -1,9 +1,10 @@
+// import Drawer from "@/components/drawer";
+// import Menu from "@/components/menu";
+// import { buttonVariants } from "@/components/ui/button";
+
 "use client";
 
-import Drawer from "@/components/drawer";
 import { Icons } from "@/components/icons";
-import Menu from "@/components/menu";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -39,7 +40,7 @@ export default function Header() {
           <Icons.logotipo className="w-auto h-[20px]" />
         </Link>
 
-        <div className="hidden lg:block">
+        {/* <div className="hidden lg:block">
           <div className="flex items-center ">
             <nav className="mr-10">
               <Menu />
@@ -57,10 +58,10 @@ export default function Header() {
               </Link>
             </div>
           </div>
-        </div>
-        <div className="mt-2 cursor-pointer block lg:hidden">
+        </div> */}
+        {/* <div className="mt-2 cursor-pointer block lg:hidden">
           <Drawer />
-        </div>
+        </div> */}
       </div>
       <hr
         className={cn(
