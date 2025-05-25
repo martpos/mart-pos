@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { cn, constructMetadata } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = constructMetadata({});
 
@@ -39,6 +40,7 @@ export default function RootLayout({
           {children}
           <ThemeToggle />
           <TailwindIndicator />
+          <Toaster richColors />
         </ThemeProvider>
       </body>
     </html>
