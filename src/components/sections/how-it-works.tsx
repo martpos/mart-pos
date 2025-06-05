@@ -8,7 +8,7 @@ const data = [
     title: "1. Build Your Inventory",
     content:
       "Add all your products with names, prices, stock levels, and more. Mart POS supports different product types to adapt to your business needs.",
-    image: "/dashboard.png",
+    image: "/inventories.png",
     icon: <Box className="w-6 h-6 text-primary" />,
   },
   {

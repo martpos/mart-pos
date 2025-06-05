@@ -8,7 +8,7 @@ const data = [
     title: "Flexible Inventory System",
     content:
       "Create and manage products by unit, weight, or bundle Mart POS adapts to how you sell.",
-    image: "/dashboard.png",
+    image: "/inventories.png",
     icon: <Layers3 className="h-6 w-6 text-primary" />,
   },
   {
