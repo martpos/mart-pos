@@ -2,12 +2,12 @@
 
 import { motion } from "framer-motion";
 
-import HeroVideoDialog from "@/components/magicui/hero-video";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ArrowRightIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
-import { ArrowRightIcon } from "lucide-react";
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -116,17 +116,17 @@ function HeroCTA() {
 function HeroImage() {
   return (
     <motion.div
-      className="relative mx-auto flex w-full items-center justify-center"
+      className="relative mx-auto flex w-full px-10 items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 1.2, duration: 1, ease }}
     >
-      <HeroVideoDialog
-        animationStyle="from-center"
-        videoSrc="https://www.youtube.com/embed/qh3NGpYRG3I?si=4rb-zSdDkVK9qxxb"
-        thumbnailSrc="/dashboard.png"
-        thumbnailAlt="Hero Video"
-        className="border rounded-lg shadow-lg max-w-screen-lg mt-16"
+      <Image
+        alt="Dashboard"
+        className="mt-16 border rounded-lg"
+        width={1203}
+        height={753}
+        src={`/dashboard.png`}
       />
     </motion.div>
   );

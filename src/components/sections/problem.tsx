@@ -37,7 +37,7 @@ export default function Component() {
             <Card className="bg-background border-none shadow-none">
               <CardContent className="p-6 space-y-4">
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                  <problem.icon className="w-6 h-6 text-primary" />
+                  <problem.icon className="w-6 h-6 text-primary/90 stroke-1" />
                 </div>
                 <h3 className="text-xl font-semibold">{problem.title}</h3>
                 <p className="text-muted-foreground">{problem.description}</p>
