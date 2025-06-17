@@ -24,7 +24,7 @@ const data = [
     title: "Built In",
     content:
       "Create sales registers and assign specific inventories perfect for multi-counter stores.",
-    image: "/dashboard.png",
+    image: "/cash-register.png",
     icon: <MonitorSmartphone className="h-6 w-6 text-primary" />,
   },
   {

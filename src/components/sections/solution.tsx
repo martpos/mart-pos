@@ -2,10 +2,11 @@
 
 import FlickeringGrid from "@/components/magicui/flickering-grid";
 import Ripple from "@/components/magicui/ripple";
-import Safari from "@/components/safari";
 import Section from "@/components/section";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+
+import Image from "next/image";
 
 const features = [
   {
@@ -14,13 +15,13 @@ const features = [
       "Start using Mart POS in minutes. No complicated installations or on-site setup everything runs in the cloud so you can access your system from anywhere, anytime",
     className: "hover:bg-red-500/10 transition-all duration-500 ease-out",
     content: (
-      <>
-        <Safari
-          src={`/dashboard.png`}
-          url="https://martpos.app"
-          className="-mb-32 mt-4 max-h-64 w-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:translate-y-[-10px] transition-all duration-300"
-        />
-      </>
+      <Image
+        src="/undraw_setup.svg"
+        alt="Easy setup illustration"
+        width={400}
+        height={400}
+        className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
+      />
     ),
   },
   {
@@ -30,10 +31,12 @@ const features = [
     className:
       "order-3 xl:order-none hover:bg-blue-500/10 transition-all duration-500 ease-out",
     content: (
-      <Safari
-        src={`/login.png`}
-        url="https://martpos.app"
-        className="-mb-32 mt-4 max-h-64 w-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:translate-y-[-10px] transition-all duration-300"
+      <Image
+        src="/undraw_real-time-sync.svg"
+        alt="Real-time cloud sync illustration"
+        width={400}
+        height={256}
+        className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
       />
     ),
   },
@@ -42,7 +45,7 @@ const features = [
     description:
       "Mart POS supports multiple product schemas for different business types and soon, you’ll be able to build your own. Whether you sell by unit, weight, or bundle, we’ve got you covered.",
     className:
-      "md:row-span-2 hover:bg-orange-500/10 transition-all duration-500 ease-out",
+      "md:row-span-2 hover:bg-neutral-500/10 transition-all duration-500 ease-out",
     content: (
       <>
         <FlickeringGrid
@@ -55,10 +58,12 @@ const features = [
           height={800}
           width={800}
         />
-        <Safari
-          src={`/dashboard.png`}
-          url="https://martpos.app"
-          className="-mb-48 ml-12 mt-16 h-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:translate-x-[-10px] transition-all duration-300"
+        <Image
+          src="/undraw_result.svg"
+          alt="Flexible product schemas illustration"
+          width={400}
+          height={400}
+          className="-mb-48 ml-12 mt-16 h-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-x-2.5 transition-all duration-300"
         />
       </>
     ),
@@ -72,10 +77,12 @@ const features = [
     content: (
       <>
         <Ripple className="absolute -bottom-full" />
-        <Safari
-          src={`/dashboard.png`}
-          url="https://martpos.app"
-          className="-mb-32 mt-4 max-h-64 w-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:translate-y-[-10px] transition-all duration-300"
+        <Image
+          src="/undraw_global-team.svg"
+          alt="Global team illustration"
+          width={400}
+          height={256}
+          className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
         />
       </>
     ),

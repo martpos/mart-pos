@@ -16,7 +16,7 @@ const data = [
     title: "2. Set Up a Register",
     content:
       "Create a sales register and link it to your inventory. You can create multiple registers for different devices all stay in sync through the cloud.",
-    image: "/dashboard.png",
+    image: "/cash-register.png",
     icon: <MonitorPlay className="w-6 h-6 text-primary" />,
   },
   {
@@ -24,7 +24,7 @@ const data = [
     title: "3. Start Selling",
     content:
       "Enter your POS interface, search or scan products, and complete your first sale. It's fast, simple, and designed for smooth day-to-day use.",
-    image: "/dashboard.png",
+    image: "/pos.png",
     icon: <ShoppingCart className="w-6 h-6 text-primary" />,
   },
 ];
