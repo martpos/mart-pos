@@ -10,14 +10,14 @@ import Image from "next/image";
 
 const features = [
   {
-    title: "Easy Setup, No Tech Skills Needed",
+    title: "Configuración fácil, sin conocimientos técnicos",
     description:
-      "Start using Mart POS in minutes. No complicated installations or on-site setup everything runs in the cloud so you can access your system from anywhere, anytime",
+      "Comienza a usar Mart POS en minutos. Sin instalaciones complicadas ni configuración en sitio, todo funciona en la nube para que accedas desde cualquier lugar, en cualquier momento.",
     className: "hover:bg-red-500/10 transition-all duration-500 ease-out",
     content: (
       <Image
         src="/undraw_setup.svg"
-        alt="Easy setup illustration"
+        alt="Ilustración de configuración fácil"
         width={400}
         height={400}
         className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
@@ -25,15 +25,15 @@ const features = [
     ),
   },
   {
-    title: "Real-Time Cloud Sync Across All Devices",
+    title: "Sincronización en la nube en tiempo real",
     description:
-      "Add or edit products from one device, and see it instantly on all others. Say goodbye to duplicate work and hello to smooth, connected operations.",
+      "Agrega o edita productos desde un dispositivo y míralo reflejado al instante en los demás. Di adiós al trabajo duplicado y hola a operaciones fluidas y conectadas.",
     className:
       "order-3 xl:order-none hover:bg-blue-500/10 transition-all duration-500 ease-out",
     content: (
       <Image
         src="/undraw_real-time-sync.svg"
-        alt="Real-time cloud sync illustration"
+        alt="Ilustración de sincronización en la nube en tiempo real"
         width={400}
         height={256}
         className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
@@ -41,9 +41,9 @@ const features = [
     ),
   },
   {
-    title: "Flexible Product Schemas That Fit Your Business",
+    title: "Esquemas de producto flexibles que se ajustan a tu negocio",
     description:
-      "Mart POS supports multiple product schemas for different business types and soon, you’ll be able to build your own. Whether you sell by unit, weight, or bundle, we’ve got you covered.",
+      "Mart POS admite múltiples esquemas de productos para distintos tipos de negocios, y pronto podrás crear los tuyos. Ya sea que vendas por unidad, peso o paquetes, estamos listos para ti.",
     className:
       "md:row-span-2 hover:bg-neutral-500/10 transition-all duration-500 ease-out",
     content: (
@@ -60,7 +60,7 @@ const features = [
         />
         <Image
           src="/undraw_result.svg"
-          alt="Flexible product schemas illustration"
+          alt="Ilustración de esquemas de productos flexibles"
           width={400}
           height={400}
           className="-mb-48 ml-12 mt-16 h-full px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-x-2.5 transition-all duration-300"
@@ -69,9 +69,9 @@ const features = [
     ),
   },
   {
-    title: "Built for All Kinds of Stores",
+    title: "Diseñado para todo tipo de tiendas",
     description:
-      "Whether you run a clothing shop, bakery, pharmacy, hardware store, or a small neighborhood market Mart POS adapts to you. One system, infinite possibilities.",
+      "Ya sea que tengas una tienda de ropa, panadería, farmacia, ferretería o un pequeño mercado local, Mart POS se adapta a ti. Un solo sistema, infinitas posibilidades.",
     className:
       "flex-row order-4 md:col-span-2 md:flex-row xl:order-none hover:bg-green-500/10 transition-all duration-500 ease-out",
     content: (
@@ -79,7 +79,7 @@ const features = [
         <Ripple className="absolute -bottom-full" />
         <Image
           src="/undraw_global-team.svg"
-          alt="Global team illustration"
+          alt="Ilustración de equipo global"
           width={400}
           height={256}
           className="-mb-32 mt-4 w-full max-h-72 px-4 select-none drop-shadow-[0_0_28px_rgba(0,0,0,.1)] group-hover:-translate-y-2.5 transition-all duration-300"
@@ -92,9 +92,9 @@ const features = [
 export default function Component() {
   return (
     <Section
-      title="Solution"
-      subtitle="What Makes Mart POS Different"
-      description="We’re redefining how businesses run their stores with a system that’s easy to set up, built for flexibility, and ready to scale with you."
+      title="Solución"
+      subtitle="Sin instalaciones complicadas, empieza a vender en minutos"
+      description="Estamos redefiniendo cómo los negocios gestionan sus tiendas con un sistema fácil de configurar, diseñado para ser flexible y listo para crecer contigo."
       className="bg-neutral-100 dark:bg-neutral-900"
     >
       <div className="mx-auto mt-16 grid max-w-sm grid-cols-1 gap-6 text-neutral-500 md:max-w-3xl md:grid-cols-2 xl:grid-rows-2 md:grid-rows-3 xl:max-w-6xl xl:auto-rows-fr xl:grid-cols-3">

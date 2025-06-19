@@ -5,21 +5,21 @@ import { Settings, CloudOff, LayoutTemplate } from "lucide-react";
 
 const problems = [
   {
-    title: "Setup Complexity",
+    title: "Complejidad de Configuración",
     description:
-      "Most POS systems require device-specific installation, technical configuration, and even in-person setup. This slows down onboarding and increases frustration for business owners.",
+      "La mayoría de los sistemas POS requieren instalación específica por dispositivo, configuración técnica e incluso instalación presencial. Esto retrasa la puesta en marcha y genera frustración en los propietarios.",
     icon: Settings,
   },
   {
-    title: "No Cloud Sync",
+    title: "Sin Sincronización en la Nube",
     description:
-      "Without cloud sync, updates made on one terminal don’t reflect on others. This causes duplicate work, inventory mismatches, and operational chaos across multiple devices.",
+      "Sin sincronización en la nube, las actualizaciones realizadas en un terminal no se reflejan en los demás. Esto genera trabajo duplicado, desajustes en el inventario y caos operativo entre dispositivos.",
     icon: CloudOff,
   },
   {
-    title: "Rigid Product Structure",
+    title: "Estructura de Productos Rígida",
     description:
-      "Most POS systems force a fixed product schema. Whether you sell by weight, offer bundles, or use special units — your system should adapt to you, not the other way around.",
+      "La mayoría de los sistemas POS imponen un esquema de productos fijo. Ya sea que vendas por peso, ofrezcas paquetes o uses unidades especiales — tu sistema debe adaptarse a ti, no al revés.",
     icon: LayoutTemplate,
   },
 ];
@@ -27,9 +27,9 @@ const problems = [
 export default function Component() {
   return (
     <Section
-      title="Problem"
-      subtitle="What’s Broken With Today’s POS Solutions"
-      description="Old systems create more problems than they solve. Here’s what’s holding most businesses back."
+      title="Problema"
+      subtitle="Qué está mal con los POS actuales"
+      description="Los sistemas antiguos generan más problemas de los que resuelven. Estas son las principales barreras para la mayoría de los negocios."
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
         {problems.map((problem, index) => (
@@ -37,7 +37,7 @@ export default function Component() {
             <Card className="bg-background border-none shadow-none">
               <CardContent className="p-6 space-y-4">
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                  <problem.icon className="w-6 h-6 text-primary/90 stroke-1" />
+                  <problem.icon className="w-6 h-6 text-primary/50" />
                 </div>
                 <h3 className="text-xl font-semibold">{problem.title}</h3>
                 <p className="text-muted-foreground">{problem.description}</p>

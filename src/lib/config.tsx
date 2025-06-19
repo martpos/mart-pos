@@ -4,7 +4,7 @@ export const BLUR_FADE_DELAY = 0.15;
 
 export const siteConfig = {
   name: "Mart POS",
-  description: "Automate your workflow with AI",
+  description: "Automatiza tu negocio con inteligencia",
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   keywords: [
     "SaaS",
@@ -13,7 +13,7 @@ export const siteConfig = {
     "Tailwind CSS",
     "MartPOS",
     "POS",
-    "Point of Sistem",
+    "Sistema de Punto de Venta",
   ],
   links: {
     email: "support@martpos.app",
@@ -24,67 +24,72 @@ export const siteConfig = {
   },
   header: [
     {
-      trigger: "Features",
+      trigger: "Funciones",
       content: {
         main: {
           icon: <Icons.logo className="h-6 w-6" />,
-          title: "AI-Powered Automation",
-          description: "Streamline your workflow with intelligent automation.",
+          title: "Automatización con IA",
+          description:
+            "Optimiza tu flujo de trabajo con automatización inteligente.",
           href: "#",
         },
         items: [
           {
             href: "#",
-            title: "Task Automation",
-            description: "Automate repetitive tasks and save time.",
+            title: "Automatización de tareas",
+            description: "Automatiza tareas repetitivas y ahorra tiempo.",
           },
           {
             href: "#",
-            title: "Workflow Optimization",
-            description: "Optimize your processes with AI-driven insights.",
+            title: "Optimización de procesos",
+            description: "Mejora tus procesos con análisis impulsados por IA.",
           },
           {
             href: "#",
-            title: "Intelligent Scheduling",
-            description: "AI-powered scheduling for maximum efficiency.",
+            title: "Agendamiento inteligente",
+            description: "Programación automática para máxima eficiencia.",
           },
         ],
       },
     },
     {
-      trigger: "Solutions",
+      trigger: "Soluciones",
       content: {
         items: [
           {
-            title: "For Small Businesses",
-            href: "#",
-            description: "Tailored automation solutions for growing companies.",
-          },
-          {
-            title: "Enterprise",
-            href: "#",
-            description: "Scalable AI automation for large organizations.",
-          },
-          {
-            title: "Developers",
-            href: "#",
-            description: "API access and integration tools for developers.",
-          },
-          {
-            title: "Healthcare",
-            href: "#",
-            description: "Specialized automation for healthcare workflows.",
-          },
-          {
-            title: "Finance",
-            href: "#",
-            description: "AI-driven process automation for financial services.",
-          },
-          {
-            title: "Education",
+            title: "Para pequeños negocios",
             href: "#",
             description:
-              "Streamline administrative tasks in educational institutions.",
+              "Soluciones de automatización hechas para empresas en crecimiento.",
+          },
+          {
+            title: "Empresas",
+            href: "#",
+            description:
+              "Automatización escalable para grandes organizaciones.",
+          },
+          {
+            title: "Desarrolladores",
+            href: "#",
+            description:
+              "APIs y herramientas de integración para desarrolladores.",
+          },
+          {
+            title: "Salud",
+            href: "#",
+            description:
+              "Automatización especializada para flujos de trabajo en salud.",
+          },
+          {
+            title: "Finanzas",
+            href: "#",
+            description: "Automatiza procesos financieros con IA.",
+          },
+          {
+            title: "Educación",
+            href: "#",
+            description:
+              "Agiliza tareas administrativas en instituciones educativas.",
           },
         ],
       },
@@ -96,142 +101,175 @@ export const siteConfig = {
   ],
   pricing: [
     {
-      name: "STARTER",
+      name: "INICIAL",
       href: "#",
       price: "$9",
-      period: "month",
+      period: "mes",
       yearlyPrice: "$6",
       features: [
-        "1 Inventory",
-        "1 Cash Register",
-        "Up to 1,500 Products",
-        "Daily closing reports",
-        "Automatic invoicing",
-        "Inventory-based permission control",
-        "Cloud storage and syncing",
+        "1 Inventario",
+        "1 Caja registradora",
+        "Hasta 1,500 productos",
+        "Reportes de cierre diarios",
+        "Facturación automática",
+        "Control de permisos basado en inventario",
+        "Almacenamiento y sincronización en la nube",
       ],
-      description: "Ideal for small shops and solo businesses",
-      buttonText: "Get started",
+      description: "Ideal para tiendas pequeñas y negocios individuales",
+      buttonText: "Comenzar",
       isPopular: false,
     },
     {
-      name: "GROW",
+      name: "CRECER",
       href: "#",
       price: "$25",
-      period: "month",
+      period: "mes",
       yearlyPrice: "$23",
       features: [
-        "Up to 10 Inventories",
-        "Up to 5 Cash Registers",
-        "Unlimited Products",
-        "Daily closing reports",
-        "Automatic invoicing",
-        "Inventory-based permission control",
-        "Cloud storage and syncing",
+        "Hasta 10 Inventarios",
+        "Hasta 5 Cajas registradoras",
+        "Productos ilimitados",
+        "Reportes de cierre diarios",
+        "Facturación automática",
+        "Control de permisos basado en inventario",
+        "Almacenamiento y sincronización en la nube",
       ],
-      description: "Perfect for growing businesses with higher volume",
-      buttonText: "Choose plan",
+      description: "Perfecto para negocios en expansión con mayor volumen",
+      buttonText: "Elegir plan",
       isPopular: true,
     },
     {
-      name: "SCALE",
+      name: "ESCALAR",
       href: "#",
       price: "$49",
-      period: "month",
+      period: "mes",
       yearlyPrice: "$47",
       features: [
-        "Unlimited Inventories",
-        "Unlimited Cash Registers",
-        "Unlimited Products",
-        "Daily closing reports",
-        "Automatic invoicing",
-        "Inventory-based permission control",
-        "Cloud storage and syncing",
+        "Inventarios ilimitados",
+        "Cajas registradoras ilimitadas",
+        "Productos ilimitados",
+        "Reportes de cierre diarios",
+        "Facturación automática",
+        "Control de permisos basado en inventario",
+        "Almacenamiento y sincronización en la nube",
       ],
-      description: "Designed for large stores or high-volume chains",
-      buttonText: "Contact sales",
+      description: "Diseñado para grandes tiendas o cadenas de alto volumen",
+      buttonText: "Contactar ventas",
       isPopular: false,
     },
   ],
   faqs: [
     {
-      question: "What is Mart POS?",
+      question: "¿Qué es Mart POS y para qué sirve?",
       answer: (
         <span>
-          Mart POS is a modern, cloud-based point of sale system designed to
-          help businesses manage inventory, sales, and operations with ease.
-          {"It's"} built to adapt to real-world store needs — no complex setups
-          or expensive hardware required.
+          Mart POS es un sistema moderno y basado en la nube que facilita la
+          gestión de tu negocio. Con él puedes controlar inventarios, ventas y
+          operaciones desde cualquier dispositivo, sin complicaciones técnicas
+          ni necesidad de hardware caro.
         </span>
       ),
     },
     {
-      question: "How do I get started with Mart POS?",
+      question: "¿Cómo puedo empezar a usar Mart POS?",
       answer: (
         <span>
-          Simply sign up for an account, create your first inventory, set up a
-          cash register, and start selling. You’ll be able to track sales,
-          manage products, and view reports all in one place.
+          Solo necesitas registrarte, crear tu inventario, configurar tu caja
+          registradora y empezar a vender. Todo está diseñado para que puedas
+          manejar tu negocio fácilmente, sin complicaciones ni procesos largos.
         </span>
       ),
     },
     {
-      question: "What types of businesses can use Mart POS?",
+      question: "¿Para qué tipos de negocios es adecuado Mart POS?",
       answer: (
         <span>
-          Mart POS is built for physical product-based businesses like clothing
-          stores, hardware shops, bakeries, convenience stores, pharmacies, and
-          more. {"It's"} not designed for restaurants or service-only
-          businesses.
+          Mart POS está pensado para negocios que venden productos físicos, como
+          tiendas de ropa, ferreterías, panaderías, farmacias y supermercados
+          pequeños. No está diseñado para restaurantes ni para negocios que solo
+          ofrecen servicios.
         </span>
       ),
     },
     {
-      question: "Do I need technical skills to use Mart POS?",
+      question: "¿Necesito ser un experto en tecnología para usar Mart POS?",
       answer: (
         <span>
-          Not at all. Mart POS is designed to be simple and intuitive. Whether
-          you’re just starting or managing a growing business, you can use it
-          without technical experience.
+          No, para nada. Mart POS es muy fácil e intuitivo, pensado para que
+          cualquier persona, sin importar su nivel técnico, pueda usarlo desde
+          el primer día y administrar su negocio sin complicaciones.
         </span>
       ),
     },
     {
-      question: "Is my data stored in the cloud?",
+      question: "¿Cómo protege Mart POS la seguridad de mis datos?",
       answer: (
         <span>
-          Yes. All your products, sales, and inventory data are stored securely
-          in the cloud and synced across your devices, so you can access
-          everything from anywhere.
+          Todos tus datos, incluyendo productos, ventas e inventarios, se
+          almacenan de forma segura en la nube. Además, se sincronizan
+          automáticamente en todos tus dispositivos para que tengas acceso
+          rápido y seguro desde cualquier lugar.
+        </span>
+      ),
+    },
+    {
+      question: "¿Mart POS funciona sin conexión a internet?",
+      answer: (
+        <span>
+          Mart POS está diseñado principalmente para funcionar con conexión a
+          internet, ya que depende de la nube para sincronizar datos. Sin
+          embargo, estamos trabajando para mejorar la experiencia en modos con
+          conectividad limitada.
+        </span>
+      ),
+    },
+    {
+      question: "¿Puedo usar Mart POS en varios dispositivos al mismo tiempo?",
+      answer: (
+        <span>
+          Sí, Mart POS sincroniza en tiempo real todos tus dispositivos, por lo
+          que puedes operar con varias cajas registradoras o dispositivos sin
+          perder información ni duplicar trabajo.
+        </span>
+      ),
+    },
+    {
+      question: "¿Ofrecen soporte si tengo dudas o problemas?",
+      answer: (
+        <span>
+          Claro, contamos con un equipo de soporte listo para ayudarte vía
+          correo electrónico y chat para que puedas resolver cualquier duda o
+          inconveniente rápidamente.
         </span>
       ),
     },
   ],
+
   footer: [
     {
-      title: "Product",
+      title: "Producto",
       links: [
-        { href: "#features", text: "Features", icon: null },
-        // { href: "#", text: "Pricing", icon: null },
-        // { href: "#", text: "Documentation", icon: null },
+        { href: "#features", text: "Funciones", icon: null },
+        // { href: "#", text: "Precios", icon: null },
+        // { href: "#", text: "Documentación", icon: null },
       ],
     },
     {
-      title: "Company",
+      title: "Empresa",
       links: [
-        // { href: "#", text: "About Us", icon: null },
+        // { href: "#", text: "Sobre nosotros", icon: null },
         { href: "/blog", text: "Blog", icon: null },
       ],
     },
-    // {
-    //   title: "Resources",
-    //   links: [
-    //     { href: "#", text: "Contact", icon: null },
-    //     { href: "#", text: "Support", icon: null },
-    //     { href: "#", text: "Status", icon: null },
-    //   ],
-    // },
+    {
+      title: "Recursos",
+      links: [{ href: "#", text: "Contacto", icon: null }],
+    },
   ],
 };
 
 export type SiteConfig = typeof siteConfig;
+export type SiteConfigHeader = (typeof siteConfig)["header"][number];
+export type SiteConfigPricing = (typeof siteConfig)["pricing"][number];
+export type SiteConfigFAQ = (typeof siteConfig)["faqs"][number];
+export type SiteConfigFooter = (typeof siteConfig)["footer"][number];

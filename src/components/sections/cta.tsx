@@ -11,14 +11,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Input } from "../ui/input";
-import { toast } from "sonner";
-import { useState } from "react";
 
 const formSchema = z.object({
-  email: z.string().email("Plese enter a valid email address"),
+  email: z.string().email("Por favor ingresa un correo electrónico válido"),
 });
 
 export default function CtaSection() {
@@ -33,9 +33,10 @@ export default function CtaSection() {
   return (
     <Section
       id="cta"
-      title="Be the first to use Mart POS"
-      subtitle="Get early access to Mart POS."
-      className="bg-primary/10 rounded-xl py-16"
+      title="Sé el primero en usar Mart POS"
+      subtitle="Únete ahora y recibe acceso exclusivo a funciones beta."
+      description="Al unirte, recibirás gratis nuestro ebook: ‘Cómo mejorar la gestión de tu tienda’ para empezar ya."
+      className="bg-primary/10 py-16"
     >
       <div className="flex flex-col w-full sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
         <div className="*:not-first:mt-2">
@@ -56,19 +57,21 @@ export default function CtaSection() {
                 );
 
                 if (response?.data) {
-                  toast.success("You have successfully joined the waitlist!");
+                  toast.success(
+                    "¡Te has unido a la lista de espera con éxito!"
+                  );
                   form.reset();
                   setIsLoading(false);
                   return;
                 }
 
                 if (response?.error?.code === "23505") {
-                  toast.success("You have already joined the waitlist.");
+                  toast.success("Ya estás en la lista de espera.");
                   setIsLoading(false);
                   return;
                 }
 
-                toast.error("An error occurred while joining the waitlist.");
+                toast.error("Ocurrió un error al unirte a la lista de espera.");
                 setIsLoading(false);
               })}
               className="flex gap-2"
@@ -81,7 +84,7 @@ export default function CtaSection() {
                     <FormControl>
                       <Input
                         className="flex-1 border-1 border-neutral-400 bg-white dark:bg-white shadow-none"
-                        placeholder="Your email"
+                        placeholder="Tu correo electrónico"
                         {...field}
                       />
                     </FormControl>
@@ -90,7 +93,7 @@ export default function CtaSection() {
                 )}
               />
               <Button disabled={isLoading} type="submit">
-                {isLoading ? "Joining..." : "Join the Waitlist"}
+                {isLoading ? "Uniendo..." : "Acceso exclusivo"}
               </Button>
             </form>
           </Form>

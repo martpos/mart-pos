@@ -15,9 +15,9 @@ import { MdOutlineFormatQuote } from "react-icons/md";
 const testimonials = [
   {
     quote:
-      "We’re building Mart POS with small business owners in mind simple, flexible, and made to fit the real way you work. Early users are helping shape the future of point of sale.",
-    author: "Coming Soon",
-    role: "Future Mart POS User",
+      "Estamos construyendo Mart POS pensando en los pequeños negocios: simple, flexible y diseñado para adaptarse a la forma real en que trabajas. Los primeros usuarios están ayudando a dar forma al futuro del punto de venta.",
+    author: "Próximamente",
+    role: "Futuro usuario de Mart POS",
     company: "Mart POS",
     logo: "/mart-pos-logotipo-ligth.svg",
   },
@@ -26,8 +26,8 @@ const testimonials = [
 export default function Component() {
   return (
     <Section
-      title="Testimonial Highlight"
-      subtitle="What our customers are saying"
+      title="Opinión destacada"
+      subtitle="Lo que dicen nuestros clientes"
     >
       <Carousel>
         <div className="max-w-2xl mx-auto relative">
@@ -48,7 +48,7 @@ export default function Component() {
                           width={0}
                           height={40}
                           src={testimonial.logo}
-                          alt={`${testimonial.company} Logo`}
+                          alt={`Logo de ${testimonial.company}`}
                           className="mx-auto invert dark:invert-0 w-auto h-[15px]"
                         />
                       </div>

@@ -21,7 +21,7 @@ function HeroPill() {
         )}
       >
         <AnimatedShinyText className="inline-flex items-center justify-center py-1 px-4 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          <Link href="/blog/introducing-mart-pos">Introducing Mart POS</Link>
+          <Link href="/blog/introducing-mart-pos">Presentamos Mart POS</Link>
 
           <ArrowRightIcon className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
         </AnimatedShinyText>
@@ -43,27 +43,23 @@ function HeroTitles() {
           staggerChildren: 0.2,
         }}
       >
-        {[
-          "Simplify and Take",
-          "Control",
-          "of Your Store",
-          "with",
-          "Mart POS",
-        ].map((text, index) => (
-          <motion.span
-            key={index}
-            className="inline-block px-1 md:px-2 text-balance font-semibold"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              delay: index * 0.2,
-              ease,
-            }}
-          >
-            {text}
-          </motion.span>
-        ))}
+        {["Tu tienda bajo", "Control en minutos", "Con Mart POS"].map(
+          (text, index) => (
+            <motion.span
+              key={index}
+              className="inline-block px-1 md:px-2 text-balance font-semibold"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.8,
+                delay: index * 0.2,
+                ease,
+              }}
+            >
+              {text}
+            </motion.span>
+          )
+        )}
       </motion.h1>
       <motion.p
         className="mx-auto max-w-xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
@@ -75,8 +71,8 @@ function HeroTitles() {
           ease,
         }}
       >
-        Control inventory, sales, and reports from anywhere. No complicated
-        installation required.
+        Controla inventario, ventas y reportes desde cualquier lugar. No se
+        requiere instalación complicada.
       </motion.p>
     </div>
   );
@@ -98,7 +94,7 @@ function HeroCTA() {
             "w-full sm:w-auto text-background flex gap-2"
           )}
         >
-          Join the Waitlist
+          Únete a la lista de espera
         </Link>
       </motion.div>
       <motion.p
@@ -107,7 +103,7 @@ function HeroCTA() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.0, duration: 0.8 }}
       >
-        Be the first to use Mart POS
+        El POS que crece contigo y hace tu vida más fácil
       </motion.p>
     </>
   );
@@ -122,7 +118,7 @@ function HeroImage() {
       transition={{ delay: 1.2, duration: 1, ease }}
     >
       <Image
-        alt="Dashboard"
+        alt="Panel de control"
         className="mt-16 border rounded-lg"
         width={1203}
         height={753}

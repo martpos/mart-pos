@@ -5,25 +5,25 @@ import { Box, MonitorPlay, ShoppingCart } from "lucide-react";
 const data = [
   {
     id: 1,
-    title: "1. Build Your Inventory",
+    title: "1. Crea tu inventario",
     content:
-      "Add all your products with names, prices, stock levels, and more. Mart POS supports different product types to adapt to your business needs.",
+      "Agrega todos tus productos con nombres, precios, niveles de stock y más. Mart POS admite distintos tipos de productos para adaptarse a las necesidades de tu negocio.",
     image: "/inventories.png",
     icon: <Box className="w-6 h-6 text-primary" />,
   },
   {
     id: 2,
-    title: "2. Set Up a Register",
+    title: "2. Configura una caja registradora",
     content:
-      "Create a sales register and link it to your inventory. You can create multiple registers for different devices all stay in sync through the cloud.",
+      "Crea una caja de ventas y vincúlala a tu inventario. Puedes crear múltiples cajas para diferentes dispositivos, todas sincronizadas en la nube.",
     image: "/cash-register.png",
     icon: <MonitorPlay className="w-6 h-6 text-primary" />,
   },
   {
     id: 3,
-    title: "3. Start Selling",
+    title: "3. Comienza a vender",
     content:
-      "Enter your POS interface, search or scan products, and complete your first sale. It's fast, simple, and designed for smooth day-to-day use.",
+      "Ingresa a la interfaz del punto de venta, busca o escanea productos y realiza tu primera venta. Es rápido, simple y diseñado para un uso fluido en el día a día.",
     image: "/pos.png",
     icon: <ShoppingCart className="w-6 h-6 text-primary" />,
   },
@@ -32,9 +32,9 @@ const data = [
 export default function Component() {
   return (
     <Section
-      title="How it works"
-      subtitle="Get Started in 3 Simple Steps"
-      description="Start managing your store in minutes, no training required."
+      title="Cómo funciona"
+      subtitle="Comienza en 3 pasos simples"
+      description="Empieza a gestionar tu tienda en minutos, sin necesidad de capacitación."
     >
       <Features data={data} />
     </Section>

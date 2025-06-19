@@ -5,33 +5,33 @@ import { Layers3, RefreshCw, MonitorSmartphone, Cloud } from "lucide-react";
 const data = [
   {
     id: 1,
-    title: "Flexible Inventory System",
+    title: "Sistema de inventario flexible",
     content:
-      "Create and manage products by unit, weight, or bundle Mart POS adapts to how you sell.",
+      "Crea y gestiona productos por unidad, peso o paquete. Mart POS se adapta a cómo vendes.",
     image: "/inventories.png",
     icon: <Layers3 className="h-6 w-6 text-primary" />,
   },
   {
     id: 2,
-    title: "Real Time",
+    title: "Tiempo real",
     content:
-      "Sales, products, and changes update instantly across all your registers and devices.",
+      "Las ventas, productos y cambios se actualizan al instante en todas tus cajas y dispositivos.",
     image: "/dashboard.png",
     icon: <RefreshCw className="h-6 w-6 text-primary" />,
   },
   {
     id: 3,
-    title: "Built In",
+    title: "Todo integrado",
     content:
-      "Create sales registers and assign specific inventories perfect for multi-counter stores.",
+      "Crea cajas registradoras y asigna inventarios específicos. Perfecto para tiendas con múltiples puntos de venta.",
     image: "/cash-register.png",
     icon: <MonitorSmartphone className="h-6 w-6 text-primary" />,
   },
   {
     id: 4,
-    title: "Cloud Based",
+    title: "Basado en la nube",
     content:
-      "Access Mart POS from anywhere, without installations or hardware limitations.",
+      "Accede a Mart POS desde cualquier lugar, sin instalaciones ni limitaciones de hardware.",
     image: "/dashboard.png",
     icon: <Cloud className="h-6 w-6 text-primary" />,
   },
@@ -39,7 +39,7 @@ const data = [
 
 export default function Component() {
   return (
-    <Section title="Features" subtitle="What You Can Do With Mart POS">
+    <Section title="Funciones" subtitle="Qué puedes hacer con Mart POS">
       <Features collapseDelay={5000} linePosition="bottom" data={data} />
     </Section>
   );
