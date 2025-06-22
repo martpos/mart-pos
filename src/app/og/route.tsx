@@ -10,7 +10,6 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl;
     const postTitle = searchParams.get("title") || siteConfig.description;
 
-    // Asegúrate de que esta ruta sea válida (puedes mover la fuente a /public si hay problemas)
     const font = await fetch(
       new URL("../../assets/fonts/Inter-SemiBold.ttf", import.meta.url)
     ).then((res) => res.arrayBuffer());
@@ -80,7 +79,7 @@ export async function GET(req: NextRequest) {
 
           {/* Imagen de fondo o producto */}
           <img
-            src={`${siteConfig.url}/dashboard.png`}
+            src={`${siteConfig.url}/pos.png`}
             width={900}
             alt="Preview"
             style={{

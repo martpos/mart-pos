@@ -4,7 +4,7 @@ export const BLUR_FADE_DELAY = 0.15;
 
 export const siteConfig = {
   name: "Mart POS",
-  description: "Automatiza tu negocio con inteligencia",
+  description: "Tu tienda bajoControl en minutosCon Mart POS",
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   keywords: [
     "SaaS",

@@ -76,7 +76,7 @@ export default async function OpengraphImage() {
         </div>
 
         <img
-          src={`${siteConfig.url}/dashboard.png`}
+          src={`${siteConfig.url}/pos.png`}
           width={900}
           alt="Preview"
           style={{
