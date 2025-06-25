@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const postTitle = searchParams.get("title") || siteConfig.description;
 
     const font = await fetch(
-      new URL("../../assets/fonts/Inter-SemiBold.ttf", import.meta.url)
+      new URL("../../../assets/fonts/Inter-SemiBold.ttf", import.meta.url)
     ).then((res) => res.arrayBuffer());
 
     return new ImageResponse(

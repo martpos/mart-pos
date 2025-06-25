@@ -1,10 +1,15 @@
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import i18nConfig from "@/i18n-config";
 import { cn, constructMetadata } from "@/lib/utils";
+import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import { notFound } from "next/navigation";
+import { StrictMode } from "react";
 import { Toaster } from "sonner";
+import "../globals.css";
+// import initTranslations from "@/i18n";
 
 export const metadata: Metadata = constructMetadata({});
 
@@ -16,13 +21,32 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export function generateStaticParams() {
+  return i18nConfig.locales.map((lang) => ({
+    lang,
+  }));
+}
+
+export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{
+    lang: string | undefined;
+  }>;
 }>) {
+  const allParams = await params;
+  const lang = allParams.lang ?? "es";
+  // const namespaces = ["home"];
+  // const { resources } = await initTranslations(lang, namespaces);
+
+  if (!i18nConfig.locales.includes(lang)) {
+    notFound();
+  }
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning dir={dir(lang)}>
       <head>
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
@@ -37,7 +61,7 @@ export default function RootLayout({
           defaultTheme="light"
           enableSystem={false}
         >
-          {children}
+          <StrictMode>{children}</StrictMode>
           <ThemeToggle />
           <TailwindIndicator />
           <Toaster richColors />
