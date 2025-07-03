@@ -5,7 +5,10 @@ export const BLUR_FADE_DELAY = 0.15;
 export const siteConfig = {
   name: "Mart POS",
   description: "Tu tienda bajoControl en minutosCon Mart POS",
-  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  url:
+    process.env.NODE_ENV === "production"
+      ? "https://martpos.app"
+      : "http://localhost:3000",
   keywords: [
     "SaaS",
     "Next.js",
