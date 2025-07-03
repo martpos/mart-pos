@@ -40,17 +40,6 @@ export async function GET(req: NextRequest) {
               top: "125px",
             }}
           >
-            {/* Logo como imagen */}
-            <img
-              src={`${siteConfig.url}/logo.png`}
-              width={64}
-              height={64}
-              alt="Logo"
-              style={{
-                marginBottom: "24px",
-              }}
-            />
-
             {/* Título */}
             <div
               style={{
