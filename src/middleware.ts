@@ -1,57 +1,23 @@
 import { i18nRouter } from "next-i18n-router";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import i18nConfig from "./i18n-config";
 
-// function intlMiddleware(request: NextRequest) {
-//   const secureToken = request.cookies.get("_Secure-mart-auth.session.token");
-//   const token = request.cookies.get("mart-auth.session-token");
-//   const { pathname } = request.nextUrl;
-//   const { langDefault: locale } = getLanguage(
-//     request.headers.get("accept-language") || "en-US,en;q=0.5",
-//     pathname
-//   );
-//   const callback = request.url;
-
-//   if (request.nextUrl.pathname === `/`) {
-//     request.nextUrl.pathname = `/${locale}`;
-//     return NextResponse.redirect(request.nextUrl);
-//   }
-
-//   const allowedPaths = [
-//     `/${locale}`,
-//     `/${locale}/pricing`,
-//     `/${locale}/terms`,
-//     `/${locale}/home`,
-//     `/${locale}/privacy`,
-//   ];
-
-//   if (allowedPaths.includes(request.nextUrl.pathname)) {
-//     return;
-//   }
-//   if (!secureToken?.value || !token?.value) {
-//     const query = `?callback=${encodeURIComponent(callback)}`;
-//     const urlLocal = `http://localhost:3000/${locale}/login${query}`;
-//     const urlProduction = `https://accounts.mart.lat/${locale}/login${query}`;
-//     return NextResponse.redirect(
-//       process.env.DEVELOMENT === "true" ? urlLocal : urlProduction
-//     );
-//   }
-
-//   const pathnameHasLocale = locales.some(
-//     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
-//   );
-
-//   if (pathnameHasLocale) return;
-
-//   request.nextUrl.pathname = `/${locale}`;
-//   return NextResponse.redirect(request.nextUrl);
-// }
-
 export function middleware(request: NextRequest) {
+  const userAgent = request.headers.get("user-agent") || "";
+  const isBot = /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot/i.test(userAgent);
+
+  const { pathname } = request.nextUrl;
+
+  // Si es un bot y está en la raíz, reescribe en lugar de redirigir (mejor para SEO)
+  if (isBot && pathname === "/") {
+    return NextResponse.rewrite(new URL("/en", request.url)); // o "/es" según tu preferencia por defecto
+  }
+
+  // Para usuarios reales, aplica i18nRouter normalmente
   return i18nRouter(request, i18nConfig);
 }
 
-// only applies this middleware to files in the app directory
+// Solo aplicar a rutas dinámicas
 export const config = {
   matcher: "/((?!.*\\..*|_next).*)",
 };
