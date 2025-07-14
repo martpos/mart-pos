@@ -35,7 +35,7 @@ export default function CtaSection() {
       id="cta"
       title="Sé el primero en usar Mart POS"
       subtitle="Únete ahora y recibe acceso exclusivo a funciones beta."
-      description="Al unirte, recibirás gratis nuestro ebook: ‘Cómo mejorar la gestión de tu tienda’ para empezar ya."
+      description="Al unirte, recibirás acceso anticipado y consejos exclusivos para mejorar la gestión de tu tienda."
       className="bg-primary/10 py-16"
     >
       <div className="flex flex-col w-full sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4">

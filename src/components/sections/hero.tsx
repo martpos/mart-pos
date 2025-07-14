@@ -2,12 +2,31 @@
 
 import { motion } from "framer-motion";
 
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
+
+import { leadsAction } from "@/actions/leads.action";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { Input } from "../ui/input";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const formSchema = z.object({
+  email: z.string().email("Por favor ingresa un correo electrónico válido"),
+});
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -32,9 +51,9 @@ function HeroPill() {
 
 function HeroTitles() {
   return (
-    <div className="flex w-full max-w-2xl flex-col space-y-4 overflow-hidden pt-8">
+    <div className="flex w-full max-w-5xl flex-col space-y-4 overflow-hidden">
       <motion.h1
-        className="text-center text-4xl font-medium leading-tight text-foreground sm:text-5xl md:text-6xl"
+        className="text-4xl text-left font-black leading-tight text-foreground sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
         transition={{
@@ -43,26 +62,28 @@ function HeroTitles() {
           staggerChildren: 0.2,
         }}
       >
-        {["Tu tienda bajo", "Control en minutos", "Con Mart POS"].map(
-          (text, index) => (
-            <motion.span
-              key={index}
-              className="inline-block px-1 md:px-2 text-balance font-semibold"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: index * 0.2,
-                ease,
-              }}
-            >
-              {text}
-            </motion.span>
-          )
-        )}
+        {[
+          "Tu punto de venta ideal.",
+          "listo en minutos.",
+          "Fácil, rápido y para siempre.",
+        ].map((text, index) => (
+          <motion.span
+            key={index}
+            className="inline-block text-balance font-semibold"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.8,
+              delay: index * 0.2,
+              ease,
+            }}
+          >
+            {text}
+          </motion.span>
+        ))}
       </motion.h1>
       <motion.p
-        className="mx-auto max-w-xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
+        className="max-w-xl text-left text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
@@ -79,40 +100,93 @@ function HeroTitles() {
 }
 
 function HeroCTA() {
+  const [isLoading, setIsLoading] = useState(false);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
   return (
-    <>
+    <div className="flex w-full max-w-5xl flex-col ">
       <motion.div
-        className="mx-auto mt-6 flex w-full max-w-2xl flex-col items-center justify-center space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0"
+        className="mt-6 flex w-full sm:flex-row sm:space-x-4 sm:space-y-0"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8, duration: 0.8, ease }}
       >
-        <Link
-          href="#cta"
-          className={cn(
-            buttonVariants({ variant: "default", size: "lg" }),
-            "w-full sm:w-auto text-background flex gap-2"
-          )}
-        >
-          Únete a la lista de espera
-        </Link>
+        <div className="flex flex-col w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
+          <div className="w-full *:not-first:mt-2">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(async (values) => {
+                  setIsLoading(true);
+
+                  const parsed = formSchema.safeParse(values);
+                  if (!parsed.success) {
+                    toast.error(parsed.error.errors[0].message);
+                    setIsLoading(false);
+                    return;
+                  }
+
+                  const response = await leadsAction(
+                    new FormData(document.querySelector("form")!)
+                  );
+
+                  if (response?.data) {
+                    toast.success(
+                      "¡Te has unido a la lista de espera con éxito!"
+                    );
+                    form.reset();
+                    setIsLoading(false);
+                    return;
+                  }
+
+                  if (response?.error?.code === "23505") {
+                    toast.success("Ya estás en la lista de espera.");
+                    setIsLoading(false);
+                    return;
+                  }
+
+                  toast.error(
+                    "Ocurrió un error al unirte a la lista de espera."
+                  );
+                  setIsLoading(false);
+                })}
+                className="flex w-full gap-2"
+              >
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Input
+                          className=" !w-full border-1 border-neutral-400 bg-white dark:bg-white shadow-none"
+                          placeholder="Tu mejor correo electronico!"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button disabled={isLoading} type="submit">
+                  {isLoading ? "Uniendo..." : "Dame acceso gratis"}
+                </Button>
+              </form>
+            </Form>
+          </div>
+        </div>
       </motion.div>
-      <motion.p
-        className="mt-5 text-sm text-muted-foreground"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.0, duration: 0.8 }}
-      >
-        El POS que crece contigo y hace tu vida más fácil
-      </motion.p>
-    </>
+    </div>
   );
 }
 
 function HeroImage() {
   return (
     <motion.div
-      className="relative mx-auto flex w-full px-10 items-center justify-center"
+      className="relative mx-auto flex w-full px-10  items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 1.2, duration: 1, ease }}
@@ -131,7 +205,7 @@ function HeroImage() {
 export default function Hero2() {
   return (
     <section id="hero">
-      <div className="relative flex w-full flex-col items-center justify-start px-4 pt-32 sm:px-6 sm:pt-24 md:pt-32 lg:px-8">
+      <div className="relative flex w-full flex-col px-4 md:px-22 pt-32 sm:pt-24 md:pt-32">
         {/* <HeroPill /> */}
         <HeroTitles />
         <HeroCTA />

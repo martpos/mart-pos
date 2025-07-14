@@ -6,8 +6,10 @@
 
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { ArrowDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { buttonVariants } from "../ui/button";
 
 export default function Header() {
   const [addBorder, setAddBorder] = useState(false);
@@ -40,25 +42,26 @@ export default function Header() {
           <Icons.logotipo className="w-auto h-[20px]" />
         </Link>
 
-        {/* <div className="hidden lg:block">
+        <div>
           <div className="flex items-center ">
-            <nav className="mr-10">
+            {/* <nav className="mr-10">
               <Menu />
-            </nav>
+            </nav> */}
 
             <div className="gap-2 flex">
               <Link
-                href="/signup"
+                href="/#cta"
                 className={cn(
-                  buttonVariants({ variant: "default" }),
-                  "w-full sm:w-auto text-background flex gap-2"
+                  buttonVariants({ variant: "ghost", size: "lg" }),
+                  "w-full sm:w-auto flex gap-2"
                 )}
               >
-                Get Access
+                Acceso anticipado gratis
+                <ArrowDown />
               </Link>
             </div>
           </div>
-        </div> */}
+        </div>
         {/* <div className="mt-2 cursor-pointer block lg:hidden">
           <Drawer />
         </div> */}

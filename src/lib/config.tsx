@@ -3,23 +3,33 @@ import { Icons } from "@/components/icons";
 export const BLUR_FADE_DELAY = 0.15;
 
 export const siteConfig = {
-  name: "Mart POS",
-  description: "Tu tienda bajoControl en minutosCon Mart POS",
+  name: "MART POS",
+  description:
+    "Tu punto de venta ideal. listo en minutos. Fácil, rápido y para siempre.",
   url:
     process.env.NODE_ENV === "production"
       ? "https://martpos.app"
       : "http://localhost:3000",
   keywords: [
-    "SaaS",
+    "MartPOS",
+    "Sistema POS",
+    "Punto de venta para tiendas",
+    "POS para Colombia",
+    "POS en la nube",
+    "SaaS para tiendas",
+    "Sistema de facturación",
     "Next.js",
     "React",
     "Tailwind CSS",
-    "MartPOS",
-    "POS",
-    "Sistema de Punto de Venta",
+    "Software para negocios",
+    "Gestión de tiendas",
+    "Inventario y ventas",
+    "Caja registradora digital",
+    "POS moderno",
+    "POS con control de inventario",
   ],
   links: {
-    email: "support@martpos.app",
+    email: "contact@martpos.app",
     twitter: "https://twitter.com/magicuidesign",
     discord: "https://discord.gg/87p2vpsat5",
     github: "https://github.com/magicuidesign/magicui",

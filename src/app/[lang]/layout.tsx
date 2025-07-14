@@ -13,7 +13,11 @@ import "../globals.css";
 
 // import initTranslations from "@/i18n";
 
-export const metadata: Metadata = constructMetadata({});
+export const metadata: Metadata = constructMetadata({
+  title: "Mart Pos: Tu punto de venta ideal.",
+  description:
+    "Mart Pos es un sistema de punto de venta (POS) diseñado para pequeñas y medianas empresas, ofreciendo una solución integral para la gestión de ventas, inventario y clientes.",
+});
 
 export const viewport: Viewport = {
   colorScheme: "light",
