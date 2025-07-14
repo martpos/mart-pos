@@ -1,6 +1,7 @@
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FacebookPixel } from "@/components/pixel-facebook";
 import i18nConfig from "@/i18n-config";
 import { cn, constructMetadata } from "@/lib/utils";
 import { dir } from "i18next";
@@ -9,6 +10,7 @@ import { notFound } from "next/navigation";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
+
 // import initTranslations from "@/i18n";
 
 export const metadata: Metadata = constructMetadata({});
@@ -48,8 +50,23 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning dir={dir(lang)}>
       <head>
+        <FacebookPixel />
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+        <link
+          rel="icon"
+          type="image/png"
+          href="/favicon-96x96.png"
+          sizes="96x96"
+        />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href="/apple-touch-icon.png"
+        />
+        <link rel="manifest" href="/site.webmanifest" />
       </head>
       <body
         className={cn(
