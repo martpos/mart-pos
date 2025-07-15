@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
+import { GridPattern } from "@/components/magicui/grid-pattern";
 
 // import initTranslations from "@/i18n";
 
@@ -82,6 +83,17 @@ export default async function RootLayout({
           defaultTheme="light"
           enableSystem={false}
         >
+          <div className="absolute flex size-full items-center justify-center overflow-hidden">
+            <GridPattern
+              width={20}
+              height={20}
+              x={-1}
+              y={-1}
+              className={cn(
+                "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
+              )}
+            />
+          </div>
           <StrictMode>{children}</StrictMode>
           <ThemeToggle />
           <TailwindIndicator />

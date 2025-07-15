@@ -10,19 +10,14 @@ import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 
 import { leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@/components/ui/form";
-import { toast } from "sonner";
-import { z } from "zod";
-import { Input } from "../ui/input";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { z } from "zod";
+import { LineShadowText } from "../magicui/line-shadow-text";
+import { Input } from "../ui/input";
 
 const formSchema = z.object({
   email: z.string().email("Por favor ingresa un correo electrónico válido"),
@@ -51,7 +46,7 @@ function HeroPill() {
 
 function HeroTitles() {
   return (
-    <div className="flex w-full max-w-5xl flex-col space-y-4 overflow-hidden">
+    <div className="flex w-full max-w-3xl flex-col space-y-4 overflow-hidden">
       <motion.h1
         className="text-4xl text-left font-black leading-tight text-foreground sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
@@ -64,23 +59,36 @@ function HeroTitles() {
       >
         {[
           "Tu punto de venta ideal.",
-          "listo en minutos.",
-          "Fácil, rápido y para siempre.",
-        ].map((text, index) => (
-          <motion.span
-            key={index}
-            className="inline-block text-balance font-semibold"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              delay: index * 0.2,
-              ease,
-            }}
-          >
-            {text}
-          </motion.span>
-        ))}
+          "Listo en minutos.",
+          "Fácil, rápido.",
+        ].map((text, index) => {
+          // Si la frase contiene "rápido", reemplázala por una versión con <span>
+          const parts = text.includes("rápido") ? text.split("rápido") : [text];
+
+          return (
+            <motion.span
+              key={index}
+              className="inline-block text-balance font-semibold"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.8,
+                delay: index * 0.2,
+                ease,
+              }}
+            >
+              {parts.length > 1 ? (
+                <>
+                  {parts[0]}
+                  <LineShadowText>Rápido</LineShadowText>
+                  {parts[1]}
+                </>
+              ) : (
+                text
+              )}
+            </motion.span>
+          );
+        })}
       </motion.h1>
       <motion.p
         className="max-w-xl text-left text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
@@ -153,7 +161,7 @@ function HeroCTA() {
                   );
                   setIsLoading(false);
                 })}
-                className="flex w-full gap-2"
+                className="flex max-md:flex-col w-full gap-2"
               >
                 <FormField
                   control={form.control}
@@ -162,17 +170,17 @@ function HeroCTA() {
                     <FormItem>
                       <FormControl>
                         <Input
-                          className=" !w-full border-1 border-neutral-400 bg-white dark:bg-white shadow-none"
+                          className="lg:min-w-sm border-1 border-neutral-400 bg-white dark:bg-white shadow-none"
                           placeholder="Tu mejor correo electronico!"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button disabled={isLoading} type="submit">
-                  {isLoading ? "Uniendo..." : "Dame acceso gratis"}
+                <Button className="w-fit" disabled={isLoading} type="submit">
+                  {isLoading ? "Uniendo..." : "Unirme a la lista de espera"}
+                  {!isLoading && <ArrowRightIcon />}
                 </Button>
               </form>
             </Form>

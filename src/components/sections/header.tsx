@@ -31,7 +31,11 @@ export default function Header() {
   }, []);
 
   return (
-    <header className={"sticky top-0 z-50 py-2 bg-background/60 backdrop-blur"}>
+    <header
+      className={cn("sticky top-0 z-20 py-2  backdrop-blur-none", {
+        "bg-background/60  backdrop-blur-sm": addBorder,
+      })}
+    >
       <div className="flex px-3 md:px-22 justify-between items-center container">
         <Link
           href="/"
@@ -56,7 +60,7 @@ export default function Header() {
                   "w-full sm:w-auto flex gap-2"
                 )}
               >
-                Acceso anticipado gratis
+                Unirme gratis
                 <ArrowDown />
               </Link>
             </div>
