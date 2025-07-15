@@ -141,7 +141,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const body = error ? String(error?.message ?? "") : props.children;
 
   if (!body) {
-    return <p className="text-sm">Email</p>;
+    return <p className="text-sm opacity-0">Email</p>;
   }
 
   return (

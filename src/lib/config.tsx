@@ -30,10 +30,10 @@ export const siteConfig = {
   ],
   links: {
     email: "contact@martpos.app",
-    twitter: "https://twitter.com/magicuidesign",
-    discord: "https://discord.gg/87p2vpsat5",
-    github: "https://github.com/magicuidesign/magicui",
-    instagram: "https://instagram.com/magicuidesign/",
+    // twitter: "https://twitter.com/magicuidesign",
+    // discord: "https://discord.gg/87p2vpsat5",
+    // github: "https://github.com/magicuidesign/magicui",
+    // instagram: "https://instagram.com/magicuidesign/",
   },
   header: [
     {
@@ -262,7 +262,8 @@ export const siteConfig = {
     {
       title: "Producto",
       links: [
-        { href: "#features", text: "Funciones", icon: null },
+        { href: "/", text: "Sistema POS", icon: null },
+        { href: "/#features", text: "Funciones", icon: null },
         // { href: "#", text: "Precios", icon: null },
         // { href: "#", text: "Documentación", icon: null },
       ],
@@ -272,6 +273,16 @@ export const siteConfig = {
       links: [
         // { href: "#", text: "Sobre nosotros", icon: null },
         { href: "/blog", text: "Blog", icon: null },
+        {
+          href: "https://www.facebook.com/profile.php?id=61578145828096",
+          text: "Facebook",
+          icon: null,
+        },
+        {
+          href: "https://www.instagram.com/mart.pos/",
+          text: "Instagram",
+          icon: null,
+        },
       ],
     },
     {

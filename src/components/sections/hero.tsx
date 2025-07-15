@@ -91,7 +91,7 @@ function HeroTitles() {
         })}
       </motion.h1>
       <motion.p
-        className="max-w-xl text-left text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
+        className="max-w-2xl text-left text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
@@ -100,8 +100,8 @@ function HeroTitles() {
           ease,
         }}
       >
-        Controla inventario, ventas y reportes desde cualquier lugar. No se
-        requiere instalación complicada.
+        Únete y sé de los primeros en probar Mart POS. Controla tu tienda sin
+        complicaciones: inventario, ventas y reportes desde cualquier lugar.
       </motion.p>
     </div>
   );
