@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
@@ -57,13 +57,11 @@ function HeroTitles() {
           staggerChildren: 0.2,
         }}
       >
-        {[
-          "Tu punto de venta ideal.",
-          "Listo en minutos.",
-          "Fácil, rápido.",
-        ].map((text, index) => {
+        {["Tu tienda bajo control.", "En minutos."].map((text, index) => {
           // Si la frase contiene "rápido", reemplázala por una versión con <span>
-          const parts = text.includes("rápido") ? text.split("rápido") : [text];
+          const parts = text.includes("minutos")
+            ? text.split("minutos")
+            : [text];
 
           return (
             <motion.span
@@ -80,7 +78,7 @@ function HeroTitles() {
               {parts.length > 1 ? (
                 <>
                   {parts[0]}
-                  <LineShadowText>Rápido</LineShadowText>
+                  <LineShadowText>minutos</LineShadowText>
                   {parts[1]}
                 </>
               ) : (
@@ -100,8 +98,8 @@ function HeroTitles() {
           ease,
         }}
       >
-        Únete y sé de los primeros en probar Mart POS. Controla tu tienda sin
-        complicaciones: inventario, ventas y reportes desde cualquier lugar.
+        Mart POS te ayuda a vender mas y trabajar menos. LLeva tus ventas,
+        productos e inventario desde cualquier lugar.
       </motion.p>
     </div>
   );
@@ -170,23 +168,32 @@ function HeroCTA() {
                     <FormItem>
                       <FormControl>
                         <Input
-                          className="lg:min-w-sm border-1 border-neutral-400 bg-white dark:bg-white shadow-none"
-                          placeholder="Tu mejor correo electronico!"
+                          className="lg:min-w-sm bg-muted shadow-none border-1 border-neutral-300"
+                          placeholder="Ingresa tu correo electrónico"
                           {...field}
                         />
                       </FormControl>
                     </FormItem>
                   )}
                 />
-                <Button className="w-fit" disabled={isLoading} type="submit">
-                  {isLoading ? "Uniendo..." : "Unirme a la lista de espera"}
+                <Button disabled={isLoading} type="submit">
+                  {isLoading ? "Uniendo..." : "Quiero probarlo ahora"}
                   {!isLoading && <ArrowRightIcon />}
+                  {isLoading && <Loader className="animate-spin" />}
                 </Button>
               </form>
             </Form>
           </div>
         </div>
       </motion.div>
+      <motion.p
+        className="mt-5 max-w-md text-sm text-muted-foreground"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.0, duration: 0.8 }}
+      >
+        Beneficios exclusivos para los primeros en registrarse.
+      </motion.p>
     </div>
   );
 }
