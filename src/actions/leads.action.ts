@@ -2,10 +2,10 @@
 
 import { supabase } from "@/lib/supabase";
 
-export async function leadsAction(values: FormData) {
+export async function leadsAction(email: string) {
   const { data, error } = await supabase
     .from("leads")
-    .insert([{ email: values.get("email") }])
+    .insert([{ email }])
     .select();
 
   if (error) {
@@ -15,6 +15,7 @@ export async function leadsAction(values: FormData) {
       data: null,
     };
   }
+
   if (data) {
     console.log("Lead inserted successfully:", data);
     return {
