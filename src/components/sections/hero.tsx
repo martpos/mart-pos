@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { LineShadowText } from "../magicui/line-shadow-text";
 import { Input } from "../ui/input";
+import { siteConfig } from "@/lib/config";
 
 const formSchema = z.object({
   email: z.string().email("Por favor ingresa un correo electrónico válido"),
@@ -135,11 +136,21 @@ function HeroCTA() {
                     return;
                   }
 
-                  const response = await leadsAction(
-                    new FormData(document.querySelector("form")!)
-                  );
+                  const response = await leadsAction(values.email);
 
                   if (response?.data) {
+                    console.log("Sending welcome email to:", values.email);
+                    try {
+                      await fetch(`${siteConfig.url}/es/api/send-welcome`, {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ email: values.email }),
+                      });
+                    } catch (error) {
+                      console.error("Error sending welcome email:", error);
+                    }
                     toast.success(
                       "¡Te has unido a la lista de espera con éxito!"
                     );
