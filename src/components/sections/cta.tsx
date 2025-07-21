@@ -53,7 +53,7 @@ export default function CtaSection() {
                   return;
                 }
 
-                const response = await leadsAction(values.email);
+                const response = await leadsAction(values.email, 2);
 
                 if (response?.data) {
                   console.log("Sending welcome email to:", values.email);

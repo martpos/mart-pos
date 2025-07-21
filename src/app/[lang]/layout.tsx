@@ -1,7 +1,8 @@
+/* eslint-disable @next/next/no-img-element */
+/* eslint-disable jsx-a11y/alt-text */
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { FacebookPixel } from "@/components/pixel-facebook";
 import i18nConfig from "@/i18n-config";
 import { cn, constructMetadata } from "@/lib/utils";
 import { dir } from "i18next";
@@ -11,6 +12,10 @@ import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
 import { GridPattern } from "@/components/magicui/grid-pattern";
+import dynamic from "next/dynamic";
+const PixelTracker = dynamic(() => import("../../lib/pixel-tracker"), {
+  ssr: false,
+});
 
 // import initTranslations from "@/i18n";
 
@@ -55,7 +60,6 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning dir={dir(lang)}>
       <head>
-        <FacebookPixel />
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
         <link
@@ -72,12 +76,41 @@ export default async function RootLayout({
           href="/apple-touch-icon.png"
         />
         <link rel="manifest" href="/site.webmanifest" />
+        {/* Meta Pixel Code */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?                         
+              n.callMethod.apply(n,arguments):n.queue.push   
+              (arguments)}; if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!
+              0;n.version='2.0';n.queue=[];t=b.createElement(e);
+              t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window, document,
+              'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '621085610520018');
+              fbq('track', 'PageView');
+            `,
+          }}
+        />
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=621085610520018&ev=
+            PageView&noscript=1"
+          />
+        </noscript>
+        {/* End Meta Pixel Code */}
       </head>
       <body
         className={cn(
           "min-h-screen bg-background antialiased w-full mx-auto scroll-smooth"
         )}
       >
+        <PixelTracker />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
