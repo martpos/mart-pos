@@ -1,13 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-
 import { cn } from "@/lib/utils";
 import { ArrowRightIcon, Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
-
 import { leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
@@ -26,25 +24,6 @@ const formSchema = z.object({
 
 const ease = [0.16, 1, 0.3, 1];
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function HeroPill() {
-  return (
-    <div className="z-10 flex items-center justify-center">
-      <div
-        className={cn(
-          "group rounded-full border border-black/5 bg-neutral-100 text-sm text-white transition-all ease-in hover:cursor-pointer hover:bg-neutral-200 dark:border-white/5 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-        )}
-      >
-        <AnimatedShinyText className="inline-flex items-center justify-center py-1 px-4 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          <Link href="/blog/introducing-mart-pos">Presentamos Mart POS</Link>
-
-          <ArrowRightIcon className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-        </AnimatedShinyText>
-      </div>
-    </div>
-  );
-}
-
 function HeroTitles() {
   return (
     <div className="flex w-full max-w-3xl flex-col space-y-4 overflow-hidden">
@@ -52,18 +31,10 @@ function HeroTitles() {
         className="text-4xl text-left font-black leading-tight text-foreground sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
-        transition={{
-          duration: 1,
-          ease,
-          staggerChildren: 0.2,
-        }}
+        transition={{ duration: 1, ease, staggerChildren: 0.2 }}
       >
-        {["Tu tienda bajo control.", "En minutos."].map((text, index) => {
-          // Si la frase contiene "rápido", reemplázala por una versión con <span>
-          const parts = text.includes("minutos")
-            ? text.split("minutos")
-            : [text];
-
+        {["Control total de tu tienda.", "Sin complicaciones."].map((text, index) => {
+          const parts = text.includes("minutos") ? text.split("minutos") : [text];
           return (
             <motion.span
               key={index}
@@ -99,8 +70,7 @@ function HeroTitles() {
           ease,
         }}
       >
-        Mart POS te ayuda a vender mas y trabajar menos. LLeva tus ventas,
-        productos e inventario desde cualquier lugar.
+        Mart POS centraliza todo: ventas, productos e inventario. Gestiona tu tienda desde donde estés y sin enredos.
       </motion.p>
     </div>
   );
@@ -128,7 +98,6 @@ function HeroCTA() {
               <form
                 onSubmit={form.handleSubmit(async (values) => {
                   setIsLoading(true);
-
                   const parsed = formSchema.safeParse(values);
                   if (!parsed.success) {
                     toast.error(parsed.error.errors[0].message);
@@ -151,9 +120,7 @@ function HeroCTA() {
                     } catch (error) {
                       console.error("Error sending welcome email:", error);
                     }
-                    toast.success(
-                      "¡Te has unido a la lista de espera con éxito!"
-                    );
+                    toast.success("¡Te has unido a la lista de espera con éxito!");
                     form.reset();
                     setIsLoading(false);
                     return;
@@ -165,9 +132,7 @@ function HeroCTA() {
                     return;
                   }
 
-                  toast.error(
-                    "Ocurrió un error al unirte a la lista de espera."
-                  );
+                  toast.error("Ocurrió un error al unirte a la lista de espera.");
                   setIsLoading(false);
                 })}
                 className="flex max-md:flex-col w-full gap-2"
@@ -180,7 +145,7 @@ function HeroCTA() {
                       <FormControl>
                         <Input
                           className="lg:min-w-sm bg-muted shadow-none border-1 border-neutral-300"
-                          placeholder="Ingresa tu correo electrónico"
+                          placeholder="Tu correo aquí"
                           {...field}
                         />
                       </FormControl>
@@ -188,7 +153,7 @@ function HeroCTA() {
                   )}
                 />
                 <Button disabled={isLoading} type="submit">
-                  {isLoading ? "Uniendo..." : "Quiero probarlo ahora"}
+                  {isLoading ? "Uniendo..." : "Probar Mart POS"}
                   {!isLoading && <ArrowRightIcon />}
                   {isLoading && <Loader className="animate-spin" />}
                 </Button>
@@ -203,7 +168,7 @@ function HeroCTA() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.0, duration: 0.8 }}
       >
-        Beneficios exclusivos para los primeros en registrarse.
+        ¡Acceso anticipado y promociones exclusivas si te registras ahora!
       </motion.p>
     </div>
   );
@@ -212,7 +177,7 @@ function HeroCTA() {
 function HeroImage() {
   return (
     <motion.div
-      className="relative mx-auto flex w-full px-10  items-center justify-center"
+      className="relative mx-auto flex w-full px-10 items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 1.2, duration: 1, ease }}
@@ -232,7 +197,6 @@ export default function Hero2() {
   return (
     <section id="hero">
       <div className="relative flex w-full flex-col px-4 md:px-22 pt-32 sm:pt-24 md:pt-32">
-        {/* <HeroPill /> */}
         <HeroTitles />
         <HeroCTA />
         <HeroImage />
