@@ -3,7 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import ReactPixel from "react-facebook-pixel";
 
-const handleLead = (number_form: number) => {
+export const handleLead = (number_form: number) => {
   ReactPixel.track("Lead", {
     content_name: `Mart POS Waitlist Form ${number_form}`,
     value: 0,
@@ -11,8 +11,7 @@ const handleLead = (number_form: number) => {
   });
 };
 
-export async function leadsAction(email: string, number_form: number) {
-  handleLead(number_form);
+export async function leadsAction(email: string) {
   const { data, error } = await supabase
     .from("leads")
     .insert([{ email }])

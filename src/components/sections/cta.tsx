@@ -1,6 +1,6 @@
 "use client";
 
-import { leadsAction } from "@/actions/leads.action";
+import { handleLead, leadsAction } from "@/actions/leads.action";
 import Section from "@/components/section";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,7 +53,7 @@ export default function CtaSection() {
                   return;
                 }
 
-                const response = await leadsAction(values.email, 2);
+                const response = await leadsAction(values.email);
 
                 if (response?.data) {
                   console.log("Sending welcome email to:", values.email);
@@ -103,7 +103,11 @@ export default function CtaSection() {
                   </FormItem>
                 )}
               />
-              <Button disabled={isLoading} type="submit">
+              <Button
+                onClick={() => handleLead(1)}
+                disabled={isLoading}
+                type="submit"
+              >
                 {isLoading ? "Uniendo..." : "Acceso exclusivo"}
               </Button>
             </form>

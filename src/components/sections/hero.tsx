@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 
-import { leadsAction } from "@/actions/leads.action";
+import { handleLead, leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -136,7 +136,7 @@ function HeroCTA() {
                     return;
                   }
 
-                  const response = await leadsAction(values.email, 1);
+                  const response = await leadsAction(values.email);
 
                   if (response?.data) {
                     console.log("Sending welcome email to:", values.email);
@@ -187,7 +187,11 @@ function HeroCTA() {
                     </FormItem>
                   )}
                 />
-                <Button disabled={isLoading} type="submit">
+                <Button
+                  onClick={() => handleLead(1)}
+                  disabled={isLoading}
+                  type="submit"
+                >
                   {isLoading ? "Uniendo..." : "Quiero probarlo ahora"}
                   {!isLoading && <ArrowRightIcon />}
                   {isLoading && <Loader className="animate-spin" />}
