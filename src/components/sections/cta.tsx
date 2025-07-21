@@ -1,6 +1,6 @@
 "use client";
 
-import { handleLead, leadsAction } from "@/actions/leads.action";
+import { leadsAction } from "@/actions/leads.action";
 import Section from "@/components/section";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,13 +10,13 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import { siteConfig } from "@/lib/config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Input } from "../ui/input";
-import { siteConfig } from "@/lib/config";
 
 const formSchema = z.object({
   email: z.string().email("Por favor ingresa un correo electrónico válido"),
@@ -103,11 +103,7 @@ export default function CtaSection() {
                   </FormItem>
                 )}
               />
-              <Button
-                onClick={() => handleLead(1)}
-                disabled={isLoading}
-                type="submit"
-              >
+              <Button disabled={isLoading} type="submit">
                 {isLoading ? "Uniendo..." : "Acceso exclusivo"}
               </Button>
             </form>

@@ -8,9 +8,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 
-import { handleLead, leadsAction } from "@/actions/leads.action";
+import { leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { siteConfig } from "@/lib/config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -18,7 +19,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { LineShadowText } from "../magicui/line-shadow-text";
 import { Input } from "../ui/input";
-import { siteConfig } from "@/lib/config";
 
 const formSchema = z.object({
   email: z.string().email("Por favor ingresa un correo electrónico válido"),
@@ -187,11 +187,7 @@ function HeroCTA() {
                     </FormItem>
                   )}
                 />
-                <Button
-                  onClick={() => handleLead(1)}
-                  disabled={isLoading}
-                  type="submit"
-                >
+                <Button disabled={isLoading} type="submit">
                   {isLoading ? "Uniendo..." : "Quiero probarlo ahora"}
                   {!isLoading && <ArrowRightIcon />}
                   {isLoading && <Loader className="animate-spin" />}
