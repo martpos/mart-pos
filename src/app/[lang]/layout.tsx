@@ -98,7 +98,7 @@ export default async function RootLayout({
             width="1"
             style={{ display: "none" }}
             alt={"facebook pixel no script image"}
-            src="https://www.facebook.com/tr?id=1002246091049642&ev=PageView&noscript=1"
+            src="https://www.facebook.com/tr?id=621085610520018&ev=PageView&noscript=1"
           />
         </noscript>
         <ThemeProvider
