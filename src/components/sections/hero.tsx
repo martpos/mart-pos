@@ -1,11 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 import { ArrowRightIcon, Loader } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 import { leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
@@ -34,7 +31,7 @@ function HeroTitles() {
         transition={{ duration: 1, ease, staggerChildren: 0.2 }}
       >
         {["Control total de tu tienda.", "Sin complicaciones."].map((text, index) => {
-          const parts = text.includes("minutos") ? text.split("minutos") : [text];
+          const parts = text.includes("complicaciones") ? text.split("complicaciones") : [text];
           return (
             <motion.span
               key={index}
@@ -50,7 +47,7 @@ function HeroTitles() {
               {parts.length > 1 ? (
                 <>
                   {parts[0]}
-                  <LineShadowText>minutos</LineShadowText>
+                  <LineShadowText>complicaciones</LineShadowText>
                   {parts[1]}
                 </>
               ) : (
