@@ -5,31 +5,31 @@ import { Settings, CloudOff, LayoutTemplate } from "lucide-react";
 
 const problems = [
   {
-    title: "Complejidad de Configuración",
+    title: "Instalación y configuración complicadas",
     description:
-      "La mayoría de los sistemas POS requieren instalación específica por dispositivo, configuración técnica e incluso instalación presencial. Esto retrasa la puesta en marcha y genera frustración en los propietarios.",
+      "Muchos POS requieren técnicos, instalaciones locales o hardware específico. Mart POS funciona 100% en la nube — listo para usar desde cualquier dispositivo.",
     icon: Settings,
   },
   {
-    title: "Sin Sincronización en la Nube",
+    title: "No se adapta a tu tipo de producto",
     description:
-      "Sin sincronización en la nube, las actualizaciones realizadas en un terminal no se reflejan en los demás. Esto genera trabajo duplicado, desajustes en el inventario y caos operativo entre dispositivos.",
-    icon: CloudOff,
+      "La mayoría de sistemas POS no entienden que vendes por peso, cajas o variantes. Mart POS se adapta a productos estándar, a granel, unit/box o con tallas y colores.",
+    icon: LayoutTemplate,
   },
   {
-    title: "Estructura de Productos Rígida",
+    title: "Sin sincronización entre dispositivos o sucursales",
     description:
-      "La mayoría de los sistemas POS imponen un esquema de productos fijo. Ya sea que vendas por peso, ofrezcas paquetes o uses unidades especiales — tu sistema debe adaptarse a ti, no al revés.",
-    icon: LayoutTemplate,
+      "Los cambios no se reflejan en tiempo real, causando errores de inventario y ventas. Mart POS sincroniza todo automáticamente en la nube, en todas tus tiendas.",
+    icon: CloudOff,
   },
 ];
 
 export default function Component() {
   return (
     <Section
-      title="Problema"
-      subtitle="Qué está mal con los POS actuales"
-      description="Los sistemas antiguos generan más problemas de los que resuelven. Estas son las principales barreras para la mayoría de los negocios."
+      title="¿Por qué los POS tradicionales ya no funcionan?"
+      subtitle="Los problemas que afectan tus ventas y operación"
+      description="La mayoría de sistemas POS están desactualizados, son rígidos o demasiado técnicos. Aquí te mostramos los errores más comunes y cómo Mart POS los resuelve desde el primer día."
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
         {problems.map((problem, index) => (

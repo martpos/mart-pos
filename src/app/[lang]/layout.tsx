@@ -12,6 +12,8 @@ import Script from "next/script";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
+import { TranslationsProvider } from "@/components/translation-provider";
+import initTranslations from "@/i18n";
 
 // import initTranslations from "@/i18n";
 
@@ -46,8 +48,8 @@ export default async function RootLayout({
 }>) {
   const allParams = await params;
   const lang = allParams.lang ?? "es";
-  // const namespaces = ["home"];
-  // const { resources } = await initTranslations(lang, namespaces);
+  const namespaces = ["landing"];
+  const { resources } = await initTranslations(lang, namespaces);
 
   if (!i18nConfig.locales.includes(lang)) {
     notFound();
@@ -101,27 +103,33 @@ export default async function RootLayout({
             src="https://www.facebook.com/tr?id=621085610520018&amp;ev=PageView&amp;noscript=1"
           />
         </noscript>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
+        <TranslationsProvider
+          namespaces={namespaces}
+          locale={lang}
+          resources={resources}
         >
-          <div className="absolute flex size-full items-center justify-center overflow-hidden">
-            <GridPattern
-              width={20}
-              height={20}
-              x={-1}
-              y={-1}
-              className={cn(
-                "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
-              )}
-            />
-          </div>
-          <StrictMode>{children}</StrictMode>
-          <ThemeToggle />
-          <TailwindIndicator />
-          <Toaster richColors />
-        </ThemeProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem={false}
+          >
+            <div className="absolute flex size-full items-center justify-center overflow-hidden">
+              <GridPattern
+                width={20}
+                height={20}
+                x={-1}
+                y={-1}
+                className={cn(
+                  "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
+                )}
+              />
+            </div>
+            <StrictMode>{children}</StrictMode>
+            <ThemeToggle />
+            <TailwindIndicator />
+            <Toaster richColors />
+          </ThemeProvider>
+        </TranslationsProvider>
       </body>
     </html>
   );

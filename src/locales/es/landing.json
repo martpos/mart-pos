@@ -1,1 +1,25 @@
-{}
+{
+  "hero": {
+    "pill": {
+      "text": "Presentamos Mart POS"
+    },
+    "titles": {
+      "line1": "Tu tienda bajo control.",
+      "line2": "En minutos."
+    },
+    "description": "Mart POS te ayuda a vender más y trabajar menos. Lleva tus ventas, productos e inventario desde cualquier lugar.",
+    "form": {
+      "placeholder": "Ingresa tu correo electrónico",
+      "button": {
+        "default": "Quiero probarlo ahora",
+        "loading": "Uniendo..."
+      },
+      "success": "¡Te has unido a la lista de espera con éxito!",
+      "already": "Ya estás en la lista de espera.",
+      "error": "Ocurrió un error al unirte a la lista de espera.",
+      "invalid_email": "Por favor ingresa un correo electrónico válido"
+    },
+    "footer_note": "Beneficios exclusivos para los primeros en registrarse.",
+    "image_alt": "Panel de control"
+  }
+}

@@ -1,1 +1,25 @@
-{}
+{
+  "hero": {
+    "pill": {
+      "text": "Introducing Mart POS"
+    },
+    "titles": {
+      "line1": "Take control of your store.",
+      "line2": "In just minutes."
+    },
+    "description": "Mart POS helps you sell more and manage less. Track sales, inventory, and products from anywhere.",
+    "form": {
+      "placeholder": "Enter your email address",
+      "button": {
+        "default": "Get early access",
+        "loading": "Joining..."
+      },
+      "success": "You’ve successfully joined the waitlist!",
+      "already": "You’re already on the waitlist.",
+      "error": "Something went wrong while joining the waitlist.",
+      "invalid_email": "Please enter a valid email address"
+    },
+    "footer_note": "Exclusive benefits for early sign-ups.",
+    "image_alt": "Dashboard preview"
+  }
+}
