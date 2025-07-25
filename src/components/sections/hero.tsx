@@ -51,7 +51,6 @@ function HeroTitles() {
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
         transition={{ duration: 1, ease, staggerChildren: 0.2 }}
-        transition={{ duration: 1, ease, staggerChildren: 0.2 }}
       >
         {[t("titles.line1"), t("titles.line2")].map((text, index) => {
           const parts = text.includes("minutos")
@@ -203,7 +202,6 @@ function HeroImage() {
 
   return (
     <motion.div
-      className="relative mx-auto flex w-full px-10 items-center justify-center"
       className="relative mx-auto flex w-full px-10 items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
