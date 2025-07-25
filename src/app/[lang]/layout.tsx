@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isEs = lang === "es";
 
   const baseUrl = siteConfig.url;
-  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/`;
+  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
 
   const metadata = constructMetadata({
     title: isEs
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: fullUrl,
       languages: {
-        en: `${baseUrl}/`,
+        en: `${baseUrl}/en`,
         es: `${baseUrl}/es`,
       },
     },
@@ -121,7 +121,7 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning dir={dir(lang)}>
       <head>
-        <link rel="alternate" hrefLang="en" href={`${urlBase}/`} />
+        <link rel="alternate" hrefLang="en" href={`${urlBase}/en`} />
         <link rel="alternate" hrefLang="es" href={`${urlBase}/es`} />
         <link rel="alternate" hrefLang="x-default" href={urlBase} />
         <link rel="preconnect" href="https://rsms.me/" />
