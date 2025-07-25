@@ -18,6 +18,7 @@ const i18nConfig: Config = {
   locales: ["en", "es"],
   defaultLocale: "en",
   basePath: "/",
+  noPrefix:true,
   localeDetector: (request: NextRequest) => {
     const acceptLanguage =
       request.headers.get("accept-language") || "en-US,en;q=0.5";
