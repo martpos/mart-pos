@@ -7,15 +7,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const headersList = headers();
   const domain = (await headersList).get("host") as string;
   const protocol = "https";
+  const baseUrl = `${protocol}://${domain}`;
+  const now = new Date();
 
-  return [
+  const basePages = [
     {
-      url: `${protocol}://${domain}`,
-      lastModified: new Date(),
+      url: `${baseUrl}/`,
+      lastModified: now,
     },
-    ...allPosts.map((post) => ({
-      url: `${protocol}://${domain}/blog/${post.slug}`,
-      lastModified: new Date(),
-    })),
+    {
+      url: `${baseUrl}/es`,
+      lastModified: now,
+    },
   ];
+
+  const blogPosts = allPosts.flatMap((post) => {
+    const slug = post.slug;
+    return [
+      {
+        url: `${baseUrl}/blog/${slug}`,
+        lastModified: now,
+      },
+      {
+        url: `${baseUrl}/es/blog/${slug}`,
+        lastModified: now,
+      },
+    ];
+  });
+
+  return [...basePages, ...blogPosts];
 }

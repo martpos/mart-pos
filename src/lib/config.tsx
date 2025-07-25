@@ -173,86 +173,79 @@ export const siteConfig = {
   ],
   faqs: [
     {
-      question: "¿Qué es Mart POS y para qué sirve?",
+      question: "¿Qué es Mart POS?",
       answer: (
         <span>
-          Mart POS es un sistema moderno y basado en la nube que facilita la
-          gestión de tu negocio. Con él puedes controlar inventarios, ventas y
-          operaciones desde cualquier dispositivo, sin complicaciones técnicas
-          ni necesidad de hardware caro.
+          Es un sistema de punto de venta moderno y en la nube. Te permite
+          vender, gestionar tu inventario y controlar tu tienda desde cualquier
+          dispositivo, sin instalaciones complicadas ni hardware costoso.
         </span>
       ),
     },
     {
-      question: "¿Cómo puedo empezar a usar Mart POS?",
+      question: "¿Cómo empiezo a usarlo?",
       answer: (
         <span>
-          Solo necesitas registrarte, crear tu inventario, configurar tu caja
-          registradora y empezar a vender. Todo está diseñado para que puedas
-          manejar tu negocio fácilmente, sin complicaciones ni procesos largos.
+          Solo regístrate, carga tus productos, crea una caja registradora y
+          empieza a vender. Todo está diseñado para que puedas comenzar sin
+          ayuda técnica ni capacitación.
         </span>
       ),
     },
     {
-      question: "¿Para qué tipos de negocios es adecuado Mart POS?",
+      question: "¿Qué tipo de negocios pueden usar Mart POS?",
       answer: (
         <span>
-          Mart POS está pensado para negocios que venden productos físicos, como
-          tiendas de ropa, ferreterías, panaderías, farmacias y supermercados
-          pequeños. No está diseñado para restaurantes ni para negocios que solo
-          ofrecen servicios.
+          Está pensado para tiendas físicas que venden productos: ropa,
+          abarrotes, panaderías, ferreterías, farmacias y más. No es para
+          restaurantes ni servicios.
         </span>
       ),
     },
     {
-      question: "¿Necesito ser un experto en tecnología para usar Mart POS?",
+      question: "¿Necesito conocimientos técnicos?",
       answer: (
         <span>
-          No, para nada. Mart POS es muy fácil e intuitivo, pensado para que
-          cualquier persona, sin importar su nivel técnico, pueda usarlo desde
-          el primer día y administrar su negocio sin complicaciones.
+          No. Mart POS es simple e intuitivo. Lo puede usar cualquier persona
+          desde el primer día, sin ser experto en tecnología.
         </span>
       ),
     },
     {
-      question: "¿Cómo protege Mart POS la seguridad de mis datos?",
+      question: "¿Qué tan seguros están mis datos?",
       answer: (
         <span>
-          Todos tus datos, incluyendo productos, ventas e inventarios, se
-          almacenan de forma segura en la nube. Además, se sincronizan
-          automáticamente en todos tus dispositivos para que tengas acceso
-          rápido y seguro desde cualquier lugar.
+          Tus datos se almacenan de forma segura en la nube. Todo se sincroniza
+          automáticamente para que accedas desde cualquier lugar con total
+          seguridad.
         </span>
       ),
     },
     {
-      question: "¿Mart POS funciona sin conexión a internet?",
+      question: "¿Funciona sin internet?",
       answer: (
         <span>
-          Mart POS está diseñado principalmente para funcionar con conexión a
-          internet, ya que depende de la nube para sincronizar datos. Sin
-          embargo, estamos trabajando para mejorar la experiencia en modos con
-          conectividad limitada.
+          Mart POS requiere internet para funcionar correctamente. Sin embargo,
+          estamos trabajando en un modo limitado sin conexión para ciertas
+          funciones clave.
         </span>
       ),
     },
     {
-      question: "¿Puedo usar Mart POS en varios dispositivos al mismo tiempo?",
+      question: "¿Puedo usarlo en varios dispositivos a la vez?",
       answer: (
         <span>
-          Sí, Mart POS sincroniza en tiempo real todos tus dispositivos, por lo
-          que puedes operar con varias cajas registradoras o dispositivos sin
-          perder información ni duplicar trabajo.
+          Sí. Puedes tener múltiples cajas registradoras funcionando al mismo
+          tiempo, todas sincronizadas en tiempo real.
         </span>
       ),
     },
     {
-      question: "¿Ofrecen soporte si tengo dudas o problemas?",
+      question: "¿Tienen soporte técnico?",
       answer: (
         <span>
-          Claro, contamos con un equipo de soporte listo para ayudarte vía
-          correo electrónico y chat para que puedas resolver cualquier duda o
-          inconveniente rápidamente.
+          Sí, ofrecemos soporte por correo y chat para ayudarte cuando lo
+          necesites. Nuestro equipo está listo para asistirte.
         </span>
       ),
     },

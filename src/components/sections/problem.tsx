@@ -1,35 +1,39 @@
+"use client";
+
 import BlurFade from "@/components/magicui/blur-fade";
 import Section from "@/components/section";
 import { Card, CardContent } from "@/components/ui/card";
 import { Settings, CloudOff, LayoutTemplate } from "lucide-react";
-
-const problems = [
-  {
-    title: "Instalación y configuración complicadas",
-    description:
-      "Muchos POS requieren técnicos, instalaciones locales o hardware específico. Mart POS funciona 100% en la nube — listo para usar desde cualquier dispositivo.",
-    icon: Settings,
-  },
-  {
-    title: "No se adapta a tu tipo de producto",
-    description:
-      "La mayoría de sistemas POS no entienden que vendes por peso, cajas o variantes. Mart POS se adapta a productos estándar, a granel, unit/box o con tallas y colores.",
-    icon: LayoutTemplate,
-  },
-  {
-    title: "Sin sincronización entre dispositivos o sucursales",
-    description:
-      "Los cambios no se reflejan en tiempo real, causando errores de inventario y ventas. Mart POS sincroniza todo automáticamente en la nube, en todas tus tiendas.",
-    icon: CloudOff,
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export default function Component() {
+  const { t } = useTranslation(undefined, {
+    keyPrefix: "problem",
+  });
+
+  const problems = [
+    {
+      title: t("problems.0.title"),
+      description: t("problems.0.description"),
+      icon: Settings,
+    },
+    {
+      title: t("problems.1.title"),
+      description: t("problems.1.description"),
+      icon: LayoutTemplate,
+    },
+    {
+      title: t("problems.2.title"),
+      description: t("problems.2.description"),
+      icon: CloudOff,
+    },
+  ];
+
   return (
     <Section
-      title="¿Por qué los POS tradicionales ya no funcionan?"
-      subtitle="Los problemas que afectan tus ventas y operación"
-      description="La mayoría de sistemas POS están desactualizados, son rígidos o demasiado técnicos. Aquí te mostramos los errores más comunes y cómo Mart POS los resuelve desde el primer día."
+      title={t("title")}
+      subtitle={t("subtitle")}
+      description={t("description")}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
         {problems.map((problem, index) => (

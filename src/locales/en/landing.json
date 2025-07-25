@@ -21,5 +21,108 @@
     },
     "footer_note": "Exclusive benefits for early sign-ups.",
     "image_alt": "Dashboard preview"
+  },
+  "problem": {
+    "title": "Why Traditional POS Systems No Longer Work",
+    "subtitle": "The challenges affecting your sales and operations",
+    "description": "Most POS systems are outdated, inflexible, or too technical. Here are the most common pitfalls — and how Mart POS solves them from day one.",
+    "problems": [
+      {
+        "title": "Complicated Setup and Installation",
+        "description": "Many POS systems require technicians, on-site installations, or special hardware. Mart POS is 100% cloud-based ready to use on any device instantly."
+      },
+      {
+        "title": "Doesn’t Fit Your Product Types",
+        "description": "Most POS systems don’t accommodate sales by weight, packages, or variants. Mart POS adapts to standard items, bulk sales, unit/box, and variants like size and color."
+      },
+      {
+        "title": "No Real-Time Sync Across Devices or Locations",
+        "description": "Changes don’t update in real time, causing inventory and sales errors. Mart POS automatically syncs everything in the cloud across all your stores."
+      }
+    ]
+  },
+  "solution": {
+    "title": "Your store, fully in control",
+    "subtitle": "A flexible system, ready in minutes",
+    "description": "Mart POS simplifies your operation from day one. No complicated installations, no technicians needed, and everything you need to sell, manage inventory, and grow.",
+    "features": [
+      {
+        "title": "Get started in minutes",
+        "description": "Mart POS requires no technicians or complicated installations. Once you create your account, you can start selling, managing inventory, and running your store — all from your browser."
+      },
+      {
+        "title": "Everything synced in real-time",
+        "description": "When you update products, prices, or inventory on one register, it instantly reflects on all others. Mart POS keeps your stores and devices perfectly connected without effort."
+      },
+      {
+        "title": "Products your way",
+        "description": "Whether you sell by unit, packages, weight, or variants like size or color, Mart POS offers ready-made structures that fit your real inventory."
+      },
+      {
+        "title": "Works for any type of store",
+        "description": "Whether you sell clothing, food, spare parts, or tools, Mart POS adapts to your operation. Manage multiple branches, users, and view real-time reports."
+      }
+    ]
+  },
+  "how-it-works": {
+    "title": "Start Selling Today",
+    "subtitle": "Just 3 Easy Steps",
+    "description": "With Mart POS, no long trainings or complex setups. Just create your account, set up your store, and start ringing sales.",
+    "0": {
+      "title": "1. Create Your Inventory",
+      "content": "Add all your products in minutes. Mart POS lets you register prices, stock, variants, and special types like bulk or boxed products, hassle-free.",
+      "imageAlt": "Inventory illustration"
+    },
+    "1": {
+      "title": "2. Activate Your Cash Register",
+      "content": "Set up your first sales register and link it to your inventory. You can run multiple registers simultaneously, all cloud-connected with no sync errors.",
+      "imageAlt": "Cash register illustration"
+    },
+    "2": {
+      "title": "3. Start Selling Instantly",
+      "content": "Access the sales interface from any device. Search, scan, and sell your products easily. Designed to be fast, clear, and with zero learning curve.",
+      "imageAlt": "Point of sale illustration"
+    }
+  },
+  "features": {
+    "title": "Key Features",
+    "subtitle": "Everything you need to manage your store with ease",
+    "0": {
+      "title": "Inventory tailored to how you sell",
+      "content": "Add products by unit, weight, volume, or in packages. Perfect for grocery stores, hardware shops, and more."
+    },
+    "1": {
+      "title": "Real-time updates",
+      "content": "Change a price or add stock from any device, and it syncs instantly across all your registers and stores."
+    },
+    "2": {
+      "title": "Registers linked to your inventory",
+      "content": "Set up multiple registers and assign specific inventories. Ideal for better managing your sales points."
+    },
+    "3": {
+      "title": "Cloud-based, hassle-free",
+      "content": "Access your system from anywhere, no local installs or servers needed. Just an internet connection."
+    }
+  },
+  "testimonial": {
+    "title": "Featured insight",
+    "subtitle": "What early users are saying",
+    "0": {
+      "quote": "Mart POS is being built for small businesses: fast to launch, simple to run, and flexible enough to match how you actually work. Our first users are helping shape the future of point-of-sale.",
+      "author": "Coming soon",
+      "role": "Future Mart POS user",
+      "company": "Mart POS"
+    }
+  },
+  "cta": {
+    "title": "Be the first to try Mart POS",
+    "subtitle": "Join our exclusive early access list.",
+    "description": "Get early access to Mart POS and receive product updates, news, and insider tips before anyone else.",
+    "placeholder": "Enter your email",
+    "button": "Request early access",
+    "loading": "Signing up...",
+    "successMessage": "You're on the early access list!",
+    "alreadyRegistered": "You're already on the list.",
+    "errorMessage": "There was an error signing you up."
   }
 }

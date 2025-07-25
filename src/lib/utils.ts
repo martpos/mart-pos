@@ -16,21 +16,27 @@ export function constructMetadata({
   title = siteConfig.name,
   description = siteConfig.description,
   image = absoluteUrl("/og"),
+  lang = "en",
   ...props
 }: {
   title?: string;
   description?: string;
   image?: string;
+  lang?: "en" | "es";
+  path?: string;
   [key: string]: Metadata[keyof Metadata];
 }): Metadata {
+  const baseUrl = siteConfig.url;
+  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}`;
+
   return {
     title,
-    description: description || siteConfig.description,
+    description,
     keywords: siteConfig.keywords,
     openGraph: {
       title,
       description,
-      url: siteConfig.url,
+      url: fullUrl,
       siteName: siteConfig.name,
       images: [
         {
@@ -41,14 +47,14 @@ export function constructMetadata({
         },
       ],
       type: "website",
-      locale: "en_US",
+      locale: lang === "es" ? "es_ES" : "en_US",
     },
     icons: "/favicon.ico",
-    metadataBase: new URL(siteConfig.url),
+    metadataBase: new URL(baseUrl),
     authors: [
       {
         name: siteConfig.name,
-        url: siteConfig.url,
+        url: baseUrl,
       },
     ],
     ...props,

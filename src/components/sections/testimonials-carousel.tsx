@@ -11,24 +11,25 @@ import {
 } from "@/components/ui/carousel";
 import Image from "next/image";
 import { MdOutlineFormatQuote } from "react-icons/md";
-
-const testimonials = [
-  {
-    quote:
-      "Estamos construyendo Mart POS pensando en los pequeños negocios: simple, flexible y diseñado para adaptarse a la forma real en que trabajas. Los primeros usuarios están ayudando a dar forma al futuro del punto de venta.",
-    author: "Próximamente",
-    role: "Futuro usuario de Mart POS",
-    company: "Mart POS",
-    logo: "/mart-pos-logotipo-ligth.svg",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export default function Component() {
+  const { t } = useTranslation(undefined, {
+    keyPrefix: "testimonial",
+  });
+
+  const testimonials = [
+    {
+      quote: t("0.quote"),
+      author: t("0.author"),
+      role: t("0.role"),
+      company: t("0.company"),
+      logo: "/mart-pos-logotipo-ligth.svg",
+    },
+  ];
+
   return (
-    <Section
-      title="Opinión destacada"
-      subtitle="Lo que dicen nuestros clientes"
-    >
+    <Section title={t("title")} subtitle={t("subtitle")}>
       <Carousel>
         <div className="max-w-2xl mx-auto relative">
           <CarouselContent>
