@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: isEs
       ? "Optimiza tu tienda con Mart POS: punto de venta moderno, gestión de inventario en tiempo real, ventas desde cualquier lugar y múltiples sucursales. Sin instalaciones complicadas."
       : "Simplify your retail operations with Mart POS: modern point-of-sale system, real-time inventory, multi-store support, and easy cloud access. No technical setup required.",
-    image: absoluteUrl(`${lang}/og`),
+    image: absoluteUrl(`/${lang}/og`),
     lang,
   });
 
