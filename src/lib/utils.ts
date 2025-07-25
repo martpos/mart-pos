@@ -27,7 +27,7 @@ export function constructMetadata({
   [key: string]: Metadata[keyof Metadata];
 }): Metadata {
   const baseUrl = siteConfig.url;
-  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}`;
+  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}/en`;
 
   return {
     title,
