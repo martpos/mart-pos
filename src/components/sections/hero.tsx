@@ -51,6 +51,7 @@ function HeroTitles() {
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
         transition={{ duration: 1, ease, staggerChildren: 0.2 }}
+        transition={{ duration: 1, ease, staggerChildren: 0.2 }}
       >
         {[t("titles.line1"), t("titles.line2")].map((text, index) => {
           const parts = text.includes("minutos")
@@ -72,7 +73,7 @@ function HeroTitles() {
               {parts.length > 1 ? (
                 <>
                   {parts[0]}
-                  <LineShadowText>minutos</LineShadowText>
+                  <LineShadowText>complicaciones</LineShadowText>
                   {parts[1]}
                 </>
               ) : (
@@ -123,7 +124,6 @@ function HeroCTA() {
               <form
                 onSubmit={form.handleSubmit(async (values) => {
                   setIsLoading(true);
-
                   const parsed = formSchema.safeParse(values);
                   if (!parsed.success) {
                     toast.error(parsed.error.errors[0].message);
@@ -204,6 +204,7 @@ function HeroImage() {
   return (
     <motion.div
       className="relative mx-auto flex w-full px-10 items-center justify-center"
+      className="relative mx-auto flex w-full px-10 items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 1.2, duration: 1, ease }}
@@ -223,7 +224,6 @@ export default function Hero2() {
   return (
     <section id="hero">
       <div className="relative flex w-full flex-col px-4 md:px-22 pt-32 sm:pt-24 md:pt-32">
-        {/* <HeroPill /> */}
         <HeroTitles />
         <HeroCTA />
         <HeroImage />
