@@ -1,9 +1,11 @@
 import { Icons } from "@/components/icons";
-import { siteConfig } from "@/lib/config";
+import { getSiteConfig } from "@/lib/get-site-config";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-export default function Footer() {
+export default function Footer({ lang }: { lang: string }) {
+  const siteConfig = getSiteConfig(lang);
+
   return (
     <footer>
       <div className="max-w-6xl mx-auto py-16 sm:px-10 px-5 pb-0">

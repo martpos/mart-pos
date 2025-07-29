@@ -1,33 +1,36 @@
 /* eslint-disable prefer-const */
-import { siteConfig } from "@/lib/config";
 import { type ClassValue, clsx } from "clsx";
 import { Metadata } from "next";
 import { twMerge } from "tailwind-merge";
+import { getSiteConfig } from "./get-site-config";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function absoluteUrl(path: string) {
+export function absoluteUrl(path: string, lang: string): string {
+  const siteConfig = getSiteConfig(lang);
   return `${siteConfig.url}${path}`;
 }
 
 export function constructMetadata({
-  title = siteConfig.name,
-  description = siteConfig.description,
-  image = absoluteUrl("/og"),
+  title,
+  description,
+  image = absoluteUrl("/og", "en"),
   lang = "en",
   ...props
 }: {
-  title?: string;
+  title: string;
   description?: string;
   image?: string;
   lang?: "en" | "es";
   path?: string;
   [key: string]: Metadata[keyof Metadata];
 }): Metadata {
+  const siteConfig = getSiteConfig(lang);
+
   const baseUrl = siteConfig.url;
-  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}`;
+  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}/en`;
 
   return {
     title,

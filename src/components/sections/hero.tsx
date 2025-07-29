@@ -213,6 +213,7 @@ function HeroImage() {
         width={1203}
         height={753}
         src={`/pos.png`}
+        priority
       />
     </motion.div>
   );

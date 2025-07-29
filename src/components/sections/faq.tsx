@@ -5,11 +5,19 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { siteConfig } from "@/lib/config";
+import initTranslations from "@/i18n";
+import { getSiteConfig } from "@/lib/get-site-config";
 
-export default function FAQ() {
+export default async function FAQ({ lang }: { lang: string }) {
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["landing"]);
+
   return (
-    <Section title="Preguntas frecuentes" subtitle="Resuelve tus dudas aquí">
+    <Section
+      title={t("faq.title")}
+      subtitle={t("faq.subtitle")}
+      description={t("faq.description")}
+    >
       <div className="mx-auto my-12 md:max-w-[800px]">
         <Accordion
           type="single"
@@ -31,7 +39,7 @@ export default function FAQ() {
         </Accordion>
       </div>
       <h4 className="mb-12 text-center text-sm font-medium tracking-tight text-foreground/80">
-        ¿Aún tienes preguntas? Escríbenos a{" "}
+        {t("faq.contact")}{" "}
         <a href={`mailto:${siteConfig.links.email}`} className="underline">
           {siteConfig.links.email}
         </a>

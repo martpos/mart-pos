@@ -273,9 +273,11 @@ export default function Features({
                   key={currentIndex}
                   src={data[currentIndex].image}
                   alt="feature"
-                  className="aspect-auto h-full w-full object-cover relative border rounded-lg shadow-lg"
+                  className="aspect-auto h-full w-full object-contain relative border rounded-lg shadow-lg"
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
+                  width={1203}
+                  height={753}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.25, ease: "easeOut" }}
                 />

@@ -3,14 +3,20 @@ import Header from "@/components/sections/header";
 
 interface MarketingLayoutProps {
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }
 
-export default async function Layout({ children }: MarketingLayoutProps) {
+export default async function Layout({
+  children,
+  params,
+}: MarketingLayoutProps) {
+  const { lang } = await params;
+
   return (
     <>
       <Header />
       <main>{children}</main>
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }

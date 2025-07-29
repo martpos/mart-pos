@@ -124,5 +124,14 @@
     "successMessage": "¡Te has unido con éxito a la lista prioritaria!",
     "alreadyRegistered": "Ya estás en la lista prioritaria.",
     "errorMessage": "Ocurrió un error al registrarte."
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "subtitle": "Todo lo que necesitas saber sobre Mart POS",
+    "description": "Aquí están las preguntas más comunes que recibimos sobre Mart POS. Si tienes más, no dudes en contactarnos.",
+    "contact": "Si tienes más preguntas, contáctanos en"
+  },
+  "header": {
+    "cta": "Unirme Ahora"
   }
 }

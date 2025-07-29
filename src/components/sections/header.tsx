@@ -10,9 +10,13 @@ import { ArrowDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "../ui/button";
+import { useTranslation } from "react-i18next";
 
 export default function Header() {
   const [addBorder, setAddBorder] = useState(false);
+  const { t } = useTranslation("landing", {
+    keyPrefix: "header",
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,7 +64,7 @@ export default function Header() {
                   "w-full sm:w-auto flex gap-2"
                 )}
               >
-                Unirme gratis
+                {t("cta")}
                 <ArrowDown />
               </Link>
             </div>

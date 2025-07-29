@@ -13,7 +13,15 @@ import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
 import TestimonialsCarousel from "@/components/sections/testimonials-carousel";
 
-export default function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{
+    lang: string;
+  }>;
+}) {
+  const { lang } = await params;
+
   return (
     <main>
       <Header />
@@ -26,10 +34,10 @@ export default function Home() {
       <Features />
       {/* <Testimonials /> */}
       {/* <Pricing /> */}
-      <FAQ />
+      <FAQ lang={lang} />
       {/* <Blog /> */}
       <CTA />
-      <Footer />
+      <Footer lang={lang} />
     </main>
   );
 }

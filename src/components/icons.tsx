@@ -6,19 +6,21 @@ export const Icons = {
   logo: (props: { className?: string }) => (
     <Imagen
       className={clsx("w-8 h-8 invert dark:invert-0", props.className)}
-      width="24"
-      height="24"
+      width={24}
+      height={24}
       alt="Logo"
       src={"/logo-ligth.svg"}
+      priority
     />
   ),
   logotipo: (props: { className?: string }) => (
     <Imagen
-      className={clsx("w-8 h-8 invert dark:invert-0", props.className)}
-      width={20}
-      height={20}
-      alt="Logo"
+      className={clsx("invert dark:invert-0", props.className)}
+      width={50}
+      height={50}
+      alt="logotipo"
       src={"/mart-pos-logotipo-ligth.svg"}
+      priority
     />
   ),
   twitter: (props: IconProps) => (
