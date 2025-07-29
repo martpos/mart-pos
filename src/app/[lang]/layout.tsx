@@ -31,6 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const baseUrl = siteConfig.url;
   const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
 
+ export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const isEs = lang === "es";
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["metadata"]);
+
+  const baseUrl = siteConfig.url;
+  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+
   const metadata = constructMetadata({
     title: t("landing.title"),
     description: t("landing.description"),
@@ -72,6 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
+
 
 export const viewport: Viewport = {
   colorScheme: "light",
