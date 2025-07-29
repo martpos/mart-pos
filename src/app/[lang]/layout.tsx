@@ -19,19 +19,10 @@ import { getSiteConfig } from "@/lib/get-site-config";
 import { absoluteUrl } from "@/lib/utils";
 
 type Props = {
-  params: { lang: "en" | "es" };
+  params: Promise<{ lang: "en" | "es" }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang } = await params;
-  const isEs = lang === "es";
-  const siteConfig = getSiteConfig(lang);
-  const { t } = await initTranslations(lang, ["metadata"]);
-
-  const baseUrl = siteConfig.url;
-  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
-
- export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   const isEs = lang === "es";
   const siteConfig = getSiteConfig(lang);
@@ -81,7 +72,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
-
 
 export const viewport: Viewport = {
   colorScheme: "light",
