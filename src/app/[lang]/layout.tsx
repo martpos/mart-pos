@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { TranslationsProvider } from "@/components/translation-provider";
 import initTranslations from "@/i18n";
 import i18nConfig from "@/i18n-config";
