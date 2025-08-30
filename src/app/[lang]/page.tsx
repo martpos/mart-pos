@@ -2,6 +2,7 @@
 // import Logos from "@/components/sections/logos";
 // import Pricing from "@/components/sections/pricing";
 // import Blog from "@/components/sections/blog";
+import { GridPattern } from "@/components/magicui/grid-pattern";
 import CTA from "@/components/sections/cta";
 import FAQ from "@/components/sections/faq";
 import Features from "@/components/sections/features";
@@ -12,6 +13,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
 import TestimonialsCarousel from "@/components/sections/testimonials-carousel";
+import { cn } from "@/lib/utils";
 
 export default async function Home({
   params,
@@ -24,6 +26,17 @@ export default async function Home({
 
   return (
     <main>
+      <div className="flex size-full items-center justify-center overflow-hidden">
+        <GridPattern
+          width={20}
+          height={20}
+          x={-1}
+          y={-1}
+          className={cn(
+            "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
+          )}
+        />
+      </div>
       <Header />
       <Hero />
       {/* <Logos /> */}

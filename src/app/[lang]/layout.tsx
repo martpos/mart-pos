@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import { GridPattern } from "@/components/magicui/grid-pattern";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -144,9 +143,7 @@ export default async function RootLayout({
         </Script>
       </head>
       <body
-        className={cn(
-          "min-h-screen bg-background antialiased w-full mx-auto scroll-smooth"
-        )}
+        className={cn("min-h-screen antialiased w-full mx-auto scroll-smooth")}
       >
         <noscript>
           <img
@@ -167,19 +164,8 @@ export default async function RootLayout({
             defaultTheme="light"
             enableSystem={false}
           >
-            <div className="absolute flex size-full items-center justify-center overflow-hidden">
-              <GridPattern
-                width={20}
-                height={20}
-                x={-1}
-                y={-1}
-                className={cn(
-                  "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
-                )}
-              />
-            </div>
             <StrictMode>{children}</StrictMode>
-            <ThemeToggle />
+            {/* <ThemeToggle /> */}
             <TailwindIndicator />
             <Toaster richColors />
           </ThemeProvider>
