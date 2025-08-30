@@ -1,7 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
   siteUrl: "https://martpos.app",
-  generateRobotsTxt: true,
   i18n: {
     locales: ["en", "es"],
     defaultLocale: "en",

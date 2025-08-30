@@ -1,12 +1,6 @@
 import BlogCard from "@/components/blog-card";
 import { getBlogPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/config";
-import { constructMetadata } from "@/lib/utils";
-
-export const metadata = constructMetadata({
-  title: "Blog",
-  description: `Últimas noticias y actualizaciones de ${siteConfig.name}.`,
-});
 
 export default async function Blog() {
   const allPosts = await getBlogPosts();

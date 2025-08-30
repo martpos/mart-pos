@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://martpos.app
-
-# Sitemaps
-Sitemap: https://martpos.app/sitemap.xml
