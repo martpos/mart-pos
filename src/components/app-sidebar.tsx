@@ -3,21 +3,15 @@
 import {
   IconBox,
   IconCashRegister,
-  IconChartBar,
   IconCreditCard,
-  IconDashboard,
-  IconFileDescription,
   IconFileInvoice,
-  IconFolder,
   IconHelp,
   IconLayoutDashboard,
   IconListDetails,
   IconReceiptDollar,
   IconReport,
-  IconSearch,
   IconSettings,
   IconShoppingCart,
-  IconUsers,
 } from "@tabler/icons-react";
 import * as React from "react";
 
