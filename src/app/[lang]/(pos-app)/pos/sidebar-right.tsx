@@ -64,11 +64,7 @@ export function SidebarRight({
   };
 
   return (
-    <Sidebar
-      collapsible="none"
-      className="sticky top-0 hidden h-svh border-l lg:flex"
-      {...props}
-    >
+    <Sidebar className="sticky top-0 hidden h-svh border-l lg:flex" {...props}>
       <SidebarHeader className="h-(--header-height) border-b px-4 py-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Facturar</h2>

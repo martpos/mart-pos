@@ -3,9 +3,8 @@ import { SiteHeader } from "@/components/site-header";
 import { Input } from "@/components/ui/input";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SidebarRight } from "./sidebar-right";
-import { products_list } from "./products-list";
 import Image from "next/image";
-import { icons_products } from "./icons-producots";
+import { icons_products, products_list } from "./data";
 
 const categoryColors: {
   [key: string]: string;
@@ -76,7 +75,7 @@ export default function Page() {
           </div>
         </div>
       </SidebarInset>
-      <SidebarRight side="right" variant="sidebar" collapsible="none" />
+      <SidebarRight side="right" />
     </SidebarProvider>
   );
 }

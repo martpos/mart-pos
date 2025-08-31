@@ -30,84 +30,88 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Image from "next/image";
-
-const data = {
-  user: {
-    name: "Jefferson Lopez",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "Sistema POS",
-      url: "#",
-      icon: IconShoppingCart,
-    },
-    {
-      title: "Dashboard",
-      url: "#",
-      icon: IconDashboard,
-    },
-    {
-      title: "Inventarios",
-      url: "#",
-      icon: IconListDetails,
-    },
-    {
-      title: "Cajas Registradoras",
-      url: "#",
-      icon: IconChartBar,
-    },
-    {
-      title: "Suscripción",
-      url: "#",
-      icon: IconCreditCard,
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Configuraciones",
-      url: "#",
-      icon: IconSettings,
-    },
-    {
-      title: "Ayuda",
-      url: "#",
-      icon: IconHelp,
-    },
-    {
-      title: "Buscar",
-      url: "#",
-      icon: IconSearch,
-    },
-  ],
-  documents: [
-    {
-      name: "Reportes Generales",
-      url: "#",
-      icon: IconReport,
-    },
-    {
-      name: "Reportes de Cierre de Caja",
-      url: "#",
-      icon: IconFolder,
-    },
-    {
-      name: "Productos Vendidos",
-      url: "#",
-      icon: IconUsers,
-    },
-    {
-      name: "Facturas",
-      url: "#",
-      icon: IconFileDescription,
-    },
-  ],
-};
+import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const lang = useCurrentLocale(i18nConfig);
+
+  const data = {
+    user: {
+      name: "Jefferson Lopez",
+      email: "m@example.com",
+      avatar: "/avatars/shadcn.jpg",
+    },
+    navMain: [
+      {
+        title: "Sistema POS",
+        url: `/${lang}/pos`,
+        icon: IconShoppingCart,
+      },
+      {
+        title: "Dashboard",
+        url: "#",
+        icon: IconDashboard,
+      },
+      {
+        title: "Inventarios",
+        url: "#",
+        icon: IconListDetails,
+      },
+      {
+        title: "Cajas Registradoras",
+        url: "#",
+        icon: IconChartBar,
+      },
+      {
+        title: "Suscripción",
+        url: "#",
+        icon: IconCreditCard,
+      },
+    ],
+    navSecondary: [
+      {
+        title: "Configuraciones",
+        url: "#",
+        icon: IconSettings,
+      },
+      {
+        title: "Ayuda",
+        url: "#",
+        icon: IconHelp,
+      },
+      {
+        title: "Buscar",
+        url: "#",
+        icon: IconSearch,
+      },
+    ],
+    documents: [
+      {
+        name: "Reportes Generales",
+        url: "#",
+        icon: IconReport,
+      },
+      {
+        name: "Reportes de Cierre de Caja",
+        url: "#",
+        icon: IconFolder,
+      },
+      {
+        name: "Productos Vendidos",
+        url: "#",
+        icon: IconUsers,
+      },
+      {
+        name: "Facturas",
+        url: "#",
+        icon: IconFileDescription,
+      },
+    ],
+  };
+
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar variant="sidebar" collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
