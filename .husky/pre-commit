@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# No se necesita la línea . "$(dirname -- "$0")/_/husky.sh" en v10
+
+# Si quieres que Husky use la configuración global de Git
+git config user.name "$(git config --global user.name || echo 'Nombre Usuario')"
+git config user.email "$(git config --global user.email || echo 'usuario@example.com')"
+
+# Ejecuta lint y tests
+pnpm run lint
+pnpm test
