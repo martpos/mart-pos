@@ -1,13 +1,18 @@
 "use client";
 
 import {
+  IconBox,
+  IconCashRegister,
   IconChartBar,
   IconCreditCard,
   IconDashboard,
   IconFileDescription,
+  IconFileInvoice,
   IconFolder,
   IconHelp,
+  IconLayoutDashboard,
   IconListDetails,
+  IconReceiptDollar,
   IconReport,
   IconSearch,
   IconSettings,
@@ -50,18 +55,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: "Dashboard",
-        url: "#",
-        icon: IconDashboard,
+        url: `/${lang}/dashboard`,
+        icon: IconLayoutDashboard,
       },
       {
         title: "Inventarios",
-        url: "#",
-        icon: IconListDetails,
+        url: `/${lang}/inventories`,
+        icon: IconBox,
       },
       {
         title: "Cajas Registradoras",
-        url: "#",
-        icon: IconChartBar,
+        url: `/${lang}/cash-registers`,
+        icon: IconCashRegister,
       },
       {
         title: "Suscripción",
@@ -80,11 +85,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         url: "#",
         icon: IconHelp,
       },
-      {
-        title: "Buscar",
-        url: "#",
-        icon: IconSearch,
-      },
     ],
     documents: [
       {
@@ -95,17 +95,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {
         name: "Reportes de Cierre de Caja",
         url: "#",
-        icon: IconFolder,
+        icon: IconReceiptDollar,
       },
       {
         name: "Productos Vendidos",
         url: "#",
-        icon: IconUsers,
+        icon: IconListDetails,
       },
       {
         name: "Facturas",
         url: "#",
-        icon: IconFileDescription,
+        icon: IconFileInvoice,
       },
     ],
   };
