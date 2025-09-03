@@ -10,7 +10,6 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { siteConfig } from "@/lib/config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -18,6 +17,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Input } from "../ui/input";
 import { useTranslation } from "react-i18next";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 
 const formSchema = z.object({
   email: z.string().email("Por favor ingresa un correo electrónico válido"),

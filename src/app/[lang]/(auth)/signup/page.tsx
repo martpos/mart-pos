@@ -1,78 +1,125 @@
-import Link from "next/link";
+"use client";
 
+import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Icons } from "@/components/icons";
+import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
+import { signup } from "./actions";
+import Link from "next/link";
+import Image from "next/image";
 
-export default function LoginForm() {
+const initialState = {
+  data: { user: null, session: null },
+  error: null,
+};
+
+export default function SingUpPage() {
+  const [state, formAction, isPending] = useActionState(signup, initialState);
+  const navigation = useRouter();
+
+  useEffect(() => {
+    if (state.error) {
+      toast.error(state.error.message);
+      return;
+    }
+
+    if (state.data.user && state.data.session) {
+      toast.success("Welcome to Mart POS! You have signed up successfully.");
+      navigation.push("/pos");
+      return;
+    }
+
+    if (!state.error && !state.data.user && !state.data.session) {
+      toast.error("Something went wrong. Please try again.");
+    }
+  }, [isPending, navigation, state.data.session, state.data.user, state.error]);
+
   return (
-    <>
-      <Icons.logo className="w-auto h-[35px] absolute left-5 top-5" />
-
-      <Card className="mx-auto md:min-w-[25rem] max-w-[25rem]">
-        <CardHeader>
-          <CardTitle className="text-xl">Registrarse</CardTitle>
-          <CardDescription>
-            Introduzca su información para crear una cuenta
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="first-name">Nombre</Label>
-                <Input id="first-name" placeholder="Jeff" required />
+    <div className="grid min-h-svh w-full lg:grid-cols-2">
+      <div className="flex flex-col gap-4 p-6 md:p-10">
+        <div className="flex justify-center gap-2 md:justify-start">
+          <a href="#" className="flex items-center gap-2 font-medium">
+            <Icons.logo className="w-auto h-[35px]" />
+            <Icons.logotipo className="w-auto h-[20px]" />
+          </a>
+        </div>
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-xs">
+            <form action={formAction} className={cn("flex flex-col gap-6")}>
+              <div className="flex flex-col items-center gap-2 text-center">
+                <h1 className="text-2xl font-bold">Create new account</h1>
+                <p className="text-muted-foreground text-sm text-balance">
+                  Enter your email below to create your account
+                </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="last-name">Apellido</Label>
-                <Input id="last-name" placeholder="Mendoza" required />
+              <div className="grid gap-6">
+                <div className="grid gap-3">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="m@example.com"
+                    required
+                  />
+                </div>
+                <div className="grid gap-3">
+                  <div className="flex items-center">
+                    <Label htmlFor="password">Password</Label>
+                    <a
+                      href="#"
+                      className="ml-auto text-sm underline-offset-4 hover:underline"
+                    >
+                      Forgot your password?
+                    </a>
+                  </div>
+                  <Input
+                    name="password"
+                    id="password"
+                    type="password"
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full">
+                  Create Account
+                </Button>
+                <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
+                  <span className="bg-background text-muted-foreground relative z-10 px-2">
+                    Or continue with
+                  </span>
+                </div>
+                <Button variant="outline" className="w-full">
+                  <Icons.google className="size-4" />
+                  Login with Google
+                </Button>
               </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="business-name">Nombre del negocio</Label>
-              <Input
-                id="business-name"
-                type="text"
-                placeholder="Mi Negocio"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email">Correo Electrónico</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Contraseña</Label>
-              <Input id="password" placeholder="********" type="password" />
-            </div>
-            <Button type="submit" className="w-full">
-              Crear una cuenta
-            </Button>
-            <Button variant="outline" className="w-full">
-              Registrarse con Google
-            </Button>
+              <div className="text-center text-sm">
+                Already have an account?{" "}
+                <Link
+                  href="/login"
+                  type="button"
+                  className="underline underline-offset-4"
+                >
+                  Login
+                </Link>
+              </div>
+            </form>
           </div>
-          <div className="mt-4 text-center text-sm">
-            ¿Ya tienes una cuenta?{" "}
-            <Link href="/login" className="underline">
-              Iniciar sesión
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </>
+        </div>
+      </div>
+      <div className="bg-muted relative hidden lg:block">
+        <Image
+          width={800}
+          height={600}
+          src="/placeholder.svg"
+          alt="Image"
+          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+        />
+      </div>
+    </div>
   );
 }

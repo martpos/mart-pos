@@ -10,7 +10,6 @@ import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 import { leadsAction } from "@/actions/leads.action";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { siteConfig } from "@/lib/config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -19,6 +18,7 @@ import { z } from "zod";
 import { LineShadowText } from "../magicui/line-shadow-text";
 import { Input } from "../ui/input";
 import { useTranslation } from "react-i18next";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 
 const ease = [0.16, 1, 0.3, 1];
 

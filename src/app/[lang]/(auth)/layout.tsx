@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ children }: MarketingLayoutProps) {
   return (
-    <main className="flex flex-col items-center justify-center h-screen">
+    <main className="flex flex-col w-full items-center justify-center h-screen">
       {children}
     </main>
   );
