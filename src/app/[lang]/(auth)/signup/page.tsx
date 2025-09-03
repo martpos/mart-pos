@@ -22,18 +22,22 @@ export default function SingUpPage() {
   const navigation = useRouter();
 
   useEffect(() => {
+    console.log(state);
     if (state.error) {
       toast.error(state.error.message);
       return;
     }
 
-    if (state.data.user && state.data.session) {
-      toast.success("Welcome to Mart POS! You have signed up successfully.");
-      navigation.push("/pos");
+    if (state.data.user) {
+      if (state.data.user.user_metadata.email_verified === false) {
+        toast.info("Please verify your email to activate your account.");
+      }
+      toast.success("Account created successfully. Please log in.");
+      navigation.push("/login");
       return;
     }
 
-    if (!state.error && !state.data.user && !state.data.session) {
+    if (state.error) {
       toast.error("Something went wrong. Please try again.");
     }
   }, [isPending, navigation, state.data.session, state.data.user, state.error]);
