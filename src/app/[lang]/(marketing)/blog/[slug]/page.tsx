@@ -2,7 +2,7 @@
 import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
 import { getPost } from "@/lib/blog";
-import { siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 import Image from "next/image";

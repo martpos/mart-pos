@@ -1,6 +1,6 @@
 import BlogCard from "@/components/blog-card";
 import { getBlogPosts } from "@/lib/blog";
-import { siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 
 export default async function Blog() {
   const allPosts = await getBlogPosts();

@@ -4,7 +4,7 @@ import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 import useWindowSize from "@/lib/hooks/use-window-size";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";

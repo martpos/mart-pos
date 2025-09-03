@@ -7,7 +7,7 @@ import {
   DrawerHeader,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { IoMenuSharp } from "react-icons/io5";

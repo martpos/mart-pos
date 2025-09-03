@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { siteConfig } from "@/lib/config";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 
