@@ -22,7 +22,6 @@ export default function SingUpPage() {
   const navigation = useRouter();
 
   useEffect(() => {
-    console.log(state);
     if (state.error) {
       toast.error(state.error.message);
       return;
