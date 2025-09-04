@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup } from "./actions";
 import Link from "next/link";
@@ -19,27 +19,47 @@ const initialState = {
 
 export default function SingUpPage() {
   const [state, formAction, isPending] = useActionState(signup, initialState);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
   const navigation = useRouter();
 
   useEffect(() => {
+    if (!hasSubmitted || isPending) return;
+
     if (state.error) {
       toast.error(state.error.message);
       return;
     }
 
-    if (state.data.user) {
-      if (state.data.user.user_metadata.email_verified === false) {
-        toast.info("Please verify your email to activate your account.");
-      }
-      toast.success("Account created successfully. Please log in.");
-      navigation.push("/login");
-      return;
+    switch (state.status) {
+      case "ok":
+        toast.success(
+          state.message ??
+            "Cuenta creada exitosamente. Inicia sesión por favor."
+        );
+        navigation.push("/pos");
+        break;
+      case "duplicate":
+        toast.message(
+          state.message ??
+            "Hemos recibido tu solicitud. Si hay más pasos necesarios, te lo haremos saber por correo."
+        );
+        navigation.push("/login");
+        break;
+      case "error":
+      default:
+        toast.error(
+          "Ha ocurrido un inconveniente. Inténtalo de nuevo más tarde."
+        );
+        break;
     }
-
-    if (state.error) {
-      toast.error("Something went wrong. Please try again.");
-    }
-  }, [isPending, navigation, state.data.session, state.data.user, state.error]);
+  }, [
+    hasSubmitted,
+    isPending,
+    state.error,
+    state.status,
+    state.message,
+    navigation,
+  ]);
 
   return (
     <div className="grid min-h-svh w-full lg:grid-cols-2">
@@ -52,7 +72,13 @@ export default function SingUpPage() {
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <form action={formAction} className={cn("flex flex-col gap-6")}>
+            <form
+              action={(fd) => {
+                setHasSubmitted(true);
+                formAction(fd);
+              }}
+              className={cn("flex flex-col gap-6")}
+            >
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Create new account</h1>
                 <p className="text-muted-foreground text-sm text-balance">
