@@ -63,10 +63,10 @@ export default function SingUpPage() {
     <div className="grid min-h-svh w-full lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
-          <a href="#" className="flex items-center gap-2 font-medium">
+          <Link href="/" className="flex items-center gap-2 font-medium">
             <Icons.logo className="w-auto h-[35px]" />
             <Icons.logotipo className="w-auto h-[20px]" />
-          </a>
+          </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
@@ -78,7 +78,7 @@ export default function SingUpPage() {
               className={cn("flex flex-col gap-6")}
             >
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create new account</h1>
+                <h1 className="text-2xl font-semibold">Create new account</h1>
                 <p className="text-muted-foreground text-sm text-balance">
                   Enter your email below to create your account
                 </p>
@@ -102,13 +102,15 @@ export default function SingUpPage() {
                     name="password"
                     id="password"
                     type="password"
+                    placeholder="********"
+                    minLength={6}
                     required
                   />
                 </div>
                 <Button type="submit" className="w-full">
                   Create Account
                 </Button>
-                <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
+                {/* <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
                   <span className="bg-background text-muted-foreground relative z-10 px-2">
                     Or continue with
                   </span>
@@ -116,7 +118,7 @@ export default function SingUpPage() {
                 <Button variant="outline" className="w-full">
                   <Icons.google className="size-4" />
                   Login with Google
-                </Button>
+                </Button> */}
               </div>
               <div className="text-center text-sm">
                 Already have an account?{" "}

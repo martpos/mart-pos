@@ -66,10 +66,13 @@ export default function LoginPage() {
   return (
     <div className="bg-muted w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <a href="#" className="flex items-center gap-2 self-center font-medium">
+        <Link
+          href="/"
+          className="flex items-center self-center gap-2 font-medium"
+        >
           <Icons.logo className="w-auto h-[35px]" />
           <Icons.logotipo className="w-auto h-[20px]" />
-        </a>
+        </Link>
         <div className={cn("flex flex-col gap-6")}>
           <Card className="shadow-none">
             <CardHeader className="text-center">
@@ -86,7 +89,7 @@ export default function LoginPage() {
                 }}
               >
                 <div className="grid gap-6">
-                  <div className="flex flex-col gap-4">
+                  {/* <div className="flex flex-col gap-4">
                     <Button type="button" variant="outline" className="w-full">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -99,12 +102,12 @@ export default function LoginPage() {
                       </svg>
                       Login with Google
                     </Button>
-                  </div>
-                  <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
+                  </div> */}
+                  {/* <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
                     <span className="bg-card text-muted-foreground relative z-10 px-2">
                       Or continue with
                     </span>
-                  </div>
+                  </div> */}
                   <div className="grid gap-6">
                     <div className="grid gap-3">
                       <Label htmlFor="email">Email</Label>
@@ -130,6 +133,8 @@ export default function LoginPage() {
                         name="password"
                         id="password"
                         type="password"
+                        placeholder="********"
+                        minLength={6}
                         required
                       />
                     </div>

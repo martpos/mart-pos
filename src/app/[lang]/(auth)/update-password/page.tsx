@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { updatePassword, updatePasswordState } from "./action";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const initialState: updatePasswordState = {
   data: { user: null },
@@ -23,6 +25,7 @@ export default function UpdatePasswordPage() {
     initialState
   );
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const navigation = useRouter();
 
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
@@ -37,22 +40,31 @@ export default function UpdatePasswordPage() {
       toast.success(state.title, {
         description: state.message,
       });
+      navigation.push("/login");
     }
   }, [hasSubmitted, isPending, state.type, state.title, state.message]);
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen w-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
-        <Icons.logo className="mx-auto h-12 w-auto" />
-        <h2 className="text-2xl font-bold mb-2">Update Password</h2>
-        <p className="mb-6">
-          Please enter your new password and confirm it below.
-        </p>
+        <Link
+          href="/"
+          className="flex w-full items-center self-center gap-2 font-medium"
+        >
+          <Icons.logo className="w-auto h-[35px]" />
+          <Icons.logotipo className="w-auto h-[20px]" />
+        </Link>
+        <div className="flex w-full flex-col gap-2">
+          <h1 className="text-2xl font-semibold">Update Your Password</h1>
+          <p className="text-muted-foreground text-sm text-balance">
+            Please enter your new password below.
+          </p>
+        </div>
         <form
           action={(fd) => {
             setHasSubmitted(true);
             formAction(fd);
           }}
-          className="mt-8 space-y-6"
+          className="mt-8 w-full space-y-6"
         >
           <div className="mb-4">
             <Label
@@ -73,6 +85,16 @@ export default function UpdatePasswordPage() {
             Update Password
           </Button>
         </form>
+        <div className="text-center text-sm">
+          Remember your password?{" "}
+          <Link
+            href="/login"
+            type="button"
+            className="underline underline-offset-4"
+          >
+            Login
+          </Link>
+        </div>
       </div>
     </div>
   );

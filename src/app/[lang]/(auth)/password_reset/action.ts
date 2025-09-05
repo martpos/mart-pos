@@ -45,9 +45,10 @@ export async function passwordReset(
       return {
         data: null,
         error: null,
-        message: "¡Correo de restablecimiento de contraseña enviado!",
+        message:
+          "Si la cuenta existe, se ha enviado un correo electrónico con instrucciones para restablecer su contraseña.",
         code: "unknown",
-        title: "Correo enviado",
+        title: "Correo electrónico enviado",
         type: "success",
       };
     }
