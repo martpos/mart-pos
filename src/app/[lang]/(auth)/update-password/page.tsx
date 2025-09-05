@@ -75,9 +75,11 @@ export default function UpdatePasswordPage() {
             </Label>
             <Input
               id="newPassword"
+              name="password"
               type="password"
               placeholder="Enter new password"
               className="w-full"
+              required
             />
           </div>
           <Button className="w-full" type="submit">
