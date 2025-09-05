@@ -33,9 +33,19 @@ export default function LoginPage() {
     if (!hasSubmitted || isPending) return;
 
     console.log(state);
-    if (state.error) {
-      toast.error(state.error.message);
-      return;
+
+    switch (state.status) {
+      case "error":
+        toast.error(state.message || "Something went wrong. Please try again.");
+        break;
+      case "ok":
+        toast.success("Welcome back!. You have logged in successfully.");
+        break;
+      default:
+        toast.error(
+          "Ha ocurrido un inconveniente. Inténtalo de nuevo más tarde."
+        );
+        break;
     }
 
     if (state.data.user && state.data.session) {
