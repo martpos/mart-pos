@@ -8,13 +8,17 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { signup } from "./actions";
+import { signup, SingUpState } from "./actions";
 import Link from "next/link";
 import Image from "next/image";
 
-const initialState = {
+const initialState: SingUpState = {
   data: { user: null, session: null },
   error: null,
+  message: "POS",
+  code: "unknown",
+  title: "MART",
+  type: "info",
 };
 
 export default function SingUpPage() {
@@ -25,41 +29,27 @@ export default function SingUpPage() {
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
 
-    if (state.error) {
-      toast.error(state.error.message);
+    if (state.type === "error") {
+      toast.error(state.title, {
+        description: state.message,
+      });
       return;
     }
 
-    switch (state.status) {
-      case "ok":
-        toast.success(
-          state.message ??
-            "Cuenta creada exitosamente. Inicia sesión por favor."
-        );
-        navigation.push("/pos");
-        break;
-      case "duplicate":
-        toast.message(
-          state.message ??
-            "Hemos recibido tu solicitud. Si hay más pasos necesarios, te lo haremos saber por correo."
-        );
-        navigation.push("/login");
-        break;
-      case "error":
-      default:
-        toast.error(
-          "Ha ocurrido un inconveniente. Inténtalo de nuevo más tarde."
-        );
-        break;
+    if (state.type === "success") {
+      toast.success(state.title, {
+        description: state.message,
+      });
+      navigation.push("/login");
+      return;
     }
-  }, [
-    hasSubmitted,
-    isPending,
-    state.error,
-    state.status,
-    state.message,
-    navigation,
-  ]);
+
+    if (state.type === "info") {
+      toast(state.title, {
+        description: state.message,
+      });
+    }
+  }, [hasSubmitted, isPending, state.error, state.message, navigation]);
 
   return (
     <div className="grid min-h-svh w-full lg:grid-cols-2">

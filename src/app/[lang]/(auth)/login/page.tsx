@@ -16,11 +16,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { login } from "./actions";
+import { login, LoginState } from "./actions";
 
-const initialState = {
+const initialState: LoginState = {
   data: { user: null, session: null, weakPassword: null },
   error: null,
+  message: "POS",
+  code: "unknown",
+  title: "MART",
+  type: "info",
 };
 
 export default function LoginPage() {
@@ -32,26 +36,20 @@ export default function LoginPage() {
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
 
-    console.log(state);
+    if (state.type === "error") {
+      toast.error(state.title, {
+        description: state.message,
+      });
+    }
 
-    switch (state.status) {
-      case "error":
-        toast.error(state.message || "Something went wrong. Please try again.");
-        break;
-      case "ok":
-        toast.success("Welcome back!. You have logged in successfully.");
-        break;
-      default:
-        toast.error(
-          "Ha ocurrido un inconveniente. Inténtalo de nuevo más tarde."
-        );
-        break;
+    if (state.type === "success") {
+      toast.success(state.title, {
+        description: state.message,
+      });
     }
 
     if (state.data.user && state.data.session) {
       navigation.push("/pos");
-      toast.success("Welcome back!. You have logged in successfully.");
-      return;
     }
   }, [state.error, state.data.user, state.data.session, navigation]);
 
