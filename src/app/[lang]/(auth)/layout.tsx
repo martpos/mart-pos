@@ -5,8 +5,8 @@ interface MarketingLayoutProps {
 }
 
 export const metadata: Metadata = {
-  title: "Authentication Layout",
-  description: "This is the authentication layout for the application.",
+  title: "Authentication Mart POS",
+  description: "Authentication for Mart POS Application",
 };
 
 export default async function Layout({ children }: MarketingLayoutProps) {

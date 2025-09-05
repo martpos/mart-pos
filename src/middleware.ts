@@ -4,7 +4,13 @@ import { intlMiddleware } from "@/lib/middleware/intl";
 import { updateSession } from "@/lib/supabase/middleware";
 import i18nConfig from "./i18n-config";
 
-const privateRoutes = ["inventories", "pos", "cash-registers", "dashboard"];
+const privateRoutes = [
+  "inventories",
+  "pos",
+  "cash-registers",
+  "dashboard",
+  "update-password",
+];
 
 export async function middleware(request: NextRequest) {
   let response = intlMiddleware(request);

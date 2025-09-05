@@ -5,7 +5,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/dashboard", "/pos", "/api", "/cash-register", "/inventory"],
+      disallow: [
+        "/dashboard",
+        "/pos",
+        "/api",
+        "/cash-register",
+        "/inventory",
+        "/error",
+        "/update-password",
+      ],
     },
     sitemap: "https://martpos.app/sitemap.xml",
   };

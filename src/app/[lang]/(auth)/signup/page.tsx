@@ -49,7 +49,15 @@ export default function SingUpPage() {
         description: state.message,
       });
     }
-  }, [hasSubmitted, isPending, state.error, state.message, navigation]);
+  }, [
+    hasSubmitted,
+    isPending,
+    state.error,
+    state.message,
+    navigation,
+    state.title,
+    state.type,
+  ]);
 
   return (
     <div className="grid min-h-svh w-full lg:grid-cols-2">
@@ -89,12 +97,6 @@ export default function SingUpPage() {
                 <div className="grid gap-3">
                   <div className="flex items-center">
                     <Label htmlFor="password">Password</Label>
-                    <a
-                      href="#"
-                      className="ml-auto text-sm underline-offset-4 hover:underline"
-                    >
-                      Forgot your password?
-                    </a>
                   </div>
                   <Input
                     name="password"

@@ -1,6 +1,3 @@
-// auth-errors.ts
-
-// 1) Tipos base
 export type AuthBucket =
   | "signin_email"
   | "signup_email"
@@ -39,12 +36,10 @@ export type AuthErrorUI = {
   title: string;
   message: string;
   action?: string;
-  buckets?: Buckets; // <- readonly array, no mutable
+  buckets?: Buckets;
 };
 
-// 2) Mapa de errores (usa `satisfies` para validar las claves/shape)
 export const AUTH_ERRORS = {
-  // --- Email & Password: SIGN IN ---
   invalid_credentials: {
     title: "Credenciales inválidas",
     message: "El correo o la contraseña no coinciden.",
@@ -69,8 +64,6 @@ export const AUTH_ERRORS = {
     action: "Regístrate o intenta con otro correo.",
     buckets: ["signin_email"] as const,
   },
-
-  // --- Email & Password: SIGN UP ---
   weak_password: {
     title: "Contraseña débil",
     message: "La contraseña no cumple los criterios mínimos de seguridad.",
@@ -119,8 +112,6 @@ export const AUTH_ERRORS = {
       "signin_oauth",
     ] as const,
   },
-
-  // --- Rate limits & temporales ---
   over_request_rate_limit: {
     title: "Demasiadas solicitudes",
     message: "Has superado el límite de intentos. Espera un momento.",
@@ -160,8 +151,6 @@ export const AUTH_ERRORS = {
       "signup_oauth",
     ] as const,
   },
-
-  // --- OAuth (Google, etc.) ---
   provider_disabled: {
     title: "Proveedor deshabilitado",
     message: "Este proveedor de acceso no está habilitado.",
@@ -213,7 +202,6 @@ export const AUTH_ERRORS = {
   },
 } satisfies Record<AuthErrorCode, Omit<AuthErrorUI, "code">>;
 
-// 3) Helper de normalización
 export function getAuthErrorUI(err: unknown): AuthErrorUI {
   const anyErr = err as { code?: string; message?: string; name?: string };
   const code = (anyErr?.code || "").trim() as AuthErrorCode;
@@ -222,7 +210,6 @@ export function getAuthErrorUI(err: unknown): AuthErrorUI {
     return { code, ...AUTH_ERRORS[code] };
   }
 
-  // Fallbacks por mensaje
   if (
     anyErr?.name === "AuthApiError" &&
     /Invalid login credentials/i.test(anyErr?.message || "")

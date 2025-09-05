@@ -51,7 +51,17 @@ export default function LoginPage() {
     if (state.data.user && state.data.session) {
       navigation.push("/pos");
     }
-  }, [state.error, state.data.user, state.data.session, navigation]);
+  }, [
+    state.error,
+    state.data.user,
+    state.data.session,
+    navigation,
+    hasSubmitted,
+    isPending,
+    state.type,
+    state.message,
+    state.title,
+  ]);
 
   return (
     <div className="bg-muted w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
@@ -109,12 +119,12 @@ export default function LoginPage() {
                     <div className="grid gap-3">
                       <div className="flex items-center">
                         <Label htmlFor="password">Password</Label>
-                        <a
-                          href="#"
+                        <Link
+                          href="/password_reset"
                           className="ml-auto text-sm underline-offset-4 hover:underline"
                         >
                           Forgot your password?
-                        </a>
+                        </Link>
                       </div>
                       <Input
                         name="password"
