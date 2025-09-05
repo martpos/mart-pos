@@ -116,7 +116,6 @@ export default function LoginPage() {
                         name="email"
                         type="email"
                         placeholder="m@example.com"
-                        required
                       />
                     </div>
                     <div className="grid gap-3">
@@ -134,8 +133,6 @@ export default function LoginPage() {
                         id="password"
                         type="password"
                         placeholder="********"
-                        minLength={6}
-                        required
                       />
                     </div>
                     <Button type="submit" className="w-full">

@@ -91,7 +91,6 @@ export default function SingUpPage() {
                     type="email"
                     name="email"
                     placeholder="m@example.com"
-                    required
                   />
                 </div>
                 <div className="grid gap-3">

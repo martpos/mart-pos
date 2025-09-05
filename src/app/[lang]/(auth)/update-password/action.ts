@@ -4,6 +4,7 @@ import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth-errors";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { createClient } from "@/lib/supabase/server";
 import { AuthError, User } from "@supabase/supabase-js";
+import zod, { z, ZodError } from "zod";
 
 export type updatePasswordState = {
   data: { user: User } | { user: null };
@@ -15,15 +16,29 @@ export type updatePasswordState = {
   type: "success" | "error" | "info";
 };
 
+const schema = zod.object({
+  password: z
+    .string({
+      message: "Password is required",
+    })
+    .min(6, "Password is too short, Please enter password.")
+    .max(80),
+});
+
 export async function updatePassword(
   _prevState: updatePasswordState,
   formData: FormData
 ): Promise<updatePasswordState> {
   try {
     const supabase = await createClient();
+    const password = (formData.get("password") as string) || "";
+
+    schema.parse({
+      password,
+    });
 
     const { data, error } = await supabase.auth.updateUser(
-      { password: formData.get("password") as string },
+      { password: password },
       { emailRedirectTo: `${siteConfig.url}/login` }
     );
 
@@ -62,6 +77,19 @@ export async function updatePassword(
     };
   } catch (err) {
     const ui = getAuthErrorUI(err);
+    if (err instanceof ZodError) {
+      const zErr = err.issues[0];
+
+      return {
+        data: { user: null },
+        error: null,
+        message: zErr.message,
+        title: "",
+        code: "unknown",
+        actionHint: undefined,
+        type: "error",
+      };
+    }
     return {
       data: { user: null },
       error: err as AuthError,

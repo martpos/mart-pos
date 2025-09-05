@@ -4,6 +4,7 @@ import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth-errors";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { createClient } from "@/lib/supabase/server";
 import { AuthError } from "@supabase/supabase-js";
+import zod, { z, ZodError } from "zod";
 
 export type passwordResetState = {
   data: null;
@@ -15,6 +16,13 @@ export type passwordResetState = {
   type: "success" | "error" | "info";
 };
 
+const schema = zod.object({
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .email("Please enter valid email."),
+});
+
 export async function passwordReset(
   _prevState: passwordResetState,
   formData: FormData
@@ -23,6 +31,10 @@ export async function passwordReset(
     const supabase = await createClient();
 
     const email = (formData.get("email") as string) || "";
+
+    schema.parse({
+      email,
+    });
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${siteConfig.url}/update-password`,
@@ -63,7 +75,19 @@ export async function passwordReset(
     };
   } catch (err) {
     const ui = getAuthErrorUI(err);
-    console.log(ui.message);
+    if (err instanceof ZodError) {
+      const zErr = err.issues[0];
+
+      return {
+        data: null,
+        error: null,
+        message: zErr.message,
+        title: "",
+        code: "unknown",
+        actionHint: undefined,
+        type: "error",
+      };
+    }
     return {
       data: null,
       error: err as AuthError,

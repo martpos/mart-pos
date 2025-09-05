@@ -11,6 +11,7 @@ import type {
 
 import { getAuthErrorUI } from "@/lib/auth-errors";
 import type { AuthErrorCode } from "@/lib/auth-errors";
+import zod, { z, ZodError } from "zod";
 
 export type LoginState = {
   data:
@@ -24,6 +25,21 @@ export type LoginState = {
   type: "success" | "error" | "info";
 };
 
+//add zod for valid campus email and password
+
+const schema = zod.object({
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .email("Please enter valid email."),
+  password: z
+    .string({
+      message: "Password is required",
+    })
+    .min(6, "Password is too short, Please enter password.")
+    .max(80),
+});
+
 export async function login(
   _prevState: LoginState,
   formData: FormData
@@ -34,12 +50,20 @@ export async function login(
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";
 
+    schema.parse({
+      email,
+      password,
+    });
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
+    console.log(error);
+
     if (error) {
+      console.log(error);
       const ui = getAuthErrorUI(error);
       return {
         data: { user: null, session: null, weakPassword: null },
@@ -74,6 +98,21 @@ export async function login(
     };
   } catch (err) {
     const ui = getAuthErrorUI(err);
+
+    if (err instanceof ZodError) {
+      const zErr = err.issues[0];
+
+      return {
+        data: { user: null, session: null, weakPassword: null },
+        error: null,
+        message: zErr.message,
+        title: "",
+        code: "unknown",
+        actionHint: undefined,
+        type: "error",
+      };
+    }
+
     return {
       data: { user: null, session: null, weakPassword: null },
       error: err as AuthError,

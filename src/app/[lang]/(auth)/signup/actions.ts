@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { getAuthErrorUI } from "@/lib/auth-errors";
 import type { AuthErrorCode } from "@/lib/auth-errors";
+import zod, { z, ZodError } from "zod";
 
 export type SingUpState = {
   data: {
@@ -19,6 +20,19 @@ export type SingUpState = {
   type: "success" | "error" | "info";
 };
 
+const schema = zod.object({
+  email: z
+    .string()
+    .min(1, "Email is required.")
+    .email("Please enter valid email."),
+  password: z
+    .string({
+      message: "Password is required",
+    })
+    .min(6, "Password is too short, Please enter password.")
+    .max(80),
+});
+
 export async function signup(
   _prevState: SingUpState,
   formData: FormData
@@ -28,6 +42,11 @@ export async function signup(
 
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";
+
+    schema.parse({
+      email,
+      password,
+    });
 
     const { data, error } = await supabase.auth.signUp({ email, password });
 
@@ -98,6 +117,21 @@ export async function signup(
     };
   } catch (err) {
     const ui = getAuthErrorUI(err);
+
+    if (err instanceof ZodError) {
+      const zErr = err.issues[0];
+
+      return {
+        data: { user: null, session: null },
+        error: null,
+        message: zErr.message,
+        title: "",
+        code: "unknown",
+        actionHint: undefined,
+        type: "error",
+      };
+    }
+
     return {
       data: { user: null, session: null },
       error: err as AuthError,
