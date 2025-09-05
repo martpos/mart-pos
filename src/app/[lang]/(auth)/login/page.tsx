@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { login } from "./actions";
 
@@ -24,17 +24,26 @@ const initialState = {
 };
 
 export default function LoginPage() {
-  const [state, formAction] = useActionState(login, initialState);
+  const [state, formAction, isPending] = useActionState(login, initialState);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+
   const navigation = useRouter();
 
   useEffect(() => {
+    if (!hasSubmitted || isPending) return;
+
+    console.log(state);
     if (state.error) {
       toast.error(state.error.message);
-    } else if (state.data.user) {
-      navigation.push("/pos");
-      toast.success("Login successful!");
+      return;
     }
-  }, [state.error, state.data.user, navigation]);
+
+    if (state.data.user && state.data.session) {
+      navigation.push("/pos");
+      toast.success("Welcome back!. You have logged in successfully.");
+      return;
+    }
+  }, [state.error, state.data.user, state.data.session, navigation]);
 
   return (
     <div className="bg-muted w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
@@ -52,7 +61,12 @@ export default function LoginPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form action={formAction}>
+              <form
+                action={(fd) => {
+                  setHasSubmitted(true);
+                  formAction(fd);
+                }}
+              >
                 <div className="grid gap-6">
                   <div className="flex flex-col gap-4">
                     <Button type="button" variant="outline" className="w-full">
