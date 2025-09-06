@@ -42,7 +42,14 @@ export default function UpdatePasswordPage() {
       });
       navigation.push("/login");
     }
-  }, [hasSubmitted, isPending, state.type, state.title, state.message]);
+  }, [
+    hasSubmitted,
+    isPending,
+    state.type,
+    state.title,
+    state.message,
+    navigation,
+  ]);
   return (
     <div className="min-h-screen w-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">

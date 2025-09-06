@@ -2,6 +2,7 @@
 
 import {
   IconBox,
+  IconBuildingStore,
   IconCashRegister,
   IconCreditCard,
   IconFileInvoice,
@@ -28,9 +29,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import Image from "next/image";
-import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
+import { useCurrentLocale } from "next-i18n-router/client";
+import Image from "next/image";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const lang = useCurrentLocale(i18nConfig);
@@ -61,6 +62,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: "Cajas Registradoras",
         url: `/${lang}/cash-registers`,
         icon: IconCashRegister,
+      },
+      {
+        title: "Business",
+        url: `/${lang}/business`,
+        icon: IconBuildingStore,
       },
       {
         title: "Suscripción",
