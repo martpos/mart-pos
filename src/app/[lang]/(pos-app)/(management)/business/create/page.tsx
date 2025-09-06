@@ -13,21 +13,15 @@ import * as React from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-
-// shadcn/ui
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Loader2 } from "lucide-react";
-
-// tuyos
 import { SelectField } from "@/components/select-field";
 import { useRouter } from "next/navigation";
 import { createBusiness } from "../action";
 import { countries, currencies, timezones } from "../utils/options";
-
-/* ---------- Shells y helpers ---------- */
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto w-full max-w-2xl px-4 py-10">{children}</div>;
@@ -107,7 +101,6 @@ function StepShell({
   );
 }
 
-// RHF wrapper
 function RHFForm({
   defaultValues,
   resolver,
@@ -131,7 +124,6 @@ function RHFForm({
   );
 }
 
-// Campo de texto
 function TextField({
   name,
   label,
@@ -169,9 +161,7 @@ function TextField({
   );
 }
 
-/* ---------- Formity: tipos y schema ---------- */
-
-export type Values = [
+type Values = [
   // Paso 1: básico
   Form<{ name: string; currency: string }>,
   // Paso 2: ubicación
@@ -191,8 +181,7 @@ export type Values = [
   }>
 ];
 
-export const schema: Schema<Values> = [
-  /* Paso 1 — Básico */
+const schema: Schema<Values> = [
   {
     form: {
       values: () => ({
@@ -241,8 +230,6 @@ export const schema: Schema<Values> = [
       ),
     },
   },
-
-  /* Paso 2 — Ubicación */
   {
     form: {
       values: () => ({
@@ -292,8 +279,6 @@ export const schema: Schema<Values> = [
       ),
     },
   },
-
-  /* Paso 3 — Contacto */
   {
     form: {
       values: () => ({
@@ -353,8 +338,6 @@ export const schema: Schema<Values> = [
       ),
     },
   },
-
-  /* Return — payload final */
   {
     return: ({
       name,
@@ -377,8 +360,6 @@ export const schema: Schema<Values> = [
     }),
   },
 ];
-
-/* ---------- Página ---------- */
 
 export default function NewBusinessPage() {
   const [submitting, setSubmitting] = React.useState(false);
