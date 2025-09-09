@@ -15,13 +15,19 @@ export function SelectField({
   label,
   placeholder,
   options,
+  hint,
 }: {
   name: string;
   label: string;
   placeholder?: string;
   options: { value: string; label: string }[];
+  hint?: string;
 }) {
   const { control } = useFormContext();
+  const {
+    formState: { errors },
+  } = useFormContext();
+  const err = (errors as any)?.[name]?.message as string | undefined;
 
   return (
     <div className="grid gap-1.5">
@@ -44,6 +50,11 @@ export function SelectField({
           </Select>
         )}
       />
+      {err ? (
+        <p className="text-sm text-red-600">{err}</p>
+      ) : hint ? (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      ) : null}
     </div>
   );
 }

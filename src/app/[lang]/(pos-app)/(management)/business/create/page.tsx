@@ -165,19 +165,19 @@ type Values = [
   // Paso 1: básico
   Form<{ name: string; currency: string }>,
   // Paso 2: ubicación
-  Form<{ country: string; city: string; timezone?: string }>,
+  Form<{ country: string; city: string; timezone: string }>,
   // Paso 3: contacto
-  Form<{ address?: string; phone?: string; email?: string }>,
+  Form<{ address: string; phone: string; email: string }>,
   // Return: payload final
   Return<{
     name: string;
     currency: string;
     country: string;
     city: string;
-    address?: string;
-    phone?: string;
-    email?: string;
-    timezone?: string;
+    address: string;
+    phone: string;
+    email: string;
+    timezone: string;
   }>
 ];
 
@@ -203,9 +203,9 @@ const schema: Schema<Values> = [
               z.object({
                 name: z
                   .string()
-                  .min(2, "Escribe al menos 2 caracteres")
+                  .min(2, "El nombre debe tener al menos 2 caracteres")
                   .max(80, "Máximo 80 caracteres"),
-                currency: z.string().min(3, "Selecciona una moneda"),
+                currency: z.string().min(3, "La moneda es obligatoria"),
               })
             )}
             onSubmit={onNext}
@@ -220,9 +220,10 @@ const schema: Schema<Values> = [
 
               <SelectField
                 name="currency"
-                label="Moneda (ISO 4217)"
+                label="Moneda"
                 options={currencies}
                 placeholder="Selecciona moneda"
+                hint="Selecciona la moneda principal de tu negocio."
               />
             </StepShell>
           </RHFForm>
@@ -250,9 +251,21 @@ const schema: Schema<Values> = [
             defaultValues={values}
             resolver={zodResolver(
               z.object({
-                country: z.string().min(2, "Selecciona un país"),
-                city: z.string().min(2, "Escribe la ciudad"),
-                timezone: z.string().min(2, "Selecciona zona horaria"),
+                country: z
+                  .string({
+                    message: "Seleciona un pais",
+                  })
+                  .min(1, "Selecciona un país"),
+                city: z
+                  .string({
+                    message: "Escribe la ciudad",
+                  })
+                  .min(1, "Escribe la ciudad"),
+                timezone: z
+                  .string({
+                    message: "Selecciona zona horaria",
+                  })
+                  .min(1, "Selecciona zona horaria"),
               })
             )}
             onSubmit={onNext}
@@ -264,14 +277,21 @@ const schema: Schema<Values> = [
                   label="País"
                   options={countries}
                   placeholder="Selecciona país"
+                  hint="Seleciona país"
                 />
-                <TextField name="city" label="Ciudad" placeholder="Cúcuta" />
+                <TextField
+                  name="city"
+                  label="Ciudad"
+                  placeholder="Escribe la ciudad"
+                  hint="Escribe la ciudad."
+                />
               </div>
               <SelectField
                 name="timezone"
                 label="Zona horaria"
                 options={timezones}
                 placeholder="Selecciona zona horaria"
+                hint="Seleciona zona horaria"
               />
             </StepShell>
           </RHFForm>
@@ -317,19 +337,22 @@ const schema: Schema<Values> = [
               <TextField
                 name="address"
                 label="Dirección"
-                placeholder="Av. 5 #12-34"
+                placeholder="Escribe dirección de tu negocio"
+                hint="Dirección de tu negocio"
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <TextField
                   name="phone"
                   label="Teléfono"
-                  placeholder="+57 321 654 9870"
+                  placeholder="Escribe teléfono de tu negocio"
+                  hint="Teléfono de tu negocio"
                 />
                 <TextField
                   name="email"
                   label="Correo"
                   type="email"
-                  placeholder="contacto@mi-tienda.com"
+                  placeholder="Correo de tu negocio"
+                  hint="Correo de tu negocio"
                 />
               </div>
             </StepShell>
