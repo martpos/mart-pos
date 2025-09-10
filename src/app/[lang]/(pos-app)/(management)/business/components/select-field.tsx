@@ -8,6 +8,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: string };
 type OptionsInput =
@@ -92,7 +93,7 @@ export function SelectField({
     : name;
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid w-full gap-1.5">
       <Label>{label}</Label>
       <Controller
         control={control}
@@ -110,8 +111,12 @@ export function SelectField({
               defaultValue={resolvedOptions[0]?.value}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger>
-                <span className={hasValue ? "" : "text-muted-foreground"}>
+              <SelectTrigger className="w-full">
+                <span
+                  className={cn("w-full", {
+                    hasValue: "text-muted-foreground",
+                  })}
+                >
                   {hasValue ? selected!.label : placeholder ?? "Selecciona..."}
                 </span>
               </SelectTrigger>

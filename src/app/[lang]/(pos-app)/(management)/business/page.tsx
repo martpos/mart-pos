@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/server";
 import { CalendarDays, Globe, MapPin, Package, Store } from "lucide-react";
 import Link from "next/link";
+import { ButtonEditBusiness } from "./components/button-edit-business";
 
 type Business = {
   id: string;
@@ -115,9 +116,15 @@ export default async function Page() {
             </div>
 
             <div className="flex gap-2">
-              <Button asChild>
-                <Link href="/business/edit">Editar</Link>
-              </Button>
+              <ButtonEditBusiness
+                city={business.city}
+                country={business.country}
+                id={business.id}
+                name={business.name}
+                address={business.address ?? ""}
+                email={business.email ?? ""}
+                phone={business.phone ?? ""}
+              />
             </div>
           </div>
 
