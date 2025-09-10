@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         "/inventory",
         "/error",
         "/update-password",
+        "/password_reset",
       ],
     },
     sitemap: "https://martpos.app/sitemap.xml",

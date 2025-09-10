@@ -22,37 +22,15 @@ export const currencies = [
   { value: "GBP", label: "🇬🇧 Libra Esterlina (GBP)" },
 ];
 
-export const data = [
+export const COUNTRIES_DATA = [
   {
-    country: "MX",
-    label_country: "México",
+    country: "CO",
+    label_country: "Colombia",
     currency: {
-      value: "MXN",
-      label: "Mexican Peso (MXN)",
+      value: "COP",
+      label: "Colombian Peso (COP)",
     },
-    timezone: [
-      { value: "America/Mexico_City", label: "America/Mexico_City (GMT-6)" }, // CDMX y centro
-      { value: "America/Cancun", label: "America/Cancun (GMT-5)" }, // Quintana Roo
-      { value: "America/Merida", label: "America/Merida (GMT-6)" }, // Yucatán
-      { value: "America/Monterrey", label: "America/Monterrey (GMT-6)" }, // Nuevo León
-      { value: "America/Matamoros", label: "America/Matamoros (GMT-6)" }, // Tamaulipas
-      { value: "America/Ojinaga", label: "America/Ojinaga (GMT-7)" }, // Chihuahua este
-      { value: "America/Chihuahua", label: "America/Chihuahua (GMT-7)" }, // Chihuahua centro
-      {
-        value: "America/Hermosillo",
-        label: "America/Hermosillo (GMT-7, sin DST)",
-      }, // Sonora
-      { value: "America/Mazatlan", label: "America/Mazatlan (GMT-7)" }, // Sinaloa
-      {
-        value: "America/Bahia_Banderas",
-        label: "America/Bahia_Banderas (GMT-6)",
-      }, // Puerto Vallarta, Nayarit
-      { value: "America/Tijuana", label: "America/Tijuana (GMT-8)" }, // Baja California
-      {
-        value: "America/Santa_Isabel",
-        label: "America/Santa_Isabel (GMT-8, obsoleta)",
-      }, // alias antiguo
-    ],
+    timezone: [{ value: "America/Bogota", label: "America/Bogota (GMT-5)" }],
     cities: [
       { value: "bogota", label: "Bogotá" },
       { value: "medellin", label: "Medellín" },
@@ -90,7 +68,6 @@ export const data = [
       { value: "bello", label: "Bello" },
       { value: "itaguei", label: "Itagüí" },
       { value: "funza", label: "Funza" },
-      { value: "chia", label: "Chía" },
       { value: "mosquera", label: "Mosquera" },
       { value: "zipaquira", label: "Zipaquirá" },
       { value: "facatativa", label: "Facatativá" },
@@ -103,7 +80,6 @@ export const data = [
       { value: "duitamá", label: "Duitama" },
       { value: "ocana", label: "Ocaña" },
       { value: "fusagasuga", label: "Fusagasugá" },
-      { value: "chia", label: "Chía" },
     ],
   },
   {
@@ -351,7 +327,6 @@ export const data = [
       { value: "puerto-maldonado", label: "Puerto Maldonado" },
       { value: "abancay", label: "Abancay" },
       { value: "huaraz", label: "Huaraz" },
-      { value: "huaura", label: "Huaura" },
       { value: "camaná", label: "Camaná" },
       { value: "chachapoyas", label: "Chachapoyas" },
       { value: "barranca", label: "Barranca" },
@@ -362,7 +337,6 @@ export const data = [
       { value: "sicuani", label: "Sicuani" },
       { value: "sechura", label: "Sechura" },
       { value: "pisco", label: "Pisco" },
-      { value: "huaura", label: "Huaura" },
       { value: "catacaos", label: "Catacaos" },
       { value: "talara", label: "Talara" },
       { value: "chincha-alta", label: "Chincha Alta" },
@@ -460,8 +434,8 @@ export const data = [
   {
     country: "EC",
     currency: {
-      value: "USD",
-      label: "US Dollar (USD)",
+      value: "USD_ECU",
+      label: "US Dollar (USD ECU)",
     },
     timezone: [
       {

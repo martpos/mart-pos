@@ -11,13 +11,11 @@ type Business = {
   id: string;
   user_id: string;
   name: string;
-  currency: string;
   country: string;
   city: string;
   address?: string | null;
   phone?: string | null;
   email?: string | null;
-  timezone?: string | null;
   logo_url?: string | null;
   created_at: string;
   updated_at: string;
@@ -60,7 +58,7 @@ export default async function Page() {
         </div>
       )}
 
-      {business ? (
+      {!business ? (
         <div className="text-center space-y-6 py-16">
           <div className="flex justify-center">
             <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
@@ -107,7 +105,7 @@ export default async function Page() {
               <div>
                 <h1 className="text-2xl font-bold">{business.name}</h1>
                 <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
-                  <Badge variant="secondary">{business.currency}</Badge>
+                  <Badge variant="secondary">{business.country}</Badge>
                   <span className="inline-flex items-center gap-1">
                     <Package className="h-4 w-4" /> {inventoryCount} inventario
                     {inventoryCount === 1 ? "" : "s"}
@@ -157,10 +155,6 @@ export default async function Page() {
               </h2>
               <dl className="grid gap-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Zona horaria</dt>
-                  <dd className="font-medium">{business.timezone || "—"}</dd>
-                </div>
-                <div className="flex justify-between">
                   <dt className="text-muted-foreground">Teléfono</dt>
                   <dd className="font-medium">
                     {business.phone ? (
@@ -200,14 +194,7 @@ export default async function Page() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4" />
-              Creado:{" "}
-              <span className="font-medium text-foreground">
-                {fmtDate(business.created_at)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4" />
-              Actualizado:{" "}
+              Ultima Actualizado:{" "}
               <span className="font-medium text-foreground">
                 {fmtDate(business.updated_at)}
               </span>

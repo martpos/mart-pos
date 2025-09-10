@@ -5,13 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function createBusiness(input: {
   name: string;
-  currency: string;
   country: string;
   city: string;
   address?: string;
   phone?: string;
   email?: string;
-  timezone?: string;
   logo_url?: string;
 }) {
   const supabase = await createClient();
