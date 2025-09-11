@@ -15,7 +15,7 @@ export function RHFForm({
   children: React.ReactNode;
   formKey: string;
 }) {
-  const methods = useForm({ defaultValues, resolver, mode: "onSubmit" });
+  const methods = useForm({ defaultValues, resolver, mode: "onChange" });
   return (
     <FormProvider {...methods}>
       <form key={formKey} onSubmit={methods.handleSubmit(onSubmit)} noValidate>

@@ -67,10 +67,7 @@ const SchemaForm: Schema<Values> = [
                   .min(2, "El nombre debe tener al menos 2 caracteres")
                   .max(80, "Máximo 80 caracteres"),
 
-                country: z
-                  .string({ required_error: "Selecciona un país" })
-                  .trim()
-                  .min(1, "Selecciona un país"),
+                country: z.string().trim().min(1, "Selecciona un país"),
 
                 city: z
                   .string({ required_error: "Selecciona una ciudad" })
@@ -212,8 +209,6 @@ export default function NewBusinessPage() {
           method: "GET",
         });
         const data = await res.json();
-        console.log("data", data);
-
         setGeo(data);
       } catch (err) {
         console.error("Error cargando ubicación:", err);
@@ -230,8 +225,8 @@ export default function NewBusinessPage() {
           path: [{ type: "list", slot: 0 }],
           values: {
             name: "",
-            country: geo.country || "",
-            city: geo.city || "",
+            country: geo.country || "US",
+            city: geo.city || "san-francisco",
           },
         },
       ],
@@ -241,10 +236,13 @@ export default function NewBusinessPage() {
           0: {
             name: { data: { here: true, data: "" }, keys: {} },
             country: {
-              data: { here: true, data: geo.country || "" },
+              data: { here: true, data: geo.country || "US" },
               keys: {},
             },
-            city: { data: { here: true, data: geo.city || "" }, keys: {} },
+            city: {
+              data: { here: true, data: geo.city || "san-francisco" },
+              keys: {},
+            },
           },
         },
       },
