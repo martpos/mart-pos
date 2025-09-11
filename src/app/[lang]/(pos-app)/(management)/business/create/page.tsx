@@ -223,31 +223,34 @@ export default function NewBusinessPage() {
     loadLocation();
   }, []);
 
-  const initialState: State = {
-    points: [
-      {
-        path: [{ type: "list", slot: 0 }],
-        values: {
-          name: "",
-          country: geo.country || "",
-          city: geo.city || "",
-        },
-      },
-    ],
-    inputs: {
-      type: "list",
-      list: {
-        0: {
-          name: { data: { here: true, data: "" }, keys: {} },
-          country: {
-            data: { here: true, data: geo.country || "" },
-            keys: {},
+  const initialState = React.useMemo<State>(
+    () => ({
+      points: [
+        {
+          path: [{ type: "list", slot: 0 }],
+          values: {
+            name: "",
+            country: geo.country || "",
+            city: geo.city || "",
           },
-          city: { data: { here: true, data: geo.city || "" }, keys: {} },
+        },
+      ],
+      inputs: {
+        type: "list",
+        list: {
+          0: {
+            name: { data: { here: true, data: "" }, keys: {} },
+            country: {
+              data: { here: true, data: geo.country || "" },
+              keys: {},
+            },
+            city: { data: { here: true, data: geo.city || "" }, keys: {} },
+          },
         },
       },
-    },
-  };
+    }),
+    [geo]
+  );
 
   const onReturn = React.useCallback<OnReturn<Values>>(
     async (output: ReturnOutput<Values>) => {
@@ -273,6 +276,7 @@ export default function NewBusinessPage() {
   return (
     <PageShell>
       <Formity<Values>
+        key={geo?.country || "" + geo?.city}
         schema={SchemaForm}
         onReturn={onReturn}
         initialState={initialState}
