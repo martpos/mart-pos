@@ -1,11 +1,15 @@
+import { geolocation } from "@vercel/functions";
 import slug from "slug";
 
 export async function GET(request: Request) {
-  const country = request.headers.get("x-vercel-ip-country") ?? "";
-  const rawCity = request.headers.get("x-vercel-ip-city") ?? "";
-  const city = rawCity ? slug(rawCity) : "";
+  const { country, city: rawCity } = geolocation(request);
+  const countryCode = country ?? "";
+  const citySlug = rawCity ? slug(rawCity) : "";
 
-  return new Response(JSON.stringify({ country, city }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return new Response(
+    JSON.stringify({ country: countryCode, city: citySlug }),
+    {
+      headers: { "Content-Type": "application/json" },
+    }
+  );
 }
