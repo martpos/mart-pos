@@ -7,6 +7,7 @@ import type {
   Return,
   ReturnOutput,
   Schema,
+  State,
 } from "@formity/react";
 import { Formity } from "@formity/react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -127,59 +128,61 @@ const SchemaForm: Schema<Values> = [
         phone: ["", []],
         email: ["", []],
       }),
-      render: ({ values, onNext, onBack }) => (
-        <>
-          <StepHeader
-            step={2}
-            total={2}
-            title="Contacto (Opcional)"
-            subtitle="Datos opcionales para recibos y comunicación con tus clientes."
-          />
-          <RHFForm
-            formKey="business-step-3"
-            defaultValues={values}
-            resolver={zodResolver(
-              z.object({
-                address: z.string().optional(),
-                phone: z.string().optional(),
-                email: z
-                  .string()
-                  .email("Correo inválido")
-                  .optional()
-                  .or(z.literal("")),
-              })
-            )}
-            onSubmit={onNext}
-          >
-            <StepShell
-              onBack={() => onBack(values)}
-              submitLabel="Crear negocio"
+      render: ({ values, onNext, onBack }) => {
+        return (
+          <>
+            <StepHeader
+              step={2}
+              total={2}
+              title="Contacto (Opcional)"
+              subtitle="Datos opcionales para recibos y comunicación con tus clientes."
+            />
+            <RHFForm
+              formKey="business-step-3"
+              defaultValues={values}
+              resolver={zodResolver(
+                z.object({
+                  address: z.string().optional(),
+                  phone: z.string().optional(),
+                  email: z
+                    .string()
+                    .email("Correo inválido")
+                    .optional()
+                    .or(z.literal("")),
+                })
+              )}
+              onSubmit={onNext}
             >
-              <TextField
-                name="address"
-                label="Dirección"
-                placeholder="Escribe dirección de tu negocio"
-                hint="Dirección de tu negocio"
-              />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <StepShell
+                onBack={() => onBack(values)}
+                submitLabel="Crear negocio"
+              >
                 <TextField
-                  name="phone"
-                  label="Teléfono"
-                  placeholder="Escribe teléfono de tu negocio"
-                  hint="Teléfono de tu negocio"
+                  name="address"
+                  label="Dirección"
+                  placeholder="Escribe dirección de tu negocio"
+                  hint="Dirección de tu negocio"
                 />
-                <TextField
-                  name="email"
-                  label="Correo"
-                  type="email"
-                  placeholder="Correo de tu negocio"
-                  hint="Correo de tu negocio"
-                />
-              </div>
-            </StepShell>
-          </RHFForm>
-        </>
-      ),
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <TextField
+                    name="phone"
+                    label="Teléfono"
+                    placeholder="Escribe teléfono de tu negocio"
+                    hint="Teléfono de tu negocio"
+                  />
+                  <TextField
+                    name="email"
+                    label="Correo"
+                    type="email"
+                    placeholder="Correo de tu negocio"
+                    hint="Correo de tu negocio"
+                  />
+                </div>
+              </StepShell>
+            </RHFForm>
+          </>
+        );
+      },
     },
   },
   {
@@ -196,7 +199,55 @@ const SchemaForm: Schema<Values> = [
 
 export default function NewBusinessPage() {
   const [submitting, setSubmitting] = React.useState(false);
+  const [geo, setGeo] = React.useState<{
+    country?: string;
+    city?: string;
+  }>({});
   const router = useRouter();
+
+  React.useEffect(() => {
+    async function loadLocation() {
+      try {
+        const res = await fetch("/en/api/geo", {
+          method: "GET",
+        });
+        const data = await res.json();
+        console.log("data", data);
+
+        setGeo(data);
+      } catch (err) {
+        console.error("Error cargando ubicación:", err);
+      }
+    }
+
+    loadLocation();
+  }, []);
+
+  const initialState: State = {
+    points: [
+      {
+        path: [{ type: "list", slot: 0 }],
+        values: {
+          name: "",
+          country: geo.country || "",
+          city: geo.city || "",
+        },
+      },
+    ],
+    inputs: {
+      type: "list",
+      list: {
+        0: {
+          name: { data: { here: true, data: "" }, keys: {} },
+          country: {
+            data: { here: true, data: geo.country || "" },
+            keys: {},
+          },
+          city: { data: { here: true, data: geo.city || "" }, keys: {} },
+        },
+      },
+    },
+  };
 
   const onReturn = React.useCallback<OnReturn<Values>>(
     async (output: ReturnOutput<Values>) => {
@@ -221,7 +272,11 @@ export default function NewBusinessPage() {
 
   return (
     <PageShell>
-      <Formity<Values> schema={SchemaForm} onReturn={onReturn} />
+      <Formity<Values>
+        schema={SchemaForm}
+        onReturn={onReturn}
+        initialState={initialState}
+      />
       {submitting ? (
         <p className="mt-3 text-sm text-muted-foreground">Creando negocio…</p>
       ) : null}

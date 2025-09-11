@@ -111,9 +111,9 @@ export function SelectField({
               defaultValue={resolvedOptions[0]?.value}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full text-start">
                 <span
-                  className={cn("w-full", {
+                  className={cn("w-full flex justify-start text-start", {
                     hasValue: "text-muted-foreground",
                   })}
                 >

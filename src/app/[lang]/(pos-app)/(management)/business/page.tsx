@@ -2,11 +2,18 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { CalendarDays, Globe, MapPin, Package, Store } from "lucide-react";
+import { Package, Store } from "lucide-react";
 import Link from "next/link";
-import { ButtonEditBusiness } from "./components/button-edit-business";
+import { FormContact } from "./components/form-contact";
+import { FormInfoBasic } from "./components/form-info-basic";
 
 type Business = {
   id: string;
@@ -21,18 +28,6 @@ type Business = {
   created_at: string;
   updated_at: string;
 };
-
-function fmtDate(s?: string | null) {
-  if (!s) return "—";
-  try {
-    return new Date(s).toLocaleString("es-CO", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-  } catch {
-    return s;
-  }
-}
 
 export default async function Page() {
   const supabase = await createClient();
@@ -52,7 +47,7 @@ export default async function Page() {
   }
 
   return (
-    <div className="mx-auto flex justify-center items-center h-full w-full max-w-3xl px-4 py-8 space-y-8">
+    <div className="h-full w-full px-4 py-8 space-y-8">
       {bizError && (
         <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {bizError.message}
@@ -60,7 +55,7 @@ export default async function Page() {
       )}
 
       {!business ? (
-        <div className="text-center space-y-6 py-16">
+        <div className="text-center w-full h-full flex flex-col justify-center items-center space-y-6 py-16">
           <div className="flex justify-center">
             <div className="h-16 w-16 rounded-full bg-muted/30 flex items-center justify-center">
               <Store className="h-8 w-8 text-muted-foreground" />
@@ -88,9 +83,8 @@ export default async function Page() {
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="space-y-10">
+          <div className="flex px-1 w-full justify-between">
             <div className="flex items-center gap-3">
               {business.logo_url ? (
                 <div
@@ -98,13 +92,13 @@ export default async function Page() {
                   style={{ backgroundImage: `url(${business.logo_url})` }}
                 />
               ) : (
-                <div className="h-12 w-12 rounded-full bg-muted/60 grid place-items-center">
+                <div className="h-12 w-12 rounded-lg bg-muted/60 grid place-items-center">
                   <Store className="h-6 w-6 text-muted-foreground" />
                 </div>
               )}
 
               <div>
-                <h1 className="text-2xl font-bold">{business.name}</h1>
+                <h1 className="text-md font-semibold">{business.name}</h1>
                 <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
                   <Badge variant="secondary">{business.country}</Badge>
                   <span className="inline-flex items-center gap-1">
@@ -114,99 +108,31 @@ export default async function Page() {
                 </div>
               </div>
             </div>
-
-            <div className="flex gap-2">
-              <ButtonEditBusiness
-                city={business.city}
-                country={business.country}
-                id={business.id}
-                name={business.name}
-                address={business.address ?? ""}
-                email={business.email ?? ""}
-                phone={business.phone ?? ""}
-              />
-            </div>
+            <Button variant={"secondary"}>Administrar inventarios</Button>
           </div>
-
-          <Separator />
-
-          {/* Información */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Ubicación */}
-            <div className="space-y-3">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <MapPin className="h-4 w-4" />
-                Ubicación
-              </h2>
-              <dl className="grid gap-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">País</dt>
-                  <dd className="font-medium">{business.country || "—"}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Ciudad</dt>
-                  <dd className="font-medium">{business.city || "—"}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Dirección</dt>
-                  <dd className="font-medium">{business.address || "—"}</dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* Contacto */}
-            <div className="space-y-3">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <Globe className="h-4 w-4" />
-                Contacto
-              </h2>
-              <dl className="grid gap-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Teléfono</dt>
-                  <dd className="font-medium">
-                    {business.phone ? (
-                      <Link
-                        href={`tel:${business.phone}`}
-                        className="hover:underline"
-                      >
-                        {business.phone}
-                      </Link>
-                    ) : (
-                      "—"
-                    )}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Correo</dt>
-                  <dd className="font-medium">
-                    {business.email ? (
-                      <Link
-                        href={`mailto:${business.email}`}
-                        className="hover:underline"
-                      >
-                        {business.email}
-                      </Link>
-                    ) : (
-                      "—"
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Fechas */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4" />
-              Ultima Actualizado:{" "}
-              <span className="font-medium text-foreground">
-                {fmtDate(business.updated_at)}
-              </span>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Informacion Basica</CardTitle>
+              <CardDescription>
+                Esta informacion es usada en las facturas
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FormInfoBasic defaultValues={business} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact</CardTitle>
+              <CardDescription>
+                Esta informacion es usada en las facturas o recibos de los
+                clientes
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FormContact defaultValues={business} />
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

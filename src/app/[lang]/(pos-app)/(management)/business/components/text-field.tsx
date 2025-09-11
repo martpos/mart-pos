@@ -1,3 +1,5 @@
+"use client";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormContext } from "react-hook-form";
@@ -28,6 +30,8 @@ export function TextField({
         id={name}
         type={type}
         placeholder={placeholder}
+        autoComplete="off"
+        autoCapitalize="off"
         {...register(name)}
       />
       {err ? (
