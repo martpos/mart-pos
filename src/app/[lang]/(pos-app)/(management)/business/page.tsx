@@ -47,7 +47,7 @@ export default async function Page() {
   }
 
   return (
-    <div className="h-full w-full px-4 py-8 space-y-8">
+    <div className="h-full w-full p-4 md:p-12 space-y-8">
       {bizError && (
         <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {bizError.message}
@@ -83,8 +83,8 @@ export default async function Page() {
           </div>
         </div>
       ) : (
-        <div className="space-y-10">
-          <div className="flex px-1 w-full justify-between">
+        <div className="space-y-10 p-4">
+          <div className="flex w-full justify-between">
             <div className="flex items-center gap-3">
               {business.logo_url ? (
                 <div

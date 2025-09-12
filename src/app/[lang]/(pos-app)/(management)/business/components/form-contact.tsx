@@ -59,7 +59,7 @@ export function FormContact({
             hint="Correo de tu negocio"
           />
         </div>
-        <Button className="w-fit" type="submit">
+        <Button size={"sm"} className="w-fit" type="submit">
           Save
         </Button>
       </div>

@@ -128,7 +128,7 @@ export function SelectField({
         }}
       />
       {err ? (
-        <p className="text-sm text-red-600">{err}</p>
+        <p className="text-xs text-red-600">{err}</p>
       ) : hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}

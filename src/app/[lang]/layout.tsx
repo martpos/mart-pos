@@ -12,9 +12,9 @@ import Script from "next/script";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
-
 import { getSiteConfig } from "@/lib/get-site-config";
 import { absoluteUrl } from "@/lib/utils";
+import { GeistSans } from "geist/font/sans";
 
 type Props = {
   params: Promise<{ lang: "en" | "es" }>;
@@ -110,8 +110,6 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="en" href={`${urlBase}/en`} />
         <link rel="alternate" hrefLang="es" href={`${urlBase}/es`} />
         <link rel="alternate" hrefLang="x-default" href={`${urlBase}/en`} />
-        <link rel="preconnect" href="https://rsms.me/" />
-        <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
         <link
           rel="icon"
           type="image/png"
@@ -142,7 +140,10 @@ export default async function RootLayout({
         </Script>
       </head>
       <body
-        className={cn("min-h-screen antialiased w-full mx-auto scroll-smooth")}
+        className={cn(
+          GeistSans.className,
+          "min-h-screen antialiased w-full mx-auto scroll-smooth"
+        )}
       >
         <noscript>
           <img

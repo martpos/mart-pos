@@ -83,7 +83,7 @@ export function FormInfoBasic({
             }}
           />
         </div>
-        <Button className="w-fit" type="submit">
+        <Button size={"sm"} className="w-fit" type="submit">
           Save
         </Button>
       </div>

@@ -225,8 +225,8 @@ export default function NewBusinessPage() {
           path: [{ type: "list", slot: 0 }],
           values: {
             name: "",
-            country: geo.country || "US",
-            city: geo.city || "san-francisco",
+            country: geo.country || "",
+            city: geo.city || "",
           },
         },
       ],
@@ -236,11 +236,11 @@ export default function NewBusinessPage() {
           0: {
             name: { data: { here: true, data: "" }, keys: {} },
             country: {
-              data: { here: true, data: geo.country || "US" },
+              data: { here: true, data: geo.country || "" },
               keys: {},
             },
             city: {
-              data: { here: true, data: geo.city || "san-francisco" },
+              data: { here: true, data: geo.city || "" },
               keys: {},
             },
           },
