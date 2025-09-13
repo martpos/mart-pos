@@ -25,8 +25,6 @@ import {
   IconChevronRight,
   IconChevronsLeft,
   IconChevronsRight,
-  IconCircleCheckFilled,
-  IconCircleXFilled,
   IconDotsVertical,
   IconLayoutColumns,
   IconPlus,
@@ -49,7 +47,6 @@ import {
 import * as React from "react";
 import { z } from "zod";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -81,7 +78,6 @@ export const schema = z.object({
   id: z.string(),
   business_id: z.string(),
   name: z.string(),
-  status: z.boolean(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -92,31 +88,10 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     header: "Nombre",
     cell: ({ row }) => <div className="font-medium">{row.original.name}</div>,
   },
-  {
-    accessorKey: "status",
-    header: "Estado",
-    cell: ({ row }) => {
-      const status = row.original.status;
-      return (
-        <Badge variant="outline" className="text-muted-foreground px-2">
-          {status ? (
-            <>
-              <IconCircleCheckFilled className="mr-1 text-green-500" />
-              Activo
-            </>
-          ) : (
-            <>
-              <IconCircleXFilled className="mr-1 text-red-500" />
-              Inactivo
-            </>
-          )}
-        </Badge>
-      );
-    },
-  },
+
   {
     accessorKey: "created_at",
-    header: "Creado",
+    header: "Fecha Creación",
     cell: ({ row }) => {
       const date = new Date(row.original.created_at);
       return <span>{date.toLocaleDateString()}</span>;
@@ -124,7 +99,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
   },
   {
     accessorKey: "updated_at",
-    header: "Actualizado",
+    header: "Ultima Actualizacion",
     cell: ({ row }) => {
       const date = new Date(row.original.updated_at);
       return <span>{date.toLocaleDateString()}</span>;
@@ -147,7 +122,6 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
         <DropdownMenuContent align="end" className="w-32">
           <DropdownMenuItem>Editar</DropdownMenuItem>
           <DropdownMenuItem>Duplicar</DropdownMenuItem>
-          <DropdownMenuItem>Desactivar</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive">Eliminar</DropdownMenuItem>
         </DropdownMenuContent>
@@ -252,7 +226,7 @@ export function DataTable({
       className="w-full flex-col justify-start gap-6"
     >
       <div className="flex items-center justify-between px-4 lg:px-6">
-        <Label>Tabla</Label>
+        <Label>Todos</Label>
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

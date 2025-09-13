@@ -1,6 +1,6 @@
 "use client";
 
-import { SelectField } from "@/app/[lang]/(pos-app)/(management)/business/components/select-field";
+import { SelectField } from "@/components/form/select-field";
 import type {
   Form,
   OnReturn,
@@ -17,11 +17,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { createBusiness } from "../action";
 import { PageShell } from "../components/page-shell";
-import { RHFForm } from "../components/RHFForm";
 import { StepHeader } from "../components/step-header";
 import { StepShell } from "../components/step-shell";
-import { TextField } from "../components/text-field";
 import { COUNTRIES_DATA } from "../libs/options";
+import { RHFForm } from "@/components/form/RHFForm";
+import { TextField } from "@/components/form/text-field";
 
 type Values = [
   Form<{

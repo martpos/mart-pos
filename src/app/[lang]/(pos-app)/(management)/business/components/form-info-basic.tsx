@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import { RHFForm } from "./RHFForm";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { TextField } from "./text-field";
-import { SelectField } from "./select-field";
 import { COUNTRIES_DATA } from "../libs/options";
 import { Button } from "@/components/ui/button";
 import { updateBusiness } from "../action";
 import { useRouter } from "next/navigation";
+import { RHFForm } from "@/components/form/RHFForm";
+import { TextField } from "@/components/form/text-field";
+import { SelectField } from "@/components/form/select-field";
 
 export function FormInfoBasic({
   defaultValues,

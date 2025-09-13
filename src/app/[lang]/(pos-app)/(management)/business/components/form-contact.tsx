@@ -5,8 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { updateBusiness } from "../action";
-import { RHFForm } from "./RHFForm";
-import { TextField } from "./text-field";
+import { RHFForm } from "@/components/form/RHFForm";
+import { TextField } from "@/components/form/text-field";
 
 export function FormContact({
   defaultValues,
