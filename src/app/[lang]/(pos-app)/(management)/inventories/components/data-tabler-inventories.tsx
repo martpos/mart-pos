@@ -70,6 +70,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ButtonCreateInventory } from "./button-create-inventory";
+import Link from "next/link";
 
 export const schema = z.object({
   id: z.string(),
@@ -104,14 +105,17 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
   },
   {
     id: "actions",
-    cell: () => (
+    cell: (row) => (
       <Button
         variant="ghost"
         className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
         size="icon"
+        asChild
       >
-        <IconArrowRight />
-        <span className="sr-only">Enter Inventory</span>
+        <Link href={`/inventories/${row.row.id}`}>
+          <IconArrowRight />
+          <span className="sr-only">Enter Inventory</span>
+        </Link>
       </Button>
     ),
   },

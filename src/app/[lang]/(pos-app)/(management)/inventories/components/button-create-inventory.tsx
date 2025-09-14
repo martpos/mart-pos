@@ -5,6 +5,7 @@ import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -15,8 +16,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IconPlus } from "@tabler/icons-react";
 import { z } from "zod";
 import { createInventoryAction } from "../actions";
+import { useRouter } from "next/navigation";
 
 export function ButtonCreateInventory() {
+  const router = useRouter();
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -50,6 +54,7 @@ export function ButtonCreateInventory() {
           )}
           onSubmit={(values) => {
             createInventoryAction(values);
+            router.refresh();
           }}
           formKey="create-inventory"
         >
@@ -69,6 +74,7 @@ export function ButtonCreateInventory() {
             <Button size={"sm"} className="w-fit" type="submit">
               Create
             </Button>
+            <DialogClose asChild></DialogClose>
           </div>
         </RHFForm>
       </DialogContent>
