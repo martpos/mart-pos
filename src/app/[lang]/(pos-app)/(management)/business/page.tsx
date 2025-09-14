@@ -45,7 +45,7 @@ export default async function Page() {
   }
 
   return (
-    <div className="h-full w-full p-4 md:p-12 space-y-8">
+    <div className="h-full w-full p-4 md:px-12 space-y-8">
       {bizError && (
         <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {bizError.message}

@@ -9,25 +9,21 @@ export default async function page() {
   return (
     <SidebarInset>
       <SiteHeader>Inventarios</SiteHeader>
-      <div className="flex flex-1 flex-col">
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <DataTableInventories
-              data={
-                data?.map((inv) => {
-                  return {
-                    business_id: inv.business_id,
-                    name: inv.name,
-                    description: inv.description,
-                    created_at: inv.created_at,
-                    updated_at: inv.updated_at,
-                    id: inv.id,
-                  };
-                }) || []
-              }
-            />
-          </div>
-        </div>
+      <div className="h-full w-full p-4 py-6 md:px-16 md:py-10">
+        <DataTableInventories
+          data={
+            data?.map((inv) => {
+              return {
+                business_id: inv.business_id,
+                name: inv.name,
+                description: inv.description,
+                created_at: inv.created_at,
+                updated_at: inv.updated_at,
+                id: inv.id,
+              };
+            }) || []
+          }
+        />
       </div>
     </SidebarInset>
   );

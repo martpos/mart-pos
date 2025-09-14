@@ -22,7 +22,8 @@ export function ButtonCreateInventory() {
       <DialogTrigger asChild>
         <Button size="sm">
           <IconPlus className="mr-1 h-4 w-4" />
-          Crear
+          <span className="hidden md:inline">Crear Inventario</span>
+          <span className="lg:hidden">Crear</span>
         </Button>
       </DialogTrigger>
       <DialogContent>
