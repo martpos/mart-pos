@@ -1,3 +1,5 @@
+"use server";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
@@ -23,10 +25,10 @@ type Inventory = {
 export default async function Page({
   params,
 }: {
-  params: { inventory_id: string };
+  params: Promise<{ inventory_id: string }>;
 }) {
   const supabase = await createClient();
-  const inventoryId = params.inventory_id;
+  const inventoryId = (await params).inventory_id;
 
   const { data: inventory } = await supabase
     .from("inventories")

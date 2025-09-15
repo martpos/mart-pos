@@ -27,6 +27,7 @@ import {
   IconChevronsLeft,
   IconChevronsRight,
   IconLayoutColumns,
+  IconPlus,
 } from "@tabler/icons-react";
 import {
   ColumnDef,
@@ -69,7 +70,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ButtonCreateInventory } from "./button-create-inventory";
 import Link from "next/link";
 
 export const schema = z.object({
@@ -214,7 +214,13 @@ export function DataTableInventories({
   return (
     <div className="w-full flex flex-col justify-start gap-8">
       <div className="flex items-center gap-6">
-        <ButtonCreateInventory />
+        <Button asChild size="sm">
+          <Link href={"/inventories/create"}>
+            <IconPlus className="mr-1 h-4 w-4" />
+            <span className="hidden md:inline">Crear Inventario</span>
+            <span className="lg:hidden">Crear</span>
+          </Link>
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">

@@ -109,3 +109,94 @@ export async function createInventoryAction(formData: {
 
   return { data, error: null };
 }
+
+type UpdateInventoryInput = {
+  name?: string;
+  description?: string | null;
+};
+
+export async function updateInventoryAction(
+  inventoryId: string,
+  formData: UpdateInventoryInput
+) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { ok: false as const, data: null, error: "No estás autenticado" };
+  }
+
+  const name = (formData.name ?? "").trim();
+  const description =
+    formData.description === undefined || formData.description === null
+      ? null
+      : String(formData.description).trim() || null;
+
+  if (!name) {
+    return {
+      ok: false as const,
+      data: null,
+      error: "El nombre es obligatorio",
+    };
+  }
+
+  const { data, error, status } = await supabase
+    .from("inventories")
+    .update({ name, description })
+    .eq("id", inventoryId)
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    const norm = normalizePostgrestError(error as any, status);
+    console.error(norm.dev_message);
+    return { ok: false as const, data: null, error: norm.user_message };
+  }
+
+  if (!data) {
+    return {
+      ok: false as const,
+      data: null,
+      error: "Inventario no encontrado o no tienes permisos para actualizarlo",
+    };
+  }
+
+  return { ok: true as const, data, error: null };
+}
+
+export async function deleteInventoryAction(inventoryId: string) {
+  const supabase = await createClient();
+
+  // 1) Autenticación
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { ok: false as const, error: "No estás autenticado" };
+  }
+
+  // 2) Eliminar inventario (RLS valida si es suyo)
+  const { error, status } = await supabase
+    .from("inventories")
+    .delete()
+    .eq("id", inventoryId);
+
+  // 3) Manejo de errores
+  if (error) {
+    const norm = normalizePostgrestError(error as any, status);
+    console.error(norm.dev_message);
+    return { ok: false as const, error: norm.user_message };
+  }
+
+  // 4) Si no borró nada (no encontrado o sin permisos)
+  if (status === 204) {
+    // 204 = éxito pero sin retorno de datos
+    return { ok: true as const, error: null };
+  }
+
+  return { ok: true as const, error: null };
+}
