@@ -4,21 +4,18 @@ import {
   IconBox,
   IconBuildingStore,
   IconCashRegister,
-  IconCreditCard,
-  IconFileInvoice,
-  IconHelp,
+  IconClipboardList,
   IconLayoutDashboard,
-  IconListDetails,
-  IconReceiptDollar,
-  IconReport,
+  IconLock,
+  IconPackage,
   IconSettings,
   IconShoppingCart,
+  IconTags,
+  IconUsers,
 } from "@tabler/icons-react";
 import * as React from "react";
 
-import { NavDocuments } from "@/components/nav-documents";
 import { NavMain } from "@/components/nav-main";
-import { NavSecondary } from "@/components/nav-secondary";
 import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
@@ -44,19 +41,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
     navMain: [
       {
-        title: "Sistema POS",
-        url: `/${lang}/pos`,
-        icon: IconShoppingCart,
-      },
-      {
         title: "Dashboard",
         url: `/${lang}/dashboard`,
         icon: IconLayoutDashboard,
       },
       {
-        title: "Inventarios",
-        url: `/${lang}/inventories`,
+        title: "Empleados",
+        url: `/${lang}/employees`,
+        icon: IconUsers,
+      },
+      {
+        title: "Sucursales",
+        url: `/${lang}/stores`,
+        icon: IconBuildingStore,
+      },
+      {
+        title: "Productos",
+        url: `/${lang}/products`,
         icon: IconBox,
+      },
+      {
+        title: "Categorías",
+        url: `/${lang}/categories`,
+        icon: IconTags,
       },
       {
         title: "Cajas Registradoras",
@@ -64,48 +71,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: IconCashRegister,
       },
       {
-        title: "Business",
-        url: `/${lang}/business`,
-        icon: IconBuildingStore,
+        title: "Sesiones de Caja",
+        url: `/${lang}/cash-sessions`,
+        icon: IconLock,
       },
       {
-        title: "Suscripción",
-        url: "#",
-        icon: IconCreditCard,
+        title: "Ventas",
+        url: `/${lang}/sales`,
+        icon: IconShoppingCart,
       },
-    ],
-    navSecondary: [
       {
-        title: "Configuraciones",
-        url: "#",
+        title: "Inventario",
+        url: `/${lang}/stock`,
+        icon: IconPackage,
+      },
+      {
+        title: "Kardex",
+        url: `/${lang}/stock/movements`,
+        icon: IconClipboardList,
+      },
+      {
+        title: "Configuración",
+        url: `/${lang}/settings`,
         icon: IconSettings,
-      },
-      {
-        title: "Ayuda",
-        url: "#",
-        icon: IconHelp,
-      },
-    ],
-    documents: [
-      {
-        name: "Reportes Generales",
-        url: "#",
-        icon: IconReport,
-      },
-      {
-        name: "Reportes de Cierre de Caja",
-        url: "#",
-        icon: IconReceiptDollar,
-      },
-      {
-        name: "Productos Vendidos",
-        url: "#",
-        icon: IconListDetails,
-      },
-      {
-        name: "Facturas",
-        url: "#",
-        icon: IconFileInvoice,
       },
     ],
   };
@@ -141,8 +129,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavDocuments items={data.documents} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
