@@ -1,16 +1,21 @@
 "use client";
 
 import {
+  IconArchive,
   IconBox,
+  IconBriefcase,
   IconBuildingStore,
-  IconCashRegister,
-  IconClipboardList,
+  IconFolderSearch,
+  IconKey,
+  IconKeyOff,
   IconLayoutDashboard,
   IconLock,
   IconPackage,
+  IconReceipt,
   IconSettings,
   IconShoppingCart,
   IconTags,
+  IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
 import * as React from "react";
@@ -46,52 +51,124 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: IconLayoutDashboard,
       },
       {
-        title: "Empleados",
+        title: "Employees",
         url: `/${lang}/employees`,
         icon: IconUsers,
+        children: [
+          {
+            title: "List",
+            url: `/${lang}/employees`,
+            icon: IconUsers,
+          },
+          {
+            title: "New Employee",
+            url: `/${lang}/employees/new`,
+            icon: IconUserPlus,
+          },
+        ],
       },
       {
-        title: "Sucursales",
+        title: "Stores",
         url: `/${lang}/stores`,
         icon: IconBuildingStore,
       },
       {
-        title: "Productos",
+        title: "Products",
         url: `/${lang}/products`,
-        icon: IconBox,
+        icon: IconPackage,
+        children: [
+          {
+            title: "List",
+            url: `/${lang}/products`,
+            icon: IconPackage,
+          },
+          {
+            title: "New Product",
+            url: `/${lang}/products/new`,
+            icon: IconPackage,
+          },
+        ],
       },
       {
-        title: "Categorías",
+        title: "Categories",
         url: `/${lang}/categories`,
         icon: IconTags,
+        children: [
+          {
+            title: "List",
+            url: `/${lang}/categories`,
+            icon: IconTags,
+          },
+          {
+            title: "New Category",
+            url: `/${lang}/categories/new`,
+            icon: IconTags,
+          },
+        ],
       },
       {
-        title: "Cajas Registradoras",
+        title: "Cash Registers",
         url: `/${lang}/cash-registers`,
-        icon: IconCashRegister,
+        icon: IconBriefcase,
       },
       {
-        title: "Sesiones de Caja",
+        title: "Cash Sessions",
         url: `/${lang}/cash-sessions`,
         icon: IconLock,
+        children: [
+          {
+            title: "History",
+            url: `/${lang}/cash-sessions`,
+            icon: IconFolderSearch,
+          },
+          {
+            title: "Open",
+            url: `/${lang}/cash-sessions/open`,
+            icon: IconKey,
+          },
+          {
+            title: "Close",
+            url: `/${lang}/cash-sessions/close`,
+            icon: IconKeyOff,
+          },
+        ],
       },
       {
-        title: "Ventas",
+        title: "Sales",
         url: `/${lang}/sales`,
         icon: IconShoppingCart,
+        children: [
+          {
+            title: "List",
+            url: `/${lang}/sales`,
+            icon: IconReceipt,
+          },
+          {
+            title: "New Sale",
+            url: `/${lang}/sales/new`,
+            icon: IconShoppingCart,
+          },
+        ],
       },
       {
-        title: "Inventario",
+        title: "Stock",
         url: `/${lang}/stock`,
-        icon: IconPackage,
+        icon: IconBox,
+        children: [
+          {
+            title: "Snapshot",
+            url: `/${lang}/stock`,
+            icon: IconBox,
+          },
+          {
+            title: "Movements",
+            url: `/${lang}/stock/movements`,
+            icon: IconArchive,
+          },
+        ],
       },
       {
-        title: "Kardex",
-        url: `/${lang}/stock/movements`,
-        icon: IconClipboardList,
-      },
-      {
-        title: "Configuración",
+        title: "Settings",
         url: `/${lang}/settings`,
         icon: IconSettings,
       },
