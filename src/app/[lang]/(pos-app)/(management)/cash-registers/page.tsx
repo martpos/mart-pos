@@ -1,19 +1,32 @@
-import { DataTable } from "@/components/data-table";
+import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset } from "@/components/ui/sidebar";
-import React from "react";
-import data from "./data.json";
+import CashRegistersTable from "./components/cash-registers-table";
 
-export default function page() {
+export default async function Page() {
+  const supabase = await createClient();
+
+  // Traer cajas del negocio actual
+  const { data: cashRegisters, error } = await supabase
+    .from("cash_registers")
+    .select("id, name, is_active, created_at, updated_at")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Error loading cash registers:", error.message);
+    return (
+      <SidebarInset>
+        <SiteHeader>Cajas Registradoras</SiteHeader>
+        <div className="p-4 text-red-500">Error cargando cajas</div>
+      </SidebarInset>
+    );
+  }
+
   return (
     <SidebarInset>
       <SiteHeader>Cajas Registradoras</SiteHeader>
-      <div className="flex flex-1 flex-col">
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <DataTable data={data} />
-          </div>
-        </div>
+      <div className="h-full w-full space-y-6 p-4 py-6 md:px-16 md:py-10">
+        <CashRegistersTable data={cashRegisters ?? []} />
       </div>
     </SidebarInset>
   );
