@@ -2,7 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export default async function Layout({
   children,
@@ -17,14 +17,10 @@ export default async function Layout({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return notFound();
-  }
-
   const { data: business } = await supabase
     .from("business")
     .select("id")
-    .eq("auth_user_id", user.id)
+    .eq("auth_user_id", user?.id)
     .single();
 
   if (!business) {

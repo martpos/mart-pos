@@ -3,217 +3,203 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Store, Building2 } from "lucide-react";
-import { IconBuildingStore, IconInfoCircle } from "@tabler/icons-react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Store,
+  MapPin,
+  Phone,
+  Building2,
+  Hash,
+  Coins,
+  Percent,
+} from "lucide-react";
+import { IconBuildingStore } from "@tabler/icons-react";
 import Image from "next/image";
+import { DialogEditStore } from "./components/dialog-edit-store";
 
 export default async function StoresPage() {
   const supabase = await createClient();
 
-  // Business
+  // Business (mínimo)
   const { data: business } = await supabase
     .from("business")
-    .select("id, name, logo, currency_code, created_at, default_tax")
+    .select("id, created_at")
     .single();
 
   // Stores
   const { data: stores } = await supabase
     .from("stores")
-    .select("id, name, logo, is_active, created_at")
+    .select(
+      "id, name, legal_name, tax_id, address, phone, logo_url, currency_code, default_tax, is_active, created_at"
+    )
     .eq("business_id", business?.id);
 
   if (!business || !stores) return <div>No data</div>;
 
   const singleStore = stores.length === 1 ? stores[0] : null;
 
+  // Employees solo si hay una tienda
+  let employees: any[] = [];
+  if (singleStore) {
+    const { data: empData } = await supabase
+      .from("employees")
+      .select("id, full_name, email, role, is_active, created_at")
+      .eq("store_id", singleStore.id);
+    employees = empData || [];
+  }
+
   return (
     <div className="h-full w-full space-y-6 p-4 py-6 md:px-16 md:py-10">
-      <div className="flex items-center justify-between">
-        <Button variant="default">Agregar tienda</Button>
-      </div>
-
-      {/* Caso único negocio + único store */}
       {singleStore ? (
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            {business.logo ? (
+            {singleStore.logo_url ? (
               <Image
                 height={56}
                 width={56}
-                src={business.logo}
-                alt={business.name}
+                src={singleStore.logo_url}
+                alt={singleStore.name}
                 className="h-10 w-10 rounded-lg border"
               />
             ) : (
               <IconBuildingStore className="h-10 w-10 text-muted-foreground" />
             )}
             <div className="flex-1">
-              <CardTitle className="text-lg">
-                {business.name} — {singleStore.name}
-              </CardTitle>
+              <CardTitle className="text-lg">{singleStore.name}</CardTitle>
               <p className="text-sm text-muted-foreground">
                 Creado el{" "}
                 {new Date(singleStore.created_at).toLocaleDateString()}
               </p>
             </div>
-            <Badge
-              className="bg-green-700 hover:bg-green-600"
-              variant={singleStore.is_active ? "default" : "secondary"}
-            >
-              {singleStore.is_active ? "Activo" : "Inactivo"}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <DialogEditStore store={singleStore}>
+                <Button size="sm">Editar</Button>
+              </DialogEditStore>
+            </div>
           </CardHeader>
+
           <Separator />
-          <CardContent className="grid grid-cols-2 gap-6 pt-4 text-sm">
+
+          <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-4 text-sm">
             <div>
-              <p className="text-muted-foreground">Moneda</p>
-              <p className="font-medium">{business.currency_code}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground">Impuesto por defecto</p>
-              <p className="font-medium">{business.default_tax}%</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground">Tiendas activas</p>
-              <p className="font-medium">
-                {stores.filter((s) => s.is_active).length}
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <Coins className="h-4 w-4" /> Moneda
+              </p>
+              <p className="ml-5 font-medium">
+                {singleStore.currency_code || "—"}
               </p>
             </div>
+            <div>
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <Percent className="h-4 w-4" /> Impuesto por defecto
+              </p>
+              <p className="ml-5 font-medium">
+                {singleStore.default_tax !== null
+                  ? `${singleStore.default_tax}%`
+                  : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <MapPin className="h-4 w-4" /> Dirección
+              </p>
+              <p className="ml-5 font-medium">{singleStore.address || "—"}</p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <Phone className="h-4 w-4" /> Teléfono
+              </p>
+              <p className="ml-5 font-medium">{singleStore.phone || "—"}</p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <Building2 className="h-4 w-4" /> Razón social
+              </p>
+              <p className="ml-5 font-medium">
+                {singleStore.legal_name || "—"}
+              </p>
+            </div>
+            <div>
+              <p className="flex items-center gap-1 text-muted-foreground">
+                <Hash className="h-4 w-4" /> Tax ID
+              </p>
+              <p className="ml-5 font-medium">{singleStore.tax_id || "—"}</p>
+            </div>
           </CardContent>
-        </Card>
-      ) : (
-        <>
-          {/* Negocio */}
-          <Card>
-            <CardHeader className="flex items-center gap-4">
-              {business.logo ? (
-                <Image
-                  height={56}
-                  width={56}
-                  src={business.logo}
-                  alt={business.name}
-                  className="h-14 w-14 rounded-lg border"
-                />
-              ) : (
-                <Building2 className="h-10 w-10 text-muted-foreground" />
-              )}
-              <div>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  {business.name}
-                  {/* Tooltip para explicar qué es "negocio" */}
-                  <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <IconInfoCircle className="h-4 w-4 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent side="right" className="py-3 px-4">
-                        <div className="flex gap-3">
-                          <IconInfoCircle
-                            className="mt-0.5 shrink-0 opacity-60"
-                            size={16}
-                            aria-hidden="true"
-                          />
-                          <div className="space-y-1">
-                            <p className="text-[13px] font-medium">
-                              Información del negocio
-                            </p>
-                            <p className="text-muted-foreground text-xs leading-relaxed">
-                              Los datos del <strong>negocio</strong> son
-                              globales y se aplican a todas las tiendas.
-                            </p>
-                            <ul className="list-disc list-inside text-muted-foreground text-xs space-y-0.5">
-                              <li>Aparecen en facturas y recibos.</li>
-                              <li>
-                                Sirven como valores por defecto (moneda,
-                                impuestos).
-                              </li>
-                              <li>
-                                Se usan en reportes y estadísticas globales.
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Creado el {new Date(business.created_at).toLocaleDateString()}
-                </p>
-              </div>
-            </CardHeader>
-            <Separator />
-            <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-4 text-sm">
-              <div>
-                <p className="text-muted-foreground">Moneda</p>
-                <p className="font-medium">{business.currency_code}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Impuesto por defecto</p>
-                <p className="font-medium">{business.default_tax}%</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Tiendas activas</p>
-                <p className="font-medium">
-                  {stores.filter((s) => s.is_active).length}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Lista de stores */}
-          <div>
-            <h2 className="mt-6 mb-4 text-lg font-semibold tracking-tight">
-              Tiendas
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {stores.map((store) => (
-                <Card key={store.id} className="hover:shadow-md transition">
-                  <CardHeader className="flex items-center gap-3">
-                    {store.logo ? (
-                      <Image
-                        height={56}
-                        width={56}
-                        src={store.logo}
-                        alt={store.name}
-                        className="h-10 w-10 rounded-md border"
-                      />
-                    ) : (
-                      <Store className="h-6 w-6 text-muted-foreground" />
-                    )}
-                    <div className="flex-1">
-                      <CardTitle className="text-base">{store.name}</CardTitle>
+          {/* Sección empleados */}
+          <Separator className="my-4" />
+          <div className="p-4">
+            <h3 className="text-sm font-semibold mb-2">Empleados</h3>
+            {employees.length > 0 ? (
+              <ul className="space-y-2">
+                {employees.map((emp) => (
+                  <li
+                    key={emp.id}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <div>
+                      <p className="font-medium">{emp.full_name}</p>
                       <p className="text-xs text-muted-foreground">
-                        Creado el{" "}
-                        {new Date(store.created_at).toLocaleDateString()}
+                        {emp.email} — {emp.role}
                       </p>
                     </div>
-                    <Badge variant={store.is_active ? "default" : "secondary"}>
-                      {store.is_active ? "Activo" : "Inactivo"}
+                    <Badge
+                      variant={emp.is_active ? "secondary" : "destructive"}
+                      className="ml-2"
+                    >
+                      {emp.is_active ? "Activo" : "Inactivo"}
                     </Badge>
-                  </CardHeader>
-
-                  {/* Aquí solo dejamos información muy resumida */}
-                  <CardContent className="text-sm flex items-center justify-between">
-                    <p className="text-muted-foreground">
-                      ID:{" "}
-                      <span className="font-mono">{store.id.slice(0, 6)}…</span>
-                    </p>
-                    <Button variant="outline" size="sm">
-                      Ver detalles
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-muted-foreground">Sin empleados</p>
+            )}
           </div>
-        </>
+        </Card>
+      ) : (
+        <div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {stores.map((store) => (
+              <Card key={store.id} className="hover:shadow-md transition">
+                <CardHeader className="flex items-center gap-3">
+                  {store.logo_url ? (
+                    <Image
+                      height={56}
+                      width={56}
+                      src={store.logo_url}
+                      alt={store.name}
+                      className="h-10 w-10 rounded-md border"
+                    />
+                  ) : (
+                    <Store className="h-6 w-6 text-muted-foreground" />
+                  )}
+                  <div className="flex-1">
+                    <CardTitle className="text-base">{store.name}</CardTitle>
+                    <p className="text-xs text-muted-foreground">
+                      Creado el{" "}
+                      {new Date(store.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Badge
+                    variant={store.is_active ? "secondary" : "destructive"}
+                  >
+                    {store.is_active ? "Activo" : "Inactivo"}
+                  </Badge>
+                </CardHeader>
+                <CardContent className="text-sm flex items-center justify-between">
+                  <p className="text-muted-foreground">
+                    ID:{" "}
+                    <span className="font-mono">{store.id.slice(0, 6)}…</span>
+                  </p>
+                  <Button variant="outline" size="sm">
+                    Ver detalles
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

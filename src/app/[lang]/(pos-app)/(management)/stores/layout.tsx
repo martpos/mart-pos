@@ -2,7 +2,11 @@
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset } from "@/components/ui/sidebar";
 import { createClient } from "@/lib/supabase/server";
-import { notFound } from "next/navigation";
+
+export const metadata = {
+  title: "Stores - Management",
+  description: "Manage your stores",
+};
 
 export default async function StoresLayout({
   children,
@@ -15,7 +19,15 @@ export default async function StoresLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return notFound();
+    return (
+      <div>
+        <div className="h-full w-full flex items-center justify-center">
+          <p className="text-muted-foreground">
+            You must be logged in to access this page.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const { data: employee } = await supabase
@@ -25,16 +37,32 @@ export default async function StoresLayout({
     .single();
 
   if (!employee) {
-    return notFound();
+    return (
+      <div>
+        <div className="h-full w-full flex items-center justify-center">
+          <p className="text-muted-foreground">
+            You do not have permission to access this page.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   if (employee.role !== "admin" || !employee.is_active) {
-    return notFound();
+    return (
+      <div>
+        <div className="h-full w-full flex items-center justify-center">
+          <p className="text-muted-foreground">
+            You do not have permission to access this page.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <SidebarInset>
-      <SiteHeader>Negocio & Tiendas</SiteHeader>
+      <SiteHeader>Stores - Management</SiteHeader>
       {children}
     </SidebarInset>
   );
