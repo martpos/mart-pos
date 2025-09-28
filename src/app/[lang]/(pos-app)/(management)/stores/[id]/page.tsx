@@ -4,12 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 export default async function StoreOverviewPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createClient();
-  const storeId = params.id;
+  const { id: storeId } = await params;
 
-  // Contar categorías
   const { count: categoriesCount } = await supabase
     .from("categories")
     .select("*", { count: "exact", head: true })

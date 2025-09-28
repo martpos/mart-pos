@@ -7,16 +7,17 @@ import { columns } from "./_components/columns";
 export default async function ProductsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createClient();
+  const { id: store_id } = await params;
 
   const { data: products, error } = await supabase
     .from("products")
     .select(
       "id, name, sku, barcode, price, cost, status, created_at, updated_at"
     )
-    .eq("store_id", params.id)
+    .eq("store_id", store_id)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -28,7 +29,7 @@ export default async function ProductsPage({
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Productos</h1>
-        <ProductDialog storeId={params.id}>
+        <ProductDialog storeId={store_id}>
           <Button>+ Crear producto</Button>
         </ProductDialog>
       </div>

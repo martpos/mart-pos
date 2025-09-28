@@ -5,14 +5,15 @@ import CategoryActions from "./_components/category-actions";
 export default async function CategoriesPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createClient();
+  const { id: store_id } = await params;
 
   const { data: categories, error } = await supabase
     .from("categories")
     .select("id, name, is_active, created_at")
-    .eq("store_id", params.id)
+    .eq("store_id", store_id)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -29,7 +30,7 @@ export default async function CategoriesPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Categorías</h1>
-        <CreateCategoryButton storeId={params.id} />
+        <CreateCategoryButton storeId={store_id} />
       </div>
 
       {categories && categories.length > 0 ? (

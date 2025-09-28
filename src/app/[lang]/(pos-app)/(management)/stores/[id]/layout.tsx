@@ -6,10 +6,10 @@ export default async function StoreLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createClient();
-  const storeId = params.id;
+  const { id: storeId } = await params;
 
   const { data: singleStore, error: storeError } = await supabase
     .from("stores")
