@@ -226,9 +226,3 @@
     @apply bg-background text-foreground;
   }
 }
-
-* {
-  .tabler-icon {
-    stroke-width: 1.5px;
-  }
-}

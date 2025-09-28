@@ -15,6 +15,7 @@ import {
 import { IconBuildingStore } from "@tabler/icons-react";
 import Image from "next/image";
 import { DialogEditStore } from "./components/dialog-edit-store";
+import Link from "next/link";
 
 export default async function StoresPage() {
   const supabase = await createClient();
@@ -72,8 +73,13 @@ export default async function StoresPage() {
             </div>
             <div className="flex items-center gap-2">
               <DialogEditStore store={singleStore}>
-                <Button size="sm">Editar</Button>
+                <Button variant={"outline"} size="sm">
+                  Editar
+                </Button>
               </DialogEditStore>
+              <Button size="sm">
+                <Link href={`/stores/${singleStore.id}`}> Administrar</Link>
+              </Button>
             </div>
           </CardHeader>
 

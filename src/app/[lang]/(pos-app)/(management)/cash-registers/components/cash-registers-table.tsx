@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
+import CreateCashRegisterModal from "./create-cash-register-modal";
 
 export type CashRegister = {
   id: string;
@@ -107,9 +108,7 @@ export default function CashRegistersTable({ data }: { data: CashRegister[] }) {
       {/* Header con botón */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold">Listado de cajas</h2>
-        <Button onClick={() => alert("Abrir modal para crear caja")}>
-          Crear Caja Registradora
-        </Button>
+        <CreateCashRegisterModal />
       </div>
 
       {/* Tabla */}
