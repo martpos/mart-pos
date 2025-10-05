@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import CreateCategoryButton from "./_components/create-category-button";
 import CategoryActions from "./_components/category-actions";
 
@@ -7,7 +7,7 @@ export default async function CategoriesPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const supabase = await createClient();
+  const supabase = await createServer();
   const { id: store_id } = await params;
 
   const { data: categories, error } = await supabase
@@ -15,6 +15,8 @@ export default async function CategoriesPage({
     .select("id, name, is_active, created_at")
     .eq("store_id", store_id)
     .order("created_at", { ascending: false });
+
+  console.log(categories);
 
   if (error) {
     console.error(error);

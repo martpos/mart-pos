@@ -2,7 +2,7 @@
 
 import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth-errors";
 import { siteConfig } from "@/lib/site-config/site-config-en";
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import { AuthError } from "@supabase/supabase-js";
 import zod, { z, ZodError } from "zod";
 
@@ -28,7 +28,7 @@ export async function passwordReset(
   formData: FormData
 ): Promise<passwordResetState> {
   try {
-    const supabase = await createClient();
+    const supabase = await createServer();
 
     const email = (formData.get("email") as string) || "";
 

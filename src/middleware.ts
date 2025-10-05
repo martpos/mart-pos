@@ -10,6 +10,7 @@ const privateRoutes = [
   "cash-registers",
   "dashboard",
   "update-password",
+  "stores",
 ];
 
 export async function middleware(request: NextRequest) {

@@ -1,10 +1,10 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 export async function createCategory(formData: FormData) {
-  const supabase = await createClient();
+  const supabase = await createServer();
 
   const name = String(formData.get("name") || "").trim();
   if (!name) throw new Error("El nombre es requerido");

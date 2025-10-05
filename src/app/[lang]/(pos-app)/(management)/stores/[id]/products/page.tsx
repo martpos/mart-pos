@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import ProductDialog from "./_components/create-product-modal";
 import { DataTable } from "./_components/data-table";
 import { columns } from "./_components/columns";
@@ -9,7 +9,7 @@ export default async function ProductsPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const supabase = await createClient();
+  const supabase = await createServer();
   const { id: store_id } = await params;
 
   const { data: products, error } = await supabase

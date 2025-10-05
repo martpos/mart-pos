@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -14,39 +14,31 @@ import {
 } from "lucide-react";
 import { IconBuildingStore } from "@tabler/icons-react";
 import Image from "next/image";
-import { DialogEditStore } from "./components/dialog-edit-store";
 import Link from "next/link";
 
 export default async function StoresPage() {
-  const supabase = await createClient();
+  const supabase = await createServer();
 
-  // Business (mínimo)
-  const { data: business } = await supabase
-    .from("business")
-    .select("id, created_at")
-    .single();
-
-  // Stores
-  const { data: stores } = await supabase
-    .from("stores")
+  const { data: stores, error: storesError } = await supabase
+    .rpc("get_user_stores")
     .select(
-      "id, name, legal_name, tax_id, address, phone, logo_url, currency_code, default_tax, is_active, created_at"
-    )
-    .eq("business_id", business?.id);
+      "id, name, logo_url, is_active, created_at, currency_code, default_tax, address, phone, legal_name, tax_id"
+    );
 
-  if (!business || !stores) return <div>No data</div>;
+  if (storesError) {
+    console.error(storesError);
+    return <div>Error al cargar tiendas: {storesError.message}</div>;
+  }
+
+  if (!stores || stores.length === 0) {
+    return (
+      <div className="p-6 text-center text-muted-foreground">
+        No tienes tiendas asociadas
+      </div>
+    );
+  }
 
   const singleStore = stores.length === 1 ? stores[0] : null;
-
-  // Employees solo si hay una tienda
-  let employees: any[] = [];
-  if (singleStore) {
-    const { data: empData } = await supabase
-      .from("employees")
-      .select("id, full_name, email, role, is_active, created_at")
-      .eq("store_id", singleStore.id);
-    employees = empData || [];
-  }
 
   return (
     <div className="h-full w-full space-y-6 p-4 py-6 md:px-16 md:py-10">
@@ -72,13 +64,8 @@ export default async function StoresPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <DialogEditStore store={singleStore}>
-                <Button variant={"outline"} size="sm">
-                  Editar
-                </Button>
-              </DialogEditStore>
-              <Button size="sm">
-                <Link href={`/stores/${singleStore.id}`}> Administrar</Link>
+              <Button size="sm" asChild>
+                <Link href={`/stores/${singleStore.id}`}>Administrar</Link>
               </Button>
             </div>
           </CardHeader>
@@ -131,80 +118,43 @@ export default async function StoresPage() {
               <p className="ml-5 font-medium">{singleStore.tax_id || "—"}</p>
             </div>
           </CardContent>
-
-          {/* Sección empleados */}
-          <Separator className="my-4" />
-          <div className="p-4">
-            <h3 className="text-sm font-semibold mb-2">Empleados</h3>
-            {employees.length > 0 ? (
-              <ul className="space-y-2">
-                {employees.map((emp) => (
-                  <li
-                    key={emp.id}
-                    className="flex items-center justify-between text-sm"
-                  >
-                    <div>
-                      <p className="font-medium">{emp.full_name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {emp.email} — {emp.role}
-                      </p>
-                    </div>
-                    <Badge
-                      variant={emp.is_active ? "secondary" : "destructive"}
-                      className="ml-2"
-                    >
-                      {emp.is_active ? "Activo" : "Inactivo"}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-muted-foreground">Sin empleados</p>
-            )}
-          </div>
         </Card>
       ) : (
-        <div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {stores.map((store) => (
-              <Card key={store.id} className="hover:shadow-md transition">
-                <CardHeader className="flex items-center gap-3">
-                  {store.logo_url ? (
-                    <Image
-                      height={56}
-                      width={56}
-                      src={store.logo_url}
-                      alt={store.name}
-                      className="h-10 w-10 rounded-md border"
-                    />
-                  ) : (
-                    <Store className="h-6 w-6 text-muted-foreground" />
-                  )}
-                  <div className="flex-1">
-                    <CardTitle className="text-base">{store.name}</CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      Creado el{" "}
-                      {new Date(store.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <Badge
-                    variant={store.is_active ? "secondary" : "destructive"}
-                  >
-                    {store.is_active ? "Activo" : "Inactivo"}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="text-sm flex items-center justify-between">
-                  <p className="text-muted-foreground">
-                    ID:{" "}
-                    <span className="font-mono">{store.id.slice(0, 6)}…</span>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {stores.map((store) => (
+            <Card key={store.id} className="hover:shadow-md transition">
+              <CardHeader className="flex items-center gap-3">
+                {store.logo_url ? (
+                  <Image
+                    height={56}
+                    width={56}
+                    src={store.logo_url}
+                    alt={store.name}
+                    className="h-10 w-10 rounded-md border"
+                  />
+                ) : (
+                  <Store className="h-6 w-6 text-muted-foreground" />
+                )}
+                <div className="flex-1">
+                  <CardTitle className="text-base">{store.name}</CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Creado el {new Date(store.created_at).toLocaleDateString()}
                   </p>
-                  <Button variant="outline" size="sm">
-                    Ver detalles
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                </div>
+                <Badge variant={store.is_active ? "secondary" : "destructive"}>
+                  {store.is_active ? "Activo" : "Inactivo"}
+                </Badge>
+              </CardHeader>
+              <CardContent className="text-sm flex items-center justify-between">
+                <p className="text-muted-foreground">
+                  ID: <span className="font-mono">{store.id.slice(0, 6)}…</span>
+                </p>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/stores/${store.id}`}>Ver detalles</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
     </div>

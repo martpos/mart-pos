@@ -1,7 +1,7 @@
 // actions.ts
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import type {
   AuthError,
   Session,
@@ -45,7 +45,7 @@ export async function login(
   formData: FormData
 ): Promise<LoginState> {
   try {
-    const supabase = await createClient();
+    const supabase = await createServer();
 
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";

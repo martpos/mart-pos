@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TranslationsProvider } from "@/components/translation-provider";
@@ -145,15 +144,6 @@ export default async function RootLayout({
           "min-h-screen antialiased w-full mx-auto scroll-smooth"
         )}
       >
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            alt="facebook pixel no script image"
-            src="https://www.facebook.com/tr?id=621085610520018&amp;ev=PageView&amp;noscript=1"
-          />
-        </noscript>
         <TranslationsProvider
           namespaces={namespaces}
           locale={lang}
@@ -165,9 +155,8 @@ export default async function RootLayout({
             enableSystem={false}
           >
             <StrictMode>{children}</StrictMode>
-            {/* <ThemeToggle /> */}
             <TailwindIndicator />
-            <Toaster richColors />
+            <Toaster richColors position="top-right" />
           </ThemeProvider>
         </TranslationsProvider>
       </body>

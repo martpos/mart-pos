@@ -2,7 +2,7 @@
 
 import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth-errors";
 import { siteConfig } from "@/lib/site-config/site-config-en";
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import { AuthError, User } from "@supabase/supabase-js";
 import zod, { z, ZodError } from "zod";
 
@@ -30,7 +30,7 @@ export async function updatePassword(
   formData: FormData
 ): Promise<updatePasswordState> {
   try {
-    const supabase = await createClient();
+    const supabase = await createServer();
     const password = (formData.get("password") as string) || "";
 
     schema.parse({

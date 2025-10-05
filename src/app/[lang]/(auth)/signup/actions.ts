@@ -1,7 +1,7 @@
 // actions.ts
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createServer } from "@/lib/supabase/server";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { getAuthErrorUI } from "@/lib/auth-errors";
 import type { AuthErrorCode } from "@/lib/auth-errors";
@@ -38,7 +38,7 @@ export async function signup(
   formData: FormData
 ): Promise<SingUpState> {
   try {
-    const supabase = await createClient();
+    const supabase = await createServer();
 
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";
