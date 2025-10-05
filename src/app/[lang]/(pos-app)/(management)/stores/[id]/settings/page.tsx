@@ -5,15 +5,16 @@ import StoreSettingsCard from "./_components/store-settings-card";
 export default async function PageSettingsStore({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createServer();
+  const { id: storeId } = await params;
 
   // Cargar datos del store con RLS (owner/admin)
   const { data: store, error } = await supabase
     .from("stores")
     .select("*")
-    .eq("id", params.id)
+    .eq("id", storeId)
     .single();
 
   if (error || !store) {

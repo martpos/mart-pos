@@ -5,12 +5,12 @@ export default async function AcceptInvitePage({
   searchParams,
   params,
 }: {
-  searchParams: { token?: string };
+  searchParams: Promise<{ token?: string }>;
   params: Promise<{
     lang: string;
   }>;
 }) {
-  const token = searchParams.token;
+  const { token } = await searchParams;
   const { lang } = await params;
   if (!token) redirect("/login?error=missing_token");
 
