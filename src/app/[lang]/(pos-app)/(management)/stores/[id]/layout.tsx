@@ -20,15 +20,14 @@ export default async function StoreLayout({
 
   // 🚫 Si ocurre un error o el usuario no tiene permisos
   if (storeError || !singleStore) {
-    console.error("Error al cargar tienda:", storeError);
     return (
       <div className="flex h-full w-full items-center justify-center p-6">
         <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {storeError?.message === "Access denied to this store"
             ? "No tienes permiso para acceder a esta tienda."
             : storeError?.message
-            ? `Error: ${storeError.message}`
-            : "No se encontró la tienda solicitada."}
+              ? `Error: ${storeError.message}`
+              : "No se encontró la tienda solicitada."}
         </p>
       </div>
     );

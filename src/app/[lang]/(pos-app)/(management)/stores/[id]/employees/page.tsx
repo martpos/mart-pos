@@ -24,9 +24,12 @@ export default async function EmployeesPage({
 
   let employees: Employee[] | null = [];
 
-  const { data: empData } = await supabase.rpc("get_store_employees", {
+  const { data: empData, error } = await supabase.rpc("get_store_employees", {
     p_store_id: storeId,
   });
+
+  console.log(empData);
+  console.log(error);
 
   employees = empData;
 
