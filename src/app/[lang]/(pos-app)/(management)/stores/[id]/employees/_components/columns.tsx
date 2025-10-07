@@ -32,7 +32,7 @@ export type Employee = {
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;
-  phone_number?: string | null;
+  phone?: string | null;
   photo_url?: string | null;
 };
 
@@ -74,9 +74,9 @@ export const columns: ColumnDef<Employee>[] = [
     cell: ({ row }) => row.original.email ?? "None",
   },
   {
-    accessorKey: "phone_number",
+    accessorKey: "phone",
     header: "Teléfono",
-    cell: ({ row }) => row.original.phone_number ?? "None",
+    cell: ({ row }) => row.original.phone ?? "None",
   },
   {
     accessorKey: "role",

@@ -158,8 +158,7 @@ export function EditEmployeeDialog({
 
             <div className="rounded-md bg-muted/30 p-3 text-sm">
               <p>
-                <span className="font-medium">Rol actual:</span>{" "}
-                {employee.role.toUpperCase()}
+                <span className="font-medium">Rol actual:</span> {employee.role}
               </p>
               <p className="text-muted-foreground">
                 {employee.role === "owner"
