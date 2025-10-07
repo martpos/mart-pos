@@ -1,4 +1,3 @@
-// app/dashboard/stores/[id]/settings/store-settings-card.tsx
 "use client";
 
 import { z } from "zod";
@@ -51,15 +50,25 @@ export default function StoreSettingsCard({ store }: { store: any }) {
   });
 
   const onSubmit = async (values: StoreForm) => {
-    const { error } = await supabase
-      .from("stores")
-      .update(values)
-      .eq("id", store.id);
+    const { error } = await supabase.rpc("edit_store", {
+      p_store_id: store.id,
+      p_name: values.name,
+      p_address: values.address,
+      p_phone: values.phone,
+      p_logo_url: store.logo_url,
+      p_legal_name: values.legal_name,
+      p_default_tax: values.default_tax,
+      p_currency_code: values.currency_code,
+    });
 
     if (error) {
-      toast.error("Error actualizando store: " + error.message);
+      if (error.message.includes("Access denied")) {
+        toast.error("No tienes permisos para editar esta tienda.");
+      } else {
+        toast.error("Error actualizando tienda: " + error.message);
+      }
     } else {
-      toast.success("Store actualizado correctamente");
+      toast.success("Tienda actualizada correctamente");
     }
   };
 
@@ -74,6 +83,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
             onSubmit={form.handleSubmit(onSubmit)}
             className="grid grid-cols-2 gap-4"
           >
+            {/* Nombre */}
             <FormField
               control={form.control}
               name="name"
@@ -88,6 +98,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Razón Social */}
             <FormField
               control={form.control}
               name="legal_name"
@@ -102,6 +113,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Tax ID */}
             <FormField
               control={form.control}
               name="tax_id"
@@ -116,6 +128,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Dirección */}
             <FormField
               control={form.control}
               name="address"
@@ -130,6 +143,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Teléfono */}
             <FormField
               control={form.control}
               name="phone"
@@ -144,6 +158,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Ciudad */}
             <FormField
               control={form.control}
               name="city"
@@ -158,6 +173,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* País */}
             <FormField
               control={form.control}
               name="country"
@@ -172,6 +188,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Moneda */}
             <FormField
               control={form.control}
               name="currency_code"
@@ -186,6 +203,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
+            {/* Impuesto */}
             <FormField
               control={form.control}
               name="default_tax"
@@ -200,7 +218,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
-            <div className="col-span-2 flex justify-end">
+            <div className="col-span-2 flex justify-end mt-4">
               <Button type="submit">Guardar Cambios</Button>
             </div>
           </form>
