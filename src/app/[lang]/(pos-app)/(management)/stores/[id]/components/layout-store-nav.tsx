@@ -5,7 +5,6 @@ import {
   IconBox,
   IconCashRegister,
   IconLayout,
-  IconTags,
   IconUsers,
 } from "@tabler/icons-react";
 import { useCurrentLocale } from "next-i18n-router/client";
@@ -44,12 +43,12 @@ export function StoreNav({
       exact: true,
       visibleFor: ["owner", "admin", "cashier"],
     },
-    {
-      href: `/${lang}/stores/${storeId}/categories`,
-      label: "Categorías",
-      icon: <IconTags className="h-4 w-4 mr-1" />,
-      visibleFor: ["owner", "admin"],
-    },
+    // {
+    //   href: `/${lang}/stores/${storeId}/categories`,
+    //   label: "Categorías",
+    //   icon: <IconTags className="h-4 w-4 mr-1" />,
+    //   visibleFor: ["owner", "admin"],
+    // },
     {
       href: `/${lang}/stores/${storeId}/products`,
       label: "Productos",
