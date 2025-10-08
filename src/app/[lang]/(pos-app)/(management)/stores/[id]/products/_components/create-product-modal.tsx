@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,8 +8,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -21,24 +16,27 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-// ✅ Validación con zod
+// ✅ Esquema de validación
 const productSchema = z.object({
   name: z.string().min(2, "El nombre es obligatorio"),
   price: z.coerce.number().nonnegative("El precio debe ser positivo"),
   sku: z.string().optional(),
-  barcode: z.string().optional(),
-  cost: z.coerce.number().nonnegative("El costo debe ser positivo").optional(),
-  status: z.enum(["active", "inactive"]),
+  cost_price: z.coerce
+    .number()
+    .nonnegative("El costo debe ser positivo")
+    .optional(),
+  tax: z.coerce
+    .number()
+    .nonnegative("El impuesto debe ser positivo")
+    .optional(),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -61,9 +59,8 @@ export default function ProductDialog({
       name: "",
       price: 0,
       sku: "",
-      barcode: "",
-      cost: 0,
-      status: "active",
+      cost_price: 0,
+      tax: 0,
     },
   });
 
@@ -71,38 +68,30 @@ export default function ProductDialog({
     try {
       setLoading(true);
 
-      // 1. Insertar producto
-      const { data: product, error: prodError } = await supabase
-        .from("products")
-        .insert({
-          store_id: storeId,
-          name: values.name,
-          sku: values.sku || null,
-          barcode: values.barcode || null,
-          price: values.price,
-          cost: values.cost || 0,
-          status: values.status,
-        })
-        .select()
-        .single();
-
-      if (prodError) throw prodError;
-
-      // 2. Insertar stock inicial (ajuste = 1 unidad)
-      await supabase.from("stock_movements").insert({
-        store_id: storeId,
-        product_id: product.id,
-        type: "adjustment",
-        quantity: 1,
-        reason: "Initial load",
-        created_by: product.store_id, // en tu modelo esto debería mapearse con un employee
+      // 🧩 Crear producto mediante RPC segura
+      const { data, error } = await supabase.rpc("create_product", {
+        p_store_id: storeId,
+        p_name: values.name,
+        p_sku: values.sku || null,
+        p_price: values.price,
+        p_cost_price: values.cost_price || null,
+        p_tax: values.tax || 0,
       });
+
+      if (error) {
+        console.error("Error al crear producto:", error);
+        alert(`Error: ${error.message}`);
+        return;
+      }
+
+      console.log("✅ Producto creado:", data);
 
       setOpen(false);
       form.reset();
       router.refresh();
-    } catch (err) {
-      console.error("Error creando producto:", err);
+    } catch (err: any) {
+      console.error("Error inesperado:", err);
+      alert("Ocurrió un error inesperado al crear el producto.");
     } finally {
       setLoading(false);
     }
@@ -141,7 +130,7 @@ export default function ProductDialog({
                 <FormItem>
                   <FormLabel>Precio</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="Ej: 5000" {...field} />
+                    <Input type="number" step="0.01" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -156,22 +145,7 @@ export default function ProductDialog({
                 <FormItem>
                   <FormLabel>SKU</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ej: SKU-123" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Código de barras */}
-            <FormField
-              control={form.control}
-              name="barcode"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Código de barras</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: 7701234567890" {...field} />
+                    <Input placeholder="Ej: SKU-001" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -181,39 +155,28 @@ export default function ProductDialog({
             {/* Costo */}
             <FormField
               control={form.control}
-              name="cost"
+              name="cost_price"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Costo</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="Ej: 3000" {...field} />
+                    <Input type="number" step="0.01" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Estado */}
+            {/* Impuesto */}
             <FormField
               control={form.control}
-              name="status"
+              name="tax"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Estado</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona estado" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="active">Activo</SelectItem>
-                      <SelectItem value="inactive">Inactivo</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Impuesto (%)</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -221,7 +184,7 @@ export default function ProductDialog({
 
             {/* Botón */}
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Creando..." : "Guardar"}
+              {loading ? "Creando..." : "Guardar producto"}
             </Button>
           </form>
         </Form>

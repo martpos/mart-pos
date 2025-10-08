@@ -12,43 +12,73 @@ import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function StoreNav({ storeId }: { storeId: string }) {
+export function StoreNav({
+  storeId,
+  singleStore,
+}: {
+  storeId: string;
+  singleStore: {
+    id: string;
+    name: string;
+    logo_url?: string | null;
+    created_at: string;
+    currency_code?: string | null;
+    default_tax?: number | null;
+    address?: string | null;
+    phone?: string | null;
+    legal_name?: string | null;
+    current_user_role: "owner" | "admin" | "cashier";
+    tax_id?: string | null;
+  };
+}) {
   const pathname = usePathname();
   const lang = useCurrentLocale(i18nConfig);
+  const userRole = singleStore.current_user_role;
 
+  // ✅ Definimos las secciones visibles según rol
   const links = [
     {
       href: `/${lang}/stores/${storeId}`,
       label: "Overview",
       icon: <IconLayout className="h-4 w-4 mr-1" />,
       exact: true,
+      visibleFor: ["owner", "admin", "cashier"],
     },
     {
       href: `/${lang}/stores/${storeId}/categories`,
       label: "Categorías",
       icon: <IconTags className="h-4 w-4 mr-1" />,
+      visibleFor: ["owner", "admin"],
     },
     {
       href: `/${lang}/stores/${storeId}/products`,
       label: "Productos",
       icon: <IconBox className="h-4 w-4 mr-1" />,
+      visibleFor: ["owner", "admin"], // 👈 Solo owner/admin
     },
     {
       href: `/${lang}/stores/${storeId}/employees`,
       label: "Empleados",
       icon: <IconUsers className="h-4 w-4 mr-1" />,
+      visibleFor: ["owner", "admin", "cashier"],
     },
     {
       href: `/${lang}/stores/${storeId}/cash-registers`,
       label: "Cajas",
       icon: <IconCashRegister className="h-4 w-4 mr-1" />,
+      visibleFor: ["owner", "admin", "cashier"],
     },
   ];
+
+  // ✅ Filtramos los enlaces según el rol actual
+  const filteredLinks = links.filter((link) =>
+    link.visibleFor.includes(userRole)
+  );
 
   return (
     <div className="px-4">
       <nav className="flex gap-6">
-        {links.map((link) => {
+        {filteredLinks.map((link) => {
           const isActive = link.exact
             ? pathname === link.href
             : pathname.startsWith(link.href);
@@ -70,7 +100,6 @@ export function StoreNav({ storeId }: { storeId: string }) {
                 {link.icon}
                 {link.label}
               </Link>
-              {/* Línea debajo */}
               {isActive && (
                 <span className="absolute -bottom-[2px] left-0 right-0 h-[2px] bg-primary rounded transition-all duration-300" />
               )}

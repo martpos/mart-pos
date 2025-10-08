@@ -29,7 +29,7 @@ export default async function PageSettingsStore({
     { p_store_id: storeId }
   );
 
-  console.log(" singleStore:", singleStore);
+  console.log("singleStore:", singleStore);
 
   if (singleStore?.current_user_role !== "owner") {
     return (

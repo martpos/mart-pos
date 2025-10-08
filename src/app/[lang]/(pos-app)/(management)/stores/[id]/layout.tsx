@@ -44,9 +44,15 @@ export default async function StoreLayout({
   }
 
   // ✅ Render principal si todo va bien
+
+  const has_access_products =
+    singleStore.current_user_role !== "owner"
+      ? `/${lang}/stores/${storeId}/products`
+      : "";
+
   return (
     <HideOnPath
-      paths={[`/${lang}/stores/${storeId}/settings`]}
+      paths={[`/${lang}/stores/${storeId}/settings`, has_access_products]}
       fallback={children}
     >
       <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
