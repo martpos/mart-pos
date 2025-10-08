@@ -36,7 +36,7 @@ export default async function ProductsPage({
     );
   }
 
-  if (singleStore?.current_user_role !== "owner") {
+  if (singleStore?.current_user_role === "cashier") {
     return (
       <Empty>
         <EmptyHeader>
