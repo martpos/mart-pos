@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryState } from "nuqs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,17 +25,15 @@ interface CashRegisterSwitcherProps {
 }
 
 export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
-  const router = useRouter();
-  const params = useSearchParams();
-  const currentId = params.get("cj");
+  const [cashRegisterId, setCashRegisterId] = useQueryState("cj", {
+    defaultValue: "",
+  });
 
   const currentRegister =
-    registers.find((r) => r.id === currentId) || registers[0];
+    registers.find((r) => r.id === cashRegisterId) || registers[0];
 
   const handleSelect = (registerId: string) => {
-    const query = new URLSearchParams(params.toString());
-    query.set("cj", registerId);
-    router.replace(`?${query.toString()}`);
+    setCashRegisterId(registerId);
   };
 
   if (registers.length === 0) {
@@ -56,15 +54,17 @@ export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
         >
           <div className="flex items-center gap-2">
             <IconCashRegister className="size-4" />
-            <span className="font-medium">{currentRegister.name}</span>
+            <span className="font-medium">{currentRegister?.name}</span>
           </div>
           <ChevronsUpDown className="size-4 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="start" className="w-60 rounded-lg">
         <DropdownMenuLabel className="text-xs text-muted-foreground">
           Cajas Registradoras
         </DropdownMenuLabel>
+
         {registers.map((r) => (
           <DropdownMenuItem
             key={r.id}
@@ -75,11 +75,12 @@ export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
               <IconCashRegister className="size-3.5" />
               {r.name}
             </div>
-            {r.id === currentRegister.id && (
+            {r.id === currentRegister?.id && (
               <Check className="size-4 text-green-600" />
             )}
           </DropdownMenuItem>
         ))}
+
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled className="text-xs text-muted-foreground">
           Selecciona una caja para continuar

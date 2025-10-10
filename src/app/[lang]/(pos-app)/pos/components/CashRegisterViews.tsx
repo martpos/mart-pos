@@ -4,7 +4,7 @@ import { OpenCashDialog } from "./OpenCashDialog";
 // 🏧 Vista: sin caja seleccionada
 export function noCashRegisterView(registers: any[]) {
   return (
-    <div className="flex flex-col items-center justify-center h-[80vh] space-y-6">
+    <div className="flex flex-col w-full items-center justify-center h-[80vh] space-y-6">
       <h2 className="text-xl font-semibold">Caja no seleccionada</h2>
       <p className="text-sm text-muted-foreground">
         Selecciona una caja registradora para continuar con las ventas.
@@ -24,7 +24,7 @@ export function noOpenSessionView(
   requiresPin: boolean = false
 ) {
   return (
-    <div className="flex flex-col items-center justify-center h-[80vh] space-y-5">
+    <div className="flex flex-col w-full items-center justify-center h-[80vh] space-y-5">
       <h2 className="text-xl font-semibold">Caja cerrada</h2>
       <p className="text-sm text-muted-foreground">
         No hay una sesión abierta actualmente para <b>{cashRegisterName}</b>.

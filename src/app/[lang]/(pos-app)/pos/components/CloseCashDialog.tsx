@@ -24,6 +24,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { closeCashSessionAction } from "../actions";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 
 const formSchema = z.object({
   closingCash: z
@@ -102,6 +107,7 @@ export function CloseCashDialog({
                       <Input
                         type="number"
                         step="0.01"
+                        autoComplete="off"
                         placeholder="Ej. 250.00"
                         {...field}
                       />
@@ -118,13 +124,27 @@ export function CloseCashDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>PIN de la caja</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="password"
-                          placeholder="PIN de acceso"
-                          {...field}
-                        />
-                      </FormControl>
+                      <div className="flex justify-center mt-2">
+                        <InputOTP
+                          autoComplete="off"
+                          inputMode="numeric"
+                          required
+                          maxLength={4}
+                          value={field.value}
+                          onChange={(value) => {
+                            form.setValue("pin", value, {
+                              shouldValidate: true,
+                            });
+                          }}
+                        >
+                          <InputOTPGroup>
+                            <InputOTPSlot index={0} />
+                            <InputOTPSlot index={1} />
+                            <InputOTPSlot index={2} />
+                            <InputOTPSlot index={3} />
+                          </InputOTPGroup>
+                        </InputOTP>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

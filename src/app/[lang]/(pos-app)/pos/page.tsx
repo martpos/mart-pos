@@ -1,13 +1,12 @@
+import { SidebarInset } from "@/components/ui/sidebar";
 import { createServer } from "@/lib/supabase/server";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import { SidebarRight } from "./sidebar-right";
 import {
   noCashRegisterView,
   noOpenSessionView,
 } from "./components/CashRegisterViews";
-import { messageView, errorView } from "./components/Views";
 import { Header } from "./components/Header";
+import { errorView, messageView } from "./components/Views";
+import SearchProductos from "./components/search-productos";
 
 export default async function Page({
   searchParams,
@@ -90,30 +89,16 @@ export default async function Page({
 
   // ✅ 6️⃣ Render principal POS
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "25rem",
-          "--sidebar-width-mobile": "20rem",
-          "--header-height": "calc(var(--spacing) * 12)",
-        } as React.CSSProperties
-      }
-      defaultOpen={false}
-      open={false}
-    >
-      <AppSidebar variant="sidebar" collapsible="icon" />
-      <SidebarInset>
-        <Header
-          store={activeStore}
-          currentEmployee={currentEmployee}
-          cashRegister={activeCashRegister}
-          sessionId={openSession.session_id}
-        />
-        <main className="flex flex-col flex-1 gap-5 p-5">
-          <h1 className="text-2xl font-bold">Punto de Venta</h1>
-        </main>
-      </SidebarInset>
-      <SidebarRight side="right" />
-    </SidebarProvider>
+    <SidebarInset>
+      <Header
+        store={activeStore}
+        currentEmployee={currentEmployee}
+        cashRegister={activeCashRegister}
+        sessionId={openSession.session_id}
+      />
+      <div className="px-5">
+        <SearchProductos storeId={activeStore.id} />
+      </div>
+    </SidebarInset>
   );
 }

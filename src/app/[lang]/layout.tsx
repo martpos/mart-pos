@@ -1,19 +1,18 @@
-import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TranslationsProvider } from "@/components/translation-provider";
 import initTranslations from "@/i18n";
 import i18nConfig from "@/i18n-config";
-import { cn, constructMetadata } from "@/lib/utils";
+import { getSiteConfig } from "@/lib/get-site-config";
+import { absoluteUrl, cn, constructMetadata } from "@/lib/utils";
+import { GeistSans } from "geist/font/sans";
 import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
-import { getSiteConfig } from "@/lib/get-site-config";
-import { absoluteUrl } from "@/lib/utils";
-import { GeistSans } from "geist/font/sans";
 
 type Props = {
   params: Promise<{ lang: "en" | "es" }>;
@@ -154,8 +153,9 @@ export default async function RootLayout({
             defaultTheme="light"
             enableSystem={false}
           >
-            <StrictMode>{children}</StrictMode>
-            <TailwindIndicator />
+            <StrictMode>
+              <NuqsAdapter>{children}</NuqsAdapter>
+            </StrictMode>
             <Toaster richColors position="top-right" />
           </ThemeProvider>
         </TranslationsProvider>
