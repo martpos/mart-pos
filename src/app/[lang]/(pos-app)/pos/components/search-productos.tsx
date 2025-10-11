@@ -31,9 +31,17 @@ interface Product {
   tax: number;
   barcode: string;
   category: string | null;
+  quantity: number;
+  on_hand: number;
 }
 
-export default function SearchProductos({ storeId }: { storeId: string }) {
+export default function SearchProductos({
+  storeId,
+  cashRegisterId,
+}: {
+  storeId: string;
+  cashRegisterId: string;
+}) {
   const supabase = createClient();
   const id = useId();
   const [search, setSearch] = useQueryState("search", { defaultValue: "" });
@@ -42,7 +50,7 @@ export default function SearchProductos({ storeId }: { storeId: string }) {
   const [autoAddEnabled, setAutoAddEnabled] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
 
-  const addItem = useCartStore((state) => state.addItem);
+  const { addItem } = useCartStore();
   const [debouncedSearch] = useDebounce(search, 400);
 
   // 🔄 Buscar productos desde Supabase
@@ -72,7 +80,7 @@ export default function SearchProductos({ storeId }: { storeId: string }) {
     };
 
     fetchProducts();
-  }, [debouncedSearch, mode, storeId, supabase]);
+  }, [debouncedSearch, mode, storeId, supabase, cashRegisterId]);
 
   // ✅ Auto agregar en modo escaneo
   useEffect(() => {
@@ -82,7 +90,11 @@ export default function SearchProductos({ storeId }: { storeId: string }) {
       products.length === 1 &&
       debouncedSearch.trim() !== ""
     ) {
-      addItem({ ...products[0], quantity: 1, category: "None" });
+      addItem(cashRegisterId, {
+        ...products[0],
+        quantity: 1,
+        category: "None",
+      });
       setSearch("");
     }
   }, [products, mode, autoAddEnabled, debouncedSearch, addItem, setSearch]);
@@ -99,7 +111,7 @@ export default function SearchProductos({ storeId }: { storeId: string }) {
   };
 
   const handleAddToCart = (product: Product) => {
-    addItem({ ...product, quantity: 1, category: "None" });
+    addItem(cashRegisterId, { ...product, quantity: 1, category: "None" });
   };
 
   return (

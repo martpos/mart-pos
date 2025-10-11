@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useQueryState } from "nuqs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { IconCashRegister } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 
 interface CashRegister {
   id: string;
@@ -22,27 +22,30 @@ interface CashRegister {
 
 interface CashRegisterSwitcherProps {
   registers: CashRegister[];
+  currentId?: string;
 }
 
-export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
-  const [cashRegisterId, setCashRegisterId] = useQueryState("cj", {
-    defaultValue: "",
-  });
-
-  const currentRegister =
-    registers.find((r) => r.id === cashRegisterId) || registers[0];
+export function CashRegisterSwitcher({
+  registers,
+  currentId,
+}: CashRegisterSwitcherProps) {
+  const [selected, setSelected] = React.useState(currentId);
+  const router = useRouter();
 
   const handleSelect = (registerId: string) => {
-    setCashRegisterId(registerId);
+    setSelected(registerId);
+    router.push(`/pos?cj=${registerId}`);
   };
 
-  if (registers.length === 0) {
+  if (!registers?.length) {
     return (
       <div className="text-center text-sm text-muted-foreground">
         No hay cajas registradoras disponibles.
       </div>
     );
   }
+
+  const current = registers.find((r) => r.id === selected) || registers[0];
 
   return (
     <DropdownMenu>
@@ -54,7 +57,7 @@ export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
         >
           <div className="flex items-center gap-2">
             <IconCashRegister className="size-4" />
-            <span className="font-medium">{currentRegister?.name}</span>
+            <span className="font-medium">{current?.name}</span>
           </div>
           <ChevronsUpDown className="size-4 opacity-60" />
         </Button>
@@ -75,7 +78,7 @@ export function CashRegisterSwitcher({ registers }: CashRegisterSwitcherProps) {
               <IconCashRegister className="size-3.5" />
               {r.name}
             </div>
-            {r.id === currentRegister?.id && (
+            {r.id === current?.id && (
               <Check className="size-4 text-green-600" />
             )}
           </DropdownMenuItem>

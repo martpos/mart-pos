@@ -24,6 +24,9 @@ import { MoreHorizontal } from "lucide-react";
 import { EditProductDialog } from "./EditProductDialog";
 import { ToggleProductDialog } from "./ToggleProductDialog";
 import { DeleteProductDialog } from "./DeleteProductDialog";
+import { AddStockDialog } from "./AddStockDialog";
+import { RemoveStockDialog } from "./RemoveStockDialog";
+import { ViewStockDialog } from "./ViewStockDialog";
 
 // =====================
 // 🔹 Tipado base (refleja la tabla completa)
@@ -141,6 +144,9 @@ function CellAction(row: Product) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isToggleDialogOpen, setIsToggleDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isAddStockDialogOpen, setIsAddStockDialogOpen] = useState(false);
+  const [isRemoveStockDialogOpen, setIsRemoveStockDialogOpen] = useState(false);
+  const [isViewStockDialogOpen, setIsViewStockDialogOpen] = useState(false);
 
   return (
     <>
@@ -197,6 +203,38 @@ function CellAction(row: Product) {
           >
             <IconTrash className="mr-2 h-4 w-4" /> Eliminar
           </DropdownMenuItem>
+          {/* ➕ Agregar stock */}
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setMenuOpen(false);
+              setTimeout(() => setIsAddStockDialogOpen(true), 80);
+            }}
+          >
+            <IconCircleCheck className="mr-2 h-4 w-4" /> Agregar stock
+          </DropdownMenuItem>
+
+          {/* ➖ Quitar stock */}
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setMenuOpen(false);
+              setTimeout(() => setIsRemoveStockDialogOpen(true), 80);
+            }}
+          >
+            <IconCircleOff className="mr-2 h-4 w-4" /> Quitar stock
+          </DropdownMenuItem>
+
+          {/* 📦 Ver stock */}
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setMenuOpen(false);
+              setTimeout(() => setIsViewStockDialogOpen(true), 80);
+            }}
+          >
+            <IconTag className="mr-2 h-4 w-4" /> Ver stock
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -228,6 +266,24 @@ function CellAction(row: Product) {
           setIsDeleteDialogOpen(open);
           if (!open) setMenuOpen(false);
         }}
+      />
+
+      <AddStockDialog
+        product={product}
+        open={isAddStockDialogOpen}
+        onOpenChange={setIsAddStockDialogOpen}
+      />
+
+      <RemoveStockDialog
+        product={product}
+        open={isRemoveStockDialogOpen}
+        onOpenChange={setIsRemoveStockDialogOpen}
+      />
+
+      <ViewStockDialog
+        product={product}
+        open={isViewStockDialogOpen}
+        onOpenChange={setIsViewStockDialogOpen}
       />
     </>
   );

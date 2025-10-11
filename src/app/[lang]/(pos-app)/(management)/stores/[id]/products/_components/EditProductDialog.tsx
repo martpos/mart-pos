@@ -30,6 +30,7 @@ const schema = z.object({
   sku: z.string().optional(),
   cost_price: z.coerce.number().nonnegative("Debe ser positivo").optional(),
   tax: z.coerce.number().nonnegative("Debe ser positivo").optional(),
+  barcode: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -54,36 +55,32 @@ export function EditProductDialog({
       price: product.price,
       sku: product.sku ?? "",
       cost_price: product.cost_price ?? 0,
-      tax: 0,
+      tax: product.tax ?? 0, // ✅ arreglado
+      barcode: product.barcode ?? "",
     },
   });
 
   async function onSubmit(values: FormValues) {
-    try {
-      setLoading(true);
-      const { error } = await supabase.rpc("edit_product", {
-        p_product_id: product.id,
-        p_name: values.name,
-        p_sku: values.sku || null,
-        p_price: values.price,
-        p_cost_price: values.cost_price || null,
-        p_tax: values.tax || 0,
-      });
+    setLoading(true);
+    const { error } = await supabase.rpc("edit_product", {
+      p_product_id: product.id,
+      p_name: values.name,
+      p_sku: values.sku || null,
+      p_price: values.price,
+      p_cost_price: values.cost_price || null,
+      p_tax: values.tax || 0,
+      p_barcode: values.barcode || null,
+    });
 
-      if (error) {
-        console.error(error);
-        alert(`Error: ${error.message}`);
-        return;
-      }
-
-      router.refresh();
-      onOpenChange(false);
-    } catch (err) {
-      console.error(err);
-      alert("Error inesperado al editar el producto.");
-    } finally {
-      setLoading(false);
+    if (error) {
+      console.error(error);
+      alert(`Error: ${error.message}`);
+      return;
     }
+
+    router.refresh();
+    onOpenChange(false);
+    setLoading(false);
   }
 
   return (
@@ -143,6 +140,20 @@ export function EditProductDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Costo</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="barcode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Código de barras</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>

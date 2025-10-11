@@ -1,9 +1,11 @@
 "use client";
 
+import { toast } from "sonner";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export interface CartItem {
-  id: string; // ✅ UUID
+  id: string;
   name: string;
   sku: string;
   price: number;
@@ -11,60 +13,140 @@ export interface CartItem {
   barcode: string;
   category: string;
   quantity: number;
+  on_hand: number;
 }
 
 interface CartState {
-  items: CartItem[];
-  addItem: (item: CartItem) => void;
-  removeItem: (id: string) => void; // ✅ cambiado a string
-  updateQuantity: (id: string, quantity: number) => void; // ✅ cambiado a string
-  clearCart: () => void;
-
-  subtotal: () => number;
-  tax: () => number;
-  total: () => number;
+  items: Record<string, CartItem[]>; // 🔹 agrupado por caja
+  addItem: (cashRegisterId: string, item: CartItem) => void;
+  removeItem: (cashRegisterId: string, id: string) => void;
+  updateQuantity: (
+    cashRegisterId: string,
+    id: string,
+    quantity: number
+  ) => void;
+  clearCart: (cashRegisterId: string) => void;
+  getItems: (cashRegisterId: string) => CartItem[];
+  subtotal: (cashRegisterId: string) => number;
+  tax: (cashRegisterId: string) => number;
+  total: (cashRegisterId: string) => number;
 }
 
-export const useCartStore = create<CartState>((set, get) => ({
-  items: [],
+/**
+ * ✅ Un solo store global con persistencia de todos los carritos (por caja)
+ */
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: {}, // { [cashRegisterId]: CartItem[] }
 
-  addItem: (item) => {
-    const existing = get().items.find((i) => i.id === item.id);
-    if (existing) {
-      set({
-        items: get().items.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+      getItems: (cashRegisterId) => get().items[cashRegisterId] || [],
+
+      addItem: (cashRegisterId, item) => {
+        const all = get().items;
+        const cart = all[cashRegisterId] || [];
+        const existing = cart.find((i) => i.id === item.id);
+
+        let updatedCart: CartItem[];
+
+        if (existing) {
+          const updatedItem = {
+            ...existing,
+            price: item.price,
+            tax: item.tax,
+            on_hand: item.on_hand,
+          };
+
+          const newQty = existing.quantity + item.quantity;
+
+          if (newQty > updatedItem.on_hand) {
+            toast.warning("Stock insuficiente", {
+              description: `Solo hay ${updatedItem.on_hand} unidades disponibles de ${updatedItem.name}.`,
+            });
+            return;
+          }
+
+          updatedCart = cart.map((i) =>
+            i.id === item.id ? { ...updatedItem, quantity: newQty } : i
+          );
+        } else {
+          if (item.quantity > item.on_hand) {
+            toast.warning("Stock insuficiente", {
+              description: `Solo hay ${item.on_hand} unidades disponibles de ${item.name}.`,
+            });
+            return;
+          }
+          updatedCart = [...cart, item];
+        }
+
+        set({
+          items: {
+            ...all,
+            [cashRegisterId]: updatedCart,
+          },
+        });
+      },
+
+      removeItem: (cashRegisterId, id) => {
+        const all = get().items;
+        const cart = all[cashRegisterId] || [];
+        set({
+          items: {
+            ...all,
+            [cashRegisterId]: cart.filter((i) => i.id !== id),
+          },
+        });
+      },
+
+      updateQuantity: (cashRegisterId, id, quantity) => {
+        const all = get().items;
+        const cart = all[cashRegisterId] || [];
+        const item = cart.find((i) => i.id === id);
+        if (!item) return;
+
+        if (quantity > item.on_hand) {
+          toast.warning("Stock insuficiente", {
+            description: `Solo hay ${item.on_hand} unidades disponibles de ${item.name}.`,
+          });
+          return;
+        }
+
+        const updated =
+          quantity <= 0
+            ? cart.filter((i) => i.id !== id)
+            : cart.map((i) => (i.id === id ? { ...i, quantity } : i));
+
+        set({
+          items: {
+            ...all,
+            [cashRegisterId]: updated,
+          },
+        });
+      },
+
+      clearCart: (cashRegisterId) => {
+        const all = get().items;
+        delete all[cashRegisterId];
+        set({ items: { ...all } });
+      },
+
+      subtotal: (cashRegisterId) =>
+        (get().items[cashRegisterId] || []).reduce(
+          (sum, i) => sum + i.price * i.quantity,
+          0
         ),
-      });
-    } else {
-      set({ items: [...get().items, item] });
-    }
-  },
 
-  removeItem: (id) =>
-    set({ items: get().items.filter((item) => item.id !== id) }),
-
-  updateQuantity: (id, quantity) => {
-    if (quantity <= 0) {
-      set({ items: get().items.filter((item) => item.id !== id) });
-    } else {
-      set({
-        items: get().items.map((item) =>
-          item.id === id ? { ...item, quantity } : item
+      tax: (cashRegisterId) =>
+        (get().items[cashRegisterId] || []).reduce(
+          (sum, i) => sum + i.price * i.quantity * (i.tax / 100),
+          0
         ),
-      });
+
+      total: (cashRegisterId) =>
+        get().subtotal(cashRegisterId) + get().tax(cashRegisterId),
+    }),
+    {
+      name: "mart-pos-carts", // 💾 un solo objeto persistente
     }
-  },
-
-  clearCart: () => set({ items: [] }),
-
-  // ✅ Calcular subtotal sin impuestos
-  subtotal: () => get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
-
-  // ✅ Calcular impuestos producto por producto
-  tax: () =>
-    get().items.reduce((sum, i) => sum + i.price * i.quantity * i.tax, 0),
-
-  // ✅ Total = subtotal + impuestos
-  total: () => get().subtotal() + get().tax(),
-}));
+  )
+);

@@ -1,5 +1,4 @@
 import { AppSidebar } from "@/components/app-sidebar";
-import { SidebarRight } from "./sidebar-right";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -17,7 +16,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     >
       <AppSidebar variant="sidebar" collapsible="icon" />
       {children}
-      <SidebarRight side="right" />
     </SidebarProvider>
   );
 }

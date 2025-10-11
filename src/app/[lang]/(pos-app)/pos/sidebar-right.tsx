@@ -19,12 +19,88 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { useCartStore } from "./hooks/useCartStore";
+import { useClientReady } from "./hooks/useClientReady";
+
+// 💵 Formateador de moneda dinámico
+export const formatCurrency = (
+  value: number,
+  currency: string = "USD",
+  locale?: string // detecta automáticamente si no se pasa
+) => {
+  try {
+    return new Intl.NumberFormat(locale || "es", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+};
 
 export function SidebarRight({
+  currency = "COP",
+  locale,
+  cashRegisterId,
   ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: React.ComponentProps<typeof Sidebar> & {
+  currency?: string;
+  locale?: string;
+  cashRegisterId: string;
+}) {
   const { items, subtotal, tax, total, updateQuantity, removeItem } =
     useCartStore();
+  const isClient = useClientReady(); // ✅ Detectamos cliente
+
+  // 🧠 Si aún no está montado el cliente → mostramos un loading placeholder
+  if (!isClient) {
+    return (
+      <Sidebar
+        className="sticky top-0 hidden h-svh border-l lg:flex"
+        {...props}
+      >
+        <SidebarHeader className="border-b px-4 py-3">
+          <h2 className="text-lg font-semibold">🧾 Facturar</h2>
+        </SidebarHeader>
+        <SidebarContent className="flex-1 flex items-center justify-center text-muted-foreground">
+          <p>Cargando productos...</p>
+        </SidebarContent>
+        <SidebarFooter className="p-4 space-y-2 border-t text-muted-foreground">
+          <SidebarSeparator />
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span>Productos:</span>
+              <span className="numeric">0</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Subtotal:</span>
+              <span className="numeric">$0.00</span>
+            </div>
+            <div className="flex justify-between">
+              <span>IVA:</span>
+              <span className="numeric">$0.00</span>
+            </div>
+            <SidebarSeparator />
+            <div className="flex justify-between text-lg font-bold">
+              <span>Total:</span>
+              <span className="numeric">$0.00</span>
+            </div>
+          </div>
+
+          <Button
+            variant="default"
+            size="lg"
+            disabled
+            className="w-full opacity-70"
+          >
+            <CreditCard className="mr-2 h-5 w-5" />
+            Procesar Venta — $0.00
+          </Button>
+        </SidebarFooter>
+      </Sidebar>
+    );
+  }
 
   return (
     <Sidebar className="sticky top-0 hidden h-svh border-l lg:flex" {...props}>
@@ -37,13 +113,13 @@ export function SidebarRight({
       {/* 🛒 Lista de productos */}
       <SidebarContent className="flex-1 overflow-auto">
         <div className="p-4 space-y-4">
-          {items.length === 0 ? (
+          {items[cashRegisterId]?.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <p>No hay productos agregados</p>
               <p className="text-sm">Selecciona productos para facturar</p>
             </div>
           ) : (
-            items.map((item) => (
+            items[cashRegisterId]?.map((item) => (
               <div
                 key={item.id}
                 className="border rounded-lg bg-background p-4 space-y-3 shadow-sm hover:shadow-md transition-all"
@@ -61,7 +137,7 @@ export function SidebarRight({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => removeItem(item.id)}
+                    onClick={() => removeItem(cashRegisterId, item.id)}
                     className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3 w-3" />
@@ -87,11 +163,20 @@ export function SidebarRight({
                 {/* 💵 Precio + IVA */}
                 <div className="text-sm flex justify-between items-center mt-2">
                   <span>Precio:</span>
-                  <span className="font-medium">${item.price.toFixed(2)}</span>
+                  <span className="numeric font-medium">
+                    {formatCurrency(item.price, currency, locale)}
+                  </span>
                 </div>
                 <div className="text-xs text-muted-foreground flex justify-between items-center">
-                  <span>IVA ({(item.tax * 100).toFixed(0)}%):</span>
-                  <span>+ ${(item.price * item.tax).toFixed(2)}</span>
+                  <span>IVA ({item.tax?.toFixed(0)}%):</span>
+                  <span className="numeric">
+                    +{" "}
+                    {formatCurrency(
+                      item.price * (item.tax / 100),
+                      currency,
+                      locale
+                    )}
+                  </span>
                 </div>
 
                 {/* ➕ Controles de cantidad */}
@@ -100,7 +185,13 @@ export function SidebarRight({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      onClick={() =>
+                        updateQuantity(
+                          cashRegisterId,
+                          item.id,
+                          item.quantity - 1
+                        )
+                      }
                       className="h-6 w-6 p-0"
                     >
                       <Minus className="h-3 w-3" />
@@ -111,18 +202,25 @@ export function SidebarRight({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      onClick={() =>
+                        updateQuantity(
+                          cashRegisterId,
+                          item.id,
+                          item.quantity + 1
+                        )
+                      }
                       className="h-6 w-6 p-0"
                     >
                       <Plus className="h-3 w-3" />
                     </Button>
                   </div>
-                  <span className="font-semibold text-base">
-                    $
-                    {(
+                  <span className="numeric font-semibold text-base">
+                    {formatCurrency(
                       item.price * item.quantity +
-                      item.price * item.tax * item.quantity
-                    ).toFixed(2)}
+                        item.price * (item.tax / 100) * item.quantity,
+                      currency,
+                      locale
+                    )}
                   </span>
                 </div>
               </div>
@@ -136,31 +234,48 @@ export function SidebarRight({
         <SidebarSeparator />
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span>{items.length === 1 ? "Producto" : "Productos"}:</span>
-            <span>{items.length}</span>
+            <span>
+              {items[cashRegisterId]?.length === 1 ? "Producto" : "Productos"}:
+            </span>
+            <span className="numeric">{items[cashRegisterId]?.length}</span>
           </div>
           <div className="flex justify-between">
             <span>Subtotal:</span>
-            <span>${subtotal().toFixed(2)}</span>
+            <span className="numeric">
+              {formatCurrency(subtotal(cashRegisterId), currency, locale)}
+            </span>
           </div>
           <div className="flex justify-between">
             <span>IVA:</span>
-            <span>${tax().toFixed(2)}</span>
+            <span className="numeric">
+              {formatCurrency(tax(cashRegisterId), currency, locale)}
+            </span>
           </div>
           <div className="flex justify-between">
             <span>Descuento:</span>
-            <span>$0.00</span>
+            <span className="numeric">
+              {formatCurrency(0, currency, locale)}
+            </span>
           </div>
           <SidebarSeparator />
           <div className="flex justify-between text-lg font-bold">
             <span>Total:</span>
-            <span>${total().toFixed(2)}</span>
+            <span className="numeric">
+              {formatCurrency(total(cashRegisterId), currency, locale)}
+            </span>
           </div>
         </div>
 
-        <Button variant="default" size="lg" disabled={items.length === 0}>
+        <Button
+          variant="default"
+          size="lg"
+          disabled={items[cashRegisterId]?.length === 0}
+        >
           <CreditCard className="mr-2 h-5 w-5" />
-          Procesar Venta — ${total().toFixed(2)}
+          Procesar Venta —{" "}
+          <span className="numeric">
+            {formatCurrency(total(cashRegisterId), currency, locale)}
+          </span>
         </Button>
       </SidebarFooter>
     </Sidebar>

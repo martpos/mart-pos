@@ -226,3 +226,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .numeric {
+    @apply tabular-nums text-right;
+  }
+}

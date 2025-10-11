@@ -59,6 +59,7 @@ export function CloseCashDialog({
 
   const handleCloseCash = (values: z.infer<typeof formSchema>) => {
     startTransition(async () => {
+      console.log(sessionId);
       try {
         await closeCashSessionAction({
           sessionId,
