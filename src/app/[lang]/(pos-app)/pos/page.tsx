@@ -121,6 +121,8 @@ export default async function Page({
       </SidebarInset>
 
       <SidebarRight
+        storeId={activeStore.id}
+        sessionId={openSession.session_id}
         cashRegisterId={activeCashRegister.id}
         currency={activeStore.currency_code}
         locale={lang}

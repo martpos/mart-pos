@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useCartStore } from "./hooks/useCartStore";
 import { useClientReady } from "./hooks/useClientReady";
+import { CreateSaleModal } from "./components/create-sale-modal";
 
 // 💵 Formateador de moneda dinámico
 export const formatCurrency = (
@@ -43,15 +44,21 @@ export function SidebarRight({
   currency = "COP",
   locale,
   cashRegisterId,
+  storeId,
+  sessionId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   currency?: string;
   locale?: string;
   cashRegisterId: string;
+  storeId: string;
+  sessionId: string;
 }) {
   const { items, subtotal, tax, total, updateQuantity, removeItem } =
     useCartStore();
   const isClient = useClientReady(); // ✅ Detectamos cliente
+
+  const [openSaleModal, setOpenSaleModal] = React.useState(false);
 
   // 🧠 Si aún no está montado el cliente → mostramos un loading placeholder
   if (!isClient) {
@@ -270,6 +277,7 @@ export function SidebarRight({
           variant="default"
           size="lg"
           disabled={items[cashRegisterId]?.length === 0}
+          onClick={() => setOpenSaleModal(true)}
         >
           <CreditCard className="mr-2 h-5 w-5" />
           Procesar Venta —{" "}
@@ -277,6 +285,15 @@ export function SidebarRight({
             {formatCurrency(total(cashRegisterId), currency, locale)}
           </span>
         </Button>
+        <CreateSaleModal
+          open={openSaleModal}
+          onClose={() => setOpenSaleModal(false)}
+          storeId={storeId}
+          cashRegisterId={cashRegisterId}
+          sessionId={sessionId}
+          currency={currency}
+          locale={locale}
+        />
       </SidebarFooter>
     </Sidebar>
   );
