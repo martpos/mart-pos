@@ -54,9 +54,11 @@ export function SidebarRight({
   storeId: string;
   sessionId: string;
 }) {
-  const { items, subtotal, tax, total, updateQuantity, removeItem } =
+  const { subtotal, tax, total, updateQuantity, removeItem, getItems } =
     useCartStore();
   const isClient = useClientReady(); // ✅ Detectamos cliente
+
+  const items = getItems(cashRegisterId);
 
   const [openSaleModal, setOpenSaleModal] = React.useState(false);
 
@@ -120,13 +122,13 @@ export function SidebarRight({
       {/* 🛒 Lista de productos */}
       <SidebarContent className="flex-1 overflow-auto">
         <div className="p-4 space-y-4">
-          {items[cashRegisterId]?.length === 0 ? (
+          {items?.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <p>No hay productos agregados</p>
               <p className="text-sm">Selecciona productos para facturar</p>
             </div>
           ) : (
-            items[cashRegisterId]?.map((item) => (
+            items?.map((item) => (
               <div
                 key={item.id}
                 className="border rounded-lg bg-background p-4 space-y-3 shadow-sm hover:shadow-md transition-all"
@@ -241,10 +243,8 @@ export function SidebarRight({
         <SidebarSeparator />
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span>
-              {items[cashRegisterId]?.length === 1 ? "Producto" : "Productos"}:
-            </span>
-            <span className="numeric">{items[cashRegisterId]?.length}</span>
+            <span>{items?.length === 1 ? "Producto" : "Productos"}:</span>
+            <span className="numeric">{items?.length}</span>
           </div>
           <div className="flex justify-between">
             <span>Subtotal:</span>
@@ -276,7 +276,7 @@ export function SidebarRight({
         <Button
           variant="default"
           size="lg"
-          disabled={items[cashRegisterId]?.length === 0}
+          disabled={items?.length === 0}
           onClick={() => setOpenSaleModal(true)}
         >
           <CreditCard className="mr-2 h-5 w-5" />

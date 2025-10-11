@@ -126,8 +126,10 @@ export const useCartStore = create<CartState>()(
 
       clearCart: (cashRegisterId) => {
         const all = get().items;
-        delete all[cashRegisterId];
-        set({ items: { ...all } });
+        const newItems = Object.fromEntries(
+          Object.entries(all).filter(([key]) => key !== cashRegisterId)
+        );
+        set({ items: newItems });
       },
 
       subtotal: (cashRegisterId) =>
