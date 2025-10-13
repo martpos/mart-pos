@@ -10,6 +10,49 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
   apiVersion: "2025-09-30.clover",
 });
 
+export async function cancelSubscription() {
+  const supabase = await createServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Usuario no autenticado");
+
+  // Obtener suscripción activa del usuario
+  const { data: activeSub, error } = await supabase.rpc("get_subscription");
+  if (error || !activeSub?.length)
+    throw new Error("No se encontró la suscripción activa");
+
+  const subscription = activeSub[0];
+
+
+  if (!subscription?.provider_subscription_id) {
+    throw new Error("No hay suscripción válida en Stripe");
+  }
+
+  // Cancelar suscripción en Stripe
+  const canceled = await stripe.subscriptions.update(
+    subscription.provider_subscription_id,
+    {
+      cancel_at_period_end: true,
+    }
+  );
+
+  console.log("🟥 [Stripe] Suscripción cancelada:", canceled.id);
+
+  // Actualizar en Supabase
+  await supabase.rpc("update_subscription_status", {
+    p_provider_subscription_id: subscription.provider_subscription_id,
+    p_status: "canceled",
+    p_plan_id: "c35608bf-e60d-443a-a4fb-9901828abdde",
+  });
+
+  console.log("✅ [Supabase] Suscripción marcada como cancelada");
+
+  return redirect("/suscription" );
+
+}
+
+
 // 🎯 Server Action: Crear sesión de checkout en Stripe (y cliente si no existe)
 export async function createCheckoutSession(formData: FormData) {
   console.log("🟢 [Checkout] Iniciando sesión (Server Action)...");
@@ -82,6 +125,33 @@ export async function createCheckoutSession(formData: FormData) {
       businessId,
     });
 
+       const { data: subscription } = await supabase.rpc("get_subscription").select("*").single();
+
+       
+       console.log(subscription)
+
+       if (subscription && subscription.status === "active") {
+         console.log(
+           "🔁 [Stripe] Actualizando suscripción existente con prorrateo..."
+         );
+
+       await stripe.subscriptions.update(
+           subscription.provider_subscription_id,
+           {
+             cancel_at_period_end: false,
+             proration_behavior: "create_prorations",
+             items: [
+               {
+                 id: subscription.provider_subscription_item_id,
+                 price: priceId,
+               },
+             ],
+           }
+         );
+
+         return redirect(`${siteConfig.url}/dashboard?status=plan-updated`);
+       }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       payment_method_types: ["card"],
@@ -104,3 +174,39 @@ export async function createCheckoutSession(formData: FormData) {
     throw new Error(err.message || "Error al crear la sesión de Stripe");
   }
 }
+
+
+
+export async function getInvoices() {
+  const supabase = await createServer();
+
+  // 1️⃣ Obtener customer_id desde la suscripción activa
+  const { data: subscription, error } = await supabase
+    .rpc("get_subscription").select("*")
+    .single();
+
+  if (error || !subscription?.provider_customer_id) {
+   return null;
+  }
+
+  // 2️⃣ Consultar las facturas en Stripe
+  const invoices = await stripe.invoices.list({
+    customer: subscription.provider_customer_id,
+    limit: 10,
+  });
+
+  console.log(invoices.data.length)
+
+  // 3️⃣ Formatear para la UI
+  return invoices.data.map((inv) => ({
+    id: inv.id,
+    amount_paid: (inv.amount_paid ?? 0) / 100,
+    currency: inv.currency?.toUpperCase(),
+    status: inv.status,
+    hosted_invoice_url: inv.hosted_invoice_url,
+    invoice_pdf: inv.invoice_pdf,
+    created: inv.created ? new Date(inv.created * 1000).toISOString() : null,
+  }));
+}
+
+
