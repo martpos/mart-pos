@@ -49,8 +49,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: IconBuildingStore,
       },
       {
-        title: "Suscription",
-        url: `/${lang}/suscription`,
+        title: "Billing",
+        url: `/${lang}/billing`,
         icon: IconCreditCard,
       },
     ],

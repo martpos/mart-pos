@@ -22,6 +22,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 // ✅ Esquema de validación
@@ -79,19 +80,19 @@ export default function ProductDialog({
       });
 
       if (error) {
-        console.error("Error al crear producto:", error);
-        alert(`Error: ${error.message}`);
+        toast.error(error.message)
         return;
       }
 
       console.log("✅ Producto creado:", data);
+      toast.success("Producto creado");
 
       setOpen(false);
       form.reset();
       router.refresh();
     } catch (err: any) {
       console.error("Error inesperado:", err);
-      alert("Ocurrió un error inesperado al crear el producto.");
+      toast.error("Ocurrio un error inesperado")
     } finally {
       setLoading(false);
     }

@@ -48,7 +48,7 @@ export async function cancelSubscription() {
 
   console.log("✅ [Supabase] Suscripción marcada como cancelada");
 
-  return redirect("/suscription" );
+  return redirect("/billing");
 
 }
 
@@ -207,6 +207,53 @@ export async function getInvoices() {
     invoice_pdf: inv.invoice_pdf,
     created: inv.created ? new Date(inv.created * 1000).toISOString() : null,
   }));
+}
+
+
+export async function getActivePlan() {
+  const supabase = await createServer();
+  const { data, error } = await supabase.rpc("get_active_subscription");
+
+  console.log(error, data);
+
+  if (error) {
+    // Detectamos errores personalizados lanzados desde Postgres
+    const message = error.message || "Error desconocido al obtener el plan";
+    if (message.includes("ACCESS_DENIED")) {
+      return {
+        error: "ACCESS_DENIED",
+        message: "No tienes permiso para ver la información del plan.",
+      };
+    }
+    if (message.includes("EMPLOYEE_NOT_FOUND")) {
+      return {
+        error: "EMPLOYEE_NOT_FOUND",
+        message: "No se encontró tu usuario asociado a ningún negocio activo.",
+      };
+    }
+    return { error: "UNKNOWN", message };
+  }
+
+  if (!data || data.length === 0) {
+    return { error: "NO_PLAN", message: "No hay ninguna suscripción activa." };
+  }
+
+  return { data: data[0] };
+}
+
+
+export async function getPlanUsage(storeId: string) {
+  const supabase = await createServer();
+  const { data, error } = await supabase.rpc("get_plan_usage", {
+    p_store_id: storeId,
+  });
+
+  if (error) {
+    console.error("Error obteniendo uso del plan:", error);
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ?? null, error: null };
 }
 
 

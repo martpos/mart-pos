@@ -43,6 +43,10 @@ export async function inviteEmployeeAction({
 
     if (existsError) {
       console.error("⚠️ Error verificando empleado:", existsError.message);
+      return {
+        type: "error",
+        message: existsError.message,
+      };
     }
 
     if (exists?.current_user_role !== "owner") {
@@ -82,6 +86,10 @@ export async function inviteEmployeeAction({
       if (rpcError) {
         console.error("❌ Error RPC invite_employee:", rpcError.message);
         console.log(rpcError);
+        return {
+          type: "error",
+          message: rpcError.message,
+        };
       } else {
         employeeCreated = true;
       }
