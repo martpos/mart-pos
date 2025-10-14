@@ -242,11 +242,9 @@ export async function getActivePlan() {
 }
 
 
-export async function getPlanUsage(storeId: string) {
+export async function getPlanUsage() {
   const supabase = await createServer();
-  const { data, error } = await supabase.rpc("get_plan_usage", {
-    p_store_id: storeId,
-  });
+  const { data, error } = await supabase.rpc("get_plan_usage");
 
   if (error) {
     console.error("Error obteniendo uso del plan:", error);

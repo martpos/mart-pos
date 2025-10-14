@@ -1,44 +1,50 @@
 // app/(pos-app)/billing/layout.tsx
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export default function BillingLayout({
-  children,
-}: {
-  children: React.ReactNode;
+interface BillingLayoutProps {
+  children: ReactNode;
+}
 
-}) {
-  const tabs = [
-    { href: "/billing/", label: "Resumen" },
-    { href: "/billing/invoices", label: "Facturas" },
-    { href: "/billing/plans", label: "Planes" },
-  ];
+const tabs = [
+  { href: "/billing", label: "Resumen" },
+  { href: "/billing/invoices", label: "Facturas" },
+  { href: "/billing/plans", label: "Planes" },
+];
 
+export default function BillingLayout({ children }: BillingLayoutProps) {
   return (
-    <main className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-gray-100">
-      <div className="max-w-5xl mx-auto py-10 px-6">
-        <h1 className="text-3xl font-bold mb-6">💳 Facturación y Planes</h1>
-
-        <nav className="flex space-x-4 border-b mb-8">
-          {tabs.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={cn(
-                "pb-2 text-sm font-medium border-b-2 transition-colors",
-                "hover:text-primary",
-                tab.href === "/billing"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-gray-500"
-              )}
-            >
-              {tab.label}
-            </Link>
-          ))}
+    <div className="min-h-screen w-full bg-background p-6 lg:p-12">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="space-y-3">
+          <h1 className="text-3xl font-semibold tracking-tight">Facturación</h1>
+          <p className="text-muted-foreground text-base">
+            Administra tu suscripción y monitorea el uso de recursos.
+          </p>
+        </div>
+        <nav className="border-b border-border/40">
+          <div className="flex gap-1">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={cn(
+                  "relative px-4 py-3 text-sm font-medium transition-all duration-200",
+                  "hover:text-foreground",
+                  "after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5",
+                  "after:transition-all after:duration-200",
+                  "text-muted-foreground after:bg-transparent hover:after:bg-border"
+                )}
+              >
+                {tab.label}
+              </Link>
+            ))}
+          </div>
         </nav>
 
-        <section>{children}</section>
+        {children}
       </div>
-    </main>
+    </div>
   );
 }
