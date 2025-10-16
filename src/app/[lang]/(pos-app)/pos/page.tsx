@@ -2,7 +2,7 @@
 
 import { SidebarInset } from "@/components/ui/sidebar";
 import { createServer } from "@/lib/supabase/server";
-import { noOpenSessionView } from "./components/CashRegisterViews";
+import { OpenSessionView } from "./components/CashRegisterViews";
 import { Header } from "./components/Header";
 import { errorView, messageView } from "./components/Views";
 import SearchProductos from "./components/search-productos";
@@ -14,7 +14,7 @@ export default async function Page({
   searchParams,
   params,
 }: {
-  searchParams: { cj?: string; store?: string };
+  searchParams: Promise<{ cj?: string; store?: string }>;
   params: Promise<{ lang: string }>;
 }) {
   const supabase = await createServer();
@@ -31,7 +31,7 @@ export default async function Page({
     return messageView("No tienes tiendas asociadas a tu cuenta.");
 
   // ✅ 2️⃣ Selección de tienda (si hay más de una)
-  const { store: selectedStoreId } = searchParams;
+  const { store: selectedStoreId } = await searchParams;
 
   if (!selectedStoreId && stores.length > 1) {
     return <SelectStoreView stores={stores} />;
@@ -71,7 +71,7 @@ export default async function Page({
     return errorView(`Error cargando cajas: ${registersError.message}`);
 
   // ✅ 5️⃣ Si el usuario tiene más de una caja y no ha seleccionado ninguna
-  const { cj: selectedCashId } = searchParams;
+  const { cj: selectedCashId } = await searchParams;
 
   if (!selectedCashId && registers.length > 1) {
     return <SelectCashRegisterView store={activeStore} registers={registers} />;
@@ -93,11 +93,12 @@ export default async function Page({
     return errorView(`Error verificando sesión: ${sessionError.message}`);
 
   if (!openSession || openSession.status !== "open") {
-    return noOpenSessionView(
-      activeCashRegister.name,
-      activeCashRegister.id,
-      activeStore.id,
-      currentEmployee.requieres_pin_cash_register
+    return (
+      <OpenSessionView
+        cashRegisterId={activeCashRegister.id}
+        requirePin={currentEmployee.requieres_pin_cash_register}
+        cashRegisterName={activeCashRegister.name}
+      />
     );
   }
 
@@ -112,8 +113,9 @@ export default async function Page({
           sessionId={openSession.session_id}
         />
 
-        <div className="px-5">
+        <div className="px-7 py-5 h-full">
           <SearchProductos
+            cashRegisterName={activeCashRegister.name}
             cashRegisterId={activeCashRegister.id}
             storeId={activeStore.id}
           />

@@ -1,5 +1,5 @@
 import { CloseCashDialog } from "./CloseCashDialog";
-import { StoreSwitcher } from "./store-switcher";
+import { StoreInfo } from "./store-info";
 
 export function Header({
   store,
@@ -8,23 +8,18 @@ export function Header({
   sessionId,
 }: any) {
   return (
-    <div className="border-b px-5 py-3 flex justify-between items-center bg-card/30 backdrop-blur-sm">
-      <StoreSwitcher stores={[store]} currentEmployee={currentEmployee} />
-      <div>
-        <div className="text-right text-sm leading-tight">
-          <span className="block font-medium text-foreground">
-            {cashRegister.name}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            Caja Registradora
-          </span>
-        </div>
+    <header className="border-b bg-background/70 backdrop-blur-md px-7 py-5 flex items-center justify-between">
+      {/* 🏬 Tienda y empleado */}
+      <StoreInfo store={store} currentEmployee={currentEmployee} />
+
+      {/* 📦 Caja activa + acción */}
+      <div className="flex items-center gap-4">
         <CloseCashDialog
           cashRegisterName={cashRegister.name}
           sessionId={sessionId}
           requirePin={currentEmployee.requieres_pin_cash_register}
         />
       </div>
-    </div>
+    </header>
   );
 }

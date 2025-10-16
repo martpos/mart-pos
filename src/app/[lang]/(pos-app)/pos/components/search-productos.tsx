@@ -1,27 +1,34 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@radix-ui/react-label";
-import {
-  LoaderCircleIcon,
-  SearchIcon,
-  Barcode,
-  X,
-  PackageOpen,
-  DollarSign,
-  Search,
-  Plus,
-  Zap,
-  ZapOff,
-  QrCode,
-  Hash,
-} from "lucide-react";
-import React, { useEffect, useId, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDebounce } from "use-debounce";
-import { useQueryState } from "nuqs";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
+import { Label } from "@radix-ui/react-label";
+import { IconSearch } from "@tabler/icons-react";
+import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { useCartStore } from "../hooks/useCartStore";
+import { ProductCard } from "./product-card";
+import { Kbd } from "@/components/ui/kbd";
 
 interface Product {
   id: string;
@@ -38,76 +45,107 @@ interface Product {
 export default function SearchProductos({
   storeId,
   cashRegisterId,
+  cashRegisterName,
 }: {
   storeId: string;
   cashRegisterId: string;
+  cashRegisterName: string;
 }) {
   const supabase = createClient();
   const id = useId();
-  const [search, setSearch] = useQueryState("search", { defaultValue: "" });
-  const [mode, setMode] = useQueryState("mode", { defaultValue: "search" });
+
+  const [mode, setMode] = useState<"search" | "scan">("search");
   const [isLoading, setIsLoading] = useState(false);
   const [autoAddEnabled, setAutoAddEnabled] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
+
+  const [scanValue, setScanValue] = useState("");
+  const [searchValue, setSearchValue] = useState("");
 
   const { addItem } = useCartStore();
-  const [debouncedSearch] = useDebounce(search, 400);
 
-  // 🔄 Buscar productos desde Supabase
+  // 📦 Buscar productos desde Supabase
+  const fetchProducts = async (term?: string) => {
+    setHasSearched(true);
+    const query = term ?? (mode === "scan" ? scanValue : searchValue);
+
+    if (!query || !storeId) {
+      setProducts([]);
+      return;
+    }
+
+    setIsLoading(true);
+
+    const { data, error } = await supabase.rpc("search_products", {
+      p_store_id: storeId,
+      p_term: query,
+      p_mode: mode,
+    });
+
+    if (error) {
+      console.error("❌ Error al buscar productos:", error);
+      setProducts([]);
+    } else {
+      setProducts(data || []);
+    }
+
+    setIsLoading(false);
+  };
+
+  // 🔄 Buscar automáticamente en modo escáner
   useEffect(() => {
-    const fetchProducts = async () => {
-      if (!debouncedSearch || !storeId) {
-        setProducts([]);
-        return;
-      }
+    if (mode === "scan" && scanValue.trim() !== "") {
+      const delay = setTimeout(() => {
+        fetchProducts(scanValue);
+      }, 300); // debounce corto
+      return () => clearTimeout(delay);
+    }
+  }, [scanValue, mode, storeId]);
 
-      setIsLoading(true);
-
-      const { data, error } = await supabase.rpc("search_products", {
-        p_store_id: storeId,
-        p_term: debouncedSearch,
-        p_mode: mode,
-      });
-
-      if (error) {
-        console.error("❌ Error al buscar productos:", error);
-        setProducts([]);
-      } else {
-        setProducts(data || []);
-      }
-
+  // 🧹 Limpiar resultados cuando el input esté vacío en modo búsqueda
+  useEffect(() => {
+    if (mode === "search" && searchValue.trim() === "") {
+      setProducts([]);
       setIsLoading(false);
-    };
+    }
+  }, [searchValue, mode]);
 
-    fetchProducts();
-  }, [debouncedSearch, mode, storeId, supabase, cashRegisterId]);
+  useEffect(() => {
+    if (mode === "scan" && scanValue.trim() === "") {
+      setProducts([]);
+      setIsLoading(false);
+    }
+  }, [scanValue, mode]);
 
-  // ✅ Auto agregar en modo escaneo
+  // ✅ Auto agregar en modo escáner si hay un solo producto
   useEffect(() => {
     if (
       mode === "scan" &&
       autoAddEnabled &&
       products.length === 1 &&
-      debouncedSearch.trim() !== ""
+      scanValue.trim() !== ""
     ) {
       addItem(cashRegisterId, {
         ...products[0],
         quantity: 1,
         category: "None",
       });
-      setSearch("");
     }
-  }, [products, mode, autoAddEnabled, debouncedSearch, addItem, setSearch]);
+  }, [products, mode, autoAddEnabled, scanValue, addItem, cashRegisterId]);
 
   const toggleMode = () => {
     setMode(mode === "search" ? "scan" : "search");
-    setSearch("");
     setProducts([]);
+    setScanValue("");
+    setSearchValue("");
   };
 
   const clearSearch = () => {
-    setSearch("");
     setProducts([]);
+    setScanValue("");
+    setSearchValue("");
+    setHasSearched(false);
   };
 
   const handleAddToCart = (product: Product) => {
@@ -115,167 +153,213 @@ export default function SearchProductos({
   };
 
   return (
-    <div>
-      <main className="flex flex-col flex-1 gap-5 p-5">
-        <h1 className="text-2xl font-bold">Punto de Venta</h1>
-      </main>
+    <div className="">
+      <div className="flex items-center justify-between">
+        {/* 📍 Título */}
+        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+          POS
+          <Badge variant={"secondary"}>{cashRegisterName}</Badge>
+        </h1>
 
-      {/* 🔎 Buscador */}
-      <div className="*:not-first:mt-2 space-y-3">
-        <div className="flex items-center justify-between">
-          <Label htmlFor={id} className="font-medium text-sm">
-            {mode === "search"
-              ? "Buscar producto"
-              : "Escanear código de barras"}
-          </Label>
-
-          {mode === "scan" && (
-            <Button
-              variant={autoAddEnabled ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAutoAddEnabled((prev) => !prev)}
-              title={
-                autoAddEnabled
-                  ? "Desactivar agregado automático"
-                  : "Activar agregado automático"
-              }
-            >
-              {autoAddEnabled ? (
-                <>
-                  <Zap className="h-4 w-4 mr-1" /> Auto-agregar ON
-                </>
-              ) : (
-                <>
-                  <ZapOff className="h-4 w-4 mr-1" /> Auto-agregar OFF
-                </>
+        {/* ⚙️ Barra de acciones */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <TooltipProvider>
+            <div className="flex items-center gap-4">
+              {mode === "scan" && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={autoAddEnabled ? "secondary" : "ghost"}
+                      size="icon-sm"
+                      onClick={() => setAutoAddEnabled((prev) => !prev)}
+                    >
+                      {autoAddEnabled ? (
+                        <Zap className="h-5 w-5" />
+                      ) : (
+                        <ZapOff className="h-5 w-5" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    {autoAddEnabled
+                      ? "Desactivar auto-agregado"
+                      : "Activar auto-agregado"}
+                  </TooltipContent>
+                </Tooltip>
               )}
-            </Button>
-          )}
+
+              {/* 🔁 Cambiar modo */}
+              <div className="flex items-center gap-1 rounded-lg border border-border">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={mode === "search" ? "secondary" : "ghost"}
+                      size="sm"
+                      onClick={mode === "scan" ? toggleMode : undefined}
+                      aria-label="Modo búsqueda"
+                    >
+                      <Search className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    Buscar por texto
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={mode === "scan" ? "secondary" : "ghost"}
+                      size="sm"
+                      onClick={mode === "search" ? toggleMode : undefined}
+                      aria-label="Modo escáner"
+                    >
+                      <Barcode className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Escanear código</TooltipContent>
+                </Tooltip>
+              </div>
+            </div>
+          </TooltipProvider>
         </div>
+      </div>
 
-        <div className="relative flex">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={toggleMode}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10"
-            title={
-              mode === "search" ? "Cambiar a escáner" : "Cambiar a búsqueda"
+      {/* 🔎 Campo de búsqueda / escaneo */}
+      <div className="mt-4">
+        <Label htmlFor={id} className="font-medium text-sm mb-1 block">
+          {mode === "search" ? "Buscar producto" : "Escanear código de barras"}
+        </Label>
+
+        <InputGroup>
+          <InputGroupInput
+            value={mode === "scan" ? scanValue : searchValue}
+            onChange={(e) =>
+              mode === "scan"
+                ? setScanValue(e.target.value)
+                : setSearchValue(e.target.value)
             }
-          >
-            {mode === "search" ? (
-              <SearchIcon size={18} />
-            ) : (
-              <Barcode size={18} />
-            )}
-          </Button>
-
-          <Input
-            id={id}
-            className="ps-10 pe-10"
+            onKeyDown={(e) =>
+              e.key === "Enter" &&
+              mode === "search" &&
+              fetchProducts(searchValue)
+            }
             placeholder={
               mode === "search"
                 ? "Buscar por nombre, SKU o código..."
                 : "Escanea el código..."
             }
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            autoFocus
           />
+          <InputGroupAddon onClick={toggleMode}>
+            {mode === "search" ? (
+              <SearchIcon size={18} />
+            ) : (
+              <Barcode size={18} />
+            )}
+          </InputGroupAddon>
 
-          <div className="absolute inset-y-0 end-0 flex items-center justify-center pe-2">
-            {isLoading ? (
-              <LoaderCircleIcon
-                className="animate-spin text-muted-foreground/80"
-                size={18}
-              />
-            ) : search ? (
-              <Button
-                type="button"
-                onClick={clearSearch}
-                title="Limpiar búsqueda"
-                variant="ghost"
-                size="icon"
-                className="m-0"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            ) : null}
-          </div>
-        </div>
+          {mode === "search" && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton onClick={() => fetchProducts(searchValue)}>
+                Search
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+          {mode === "scan" && scanValue && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton onClick={clearSearch}>Clear</InputGroupButton>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
       </div>
 
       {/* 📦 Resultados */}
-      <div className="mt-6 min-h-[250px]">
-        {!debouncedSearch && !isLoading && (
-          <div className="border border-dashed rounded-lg p-6 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
-            <Search className="h-8 w-8 opacity-60" />
-            <p className="text-base font-medium">
-              Comienza escribiendo el nombre, SKU o escanea un código
-            </p>
-          </div>
+      <div className="mt-6 h-full">
+        {!isLoading && !searchValue && !scanValue && products.length === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <IconSearch />
+              </EmptyMedia>
+              <EmptyTitle>Busca un producto para empezar</EmptyTitle>
+              <EmptyDescription>
+                Ingresa el nombre, SKU o código de barras para encontrar
+                productos.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
+        {!isLoading &&
+          hasSearched &&
+          (searchValue || scanValue) &&
+          products.length === 0 && (
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <IconSearch />
+                </EmptyMedia>
+                <EmptyTitle>Sin resultados</EmptyTitle>
+                <EmptyDescription>
+                  No se encontraron productos que coincidan con tu búsqueda.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          )}
 
-        {debouncedSearch && !isLoading && (
+        {!isLoading && products.length > 0 && (
           <>
             <h3 className="text-sm font-medium mb-2 text-muted-foreground">
-              Resultados ({products.length})
+              Resultados encontrados: {products.length}
             </h3>
-            {products.length === 0 ? (
-              <div className="text-sm text-muted-foreground border border-dashed p-4 rounded-md text-center">
-                No se encontraron productos para
-                <strong>{debouncedSearch}</strong>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {products.map((product) => (
-                  <div
-                    key={product.id}
-                    className="border rounded-lg p-4 shadow-sm bg-card hover:shadow-md transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <PackageOpen className="text-primary" size={18} />
-                      <h4 className="font-semibold text-foreground truncate">
-                        {product.name}
-                      </h4>
-                    </div>
-
-                    {/* 🔢 SKU */}
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                      <Hash size={14} /> SKU: {product.sku}
-                    </div>
-
-                    {/* 🧾 Código de barras */}
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                      <QrCode size={14} /> {product.barcode}
-                    </div>
-
-                    {/* 💰 Precio + IVA */}
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="text-sm text-foreground font-medium flex flex-col">
-                        <span>
-                          <DollarSign size={14} /> ${product.price.toFixed(2)}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          IVA: {(product.tax * 100).toFixed(0)}%
-                        </span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="opacity-90 group-hover:opacity-100 transition-all"
-                        onClick={() => handleAddToCart(product)}
-                      >
-                        <Plus className="h-4 w-4 mr-1" />
-                        Agregar
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={{
+                    barcode: product.barcode,
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    sku: product.sku,
+                    tax: product.tax,
+                    category: product.category!,
+                    stock: product.on_hand,
+                  }}
+                  onAddToCart={() => handleAddToCart(product)}
+                />
+              ))}
+            </div>
           </>
+        )}
+
+        {!isLoading &&
+          searchValue &&
+          products.length === 0 &&
+          mode === "search" &&
+          !hasSearched && (
+            <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
+              Presiona <Kbd>Enter</Kbd> o haz clic en
+              <span className="text-sm font-semibold">Buscar</span> para
+              encontrar: <span className="text-foreground">{searchValue}</span>
+            </div>
+          )}
+        {!isLoading &&
+          scanValue &&
+          products.length === 0 &&
+          mode === "scan" &&
+          !hasSearched && (
+            <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
+              Escaneando automáticamente código:
+              <span className="text-foreground font-semibold">{scanValue}</span>
+            </div>
+          )}
+
+        {isLoading && (
+          <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
+            <Loader className="animate-spin w-4" /> Buscando productos…
+          </div>
         )}
       </div>
     </div>

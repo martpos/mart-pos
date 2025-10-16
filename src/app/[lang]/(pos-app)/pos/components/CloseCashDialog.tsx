@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -21,14 +19,18 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { closeCashSessionAction } from "../actions";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { X } from "lucide-react";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { closeCashSessionAction } from "../actions";
 
 const formSchema = z.object({
   closingCash: z
@@ -38,17 +40,15 @@ const formSchema = z.object({
   pin: z.string(),
 });
 
-interface CloseCashDialogProps {
-  sessionId: string;
-  cashRegisterName: string;
-  requirePin: boolean;
-}
-
 export function CloseCashDialog({
   sessionId,
   cashRegisterName,
   requirePin,
-}: CloseCashDialogProps) {
+}: {
+  sessionId: string;
+  cashRegisterName: string;
+  requirePin: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -59,7 +59,6 @@ export function CloseCashDialog({
 
   const handleCloseCash = (values: z.infer<typeof formSchema>) => {
     startTransition(async () => {
-      console.log(sessionId);
       try {
         await closeCashSessionAction({
           sessionId,
@@ -67,29 +66,42 @@ export function CloseCashDialog({
           pin: requirePin ? values.pin : null,
         });
 
-        toast.success("Caja cerrada correctamente ✅");
+        toast.success("✅ Caja cerrada correctamente");
         setIsOpen(false);
         form.reset();
         window.location.reload();
       } catch (error: any) {
-        toast.error(error.message || "Error al cerrar la caja.");
+        toast.error(error.message || "No se pudo cerrar la caja.");
       }
     });
   };
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} variant="destructive">
-        Cerrar Caja
-      </Button>
+      <ButtonGroup aria-label="Button group">
+        <Button
+          size={"sm"}
+          onClick={() => setIsOpen(true)}
+          variant={"secondary"}
+        >
+          Cerrar Caja
+        </Button>
+        <Button
+          size={"icon-sm"}
+          onClick={() => setIsOpen(true)}
+          variant="secondary"
+        >
+          <X />
+        </Button>
+      </ButtonGroup>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cerrar Caja</DialogTitle>
+            <DialogTitle>Cerrar sesión de caja</DialogTitle>
             <DialogDescription>
-              Confirma el cierre de la caja <b>{cashRegisterName}</b> e ingresa
-              el monto final.
+              Ingresa el monto total final antes de cerrar la caja{" "}
+              <b>{cashRegisterName}</b>. Este proceso no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
 
@@ -103,12 +115,11 @@ export function CloseCashDialog({
                 name="closingCash"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monto final</FormLabel>
+                    <FormLabel>Monto final en caja</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        autoComplete="off"
                         placeholder="Ej. 250.00"
                         {...field}
                       />
@@ -124,19 +135,20 @@ export function CloseCashDialog({
                   name="pin"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>PIN de la caja</FormLabel>
-                      <div className="flex justify-center mt-2">
+                      <FormLabel>PIN de seguridad</FormLabel>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Introduce tu PIN de 4 dígitos para confirmar el cierre.
+                      </p>
+                      <div className="flex justify-center">
                         <InputOTP
-                          autoComplete="off"
                           inputMode="numeric"
-                          required
                           maxLength={4}
                           value={field.value}
-                          onChange={(value) => {
+                          onChange={(value) =>
                             form.setValue("pin", value, {
                               shouldValidate: true,
-                            });
-                          }}
+                            })
+                          }
                         >
                           <InputOTPGroup>
                             <InputOTPSlot index={0} />
@@ -166,7 +178,7 @@ export function CloseCashDialog({
                   disabled={isPending}
                   className="bg-destructive text-destructive-foreground"
                 >
-                  {isPending ? "Cerrando..." : "Confirmar Cierre"}
+                  {isPending ? "Cerrando..." : "Confirmar cierre"}
                 </Button>
               </DialogFooter>
             </form>
