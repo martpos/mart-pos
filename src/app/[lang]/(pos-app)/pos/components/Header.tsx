@@ -8,7 +8,7 @@ export function Header({
   sessionId,
 }: any) {
   return (
-    <header className="border-b bg-background/70 backdrop-blur-md px-7 py-5 flex items-center justify-between">
+    <header className="border-b bg-background/70 backdrop-blur-md px-7 h-20 py-5 flex items-center justify-between">
       {/* 🏬 Tienda y empleado */}
       <StoreInfo store={store} currentEmployee={currentEmployee} />
 

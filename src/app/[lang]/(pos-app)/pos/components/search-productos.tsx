@@ -29,6 +29,7 @@ import { useEffect, useId, useState } from "react";
 import { useCartStore } from "../hooks/useCartStore";
 import { ProductCard } from "./product-card";
 import { Kbd } from "@/components/ui/kbd";
+import { useQueryState } from "nuqs";
 
 interface Product {
   id: string;
@@ -54,14 +55,13 @@ export default function SearchProductos({
   const supabase = createClient();
   const id = useId();
 
-  const [mode, setMode] = useState<"search" | "scan">("search");
+  const [mode, setMode] = useQueryState("mode");
   const [isLoading, setIsLoading] = useState(false);
   const [autoAddEnabled, setAutoAddEnabled] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
-
-  const [scanValue, setScanValue] = useState("");
-  const [searchValue, setSearchValue] = useState("");
+  const [scanValue, setScanValue] = useQueryState("search");
+  const [searchValue, setSearchValue] = useQueryState("search");
 
   const { addItem } = useCartStore();
 
@@ -95,9 +95,9 @@ export default function SearchProductos({
 
   // 🔄 Buscar automáticamente en modo escáner
   useEffect(() => {
-    if (mode === "scan" && scanValue.trim() !== "") {
+    if (mode === "scan" && scanValue?.trim() !== "") {
       const delay = setTimeout(() => {
-        fetchProducts(scanValue);
+        fetchProducts(scanValue ?? "");
       }, 300); // debounce corto
       return () => clearTimeout(delay);
     }
@@ -105,14 +105,14 @@ export default function SearchProductos({
 
   // 🧹 Limpiar resultados cuando el input esté vacío en modo búsqueda
   useEffect(() => {
-    if (mode === "search" && searchValue.trim() === "") {
+    if (mode === "search" && searchValue?.trim() === "") {
       setProducts([]);
       setIsLoading(false);
     }
   }, [searchValue, mode]);
 
   useEffect(() => {
-    if (mode === "scan" && scanValue.trim() === "") {
+    if (mode === "scan" && scanValue?.trim() === "") {
       setProducts([]);
       setIsLoading(false);
     }
@@ -124,13 +124,14 @@ export default function SearchProductos({
       mode === "scan" &&
       autoAddEnabled &&
       products.length === 1 &&
-      scanValue.trim() !== ""
+      scanValue?.trim() !== ""
     ) {
       addItem(cashRegisterId, {
         ...products[0],
         quantity: 1,
         category: "None",
       });
+      clearSearch();
     }
   }, [products, mode, autoAddEnabled, scanValue, addItem, cashRegisterId]);
 
@@ -235,7 +236,7 @@ export default function SearchProductos({
 
         <InputGroup>
           <InputGroupInput
-            value={mode === "scan" ? scanValue : searchValue}
+            value={mode === "scan" ? (scanValue ?? "") : (searchValue ?? "")}
             onChange={(e) =>
               mode === "scan"
                 ? setScanValue(e.target.value)
@@ -244,6 +245,7 @@ export default function SearchProductos({
             onKeyDown={(e) =>
               e.key === "Enter" &&
               mode === "search" &&
+              searchValue &&
               fetchProducts(searchValue)
             }
             placeholder={
@@ -262,7 +264,9 @@ export default function SearchProductos({
 
           {mode === "search" && (
             <InputGroupAddon align="inline-end">
-              <InputGroupButton onClick={() => fetchProducts(searchValue)}>
+              <InputGroupButton
+                onClick={() => searchValue && fetchProducts(searchValue)}
+              >
                 Search
               </InputGroupButton>
             </InputGroupAddon>

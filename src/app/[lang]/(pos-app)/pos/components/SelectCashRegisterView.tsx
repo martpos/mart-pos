@@ -37,6 +37,7 @@ export function SelectCashRegisterView({
     const current = new URLSearchParams(Array.from(params.entries()));
     current.set("store", store.id);
     current.set("cj", registerId);
+    current.set("mode", "scan");
     router.push(`?${current.toString()}`);
   };
 

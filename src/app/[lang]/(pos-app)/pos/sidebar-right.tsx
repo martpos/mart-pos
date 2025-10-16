@@ -1,16 +1,14 @@
 "use client";
 
-import {
-  CreditCard,
-  Minus,
-  Plus,
-  Trash2,
-  Barcode as BarcodeIcon,
-  Tag,
-  Info,
-} from "lucide-react";
-import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
   Sidebar,
   SidebarContent,
@@ -18,9 +16,20 @@ import {
   SidebarHeader,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
+import {
+  IconClearAll,
+  IconLayoutGrid,
+  IconLayoutList,
+  IconShoppingCartSearch,
+} from "@tabler/icons-react";
+import clsx from "clsx";
+import { CreditCard } from "lucide-react";
+import * as React from "react";
+import { CartItemCard } from "./components/cart-item-card";
+import { CartItemCardCompact } from "./components/cart-item-card-compact";
+import { CreateSaleModal } from "./components/create-sale-modal";
 import { useCartStore } from "./hooks/useCartStore";
 import { useClientReady } from "./hooks/useClientReady";
-import { CreateSaleModal } from "./components/create-sale-modal";
 
 // 💵 Formateador de moneda dinámico
 export const formatCurrency = (
@@ -36,7 +45,7 @@ export const formatCurrency = (
       maximumFractionDigits: 2,
     }).format(value);
   } catch {
-    return `${currency} ${value.toFixed(2)}`;
+    return `${value.toFixed(2)}`;
   }
 };
 
@@ -54,9 +63,17 @@ export function SidebarRight({
   storeId: string;
   sessionId: string;
 }) {
-  const { subtotal, tax, total, updateQuantity, removeItem, getItems } =
-    useCartStore();
-  const isClient = useClientReady(); // ✅ Detectamos cliente
+  const {
+    subtotal,
+    tax,
+    total,
+    updateQuantity,
+    removeItem,
+    getItems,
+    clearCart,
+  } = useCartStore();
+  const isClient = useClientReady();
+  const [compactMode, setCompactMode] = React.useState(true);
 
   const items = getItems(cashRegisterId);
 
@@ -69,11 +86,23 @@ export function SidebarRight({
         className="sticky top-0 hidden h-svh border-l lg:flex"
         {...props}
       >
-        <SidebarHeader className="border-b px-4 py-3">
+        <SidebarHeader className="border-b h-20 px-4 py-5">
           <h2 className="text-lg font-semibold">🧾 Facturar</h2>
         </SidebarHeader>
         <SidebarContent className="flex-1 flex items-center justify-center text-muted-foreground">
-          <p>Cargando productos...</p>
+          <div className="p-4 space-y-4">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <IconShoppingCartSearch />
+                </EmptyMedia>
+                <EmptyTitle>No hay productos agregados</EmptyTitle>
+                <EmptyDescription>
+                  Selecciona productos para facturar
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </div>
         </SidebarContent>
         <SidebarFooter className="p-4 space-y-2 border-t text-muted-foreground">
           <SidebarSeparator />
@@ -101,7 +130,7 @@ export function SidebarRight({
             variant="default"
             size="lg"
             disabled
-            className="w-full opacity-70"
+            className="w-full opacity-70 bg-green-500 hover:bg-green-500/80"
           >
             <CreditCard className="mr-2 h-5 w-5" />
             Procesar Venta — $0.00
@@ -113,126 +142,84 @@ export function SidebarRight({
 
   return (
     <Sidebar className="sticky top-0 hidden h-svh border-l lg:flex" {...props}>
-      <SidebarHeader className="h-(--header-height) border-b px-4 py-3">
+      <SidebarHeader className="border-b px-4 flex justify-center h-20">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">🧾 Facturar</h2>
+          <h2 className="text-lg font-semibold">Facturar</h2>
+
+          <ButtonGroup>
+            <Button
+              variant="outline"
+              size="sm"
+              title={
+                compactMode
+                  ? "Cambiar a vista detallada"
+                  : "Cambiar a vista compacta"
+              }
+              onClick={() => setCompactMode((prev) => !prev)}
+            >
+              Vista
+              {compactMode ? (
+                <IconLayoutList className="h-5 w-5" />
+              ) : (
+                <IconLayoutGrid className="h-5 w-5" />
+              )}
+            </Button>
+            <Button
+              size={"icon-sm"}
+              disabled={items.length === 0}
+              onClick={() => clearCart(cashRegisterId)}
+              variant={"outline"}
+            >
+              <IconClearAll />
+            </Button>
+          </ButtonGroup>
         </div>
       </SidebarHeader>
 
       {/* 🛒 Lista de productos */}
       <SidebarContent className="flex-1 overflow-auto">
-        <div className="p-4 space-y-4">
+        <div
+          className={clsx("", {
+            "p-4 space-y-4": !compactMode && items.length !== 0,
+          })}
+        >
           {items?.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <p>No hay productos agregados</p>
-              <p className="text-sm">Selecciona productos para facturar</p>
-            </div>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <IconShoppingCartSearch />
+                </EmptyMedia>
+                <EmptyTitle>No hay productos agregados</EmptyTitle>
+                <EmptyDescription>
+                  Selecciona productos para facturar
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : compactMode ? (
+            items?.map((item) => (
+              <CartItemCardCompact
+                key={item.id}
+                cashRegisterId={cashRegisterId}
+                currency={currency}
+                formatCurrency={formatCurrency}
+                item={item}
+                locale={locale!}
+                removeItem={removeItem}
+                updateQuantity={updateQuantity}
+              />
+            ))
           ) : (
             items?.map((item) => (
-              <div
+              <CartItemCard
                 key={item.id}
-                className="border rounded-lg bg-background p-4 space-y-3 shadow-sm hover:shadow-md transition-all"
-              >
-                {/* 🧠 Encabezado */}
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-sm truncate">
-                      {item.name}
-                    </h4>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Tag size={12} /> {item.category}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeItem(cashRegisterId, item.id)}
-                    className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </div>
-
-                {/* 📦 Datos del producto */}
-                <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <BarcodeIcon size={12} /> <span>SKU:</span>
-                    <span className="font-medium text-foreground">
-                      {item.sku}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Info size={12} /> <span>Código:</span>
-                    <span className="font-medium text-foreground">
-                      {item.barcode}
-                    </span>
-                  </div>
-                </div>
-
-                {/* 💵 Precio + IVA */}
-                <div className="text-sm flex justify-between items-center mt-2">
-                  <span>Precio:</span>
-                  <span className="numeric font-medium">
-                    {formatCurrency(item.price, currency, locale)}
-                  </span>
-                </div>
-                <div className="text-xs text-muted-foreground flex justify-between items-center">
-                  <span>IVA ({item.tax?.toFixed(0)}%):</span>
-                  <span className="numeric">
-                    +{" "}
-                    {formatCurrency(
-                      item.price * (item.tax / 100),
-                      currency,
-                      locale
-                    )}
-                  </span>
-                </div>
-
-                {/* ➕ Controles de cantidad */}
-                <div className="flex items-center justify-between mt-3">
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        updateQuantity(
-                          cashRegisterId,
-                          item.id,
-                          item.quantity - 1
-                        )
-                      }
-                      className="h-6 w-6 p-0"
-                    >
-                      <Minus className="h-3 w-3" />
-                    </Button>
-                    <span className="text-sm font-medium w-8 text-center">
-                      {item.quantity}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        updateQuantity(
-                          cashRegisterId,
-                          item.id,
-                          item.quantity + 1
-                        )
-                      }
-                      className="h-6 w-6 p-0"
-                    >
-                      <Plus className="h-3 w-3" />
-                    </Button>
-                  </div>
-                  <span className="numeric font-semibold text-base">
-                    {formatCurrency(
-                      item.price * item.quantity +
-                        item.price * (item.tax / 100) * item.quantity,
-                      currency,
-                      locale
-                    )}
-                  </span>
-                </div>
-              </div>
+                cashRegisterId={cashRegisterId}
+                currency={currency}
+                formatCurrency={formatCurrency}
+                item={item}
+                locale={locale!}
+                removeItem={removeItem}
+                updateQuantity={updateQuantity}
+              />
             ))
           )}
         </div>
@@ -240,7 +227,6 @@ export function SidebarRight({
 
       {/* 🧮 Totales */}
       <SidebarFooter className="p-4 space-y-2 border-t">
-        <SidebarSeparator />
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span>{items?.length === 1 ? "Producto" : "Productos"}:</span>
@@ -276,14 +262,11 @@ export function SidebarRight({
         <Button
           variant="default"
           size="lg"
+          className="bg-green-600 hover:bg-green-600/80"
           disabled={items?.length === 0}
           onClick={() => setOpenSaleModal(true)}
         >
-          <CreditCard className="mr-2 h-5 w-5" />
-          Procesar Venta —{" "}
-          <span className="numeric">
-            {formatCurrency(total(cashRegisterId), currency, locale)}
-          </span>
+          Procesar Venta
         </Button>
         <CreateSaleModal
           open={openSaleModal}

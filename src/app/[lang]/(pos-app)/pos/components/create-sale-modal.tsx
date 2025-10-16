@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -16,6 +17,14 @@ import { useCartStore } from "../hooks/useCartStore";
 import { formatCurrency } from "../sidebar-right";
 import { printThermalTicket } from "../libs/printThermalTicket";
 import { generateInvoicePDF } from "../libs/generateInvoicePDF";
+import {
+  Banknote,
+  CreditCard,
+  Printer,
+  FileText,
+  ArrowRight,
+} from "lucide-react";
+import { useQueryState } from "nuqs";
 
 export function CreateSaleModal({
   open,
@@ -39,8 +48,9 @@ export function CreateSaleModal({
   const [loading, setLoading] = useState(false);
   const [method, setMethod] = useState<"cash" | "card">("cash");
   const [received, setReceived] = useState<number | "">("");
-  const [saleId, setSaleId] = useState<string | null>(null); // 🧾 Para la venta creada
-  const [step, setStep] = useState<"confirm" | "print">("confirm"); // 🪄 Dos pasos
+  const [saleId, setSaleId] = useState<string | null>(null);
+  const [step, setStep] = useState<"confirm" | "print">("confirm");
+  const [, setSearchValue] = useQueryState("search");
 
   const totalToPay = total(cashRegisterId);
 
@@ -55,7 +65,7 @@ export function CreateSaleModal({
         method === "cash" &&
         (received === "" || Number(received) < totalToPay)
       ) {
-        toast.error("💵 El monto recibido es insuficiente.");
+        toast.error("El monto recibido es insuficiente.");
         return;
       }
 
@@ -80,11 +90,10 @@ export function CreateSaleModal({
 
       if (error) throw error;
 
-      toast.success("✅ Venta registrada correctamente");
+      toast.success("Venta registrada correctamente");
 
       clearCart(cashRegisterId);
 
-      // Guardamos el ID de la venta (data devuelve el UUID)
       setSaleId(data);
       setStep("print");
     } catch (err: any) {
@@ -96,21 +105,18 @@ export function CreateSaleModal({
 
   const handlePrintOption = async (format: "ticket" | "pdf") => {
     try {
-      toast(
-        `🧾 Preparando impresión ${format === "ticket" ? "térmica" : "PDF"}...`
-      );
-
       if (format === "ticket") {
         await printThermalTicket(saleId!);
-        toast.success("🖨️ Ticket impreso correctamente");
+        toast.success("Ticket impreso correctamente");
       } else {
         await generateInvoicePDF(saleId!, currency, locale);
-        toast.success("📄 Factura PDF generada");
+        toast.success("Factura PDF generada");
       }
 
       setStep("confirm");
       setSaleId(null);
       clearCart(cashRegisterId);
+      setSearchValue("");
       onClose();
     } catch (err: any) {
       toast.error(`Error al imprimir: ${err.message}`);
@@ -118,50 +124,68 @@ export function CreateSaleModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+    <Dialog
+      open={open}
+      onOpenChange={() => {
+        handlePrintOption("ticket");
+        onClose();
+      }}
+    >
+      <DialogContent className="max-w-md border-border/40">
         {step === "confirm" && (
           <>
             <DialogHeader>
-              <DialogTitle>Confirmar Venta</DialogTitle>
+              <DialogTitle className="text-xl font-medium">
+                Confirmar Venta
+              </DialogTitle>
+              <DialogDescription>
+                Confirma el método de pago y el monto recibido para completar la
+                transacción.
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 py-3">
-              <p className="text-sm text-muted-foreground">
-                Confirma el método de pago y el monto recibido.
-              </p>
-
-              <div className="flex justify-between items-center">
-                <span>Total a pagar:</span>
-                <strong>{formatCurrency(totalToPay, currency, locale)}</strong>
+            <div className="space-y-6 py-4">
+              <div className="flex justify-between items-center py-3 px-4 bg-muted/30 rounded-lg border border-border/40">
+                <span className="text-sm text-muted-foreground">
+                  Total a pagar
+                </span>
+                <strong className="text-lg font-semibold">
+                  {formatCurrency(totalToPay, currency, locale)}
+                </strong>
               </div>
 
-              {/* 🧾 Selector de método */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Método de pago</label>
-                <div className="flex gap-2">
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-foreground">
+                  Método de pago
+                </label>
+                <div className="grid grid-cols-2 gap-3">
                   <Button
                     variant={method === "cash" ? "default" : "outline"}
                     onClick={() => setMethod("cash")}
+                    className="h-auto py-4 flex flex-col items-center gap-2"
                   >
-                    💵 Efectivo
+                    <Banknote className="h-5 w-5" />
+                    <span className="text-sm">Efectivo</span>
                   </Button>
                   <Button
                     variant={method === "card" ? "default" : "outline"}
                     onClick={() => setMethod("card")}
+                    className="h-auto py-4 flex flex-col items-center gap-2"
                   >
-                    💳 Tarjeta
+                    <CreditCard className="h-5 w-5" />
+                    <span className="text-sm">Tarjeta</span>
                   </Button>
                 </div>
               </div>
 
-              {/* 💵 Solo si es efectivo */}
               {method === "cash" && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Monto recibido</label>
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-foreground">
+                    Monto recibido
+                  </label>
                   <Input
                     type="number"
-                    placeholder="Ej. 50000"
+                    placeholder="Ingrese el monto"
                     value={received}
                     onChange={(e) =>
                       setReceived(
@@ -169,13 +193,18 @@ export function CreateSaleModal({
                       )
                     }
                     min={0}
+                    className="h-11"
                   />
                   {received !== "" && (
-                    <div className="flex justify-between text-sm">
-                      <span>Cambio:</span>
+                    <div className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded-md border border-border/30">
+                      <span className="text-sm text-muted-foreground">
+                        Cambio
+                      </span>
                       <strong
                         className={
-                          change < 0 ? "text-red-600" : "text-green-600"
+                          change < 0
+                            ? "text-red-600 dark:text-red-400"
+                            : "text-green-600 dark:text-green-400"
                         }
                       >
                         {formatCurrency(change, currency, locale)}
@@ -186,14 +215,18 @@ export function CreateSaleModal({
               )}
             </div>
 
-            <DialogFooter>
-              <Button variant="outline" onClick={onClose}>
+            <DialogFooter className="gap-2">
+              <Button
+                variant="outline"
+                onClick={onClose}
+                className="flex-1 bg-transparent"
+              >
                 Cancelar
               </Button>
               <Button
                 onClick={handleConfirmSale}
                 disabled={loading}
-                className="bg-green-600 hover:bg-green-700"
+                className="flex-1 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
               >
                 {loading ? "Procesando..." : "Confirmar Venta"}
               </Button>
@@ -204,23 +237,48 @@ export function CreateSaleModal({
         {step === "print" && (
           <>
             <DialogHeader>
-              <DialogTitle>Imprimir factura</DialogTitle>
-            </DialogHeader>
-
-            <div className="py-6 space-y-3 text-center">
-              <p className="text-muted-foreground">
+              <DialogTitle className="text-xl font-medium">
+                Imprimir Factura
+              </DialogTitle>
+              <DialogDescription>
                 Selecciona el formato en el que deseas imprimir o guardar la
                 factura.
-              </p>
-              <div className="flex justify-center gap-3">
-                <Button onClick={() => handlePrintOption("ticket")}>
-                  🖨️ Ticket Térmico
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-6 space-y-6">
+              <div className="grid grid-cols-1 gap-3">
+                <Button
+                  onClick={() => handlePrintOption("ticket")}
+                  className="h-auto py-4 justify-start gap-3"
+                  variant="outline"
+                >
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary/10">
+                    <Printer className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <div className="font-medium">Ticket Térmico</div>
+                    <div className="text-xs text-muted-foreground">
+                      Impresión rápida en formato compacto
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => handlePrintOption("pdf")}
+                  className="h-auto py-4 justify-start gap-3"
                 >
-                  📄 PDF / A4
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary/10">
+                    <FileText className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <div className="font-medium">Factura PDF</div>
+                    <div className="text-xs text-muted-foreground">
+                      Documento completo en formato A4
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </Button>
               </div>
             </div>
