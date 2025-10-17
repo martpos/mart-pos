@@ -30,28 +30,31 @@ export default async function CashRegistersPage({
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <IconFolderCode className="text-red-500" />
+          <EmptyMedia variant="icon" className="bg-red-100 dark:bg-red-900/20">
+            <IconFolderCode className="h-10 w-10 text-red-500 dark:text-red-400" />
           </EmptyMedia>
           <EmptyTitle>Error al cargar las cajas</EmptyTitle>
           <EmptyDescription>
-            {error.message || "Ocurrió un problema al obtener las cajas."}
+            {error.message ||
+              "Ocurrió un problema al obtener las cajas registradoras."}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
   }
 
-  if (!cashRegisters || cashRegisters.length === 0) {
+  const hasCashRegisters = cashRegisters && cashRegisters.length > 0;
+
+  if (!hasCashRegisters) {
     return (
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <IconFolderCode />
+            <IconFolderCode className="h-10 w-10 text-muted-foreground" />
           </EmptyMedia>
           <EmptyTitle>No hay cajas registradoras</EmptyTitle>
           <EmptyDescription>
-            Aún no se han creado cajas registradoras para esta tienda.
+            Todavía no se ha creado ninguna caja registradora para esta tienda.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -65,13 +68,22 @@ export default async function CashRegistersPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Cajas registradoras</h1>
+      {/* Header con título y CTA */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Cajas registradoras</h1>
+          <p className="text-sm text-muted-foreground">
+            Visualiza y gestiona las cajas activas de esta tienda.
+          </p>
+        </div>
+
         <CreateCashRegisterDialog storeId={store_id}>
-          <Button>+ Nueva caja</Button>
+          <Button size="sm">+ Nueva caja</Button>
         </CreateCashRegisterDialog>
       </div>
-      <DataTable columns={columns} data={cashRegisters ?? []} />
+
+      {/* Tabla con datos */}
+      <DataTable columns={columns} data={cashRegisters} />
     </div>
   );
 }

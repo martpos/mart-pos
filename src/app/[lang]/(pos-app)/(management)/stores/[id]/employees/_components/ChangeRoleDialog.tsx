@@ -30,7 +30,11 @@ export function ChangeRoleDialog({
   open,
   onOpenChange,
 }: {
-  employee: any;
+  employee: {
+    id: string;
+    role: "admin" | "cashier";
+    full_name?: string;
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -40,6 +44,11 @@ export function ChangeRoleDialog({
   const router = useRouter();
 
   const handleSubmit = () => {
+    if (role === employee.role) {
+      toast.info("El rol no ha cambiado.");
+      return;
+    }
+
     startTransition(async () => {
       const { error } = await supabase.rpc("update_employee_role", {
         p_employee_id: employee.id,
@@ -47,12 +56,17 @@ export function ChangeRoleDialog({
       });
 
       if (error) {
-        toast.error("Error al cambiar rol", { description: error.message });
-      } else {
-        toast.success("Rol actualizado correctamente");
-        router.refresh();
-        onOpenChange(false);
+        toast.error("No se pudo actualizar el rol", {
+          description: error.message,
+        });
+        return;
       }
+
+      toast.success(
+        `Rol actualizado a "${ROLES.find((r) => r.value === role)?.label}"`
+      );
+      router.refresh();
+      onOpenChange(false);
     });
   };
 
@@ -62,14 +76,14 @@ export function ChangeRoleDialog({
         <DialogHeader>
           <DialogTitle>Cambiar rol del empleado</DialogTitle>
           <DialogDescription>
-            Solo los propietarios pueden modificar el rol de un empleado.
+            Solo los propietarios pueden cambiar el rol de un empleado.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <Select defaultOpen={role} value={role} onValueChange={setRole}>
+          <Select value={role} onValueChange={(v) => setRole(v as any)}>
             <SelectTrigger>
-              <SelectValue placeholder="Seleccionar rol" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {ROLES.map((r) => (
@@ -82,7 +96,7 @@ export function ChangeRoleDialog({
 
           <Button
             onClick={handleSubmit}
-            disabled={isPending}
+            disabled={isPending || role === null}
             className="w-full"
           >
             {isPending ? "Actualizando..." : "Guardar cambios"}

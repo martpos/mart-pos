@@ -34,75 +34,60 @@ export function StoreNav({
   const lang = useCurrentLocale(i18nConfig);
   const userRole = singleStore.current_user_role;
 
-  // ✅ Definimos las secciones visibles según rol
   const links = [
     {
       href: `/${lang}/stores/${storeId}`,
       label: "Overview",
-      icon: <IconLayout className="h-4 w-4 mr-1" />,
+      icon: <IconLayout className="h-4 w-4" />,
       exact: true,
       visibleFor: ["owner", "admin", "cashier"],
     },
-    // {
-    //   href: `/${lang}/stores/${storeId}/categories`,
-    //   label: "Categorías",
-    //   icon: <IconTags className="h-4 w-4 mr-1" />,
-    //   visibleFor: ["owner", "admin"],
-    // },
     {
       href: `/${lang}/stores/${storeId}/products`,
       label: "Productos",
-      icon: <IconBox className="h-4 w-4 mr-1" />,
-      visibleFor: ["owner", "admin"], // 👈 Solo owner/admin
+      icon: <IconBox className="h-4 w-4" />,
+      visibleFor: ["owner", "admin"],
     },
     {
       href: `/${lang}/stores/${storeId}/employees`,
       label: "Empleados",
-      icon: <IconUsers className="h-4 w-4 mr-1" />,
+      icon: <IconUsers className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
     {
       href: `/${lang}/stores/${storeId}/cash-registers`,
       label: "Cajas",
-      icon: <IconCashRegister className="h-4 w-4 mr-1" />,
+      icon: <IconCashRegister className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
   ];
 
-  // ✅ Filtramos los enlaces según el rol actual
   const filteredLinks = links.filter((link) =>
     link.visibleFor.includes(userRole)
   );
 
   return (
-    <div className="px-4">
-      <nav className="flex gap-6">
+    <div className="">
+      <nav className="flex gap-4 overflow-x-auto scrollbar-none py-2">
         {filteredLinks.map((link) => {
           const isActive = link.exact
             ? pathname === link.href
             : pathname.startsWith(link.href);
 
           return (
-            <div
+            <Link
               key={link.href}
-              className="relative flex flex-col items-center"
+              href={link.href}
+              aria-current={isActive ? "page" : undefined}
+              className={`group flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive
+                  ? "text-primary bg-muted"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              }`}
             >
-              <Link
-                href={link.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex items-center gap-1 px-1 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {link.icon}
-                {link.label}
-              </Link>
-              {isActive && (
-                <span className="absolute -bottom-[2px] left-0 right-0 h-[2px] bg-primary rounded transition-all duration-300" />
-              )}
-            </div>
+              {link.icon}
+              <span>{link.label}</span>
+            </Link>
           );
         })}
       </nav>

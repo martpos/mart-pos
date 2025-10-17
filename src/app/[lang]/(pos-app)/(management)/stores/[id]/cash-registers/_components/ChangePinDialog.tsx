@@ -27,8 +27,14 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+// 🔒 Validación con posibles restricciones de seguridad
 const schema = z.object({
-  new_pin: z.string().length(4, "El PIN debe tener exactamente 4 dígitos"),
+  new_pin: z
+    .string()
+    .length(4, "El PIN debe tener 4 dígitos")
+    .refine((val) => val !== "0000", {
+      message: "El PIN no puede ser 0000",
+    }),
 });
 
 export function ChangePinDialog({
@@ -44,10 +50,13 @@ export function ChangePinDialog({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const form = useForm({
+  const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { new_pin: "" },
+    mode: "onChange", // para validación en tiempo real
   });
+
+  const { isValid } = form.formState;
 
   const onSubmit = async (values: z.infer<typeof schema>) => {
     try {
@@ -60,12 +69,12 @@ export function ChangePinDialog({
 
       if (error) throw error;
 
-      toast.success("Pin actulizado");
+      toast.success("PIN actualizado correctamente");
       router.refresh();
       onOpenChange(false);
+      form.reset();
     } catch (err) {
-      console.error("❌ Error al cambiar el PIN:", err);
-      toast.error("Error al cambiar el PIN", {
+      toast.error("Error al actualizar el PIN", {
         description: (err as Error).message,
       });
     } finally {
@@ -78,30 +87,33 @@ export function ChangePinDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Cambiar PIN de {register.name}</DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            El PIN es un código de 4 dígitos que se usará para acceder a esta
+            caja registradora. Asegúrate de elegir un PIN seguro y fácil de
+            recordar para el personal autorizado.
+          </p>
         </DialogHeader>
 
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-6 py-4 flex flex-col items-center"
+            className="space-y-6 py-4 flex flex-col items-start"
           >
             <FormField
               control={form.control}
               name="new_pin"
               render={({ field }) => (
-                <FormItem className="text-center">
+                <FormItem className="text-start">
                   <FormLabel>Nuevo PIN</FormLabel>
-
-                  <div className="flex justify-center mt-2">
+                  <div className="flex justify-start mt-2">
                     <InputOTP
                       maxLength={4}
                       value={field.value}
-                      onChange={(value) => {
-                        // 👇 Esto asegura que el valor se propague al formulario
+                      onChange={(value) =>
                         form.setValue("new_pin", value, {
                           shouldValidate: true,
-                        });
-                      }}
+                        })
+                      }
                     >
                       <InputOTPGroup>
                         <InputOTPSlot index={0} />
@@ -111,7 +123,6 @@ export function ChangePinDialog({
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
-
                   <FormMessage className="mt-2 text-center" />
                 </FormItem>
               )}
@@ -120,7 +131,7 @@ export function ChangePinDialog({
             <Button
               type="submit"
               className="w-full"
-              disabled={loading || form.watch("new_pin").length < 4}
+              disabled={loading || !isValid}
             >
               {loading ? "Actualizando..." : "Cambiar PIN"}
             </Button>

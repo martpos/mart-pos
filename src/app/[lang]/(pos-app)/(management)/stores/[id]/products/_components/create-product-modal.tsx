@@ -80,7 +80,7 @@ export default function ProductDialog({
       });
 
       if (error) {
-        toast.error(error.message)
+        toast.error(error.message);
         return;
       }
 
@@ -92,7 +92,7 @@ export default function ProductDialog({
       router.refresh();
     } catch (err: any) {
       console.error("Error inesperado:", err);
-      toast.error("Ocurrio un error inesperado")
+      toast.error("Ocurrio un error inesperado");
     } finally {
       setLoading(false);
     }
@@ -104,69 +104,98 @@ export default function ProductDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Crear producto</DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            Agrega un nuevo producto al inventario de esta tienda.
+          </p>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Nombre */}
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nombre</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: Gaseosa 1.5L" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* Grupo: Datos principales */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Nombre */}
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ej: Coca-Cola 1.5L" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Precio */}
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Precio</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* SKU */}
+              <FormField
+                control={form.control}
+                name="sku"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      SKU{" "}
+                      <span className="text-xs text-muted-foreground">
+                        (opcional)
+                      </span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ej: SKU-001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-            {/* SKU */}
-            <FormField
-              control={form.control}
-              name="sku"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>SKU</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: SKU-001" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Grupo: Precios */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Precio */}
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Precio</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        placeholder="Ej: 2.50"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Costo */}
-            <FormField
-              control={form.control}
-              name="cost_price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Costo</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* Costo */}
+              <FormField
+                control={form.control}
+                name="cost_price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Costo{" "}
+                      <span className="text-xs text-muted-foreground">
+                        (opcional)
+                      </span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        placeholder="Ej: 1.30"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* Impuesto */}
             <FormField
@@ -174,16 +203,26 @@ export default function ProductDialog({
               name="tax"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Impuesto (%)</FormLabel>
+                  <FormLabel>
+                    Impuesto (%){" "}
+                    <span className="text-xs text-muted-foreground">
+                      (opcional)
+                    </span>
+                  </FormLabel>
                   <FormControl>
-                    <Input type="number" step="0.01" {...field} />
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="Ej: 19"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Botón */}
+            {/* Botón de acción */}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? "Creando..." : "Guardar producto"}
             </Button>

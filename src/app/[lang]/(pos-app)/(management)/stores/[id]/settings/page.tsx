@@ -1,4 +1,4 @@
-// app/dashboard/stores/[id]/settings/page.tsx
+// /settings/page.tsx
 import { createServer } from "@/lib/supabase/server";
 import StoreSettingsCard from "./_components/store-settings-card";
 import {
@@ -23,13 +23,10 @@ export default async function PageSettingsStore({
   const supabase = await createServer();
   const { id: storeId } = await params;
 
-  // Cargar datos del store con RLS (owner/admin)
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: storeId }
   );
-
-  console.log("singleStore:", singleStore);
 
   if (singleStore?.current_user_role !== "owner") {
     return (
@@ -40,9 +37,8 @@ export default async function PageSettingsStore({
           </EmptyMedia>
           <EmptyTitle>Acceso restringido</EmptyTitle>
           <EmptyDescription>
-            No tienes permisos para editar esta tienda. Solo el{" "}
-            <b>propietario</b> (Owner) puede realizar cambios en la
-            configuración general.
+            Solo el <b>propietario</b> puede editar la configuración general de
+            la tienda.
           </EmptyDescription>
         </EmptyHeader>
 
@@ -65,8 +61,25 @@ export default async function PageSettingsStore({
   }
 
   return (
-    <div className="h-full w-full space-y-6 p-4 py-6 md:px-16 md:py-10">
-      <h1 className="text-2xl font-semibold">Configuración de la Tienda</h1>
+    <div className="space-y-6 p-4 py-6 md:px-16 md:py-10">
+      {/* 🔙 Botón de regreso */}
+      <div>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/stores/${storeId}`}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Volver a la tienda
+          </Link>
+        </Button>
+      </div>
+
+      {/* 🛠️ Encabezado de la sección */}
+      <div>
+        <h1 className="text-2xl font-semibold">Configuración de la Tienda</h1>
+        <p className="text-muted-foreground text-sm">
+          Modifica la información general y el estado de la tienda.
+        </p>
+      </div>
+
       <StoreSettingsCard store={singleStore} />
       <DesactiveStoreFormCard store={singleStore} />
     </div>

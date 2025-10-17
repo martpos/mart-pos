@@ -1,5 +1,3 @@
-// eslint-disable-next-line react-hooks/exhaustive-deps
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,12 +16,12 @@ import { useRouter } from "next/navigation";
 export function RemoveStockDialog({ product, open, onOpenChange }: any) {
   const [qty, setQty] = useState<string>("");
   const [reason, setReason] = useState("");
-  const [stock, setStock] = useState<number | null>(null); // ✅ nuevo: stock actual
+  const [stock, setStock] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
 
-  // 🧠 Consultar stock actual cuando se abre el diálogo
+  // Cargar stock actual
   useEffect(() => {
     if (!open) return;
     (async () => {
@@ -31,8 +29,7 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
         p_store: product.store_id,
         p_product: product.id,
       });
-      if (!error) setStock(data);
-      else setStock(0);
+      setStock(!error ? data : 0);
     })();
   }, [open, product.id, product.store_id]);
 
@@ -67,11 +64,11 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Quitar stock</DialogTitle>
+          <DialogTitle>Quitar stock del producto</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* 🧾 Mostrar stock actual */}
+          {/* Stock actual */}
           <div className="text-sm text-muted-foreground">
             Stock disponible:{" "}
             <span className="font-semibold">
@@ -79,41 +76,51 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
             </span>
           </div>
 
-          {/* 🔢 Cantidad */}
+          {/* Cantidad a quitar */}
           <div>
-            <Label>Cantidad a quitar</Label>
+            <Label htmlFor="qty">Cantidad a quitar</Label>
             <Input
+              id="qty"
               type="number"
               value={qty}
+              placeholder="Ej: 3"
               onChange={(e) => {
                 const val = e.target.value;
-                // no permitir números negativos o mayores al stock
+                if (Number(val) < 0) return;
                 if (stock !== null && Number(val) > stock) return;
                 setQty(val);
               }}
-              placeholder="Ej: 3"
               min={1}
-              max={stock ?? undefined} // ✅ límite dinámico
+              max={stock ?? undefined}
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Solo puedes quitar hasta {stock ?? 0} unidades.
+            </p>
           </div>
 
-          {/* ✏️ Motivo */}
+          {/* Motivo */}
           <div>
-            <Label>Motivo</Label>
+            <Label htmlFor="reason">Motivo</Label>
             <Input
+              id="reason"
               type="text"
+              placeholder="Ej: producto dañado"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Ej: producto dañado"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Puedes registrar el motivo de este ajuste para mantener historial.
+            </p>
           </div>
 
+          {/* Acción */}
           <Button
+            variant="destructive"
             onClick={handleRemoveStock}
             disabled={loading || Number(qty) <= 0}
             className="w-full"
           >
-            {loading ? "Guardando..." : "Quitar"}
+            {loading ? "Procesando..." : "Quitar stock"}
           </Button>
         </div>
       </DialogContent>

@@ -34,10 +34,10 @@ import {
 
 import { inviteEmployeeAction } from "../actions";
 
-// 🧩 Validación con Zod
+// 🧩 Esquema de validación
 const employeeSchema = z.object({
-  full_name: z.string().min(2, "Nombre requerido"),
-  email: z.string().email("Email inválido"),
+  full_name: z.string().min(2, "El nombre es obligatorio"),
+  email: z.string().email("Correo electrónico inválido"),
   phone_number: z
     .string()
     .regex(/^\d{7,15}$/, "Número de teléfono inválido")
@@ -63,6 +63,7 @@ export default function CreateEmployeeModal({
     defaultValues: {
       full_name: "",
       email: "",
+      phone_number: "",
       role: "cashier",
     },
   });
@@ -79,26 +80,19 @@ export default function CreateEmployeeModal({
 
         if (result.type === "error") {
           toast.error(result.message || "No se pudo crear el empleado");
-          return;
-        }
-
-        if (result.type === "success") {
-          toast.success(result.message || "Empleado creado exitosamente");
-        }
-
-        if (result.type === "warning") {
-          toast.warning(result.message || "No se pudo crear el empleado");
-        }
-
-        if (result.type === "info") {
-          toast.info(result.message || "No se pudo crear el empleado");
+        } else if (result.type === "success") {
+          toast.success(result.message || "Empleado creado correctamente");
+        } else if (result.type === "warning") {
+          toast.warning(result.message);
+        } else if (result.type === "info") {
+          toast.info(result.message);
         }
 
         setOpen(false);
         form.reset();
       } catch (err: any) {
-        console.error("❌ Error creando empleado:", err);
-        toast.error(err.message || "No se pudo crear el empleado");
+        console.error("❌ Error:", err);
+        toast.error("Error inesperado al crear empleado");
       }
     });
   }
@@ -107,96 +101,111 @@ export default function CreateEmployeeModal({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
-      <DialogContent className="flex flex-col gap-0 p-0 sm:max-h-[min(640px,80vh)] sm:max-w-lg [&>button:last-child]:hidden">
-        <div className="overflow-y-auto p-6">
-          <DialogHeader>
-            <DialogTitle>Crear empleado</DialogTitle>
-            <p className="text-sm text-muted-foreground">
-              Ingresa los datos básicos del empleado y asigna un rol.
-            </p>
-          </DialogHeader>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Invitar nuevo empleado</DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            Completa los siguientes campos para invitar a un nuevo miembro del
+            equipo.
+          </p>
+        </DialogHeader>
 
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-4 mt-2"
-            >
-              {/* Nombre */}
-              <FormField
-                control={form.control}
-                name="full_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre completo</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Ej: Juan Pérez"
-                        {...field}
-                        disabled={isPending}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Email */}
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="ejemplo@correo.com"
-                        {...field}
-                        disabled={isPending}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Rol */}
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Rol</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 pt-2"
+          >
+            {/* Nombre completo */}
+            <FormField
+              control={form.control}
+              name="full_name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre completo</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Ej: Carla Rodríguez"
+                      {...field}
                       disabled={isPending}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecciona rol" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrador</SelectItem>
-                        <SelectItem value="cashier">Cajero</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="w-full mt-4"
-              >
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isPending ? "Creando..." : "Guardar"}
-              </Button>
-            </form>
-          </Form>
-        </div>
+            {/* Correo electrónico */}
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Correo electrónico</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="ejemplo@correo.com"
+                      {...field}
+                      disabled={isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Teléfono (opcional) */}
+            <FormField
+              control={form.control}
+              name="phone_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Teléfono (opcional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Ej: 0991234567"
+                      {...field}
+                      disabled={isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Rol */}
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Rol</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    disabled={isPending}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona un rol" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="admin">Administrador</SelectItem>
+                      <SelectItem value="cashier">Cajero</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Botón */}
+            <Button type="submit" disabled={isPending} className="w-full">
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isPending ? "Invitando..." : "Crear empleado"}
+            </Button>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

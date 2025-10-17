@@ -57,23 +57,24 @@ export default function DesactiveStoreFormCard({
   };
 
   return (
-    <Card>
+    <Card className="border border-red-500/80">
       <CardHeader>
-        <CardTitle>Estado de la Tienda</CardTitle>
-      </CardHeader>
-      <CardContent className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Esta tienda actualmente está
-          </p>
+        <CardTitle>Estado actual</CardTitle>
+        <p className="text-sm text-muted-foreground mt-1">
+          Puedes activar o desactivar temporalmente la tienda. Cuando está
+          inactiva, los empleados no podrán ingresar ni operar. Esta tienda
+          está:{" "}
           <Badge
             variant={isActive ? "outline" : "destructive"}
-            className="mt-1 capitalize"
+            className="mt-1 capitalize text-sm"
           >
             {isActive ? "Activa" : "Desactivada"}
           </Badge>
-        </div>
+        </p>
+      </CardHeader>
 
+      <CardContent className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        {/* Botón y diálogo */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
@@ -83,9 +84,9 @@ export default function DesactiveStoreFormCard({
               {loading ? (
                 <Loader2 className="animate-spin h-4 w-4" />
               ) : isActive ? (
-                "Desactivar"
+                "Desactivar tienda"
               ) : (
-                "Activar"
+                "Activar tienda"
               )}
             </Button>
           </AlertDialogTrigger>
@@ -93,12 +94,12 @@ export default function DesactiveStoreFormCard({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {isActive ? "Desactivar tienda" : "Activar tienda"}
+                {isActive ? "¿Desactivar tienda?" : "¿Activar tienda?"}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {isActive
-                  ? "¿Estás seguro de que deseas desactivar esta tienda? Los empleados no podrán acceder mientras esté inactiva."
-                  : "¿Deseas activar nuevamente esta tienda? Los empleados volverán a tener acceso."}
+                  ? "Si desactivas la tienda, los empleados no podrán acceder ni realizar operaciones hasta que la actives nuevamente."
+                  : "Al activar la tienda, los empleados podrán volver a operar con normalidad."}
               </AlertDialogDescription>
             </AlertDialogHeader>
 

@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Eye, EyeOff } from "lucide-react";
 import type { Product } from "./columns";
 
 export function ToggleProductDialog({
@@ -54,26 +55,49 @@ export function ToggleProductDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>
-            {isActive ? "Desactivar producto" : "Activar producto"}
+          <DialogTitle className="flex items-center gap-2">
+            {isActive ? (
+              <>
+                <EyeOff className="h-5 w-5 text-red-500" />
+                Desactivar producto
+              </>
+            ) : (
+              <>
+                <Eye className="h-5 w-5 text-green-600" />
+                Activar producto
+              </>
+            )}
           </DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          ¿Estás seguro de que quieres {isActive ? "desactivar" : "activar"} el
-          producto <strong>{product.name}</strong>?
+        <p className="text-sm text-muted-foreground mt-1">
+          El producto <strong>{product.name}</strong> se marcará como{" "}
+          <span className="font-semibold">
+            {isActive ? "inactivo" : "activo"}
+          </span>{" "}
+          y será {isActive ? "ocultado del inventario" : "visible nuevamente"}.
         </p>
 
         <div className="flex justify-end gap-2 mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={loading}
+          >
             Cancelar
           </Button>
           <Button
-            variant={isActive ? "destructive" : "default"}
+            type="button"
             onClick={handleToggle}
             disabled={loading}
+            variant={isActive ? "destructive" : "secondary"}
           >
-            {loading ? "Procesando..." : isActive ? "Desactivar" : "Activar"}
+            {loading
+              ? "Procesando..."
+              : isActive
+                ? "Desactivar producto"
+                : "Activar producto"}
           </Button>
         </div>
       </DialogContent>

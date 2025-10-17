@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { AlertTriangle } from "lucide-react";
 import type { Product } from "./columns";
 
 export function DeleteProductDialog({
@@ -52,16 +53,25 @@ export function DeleteProductDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Eliminar producto</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-5 w-5" />
+            Eliminar producto
+          </DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          Esta acción eliminará el producto <strong>{product.name}</strong> de
-          forma permanente. ¿Deseas continuar?
+        <p className="text-sm text-muted-foreground mt-2">
+          ¿Estás seguro de que deseas eliminar el producto{" "}
+          <span className="font-semibold text-foreground">{product.name}</span>?
+          Esta acción no se puede deshacer y eliminará todos sus datos
+          relacionados.
         </p>
 
         <div className="flex justify-end gap-2 mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={loading}
+          >
             Cancelar
           </Button>
           <Button

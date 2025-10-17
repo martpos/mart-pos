@@ -158,7 +158,7 @@ function CellAction(row: CashRegister) {
               setMenuOpen(false);
               setTimeout(() => setIsDeleteDialogOpen(true), 80);
             }}
-            className="text-red-600 focus:text-red-600"
+            variant="destructive"
           >
             <IconTrash className="mr-2 h-4 w-4" /> Eliminar
           </DropdownMenuItem>

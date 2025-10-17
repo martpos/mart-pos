@@ -22,6 +22,7 @@ export default async function ProductsPage({
   const supabase = await createServer();
   const { id: store_id } = await params;
 
+  // 🚩 Obtenemos los datos de la tienda
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: store_id }
@@ -36,6 +37,7 @@ export default async function ProductsPage({
     );
   }
 
+  // 🚫 Si el usuario es cajero, acceso denegado
   if (singleStore?.current_user_role === "cashier") {
     return (
       <Empty>
@@ -45,9 +47,9 @@ export default async function ProductsPage({
           </EmptyMedia>
           <EmptyTitle>Acceso restringido</EmptyTitle>
           <EmptyDescription>
-            No tienes permisos para editar esta tienda. Solo el{" "}
-            <b>propietario</b> (Owner) puede realizar cambios en la
-            configuración general.
+            No tienes permisos para gestionar productos. Solo el{" "}
+            <b>propietario</b> o un <b>administrador</b> puede acceder a esta
+            sección.
           </EmptyDescription>
         </EmptyHeader>
 
@@ -55,7 +57,7 @@ export default async function ProductsPage({
           <Button asChild variant="outline">
             <Link href={`/stores/${store_id}`}>
               <IconArrowLeft className="mr-2 h-4 w-4" />
-              Volver
+              Volver al panel
             </Link>
           </Button>
         </EmptyContent>
@@ -63,11 +65,11 @@ export default async function ProductsPage({
     );
   }
 
+  // 🧾 Cargar productos
   const { data: products, error } = await supabase.rpc("get_store_products", {
     p_store_id: store_id,
   });
 
-  // ⚠️ Manejo de errores (por ejemplo, store inactivo o sin permisos)
   if (error) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
@@ -77,36 +79,44 @@ export default async function ProductsPage({
     );
   }
 
-  // ⚠️ Si el usuario no tiene permisos (función devuelve vacío)
-  if (!products?.length) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Productos</h1>
-          <ProductDialog storeId={store_id}>
-            <Button>+ Crear producto</Button>
-          </ProductDialog>
-        </div>
-
-        <div className="text-muted-foreground">
-          No hay productos disponibles o no tienes permisos para verlos.
-        </div>
-      </div>
-    );
-  }
+  const hasProducts = products?.length > 0;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Productos</h1>
+      {/* Header de sección */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Productos</h1>
+          <p className="text-sm text-muted-foreground">
+            Gestiona los productos activos de la tienda.
+          </p>
+        </div>
+
         <ProductDialog storeId={store_id}>
-          <Button>+ Crear producto</Button>
+          <Button size="sm">+ Crear producto</Button>
         </ProductDialog>
       </div>
 
-      {/* Tabla de productos */}
-      <DataTable columns={columns} data={products} />
+      {/* Contenido */}
+      {hasProducts ? (
+        <DataTable columns={columns} data={products} />
+      ) : (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>No hay productos</EmptyTitle>
+            <EmptyDescription>
+              Actualmente no tienes productos en el inventario. Comienza creando
+              uno nuevo.
+            </EmptyDescription>
+          </EmptyHeader>
+
+          <EmptyContent>
+            <ProductDialog storeId={store_id}>
+              <Button>+ Crear producto</Button>
+            </ProductDialog>
+          </EmptyContent>
+        </Empty>
+      )}
     </div>
   );
 }
