@@ -1,109 +1,242 @@
-// ✅ Importación compatible con ESM / Next.js / TypeScript
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts.js";
-pdfMake.vfs = pdfFonts.vfs;
+"use client";
 
+import pdfMake from "pdfmake/build/pdfmake";
+import JsBarcode from "jsbarcode";
 import { createClient } from "@/lib/supabase/client";
 
-/**
- * Genera un ticket térmico PDF (80mm)
- */
+function clean(text: any): string {
+  if (!text) return "";
+  return String(text)
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
+    .replace(/[^\p{L}\p{N}\p{P}\p{Z}\p{S}]/gu, "");
+}
+
+function generateBarcodeBase64(value: string): string {
+  const canvas = document.createElement("canvas");
+  JsBarcode(canvas, value, {
+    format: "CODE128",
+    displayValue: false,
+    lineColor: "#000",
+    background: "#fff",
+    margin: 0,
+  });
+
+  return canvas.toDataURL("image/png");
+}
+
+function separator() {
+  return {
+    canvas: [
+      {
+        type: "line",
+        x1: 0,
+        y1: 0,
+        x2: 226 - 20,
+        y2: 0,
+        lineWidth: 0.5,
+        color: "#d4d4d4",
+      },
+    ],
+    margin: [0, 6, 0, 6],
+  };
+}
+
 export async function printThermalTicket(saleId: string) {
   const supabase = createClient();
 
-  // 🧾 Obtener los datos del ticket
   const { data, error } = await supabase.rpc("print_sale_receipt", {
     p_sale_id: saleId,
     p_format: "ticket",
   });
 
-  if (error || !data) throw new Error("Error al obtener datos del ticket");
+  if (error || !data) throw new Error("❌ Error al obtener datos del ticket");
 
   const { sale, store, employee, items } = data;
 
-  // 🧮 Contenido del ticket
-  const lines: any[] = [];
+  const barcodeImage = generateBarcodeBase64(clean(sale.id));
 
-  lines.push({
-    text: store.name.toUpperCase(),
-    style: "header",
-    alignment: "center",
-  });
-  if (store.address) lines.push({ text: store.address, alignment: "center" });
-  if (store.phone)
-    lines.push({ text: `Tel: ${store.phone}`, alignment: "center" });
-  lines.push({
-    text: "----------------------------------------",
-    alignment: "center",
-  });
-  lines.push({
-    text: `Factura: ${sale.id}`,
-    fontSize: 9,
-  });
-  lines.push({
-    text: `Fecha: ${new Date(sale.date).toLocaleString("es-CO", {
-      dateStyle: "short",
-      timeStyle: "short",
-    })}`,
-    fontSize: 9,
-  });
-  lines.push({ text: `Atendido por: ${employee.name}`, fontSize: 9 });
-  lines.push({
-    text: "----------------------------------------",
-    alignment: "center",
+  const invoiceUrl = `https://martpos.app/invoice/${clean(sale.id)}`;
+
+  const productLines = items.map((item: any) => {
+    const name = clean(item.name).slice(0, 20);
+    const qty = item.quantity;
+    const price = item.unit_price.toFixed(2);
+    const total = (item.quantity * item.unit_price + item.tax).toFixed(2);
+
+    return {
+      columns: [
+        { text: name, width: "45%", fontSize: 9 },
+        { text: `${qty}`, width: "15%", alignment: "right", fontSize: 9 },
+        { text: `$${price}`, width: "20%", alignment: "right", fontSize: 9 },
+        { text: `$${total}`, width: "20%", alignment: "right", fontSize: 9 },
+      ],
+      margin: [0, 1, 0, 1],
+    };
   });
 
-  items.forEach((i: any) => {
-    const total = (i.quantity * i.unit_price + i.tax).toFixed(2);
-    lines.push({ text: i.name, fontSize: 9 });
-    lines.push({
-      text: `${i.quantity} x ${i.unit_price.toFixed(2)}  ->  ${total}`,
-      alignment: "right",
-      fontSize: 9,
-    });
+  const fakeProducts = Array.from({ length: 100 }, (_, i) => {
+    return {
+      columns: [
+        {
+          text: `Producto Falso ${i + 1}`,
+          width: "45%",
+          fontSize: 9,
+          italics: true,
+          color: "#666",
+        },
+        { text: "1", width: "15%", alignment: "right", fontSize: 9 },
+        { text: "$0.00", width: "20%", alignment: "right", fontSize: 9 },
+        { text: "$0.00", width: "20%", alignment: "right", fontSize: 9 },
+      ],
+      margin: [0, 1, 0, 1],
+    };
   });
 
-  lines.push({
-    text: "----------------------------------------",
-    alignment: "center",
-  });
-  lines.push({
-    alignment: "right",
-    stack: [
-      `Subtotal: ${sale.subtotal.toFixed(2)}`,
-      `IVA: ${sale.tax_total.toFixed(2)}`,
-      `Descuento: ${sale.discount_total.toFixed(2)}`,
-      {
-        text: `TOTAL: ${sale.grand_total.toFixed(2)}`,
-        bold: true,
-        fontSize: 11,
-      },
-    ],
-  });
-  lines.push({
-    text: "----------------------------------------",
-    alignment: "center",
-  });
-  lines.push({
-    text: `Método: ${sale.payment_method.toUpperCase()}`,
-    alignment: "center",
-    fontSize: 9,
-  });
-  lines.push({
-    text: "¡Gracias por su compra!",
-    alignment: "center",
-    margin: [0, 6, 0, 0],
-  });
-
-  // 📄 Documento PDF tipo ticket térmico (80mm ≈ 220pt)
   const docDefinition = {
-    pageSize: { width: 220, height: "auto" as const },
-    pageMargins: [10, 10, 10, 10] as [number, number, number, number],
-    content: lines,
+    pageSize: { width: 226, height: "auto" as const },
+    pageMargins: [10, 5, 10, 5] as [number, number, number, number],
+
+    defaultStyle: {
+      fontSize: 9,
+    },
+
+    content: [
+      {
+        text: clean(store?.name)?.toUpperCase() || "TIENDA",
+        style: "header",
+        alignment: "center",
+      },
+      store?.address && {
+        text: clean(store.address),
+        alignment: "center",
+        fontSize: 9,
+      },
+      store?.phone && {
+        text: `Tel: ${clean(store.phone)}`,
+        alignment: "center",
+        fontSize: 9,
+      },
+
+      separator(),
+
+      { text: `Factura: ${clean(sale?.id)}`, fontSize: 9 },
+      {
+        text: `Fecha: ${new Date(sale?.date).toLocaleString("es-CO", {
+          dateStyle: "short",
+          timeStyle: "short",
+        })}`,
+        fontSize: 9,
+      },
+      employee?.name && {
+        text: `Atendido por: ${clean(employee.name)}`,
+        fontSize: 9,
+      },
+
+      separator(),
+
+      {
+        columns: [
+          { text: "Producto", width: "45%", bold: true, fontSize: 9 },
+          {
+            text: "Cant.",
+            width: "15%",
+            alignment: "right",
+            bold: true,
+            fontSize: 9,
+          },
+          {
+            text: "Precio",
+            width: "20%",
+            alignment: "right",
+            bold: true,
+            fontSize: 9,
+          },
+          {
+            text: "Total",
+            width: "20%",
+            alignment: "right",
+            bold: true,
+            fontSize: 9,
+          },
+        ],
+        margin: [0, 4, 0, 2],
+      },
+
+      separator(),
+      ...productLines,
+      ...fakeProducts,
+      separator(),
+
+      {
+        stack: [
+          {
+            text: `Subtotal: $${sale.subtotal.toFixed(2)}`,
+            alignment: "right",
+          },
+          { text: `IVA: $${sale.tax_total.toFixed(2)}`, alignment: "right" },
+          {
+            text: `Descuento: $${sale.discount_total.toFixed(2)}`,
+            alignment: "right",
+          },
+          {
+            text: `TOTAL: $${sale.grand_total.toFixed(2)}`,
+            bold: true,
+            alignment: "right",
+            fontSize: 11,
+          },
+        ],
+      },
+
+      separator(),
+
+      sale?.payment_method && {
+        text: `Método: ${clean(sale.payment_method).toUpperCase()}`,
+        alignment: "center",
+        fontSize: 9,
+        margin: [0, 4, 0, 0],
+      },
+
+      {
+        text: "¡Gracias por su compra!",
+        alignment: "center",
+        margin: [0, 8, 0, 0],
+        fontSize: 9,
+      },
+
+      separator(),
+
+      {
+        qr: invoiceUrl,
+        fit: 80,
+        alignment: "center",
+        margin: [0, 8, 0, 4],
+      },
+      {
+        text: "Escanea para ver tu factura",
+        alignment: "center",
+        fontSize: 8,
+        margin: [0, 0, 0, 8],
+      },
+
+      {
+        image: barcodeImage,
+        width: 180,
+        alignment: "center",
+        margin: [0, 4, 0, 0],
+      },
+      {
+        text: clean(sale.id),
+        alignment: "center",
+        fontSize: 8,
+        margin: [0, 2, 0, 0],
+      },
+    ].filter(Boolean),
+
     styles: {
-      header: { fontSize: 11, bold: true },
+      header: { fontSize: 12, bold: true },
     },
   };
 
-  pdfMake.createPdf(docDefinition).open();
+  pdfMake.createPdf(docDefinition).print();
 }

@@ -105,7 +105,7 @@ export default async function Page({
   // ✅ 7️⃣ Render principal POS
   return (
     <>
-      <SidebarInset>
+      <SidebarInset className="h-screen overflow-hidden">
         <Header
           store={activeStore}
           currentEmployee={currentEmployee}
@@ -113,7 +113,7 @@ export default async function Page({
           sessionId={openSession.session_id}
         />
 
-        <div className="px-7 py-5 h-full">
+        <div className="py-5 pb-0 h-full overflow-scroll">
           <SearchProductos
             cashRegisterName={activeCashRegister.name}
             cashRegisterId={activeCashRegister.id}

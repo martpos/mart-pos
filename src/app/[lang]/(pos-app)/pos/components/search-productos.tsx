@@ -67,7 +67,6 @@ export default function SearchProductos({
 
   // 📦 Buscar productos desde Supabase
   const fetchProducts = async (term?: string) => {
-    setHasSearched(true);
     const query = term ?? (mode === "scan" ? scanValue : searchValue);
 
     if (!query || !storeId) {
@@ -91,6 +90,7 @@ export default function SearchProductos({
     }
 
     setIsLoading(false);
+    setHasSearched(true);
   };
 
   // 🔄 Buscar automáticamente en modo escáner
@@ -108,6 +108,7 @@ export default function SearchProductos({
     if (mode === "search" && searchValue?.trim() === "") {
       setProducts([]);
       setIsLoading(false);
+      setHasSearched(false);
     }
   }, [searchValue, mode]);
 
@@ -115,6 +116,7 @@ export default function SearchProductos({
     if (mode === "scan" && scanValue?.trim() === "") {
       setProducts([]);
       setIsLoading(false);
+      setHasSearched(false);
     }
   }, [scanValue, mode]);
 
@@ -140,6 +142,7 @@ export default function SearchProductos({
     setProducts([]);
     setScanValue("");
     setSearchValue("");
+    setHasSearched(false);
   };
 
   const clearSearch = () => {
@@ -154,8 +157,8 @@ export default function SearchProductos({
   };
 
   return (
-    <div className="">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col h-full">
+      <div className="flex px-7 items-center justify-between">
         {/* 📍 Título */}
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
           POS
@@ -229,7 +232,7 @@ export default function SearchProductos({
       </div>
 
       {/* 🔎 Campo de búsqueda / escaneo */}
-      <div className="mt-4">
+      <div className="px-7 mt-4">
         <Label htmlFor={id} className="font-medium text-sm mb-1 block">
           {mode === "search" ? "Buscar producto" : "Escanear código de barras"}
         </Label>
@@ -280,7 +283,7 @@ export default function SearchProductos({
       </div>
 
       {/* 📦 Resultados */}
-      <div className="mt-6 h-full">
+      <div className="flex-1 px-7 py-3 overflow-y-auto mt-6">
         {!isLoading && !searchValue && !scanValue && products.length === 0 && (
           <Empty>
             <EmptyHeader>
@@ -365,6 +368,11 @@ export default function SearchProductos({
             <Loader className="animate-spin w-4" /> Buscando productos…
           </div>
         )}
+      </div>
+      <div className="border-t bg-card border-border/80 h-8 flex items-center justify-center text-center">
+        <span className="text-xs text-muted-foreground opacity-80">
+          martpos.app
+        </span>
       </div>
     </div>
   );

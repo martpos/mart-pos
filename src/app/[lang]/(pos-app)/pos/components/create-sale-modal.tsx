@@ -104,22 +104,24 @@ export function CreateSaleModal({
   };
 
   const handlePrintOption = async (format: "ticket" | "pdf") => {
-    try {
-      if (format === "ticket") {
-        await printThermalTicket(saleId!);
-        toast.success("Ticket impreso correctamente");
-      } else {
-        await generateInvoicePDF(saleId!, currency, locale);
-        toast.success("Factura PDF generada");
-      }
+    if (saleId) {
+      try {
+        if (format === "ticket") {
+          printThermalTicket(saleId!);
+          toast.success("Ticket impreso correctamente");
+        } else {
+          generateInvoicePDF(saleId!, currency, locale);
+          toast.success("Factura PDF generada");
+        }
 
-      setStep("confirm");
-      setSaleId(null);
-      clearCart(cashRegisterId);
-      setSearchValue("");
-      onClose();
-    } catch (err: any) {
-      toast.error(`Error al imprimir: ${err.message}`);
+        setStep("confirm");
+        setSaleId(null);
+        clearCart(cashRegisterId);
+        setSearchValue("");
+        onClose();
+      } catch (err: any) {
+        toast.error(`Error al imprimir: ${err.message}`);
+      }
     }
   };
 

@@ -1,33 +1,59 @@
-// ✅ Importación correcta para TypeScript + pdfmake
-// ✅ Fix compatible con ESM / Next.js / TypeScript
+"use client";
+
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
+import JsBarcode from "jsbarcode";
+import { createClient } from "@/lib/supabase/client";
 
 pdfMake.vfs = pdfFonts.vfs;
 
-import { formatCurrency } from "../sidebar-right";
-import { createClient } from "@/lib/supabase/client";
+function separator() {
+  return {
+    canvas: [
+      {
+        type: "line",
+        x1: 0,
+        y1: 0,
+        x2: 515,
+        y2: 0,
+        lineWidth: 0.5,
+        color: "#d4d4d4",
+      },
+    ],
+    margin: [0, 10, 0, 10],
+  };
+}
 
-/**
- * Genera una factura PDF A4 a partir de una venta.
- */
+function generateBarcodeBase64(value: string): string {
+  const canvas = document.createElement("canvas");
+  JsBarcode(canvas, value, {
+    format: "CODE128",
+    displayValue: false,
+    lineColor: "#000",
+    background: "#fff",
+    margin: 0,
+  });
+  return canvas.toDataURL("image/png");
+}
+
 export async function generateInvoicePDF(
   saleId: string,
   currency = "USD",
   locale = "es"
 ) {
   const supabase = createClient();
-
-  // 🔹 Traemos toda la venta (detalles, tienda, empleado, etc.)
   const { data, error } = await supabase.rpc("print_sale_receipt", {
     p_sale_id: saleId,
     p_format: "pdf",
   });
 
   if (error) throw error;
-  const { store, sale, items, employee } = data;
 
-  // 🧾 Construcción del documento
+  const { store, sale, items, employee } = data;
+  const invoiceUrl = `https://martpos.app/invoice/${sale.id}`;
+  const barcodeImage = generateBarcodeBase64(sale.id);
+
+  // 🧾 Tabla de productos
   const tableBody = [
     [
       { text: "Producto", bold: true },
@@ -39,10 +65,19 @@ export async function generateInvoicePDF(
       it.name,
       { text: it.quantity.toString(), alignment: "center" },
       {
-        text: formatCurrency(it.unit_price, currency, locale),
+        text: it.unit_price.toLocaleString(locale, {
+          style: "currency",
+          currency,
+        }),
         alignment: "right",
       },
-      { text: formatCurrency(it.total, currency, locale), alignment: "right" },
+      {
+        text: it.total.toLocaleString(locale, {
+          style: "currency",
+          currency,
+        }),
+        alignment: "right",
+      },
     ]),
   ];
 
@@ -57,9 +92,21 @@ export async function generateInvoicePDF(
             { text: store.address || "", style: "sub" },
             { text: store.phone ? `Tel: ${store.phone}` : "", style: "sub" },
           ],
+          {
+            qr: invoiceUrl,
+            fit: 100,
+            alignment: "right",
+            margin: [0, 0, 0, 10],
+          },
         ],
       },
+
+      separator(),
+
       { text: "\nFactura de Venta", style: "header" },
+
+      separator(),
+
       {
         columns: [
           [
@@ -83,15 +130,26 @@ export async function generateInvoicePDF(
           ],
         ],
       },
-      { text: "\n" },
+
+      separator(),
+
       {
         table: {
           widths: ["*", "auto", "auto", "auto"],
           body: tableBody,
         },
-        layout: "lightHorizontalLines",
+        layout: {
+          hLineWidth: () => 0.3, // 👈 líneas horizontales ultra finas
+          vLineWidth: () => 0.3, // 👈 líneas verticales también finas
+          hLineColor: () => "#d4d4d4",
+          vLineColor: () => "#d4d4d4",
+          paddingTop: () => 4,
+          paddingBottom: () => 4,
+        },
       },
-      { text: "\n" },
+
+      separator(),
+
       {
         columns: [
           { width: "*", text: "" },
@@ -100,16 +158,34 @@ export async function generateInvoicePDF(
             table: {
               widths: ["auto", "auto"],
               body: [
-                ["Subtotal:", formatCurrency(sale.subtotal, currency, locale)],
-                ["IVA:", formatCurrency(sale.tax_total, currency, locale)],
+                [
+                  "Subtotal:",
+                  sale.subtotal.toLocaleString(locale, {
+                    style: "currency",
+                    currency,
+                  }),
+                ],
+                [
+                  "IVA:",
+                  sale.tax_total.toLocaleString(locale, {
+                    style: "currency",
+                    currency,
+                  }),
+                ],
                 [
                   "Descuento:",
-                  formatCurrency(sale.discount_total, currency, locale),
+                  sale.discount_total.toLocaleString(locale, {
+                    style: "currency",
+                    currency,
+                  }),
                 ],
                 [
                   { text: "Total:", bold: true },
                   {
-                    text: formatCurrency(sale.grand_total, currency, locale),
+                    text: sale.grand_total.toLocaleString(locale, {
+                      style: "currency",
+                      currency,
+                    }),
                     bold: true,
                   },
                 ],
@@ -119,8 +195,26 @@ export async function generateInvoicePDF(
           },
         ],
       },
+
+      separator(),
+
       { text: "\n\n¡Gracias por su compra!", style: "footer" },
+
+      // 🏁 Código de barras al final
+      { text: "\n\n", margin: [0, 20, 0, 0] },
+      {
+        image: barcodeImage,
+        width: 300,
+        alignment: "center",
+        margin: [0, 10, 0, 4],
+      },
+      {
+        text: sale.id,
+        alignment: "center",
+        fontSize: 10,
+      },
     ],
+
     styles: {
       title: { fontSize: 16, bold: true },
       header: {

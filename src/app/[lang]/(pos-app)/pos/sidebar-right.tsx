@@ -196,9 +196,9 @@ export function SidebarRight({
               </EmptyHeader>
             </Empty>
           ) : compactMode ? (
-            items?.map((item) => (
+            items?.map((item, i) => (
               <CartItemCardCompact
-                key={item.id}
+                key={i}
                 cashRegisterId={cashRegisterId}
                 currency={currency}
                 formatCurrency={formatCurrency}
@@ -262,7 +262,6 @@ export function SidebarRight({
         <Button
           variant="default"
           size="lg"
-          className="bg-green-600 hover:bg-green-600/80"
           disabled={items?.length === 0}
           onClick={() => setOpenSaleModal(true)}
         >
