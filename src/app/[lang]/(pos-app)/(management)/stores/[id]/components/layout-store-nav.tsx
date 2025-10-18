@@ -3,9 +3,12 @@
 import i18nConfig from "@/i18n-config";
 import {
   IconBox,
+  IconBrandStocktwits,
   IconCashRegister,
+  IconInvoice,
   IconLayout,
   IconUsers,
+  IconUserSquare,
 } from "@tabler/icons-react";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
@@ -37,7 +40,7 @@ export function StoreNav({
   const links = [
     {
       href: `/${lang}/stores/${storeId}`,
-      label: "Overview",
+      label: "Dashboard",
       icon: <IconLayout className="h-4 w-4" />,
       exact: true,
       visibleFor: ["owner", "admin", "cashier"],
@@ -58,6 +61,24 @@ export function StoreNav({
       href: `/${lang}/stores/${storeId}/cash-registers`,
       label: "Cajas",
       icon: <IconCashRegister className="h-4 w-4" />,
+      visibleFor: ["owner", "admin", "cashier"],
+    },
+    {
+      href: `/${lang}/stores/${storeId}/sales-history`,
+      label: "Historial de ventas",
+      icon: <IconInvoice className="h-4 w-4" />,
+      visibleFor: ["owner", "admin", "cashier"],
+    },
+    {
+      href: `/${lang}/stores/${storeId}/stock`,
+      label: "Stock movimientos",
+      icon: <IconBrandStocktwits className="h-4 w-4" />,
+      visibleFor: ["owner", "admin", "cashier"],
+    },
+    {
+      href: `/${lang}/stores/${storeId}/my-profile-employee`,
+      label: "Mi perfil de empleado",
+      icon: <IconUserSquare className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
   ];
