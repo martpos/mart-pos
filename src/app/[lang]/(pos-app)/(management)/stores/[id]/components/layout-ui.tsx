@@ -137,7 +137,7 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
       <StoreNav storeId={singleStore.id} singleStore={singleStore} />
 
       {/* 🔹 Contenido principal */}
-      <div>{children}</div>
+      {children}
     </div>
   );
 }

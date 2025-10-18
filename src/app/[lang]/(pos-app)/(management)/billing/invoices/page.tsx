@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { getInvoices } from "../actions";

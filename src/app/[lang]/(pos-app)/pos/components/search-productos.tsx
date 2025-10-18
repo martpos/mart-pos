@@ -101,7 +101,7 @@ export default function SearchProductos({
       }, 300); // debounce corto
       return () => clearTimeout(delay);
     }
-  }, [scanValue, mode, storeId]);
+  }, [scanValue, mode, storeId, fetchProducts]);
 
   // 🧹 Limpiar resultados cuando el input esté vacío en modo búsqueda
   useEffect(() => {

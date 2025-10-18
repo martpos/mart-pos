@@ -31,7 +31,7 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
       });
       setStock(!error ? data : 0);
     })();
-  }, [open, product.id, product.store_id]);
+  }, [open, product.id, product.store_id, supabase]);
 
   async function handleRemoveStock() {
     try {

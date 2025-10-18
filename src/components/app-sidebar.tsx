@@ -2,9 +2,9 @@
 
 import {
   IconBuildingStore,
+  IconCashRegister,
   IconCreditCard,
-  IconLayoutDashboard,
-  IconShoppingCart
+  IconFileSearch,
 } from "@tabler/icons-react";
 import * as React from "react";
 
@@ -18,13 +18,16 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import i18nConfig from "@/i18n-config";
+import { cn } from "@/lib/utils";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Image from "next/image";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const lang = useCurrentLocale(i18nConfig);
+  const { state } = useSidebar();
 
   const data = {
     user: {
@@ -36,17 +39,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {
         title: "POS",
         url: `/${lang}/pos`,
-        icon: IconShoppingCart,
-      },
-      {
-        title: "Dashboard",
-        url: `/${lang}/dashboard`,
-        icon: IconLayoutDashboard,
+        icon: IconCashRegister,
       },
       {
         title: "Stores",
         url: `/${lang}/stores`,
         icon: IconBuildingStore,
+      },
+      {
+        title: "Search invoice",
+        url: `/${lang}/search-invoice`,
+        icon: IconFileSearch,
       },
       {
         title: "Billing",
@@ -58,26 +61,30 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" {...props}>
-      <SidebarHeader>
+      <SidebarHeader
+        className={cn({
+          "border-b p-[7.5px]": state === "expanded",
+        })}
+      >
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
+              className="data-[slot=sidebar-menu-button]:!p-1"
             >
               <a href="#">
                 <Image
                   src={"/logo-ligth.svg"}
                   alt="Logo"
-                  width={30}
-                  height={30}
+                  width={29}
+                  height={29}
                   className="invert dark:invert-0"
                 />
                 <Image
                   src={"/mart-pos-logotipo-ligth.svg"}
                   alt="Logo"
-                  width={100}
-                  height={100}
+                  width={99}
+                  height={99}
                   className="invert dark:invert-0"
                 />
               </a>

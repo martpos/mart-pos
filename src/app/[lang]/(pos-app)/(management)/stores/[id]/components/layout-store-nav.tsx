@@ -8,7 +8,6 @@ import {
   IconInvoice,
   IconLayout,
   IconUsers,
-  IconUserSquare,
 } from "@tabler/icons-react";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
@@ -43,7 +42,7 @@ export function StoreNav({
       label: "Dashboard",
       icon: <IconLayout className="h-4 w-4" />,
       exact: true,
-      visibleFor: ["owner", "admin", "cashier"],
+      visibleFor: ["owner", "admin"],
     },
     {
       href: `/${lang}/stores/${storeId}/products`,
@@ -67,19 +66,13 @@ export function StoreNav({
       href: `/${lang}/stores/${storeId}/sales-history`,
       label: "Historial de ventas",
       icon: <IconInvoice className="h-4 w-4" />,
-      visibleFor: ["owner", "admin", "cashier"],
+      visibleFor: ["owner", "admin"],
     },
     {
       href: `/${lang}/stores/${storeId}/stock`,
       label: "Stock movimientos",
       icon: <IconBrandStocktwits className="h-4 w-4" />,
-      visibleFor: ["owner", "admin", "cashier"],
-    },
-    {
-      href: `/${lang}/stores/${storeId}/my-profile-employee`,
-      label: "Mi perfil de empleado",
-      icon: <IconUserSquare className="h-4 w-4" />,
-      visibleFor: ["owner", "admin", "cashier"],
+      visibleFor: ["owner", "admin"],
     },
   ];
 

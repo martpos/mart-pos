@@ -44,7 +44,7 @@ export function ViewStockDialog({
     };
 
     fetchStock();
-  }, [open, product.id, product.store_id]);
+  }, [open, product.id, product.store_id, supabase]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
