@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Package, Hash, Barcode } from "lucide-react";
+import { Plus, Package, Hash, Barcode, Boxes } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AddStockModal } from "./AddStockModal"; // 👈 asegúrate de tener este modal (ver más abajo)
 
 interface Product {
   id: string;
@@ -19,23 +21,42 @@ interface Product {
 interface ProductCardProps {
   product: Product;
   onAddToCart: () => void;
+  // 🧩 Props necesarias para agregar stock
+  storeId: string;
+  cashRegisterId: string;
+  requirePin: boolean; // v_self.requieres_pin_cash_register (desde el contexto de usuario)
 }
 
-export function ProductCard({ product, onAddToCart }: ProductCardProps) {
-  const isOutOfStock = product.stock !== undefined && product.stock === 0;
+export function ProductCard({
+  product,
+  onAddToCart,
+  storeId,
+  cashRegisterId,
+  requirePin,
+}: ProductCardProps) {
+  // Estado local para reflejar el cambio de stock tras el ajuste
+  const [currentStock, setCurrentStock] = useState<number | undefined>(
+    product.stock
+  );
+  const isOutOfStock = currentStock !== undefined && Number(currentStock) === 0;
   const isLowStock =
-    product.stock !== undefined && product.stock > 0 && product.stock < 10;
+    currentStock !== undefined &&
+    Number(currentStock) > 0 &&
+    Number(currentStock) < 10;
+
+  // Control del modal de stock
+  const [openStockModal, setOpenStockModal] = useState(false);
 
   return (
     <div
       className={cn(
         "group relative overflow-hidden rounded-xl border border-border/80 bg-card transition-all duration-300",
         "hover:border-primary/20",
-        isOutOfStock && "opacity-60"
+        isOutOfStock && "opacity-70"
       )}
     >
       {/* Stock Badge */}
-      {product.stock !== undefined && (
+      {typeof currentStock === "number" && (
         <div className="absolute top-3 right-3 z-10">
           {isOutOfStock ? (
             <Badge variant="destructive" className="text-xs font-medium">
@@ -97,40 +118,61 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
             </span>
           </div>
 
-          <Button
-            size="default"
-            className={cn(
-              "gap-2 font-medium shadow-sm transition-all",
-              "group-hover:shadow-md",
-              isOutOfStock && "pointer-events-none"
-            )}
-            onClick={() => onAddToCart()}
-            disabled={isOutOfStock}
-          >
-            <Plus className="w-4 h-4" />
-            Agregar
-          </Button>
+          {/* Acción: Agregar al carrito o Agregar stock */}
+          {isOutOfStock ? (
+            <Button
+              size="default"
+              variant={"secondary"}
+              onClick={() => setOpenStockModal(true)}
+            >
+              <Boxes className="w-4 h-4" />
+              Agregar stock
+            </Button>
+          ) : (
+            <Button
+              size="default"
+              className={cn(
+                "gap-2 font-medium shadow-sm transition-all",
+                "group-hover:shadow-md"
+              )}
+              onClick={() => onAddToCart()}
+            >
+              <Plus className="w-4 h-4" />
+              Agregar
+            </Button>
+          )}
         </div>
 
         {/* Stock Indicator */}
-        {product.stock !== undefined && product.stock > 0 && (
-          <div className="mt-3 pt-3 border-t border-border/50">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">Disponible</span>
-              <span
-                className={cn(
-                  "font-medium",
-                  isLowStock
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-foreground"
-                )}
-              >
-                {product.stock} unidades
-              </span>
-            </div>
+        <div className="mt-3 pt-3 border-t border-border/50">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Disponible</span>
+            <span
+              className={cn(
+                "font-medium",
+                isLowStock
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-foreground"
+              )}
+            >
+              {currentStock} unidades
+            </span>
           </div>
-        )}
+        </div>
       </div>
+
+      {/* Modal para agregar stock (solo cuando está agotado) */}
+      {isOutOfStock && (
+        <AddStockModal
+          open={openStockModal}
+          onOpenChange={setOpenStockModal}
+          product={{ id: product.id, name: product.name }}
+          storeId={storeId}
+          cashRegisterId={cashRegisterId}
+          requirePin={requirePin}
+          onStockUpdated={(newStock) => setCurrentStock(Number(newStock))}
+        />
+      )}
     </div>
   );
 }

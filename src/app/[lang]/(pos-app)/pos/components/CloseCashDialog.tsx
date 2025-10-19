@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -24,8 +25,18 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { IconHistory } from "@tabler/icons-react";
+import { Loader2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -44,18 +55,45 @@ export function CloseCashDialog({
   sessionId,
   cashRegisterName,
   requirePin,
+  storeId,
 }: {
   sessionId: string;
   cashRegisterName: string;
   requirePin: boolean;
+  storeId: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSalesOpen, setIsSalesOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [loadingSales, setLoadingSales] = useState(false);
+  const [sales, setSales] = useState<any[]>([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { closingCash: "", pin: "" },
   });
+
+  async function fetchRecentSales() {
+    try {
+      setLoadingSales(true);
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("get_recent_sales", {
+        p_store_id: storeId,
+      });
+
+      if (error) {
+        console.log(error);
+        toast.error("Error al obtener ventas recientes");
+        setSales([]);
+      } else {
+        setSales(data || []);
+      }
+    } catch (err: any) {
+      toast.error(`Error al conectar con el servidor. ${err.message}`);
+    } finally {
+      setLoadingSales(false);
+    }
+  }
 
   const handleCloseCash = (values: z.infer<typeof formSchema>) => {
     startTransition(async () => {
@@ -69,7 +107,6 @@ export function CloseCashDialog({
         toast.success("✅ Caja cerrada correctamente");
         setIsOpen(false);
         form.reset();
-        window.location.reload();
       } catch (error: any) {
         toast.error(error.message || "No se pudo cerrar la caja.");
       }
@@ -80,27 +117,30 @@ export function CloseCashDialog({
     <>
       <ButtonGroup aria-label="Button group">
         <Button
-          size={"sm"}
-          onClick={() => setIsOpen(true)}
-          variant={"secondary"}
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setIsSalesOpen(true);
+            fetchRecentSales();
+          }}
         >
-          Cerrar Caja
+          Ventas recientes
+          <IconHistory className="ml-2 h-4 w-4" />
         </Button>
-        <Button
-          size={"icon-sm"}
-          onClick={() => setIsOpen(true)}
-          variant="secondary"
-        >
-          <X />
+
+        <Button size="sm" onClick={() => setIsOpen(true)} variant="outline">
+          Cerrar Caja
+          <X className="ml-2 h-4 w-4" />
         </Button>
       </ButtonGroup>
 
+      {/* 🧾 MODAL DE CIERRE DE CAJA */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Cerrar sesión de caja</DialogTitle>
             <DialogDescription>
-              Ingresa el monto total final antes de cerrar la caja{" "}
+              Ingresa el monto final antes de cerrar la caja{" "}
               <b>{cashRegisterName}</b>. Este proceso no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
@@ -185,6 +225,84 @@ export function CloseCashDialog({
           </Form>
         </DialogContent>
       </Dialog>
+
+      {/* 🧾 MODAL DE VENTAS RECIENTES */}
+      <Dialog open={isSalesOpen} onOpenChange={setIsSalesOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Ventas recientes del día</DialogTitle>
+            <DialogDescription>
+              Aquí puedes ver las últimas ventas realizadas hoy.
+            </DialogDescription>
+          </DialogHeader>
+
+          {loadingSales ? (
+            <div className="flex justify-center items-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : sales.length === 0 ? (
+            <p className="text-center text-muted-foreground py-6">
+              No hay ventas registradas hoy.
+            </p>
+          ) : (
+            <div className="rounded-lg border overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID Venta</TableHead>
+                    <TableHead>Empleado</TableHead>
+                    <TableHead>Método</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Hora</TableHead>
+                    <TableHead>Estado</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sales.map((sale) => (
+                    <TableRow key={sale.sale_id}>
+                      <TableCell className="text-xs font-mono truncate max-w-[100px]">
+                        {sale.sale_id}
+                      </TableCell>
+                      <TableCell>{sale.employee_name}</TableCell>
+                      <TableCell>{sale.payment_method}</TableCell>
+                      <TableCell>${Number(sale.total).toFixed(2)}</TableCell>
+                      <TableCell>
+                        {new Date(sale.paid_at).toLocaleTimeString("es-CO", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={sale.status} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSalesOpen(false)}>
+              Cerrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    completed: "bg-green-100 text-green-800",
+    pending: "bg-yellow-100 text-yellow-800",
+    canceled: "bg-red-100 text-red-800",
+  };
+  const color = colors[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
+  return (
+    <Badge className={color} variant="secondary">
+      {status}
+    </Badge>
   );
 }

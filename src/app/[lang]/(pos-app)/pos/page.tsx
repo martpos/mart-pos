@@ -115,6 +115,7 @@ export default async function Page({
 
         <div className="py-5 pb-0 h-full overflow-scroll">
           <SearchProductos
+            currentEmployee={currentEmployee}
             cashRegisterName={activeCashRegister.name}
             cashRegisterId={activeCashRegister.id}
             storeId={activeStore.id}

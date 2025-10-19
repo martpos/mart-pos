@@ -47,10 +47,12 @@ export default function SearchProductos({
   storeId,
   cashRegisterId,
   cashRegisterName,
+  currentEmployee,
 }: {
   storeId: string;
   cashRegisterId: string;
   cashRegisterName: string;
+  currentEmployee: any;
 }) {
   const supabase = createClient();
   const id = useId();
@@ -62,6 +64,7 @@ export default function SearchProductos({
   const [hasSearched, setHasSearched] = useState(false);
   const [scanValue, setScanValue] = useQueryState("search");
   const [searchValue, setSearchValue] = useQueryState("search");
+  const [autoSearch, setAutoSearch] = useQueryState("auto-search");
 
   const { addItem } = useCartStore();
 
@@ -95,6 +98,20 @@ export default function SearchProductos({
     },
     [storeId, mode, scanValue, searchValue, supabase]
   );
+
+  // 🧠 Ejecutar búsqueda automática si autoSearch está activado
+  useEffect(() => {
+    if (autoSearch === "on") {
+      const query = mode === "scan" ? scanValue : searchValue;
+
+      if (query && query.trim() !== "") {
+        console.log("🔍 AutoSearch activado: buscando automáticamente...");
+        fetchProducts(query);
+        // 🔕 Desactivar autoSearch después de buscar
+        setAutoSearch("off");
+      }
+    }
+  }, [autoSearch, mode, scanValue, searchValue, fetchProducts, setAutoSearch]);
 
   // 🔄 Buscar automáticamente en modo escáner
   useEffect(() => {
@@ -324,22 +341,35 @@ export default function SearchProductos({
               Resultados encontrados: {products.length}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={{
-                    barcode: product.barcode,
-                    id: product.id,
-                    name: product.name,
-                    price: product.price,
-                    sku: product.sku,
-                    tax: product.tax,
-                    category: product.category!,
-                    stock: product.on_hand,
-                  }}
-                  onAddToCart={() => handleAddToCart(product)}
-                />
-              ))}
+              {products
+                // 🧮 Primero ordenamos: los que tienen stock > 0 van antes
+                .sort((a, b) => {
+                  const stockA = a.on_hand ?? 0;
+                  const stockB = b.on_hand ?? 0;
+                  if (stockA === 0 && stockB > 0) return 1; // a después
+                  if (stockA > 0 && stockB === 0) return -1; // a antes
+                  return 0; // mantener el orden relativo
+                })
+                // 🧱 Luego renderizamos normalmente
+                .map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={{
+                      barcode: product.barcode,
+                      id: product.id,
+                      name: product.name,
+                      price: product.price,
+                      sku: product.sku,
+                      tax: product.tax,
+                      category: product.category!,
+                      stock: product.on_hand,
+                    }}
+                    cashRegisterId={cashRegisterId}
+                    requirePin={currentEmployee.requieres_pin_cash_register}
+                    storeId={storeId}
+                    onAddToCart={() => handleAddToCart(product)}
+                  />
+                ))}
             </div>
           </>
         )}

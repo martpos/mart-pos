@@ -12,6 +12,7 @@ export function Header({
       <StoreInfo store={store} currentEmployee={currentEmployee} />
       <div className="flex items-center gap-4">
         <CloseCashDialog
+          storeId={store.id}
           cashRegisterName={cashRegister.name}
           sessionId={sessionId}
           requirePin={currentEmployee.requieres_pin_cash_register}
