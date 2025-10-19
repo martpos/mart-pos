@@ -25,7 +25,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Label } from "@radix-ui/react-label";
 import { IconSearch } from "@tabler/icons-react";
 import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useCartStore } from "../hooks/useCartStore";
 import { ProductCard } from "./product-card";
 import { Kbd } from "@/components/ui/kbd";
@@ -66,32 +66,35 @@ export default function SearchProductos({
   const { addItem } = useCartStore();
 
   // 📦 Buscar productos desde Supabase
-  const fetchProducts = async (term?: string) => {
-    const query = term ?? (mode === "scan" ? scanValue : searchValue);
+  const fetchProducts = useCallback(
+    async (term?: string) => {
+      const query = term ?? (mode === "scan" ? scanValue : searchValue);
 
-    if (!query || !storeId) {
-      setProducts([]);
-      return;
-    }
+      if (!query || !storeId) {
+        setProducts([]);
+        return;
+      }
 
-    setIsLoading(true);
+      setIsLoading(true);
 
-    const { data, error } = await supabase.rpc("search_products", {
-      p_store_id: storeId,
-      p_term: query,
-      p_mode: mode,
-    });
+      const { data, error } = await supabase.rpc("search_products", {
+        p_store_id: storeId,
+        p_term: query,
+        p_mode: mode,
+      });
 
-    if (error) {
-      console.error("❌ Error al buscar productos:", error);
-      setProducts([]);
-    } else {
-      setProducts(data || []);
-    }
+      if (error) {
+        console.error("❌ Error al buscar productos:", error);
+        setProducts([]);
+      } else {
+        setProducts(data || []);
+      }
 
-    setIsLoading(false);
-    setHasSearched(true);
-  };
+      setIsLoading(false);
+      setHasSearched(true);
+    },
+    [storeId, mode, scanValue, searchValue, supabase]
+  );
 
   // 🔄 Buscar automáticamente en modo escáner
   useEffect(() => {
@@ -101,7 +104,7 @@ export default function SearchProductos({
       }, 300); // debounce corto
       return () => clearTimeout(delay);
     }
-  }, [scanValue, mode, storeId, fetchProducts]);
+  }, [scanValue, mode, storeId]);
 
   // 🧹 Limpiar resultados cuando el input esté vacío en modo búsqueda
   useEffect(() => {

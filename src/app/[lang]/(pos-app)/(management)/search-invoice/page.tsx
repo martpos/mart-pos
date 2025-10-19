@@ -75,7 +75,7 @@ export default function Page() {
     <div className="w-full max-w-4xl mx-auto px-6 py-16 space-y-10">
       {/* === Header === */}
       <div className="text-center space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight">
           Búsqueda de Facturas
         </h1>
         <p className="text-muted-foreground text-base">
@@ -126,7 +126,7 @@ export default function Page() {
         <Empty className="max-w-md mx-auto text-center">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <IconSearch className="h-8 w-8 text-muted-foreground" />
+              <IconFileSearch className="h-8 w-8 text-muted-foreground" />
             </EmptyMedia>
             <EmptyTitle>Busca una factura</EmptyTitle>
             <EmptyDescription>
@@ -215,8 +215,6 @@ export default function Page() {
                 <InfoItem label="Fecha de creación">
                   {new Date(sale.created_at).toLocaleString()}
                 </InfoItem>
-                <InfoItem label="ID de tienda">{sale.store_id}</InfoItem>
-                <InfoItem label="ID de negocio">{sale.business_id}</InfoItem>
                 {sale.notes && (
                   <InfoItem label="Notas">
                     <span className="italic text-muted-foreground">
@@ -287,7 +285,7 @@ export function InfoItem({
 // StatusBadge.tsx
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { IconSearch } from "@tabler/icons-react";
+import { IconFileSearch } from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
 
 export function StatusBadge({ status }: { status: string }) {

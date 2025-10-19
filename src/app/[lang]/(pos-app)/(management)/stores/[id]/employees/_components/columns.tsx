@@ -32,8 +32,8 @@ export type Employee = {
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;
-  phone?: string | null;
-  photo_url?: string | null;
+  phone_number?: string | null;
+  photo?: string | null;
 };
 
 export const columns: ColumnDef<Employee>[] = [
@@ -41,7 +41,7 @@ export const columns: ColumnDef<Employee>[] = [
     accessorKey: "photo_url",
     header: "",
     cell: ({ row }) => {
-      const photo = row.original.photo_url;
+      const photo = row.original.photo;
       return (
         <div className="flex items-center justify-center">
           {photo ? (
@@ -76,7 +76,7 @@ export const columns: ColumnDef<Employee>[] = [
   {
     accessorKey: "phone",
     header: "Teléfono",
-    cell: ({ row }) => row.original.phone ?? "None",
+    cell: ({ row }) => row.original.phone_number ?? "None",
   },
   {
     accessorKey: "role",
@@ -195,7 +195,11 @@ function CellAction(row: Employee) {
       />
 
       <ChangeRoleDialog
-        employee={employee}
+        employee={{
+          role: employee.role as "admin" | "cashier",
+          id: employee.id,
+          full_name: employee.full_name,
+        }}
         open={isRoleDialogOpen}
         onOpenChange={(open) => {
           setIsRoleDialogOpen(open);

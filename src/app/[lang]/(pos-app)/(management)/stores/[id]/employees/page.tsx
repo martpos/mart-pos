@@ -35,6 +35,8 @@ export default async function EmployeesPage({
     p_store_id: storeId,
   });
 
+  console.log(empData);
+
   employees = empData ?? [];
 
   const hasEmployees = employees?.length! > 0;

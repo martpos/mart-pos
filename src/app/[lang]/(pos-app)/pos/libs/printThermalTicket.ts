@@ -75,24 +75,6 @@ export async function printThermalTicket(saleId: string) {
     };
   });
 
-  const fakeProducts = Array.from({ length: 100 }, (_, i) => {
-    return {
-      columns: [
-        {
-          text: `Producto Falso ${i + 1}`,
-          width: "45%",
-          fontSize: 9,
-          italics: true,
-          color: "#666",
-        },
-        { text: "1", width: "15%", alignment: "right", fontSize: 9 },
-        { text: "$0.00", width: "20%", alignment: "right", fontSize: 9 },
-        { text: "$0.00", width: "20%", alignment: "right", fontSize: 9 },
-      ],
-      margin: [0, 1, 0, 1],
-    };
-  });
-
   const docDefinition = {
     pageSize: { width: 226, height: "auto" as const },
     pageMargins: [10, 5, 10, 5] as [number, number, number, number],
@@ -165,7 +147,6 @@ export async function printThermalTicket(saleId: string) {
 
       separator(),
       ...productLines,
-      ...fakeProducts,
       separator(),
 
       {

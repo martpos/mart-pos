@@ -9,10 +9,7 @@ export function Header({
 }: any) {
   return (
     <header className="border-b bg-card px-7 h-20 py-5 flex items-center justify-between">
-      {/* 🏬 Tienda y empleado */}
       <StoreInfo store={store} currentEmployee={currentEmployee} />
-
-      {/* 📦 Caja activa + acción */}
       <div className="flex items-center gap-4">
         <CloseCashDialog
           cashRegisterName={cashRegister.name}
