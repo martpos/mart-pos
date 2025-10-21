@@ -5,6 +5,7 @@ import {
   IconCashRegister,
   IconCreditCard,
   IconFileSearch,
+  IconSettings,
 } from "@tabler/icons-react";
 import * as React from "react";
 
@@ -31,7 +32,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const data = {
     user: {
-      name: "Jefferson Lopez",
+      name: "Account",
       email: "m@example.com",
       avatar: "/avatars/shadcn.jpg",
     },
@@ -55,6 +56,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: "Billing",
         url: `/${lang}/billing`,
         icon: IconCreditCard,
+      },
+      {
+        title: "Settings",
+        url: `/${lang}/settings`,
+        icon: IconSettings,
       },
     ],
   };
