@@ -69,7 +69,7 @@ export function StoreNav({
       visibleFor: ["owner", "admin"],
     },
     {
-      href: `/${lang}/stores/${storeId}/stock`,
+      href: `/${lang}/stores/${storeId}/stock-movements`,
       label: "Stock movimientos",
       icon: <IconBrandStocktwits className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],

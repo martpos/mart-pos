@@ -38,7 +38,7 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
   const isManager = role === "owner" || role === "admin";
 
   return (
-    <div className="h-full w-full space-y-8 p-4 py-6 md:px-16 md:py-10">
+    <div className="h-full w-full overflow-hidden space-y-8 p-4 py-6 md:px-16 md:py-10">
       {/* 🔹 Header tienda */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -135,8 +135,6 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
 
       {/* 🔹 Navegación contextual */}
       <StoreNav storeId={singleStore.id} singleStore={singleStore} />
-
-      {/* 🔹 Contenido principal */}
       {children}
     </div>
   );
