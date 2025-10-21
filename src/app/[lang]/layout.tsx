@@ -8,7 +8,6 @@ import { GeistSans } from "geist/font/sans";
 import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
