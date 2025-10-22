@@ -5,10 +5,10 @@ import { updateSession } from "@/lib/supabase/middleware";
 import i18nConfig from "./i18n-config";
 
 const privateRoutes = [
-  "inventories",
+  "settings",
   "pos",
-  "cash-registers",
-  "dashboard",
+  "search-invoice",
+  "billing",
   "update-password",
   "stores",
 ];
