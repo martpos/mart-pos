@@ -6,10 +6,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ hostname: "localhost" }, { hostname: "randomuser.me" }],
   },
   pageExtensions: ["ts", "tsx", "mdx"],
-  i18n: {
-    locales: ["en", "es"],
-    defaultLocale: "en",
-  },
 };
 
 export default nextConfig;
