@@ -15,6 +15,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Tooltip,
   TooltipContent,
@@ -22,14 +23,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
-import { Label } from "@radix-ui/react-label";
 import { IconSearch } from "@tabler/icons-react";
 import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useQueryState } from "nuqs";
+import { useCallback, useEffect, useState } from "react";
 import { useCartStore } from "../hooks/useCartStore";
 import { ProductCard } from "./product-card";
-import { Kbd } from "@/components/ui/kbd";
-import { useQueryState } from "nuqs";
 
 interface Product {
   id: string;
@@ -55,8 +54,6 @@ export default function SearchProductos({
   currentEmployee: any;
 }) {
   const supabase = createClient();
-  const id = useId();
-
   const [mode, setMode] = useQueryState("mode");
   const [isLoading, setIsLoading] = useState(false);
   const [autoAddEnabled, setAutoAddEnabled] = useState(true);
@@ -253,10 +250,6 @@ export default function SearchProductos({
 
       {/* 🔎 Campo de búsqueda / escaneo */}
       <div className="px-7 mt-4">
-        <Label htmlFor={id} className="font-medium text-sm mb-1 block">
-          {mode === "search" ? "Buscar producto" : "Escanear código de barras"}
-        </Label>
-
         <InputGroup>
           <InputGroupInput
             value={mode === "scan" ? (scanValue ?? "") : (searchValue ?? "")}
@@ -402,7 +395,7 @@ export default function SearchProductos({
           </div>
         )}
       </div>
-      <div className="border-t bg-card border-border/80 h-8 flex items-center justify-center text-center">
+      <div className="border-t border-border/80 h-8 flex items-center justify-center text-center">
         <span className="text-xs text-muted-foreground opacity-80">
           martpos.app
         </span>

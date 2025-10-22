@@ -50,7 +50,7 @@ export default async function SettingsPage() {
                     <p className="text-sm font-medium text-muted-foreground mb-1">
                       Correo electrónico
                     </p>
-                    <p className="text-base text-foreground font-medium break-all">
+                    <p className="text-sm text-foreground font-medium break-all">
                       {user?.email || "Cargando..."}
                     </p>
                   </div>
@@ -61,7 +61,7 @@ export default async function SettingsPage() {
                     <p className="text-sm font-medium text-muted-foreground mb-1">
                       Último inicio de sesión
                     </p>
-                    <p className="text-base text-foreground font-medium">
+                    <p className="text-sm text-foreground font-medium">
                       {last_sign_in_at
                         ? new Date(last_sign_in_at).toLocaleString("es-ES", {
                             day: "numeric",

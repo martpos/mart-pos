@@ -8,7 +8,7 @@ export function Header({
   sessionId,
 }: any) {
   return (
-    <header className="border-b bg-card px-7 h-20 py-5 flex items-center justify-between">
+    <header className="border-b px-7 h-20 py-5 flex items-center justify-between">
       <StoreInfo store={store} currentEmployee={currentEmployee} />
       <div className="flex items-center gap-4">
         <CloseCashDialog
