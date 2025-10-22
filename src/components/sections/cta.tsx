@@ -40,7 +40,7 @@ export default function CtaSection() {
       title={t("title")}
       subtitle={t("subtitle")}
       description={t("description")}
-      className="bg-primary/5 py-5"
+      className="bg-card"
     >
       <div className="flex py-5 flex-col w-full sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="*:not-first:mt-2 w-full sm:max-w-lg">
@@ -95,7 +95,6 @@ export default function CtaSection() {
                     <FormControl>
                       <Input
                         type="email"
-                        className="bg-background shadow-none border-1 border-neutral-300"
                         placeholder={t("placeholder")}
                         {...field}
                       />

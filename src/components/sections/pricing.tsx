@@ -4,8 +4,8 @@ import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { siteConfig } from "@/lib/site-config/site-config-en";
 import useWindowSize from "@/lib/hooks/use-window-size";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -46,8 +46,8 @@ export default function PricingSection() {
                       index === siteConfig.pricing.length - 1
                         ? -30
                         : index === 0
-                        ? 30
-                        : 0,
+                          ? 30
+                          : 0,
                     scale:
                       index === 0 || index === siteConfig.pricing.length - 1
                         ? 0.94
@@ -65,8 +65,8 @@ export default function PricingSection() {
               opacity: { duration: 0.5 },
             }}
             className={cn(
-              `rounded-2xl border-[1px] p-6 bg-background text-center lg:flex lg:flex-col lg:justify-center relative`,
-              plan.isPopular ? "border-primary border-[2px]" : "border-border",
+              `rounded-2xl p-6 bg-background text-center lg:flex lg:flex-col lg:justify-center relative`,
+              plan.isPopular ? "border-primary/20 border" : "border-border",
               index === 0 || index === siteConfig.pricing.length - 1
                 ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
                 : "z-10",
@@ -75,7 +75,7 @@ export default function PricingSection() {
             )}
           >
             {plan.isPopular && (
-              <div className="absolute top-0 right-0 bg-primary py-0.5 px-2 rounded-bl-xl rounded-tr-xl flex items-center">
+              <div className="absolute top-0 right-0 bg-secondary py-0.5 px-2 rounded-bl-xl rounded-tr-xl flex items-center">
                 <FaStar className="text-white" />
                 <span className="text-white ml-1 font-sans font-semibold">
                   Popular
@@ -116,13 +116,9 @@ export default function PricingSection() {
                 href={plan.href}
                 className={cn(
                   buttonVariants({
-                    variant: "outline",
+                    variant: plan.isPopular ? "default" : "outline",
                   }),
-                  "group relative w-full gap-2 overflow-hidden text-lg font-semibold tracking-tighter",
-                  "transform-gpu ring-offset-current transition-all duration-300 ease-out hover:ring-2 hover:ring-primary hover:ring-offset-1 hover:bg-primary hover:text-white",
-                  plan.isPopular
-                    ? "bg-primary text-white"
-                    : "bg-white text-black"
+                  "w-full mt-4"
                 )}
               >
                 {plan.buttonText}

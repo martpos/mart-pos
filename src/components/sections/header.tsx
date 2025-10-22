@@ -36,11 +36,11 @@ export default function Header() {
 
   return (
     <header
-      className={cn("sticky top-0 z-20 py-2  backdrop-blur-none", {
-        "bg-background/60  backdrop-blur-sm": addBorder,
+      className={cn("sticky w-full top-0 z-20 py-2  backdrop-blur-none", {
+        "bg-background/60  backdrop-blur-lg": addBorder,
       })}
     >
-      <div className="flex px-3 md:px-22 justify-between items-center container">
+      <div className="flex px-3 md:px-22 justify-between items-center">
         <Link
           href="/"
           title="brand-logo"

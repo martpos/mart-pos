@@ -237,8 +237,7 @@ export const siteConfig = {
     {
       title: "Product",
       links: [
-        { href: "/", text: "POS System", icon: null },
-        { href: "/#features", text: "Features", icon: null },
+        { href: "/", text: "POS", icon: null },
         // { href: "#", text: "Pricing", icon: null },
         // { href: "#", text: "Documentation", icon: null },
       ],

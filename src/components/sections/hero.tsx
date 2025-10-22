@@ -167,7 +167,7 @@ function HeroCTA() {
                     <FormItem>
                       <FormControl>
                         <Input
-                          className="lg:min-w-sm bg-muted shadow-none border-1 border-neutral-300"
+                          className="lg:min-w-sm shadow-none"
                           placeholder={t("placeholder")}
                           {...field}
                         />
@@ -223,8 +223,10 @@ export default function Hero2() {
   return (
     <section id="hero">
       <div className="relative flex w-full flex-col px-4 md:px-22 pt-32 sm:pt-24 md:pt-32">
-        <HeroTitles />
-        <HeroCTA />
+        <div className="h-[55dvh]">
+          <HeroTitles />
+          <HeroCTA />
+        </div>
         <HeroImage />
         <div className="pointer-events-none absolute inset-x-0 -bottom-12 h-1/5 bg-gradient-to-t from-background via-background to-transparent lg:h-1/5"></div>
       </div>
