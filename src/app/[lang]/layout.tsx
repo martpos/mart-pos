@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...metadata,
     alternates: {
-      canonical: fullUrl,
+      canonical: `${baseUrl}/en`,
       languages: {
         en: `${baseUrl}/es`,
         es: `${baseUrl}/es`,

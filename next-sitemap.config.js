@@ -11,7 +11,7 @@ module.exports = {
       lastmod: new Date().toISOString(),
       alternateRefs: [
         {
-          href: `${config.siteUrl}${path}`,
+          href: `${config.siteUrl}/en${path}`,
           hreflang: "en",
         },
         {
