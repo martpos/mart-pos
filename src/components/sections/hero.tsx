@@ -94,9 +94,6 @@ function HeroTitles() {
 function HeroCTA() {
   const { t } = useTranslation("landing", { keyPrefix: "hero.form" });
   const toastT = useTranslation("landing", { keyPrefix: "hero" }).t;
-
-  const [isLoading, setIsLoading] = useState(false);
-
   const formSchema = z.object({
     email: z.string().email(t("invalid_email")),
   });
@@ -115,31 +112,13 @@ function HeroCTA() {
         transition={{ delay: 0.8, duration: 0.8, ease }}
       >
         <div className="flex flex-col w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
-          <div className="w-full *:not-first:mt-2">
-            <Form {...form}>
-              <form className="flex max-md:flex-col w-full gap-2">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input
-                          className="lg:min-w-sm shadow-none"
-                          placeholder={t("placeholder")}
-                          {...field}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <Button disabled={isLoading} type="submit">
-                  {isLoading ? t("button.loading") : t("button.default")}
-                  {!isLoading && <ArrowRightIcon />}
-                  {isLoading && <Loader className="animate-spin" />}
-                </Button>
-              </form>
-            </Form>
+          <div className="w-full flex gap-4 items-center">
+            <Button size={"lg"} type="submit">
+              Get Demo
+            </Button>
+            <Button size={"lg"} variant="outline">
+              Login
+            </Button>
           </div>
         </div>
       </motion.div>

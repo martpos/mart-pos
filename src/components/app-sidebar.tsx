@@ -38,7 +38,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
     navMain: [
       {
-        title: "POS",
+        title: "Checkout",
         url: `/${lang}/pos`,
         icon: IconCashRegister,
       },
