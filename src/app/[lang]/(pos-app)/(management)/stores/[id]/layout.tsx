@@ -1,8 +1,9 @@
-import { createServer } from "@/lib/supabase/server";
-import { LayoutUI } from "./components/layout-ui";
 import { HideOnPath } from "@/components/hide-on-path";
-import { StoreDeactivatedCard } from "./components/store-deactivated-card";
+import { SiteHeader } from "@/components/site-header";
+import { createServer } from "@/lib/supabase/server";
 import { Metadata } from "next";
+import { LayoutUI } from "./components/layout-ui";
+import { StoreDeactivatedCard } from "./components/store-deactivated-card";
 
 export const metadata: Metadata = {
   title: "Gestión de Tienda",
@@ -42,11 +43,14 @@ export default async function StoreLayout({
     );
   }
 
+  const header_name = "Store - " + singleStore.name;
+
   return (
     <HideOnPath
       paths={[`/${lang}/stores/${storeId}/settings`]}
       fallback={children}
     >
+      <SiteHeader>{header_name}</SiteHeader>
       <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
     </HideOnPath>
   );
