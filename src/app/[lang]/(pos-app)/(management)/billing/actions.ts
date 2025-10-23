@@ -158,8 +158,6 @@ export async function getActivePlan() {
   const supabase = await createServer();
   const { data, error } = await supabase.rpc("get_active_subscription");
 
-  console.log(error, data);
-
   if (error) {
     const message = error.message || "Error desconocido al obtener el plan";
     if (message.includes("ACCESS_DENIED")) {
