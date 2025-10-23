@@ -82,7 +82,6 @@ export function CloseCashDialog({
       });
 
       if (error) {
-        console.log(error);
         toast.error("Error al obtener ventas recientes");
         setSales([]);
       } else {
@@ -134,7 +133,6 @@ export function CloseCashDialog({
         </Button>
       </ButtonGroup>
 
-      {/* 🧾 MODAL DE CIERRE DE CAJA */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -226,7 +224,6 @@ export function CloseCashDialog({
         </DialogContent>
       </Dialog>
 
-      {/* 🧾 MODAL DE VENTAS RECIENTES */}
       <Dialog open={isSalesOpen} onOpenChange={setIsSalesOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>

@@ -1,4 +1,4 @@
-import { CloseCashDialog } from "./CloseCashDialog";
+import { CloseCashDialog } from "./close-cash-dialog";
 import { StoreInfo } from "./store-info";
 
 export function Header({

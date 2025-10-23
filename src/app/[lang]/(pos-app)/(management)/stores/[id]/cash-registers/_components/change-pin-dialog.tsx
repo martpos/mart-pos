@@ -27,7 +27,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-// 🔒 Validación con posibles restricciones de seguridad
 const schema = z.object({
   new_pin: z
     .string()
@@ -53,7 +52,7 @@ export function ChangePinDialog({
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { new_pin: "" },
-    mode: "onChange", // para validación en tiempo real
+    mode: "onChange",
   });
 
   const { isValid } = form.formState;

@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { useTheme } from "next-themes";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import Image from "next/image";
 
 const items = [
   { value: "light", label: "Light", image: "/ui-light.png" },
@@ -16,7 +17,6 @@ export function ChooseTheme() {
   const { theme, setTheme } = useTheme();
   const [hasMounted, setHasMounted] = useState(false);
 
-  // Previene renderizado en SSR
   useEffect(() => {
     setHasMounted(true);
   }, []);
@@ -37,7 +37,7 @@ export function ChooseTheme() {
               value={item.value}
               className="peer sr-only after:absolute after:inset-0"
             />
-            <img
+            <Image
               src={item.image}
               alt={item.label}
               width={88}

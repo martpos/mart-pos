@@ -25,7 +25,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-// ✅ Esquema de validación
 const productSchema = z.object({
   name: z.string().min(2, "El nombre es obligatorio"),
   price: z.coerce.number().nonnegative("El precio debe ser positivo"),
@@ -69,7 +68,6 @@ export default function ProductDialog({
     try {
       setLoading(true);
 
-      // 🧩 Crear producto mediante RPC segura
       const { data, error } = await supabase.rpc("create_product", {
         p_store_id: storeId,
         p_name: values.name,
@@ -111,9 +109,7 @@ export default function ProductDialog({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Grupo: Datos principales */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Nombre */}
               <FormField
                 control={form.control}
                 name="name"
@@ -128,7 +124,6 @@ export default function ProductDialog({
                 )}
               />
 
-              {/* SKU */}
               <FormField
                 control={form.control}
                 name="sku"
@@ -149,9 +144,7 @@ export default function ProductDialog({
               />
             </div>
 
-            {/* Grupo: Precios */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Precio */}
               <FormField
                 control={form.control}
                 name="price"
@@ -171,7 +164,6 @@ export default function ProductDialog({
                 )}
               />
 
-              {/* Costo */}
               <FormField
                 control={form.control}
                 name="cost_price"
@@ -197,7 +189,6 @@ export default function ProductDialog({
               />
             </div>
 
-            {/* Impuesto */}
             <FormField
               control={form.control}
               name="tax"
@@ -222,7 +213,6 @@ export default function ProductDialog({
               )}
             />
 
-            {/* Botón de acción */}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? "Creando..." : "Guardar producto"}
             </Button>

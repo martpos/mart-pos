@@ -1,7 +1,5 @@
 // import Testimonials from "@/components/sections/testimonials";
 // import Logos from "@/components/sections/logos";
-// import Pricing from "@/components/sections/pricing";
-// import Blog from "@/components/sections/blog";
 import { GridPattern } from "@/components/magicui/grid-pattern";
 import BlogSection from "@/components/sections/blog";
 import CTA from "@/components/sections/cta";

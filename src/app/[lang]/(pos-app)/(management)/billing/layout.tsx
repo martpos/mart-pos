@@ -1,4 +1,3 @@
-// app/(pos-app)/billing/layout.tsx
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";

@@ -20,14 +20,11 @@ import {
   IconKey,
 } from "@tabler/icons-react";
 import { MoreHorizontal } from "lucide-react";
-import { EditCashRegisterDialog } from "./EditCashRegisterDialog";
-import { ChangePinDialog } from "./ChangePinDialog";
-import { ToggleCashRegisterDialog } from "./ToggleCashRegisterDialog";
-import { DeleteCashRegisterDialog } from "./DeleteCashRegisterDialog";
+import { EditCashRegisterDialog } from "./edit-cash-register-dialog";
+import { ChangePinDialog } from "./change-pin-dialog";
+import { ToggleCashRegisterDialog } from "./toggle-cash-register-dialog";
+import { DeleteCashRegisterDialog } from "./delete-cash-register-dialog";
 
-// =====================
-// 🔹 Tipado base
-// =====================
 export type CashRegister = {
   id: string;
   name: string;
@@ -36,9 +33,6 @@ export type CashRegister = {
   updated_at: string;
 };
 
-// =====================
-// 📊 Columnas
-// =====================
 export const columns: ColumnDef<CashRegister>[] = [
   {
     accessorKey: "name",
@@ -83,9 +77,6 @@ export const columns: ColumnDef<CashRegister>[] = [
   },
 ];
 
-// =====================
-// ⚙️ Menú de acciones
-// =====================
 function CellAction(row: CashRegister) {
   const register = row;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,7 +97,6 @@ function CellAction(row: CashRegister) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
 
-          {/* ✏️ Editar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -117,7 +107,6 @@ function CellAction(row: CashRegister) {
             <IconPencil className="mr-2 h-4 w-4" /> Editar caja
           </DropdownMenuItem>
 
-          {/* 🔑 Cambiar PIN */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -130,7 +119,6 @@ function CellAction(row: CashRegister) {
 
           <DropdownMenuSeparator />
 
-          {/* 🚫 Activar/Desactivar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -151,7 +139,6 @@ function CellAction(row: CashRegister) {
 
           <DropdownMenuSeparator />
 
-          {/* 🗑 Eliminar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -165,7 +152,6 @@ function CellAction(row: CashRegister) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* ✏️ Editar */}
       <EditCashRegisterDialog
         register={register}
         open={isEditDialogOpen}
@@ -175,7 +161,6 @@ function CellAction(row: CashRegister) {
         }}
       />
 
-      {/* 🔑 Cambiar PIN */}
       <ChangePinDialog
         register={register}
         open={isChangePinDialogOpen}
@@ -185,7 +170,6 @@ function CellAction(row: CashRegister) {
         }}
       />
 
-      {/* 🚫 Activar/Desactivar */}
       <ToggleCashRegisterDialog
         register={register}
         open={isToggleDialogOpen}
@@ -195,7 +179,6 @@ function CellAction(row: CashRegister) {
         }}
       />
 
-      {/* 🗑 Eliminar */}
       <DeleteCashRegisterDialog
         register={register}
         open={isDeleteDialogOpen}

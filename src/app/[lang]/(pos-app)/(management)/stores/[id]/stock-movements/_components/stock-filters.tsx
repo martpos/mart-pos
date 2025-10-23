@@ -88,7 +88,6 @@ export default function StockFilters({
   return (
     <div className="flex justify-between items-end">
       <div className="flex gap-4 items-end">
-        {/* 🔍 Producto */}
         <div className="flex flex-col gap-2">
           <Label>Producto ID</Label>
           <InputGroup>
@@ -103,7 +102,6 @@ export default function StockFilters({
           </InputGroup>
         </div>
 
-        {/* 🗓 Rango de fechas */}
         <div className="flex flex-col gap-2">
           <Label className="text-sm font-medium">Rango de Fechas</Label>
           <Popover>
@@ -128,7 +126,6 @@ export default function StockFilters({
           </Popover>
         </div>
 
-        {/* 🔁 Tipo */}
         <div className="flex flex-col gap-2">
           <Label>Tipo</Label>
           <Select

@@ -14,19 +14,19 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
-export function ReturnSaleDialog({
+export function CancelSaleDialog({
   saleId,
   storeId,
   cashRegisterId,
+  cashRegisterName,
   open,
   onOpenChange,
-  cash_register_name,
 }: {
   saleId: string;
   storeId: string;
   cashRegisterId: string;
+  cashRegisterName: string;
   open: boolean;
-  cash_register_name: string;
   onOpenChange: (open: boolean) => void;
 }) {
   const supabase = createClient();
@@ -35,7 +35,6 @@ export function ReturnSaleDialog({
   const [pin, setPin] = useState("");
   const router = useRouter();
 
-  // 🔍 Cargar info del empleado actual
   useEffect(() => {
     if (!open) return;
 
@@ -57,7 +56,7 @@ export function ReturnSaleDialog({
     fetchEmployee();
   }, [open, supabase, storeId]);
 
-  const returnSale = () => {
+  const cancelSale = () => {
     if (requiresPin && !pin.trim()) {
       toast.error("Debes ingresar el PIN para continuar");
       return;
@@ -67,17 +66,17 @@ export function ReturnSaleDialog({
       const { error } = await supabase.rpc("update_sale_status_secure", {
         p_store_id: storeId,
         p_sale_id: saleId,
-        p_new_status: "returned",
+        p_new_status: "canceled",
         p_cash_register_id: cashRegisterId,
         p_pin: requiresPin ? pin : null,
       });
 
       if (error) {
-        toast.error("Error al devolver factura", {
+        toast.error("Error al cancelar la factura", {
           description: error.message,
         });
       } else {
-        toast.success("Factura marcada como devuelta");
+        toast.success("Factura cancelada exitosamente");
         router.refresh();
         setPin("");
         onOpenChange(false);
@@ -89,11 +88,15 @@ export function ReturnSaleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Devolver factura</DialogTitle>
+          <DialogTitle>Cancelar factura</DialogTitle>
           <DialogDescription>
-            Esta acción marcará la factura como <strong>devuelta</strong>. Si el
-            empleado tiene restricciones, se requerirá PIN de la caja
-            <strong>{cash_register_name}</strong>.
+            Esta acción marcará la factura como <strong>cancelada</strong>.{" "}
+            {requiresPin && (
+              <>
+                Como el empleado requiere PIN, se solicitará el código de la
+                caja <strong>{cashRegisterName}</strong>.
+              </>
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -124,8 +127,12 @@ export function ReturnSaleDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cerrar
           </Button>
-          <Button onClick={returnSale} disabled={isPending}>
-            {isPending ? "Procesando..." : "Confirmar devolución"}
+          <Button
+            variant="destructive"
+            onClick={cancelSale}
+            disabled={isPending}
+          >
+            {isPending ? "Cancelando..." : "Cancelar factura"}
           </Button>
         </div>
       </DialogContent>

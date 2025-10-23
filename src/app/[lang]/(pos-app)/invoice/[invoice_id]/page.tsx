@@ -26,14 +26,15 @@ import { createServer } from "@/lib/supabase/server";
 import { FileX, ReceiptText } from "lucide-react";
 
 interface PageProps {
-  params: { invoice_id: string };
+  params: Promise<{ invoice_id: string }>;
 }
 
 export default async function InvoicePage({ params }: PageProps) {
   const supabase = await createServer();
+  const paramsResolved = await params;
 
   const { data, error } = await supabase.rpc("print_sale_receipt", {
-    p_sale_id: params.invoice_id,
+    p_sale_id: paramsResolved.invoice_id,
     p_format: "ticket",
   });
 
@@ -77,7 +78,6 @@ export default async function InvoicePage({ params }: PageProps) {
           Factura #{sale.id}
         </h1>
 
-        {/* 🖨️ Este botón se convierte en Client Component dinámico */}
         <ClientPrintButton data={data} />
       </div>
 
@@ -90,7 +90,6 @@ export default async function InvoicePage({ params }: PageProps) {
         </CardHeader>
 
         <CardContent className="space-y-10">
-          {/* Información general */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
               <InfoItem label="Estado">
@@ -118,7 +117,6 @@ export default async function InvoicePage({ params }: PageProps) {
 
           <Separator />
 
-          {/* Totales */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
               <InfoItem label="Subtotal">
@@ -138,7 +136,6 @@ export default async function InvoicePage({ params }: PageProps) {
 
           <Separator />
 
-          {/* Productos */}
           <div className="space-y-3">
             <h3 className="text-base font-semibold">
               Artículos vendidos {items.length > 0 ? `(${items.length})` : ""}
@@ -174,7 +171,6 @@ export default async function InvoicePage({ params }: PageProps) {
   );
 }
 
-/* 🔹 Subcomponentes auxiliares */
 function InfoItem({
   label,
   children,
@@ -199,8 +195,6 @@ function StatusBadge({ status }: { status: string }) {
   const color = colorMap[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
   return <Badge className={color}>{status}</Badge>;
 }
-
-/* 🧾 Botón de impresión — este sí es Client Component */
 import dynamic from "next/dynamic";
 const ClientPrintButton = dynamic(
   () => import("./print-button").then((m) => m.ClientPrintButton),

@@ -35,15 +35,12 @@ export default async function EmployeesPage({
     p_store_id: storeId,
   });
 
-  console.log(empData);
-
   employees = empData ?? [];
 
   const hasEmployees = employees?.length! > 0;
 
   return (
     <div className="space-y-6">
-      {/* Header con título y CTA */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold">Empleados</h1>
@@ -57,7 +54,6 @@ export default async function EmployeesPage({
         </CreateEmployeeModal>
       </div>
 
-      {/* Tabla o estado vacío */}
       {hasEmployees ? (
         <DataTable columns={columns} data={employees || []} />
       ) : (

@@ -43,9 +43,7 @@ export function CartItemCard({
 
   return (
     <div className="group relative bg-card border rounded-md p-3 transition-all duration-200">
-      {/* Header: Image, Name, and Delete Button */}
       <div className="flex items-start gap-3 mb-3">
-        {/* Compact Product Image */}
         <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
           {item.image ? (
             <Image
@@ -60,7 +58,6 @@ export function CartItemCard({
           )}
         </div>
 
-        {/* Product Name and Category */}
         <div className="flex-1 min-w-0">
           <h4 className="font-semibold text-sm text-foreground leading-tight line-clamp-2">
             {item.name}
@@ -69,8 +66,6 @@ export function CartItemCard({
             {item.category}
           </p>
         </div>
-
-        {/* Delete Button */}
         <Button
           variant="ghost"
           size="sm"
@@ -81,12 +76,10 @@ export function CartItemCard({
         </Button>
       </div>
 
-      {/* SKU and Barcode - Compact */}
       <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3 pb-3 border-b border-border/50">
         <span className="truncate">{item.barcode}</span>
       </div>
 
-      {/* Price per unit */}
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">Precio unitario</span>
         <span className="text-sm font-medium text-foreground tabular-nums">
@@ -94,7 +87,6 @@ export function CartItemCard({
         </span>
       </div>
 
-      {/* Quantity Controls - Full Width */}
       <div className="flex items-center justify-between gap-3 mb-3">
         <span className="text-xs text-muted-foreground">Cantidad</span>
         <div className="flex items-center gap-1.5 bg-muted/50 rounded-md p-0.5">
@@ -129,7 +121,6 @@ export function CartItemCard({
         </div>
       </div>
 
-      {/* Total Price - Prominent */}
       <div className="flex items-center justify-between pt-3 border-t border-border/50">
         <div className="flex flex-col">
           <span className="text-xs font-medium text-foreground">Total</span>

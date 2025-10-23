@@ -55,7 +55,7 @@ export function EditProductDialog({
       price: product.price,
       sku: product.sku ?? "",
       cost_price: product.cost_price ?? 0,
-      tax: product.tax ?? 0, // ✅ arreglado
+      tax: product.tax ?? 0,
       barcode: product.barcode ?? "",
     },
   });
@@ -96,7 +96,6 @@ export function EditProductDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Nombre */}
               <FormField
                 control={form.control}
                 name="name"
@@ -111,7 +110,6 @@ export function EditProductDialog({
                 )}
               />
 
-              {/* Precio */}
               <FormField
                 control={form.control}
                 name="price"
@@ -131,7 +129,6 @@ export function EditProductDialog({
                 )}
               />
 
-              {/* SKU */}
               <FormField
                 control={form.control}
                 name="sku"
@@ -151,7 +148,6 @@ export function EditProductDialog({
                 )}
               />
 
-              {/* Costo */}
               <FormField
                 control={form.control}
                 name="cost_price"
@@ -176,7 +172,6 @@ export function EditProductDialog({
                 )}
               />
 
-              {/* Código de barras */}
               <FormField
                 control={form.control}
                 name="barcode"
@@ -196,7 +191,6 @@ export function EditProductDialog({
                 )}
               />
 
-              {/* Impuesto */}
               <FormField
                 control={form.control}
                 name="tax"

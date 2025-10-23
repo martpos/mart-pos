@@ -29,7 +29,7 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  totalCount: number; // total de registros en el backend
+  totalCount: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -49,7 +49,6 @@ export function DataTable<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
   });
 
-  // 🔄 Manejadores de paginación
   const handlePagination = (newOffset: number) => {
     const params = new URLSearchParams(searchParams);
     params.set("limit", limit.toString());
@@ -60,7 +59,7 @@ export function DataTable<TData, TValue>({
   const handleChangeLimit = (newLimit: number) => {
     const params = new URLSearchParams(searchParams);
     params.set("limit", newLimit.toString());
-    params.set("offset", "0"); // resetear paginación al cambiar tamaño
+    params.set("offset", "0");
     router.push(`?${params.toString()}`);
   };
 
@@ -71,7 +70,6 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-4">
-      {/* 📋 Tabla */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -119,9 +117,7 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {/* 🔄 Controles de paginación */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-        {/* 🔢 Selector de filas por página */}
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Mostrar</span>
           <Select
@@ -142,7 +138,6 @@ export function DataTable<TData, TValue>({
           <span className="text-sm text-muted-foreground">por página</span>
         </div>
 
-        {/* 📄 Info y navegación */}
         <div className="flex items-center gap-3">
           <Button
             variant="outline"

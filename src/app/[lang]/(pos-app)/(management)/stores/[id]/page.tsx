@@ -11,7 +11,6 @@ export default async function StoreDashboardPage({
   const supabase = await createServer();
   const { id: storeId } = await params;
 
-  // 📊 Fetch monthly sales comparison RPC
   const { data: monthlySummary, error: summaryError } = await supabase.rpc(
     "get_monthly_sales_comparison",
     { p_store_id: storeId }
@@ -23,7 +22,6 @@ export default async function StoreDashboardPage({
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">
           Store Dashboard
@@ -33,7 +31,6 @@ export default async function StoreDashboardPage({
         </p>
       </div>
 
-      {/* Monthly Performance Section */}
       {monthlySummary && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <MetricCard
@@ -76,7 +73,6 @@ export default async function StoreDashboardPage({
   );
 }
 
-/* ---------- Metric Card for Monthly Summary ---------- */
 function MetricCard({
   title,
   value,

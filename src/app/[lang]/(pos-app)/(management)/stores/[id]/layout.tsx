@@ -1,7 +1,7 @@
 import { createServer } from "@/lib/supabase/server";
 import { LayoutUI } from "./components/layout-ui";
 import { HideOnPath } from "@/components/hide-on-path";
-import { StoreDeactivatedCard } from "./components/StoreDeactivatedCard";
+import { StoreDeactivatedCard } from "./components/store-deactivated-card";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -19,7 +19,6 @@ export default async function StoreLayout({
   const supabase = await createServer();
   const { id: storeId, lang } = await params;
 
-  // 🧩 Llamada segura vía RPC
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: storeId }
@@ -42,8 +41,6 @@ export default async function StoreLayout({
       </div>
     );
   }
-
-  // ✅ Render principal si todo va bien
 
   return (
     <HideOnPath

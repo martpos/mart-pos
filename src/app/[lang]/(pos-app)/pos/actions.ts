@@ -25,7 +25,6 @@ export async function openCashSessionAction({
     throw new Error(error.message);
   }
 
-  // Opcional: revalida la ruta POS
   revalidatePath("/pos");
 
   return { success: true };
@@ -51,7 +50,6 @@ export async function closeCashSessionAction({
   });
 
   if (error) {
-    console.error("❌ Error cerrando caja:", error);
     throw new Error(error.message);
   }
 

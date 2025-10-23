@@ -6,11 +6,8 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       disallow: [
-        "/dashboard",
         "/pos",
         "/api",
-        "/cash-register",
-        "/inventory",
         "/error",
         "/update-password",
         "/password_reset",

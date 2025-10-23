@@ -1,4 +1,3 @@
-// /settings/page.tsx
 import { createServer } from "@/lib/supabase/server";
 import StoreSettingsCard from "./_components/store-settings-card";
 import {
@@ -62,7 +61,6 @@ export default async function PageSettingsStore({
 
   return (
     <div className="space-y-6 p-4 py-6 md:px-16 md:py-10">
-      {/* 🔙 Botón de regreso */}
       <div>
         <Button asChild variant="outline" size="sm">
           <Link href={`/stores/${storeId}`}>
@@ -72,7 +70,6 @@ export default async function PageSettingsStore({
         </Button>
       </div>
 
-      {/* 🛠️ Encabezado de la sección */}
       <div>
         <h1 className="text-2xl font-semibold">Configuración de la Tienda</h1>
         <p className="text-muted-foreground text-sm">

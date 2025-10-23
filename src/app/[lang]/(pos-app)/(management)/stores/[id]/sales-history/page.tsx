@@ -1,7 +1,7 @@
 import { createServer } from "@/lib/supabase/server";
 import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
-import { ErrorToastHandler } from "./_components/ErrorToastHandler";
+import { ErrorToastHandler } from "./_components/error-toast-handler";
 import Filters from "./_components/filters";
 
 export default async function SalesHistoryPage({
@@ -60,13 +60,10 @@ export default async function SalesHistoryPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Historial de Ventas</h1>
-
-        {/* 🧾 Descripción contextual */}
         <p className="text-muted-foreground">
           Aquí puedes consultar el historial completo de ventas realizadas en
           esta tienda.
         </p>
-
         {error && <ErrorToastHandler message={error.message} />}
       </div>
       <Filters
@@ -75,7 +72,6 @@ export default async function SalesHistoryPage({
         initialStatus={status || ""}
         initialEmployeeId={employeeId || ""}
       />
-
       <DataTable
         totalCount={data ? data[0]?.total_count : 0}
         columns={columns}

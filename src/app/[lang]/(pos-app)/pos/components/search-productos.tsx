@@ -65,7 +65,6 @@ export default function SearchProductos({
 
   const { addItem } = useCartStore();
 
-  // 📦 Buscar productos desde Supabase
   const fetchProducts = useCallback(
     async (term?: string) => {
       const query = term ?? (mode === "scan" ? scanValue : searchValue);
@@ -96,7 +95,6 @@ export default function SearchProductos({
     [storeId, mode, scanValue, searchValue, supabase]
   );
 
-  // 🧠 Ejecutar búsqueda automática si autoSearch está activado
   useEffect(() => {
     if (autoSearch === "on") {
       const query = mode === "scan" ? scanValue : searchValue;
@@ -104,23 +102,20 @@ export default function SearchProductos({
       if (query && query.trim() !== "") {
         console.log("🔍 AutoSearch activado: buscando automáticamente...");
         fetchProducts(query);
-        // 🔕 Desactivar autoSearch después de buscar
         setAutoSearch("off");
       }
     }
   }, [autoSearch, mode, scanValue, searchValue, fetchProducts, setAutoSearch]);
 
-  // 🔄 Buscar automáticamente en modo escáner
   useEffect(() => {
     if (mode === "scan" && scanValue?.trim() !== "") {
       const delay = setTimeout(() => {
         fetchProducts(scanValue ?? "");
-      }, 300); // debounce corto
+      }, 300);
       return () => clearTimeout(delay);
     }
-  }, [scanValue, mode, storeId]);
+  }, [scanValue, mode, storeId, fetchProducts]);
 
-  // 🧹 Limpiar resultados cuando el input esté vacío en modo búsqueda
   useEffect(() => {
     if (mode === "search" && searchValue?.trim() === "") {
       setProducts([]);
@@ -137,7 +132,6 @@ export default function SearchProductos({
     }
   }, [scanValue, mode]);
 
-  // ✅ Auto agregar en modo escáner si hay un solo producto
   useEffect(() => {
     if (
       mode === "scan" &&
@@ -176,13 +170,11 @@ export default function SearchProductos({
   return (
     <div className="flex flex-col h-full">
       <div className="flex px-7 items-center justify-between">
-        {/* 📍 Título */}
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
           POS
           <Badge variant={"secondary"}>{cashRegisterName}</Badge>
         </h1>
 
-        {/* ⚙️ Barra de acciones */}
         <div className="flex items-center gap-2 sm:gap-3">
           <TooltipProvider>
             <div className="flex items-center gap-4">
@@ -209,7 +201,6 @@ export default function SearchProductos({
                 </Tooltip>
               )}
 
-              {/* 🔁 Cambiar modo */}
               <div className="flex items-center gap-1 rounded-lg border border-border">
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -248,7 +239,6 @@ export default function SearchProductos({
         </div>
       </div>
 
-      {/* 🔎 Campo de búsqueda / escaneo */}
       <div className="px-7 mt-4">
         <InputGroup>
           <InputGroupInput
@@ -295,7 +285,6 @@ export default function SearchProductos({
         </InputGroup>
       </div>
 
-      {/* 📦 Resultados */}
       <div className="flex-1 px-7 py-3 overflow-y-auto mt-6">
         {!isLoading && !searchValue && !scanValue && products.length === 0 && (
           <Empty>
@@ -335,15 +324,13 @@ export default function SearchProductos({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {products
-                // 🧮 Primero ordenamos: los que tienen stock > 0 van antes
                 .sort((a, b) => {
                   const stockA = a.on_hand ?? 0;
                   const stockB = b.on_hand ?? 0;
-                  if (stockA === 0 && stockB > 0) return 1; // a después
-                  if (stockA > 0 && stockB === 0) return -1; // a antes
-                  return 0; // mantener el orden relativo
+                  if (stockA === 0 && stockB > 0) return 1;
+                  if (stockA > 0 && stockB === 0) return -1;
+                  return 0;
                 })
-                // 🧱 Luego renderizamos normalmente
                 .map((product) => (
                   <ProductCard
                     key={product.id}

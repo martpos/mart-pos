@@ -20,9 +20,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { ChangeRoleDialog } from "./ChangeRoleDialog";
-import { EditEmployeeDialog } from "./EditEmployeeDialog";
-import { ToggleEmployeeStatusDialog } from "./ToggleEmployeeStatusDialog";
+import { ChangeRoleDialog } from "./change-role-dialog";
+import { EditEmployeeDialog } from "./edit-employee-dialog";
+import { ToggleEmployeeStatusDialog } from "./toggle-employee-status-dialog";
 
 export type Employee = {
   id: string;

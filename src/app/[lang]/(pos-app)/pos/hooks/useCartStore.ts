@@ -17,7 +17,7 @@ export interface CartItem {
 }
 
 interface CartState {
-  items: Record<string, CartItem[]>; // 🔹 agrupado por caja
+  items: Record<string, CartItem[]>;
   addItem: (cashRegisterId: string, item: CartItem) => void;
   removeItem: (cashRegisterId: string, id: string) => void;
   updateQuantity: (
@@ -32,13 +32,10 @@ interface CartState {
   total: (cashRegisterId: string) => number;
 }
 
-/**
- * ✅ Un solo store global con persistencia de todos los carritos (por caja)
- */
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
-      items: {}, // { [cashRegisterId]: CartItem[] }
+      items: {},
 
       getItems: (cashRegisterId) => get().items[cashRegisterId] || [],
 
@@ -148,7 +145,7 @@ export const useCartStore = create<CartState>()(
         get().subtotal(cashRegisterId) + get().tax(cashRegisterId),
     }),
     {
-      name: "mart-pos-carts", // 💾 un solo objeto persistente
+      name: "mart-pos-carts",
     }
   )
 );

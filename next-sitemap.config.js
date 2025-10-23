@@ -7,7 +7,7 @@ module.exports = {
   },
   transform: async (config, path) => {
     return {
-      loc: `${config.siteUrl}${path}`,
+      loc: `${config.siteUrl}/en${path}`,
       lastmod: new Date().toISOString(),
       alternateRefs: [
         {

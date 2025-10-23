@@ -11,7 +11,7 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import { DataTable } from "./_components/data-table";
-import { CreateCashRegisterDialog } from "./_components/CreateCashRegisterDialog";
+import { CreateCashRegisterDialog } from "./_components/create-cash-register-dialog";
 
 export default async function CashRegistersPage({
   params,
@@ -68,7 +68,6 @@ export default async function CashRegistersPage({
 
   return (
     <div className="space-y-6">
-      {/* Header con título y CTA */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold">Cajas registradoras</h1>
@@ -82,7 +81,6 @@ export default async function CashRegistersPage({
         </CreateCashRegisterDialog>
       </div>
 
-      {/* Tabla con datos */}
       <DataTable columns={columns} data={cashRegisters} />
     </div>
   );

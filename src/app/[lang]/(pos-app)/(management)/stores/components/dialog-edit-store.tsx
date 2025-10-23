@@ -27,7 +27,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 
-// Esquema de validación con zod
 const storeSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres."),
   legal_name: z.string().optional(),
@@ -44,7 +43,7 @@ const storeSchema = z.object({
 type StoreFormValues = z.infer<typeof storeSchema>;
 
 interface DialogEditStoreProps {
-  store: any; // Puedes tipar con tu interfaz de Store
+  store: any;
   children: React.ReactNode;
   onSuccess?: () => void;
 }

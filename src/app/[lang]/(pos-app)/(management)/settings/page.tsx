@@ -17,7 +17,6 @@ export default async function SettingsPage() {
   return (
     <div className="min-h-screen w-full bg-background">
       <div className="px-4 py-12 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="mb-12">
           <h1 className="text-2xl font-bold text-foreground mb-2">
             Configuración
@@ -27,7 +26,6 @@ export default async function SettingsPage() {
           </p>
         </div>
 
-        {/* Settings Sections */}
         <div className="space-y-6 w-full">
           <Card>
             <CardContent>

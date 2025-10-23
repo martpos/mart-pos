@@ -1,4 +1,3 @@
-// app/(pos-app)/billing/plans/page.tsx
 import plans from "../plans-test.json";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,8 +5,8 @@ import { AlertCircle } from "lucide-react";
 import { createCheckoutSession, getActivePlan } from "../actions";
 
 export default async function BillingPlans() {
-    const { data: plan } = await getActivePlan();
-   const activePlan = plan ?? null;
+  const { data: plan } = await getActivePlan();
+  const activePlan = plan ?? null;
 
   return (
     <div>
@@ -74,7 +73,6 @@ export default async function BillingPlans() {
                 )}
               </form>
 
-              {/* Mostrar aviso de prorrateo si hay upgrade */}
               {isUpgrade && (
                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" /> Se aplicará prorrateo

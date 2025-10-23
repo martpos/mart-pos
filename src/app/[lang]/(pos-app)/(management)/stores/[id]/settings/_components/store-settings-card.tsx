@@ -88,7 +88,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
             onSubmit={form.handleSubmit(onSubmit)}
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            {/* Grupo 1 */}
             <div className="space-y-4">
               <FormField
                 name="name"
@@ -139,7 +138,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               />
             </div>
 
-            {/* Grupo 2 */}
             <div className="space-y-4">
               <FormField
                 name="address"
@@ -173,7 +171,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               />
             </div>
 
-            {/* Grupo 3 */}
             <div className="space-y-4">
               <FormField
                 name="city"
@@ -204,7 +201,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               />
             </div>
 
-            {/* Grupo 4 */}
             <div className="space-y-4">
               <FormField
                 name="currency_code"
@@ -240,7 +236,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               />
             </div>
 
-            {/* Botón */}
             <div className="col-span-full flex pt-4">
               <Button type="submit">Guardar cambios</Button>
             </div>

@@ -39,7 +39,6 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
 
   return (
     <div className="h-full w-full overflow-hidden space-y-8 p-4 py-6 md:px-16 md:py-10">
-      {/* 🔹 Header tienda */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {singleStore.logo_url ? (
@@ -77,7 +76,6 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
         </div>
       </div>
 
-      {/* 🔹 Información general */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
         <StoreInfo
           icon={<IconBuildingStore className="h-4 w-4" />}
@@ -133,14 +131,12 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
 
       <Separator />
 
-      {/* 🔹 Navegación contextual */}
       <StoreNav storeId={singleStore.id} singleStore={singleStore} />
       {children}
     </div>
   );
 }
 
-// Componente auxiliar
 function StoreInfo({
   icon,
   label,

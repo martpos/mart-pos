@@ -24,12 +24,10 @@ interface StoreInfoProps {
 export function StoreInfo({ store, currentEmployee }: StoreInfoProps) {
   return (
     <div className={cn("flex items-center gap-3")}>
-      {/* 🏬 Logo o ícono de tienda */}
       <div className="flex items-center justify-center bg-secondary/60 rounded-md size-10">
         <Store className="h-5 w-5 text-muted-foreground" />
       </div>
 
-      {/* 🏪 Información de la tienda */}
       <div className="flex flex-col">
         <span className="font-semibold text-sm text-foreground">
           {store?.name || "Tienda sin nombre"} - {store.currency_code}

@@ -176,7 +176,6 @@ export function SidebarRight({
         </div>
       </SidebarHeader>
 
-      {/* 🛒 Lista de productos */}
       <SidebarContent className="flex-1 overflow-auto">
         <div
           className={clsx("", {
@@ -225,7 +224,6 @@ export function SidebarRight({
         </div>
       </SidebarContent>
 
-      {/* 🧮 Totales */}
       <SidebarFooter className="p-4 space-y-2 border-t">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">

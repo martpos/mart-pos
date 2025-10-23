@@ -1,4 +1,3 @@
-// middleware.ts
 import { NextRequest } from "next/server";
 import { intlMiddleware } from "@/lib/middleware/intl";
 import { updateSession } from "@/lib/supabase/middleware";

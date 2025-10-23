@@ -82,7 +82,6 @@ export function OpenSessionView({
 
   return (
     <div className="relative flex flex-col items-center justify-center h-screen w-full px-4">
-      {/* 🔙 Botón para regresar */}
       <div className="absolute top-4 left-4">
         <Button
           variant="ghost"
@@ -113,7 +112,6 @@ export function OpenSessionView({
         </EmptyContent>
       </Empty>
 
-      {/* 🪟 Modal de apertura */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

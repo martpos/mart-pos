@@ -1,24 +1,21 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "framer-motion";
 import { ArrowRightIcon, Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatedShinyText } from "../magicui/animated-shiny-text";
-import { leadsAction } from "@/actions/leads.action";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 import { LineShadowText } from "../magicui/line-shadow-text";
 import { Input } from "../ui/input";
-import { useTranslation } from "react-i18next";
-import { siteConfig } from "@/lib/site-config/site-config-en";
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -120,46 +117,7 @@ function HeroCTA() {
         <div className="flex flex-col w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full *:not-first:mt-2">
             <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(async (values) => {
-                  setIsLoading(true);
-                  const parsed = formSchema.safeParse(values);
-                  if (!parsed.success) {
-                    toast.error(parsed.error.errors[0].message);
-                    setIsLoading(false);
-                    return;
-                  }
-
-                  const response = await leadsAction(values.email);
-
-                  if (response?.data) {
-                    try {
-                      await fetch(`${siteConfig.url}/es/api/send-welcome`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email: values.email }),
-                      });
-                    } catch (error) {
-                      console.error("Error sending welcome email:", error);
-                    }
-
-                    toast.success(toastT("form.success"));
-                    form.reset();
-                    setIsLoading(false);
-                    return;
-                  }
-
-                  if (response?.error?.code === "23505") {
-                    toast.success(toastT("form.already"));
-                    setIsLoading(false);
-                    return;
-                  }
-
-                  toast.error(toastT("form.error"));
-                  setIsLoading(false);
-                })}
-                className="flex max-md:flex-col w-full gap-2"
-              >
+              <form className="flex max-md:flex-col w-full gap-2">
                 <FormField
                   control={form.control}
                   name="email"

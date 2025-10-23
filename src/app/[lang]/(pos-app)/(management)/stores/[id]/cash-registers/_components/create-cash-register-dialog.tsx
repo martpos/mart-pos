@@ -30,7 +30,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-// ✅ Validación con Zod
 const schema = z.object({
   name: z.string().min(2, "El nombre es obligatorio"),
   pin: z.string().length(4, "El PIN debe tener exactamente 4 dígitos"),
@@ -98,7 +97,6 @@ export function CreateCashRegisterDialog({
 
         <Form {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 py-2">
-            {/* 🏷 Nombre */}
             <FormField
               control={control}
               name="name"
@@ -116,7 +114,6 @@ export function CreateCashRegisterDialog({
               )}
             />
 
-            {/* 🔐 PIN */}
             <FormField
               control={control}
               name="pin"
@@ -144,7 +141,6 @@ export function CreateCashRegisterDialog({
               )}
             />
 
-            {/* Guardar */}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Creando..." : "Guardar caja"}
             </Button>

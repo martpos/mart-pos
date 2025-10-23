@@ -92,7 +92,6 @@ export default function Filters({
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-        {/* 🗓 Rango de fechas */}
         <div className="w-full">
           <label className="block text-sm font-medium mb-1">
             Rango de Fechas
@@ -119,7 +118,6 @@ export default function Filters({
           </Popover>
         </div>
 
-        {/* 📋 Estado */}
         <div className="w-full">
           <label className="block text-sm font-medium mb-1">Estado</label>
           <Select
@@ -139,7 +137,6 @@ export default function Filters({
           </Select>
         </div>
 
-        {/* 🔍 Tipo de búsqueda + Input dinámico */}
         <div className="w-full">
           <label className="block text-sm font-medium mb-1">Buscar por</label>
           <Select
@@ -174,7 +171,6 @@ export default function Filters({
           </div>
         </div>
 
-        {/* Botones */}
         <div className="flex gap-2 justify-end mt-4 md:mt-0">
           <Button onClick={applyFilters}>Filtrar</Button>
           <Button variant="secondary" onClick={resetFilters}>

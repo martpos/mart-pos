@@ -71,9 +71,7 @@ export function CartItemCardCompact({
         )}
       </div>
 
-      {/* Product Info & Controls */}
       <div className="flex-1 min-w-0 flex flex-col gap-1">
-        {/* Name and Remove Button */}
         <div className="flex items-start justify-between gap-1">
           <h4 className="text-sm font-medium leading-tight truncate flex-1">
             {item.name}
@@ -88,9 +86,7 @@ export function CartItemCardCompact({
           </Button>
         </div>
 
-        {/* Quantity Controls and Prices */}
         <div className="flex items-center justify-between gap-2">
-          {/* Quantity Controls */}
           <div className="flex items-center gap-1 bg-muted rounded">
             <Button
               variant="ghost"
@@ -113,7 +109,6 @@ export function CartItemCardCompact({
             </Button>
           </div>
 
-          {/* Prices */}
           <div className="flex items-center gap-2 text-xs">
             <span className="text-muted-foreground">
               {formatCurrency(item.price, currency!, locale!)}

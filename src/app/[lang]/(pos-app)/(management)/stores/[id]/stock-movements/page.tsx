@@ -1,27 +1,28 @@
 import { createServer } from "@/lib/supabase/server";
-import { DataTable } from "./_components/DataTable";
-import StockFilters from "./_components/StockFilters";
+import { DataTable } from "./_components/data-table";
+import StockFilters from "./_components/stock-filters";
 import { columns } from "./_components/columns";
 
 export default async function StockPage({
   searchParams,
   params,
 }: {
-  searchParams: { [key: string]: string | undefined };
-  params: { id: string };
+  searchParams: Promise<{ [key: string]: string | undefined }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { id: storeId } = params;
+  const { id: storeId } = await params;
+  const searchParamsResolved = await searchParams;
 
   const supabase = await createServer();
 
-  const type = searchParams.type || null;
-  const from = searchParams.start || null;
-  const to = searchParams.end || null;
-  const productId = searchParams.productId || null;
-  const minQty = searchParams.minQty || null;
-  const maxQty = searchParams.maxQty || null;
-  const limit = Number(searchParams.limit) || 10;
-  const offset = Number(searchParams.offset) || 0;
+  const type = searchParamsResolved.type || null;
+  const from = searchParamsResolved.start || null;
+  const to = searchParamsResolved.end || null;
+  const productId = searchParamsResolved.productId || null;
+  const minQty = searchParamsResolved.minQty || null;
+  const maxQty = searchParamsResolved.maxQty || null;
+  const limit = Number(searchParamsResolved.limit) || 10;
+  const offset = Number(searchParamsResolved.offset) || 0;
 
   if (!storeId) {
     return (
@@ -31,7 +32,6 @@ export default async function StockPage({
     );
   }
 
-  // 🚀 Llamada al RPC con paginación real
   const { data, error } = await supabase.rpc("get_stock_movements", {
     p_store_id: storeId,
     p_type: type,
@@ -45,7 +45,6 @@ export default async function StockPage({
   });
 
   if (error) {
-    console.error(error);
     return (
       <div className="p-6 text-center text-red-600">
         Error al cargar movimientos de stock: {error.message}
@@ -53,7 +52,6 @@ export default async function StockPage({
     );
   }
 
-  // 🧮 Calcular conteo total y datos
   const totalCount = data?.[0]?.total_count || 0;
   const records = data || [];
 
@@ -61,7 +59,6 @@ export default async function StockPage({
     <div className="flex flex-col w-full gap-6">
       <h1 className="text-2xl font-semibold">Movimientos de Stock</h1>
 
-      {/* Filtros */}
       <StockFilters
         initialType={type || ""}
         initialStart={from || ""}
@@ -70,7 +67,6 @@ export default async function StockPage({
         storeId={storeId}
       />
 
-      {/* Tabla */}
       <DataTable columns={columns} data={records} totalCount={totalCount} />
     </div>
   );

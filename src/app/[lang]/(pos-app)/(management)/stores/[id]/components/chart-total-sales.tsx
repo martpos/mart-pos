@@ -80,9 +80,8 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
     if (isMobile) setTimeRange("7d");
   }, [isMobile]);
 
-  // 🧠 Format X-Axis labels dynamically based on time range
   const formatXAxisLabel = (value: string) => {
-    if (["1h"].includes(timeRange)) return value; // already HH:MM
+    if (["1h"].includes(timeRange)) return value;
     if (["1d"].includes(timeRange)) {
       const date = new Date(value);
       return date.toLocaleTimeString("en-US", {
@@ -97,7 +96,6 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
     });
   };
 
-  // 🧠 Chart title based on range
   const chartTitleMap: Record<string, string> = {
     "3m": "Total Sales (Last 3 Months)",
     "30d": "Total Sales (Last 30 Days)",
@@ -114,7 +112,6 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
           View total completed sales in different time intervals
         </CardDescription>
         <CardAction>
-          {/* Toggle Group for desktop */}
           <ToggleGroup
             type="single"
             value={timeRange}
@@ -129,7 +126,6 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
             <ToggleGroupItem value="1h">1H</ToggleGroupItem>
           </ToggleGroup>
 
-          {/* Select for mobile */}
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger
               className="flex w-40 @[767px]/card:hidden"

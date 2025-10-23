@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const basePages = [
     {
-      url: `${baseUrl}/`,
+      url: `${baseUrl}/en`,
       lastModified: now,
     },
     {
@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slug = post.slug;
     return [
       {
-        url: `${baseUrl}/blog/${slug}`,
+        url: `${baseUrl}/en/blog/${slug}`,
         lastModified: now,
       },
       {

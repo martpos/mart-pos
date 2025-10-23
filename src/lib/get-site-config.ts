@@ -10,6 +10,6 @@ export function getSiteConfig(locale: string) {
     case "en":
       return en;
     default:
-      return es; // fallback
+      return es;
   }
 }

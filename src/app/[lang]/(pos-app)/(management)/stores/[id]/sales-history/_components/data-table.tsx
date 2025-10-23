@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  totalCount: number; // total de items disponibles en el backend
+  totalCount: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -97,7 +97,6 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {/* Pagination Controls */}
       <div className="flex justify-between items-center">
         <Button
           variant="outline"

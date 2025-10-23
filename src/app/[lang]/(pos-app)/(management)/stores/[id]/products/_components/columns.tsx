@@ -21,16 +21,13 @@ import {
 } from "@tabler/icons-react";
 import { MoreHorizontal } from "lucide-react";
 
-import { EditProductDialog } from "./EditProductDialog";
-import { ToggleProductDialog } from "./ToggleProductDialog";
-import { DeleteProductDialog } from "./DeleteProductDialog";
-import { AddStockDialog } from "./AddStockDialog";
-import { RemoveStockDialog } from "./RemoveStockDialog";
-import { ViewStockDialog } from "./ViewStockDialog";
+import { EditProductDialog } from "./edit-product-dialog";
+import { ToggleProductDialog } from "./toggle-product-dialog";
+import { DeleteProductDialog } from "./delete-product-dialog";
+import { AddStockDialog } from "./add-stock-dialog";
+import { RemoveStockDialog } from "./remove-stock-dialog";
+import { ViewStockDialog } from "./view-stock-dialog";
 
-// =====================
-// 🔹 Tipado base (refleja la tabla completa)
-// =====================
 export type Product = {
   id: string;
   store_id: string;
@@ -46,9 +43,6 @@ export type Product = {
   updated_at: string;
 };
 
-// =====================
-// 📊 Columnas
-// =====================
 export const columns: ColumnDef<Product>[] = [
   {
     accessorKey: "name",
@@ -135,9 +129,6 @@ export const columns: ColumnDef<Product>[] = [
   },
 ];
 
-// =====================
-// ⚙️ Componente de acciones
-// =====================
 function CellAction(row: Product) {
   const product = row;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -160,7 +151,6 @@ function CellAction(row: Product) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
 
-          {/* ✏️ Editar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -171,7 +161,6 @@ function CellAction(row: Product) {
             <IconPencil className="mr-2 h-4 w-4" /> Editar producto
           </DropdownMenuItem>
 
-          {/* 🚫 Activar / Desactivar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -192,7 +181,6 @@ function CellAction(row: Product) {
 
           <DropdownMenuSeparator />
 
-          {/* 🗑 Eliminar */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -203,7 +191,6 @@ function CellAction(row: Product) {
           >
             <IconTrash className="mr-2 h-4 w-4" /> Eliminar
           </DropdownMenuItem>
-          {/* ➕ Agregar stock */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -214,7 +201,6 @@ function CellAction(row: Product) {
             <IconCircleCheck className="mr-2 h-4 w-4" /> Agregar stock
           </DropdownMenuItem>
 
-          {/* ➖ Quitar stock */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -225,7 +211,6 @@ function CellAction(row: Product) {
             <IconCircleOff className="mr-2 h-4 w-4" /> Quitar stock
           </DropdownMenuItem>
 
-          {/* 📦 Ver stock */}
           <DropdownMenuItem
             onSelect={(e) => {
               e.preventDefault();
@@ -238,7 +223,6 @@ function CellAction(row: Product) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* ✏️ Editar producto */}
       <EditProductDialog
         product={product}
         open={isEditDialogOpen}
@@ -248,7 +232,6 @@ function CellAction(row: Product) {
         }}
       />
 
-      {/* 🚫 Activar/Desactivar */}
       <ToggleProductDialog
         product={product}
         open={isToggleDialogOpen}
@@ -258,7 +241,6 @@ function CellAction(row: Product) {
         }}
       />
 
-      {/* 🗑 Eliminar */}
       <DeleteProductDialog
         product={product}
         open={isDeleteDialogOpen}

@@ -10,7 +10,6 @@ export async function POST(req: NextRequest) {
     );
 
   try {
-    // Verificar token
     const payload = jwt.verify(token, process.env.MARTPOS_INVITE_SECRET!);
     const invite = payload as {
       store_id: string;
@@ -21,15 +20,11 @@ export async function POST(req: NextRequest) {
 
     const supabase = await createServer();
 
-    // Crear empleado vinculado al usuario logueado
-    const { data: employeeId, error } = await supabase.rpc(
-      "accept_invitation",
-      {
-        p_store_id: invite.store_id,
-        p_role: invite.role,
-        p_full_name: invite.full_name,
-      }
-    );
+    const { error } = await supabase.rpc("accept_invitation", {
+      p_store_id: invite.store_id,
+      p_role: invite.role,
+      p_full_name: invite.full_name,
+    });
 
     if (error) {
       console.error("❌ Error aceptando invitación:", error.message);
@@ -38,14 +33,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log("✅ Invitación aceptada:", employeeId);
-
-    // Redirigir al dashboard o tienda
     return NextResponse.redirect(
       new URL(`/stores/${invite.store_id}/overview`, req.url)
     );
   } catch (err: any) {
-    console.error("⚠️ Token inválido:", err.message);
+    console.log(err);
     return NextResponse.redirect(
       new URL("/login?error=invalid_or_expired_token", req.url)
     );

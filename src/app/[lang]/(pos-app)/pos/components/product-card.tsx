@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Package, Hash, Barcode, Boxes } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AddStockModal } from "./AddStockModal"; // 👈 asegúrate de tener este modal (ver más abajo)
+import { AddStockModal } from "./add-stock-modal";
 
 interface Product {
   id: string;
@@ -21,10 +21,9 @@ interface Product {
 interface ProductCardProps {
   product: Product;
   onAddToCart: () => void;
-  // 🧩 Props necesarias para agregar stock
   storeId: string;
   cashRegisterId: string;
-  requirePin: boolean; // v_self.requieres_pin_cash_register (desde el contexto de usuario)
+  requirePin: boolean;
 }
 
 export function ProductCard({
@@ -34,7 +33,6 @@ export function ProductCard({
   cashRegisterId,
   requirePin,
 }: ProductCardProps) {
-  // Estado local para reflejar el cambio de stock tras el ajuste
   const [currentStock, setCurrentStock] = useState<number | undefined>(
     product.stock
   );
@@ -44,7 +42,6 @@ export function ProductCard({
     Number(currentStock) > 0 &&
     Number(currentStock) < 10;
 
-  // Control del modal de stock
   const [openStockModal, setOpenStockModal] = useState(false);
 
   return (
@@ -55,7 +52,6 @@ export function ProductCard({
         isOutOfStock && "opacity-70"
       )}
     >
-      {/* Stock Badge */}
       {typeof currentStock === "number" && (
         <div className="absolute top-3 right-3 z-10">
           {isOutOfStock ? (
@@ -74,7 +70,6 @@ export function ProductCard({
       )}
 
       <div className="p-5">
-        {/* Header Section */}
         <div className="mb-4">
           <div className="flex items-start gap-3 mb-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -93,7 +88,6 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Product Details */}
         <div className="space-y-2 mb-4 pb-4 border-b border-border/50">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Hash className="w-3.5 h-3.5 flex-shrink-0" />
@@ -105,7 +99,6 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Price and Action Section */}
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1">
@@ -118,7 +111,6 @@ export function ProductCard({
             </span>
           </div>
 
-          {/* Acción: Agregar al carrito o Agregar stock */}
           {isOutOfStock ? (
             <Button
               size="default"
@@ -143,7 +135,6 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Stock Indicator */}
         <div className="mt-3 pt-3 border-t border-border/50">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Disponible</span>
@@ -161,7 +152,6 @@ export function ProductCard({
         </div>
       </div>
 
-      {/* Modal para agregar stock (solo cuando está agotado) */}
       {isOutOfStock && (
         <AddStockModal
           open={openStockModal}

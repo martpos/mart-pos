@@ -62,7 +62,6 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Cantidad */}
           <div className="space-y-1">
             <Label htmlFor="qty">Cantidad a agregar</Label>
             <Input
@@ -76,7 +75,6 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
             />
           </div>
 
-          {/* Costo unitario */}
           <div className="space-y-1">
             <Label htmlFor="cost">Costo unitario</Label>
             <Input

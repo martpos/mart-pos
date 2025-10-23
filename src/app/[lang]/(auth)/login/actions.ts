@@ -1,4 +1,3 @@
-// actions.ts
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
@@ -24,8 +23,6 @@ export type LoginState = {
   actionHint?: string;
   type: "success" | "error" | "info";
 };
-
-//add zod for valid campus email and password
 
 const schema = zod.object({
   email: z

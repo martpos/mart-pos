@@ -15,7 +15,6 @@ import { IconBuildingStore } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 
-// Página principal
 export default async function StoresPage() {
   const supabase = await createServer();
 
@@ -42,7 +41,6 @@ export default async function StoresPage() {
 
   return (
     <div className="h-full w-full space-y-10 p-4 py-6 md:px-16 md:py-10">
-      {/* Header Principal */}
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight">
           Todas las tiendas
@@ -53,11 +51,9 @@ export default async function StoresPage() {
         </p>
       </div>
 
-      {/* Vista de una sola tienda */}
       {singleStore ? (
         <Card className="border">
           <CardContent className="p-6 space-y-6">
-            {/* Header con logo + nombre */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 {singleStore.logo_url ? (
@@ -87,7 +83,6 @@ export default async function StoresPage() {
               </Button>
             </div>
 
-            {/* Detalles */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <StoreDetail
                 icon={<Coins className="h-4 w-4" />}
@@ -127,7 +122,6 @@ export default async function StoresPage() {
           </CardContent>
         </Card>
       ) : (
-        // Vista de múltiples tiendas
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {stores.map((store) => (
             <Card
@@ -178,7 +172,6 @@ export default async function StoresPage() {
   );
 }
 
-// Detalles reutilizables
 function StoreDetail({
   icon,
   label,

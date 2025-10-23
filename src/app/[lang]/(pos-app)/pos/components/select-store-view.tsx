@@ -15,7 +15,7 @@ export function SelectStoreView({ stores }: { stores: any[] }) {
   return (
     <div className="flex flex-col items-center justify-center h-[80vh] space-y-8">
       <h2 className="text-2xl font-semibold text-center">
-        🏬 Selecciona una tienda
+        Selecciona una tienda
       </h2>
       <div className="grid gap-4 w-full max-w-md">
         {stores.map((store) => (

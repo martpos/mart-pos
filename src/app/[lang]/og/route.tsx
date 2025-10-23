@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
               top: "125px",
             }}
           >
-            {/* Título */}
+            {/* Title */}
             <div
               style={{
                 fontSize: "64px",
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
               {postTitle}
             </div>
 
-            {/* Nombre del sitio */}
+            {/* Name of sale */}
             <div
               style={{
                 fontSize: "16px",
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
             </div>
           </div>
 
-          {/* Imagen de fondo o producto */}
+          {/* Background image or product*/}
           <img
             src={`${siteConfig.url}/pos.png`}
             width={900}

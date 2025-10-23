@@ -32,7 +32,6 @@ export async function inviteEmployeeAction({
   let employeeCreated = false;
 
   try {
-    // 🧩 Validar si ya existe un empleado con ese email en la tienda
     const { data: exists, error: existsError } = await supabase
       .rpc("check_employee_exists_with_role", {
         p_store_id: storeId,
@@ -63,7 +62,6 @@ export async function inviteEmployeeAction({
       };
     }
 
-    // 2️⃣ Intentar crear el usuario
     const { data: newUser, error: createError } =
       await supabase_service_role.auth.admin.createUser({
         email,
@@ -71,7 +69,6 @@ export async function inviteEmployeeAction({
         email_confirm: true,
       });
 
-    // 🟢 Caso 1: usuario nuevo creado correctamente
     if (!createError && newUser?.user?.id) {
       authUserId = newUser.user.id;
 
@@ -95,13 +92,10 @@ export async function inviteEmployeeAction({
       }
     }
 
-    // 🔴 Caso 2: ya existía el usuario en Auth
-
     console.log(createError);
     if (createError?.code === "email_exists") {
       userExists = true;
 
-      // Creamos token de invitación sin buscar auth_user_id
       const token = jwt.sign(
         {
           store_id: storeId,
@@ -116,7 +110,6 @@ export async function inviteEmployeeAction({
 
       inviteUrl = `${siteConfig.url}/invite-employee?token=${token}`;
 
-      // ✉️ Enviar correo de invitación
       try {
         await resend.emails.send({
           from: "Mart POS <noreply@martpos.app>",
@@ -139,14 +132,12 @@ export async function inviteEmployeeAction({
       }
     }
 
-    // 3️⃣ Revalidar cache (no crítico)
     try {
       revalidatePath(`/stores/${storeId}/employees`);
     } catch {
       console.warn("⚠️ No se pudo revalidar ruta.");
     }
 
-    // 4️⃣ Resumen final
     if (employeeCreated) {
       return {
         type: "success",
@@ -166,7 +157,6 @@ export async function inviteEmployeeAction({
       message: ``,
     };
   } catch (err: any) {
-    console.error("❌ Error general:", err.message);
     return {
       type: "error",
       message: err.message || "Error inesperado al crear invitación.",

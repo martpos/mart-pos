@@ -1,12 +1,11 @@
 "use client";
 
 import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts"; // ✅ Importar fuentes necesarias
+import pdfFonts from "pdfmake/build/vfs_fonts";
 import JsBarcode from "jsbarcode";
 
-pdfMake.vfs = pdfFonts.vfs; // ✅ Cargar las fuentes en memoria
+pdfMake.vfs = pdfFonts.vfs;
 
-/* 🧹 Limpia cualquier texto de caracteres invisibles o ilegales */
 function clean(text: any): string {
   if (!text) return "";
   return String(text)
@@ -15,7 +14,6 @@ function clean(text: any): string {
     .replace(/[^\p{L}\p{N}\p{P}\p{Z}\p{S}]/gu, "");
 }
 
-/* 🧾 Genera un código de barras en base64 */
 function generateBarcodeBase64(value: string): string {
   const canvas = document.createElement("canvas");
   JsBarcode(canvas, value, {
@@ -28,7 +26,6 @@ function generateBarcodeBase64(value: string): string {
   return canvas.toDataURL("image/png");
 }
 
-/* ➖ Línea separadora en PDF */
 function separator() {
   return {
     canvas: [
@@ -46,10 +43,6 @@ function separator() {
   };
 }
 
-/**
- * 🧩 Genera un ticket térmico a partir de los datos proporcionados.
- * @param data Objeto con { sale, store, employee, items }
- */
 export async function printThermalTicket({
   sale,
   store,
@@ -66,7 +59,6 @@ export async function printThermalTicket({
   const barcodeImage = generateBarcodeBase64(clean(sale.id));
   const invoiceUrl = `https://martpos.app/invoice/${clean(sale.id)}`;
 
-  // 🧾 Productos
   const productLines = items.map((item: any) => {
     const name = clean(item.name).slice(0, 20);
     const qty = item.quantity;

@@ -73,7 +73,6 @@ export default function Page() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-16 space-y-10">
-      {/* === Header === */}
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">
           Búsqueda de Facturas
@@ -83,7 +82,6 @@ export default function Page() {
         </p>
       </div>
 
-      {/* === InputGroup (Search Field) === */}
       <div className="flex justify-center">
         <InputGroup className="w-full sm:max-w-md">
           <InputGroupInput
@@ -109,7 +107,6 @@ export default function Page() {
         </InputGroup>
       </div>
 
-      {/* === Empty/Error State === */}
       {!sale && error && (
         <Empty className="max-w-md mx-auto text-center">
           <EmptyHeader>
@@ -151,9 +148,7 @@ export default function Page() {
           </CardHeader>
 
           <CardContent className="space-y-10">
-            {/* === Info Section === */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
-              {/* === Información general === */}
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
                   Información general
@@ -176,7 +171,6 @@ export default function Page() {
                 </InfoItem>
               </div>
 
-              {/* === Empleado y caja === */}
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
                   Empleado y Caja
@@ -188,7 +182,6 @@ export default function Page() {
               </div>
             </div>
 
-            {/* === Sección Totales === */}
             <Separator />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
               <div className="space-y-4">
@@ -207,7 +200,6 @@ export default function Page() {
                 </InfoItem>
               </div>
 
-              {/* === Info adicional === */}
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
                   Información adicional
@@ -225,10 +217,8 @@ export default function Page() {
               </div>
             </div>
 
-            {/* === Divider === */}
             <Separator />
 
-            {/* === Items Table === */}
             <div className="space-y-3">
               <h3 className="text-base font-semibold text-gray-900">
                 Artículos vendidos
@@ -267,7 +257,7 @@ export default function Page() {
   );
 }
 
-export function InfoItem({
+function InfoItem({
   label,
   children,
 }: {
@@ -282,13 +272,12 @@ export function InfoItem({
   );
 }
 
-// StatusBadge.tsx
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { IconFileSearch } from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
 
-export function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status }: { status: string }) {
   const colorMap: Record<string, string> = {
     paid: "bg-green-100 text-green-800",
     pending: "bg-yellow-100 text-yellow-800",

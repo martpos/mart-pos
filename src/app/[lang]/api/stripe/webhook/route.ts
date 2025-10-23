@@ -14,7 +14,6 @@ export async function POST(req: NextRequest) {
   const body = await req.text();
 
   try {
-    // 🧾 Verificar firma del webhook
     const event = stripe.webhooks.constructEvent(
       body,
       sig!,
@@ -24,9 +23,6 @@ export async function POST(req: NextRequest) {
     const data = event.data.object as any;
     console.log("✅ [Webhook] Evento recibido:", event.type);
 
-    // ----------------------------------------
-    // 💰 INVOICE.PAID → solo para logging
-    // ----------------------------------------
     if (event.type === "invoice.paid") {
       console.log("💰 [Webhook] Factura pagada:", {
         invoiceId: data.id,
@@ -36,9 +32,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // ----------------------------------------
-    // 🧾 INVOICEITEM.CREATED → solo log
-    // ----------------------------------------
     if (event.type === "invoiceitem.created") {
       console.log("📄 [Webhook] Item de factura creado (prorrateo):", {
         id: data.id,
@@ -49,23 +42,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // ----------------------------------------
-    // 🆕 CUSTOMER.SUBSCRIPTION.CREATED → crear registro inicial
-    // ----------------------------------------
     if (event.type === "customer.subscription.created") {
       console.log("🆕 [Webhook] Nueva suscripción creada...");
-
-      
 
       const subscription = data;
       const items = subscription.items?.data || [];
 
-        if (subscription.status === "incomplete") {
-          console.log(
-            "⏸ [Webhook] Suscripción incompleta (checkout no completado). Ignorada."
-          );
-          return NextResponse.json({ received: true });
-        }
+      if (subscription.status === "incomplete") {
+        console.log(
+          "⏸ [Webhook] Suscripción incompleta (checkout no completado). Ignorada."
+        );
+        return NextResponse.json({ received: true });
+      }
 
       if (!items.length) {
         console.warn("⚠️ No hay items en la suscripción, se ignora.");
@@ -90,7 +78,6 @@ export async function POST(req: NextRequest) {
         status: subscription.status,
       });
 
-      // 🔍 Buscar plan correspondiente en Supabase
       const { data: planData, error: planError } = await supabase.rpc(
         "get_plan_by_price_id",
         { p_price_id: priceId }
@@ -103,7 +90,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Plan not found" }, { status: 400 });
       }
 
-      // 💾 Guardar en Supabase
       const { error: insertError } = await supabase.rpc(
         "upsert_subscription_stripe_json",
         {
@@ -130,9 +116,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // ----------------------------------------
-    // 🔁 CUSTOMER.SUBSCRIPTION.UPDATED → principal
-    // ----------------------------------------
     if (event.type === "customer.subscription.updated") {
       console.log("🔁 [Webhook] Actualizando suscripción...");
 
@@ -144,7 +127,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ received: true });
       }
 
-      // Tomar el último item (nuevo plan)
       const latestItem = items[items.length - 1];
       const priceId = latestItem.price?.id;
       const productId = latestItem.price?.product;
@@ -163,7 +145,6 @@ export async function POST(req: NextRequest) {
         status: subscription.status,
       });
 
-      // 🔍 Buscar el plan en Supabase
       const { data: planData, error: planError } = await supabase.rpc(
         "get_plan_by_price_id",
         { p_price_id: priceId }
@@ -176,7 +157,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Plan not found" }, { status: 400 });
       }
 
-      // 🔄 Actualizar suscripción en tu base de datos
       const { error: updateError } = await supabase.rpc(
         "upsert_subscription_stripe_json",
         {
@@ -199,7 +179,6 @@ export async function POST(req: NextRequest) {
         console.error("💥 Error actualizando suscripción:", updateError);
       else console.log("✅ Suscripción actualizada con éxito en Supabase");
 
-      // 🧹 (Opcional) eliminar items viejos
       if (items.length > 1) {
         const oldItems = items.slice(0, -1);
         for (const old of oldItems) {
@@ -215,9 +194,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // ----------------------------------------
-    // ❌ CUSTOMER.SUBSCRIPTION.DELETED → cancelación
-    // ----------------------------------------
     if (event.type === "customer.subscription.deleted") {
       console.log("🗑 [Webhook] Suscripción marcada como cancelada:", data.id);
 
@@ -239,7 +215,6 @@ export async function POST(req: NextRequest) {
         status: subscription.status,
       });
 
-      // 🔹 Solo actualizamos el estado, NO cambiamos a Free todavía
       const { error: updateError } = await supabase.rpc(
         "update_subscription_status",
         {
@@ -264,23 +239,19 @@ export async function POST(req: NextRequest) {
       const subscription = data;
 
       if (subscription.ended_at) {
-        // 🚨 Ahora sí: expiró realmente
         console.log("⛔️ [Webhook] Suscripción finalizada. Pasando a Free...");
 
         await supabase.rpc("update_subscription_status", {
           p_provider_subscription_id: subscription.id,
           p_status: "expired",
-          p_plan_id: "c35608bf-e60d-443a-a4fb-9901828abdde", // Free
+          p_plan_id: "c35608bf-e60d-443a-a4fb-9901828abdde", // Plan Free
         });
       } else {
-        // 👆 Todavía está activa, solo cancelada
         console.log(
           "🔁 [Webhook] Suscripción cancelada, pero aún vigente hasta el fin del periodo."
         );
       }
     }
-
-
 
     console.log("🏁 [Webhook] Evento procesado correctamente ✔️");
     return NextResponse.json({ received: true });

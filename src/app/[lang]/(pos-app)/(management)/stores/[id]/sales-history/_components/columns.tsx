@@ -11,8 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
-import { CancelSaleDialog } from "./CancelSaleDialog";
-import { ReturnSaleDialog } from "./ReturnSaleDialog";
+import { CancelSaleDialog } from "./cancel-sale-dialog";
+import { ReturnSaleDialog } from "./return-sale-dialog";
 
 export type Sale = {
   sale_id: string;

@@ -21,7 +21,6 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
   const supabase = createClient();
   const router = useRouter();
 
-  // Cargar stock actual
   useEffect(() => {
     if (!open) return;
     (async () => {
@@ -68,7 +67,6 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Stock actual */}
           <div className="text-sm text-muted-foreground">
             Stock disponible:{" "}
             <span className="font-semibold">
@@ -76,7 +74,6 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
             </span>
           </div>
 
-          {/* Cantidad a quitar */}
           <div>
             <Label htmlFor="qty">Cantidad a quitar</Label>
             <Input
@@ -98,7 +95,6 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
             </p>
           </div>
 
-          {/* Motivo */}
           <div>
             <Label htmlFor="reason">Motivo</Label>
             <Input
@@ -113,7 +109,6 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
             </p>
           </div>
 
-          {/* Acción */}
           <Button
             variant="destructive"
             onClick={handleRemoveStock}

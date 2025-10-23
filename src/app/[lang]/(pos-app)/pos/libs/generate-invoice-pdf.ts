@@ -53,7 +53,6 @@ export async function generateInvoicePDF(
   const invoiceUrl = `https://martpos.app/invoice/${sale.id}`;
   const barcodeImage = generateBarcodeBase64(sale.id);
 
-  // 🧾 Tabla de productos
   const tableBody = [
     [
       { text: "Producto", bold: true },
@@ -139,8 +138,8 @@ export async function generateInvoicePDF(
           body: tableBody,
         },
         layout: {
-          hLineWidth: () => 0.3, // 👈 líneas horizontales ultra finas
-          vLineWidth: () => 0.3, // 👈 líneas verticales también finas
+          hLineWidth: () => 0.3,
+          vLineWidth: () => 0.3,
           hLineColor: () => "#d4d4d4",
           vLineColor: () => "#d4d4d4",
           paddingTop: () => 4,
@@ -200,7 +199,6 @@ export async function generateInvoicePDF(
 
       { text: "\n\n¡Gracias por su compra!", style: "footer" },
 
-      // 🏁 Código de barras al final
       { text: "\n\n", margin: [0, 20, 0, 0] },
       {
         image: barcodeImage,

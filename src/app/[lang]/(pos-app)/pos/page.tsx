@@ -2,13 +2,13 @@
 
 import { SidebarInset } from "@/components/ui/sidebar";
 import { createServer } from "@/lib/supabase/server";
-import { OpenSessionView } from "./components/CashRegisterViews";
-import { Header } from "./components/Header";
-import { errorView, messageView } from "./components/Views";
+import { OpenSessionView } from "./components/cash-register-views";
+import { Header } from "./components/header";
+import { errorView, messageView } from "./components/views";
 import SearchProductos from "./components/search-productos";
 import { SidebarRight } from "./sidebar-right";
-import { SelectStoreView } from "./components/SelectStoreView";
-import { SelectCashRegisterView } from "./components/SelectCashRegisterView";
+import { SelectStoreView } from "./components/select-store-view";
+import { SelectCashRegisterView } from "./components/select-cash-register-view";
 
 export default async function Page({
   searchParams,
@@ -20,7 +20,6 @@ export default async function Page({
   const supabase = await createServer();
   const { lang } = await params;
 
-  // 🏬 1️⃣ Obtener tiendas del usuario
   const { data: stores, error: storesError } =
     await supabase.rpc("get_user_stores");
 
@@ -30,7 +29,6 @@ export default async function Page({
   if (!stores?.length)
     return messageView("No tienes tiendas asociadas a tu cuenta.");
 
-  // ✅ 2️⃣ Selección de tienda (si hay más de una)
   const { store: selectedStoreId } = await searchParams;
 
   if (!selectedStoreId && stores.length > 1) {
@@ -45,7 +43,6 @@ export default async function Page({
       "La tienda está desactivada. Contacta al administrador."
     );
 
-  // 👤 3️⃣ Empleado actual
   const { data: currentEmployee, error: employeeError } = await supabase.rpc(
     "current_employee_in_store",
     { p_store_id: activeStore.id }
@@ -61,7 +58,6 @@ export default async function Page({
       "Tu cuenta de empleado está desactivada. Contacta al administrador."
     );
 
-  // 💵 4️⃣ Cajas disponibles
   const { data: registers, error: registersError } = await supabase.rpc(
     "get_cash_registers_by_employee",
     { p_store_id: activeStore.id }
@@ -70,7 +66,6 @@ export default async function Page({
   if (registersError)
     return errorView(`Error cargando cajas: ${registersError.message}`);
 
-  // ✅ 5️⃣ Si el usuario tiene más de una caja y no ha seleccionado ninguna
   const { cj: selectedCashId } = await searchParams;
 
   if (!selectedCashId && registers.length > 1) {
@@ -80,7 +75,6 @@ export default async function Page({
   const activeCashRegister =
     registers.find((r: any) => r.id === selectedCashId) || registers[0];
 
-  // 🔓 6️⃣ Verificar sesión abierta
   const { data: openSession, error: sessionError } = await supabase.rpc(
     "get_open_cash_session",
     {
@@ -102,7 +96,6 @@ export default async function Page({
     );
   }
 
-  // ✅ 7️⃣ Render principal POS
   return (
     <>
       <SidebarInset className="h-screen overflow-hidden">
