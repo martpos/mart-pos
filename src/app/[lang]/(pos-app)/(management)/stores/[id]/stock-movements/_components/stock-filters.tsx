@@ -9,7 +9,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
@@ -86,13 +85,13 @@ export default function StockFilters({
     : "Selecciona rango";
 
   return (
-    <div className="flex justify-between items-end">
-      <div className="flex gap-4 items-end">
-        <div className="flex flex-col gap-2">
-          <Label>Producto ID</Label>
+    <div className="flex gap-4 items-end">
+      <div className="flex w-full gap-4 items-end">
+        <div className="flex w-full flex-col gap-2">
           <InputGroup>
             <InputGroupInput
-              placeholder="ID del producto"
+              className="w-full shadow-none"
+              placeholder="Name or ID product"
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
             />
@@ -103,7 +102,6 @@ export default function StockFilters({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-medium">Rango de Fechas</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -127,7 +125,6 @@ export default function StockFilters({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Tipo</Label>
           <Select
             value={type}
             onValueChange={(v) => (v === "null" ? setType("") : setType(v))}
@@ -145,24 +142,23 @@ export default function StockFilters({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Cantidad</Label>
           <ButtonGroup>
             <Input
-              className="max-w-[70px] shadow-none"
+              className="w-[70px] shadow-none"
               placeholder="Min"
               value={minQty}
               onChange={(e) => setMinQty(e.target.value)}
             />
             <Input
               placeholder="Max"
-              className="max-w-[70px] shadow-none"
+              className="w-[70px] shadow-none"
               value={maxQty}
               onChange={(e) => setMaxQty(e.target.value)}
             />
           </ButtonGroup>
         </div>
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex w-fit justify-end gap-2">
         <Button variant="secondary" onClick={resetFilters}>
           Limpiar
         </Button>
