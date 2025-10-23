@@ -6,13 +6,13 @@ export default async function BillingInvoices() {
   const invoices = await getInvoices();
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm">
-      <h2 className="text-xl font-semibold mb-4">📄 Historial de facturas</h2>
+    <div className="rounded-md">
+      <h2 className="text-xl font-semibold mb-4">Historial de facturas</h2>
 
       {invoices && invoices?.length === 0 ? (
         <p className="text-gray-500">Aún no tienes facturas.</p>
       ) : (
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
+        <table className="min-w-full divide-y text-sm">
           <thead>
             <tr className="text-gray-500">
               <th className="px-4 py-2 text-left">Fecha</th>
@@ -56,7 +56,7 @@ export default async function BillingInvoices() {
                     {inv.invoice_pdf && (
                       <a
                         href={inv.invoice_pdf}
-                        className="text-gray-600 hover:underline"
+                        className="text-muted-foreground hover:underline"
                       >
                         Descargar PDF
                       </a>

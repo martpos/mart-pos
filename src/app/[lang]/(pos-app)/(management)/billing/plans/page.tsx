@@ -10,7 +10,7 @@ export default async function BillingPlans() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-6">💡 Planes disponibles</h2>
+      <h2 className="text-xl font-semibold mb-6">Planes disponibles</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {plans.map((plan) => {
@@ -28,12 +28,12 @@ export default async function BillingPlans() {
           return (
             <div
               key={plan.id}
-              className={`relative rounded-2xl border shadow-sm hover:shadow-lg transition-all p-6 ${
+              className={`relative rounded-md border transition-all p-6 ${
                 isCurrentPlan ? "border-green-500" : "border-gray-200"
               }`}
             >
               {isCurrentPlan && (
-                <Badge className="absolute top-4 right-4 bg-green-500 text-white">
+                <Badge className="absolute top-4 right-4 bg-green-500 text-primary-foreground">
                   Actual
                 </Badge>
               )}

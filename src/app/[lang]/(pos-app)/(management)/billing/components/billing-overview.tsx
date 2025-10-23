@@ -42,7 +42,7 @@ export default async function BillingOverview() {
 
   if (error) {
     return (
-      <div className="bg-destructive/10 border border-destructive/20 text-destructive-foreground p-4 rounded-lg flex items-start gap-3">
+      <div className="bg-destructive/10 border border-destructive/20 text-destructive-foreground p-4 rounded-md flex items-start gap-3">
         <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
         <div>
           <p className="font-semibold text-sm">Error</p>
@@ -57,7 +57,7 @@ export default async function BillingOverview() {
 
   if (usageError) {
     return (
-      <div className="bg-warning/10 border border-warning/20 text-foreground p-4 rounded-lg flex items-start gap-3">
+      <div className="bg-warning/10 border border-warning/20 text-foreground p-4 rounded-md flex items-start gap-3">
         <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0 text-warning" />
         <div>
           <p className="font-semibold text-sm">Unable to load usage data</p>
@@ -77,7 +77,7 @@ export default async function BillingOverview() {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="bg-card border border-border rounded-xl p-6">
+      <div className="bg-card border border-border rounded-md p-6">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
           <div className="space-y-4 flex-1">
             <div className="flex items-center gap-3">
@@ -120,13 +120,6 @@ export default async function BillingOverview() {
           </div>
 
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="font-medium bg-transparent"
-            >
-              Ver detalles
-            </Button>
             <form action={cancelSubscription}>
               <Button
                 variant="ghost"
@@ -141,7 +134,7 @@ export default async function BillingOverview() {
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-xl p-6">
+      <div className="bg-card border border-border rounded-md p-6">
         <div className="flex items-center gap-2 mb-6">
           <TrendingUp className="w-5 h-5 text-muted-foreground" />
           <h3 className="text-lg font-semibold tracking-tight">Uso del plan</h3>
@@ -205,10 +198,7 @@ export default async function BillingOverview() {
                       {limit === null ? "∞" : limit?.toLocaleString()}
                     </span>
                     {isNearLimit && limit && (
-                      <Badge
-                        variant="outline"
-                        className="text-xs ml-1"
-                      >
+                      <Badge variant="outline" className="text-xs ml-1">
                         {percentage.toFixed(0)}%
                       </Badge>
                     )}
