@@ -12,11 +12,9 @@ import {
 import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export function StoreNav({
-  storeId,
-  singleStore,
-}: {
+interface StoreNavProps {
   storeId: string;
   singleStore: {
     id: string;
@@ -31,13 +29,16 @@ export function StoreNav({
     current_user_role: "owner" | "admin" | "cashier";
     tax_id?: string | null;
   };
-}) {
+}
+
+export function StoreNav({ storeId, singleStore }: StoreNavProps) {
   const pathname = usePathname();
   const lang = useCurrentLocale(i18nConfig);
   const userRole = singleStore.current_user_role;
 
   const links = [
     {
+      key: "dashboard",
       href: `/${lang}/stores/${storeId}`,
       label: "Dashboard",
       icon: <IconLayout className="h-4 w-4" />,
@@ -45,30 +46,35 @@ export function StoreNav({
       visibleFor: ["owner", "admin"],
     },
     {
+      key: "products",
       href: `/${lang}/stores/${storeId}/products`,
       label: "Productos",
       icon: <IconBox className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
     {
+      key: "employees",
       href: `/${lang}/stores/${storeId}/employees`,
       label: "Empleados",
       icon: <IconUsers className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
     {
+      key: "cash-registers",
       href: `/${lang}/stores/${storeId}/cash-registers`,
       label: "Cajas",
       icon: <IconCashRegister className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
     {
+      key: "sales-history",
       href: `/${lang}/stores/${storeId}/sales-history`,
       label: "Historial de ventas",
       icon: <IconInvoice className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
     {
+      key: "stock-movements",
       href: `/${lang}/stores/${storeId}/stock-movements`,
       label: "Stock movimientos",
       icon: <IconBrandStocktwits className="h-4 w-4" />,
@@ -80,31 +86,34 @@ export function StoreNav({
     link.visibleFor.includes(userRole)
   );
 
-  return (
-    <div className="">
-      <nav className="flex gap-4 overflow-x-auto scrollbar-none py-2">
-        {filteredLinks.map((link) => {
-          const isActive = link.exact
-            ? pathname === link.href
-            : pathname.startsWith(link.href);
+  const activeKey =
+    filteredLinks.find((link) =>
+      link.exact ? pathname === link.href : pathname.startsWith(link.href)
+    )?.key ?? "dashboard";
 
-          return (
+  return (
+    <Tabs
+      value={activeKey}
+      className="w-full bg-transparent overflow-x-auto scrollbar-none"
+    >
+      <TabsList className="flex justify-start gap-1 bg-transparent px-1 py-1 w-max">
+        {filteredLinks.map((link) => (
+          <TabsTrigger
+            key={link.key}
+            value={link.key}
+            asChild
+            className="data-[state=active]:shadow-none data-[state=active]:bg-muted w-fit data-[state=active]:text-primary text-muted-foreground hover:text-foreground transition-colors"
+          >
             <Link
-              key={link.href}
               href={link.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`group flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive
-                  ? "text-primary bg-muted"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
+              className="flex items-center gap-2 px-3 py-2 rounded-md"
             >
               {link.icon}
               <span>{link.label}</span>
             </Link>
-          );
-        })}
-      </nav>
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

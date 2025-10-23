@@ -10,6 +10,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { HeaderSection } from "../components/header-section";
 
 export default async function EmployeesPage({
   params,
@@ -42,12 +43,10 @@ export default async function EmployeesPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold">Empleados</h1>
-          <p className="text-sm text-muted-foreground">
-            Administra los usuarios que tienen acceso a esta tienda.
-          </p>
-        </div>
+        <HeaderSection
+          title="Empleados"
+          description=" Administra los usuarios que tienen acceso a esta tienda."
+        />
 
         <CreateEmployeeModal storeId={storeId}>
           <Button size="sm">+ Crear empleado</Button>

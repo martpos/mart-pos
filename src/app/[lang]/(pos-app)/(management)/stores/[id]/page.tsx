@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
 import { DollarSign, Package, Percent, TrendingUp } from "lucide-react";
 import { ChartBarInteractive } from "./components/chart-total-sales";
+import { HeaderSection } from "./components/header-section";
 
 export default async function StoreDashboardPage({
   params,
@@ -11,25 +12,17 @@ export default async function StoreDashboardPage({
   const supabase = await createServer();
   const { id: storeId } = await params;
 
-  const { data: monthlySummary, error: summaryError } = await supabase.rpc(
+  const { data: monthlySummary } = await supabase.rpc(
     "get_monthly_sales_comparison",
     { p_store_id: storeId }
   );
 
-  if (summaryError) {
-    console.error("Error fetching monthly summary:", summaryError);
-  }
-
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Store Dashboard
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          A quick glance at your store’s current status and performance.
-        </p>
-      </div>
+      <HeaderSection
+        title="Store Dashboard"
+        description=" A quick glance at your store’s current status and performance."
+      />
 
       {monthlySummary && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -92,11 +85,11 @@ function MetricCard({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-sans">{title}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold">{value}</p>
+        <p className="text-xl font-semibold">{value}</p>
         <p
           className={`text-sm font-medium ${
             positive ? "text-green-600" : "text-red-600"

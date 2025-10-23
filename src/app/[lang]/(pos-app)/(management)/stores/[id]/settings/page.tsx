@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import DesactiveStoreFormCard from "./_components/desactive-store-form-card";
+import { HeaderSection } from "../components/header-section";
 
 export default async function PageSettingsStore({
   params,
@@ -70,12 +71,10 @@ export default async function PageSettingsStore({
         </Button>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-semibold">Configuración de la Tienda</h1>
-        <p className="text-muted-foreground text-sm">
-          Modifica la información general y el estado de la tienda.
-        </p>
-      </div>
+      <HeaderSection
+        title="Configuración de la tienda"
+        description="Administra la información y configuración general de tu tienda."
+      />
 
       <StoreSettingsCard store={singleStore} />
       <DesactiveStoreFormCard store={singleStore} />

@@ -2,6 +2,7 @@ import { createServer } from "@/lib/supabase/server";
 import { DataTable } from "./_components/data-table";
 import StockFilters from "./_components/stock-filters";
 import { columns } from "./_components/columns";
+import { HeaderSection } from "../components/header-section";
 
 export default async function StockPage({
   searchParams,
@@ -57,7 +58,10 @@ export default async function StockPage({
 
   return (
     <div className="flex flex-col w-full gap-6">
-      <h1 className="text-2xl font-semibold">Movimientos de Stock</h1>
+      <HeaderSection
+        title="Movimientos de Stock"
+        description="Visualiza y gestiona los movimientos de stock de la tienda."
+      />
 
       <StockFilters
         initialType={type || ""}

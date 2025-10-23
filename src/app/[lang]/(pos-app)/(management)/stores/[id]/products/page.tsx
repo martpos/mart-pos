@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/empty";
 import { IconArrowLeft, IconShieldOff } from "@tabler/icons-react";
 import Link from "next/link";
+import { HeaderSection } from "../components/header-section";
 
 export default async function ProductsPage({
   params,
@@ -80,13 +81,10 @@ export default async function ProductsPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold">Productos</h1>
-          <p className="text-sm text-muted-foreground">
-            Gestiona los productos activos de la tienda.
-          </p>
-        </div>
-
+        <HeaderSection
+          title="Productos"
+          description="Gestiona los productos activos de la tienda."
+        />
         <ProductDialog storeId={store_id}>
           <Button size="sm">+ Crear producto</Button>
         </ProductDialog>

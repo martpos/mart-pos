@@ -3,6 +3,7 @@ import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
 import { ErrorToastHandler } from "./_components/error-toast-handler";
 import Filters from "./_components/filters";
+import { HeaderSection } from "../components/header-section";
 
 export default async function SalesHistoryPage({
   params,
@@ -59,11 +60,11 @@ export default async function SalesHistoryPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Historial de Ventas</h1>
-        <p className="text-muted-foreground">
-          Aquí puedes consultar el historial completo de ventas realizadas en
-          esta tienda.
-        </p>
+        <HeaderSection
+          title="Historial de Ventas"
+          description="A quick glance at your store’s sales history."
+        />
+
         {error && <ErrorToastHandler message={error.message} />}
       </div>
       <Filters
