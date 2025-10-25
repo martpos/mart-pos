@@ -11,157 +11,208 @@ export async function POST(req: NextRequest) {
   const sig = req.headers.get("stripe-signature");
   const body = await req.text();
 
+  let event: Stripe.Event;
+
   try {
-    const event = stripe.webhooks.constructEvent(
+    event = stripe.webhooks.constructEvent(
       body,
       sig!,
       process.env.STRIPE_WEBHOOK_SECRET!
     );
+  } catch (err: any) {
+    console.error("❌ Invalid signature:", err.message);
+    return new NextResponse(`Webhook Error: ${err.message}`, { status: 400 });
+  }
 
-    const data = event.data.object as any;
-    if (event.type === "invoice.paid") {
-      return NextResponse.json({ received: true });
-    }
+  const data = event.data.object as any;
+  const eventType = event.type;
 
-    if (event.type === "invoiceitem.created") {
-      return NextResponse.json({ received: true });
-    }
+  try {
+    switch (eventType) {
+      case "customer.subscription.created": {
+        const sub = data;
+        const item = sub.items?.data?.[0];
+        if (!item) break;
 
-    if (event.type === "customer.subscription.created") {
-      const subscription = data;
-      const items = subscription.items?.data || [];
+        const priceId = item.price?.id;
+        const productId = item.price?.product;
+        const itemId = item.id;
 
-      if (subscription.status === "incomplete") {
-        return NextResponse.json({ received: true });
-      }
-
-      if (!items.length) {
-        return NextResponse.json({ received: true });
-      }
-
-      const firstItem = items[0];
-      const priceId = firstItem.price?.id;
-      const productId = firstItem.price?.product;
-      const itemId = firstItem.id;
-      const periodStart = firstItem.current_period_start;
-      const periodEnd = firstItem.current_period_end;
-
-      const { data: planData, error: planError } = await supabase.rpc(
-        "get_plan_by_price_id",
-        { p_price_id: priceId }
-      );
-
-      const plan = Array.isArray(planData) ? planData[0] : planData;
-
-      if (planError || !plan) {
-        return NextResponse.json({ error: "Plan not found" }, { status: 400 });
-      }
-
-      await supabase.rpc("upsert_subscription_stripe_json", {
-        payload: {
-          p_current_period_start: new Date(periodStart * 1000).toISOString(),
-          p_current_period_end: new Date(periodEnd * 1000).toISOString(),
-          p_plan_id: plan.id,
-          p_provider: "stripe",
-          p_provider_customer_id: subscription.customer,
-          p_provider_price_id: priceId,
-          p_provider_product_id: productId,
-          p_provider_subscription_id: subscription.id,
-          p_provider_subscription_item_id: itemId,
-          p_status: subscription.status,
-        },
-      });
-
-      return NextResponse.json({ received: true });
-    }
-
-    if (event.type === "customer.subscription.updated") {
-      const subscription = data;
-      const items = subscription.items?.data || [];
-
-      if (!items.length) {
-        return NextResponse.json({ received: true });
-      }
-
-      const latestItem = items[items.length - 1];
-      const priceId = latestItem.price?.id;
-      const productId = latestItem.price?.product;
-      const itemId = latestItem.id;
-      const periodStart = latestItem.current_period_start;
-      const periodEnd = latestItem.current_period_end;
-
-      const { data: planData, error: planError } = await supabase.rpc(
-        "get_plan_by_price_id",
-        { p_price_id: priceId }
-      );
-
-      const plan = Array.isArray(planData) ? planData[0] : planData;
-
-      if (planError || !plan) {
-        return NextResponse.json({ error: "Plan not found" }, { status: 400 });
-      }
-
-      await supabase.rpc("upsert_subscription_stripe_json", {
-        payload: {
-          p_current_period_start: new Date(periodStart * 1000).toISOString(),
-          p_current_period_end: new Date(periodEnd * 1000).toISOString(),
-          p_plan_id: plan.id,
-          p_provider: "stripe",
-          p_provider_customer_id: subscription.customer,
-          p_provider_price_id: priceId,
-          p_provider_product_id: productId,
-          p_provider_subscription_id: subscription.id,
-          p_provider_subscription_item_id: itemId,
-          p_status: subscription.status,
-        },
-      });
-
-      if (items.length > 1) {
-        const oldItems = items.slice(0, -1);
-        for (const old of oldItems) {
-          try {
-            await stripe.subscriptionItems.del(old.id);
-          } catch (e) {
-            console.error("Error deleting old subscription item:", e);
-          }
-        }
-      }
-
-      return NextResponse.json({ received: true });
-    }
-
-    if (event.type === "customer.subscription.deleted") {
-      const subscription = data;
-      const canceledAt = subscription.canceled_at
-        ? new Date(subscription.canceled_at * 1000).toISOString()
-        : null;
-      const currentPeriodEnd = subscription.items?.data?.[0]?.current_period_end
-        ? new Date(
-            subscription.items.data[0].current_period_end * 1000
-          ).toISOString()
-        : null;
-
-      await supabase.rpc("update_subscription_status", {
-        p_provider_subscription_id: subscription.id,
-        p_status: "canceled",
-        p_canceled_at: canceledAt,
-        p_current_period_end: currentPeriodEnd,
-      });
-    }
-
-    if (event.type === "customer.subscription.deleted") {
-      const subscription = data;
-      if (subscription.ended_at) {
-        await supabase.rpc("update_subscription_status", {
-          p_provider_subscription_id: subscription.id,
-          p_status: "expired",
-          p_plan_id: "c35608bf-e60d-443a-a4fb-9901828abdde",
+        const { data: planData } = await supabase.rpc("get_plan_by_price_id", {
+          p_price_id: priceId,
         });
+        const plan = Array.isArray(planData) ? planData[0] : planData;
+
+        if (!plan) {
+          console.warn("⚠️ No se encontró plan con price_id:", priceId);
+          break;
+        }
+
+        await supabase.rpc("upsert_subscription_stripe", {
+          p_canceled_at: sub.cancel_at
+            ? new Date(sub.cancel_at * 1000).toISOString()
+            : null,
+          p_current_period_end: new Date(
+            item.current_period_end * 1000
+          ).toISOString(),
+          p_current_period_start: new Date(
+            item.current_period_start * 1000
+          ).toISOString(),
+          p_plan_id: plan.id,
+          p_provider: "stripe",
+          p_provider_customer_id: sub.customer,
+          p_provider_price_id: priceId,
+          p_provider_product_id: productId,
+          p_provider_subscription_id: sub.id,
+          p_provider_subscription_item_id: itemId,
+          p_status: sub.status,
+          p_trial_end: sub.trial_end
+            ? new Date(sub.trial_end * 1000).toISOString()
+            : null,
+          p_trial_start: sub.trial_start
+            ? new Date(sub.trial_start * 1000).toISOString()
+            : null,
+        });
+
+        break;
       }
+
+      case "customer.subscription.updated": {
+        const sub = data;
+        const item = sub.items?.data?.[0];
+        if (!item) break;
+
+        const priceId = item.price?.id;
+        const productId = item.price?.product;
+        const itemId = item.id;
+
+        const { data: planData } = await supabase.rpc("get_plan_by_price_id", {
+          p_price_id: priceId,
+        });
+        const plan = Array.isArray(planData) ? planData[0] : planData;
+        if (!plan) break;
+
+        await supabase.rpc("upsert_subscription_stripe", {
+          p_canceled_at: sub.cancel_at
+            ? new Date(sub.cancel_at * 1000).toISOString()
+            : null,
+          p_current_period_end: new Date(
+            item.current_period_end * 1000
+          ).toISOString(),
+          p_current_period_start: new Date(
+            item.current_period_start * 1000
+          ).toISOString(),
+          p_plan_id: plan.id,
+          p_provider: "stripe",
+          p_provider_customer_id: sub.customer,
+          p_provider_price_id: priceId,
+          p_provider_product_id: productId,
+          p_provider_subscription_id: sub.id,
+          p_provider_subscription_item_id: itemId,
+          p_status: sub.status,
+          p_trial_end: sub.trial_end
+            ? new Date(sub.trial_end * 1000).toISOString()
+            : null,
+          p_trial_start: sub.trial_start
+            ? new Date(sub.trial_start * 1000).toISOString()
+            : null,
+        });
+
+        break;
+      }
+
+      case "customer.subscription.trial_will_end": {
+        const sub = data as Stripe.Subscription;
+        console.log(
+          `⚠️ Trial finalizará el ${new Date(
+            sub.trial_end! * 1000
+          ).toISOString()} para ${sub.id}`
+        );
+        break;
+      }
+
+      case "invoice.payment_succeeded": {
+        const invoice = data as Stripe.Invoice;
+        const subId = invoice.parent?.subscription_details
+          ?.subscription as string;
+        console.log(subId);
+        if (!subId) break;
+
+        await supabase.rpc("set_subscription_status", {
+          p_provider_subscription_id: subId,
+          p_status: "active",
+        });
+        break;
+      }
+
+      case "invoice.payment_failed": {
+        const invoice = data as Stripe.Invoice;
+        const subId = invoice.parent?.subscription_details
+          ?.subscription as string;
+
+        if (!subId) break;
+
+        await supabase.rpc("set_subscription_status", {
+          p_provider_subscription_id: subId,
+          p_status: "past_due",
+        });
+        break;
+      }
+
+      case "customer.subscription.deleted": {
+        const sub = data as Stripe.Subscription;
+
+        const { data: freePlan, error: freeError } = await supabase
+          .from("plans")
+          .select("id, name")
+          .eq("name", "Free")
+          .single();
+
+        if (freeError || !freePlan) {
+          console.error(
+            "❌ No se encontró el plan Free en la base de datos:",
+            freeError
+          );
+          break;
+        }
+
+        const trialStart =
+          sub.trial_start && new Date(sub.trial_start * 1000).toISOString();
+        const trialEnd =
+          sub.trial_end && new Date(sub.trial_end * 1000).toISOString();
+
+        const { error } = await supabase.rpc("upsert_subscription_stripe", {
+          p_canceled_at: null,
+          p_current_period_start: new Date().toISOString(),
+          p_current_period_end: new Date().toISOString(),
+          p_plan_id: freePlan.id,
+          p_provider: "internal",
+          p_provider_customer_id: sub.customer,
+          p_provider_subscription_id: null,
+          p_provider_subscription_item_id: null,
+          p_provider_price_id: null,
+          p_provider_product_id: null,
+          p_status: "active",
+          p_trial_start: trialStart,
+          p_trial_end: trialEnd,
+        });
+
+        if (error) {
+          console.error("❌ Error al cambiar al plan Free:", error);
+        } else {
+          console.log("✅ Plan actualizado correctamente a Free");
+        }
+
+        break;
+      }
+
+      default:
+        console.log("ℹ️ Evento no manejado:", eventType);
     }
 
     return NextResponse.json({ received: true });
-  } catch (err: any) {
-    return new NextResponse(`Webhook Error: ${err.message}`, { status: 400 });
+  } catch (error: any) {
+    console.error("❌ Error procesando webhook:", error);
+    return new NextResponse(`Webhook Error: ${error.message}`, { status: 500 });
   }
 }

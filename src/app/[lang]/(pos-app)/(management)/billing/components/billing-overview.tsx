@@ -1,26 +1,34 @@
-import { format } from "date-fns";
+"use server";
+
+import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, TrendingUp, Calendar, CreditCard } from "lucide-react";
+import {
+  AlertCircle,
+  TrendingUp,
+  Calendar,
+  CreditCard,
+  Timer,
+  Clock,
+} from "lucide-react";
 import { cancelSubscription, getActivePlan, getPlanUsage } from "../actions";
 import limits from "../plans-test.json";
+import Link from "next/link";
 
 function getPlanLimits(planName: string) {
   return limits.find((p) => p.name.toLowerCase() === planName.toLowerCase());
 }
 
 function UsageBar({ used, limit }: { used: number; limit: number | null }) {
-  if (limit === null) {
+  if (limit === null)
     return (
       <div className="flex items-center gap-2">
         <div className="text-muted-foreground text-xs font-mono">Unlimited</div>
       </div>
     );
-  }
 
   const percentage = Math.min((used / limit) * 100, 100);
-
   const getColorClasses = () => {
     if (percentage >= 90) return "bg-destructive";
     if (percentage >= 70) return "bg-warning";
@@ -39,6 +47,8 @@ function UsageBar({ used, limit }: { used: number; limit: number | null }) {
 
 export default async function BillingOverview() {
   const { data: plan, error } = await getActivePlan();
+  const { data: usage, error: usageError } = await getPlanUsage();
+  console.log(plan);
 
   if (error) {
     return (
@@ -53,7 +63,6 @@ export default async function BillingOverview() {
   }
 
   const planLimits = getPlanLimits(plan.plan_name);
-  const { data: usage, error: usageError } = await getPlanUsage();
 
   if (usageError) {
     return (
@@ -75,6 +84,34 @@ export default async function BillingOverview() {
     );
   }
 
+  const now = new Date();
+  const trialEnd = plan.trial_end ? new Date(plan.trial_end) : null;
+  const cancelAt = plan.canceled_at ? new Date(plan.canceled_at) : null;
+  const periodEnd = plan.current_period_end
+    ? new Date(plan.current_period_end)
+    : null;
+
+  const isTrial = trialEnd && trialEnd > now;
+  const isScheduledCancel = cancelAt && cancelAt > now;
+  const isCanceled = cancelAt && cancelAt <= now;
+  const isActive =
+    plan.status === "active" && !isTrial && !isScheduledCancel && !isCanceled;
+  const isFree = plan.plan_name?.toLowerCase() === "free";
+
+  const trialEndsIn =
+    isTrial && trialEnd
+      ? formatDistanceToNow(trialEnd, { locale: es, addSuffix: true })
+      : null;
+  const badgeVariant = isActive
+    ? "default"
+    : isTrial
+      ? "outline"
+      : isScheduledCancel
+        ? "secondary"
+        : isCanceled
+          ? "destructive"
+          : "secondary";
+
   return (
     <div className="space-y-6 max-w-5xl">
       <div className="bg-card border border-border rounded-md p-6">
@@ -85,51 +122,115 @@ export default async function BillingOverview() {
                 {plan.plan_name}
               </h2>
               <Badge
-                variant={plan.status === "active" ? "default" : "destructive"}
-                className="font-mono text-xs"
+                variant={badgeVariant}
+                className="font-mono text-xs capitalize"
               >
-                {plan.status}
+                {isTrial
+                  ? "Trial activo"
+                  : isScheduledCancel
+                    ? "Cancelación programada"
+                    : isCanceled
+                      ? "Cancelado"
+                      : "Activo"}
               </Badge>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <CreditCard className="w-4 h-4" />
-                <span className="font-mono font-semibold text-foreground">
-                  ${plan.monthly_price}
-                </span>
-                <span>/ mes</span>
-              </div>
-
-              {plan.current_period_end && (
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Calendar className="w-4 h-4" />
-                  <span>Renueva el</span>
-                  <span className="font-medium text-foreground">
-                    {format(new Date(plan.current_period_end), "d MMM yyyy", {
-                      locale: es,
-                    })}
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+              {plan.monthly_price && plan.monthly_price > 0 && (
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4" />
+                  <span className="font-mono font-semibold text-foreground">
+                    ${plan.monthly_price}
                   </span>
+                  <span>/ mes</span>
+                </div>
+              )}
+
+              {periodEnd && !isScheduledCancel && (
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>
+                    {isTrial ? "Finaliza el" : "Renueva el"}{" "}
+                    <span className="font-medium text-foreground">
+                      {format(periodEnd, "d MMM yyyy", { locale: es })}
+                    </span>
+                  </span>
+                </div>
+              )}
+
+              {isScheduledCancel && cancelAt && (
+                <div className="flex items-start gap-2 text-orange-600">
+                  <Clock className="w-4 h-4 mt-0.5" />
+                  <div>
+                    <span>
+                      Tu plan actual estará activo hasta el{" "}
+                      <span className="font-semibold">
+                        {format(cancelAt, "d MMM yyyy 'a las' h:mm a", {
+                          locale: es,
+                        })}
+                      </span>
+                      .
+                    </span>
+                    <p className="text-xs text-muted-foreground">
+                      Después de esta fecha, no se renovará automáticamente.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {isTrial && trialEndsIn && (
+                <div className="flex items-center gap-2 text-yellow-600">
+                  <Timer className="w-4 h-4" />
+                  <span className="text-sm">Termina {trialEndsIn}</span>
                 </div>
               )}
             </div>
 
             <p className="text-sm text-muted-foreground">
-              {plan.support_level}
+              {plan.support_level || "Soporte básico incluido"}
             </p>
           </div>
 
           <div className="flex gap-2">
-            <form action={cancelSubscription}>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="submit"
-                className="text-muted-foreground hover:text-destructive"
+            {!isFree &&
+              (isTrial || isActive) &&
+              !isScheduledCancel &&
+              !isCanceled && (
+                <form action={cancelSubscription}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="submit"
+                    className={
+                      isTrial
+                        ? "text-yellow-600 hover:text-yellow-800"
+                        : "text-muted-foreground hover:text-destructive"
+                    }
+                  >
+                    {isTrial ? "Finalizar prueba" : "Cancelar suscripción"}
+                  </Button>
+                </form>
+              )}
+
+            {isScheduledCancel && (
+              <Badge
+                variant="outline"
+                className="text-xs text-orange-600 border-orange-500 bg-orange-50"
               >
-                Cancelar plan
+                Cancelación programada
+              </Badge>
+            )}
+
+            {isCanceled && (
+              <Button
+                asChild
+                variant="default"
+                size="sm"
+                className="bg-green-600 text-white hover:bg-green-700"
+              >
+                <Link href="/billing">Reactivar plan</Link>
               </Button>
-            </form>
+            )}
           </div>
         </div>
       </div>
@@ -184,7 +285,6 @@ export default async function BillingOverview() {
           ].map(({ label, used, limit }) => {
             const percentage = limit ? Math.min((used / limit) * 100, 100) : 0;
             const isNearLimit = percentage >= 70;
-
             return (
               <div key={label} className="space-y-2">
                 <div className="flex items-center justify-between text-sm">

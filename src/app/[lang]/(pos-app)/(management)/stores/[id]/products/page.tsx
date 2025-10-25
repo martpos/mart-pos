@@ -14,6 +14,7 @@ import {
 import { IconArrowLeft, IconShieldOff } from "@tabler/icons-react";
 import Link from "next/link";
 import { HeaderSection } from "../components/header-section";
+import { ProductFilters } from "./_components/product-filter";
 
 export default async function ProductsPage({
   params,
@@ -91,7 +92,10 @@ export default async function ProductsPage({
       </div>
 
       {hasProducts ? (
-        <DataTable columns={columns} data={products} />
+        <div className="space-y-6">
+          <ProductFilters />
+          <DataTable columns={columns} data={products} />
+        </div>
       ) : (
         <Empty>
           <EmptyHeader>

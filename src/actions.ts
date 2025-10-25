@@ -1,0 +1,107 @@
+"use server";
+
+import Stripe from "stripe";
+import { createServer } from "@/lib/supabase/server";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
+  apiVersion: "2025-09-30.clover",
+});
+
+const PLAN_PRO_PRICE_ID = "price_1SHTvaRr4w2Na2gnzaV2RWyP";
+
+export async function createTrialSubscription() {
+  const supabase = await createServer();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("No estás autenticado.");
+
+  const { data: info, error } = await supabase
+    .rpc("get_or_create_stripe_customer")
+    .select("provider_customer_id, user_email, user_id, business_id")
+    .single();
+
+  if (error || !info)
+    throw new Error("No se pudo obtener el cliente desde Supabase");
+
+  let customerId = info.provider_customer_id;
+
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: info.user_email,
+      metadata: {
+        user_auth_id: info.user_id,
+        business_id: info.business_id,
+      },
+    });
+
+    customerId = customer.id;
+
+    const { error: rpcError } = await supabase.rpc(
+      "upsert_stripe_subscription",
+      {
+        p_provider: "stripe",
+        p_provider_customer_id: customer.id,
+        p_status: "incomplete",
+      }
+    );
+
+    if (rpcError) {
+      console.error("Error guardando cliente en Supabase:", rpcError);
+    }
+  }
+  const trialEnd = Math.floor(Date.now() / 1000) + 60 * 1;
+
+  const subscription = await stripe.subscriptions.create({
+    customer: customerId,
+    items: [{ price: PLAN_PRO_PRICE_ID }],
+    trial_end: trialEnd,
+    cancel_at: trialEnd,
+    payment_behavior: "default_incomplete",
+    collection_method: "charge_automatically",
+  });
+
+  const item = subscription.items.data[0];
+
+  const { error: upsertError } = await supabase.rpc(
+    "upsert_subscription_stripe",
+    {
+      p_canceled_at: subscription.cancel_at
+        ? new Date(subscription.cancel_at * 1000).toISOString()
+        : null,
+      p_current_period_end: new Date(
+        item.current_period_end * 1000
+      ).toISOString(),
+      p_current_period_start: new Date(
+        item.current_period_start * 1000
+      ).toISOString(),
+      p_plan_id: "433b8476-704e-4fbe-b434-60e29a4bd772",
+      p_provider: "stripe",
+      p_provider_customer_id: customerId,
+      p_provider_price_id: item.price.id,
+      p_provider_product_id: item.price.product,
+      p_provider_subscription_id: subscription.id,
+      p_provider_subscription_item_id: item.id,
+      p_status: "trialing",
+      p_trial_end: subscription.trial_end
+        ? new Date(subscription.trial_end * 1000).toISOString()
+        : null,
+      p_trial_start: subscription.trial_start
+        ? new Date(subscription.trial_start * 1000).toISOString()
+        : null,
+    }
+  );
+
+  if (upsertError) {
+    console.error("Error guardando suscripción:", upsertError);
+  }
+
+  return {
+    success: true,
+    message: "Suscripción trial creada sin tarjeta",
+    subscription_id: subscription.id,
+    customer_id: customerId,
+  };
+}
