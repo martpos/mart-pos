@@ -15,6 +15,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../../actions";
 import plans from "../../plans-test.json";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
@@ -26,25 +28,14 @@ export default function BillingPlansClient({
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isYearly, setIsYearly] = useState(false);
   const router = useRouter();
 
   const activePlan = activePlanData ?? null;
 
-  console.log(activePlan);
-
   const handleSelect = (plan: any) => {
-    const isUpgrade =
-      activePlan && plan.monthly_price > (activePlan.monthly_price ?? 0);
-    const isDowngrade =
-      activePlan && plan.monthly_price < (activePlan.monthly_price ?? 0);
-
-    if (isUpgrade || isDowngrade) {
-      setSelectedPlan(plan);
-      setOpen(true);
-      return;
-    }
-
-    handleConfirm(plan);
+    setSelectedPlan(plan);
+    setOpen(true);
   };
 
   const handleConfirm = async (plan?: any) => {
@@ -53,7 +44,10 @@ export default function BillingPlansClient({
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("priceId", planToUse.stripe_price_id);
+      formData.append(
+        "priceId",
+        isYearly ? planToUse.stripe_yearly_price_id : planToUse.stripe_price_id
+      );
       await createCheckoutSession(formData);
       router.refresh();
     } catch (err) {
@@ -72,20 +66,50 @@ export default function BillingPlansClient({
 
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-6">Planes disponibles</h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-semibold">Planes disponibles</h2>
+
+        <div className="flex items-center gap-2">
+          <Label
+            htmlFor="billing-cycle"
+            className="text-sm text-muted-foreground"
+          >
+            {isYearly ? "Anual" : "Mensual"}
+          </Label>
+          <Switch
+            id="billing-cycle"
+            checked={isYearly}
+            onCheckedChange={setIsYearly}
+          />
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {plans.map((plan) => {
           if (plan.name === "Free") return null;
-
+          const isYearlyActive =
+            activePlan?.provider_price_id === plan.stripe_yearly_price_id;
+          const isMonthlyActive =
+            activePlan?.provider_price_id === plan.stripe_price_id;
+          const isSameProduct =
+            plan.stripe_product_id === activePlan?.stripe_product_id;
           const isCurrentPlan =
-            plan.name.toLowerCase() === activePlan?.plan_name?.toLowerCase();
+            isSameProduct &&
+            (plan.stripe_price_id === activePlan?.stripe_price_id ||
+              plan.stripe_yearly_price_id === activePlan?.stripe_price_id);
 
           const isUpgrade =
             activePlan && plan.monthly_price > (activePlan.monthly_price ?? 0);
-
           const isDowngrade =
             activePlan && plan.monthly_price < (activePlan.monthly_price ?? 0);
+
+          const displayPrice = isYearly
+            ? plan.yearly_price
+            : plan.monthly_price;
+          const priceSuffix = isYearly ? "/año" : "/mes";
+
+          const showSelectButton =
+            !isCurrentPlan || (isSameProduct && isYearly !== isYearlyActive);
 
           return (
             <div
@@ -98,7 +122,11 @@ export default function BillingPlansClient({
             >
               {isCurrentPlan && (
                 <Badge className="absolute top-4 right-4 bg-green-500 text-primary-foreground">
-                  Actual
+                  {isYearlyActive
+                    ? "Actual (Anual)"
+                    : isMonthlyActive
+                      ? "Actual (Mensual)"
+                      : "Actual"}
                 </Badge>
               )}
 
@@ -115,9 +143,9 @@ export default function BillingPlansClient({
 
               <div className="mt-2">
                 <p className="text-3xl font-bold">
-                  ${plan.monthly_price}
+                  ${displayPrice}
                   <span className="text-base font-normal text-muted-foreground">
-                    /mes
+                    {priceSuffix}
                   </span>
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -125,17 +153,19 @@ export default function BillingPlansClient({
                 </p>
               </div>
 
-              {!isCurrentPlan && (
+              {showSelectButton && (
                 <Button
                   onClick={() => handleSelect(plan)}
                   className="mt-6 w-full rounded-lg"
                   variant={isUpgrade ? "default" : "outline"}
                 >
-                  {isUpgrade
-                    ? "Mejorar plan"
-                    : isDowngrade
-                      ? "Cambiar a plan menor"
-                      : "Seleccionar"}
+                  {isSameProduct && isYearly !== isYearlyActive
+                    ? "Cambiar ciclo"
+                    : isUpgrade
+                      ? "Mejorar plan"
+                      : isDowngrade
+                        ? "Cambiar a plan menor"
+                        : "Seleccionar"}
                 </Button>
               )}
 
@@ -166,75 +196,31 @@ export default function BillingPlansClient({
                 <strong className="text-foreground">
                   {currentPlanData?.name || "actual"}
                 </strong>{" "}
-                al plan <strong>{selectedPlan.name}</strong> por
-                <strong>${selectedPlan.monthly_price}/mes</strong>.
+                al plan <strong>{selectedPlan.name}</strong> por{" "}
+                <strong>
+                  $
+                  {isYearly
+                    ? selectedPlan.yearly_price
+                    : selectedPlan.monthly_price}
+                  {isYearly ? "/año" : "/mes"}
+                </strong>
+                .
               </p>
 
-              <div className="border rounded-lg overflow-hidden text-sm">
-                <div className="grid grid-cols-3 bg-muted/50 font-medium border-b px-3 py-2">
-                  <span></span>
-                  <span className="text-center">Actual</span>
-                  <span className="text-center">Nuevo</span>
-                </div>
-
-                {[
-                  { key: "max_stores", label: "Tiendas" },
-                  { key: "max_cash_registers", label: "Cajas" },
-                  { key: "max_employees", label: "Empleados" },
-                  { key: "max_products", label: "Productos" },
-                  { key: "max_categories", label: "Categorías" },
-                  { key: "max_sales_per_month", label: "Ventas/mes" },
-                ].map(({ key, label }) => (
-                  <div
-                    key={key}
-                    className="grid grid-cols-3 items-center border-t px-3 py-1.5"
-                  >
-                    <span>{label}</span>
-                    <span className="text-center text-muted-foreground">
-                      {(currentPlanData as Record<string, any>)?.[key] ?? "—"}
-                    </span>
-                    <span
-                      className={`text-center font-medium ${
-                        Number((selectedPlan as Record<string, any>)[key]) >
-                        Number((currentPlanData as Record<string, any>)?.[key])
-                          ? "text-green-600"
-                          : Number((selectedPlan as Record<string, any>)[key]) <
-                              Number(
-                                (currentPlanData as Record<string, any>)?.[key]
-                              )
-                            ? "text-red-600"
-                            : ""
-                      }`}
-                    >
-                      {(selectedPlan as Record<string, any>)[key] ?? "—"}
-                    </span>
+              {activePlan?.plan_name?.toLowerCase() ===
+                selectedPlan.name.toLowerCase() &&
+                isYearly && (
+                  <div className="mt-3 flex items-start gap-2 rounded-md border border-green-200 bg-green-50 p-3">
+                    <AlertCircle className="w-5 h-5 text-green-500 mt-0.5" />
+                    <div className="text-sm text-green-800 leading-snug">
+                      <strong>
+                        Estás cambiando de facturación mensual a anual.
+                      </strong>{" "}
+                      Tu suscripción anual comenzará de inmediato con el nuevo
+                      ciclo de facturación.
+                    </div>
                   </div>
-                ))}
-              </div>
-
-              {Number(selectedPlan.monthly_price) >
-                Number(currentPlanData?.monthly_price ?? 0) && (
-                <div className="mt-3 flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3">
-                  <AlertCircle className="w-5 h-5 text-blue-500 mt-0.5" />
-                  <div className="text-sm text-blue-800 leading-snug">
-                    <strong>Estás mejorando tu plan.</strong> El cambio se
-                    aplicará de inmediato y Stripe ajustará el cobro
-                    automáticamente según los días restantes de tu ciclo actual.
-                  </div>
-                </div>
-              )}
-
-              {Number(selectedPlan.monthly_price) <
-                Number(currentPlanData?.monthly_price ?? 0) && (
-                <div className="mt-3 flex items-start gap-2 rounded-md border border-yellow-200 bg-yellow-50 p-3">
-                  <AlertCircle className="w-5 h-5 text-yellow-500 mt-0.5" />
-                  <div className="text-sm text-yellow-800 leading-snug">
-                    <strong>Estás reduciendo tu plan.</strong> El cambio se
-                    aplicará al final del ciclo actual, y Stripe te otorgará un
-                    crédito por los días no utilizados.
-                  </div>
-                </div>
-              )}
+                )}
             </div>
           )}
 

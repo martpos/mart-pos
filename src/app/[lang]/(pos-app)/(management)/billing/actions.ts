@@ -44,6 +44,8 @@ export async function createCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string;
   if (!priceId) throw new Error("❌ Falta priceId");
 
+  console.log("🧾 priceId recibido:", priceId);
+
   const supabase = await createServer();
   const {
     data: { user },
@@ -153,7 +155,7 @@ export async function getInvoices() {
 
 export async function getActivePlan() {
   const supabase = await createServer();
-  const { data, error } = await supabase.rpc("get_active_subscription");
+  const { data, error } = await supabase.rpc("get_subscription");
 
   if (error) {
     const message = error.message || "Error desconocido al obtener el plan";
