@@ -11,7 +11,6 @@ import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { FaStar } from "react-icons/fa";
 
 export default function PricingSection() {
   const [isMonthly, setIsMonthly] = useState(true);
@@ -24,13 +23,13 @@ export default function PricingSection() {
   return (
     <Section title="Pricing" subtitle="Choose the plan that's right for you">
       <div className="flex justify-center mb-10">
-        <span className="mr-2 font-semibold">Monthly</span>
+        <span className="mr-2">Monthly</span>
         <label className="relative inline-flex items-center cursor-pointer">
           <Label>
             <Switch checked={!isMonthly} onCheckedChange={handleToggle} />
           </Label>
         </label>
-        <span className="ml-2 font-semibold">Yearly</span>
+        <span className="ml-2">Yearly</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
         {siteConfig.pricing.map((plan, index) => (
@@ -65,23 +64,15 @@ export default function PricingSection() {
               opacity: { duration: 0.5 },
             }}
             className={cn(
-              `rounded-2xl p-6 bg-background text-center lg:flex lg:flex-col lg:justify-center relative`,
-              plan.isPopular ? "border-primary/20 border" : "border-border",
+              `rounded-2xl p-6 border bg-sidebar border-border text-center lg:flex lg:flex-col lg:justify-center relative`,
               index === 0 || index === siteConfig.pricing.length - 1
                 ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
                 : "z-10",
               index === 0 && "origin-right",
-              index === siteConfig.pricing.length - 1 && "origin-left"
+              index === siteConfig.pricing.length - 1 && "origin-left",
+              plan.isPopular && "md:shadow-sm"
             )}
           >
-            {plan.isPopular && (
-              <div className="absolute top-0 right-0 bg-secondary py-0.5 px-2 rounded-bl-xl rounded-tr-xl flex items-center">
-                <FaStar className="text-white" />
-                <span className="text-white ml-1 font-sans font-semibold">
-                  Popular
-                </span>
-              </div>
-            )}
             <div>
               <p className="text-base font-semibold text-muted-foreground">
                 {plan.name}

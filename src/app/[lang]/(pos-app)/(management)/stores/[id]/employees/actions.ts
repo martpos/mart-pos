@@ -82,7 +82,6 @@ export async function inviteEmployeeAction({
 
       if (rpcError) {
         console.error("❌ Error RPC invite_employee:", rpcError.message);
-        console.log(rpcError);
         return {
           type: "error",
           message: rpcError.message,
@@ -92,7 +91,6 @@ export async function inviteEmployeeAction({
       }
     }
 
-    console.log(createError);
     if (createError?.code === "email_exists") {
       userExists = true;
 
@@ -126,7 +124,6 @@ export async function inviteEmployeeAction({
             <p>Este enlace caduca en 7 días.</p>
           `,
         });
-        console.log("📧 Invitación enviada a:", email);
       } catch (mailErr: any) {
         console.error("⚠️ Error enviando correo:", mailErr.message);
       }

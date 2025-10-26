@@ -28,9 +28,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  console.log("[Supabase] User:", user ? user.id : "none");
-  console.log("[Supabase] Cookies set:", supabaseResponse.cookies.getAll());
-
   const isLoginPage =
     request.nextUrl.pathname.startsWith(`/${lang}/login`) ||
     request.nextUrl.pathname.startsWith(`/${lang}/singup`) ||

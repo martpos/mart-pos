@@ -8,6 +8,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
 });
 
 const PLAN_PRO_PRICE_ID = "price_1SHTvaRr4w2Na2gnzaV2RWyP";
+const PLAN_PRO_ID = "433b8476-704e-4fbe-b434-60e29a4bd772";
 
 export async function createTrialSubscription() {
   const supabase = await createServer();
@@ -52,7 +53,8 @@ export async function createTrialSubscription() {
       console.error("Error guardando cliente en Supabase:", rpcError);
     }
   }
-  const trialEnd = Math.floor(Date.now() / 1000) + 60 * 1;
+
+  const trialEnd = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60; // 14 days
 
   const subscription = await stripe.subscriptions.create({
     customer: customerId,
@@ -77,7 +79,7 @@ export async function createTrialSubscription() {
       p_current_period_start: new Date(
         item.current_period_start * 1000
       ).toISOString(),
-      p_plan_id: "433b8476-704e-4fbe-b434-60e29a4bd772",
+      p_plan_id: PLAN_PRO_ID,
       p_provider: "stripe",
       p_provider_customer_id: customerId,
       p_provider_price_id: item.price.id,

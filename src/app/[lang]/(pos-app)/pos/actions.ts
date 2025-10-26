@@ -41,8 +41,6 @@ export async function closeCashSessionAction({
 }) {
   const supabase = await createServer();
 
-  console.log(sessionId);
-
   const { error } = await supabase.rpc("close_cash_session", {
     p_session_id: sessionId,
     p_closing_cash: closingCash,

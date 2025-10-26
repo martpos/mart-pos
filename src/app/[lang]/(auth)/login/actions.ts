@@ -57,10 +57,7 @@ export async function login(
       password,
     });
 
-    console.log(error);
-
     if (error) {
-      console.log(error);
       const ui = getAuthErrorUI(error);
       return {
         data: { user: null, session: null, weakPassword: null },

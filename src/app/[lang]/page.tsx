@@ -1,6 +1,5 @@
 // import Testimonials from "@/components/sections/testimonials";
 // import Logos from "@/components/sections/logos";
-import { GridPattern } from "@/components/magicui/grid-pattern";
 import BlogSection from "@/components/sections/blog";
 import CTA from "@/components/sections/cta";
 import FAQ from "@/components/sections/faq";
@@ -12,8 +11,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import PricingSection from "@/components/sections/pricing";
 import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
-import TestimonialsCarousel from "@/components/sections/testimonials-carousel";
-import { cn } from "@/lib/utils";
+import { Spotlight } from "@/components/ui/spotlight";
 
 export default async function Home({
   params,
@@ -27,14 +25,9 @@ export default async function Home({
   return (
     <main>
       <div className="flex size-full items-center justify-center overflow-hidden">
-        <GridPattern
-          width={20}
-          height={20}
-          x={-1}
-          y={-1}
-          className={cn(
-            "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] "
-          )}
+        <Spotlight
+          className="-top-40 left-0 md:-top-20 md:left-60"
+          fill="white"
         />
       </div>
       <Header />
@@ -43,7 +36,7 @@ export default async function Home({
       <Problem />
       <Solution />
       <HowItWorks />
-      <TestimonialsCarousel />
+      {/* <TestimonialsCarousel /> */}
       <Features />
       {/* <Testimonials /> */}
       <PricingSection />

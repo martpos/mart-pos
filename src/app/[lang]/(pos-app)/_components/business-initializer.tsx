@@ -55,8 +55,6 @@ export function BusinessCreateAlertForm() {
           "check_user_business_status"
         );
 
-        console.log(data);
-
         if (error) throw error;
 
         if (data?.has_business || data?.has_employee) {

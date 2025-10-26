@@ -167,6 +167,7 @@ export const siteConfig = {
   ],
   faqs: [
     {
+      id: "faq-1",
       question: "¿Qué es Mart POS?",
       answer: (
         <span>
@@ -177,6 +178,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-2",
       question: "¿Cómo empiezo a usarlo?",
       answer: (
         <span>
@@ -187,6 +189,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-3",
       question: "¿Qué tipo de negocios pueden usar Mart POS?",
       answer: (
         <span>
@@ -197,6 +200,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-4",
       question: "¿Necesito conocimientos técnicos?",
       answer: (
         <span>
@@ -206,6 +210,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-5",
       question: "¿Qué tan seguros están mis datos?",
       answer: (
         <span>
@@ -216,6 +221,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-6",
       question: "¿Funciona sin internet?",
       answer: (
         <span>
@@ -226,6 +232,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-7",
       question: "¿Puedo usarlo en varios dispositivos a la vez?",
       answer: (
         <span>
@@ -235,6 +242,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-8",
       question: "¿Tienen soporte técnico?",
       answer: (
         <span>

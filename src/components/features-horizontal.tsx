@@ -13,6 +13,7 @@ import React, {
 } from "react";
 
 import { cn } from "@/lib/utils";
+import { AspectRatio } from "./ui/aspect-ratio";
 
 type AccordionItemProps = {
   children: React.ReactNode;
@@ -81,7 +82,7 @@ type CardDataProps = {
   content: string;
   image?: string;
   video?: string;
-  icon?: React.ReactNode;
+  icon?: any;
 };
 
 export type FeaturesProps = {
@@ -246,17 +247,20 @@ export default function Features({
                       </div>
                     ) : null}
 
-                    <AccordionTrigger>
-                      <div className="flex items-center relative flex-col">
-                        <div className="item-box size-16 bg-primary/10 rounded-full sm:mx-6 mx-2 shrink-0 flex items-center justify-center">
-                          {item.icon}
+                    <AccordionTrigger className="rounded-lg overflow-hidden py-5">
+                      <div
+                        key={index}
+                        className="h-full min-h-[200px] flex flex-col items-center justify-between p-5 transition-colors hover:bg-muted/20"
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <item.icon className="size-4" />
+                          <h3 className="text-sm text-center font-medium">
+                            {item.title}
+                          </h3>
                         </div>
-                        <div className="font-bold text-xl my-3 ">
-                          {item.title}
-                        </div>
-                        <div className="justify-center text-center mb-4">
+                        <p className="text-muted-foreground text-sm">
                           {item.content}
-                        </div>
+                        </p>
                       </div>
                     </AccordionTrigger>
                   </AccordionItem>
@@ -268,31 +272,33 @@ export default function Features({
                 ltr && "md:order-1"
               }`}
             >
-              {data[currentIndex]?.image ? (
-                <motion.img
-                  key={currentIndex}
-                  src={data[currentIndex].image}
-                  alt="feature"
-                  className="aspect-auto h-full w-full object-contain relative border rounded-lg shadow-lg"
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  width={1203}
-                  height={753}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                />
-              ) : data[currentIndex]?.video ? (
-                <video
-                  preload="auto"
-                  src={data[currentIndex].video}
-                  className="aspect-auto h-full w-full rounded-lg object-cover border shadow-lg"
-                  autoPlay
-                  loop
-                  muted
-                />
-              ) : (
-                <div className="aspect-auto h-full w-full rounded-xl border border-neutral-300/50 bg-gray-200 p-1 min-h-[600px]"></div>
-              )}
+              <AspectRatio ratio={16 / 7.6} className="rounded-lg">
+                {data[currentIndex]?.image ? (
+                  <motion.img
+                    key={currentIndex}
+                    src={data[currentIndex].image}
+                    alt="feature"
+                    className="aspect-auto h-full w-full object-contain relative border rounded-lg shadow-lg"
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    width={1203}
+                    height={753}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  />
+                ) : data[currentIndex]?.video ? (
+                  <video
+                    preload="auto"
+                    src={data[currentIndex].video}
+                    className="aspect-auto h-full w-full rounded-lg object-cover border shadow-lg"
+                    autoPlay
+                    loop
+                    muted
+                  />
+                ) : (
+                  <div className="aspect-auto h-full w-full rounded-xl border border-neutral-300/50 bg-gray-200 p-1 min-h-[600px]"></div>
+                )}
+              </AspectRatio>
               <BorderBeam
                 size={400}
                 duration={12}

@@ -44,8 +44,6 @@ export async function createCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string;
   if (!priceId) throw new Error("❌ Falta priceId");
 
-  console.log("🧾 priceId recibido:", priceId);
-
   const supabase = await createServer();
   const {
     data: { user },

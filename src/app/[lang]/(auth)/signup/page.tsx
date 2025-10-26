@@ -2,15 +2,16 @@
 
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { CometCard } from "@/components/ui/comet-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { IconUserFilled } from "@tabler/icons-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup, SingUpState } from "./actions";
-import Link from "next/link";
-import Image from "next/image";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -134,14 +135,29 @@ export default function SingUpPage() {
           </div>
         </div>
       </div>
-      <div className="bg-muted relative hidden lg:block">
-        <Image
-          width={800}
-          height={600}
-          src="/placeholder.svg"
-          alt="Image"
-          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-        />
+      <div className="bg-neutral-200 flex items-center w-full justify-center relative max-lg:hidden">
+        <CometCard className="w-fit shadow-none">
+          <button
+            type="button"
+            className="my-10 flex w-80 cursor-pointer shadow-none flex-col items-stretch rounded-[16px] border-0 dark:bg-[#1F2121] bg-neutral-100 p-2 md:my-20 md:p-4"
+            aria-label="View invite F7RA"
+            style={{
+              transformStyle: "preserve-3d",
+              transform: "none",
+              opacity: 1,
+            }}
+          >
+            <div className="mx-2 flex-1">
+              <div className="relative mt-2 aspect-[3/4] w-full flex items-center justify-center">
+                <IconUserFilled className="fill-neutral-500 w-40 h-40" />
+              </div>
+            </div>
+            <div className="mt-2 flex flex-shrink-0 items-center justify-between p-4 font-mono text-primary">
+              <div className="text-xs">Jefferson Lopez</div>
+              <div className="text-xs text-primary opacity-50">Owner</div>
+            </div>
+          </button>
+        </CometCard>
       </div>
     </div>
   );

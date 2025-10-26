@@ -6,17 +6,12 @@
 
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
-import { ArrowDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buttonVariants } from "../ui/button";
-import { useTranslation } from "react-i18next";
+import { Button } from "../ui/button";
 
 export default function Header() {
   const [addBorder, setAddBorder] = useState(false);
-  const { t } = useTranslation("landing", {
-    keyPrefix: "header",
-  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,9 +31,12 @@ export default function Header() {
 
   return (
     <header
-      className={cn("sticky w-full top-0 z-20 py-2  backdrop-blur-none", {
-        "bg-background/60  backdrop-blur-lg": addBorder,
-      })}
+      className={cn(
+        "sticky w-full top-0 z-20 py-2 transition-all bg-background/0 backdrop-blur-none",
+        {
+          "bg-background/60 transition-all backdrop-blur-lg": addBorder,
+        }
+      )}
     >
       <div className="flex px-3 md:px-22 justify-between items-center">
         <Link
@@ -57,16 +55,12 @@ export default function Header() {
             </nav> */}
 
             <div className="gap-2 flex">
-              <Link
-                href="/#cta"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "lg" }),
-                  "w-full sm:w-auto flex gap-2"
-                )}
-              >
-                {t("cta")}
-                <ArrowDown />
-              </Link>
+              <Button variant={"secondary"} asChild>
+                <Link href={"/signup"}>Try It Now</Link>
+              </Button>
+              <Button asChild>
+                <Link href={"/login"}>Login</Link>
+              </Button>
             </div>
           </div>
         </div>

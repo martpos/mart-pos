@@ -135,7 +135,6 @@ export async function POST(req: NextRequest) {
         const invoice = data as Stripe.Invoice;
         const subId = invoice.parent?.subscription_details
           ?.subscription as string;
-        console.log(subId);
         if (!subId) break;
 
         await supabase.rpc("set_subscription_status", {
@@ -181,7 +180,7 @@ export async function POST(req: NextRequest) {
         const trialEnd =
           sub.trial_end && new Date(sub.trial_end * 1000).toISOString();
 
-        const { error } = await supabase.rpc("upsert_subscription_stripe", {
+        await supabase.rpc("upsert_subscription_stripe", {
           p_canceled_at: null,
           p_current_period_start: new Date().toISOString(),
           p_current_period_end: new Date().toISOString(),
@@ -197,17 +196,8 @@ export async function POST(req: NextRequest) {
           p_trial_end: trialEnd,
         });
 
-        if (error) {
-          console.error("❌ Error al cambiar al plan Free:", error);
-        } else {
-          console.log("✅ Plan actualizado correctamente a Free");
-        }
-
         break;
       }
-
-      default:
-        console.log("ℹ️ Evento no manejado:", eventType);
     }
 
     return NextResponse.json({ received: true });

@@ -48,7 +48,6 @@ function UsageBar({ used, limit }: { used: number; limit: number | null }) {
 export default async function BillingOverview() {
   const { data: plan, error } = await getActivePlan();
   const { data: usage, error: usageError } = await getPlanUsage();
-  console.log(plan);
 
   if (error) {
     return (

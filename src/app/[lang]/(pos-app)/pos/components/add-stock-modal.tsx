@@ -67,7 +67,6 @@ export function AddStockModal({
         onStockUpdated(Number(data.new_stock));
       }
     } catch (err: any) {
-      console.log(err);
       toast.error(err.message || "Error al actualizar stock");
     } finally {
       setLoading(false);

@@ -42,9 +42,9 @@ function HeroTitles() {
   const { t } = useTranslation("landing", { keyPrefix: "hero" });
 
   return (
-    <div className="flex w-full max-w-3xl flex-col space-y-4 overflow-hidden">
+    <div className="flex w-full max-w-3xl justify-center items-center flex-col space-y-4 overflow-hidden">
       <motion.h1
-        className="text-4xl text-left font-black leading-tight text-foreground sm:text-5xl md:text-6xl"
+        className="text-4xl text-center font-semibold md:font-black leading-tight text-foreground  sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
         transition={{ duration: 1, ease, staggerChildren: 0.2 }}
@@ -57,7 +57,9 @@ function HeroTitles() {
           return (
             <motion.span
               key={index}
-              className="inline-block text-balance font-semibold"
+              className="inline-block text-balance font-semibold md:font-bold bg-clip-text text-transparent 
+  bg-gradient-to-b from-neutral-950 to-neutral-600 
+  dark:from-neutral-50 dark:to-neutral-400 dark:bg-opacity-50"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
@@ -80,7 +82,7 @@ function HeroTitles() {
         })}
       </motion.h1>
       <motion.p
-        className="max-w-2xl text-left text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
+        className="max-w-2xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6, duration: 0.8, ease }}
@@ -92,32 +94,23 @@ function HeroTitles() {
 }
 
 function HeroCTA() {
-  const { t } = useTranslation("landing", { keyPrefix: "hero.form" });
   const toastT = useTranslation("landing", { keyPrefix: "hero" }).t;
-  const formSchema = z.object({
-    email: z.string().email(t("invalid_email")),
-  });
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { email: "" },
-  });
 
   return (
-    <div className="flex w-full max-w-5xl flex-col ">
+    <div className="flex w-full justify-center items-center flex-col ">
       <motion.div
         className="mt-6 flex w-full sm:flex-row sm:space-x-4 sm:space-y-0"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8, duration: 0.8, ease }}
       >
-        <div className="flex flex-col w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
-          <div className="w-full flex gap-4 items-center">
-            <Button size={"lg"} type="submit">
-              Get Demo
+        <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
+          <div className="w-full flex gap-4 justify-center items-center">
+            <Button size={"lg"} asChild>
+              <Link href={"/signup?trial=true"}>Start Free Trial</Link>
             </Button>
-            <Button size={"lg"} variant="outline">
-              Login
+            <Button size={"lg"} variant={"secondary"}>
+              <Link href={"/login"}>Login</Link>
             </Button>
           </div>
         </div>
@@ -159,8 +152,8 @@ function HeroImage() {
 export default function Hero2() {
   return (
     <section id="hero">
-      <div className="relative flex w-full flex-col px-4 md:px-22 pt-32 sm:pt-24 md:pt-32">
-        <div className="h-[55dvh]">
+      <div className="relative flex w-full justify-center items-center flex-col px-4 md:px-22 pt-20 sm:pt-24 md:pt-20">
+        <div className="h-[45dvh]">
           <HeroTitles />
           <HeroCTA />
         </div>

@@ -16,28 +16,28 @@ export default function Component() {
       title: t("0.title"),
       content: t("0.content"),
       image: "/inventories.png",
-      icon: <Layers3 className="h-6 w-6 text-primary" />,
+      icon: Layers3,
     },
     {
       id: 2,
       title: t("1.title"),
       content: t("1.content"),
       image: "/dashboard.png",
-      icon: <RefreshCw className="h-6 w-6 text-primary" />,
+      icon: RefreshCw,
     },
     {
       id: 3,
       title: t("2.title"),
       content: t("2.content"),
       image: "/cash-register.png",
-      icon: <MonitorSmartphone className="h-6 w-6 text-primary" />,
+      icon: MonitorSmartphone,
     },
     {
       id: 4,
       title: t("3.title"),
       content: t("3.content"),
       image: "/dashboard.png",
-      icon: <Cloud className="h-6 w-6 text-primary" />,
+      icon: Cloud,
     },
   ];
 

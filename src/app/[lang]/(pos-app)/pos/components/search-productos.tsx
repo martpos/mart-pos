@@ -100,7 +100,6 @@ export default function SearchProductos({
       const query = mode === "scan" ? scanValue : searchValue;
 
       if (query && query.trim() !== "") {
-        console.log("🔍 AutoSearch activado: buscando automáticamente...");
         fetchProducts(query);
         setAutoSearch("off");
       }

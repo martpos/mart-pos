@@ -68,7 +68,7 @@ export default function ProductDialog({
     try {
       setLoading(true);
 
-      const { data, error } = await supabase.rpc("create_product", {
+      const { error } = await supabase.rpc("create_product", {
         p_store_id: storeId,
         p_name: values.name,
         p_sku: values.sku || null,
@@ -82,15 +82,13 @@ export default function ProductDialog({
         return;
       }
 
-      console.log("✅ Producto creado:", data);
       toast.success("Producto creado");
 
       setOpen(false);
       form.reset();
       router.refresh();
     } catch (err: any) {
-      console.error("Error inesperado:", err);
-      toast.error("Ocurrio un error inesperado");
+      toast.error(`Ocurrio un error inesperado ${err.message}`);
     } finally {
       setLoading(false);
     }

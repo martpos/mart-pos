@@ -158,6 +158,7 @@ export const siteConfig = {
   ],
   faqs: [
     {
+      id: "faq-1",
       question: "What is Mart POS?",
       answer: (
         <span>
@@ -168,6 +169,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-2",
       question: "How do I get started?",
       answer: (
         <span>
@@ -178,6 +180,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-3",
       question: "What types of businesses is it for?",
       answer: (
         <span>
@@ -188,6 +191,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-4",
       question: "Do I need technical skills?",
       answer: (
         <span>
@@ -197,6 +201,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-5",
       question: "Is my data secure?",
       answer: (
         <span>
@@ -206,6 +211,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-6",
       question: "Does it work offline?",
       answer: (
         <span>
@@ -215,6 +221,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-7",
       question: "Can I use it on multiple devices?",
       answer: (
         <span>
@@ -224,6 +231,7 @@ export const siteConfig = {
       ),
     },
     {
+      id: "faq-8",
       question: "Do you offer customer support?",
       answer: (
         <span>

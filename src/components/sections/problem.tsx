@@ -2,8 +2,9 @@
 
 import BlurFade from "@/components/magicui/blur-fade";
 import Section from "@/components/section";
-import { Card, CardContent } from "@/components/ui/card";
-import { Settings, CloudOff, LayoutTemplate } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { CloudOff, LayoutTemplate, Settings } from "lucide-react";
+import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 export default function Component() {
@@ -35,21 +36,39 @@ export default function Component() {
       subtitle={t("subtitle")}
       description={t("description")}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+      <Card className="mx-auto mt-8 grid w-full max-w-6xl divide-y overflow-hidden shadow-zinc-950/5 transition-all md:mt-16 md:grid-cols-3 md:divide-x md:divide-y-0 text-center">
         {problems.map((problem, index) => (
           <BlurFade key={index} delay={0.2 + index * 0.2} inView>
-            <Card className="bg-background border-none shadow-none">
-              <CardContent className="p-6 space-y-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                  <problem.icon className="w-6 h-6 text-primary/50" />
-                </div>
-                <h3 className="text-xl font-semibold">{problem.title}</h3>
-                <p className="text-muted-foreground">{problem.description}</p>
+            <div className="group p-5 shadow-zinc-950/5">
+              <CardHeader>
+                <CardDecorator>
+                  <problem.icon className="size-6 stroke-[1px] text-primary" />
+                </CardDecorator>
+                <h3 className="text-sm font-medium">{problem.title}</h3>
+              </CardHeader>
+
+              <CardContent>
+                <p className="text-muted-foreground text-sm">
+                  {problem.description}
+                </p>
               </CardContent>
-            </Card>
+            </div>
           </BlurFade>
         ))}
-      </div>
+      </Card>
     </Section>
   );
 }
+
+const CardDecorator = ({ children }: { children: ReactNode }) => (
+  <div className="transition-all mask-radial-from-40% mask-radial-to-60% relative mx-auto size-36 duration-200 [--color-border:color-mix(in_oklab,var(--color-zinc-950)10%,transparent)] group-hover:[--color-border:color-mix(in_oklab,var(--color-zinc-950)20%,transparent)] dark:[--color-border:color-mix(in_oklab,var(--color-white)15%,transparent)] dark:group-hover:[--color-border:color-mix(in_oklab,var(--color-white)20%,transparent)]">
+    <div
+      aria-hidden
+      className="absolute inset-0 transition-all bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-50"
+    />
+
+    <div className="bg-background transition-all absolute inset-0 m-auto flex size-12 items-center justify-center border-l border-t">
+      {children}
+    </div>
+  </div>
+);
