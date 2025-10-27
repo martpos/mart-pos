@@ -1,4 +1,3 @@
-// actions.ts
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
@@ -6,6 +5,7 @@ import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { getAuthErrorUI } from "@/lib/auth-errors";
 import type { AuthErrorCode } from "@/lib/auth-errors";
 import zod, { z, ZodError } from "zod";
+import { siteConfig } from "@/lib/site-config/site-config-en";
 
 export type SingUpState = {
   data: {
@@ -42,13 +42,28 @@ export async function signup(
 
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";
+    const plan = (formData.get("plan") as string) || "free";
 
     schema.parse({
       email,
       password,
     });
 
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const premiumPlans = ["entrepreneur", "enterprise", "pro", "trial"];
+    const isPremium = premiumPlans.includes(plan);
+    const baseUrl = `${siteConfig.url}${isPremium ? "/billing" : "/pos"}`;
+    const params = new URLSearchParams({
+      plan,
+    });
+    const redirectUrl = `${baseUrl}?${isPremium ? params.toString() : ""}`;
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl,
+      },
+    });
 
     if (error) {
       const ui = getAuthErrorUI(error);

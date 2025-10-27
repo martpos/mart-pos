@@ -32,7 +32,7 @@ export default function SignUpPage() {
   const [user, setUser] = useState<any>(null);
   const navigation = useRouter();
   const supabase = createClient();
-  const [trial] = useQueryState("trial");
+  const [plan] = useQueryState("plan");
 
   useEffect(() => {
     async function checkUser() {
@@ -91,6 +91,8 @@ export default function SignUpPage() {
             <form
               action={(fd) => {
                 setHasSubmitted(true);
+                if (plan) fd.set("plan", plan);
+
                 formAction(fd);
               }}
               className={cn("flex flex-col gap-6")}
@@ -127,7 +129,7 @@ export default function SignUpPage() {
                   />
                 </div>
 
-                {trial === "true" ? (
+                {plan === "trial" ? (
                   <RainbowButton disabled={isPending}>
                     {isPending ? (
                       <>
@@ -171,7 +173,6 @@ export default function SignUpPage() {
         </div>
       </div>
 
-      {/* Lado derecho con la tarjeta del avatar */}
       <div className="bg-neutral-200 dark:bg-neutral-900 flex items-center w-full justify-center relative max-lg:hidden">
         <CometCard className="w-fit relative shadow-none">
           <div
@@ -192,7 +193,7 @@ export default function SignUpPage() {
               </div>
             </div>
           </div>
-          {trial === "true" && (
+          {plan === "trial" && (
             <>
               <BorderBeam
                 duration={6}

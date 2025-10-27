@@ -97,15 +97,14 @@ export default function LoginPage() {
                   </p>
                 </div>
 
-                {/* Actions */}
                 <div className="flex gap-2 max-md:flex-wrap">
                   <Button
                     size="sm"
                     className="text-sm"
                     variant="outline"
-                    onClick={() => router.push("/pos")}
+                    asChild
                   >
-                    Dashboard
+                    <Link href={"/pos"}>Go to POS</Link>
                   </Button>
                   <Button
                     size="sm"

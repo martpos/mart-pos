@@ -31,19 +31,21 @@ export default async function Home({
         />
       </div>
       <Header />
-      <Hero />
-      {/* <Logos /> */}
-      <Problem />
-      <Solution />
-      <HowItWorks />
-      {/* <TestimonialsCarousel /> */}
-      <Features />
-      {/* <Testimonials /> */}
-      <PricingSection />
-      <FAQ lang={lang} />
-      <BlogSection />
-      <CTA />
-      <Footer lang={lang} />
+      <div className="overflow-x-hidden">
+        <Hero />
+        {/* <Logos /> */}
+        <Problem />
+        <Solution />
+        <HowItWorks />
+        {/* <TestimonialsCarousel /> */}
+        <Features />
+        {/* <Testimonials /> */}
+        <PricingSection />
+        <FAQ lang={lang} />
+        <BlogSection />
+        <CTA />
+        <Footer lang={lang} />
+      </div>
     </main>
   );
 }
