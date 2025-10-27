@@ -1,8 +1,8 @@
 import { createServer } from "@/lib/supabase/server";
+import { HeaderSection } from "../components/header-section";
+import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
 import StockFilters from "./_components/stock-filters";
-import { columns } from "./_components/columns";
-import { HeaderSection } from "../components/header-section";
 
 export default async function StockPage({
   searchParams,
@@ -70,7 +70,6 @@ export default async function StockPage({
         initialProductId={productId || ""}
         storeId={storeId}
       />
-
       <DataTable columns={columns} data={records} totalCount={totalCount} />
     </div>
   );

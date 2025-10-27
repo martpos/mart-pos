@@ -12,6 +12,7 @@ import PricingSection from "@/components/sections/pricing";
 import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
 import { Spotlight } from "@/components/ui/spotlight";
+import { Suspense } from "react";
 
 export default async function Home({
   params,
@@ -40,7 +41,9 @@ export default async function Home({
         {/* <TestimonialsCarousel /> */}
         <Features />
         {/* <Testimonials /> */}
-        <PricingSection />
+        <Suspense fallback={<>cargando</>}>
+          <PricingSection />
+        </Suspense>
         <FAQ lang={lang} />
         <BlogSection />
         <CTA />

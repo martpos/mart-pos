@@ -46,12 +46,12 @@ export default async function StoreLayout({
   const header_name = "Store - " + singleStore.name;
 
   return (
-    <HideOnPath
-      paths={[`/${lang}/stores/${storeId}/settings`]}
-      fallback={children}
-    >
-      <SiteHeader>{header_name}</SiteHeader>
-      <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
-    </HideOnPath>
+    <>
+      <HideOnPath paths={[`/${lang}/stores/${storeId}/settings`]}>
+        <SiteHeader>{header_name}</SiteHeader>
+        <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
+      </HideOnPath>
+      {children}
+    </>
   );
 }

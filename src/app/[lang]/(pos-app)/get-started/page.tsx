@@ -3,8 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useQueryState } from "nuqs";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,7 +46,8 @@ export default function PageGetStarted() {
   const supabase = createClient();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
-  const [next] = useQueryState("next");
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

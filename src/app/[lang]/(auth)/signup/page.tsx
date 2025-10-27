@@ -1,21 +1,20 @@
 "use client";
 
 import { Icons } from "@/components/icons";
+import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { CometCard } from "@/components/ui/comet-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RainbowButton } from "@/components/ui/rainbow-button";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { IconUserFilled } from "@tabler/icons-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup, SingUpState } from "./actions";
-import { useQueryState } from "nuqs";
-import { RainbowButton } from "@/components/ui/rainbow-button";
-import { BorderBeam } from "@/components/ui/border-beam";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -32,7 +31,8 @@ export default function SignUpPage() {
   const [user, setUser] = useState<any>(null);
   const navigation = useRouter();
   const supabase = createClient();
-  const [plan] = useQueryState("plan");
+  const searchParams = useSearchParams();
+  const plan = searchParams.get("plan");
 
   useEffect(() => {
     async function checkUser() {

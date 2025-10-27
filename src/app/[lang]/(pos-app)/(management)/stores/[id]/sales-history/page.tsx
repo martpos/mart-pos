@@ -1,9 +1,9 @@
 import { createServer } from "@/lib/supabase/server";
+import { HeaderSection } from "../components/header-section";
 import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
 import { ErrorToastHandler } from "./_components/error-toast-handler";
 import Filters from "./_components/filters";
-import { HeaderSection } from "../components/header-section";
 
 export default async function SalesHistoryPage({
   params,
