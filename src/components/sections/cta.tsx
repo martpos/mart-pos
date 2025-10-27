@@ -19,7 +19,7 @@ export default function CtaSection() {
       <div className="flex py-5 flex-col w-full sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="w-full flex gap-4 justify-center items-center">
           <Button size={"lg"} asChild>
-            <Link href={"/signup?plan=trial"}>Get a Demo</Link>
+            <Link href={"/signup?plan=trial"}>Start Free Trial</Link>
           </Button>
           <Button size={"lg"} variant={"secondary"}>
             <Link href={"/login"}>Login</Link>

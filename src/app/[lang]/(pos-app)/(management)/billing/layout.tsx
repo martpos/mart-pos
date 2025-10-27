@@ -1,49 +1,31 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset } from "@/components/ui/sidebar";
+import { ReactNode } from "react";
+import BillingNav from "./components/billing-nav";
 
 interface BillingLayoutProps {
   children: ReactNode;
+  params: Promise<{
+    lang: string;
+  }>;
 }
 
-const tabs = [
-  { href: "/billing", label: "Resumen" },
-  { href: "/billing/invoices", label: "Facturas" },
-  { href: "/billing/plans", label: "Planes" },
-];
+export default async function BillingLayout({
+  children,
+  params,
+}: BillingLayoutProps) {
+  const { lang } = await params;
 
-export default function BillingLayout({ children }: BillingLayoutProps) {
   return (
-    <div className="min-h-screen w-full bg-background p-6 lg:p-12">
-      <div className="mx-auto max-w-5xl space-y-8">
-        <div className="space-y-3">
-          <h1 className="text-3xl font-semibold tracking-tight">Facturación</h1>
-          <p className="text-muted-foreground text-base">
-            Administra tu suscripción y monitorea el uso de recursos.
-          </p>
-        </div>
-        <nav className="border-b border-border/40">
-          <div className="flex gap-1">
-            {tabs.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={cn(
-                  "relative px-4 py-3 text-sm font-medium transition-all duration-200",
-                  "hover:text-foreground",
-                  "after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5",
-                  "after:transition-all after:duration-200",
-                  "text-muted-foreground after:bg-transparent hover:after:bg-border"
-                )}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
+    <SidebarInset>
+      <SiteHeader>All Stores</SiteHeader>
 
-        {children}
+      <div className="min-h-screen w-full bg-background p-6 lg:p-12">
+        <div className="mx-auto max-w-5xl space-y-8">
+          <BillingNav lang={lang} />
+          {children}
+        </div>
       </div>
-    </div>
+    </SidebarInset>
   );
 }

@@ -49,7 +49,15 @@ export async function signup(
       password,
     });
 
-    const premiumPlans = ["entrepreneur", "enterprise", "pro", "trial"];
+    const premiumPlans = [
+      "entrepreneur",
+      "enterprise",
+      "pro",
+      "trial",
+      "entrepreneur-yearly",
+      "enterprise-yearly",
+      "pro-yearly",
+    ];
     const isPremium = premiumPlans.includes(plan);
     const baseUrl = `${siteConfig.url}${isPremium ? "/billing" : "/pos"}`;
     const params = new URLSearchParams({

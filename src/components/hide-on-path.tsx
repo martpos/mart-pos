@@ -1,26 +1,24 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type HideOnPathProps = {
   children: React.ReactNode;
-  paths: string[]; // lista de paths donde NO se mostrará
-  fallback?: React.ReactNode; // contenido a mostrar mientras se determina el path
+  paths: string[];
 };
 
-/**
- * Envuelve cualquier contenido y lo oculta si el path actual está en `paths`
- */
-export function HideOnPath({
-  children,
-  paths,
-  fallback = null,
-}: HideOnPathProps) {
+export function HideOnPath({ children, paths }: HideOnPathProps) {
   const pathname = usePathname();
+  const [currentPath, setCurrentPath] = useState<string | null>(null);
 
-  if (paths.includes(pathname)) {
-    return fallback;
-  }
+  useEffect(() => {
+    if (pathname) setCurrentPath(pathname);
+  }, [pathname]);
+
+  if (!currentPath) return null;
+
+  if (paths.includes(currentPath)) return null;
 
   return <>{children}</>;
 }

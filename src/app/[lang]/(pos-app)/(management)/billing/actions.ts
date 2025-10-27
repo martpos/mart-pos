@@ -94,7 +94,8 @@ export async function createCheckoutSession(formData: FormData) {
 
   if (
     subscription.provider_subscription_id !== null &&
-    subscription.provider_subscription_item_id !== null
+    subscription.provider_subscription_item_id !== null &&
+    subscription.status === "active"
   ) {
     await stripe.subscriptions.update(subscription.provider_subscription_id, {
       cancel_at_period_end: false,
@@ -107,7 +108,10 @@ export async function createCheckoutSession(formData: FormData) {
       ],
       metadata: { business_id: businessId },
     });
-    return;
+    return redirect(
+      `${siteConfig.url}/billing?status=updated`,
+      RedirectType.push
+    );
   }
 
   const session = await stripe.checkout.sessions.create({
@@ -115,8 +119,8 @@ export async function createCheckoutSession(formData: FormData) {
     payment_method_types: ["card"],
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${siteConfig.url}/pos?status=success`,
-    cancel_url: `${siteConfig.url}/pos?status=cancel`,
+    success_url: `${siteConfig.url}/billing?status=success`,
+    cancel_url: `${siteConfig.url}/billing?status=cancel`,
     metadata: { business_id: businessId },
   });
 

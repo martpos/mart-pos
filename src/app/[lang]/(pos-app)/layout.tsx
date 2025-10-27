@@ -12,10 +12,10 @@ export default async function Layout({
 
   return (
     <>
-      <HideOnPath paths={[`/${lang}/invite-employee`]} fallback={children}>
+      {children}
+      <HideOnPath paths={[`/${lang}/invite-employee`, `/${lang}/get-started`]}>
         <BusinessCreateAlertForm />
       </HideOnPath>
-      {children}
     </>
   );
 }
