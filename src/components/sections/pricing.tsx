@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BorderBeam } from "../ui/border-beam";
 import type { User } from "@supabase/supabase-js";
+import { useQueryState } from "nuqs";
 
 interface SubscriptionData {
   plan_name: string;
@@ -22,7 +23,7 @@ interface SubscriptionData {
 }
 
 export default function PricingSection() {
-  const [isMonthly, setIsMonthly] = useState(true);
+  const [isMonthly, setIsMonthly] = useQueryState("monthly");
   const [user, setUser] = useState<User | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionData | null>(
     null
@@ -31,7 +32,7 @@ export default function PricingSection() {
   const supabase = createClient();
   const router = useRouter();
 
-  const handleToggle = () => setIsMonthly(!isMonthly);
+  const handleToggle = () => setIsMonthly(isMonthly === "true" ? null : "true");
 
   useEffect(() => {
     const fetchUserAndPlan = async () => {
@@ -56,12 +57,15 @@ export default function PricingSection() {
     fetchUserAndPlan();
   }, [supabase]);
 
-  // 🧭 Redirección según estado del usuario
   const handleSelectPlan = async (planName: string) => {
     const planParam = planName.toLowerCase();
 
     if (!user) {
-      router.push(`/signup?plan=${planParam}`);
+      if (isMonthly) {
+        router.push(`/signup?plan=${planParam}`);
+      } else {
+        router.push(`/signup?plan=${planParam}-yearly`);
+      }
       return;
     }
 
@@ -70,7 +74,11 @@ export default function PricingSection() {
       return;
     }
 
-    router.push(`/billing?select=${planParam}`);
+    if (isMonthly) {
+      router.push(`/billing?plan=${planParam}`);
+    } else {
+      router.push(`/billing?plan=${planParam}-yearly`);
+    }
   };
 
   const pricing = [

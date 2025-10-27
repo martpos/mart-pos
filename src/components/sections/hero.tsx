@@ -2,20 +2,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { ArrowRightIcon, Loader } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { z } from "zod";
 import { AnimatedShinyText } from "../magicui/animated-shiny-text";
 import { LineShadowText } from "../magicui/line-shadow-text";
-import { Input } from "../ui/input";
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -107,7 +101,7 @@ function HeroCTA() {
         <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full flex gap-4 justify-center items-center">
             <Button size={"lg"} asChild>
-              <Link href={"/signup?trial=true"}>Start Free Trial</Link>
+              <Link href={"/signup?plan=trial"}>Start Free Trial</Link>
             </Button>
             <Button size={"lg"} variant={"secondary"}>
               <Link href={"/login"}>Login</Link>
