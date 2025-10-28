@@ -94,10 +94,19 @@ export async function createCheckoutSession(formData: FormData) {
 
   console.log(subscriptionerrr);
 
+  const trialEnd = subscription.trial_end
+    ? new Date(subscription.trial_end)
+    : null;
+
+  const now = new Date();
+
+  const isRealActive =
+    subscription.status === "active" && (trialEnd === null || trialEnd < now);
+
   if (
-    subscription.provider_subscription_id !== null &&
-    subscription.provider_subscription_item_id !== null &&
-    subscription.status === "active"
+    subscription.provider_subscription_id &&
+    subscription.provider_subscription_item_id &&
+    isRealActive
   ) {
     await stripe.subscriptions.update(subscription.provider_subscription_id, {
       cancel_at_period_end: false,
@@ -110,6 +119,7 @@ export async function createCheckoutSession(formData: FormData) {
       ],
       metadata: { business_id: businessId },
     });
+
     return redirect(
       `${siteConfig.url}/billing?status=updated`,
       RedirectType.push

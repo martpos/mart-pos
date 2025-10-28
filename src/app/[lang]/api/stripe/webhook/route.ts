@@ -36,6 +36,9 @@ export async function POST(req: NextRequest) {
     switch (eventType) {
       case "customer.subscription.created": {
         const sub = data;
+        if (sub.status === "trialing") {
+          break;
+        }
         const item = sub.items?.data?.[0];
         if (!item) break;
 
@@ -182,7 +185,7 @@ export async function POST(req: NextRequest) {
           p_provider_subscription_item_id: null,
           p_provider_price_id: null,
           p_provider_product_id: null,
-          p_status: "active",
+          p_status: "free",
           p_trial_start: trialStart,
           p_trial_end: trialEnd,
         });
