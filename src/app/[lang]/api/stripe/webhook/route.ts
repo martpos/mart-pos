@@ -166,16 +166,35 @@ export async function POST(req: NextRequest) {
 
       case "customer.subscription.deleted": {
         const sub = data as Stripe.Subscription;
-
         const free_plan_id = getPlans().find((p) => p.name === "free")?.id;
 
+        const { data: subscription, error: getSubError } = await supabase
+          .rpc("get_subscription_by_customer", {
+            p_provider_customer_id: sub.customer,
+            use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+          })
+          .select("*")
+          .single();
+
+        if (getSubError) {
+          console.error(
+            "⚠️ No se pudo obtener la suscripción previa:",
+            getSubError
+          );
+        }
+
         const trialStart =
-          sub.trial_start && new Date(sub.trial_start * 1000).toISOString();
+          sub.trial_start !== null
+            ? new Date(sub.trial_start * 1000).toISOString()
+            : subscription?.trial_start;
+
         const trialEnd =
-          sub.trial_end && new Date(sub.trial_end * 1000).toISOString();
+          sub.trial_end !== null
+            ? new Date(sub.trial_end * 1000).toISOString()
+            : subscription?.trial_end;
 
         await supabase.rpc("upsert_subscription_stripe", {
-          p_canceled_at: null,
+          p_canceled_at: new Date().toISOString(),
           p_current_period_start: new Date().toISOString(),
           p_current_period_end: new Date().toISOString(),
           p_plan_id: free_plan_id,
