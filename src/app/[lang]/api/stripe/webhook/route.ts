@@ -1,7 +1,6 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { getPlans } from "@/lib/getPlans";
-import { stripe } from "@/lib/stripe";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
@@ -10,6 +9,15 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceSupabase();
   const sig = req.headers.get("stripe-signature");
   const body = await req.text();
+
+  const stripe = new Stripe(
+    process.env.NODE_ENV === "production"
+      ? process.env.STRIPE_SECRET_KEY!
+      : process.env.STRIPE_SECRET_TEST_KEY!,
+    {
+      apiVersion: "2025-09-30.clover",
+    }
+  );
 
   let event: Stripe.Event;
 
