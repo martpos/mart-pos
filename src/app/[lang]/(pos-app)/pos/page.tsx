@@ -2,13 +2,13 @@
 
 import { SidebarInset } from "@/components/ui/sidebar";
 import { createServer } from "@/lib/supabase/server";
-import { OpenSessionView } from "./components/cash-register-views";
-import SearchProductos from "./components/search-productos";
+import { OpenSessionView } from "./_components/cash-register-views";
+import SearchProductos from "./_components/search-productos";
 import { SidebarRight } from "./sidebar-right";
-import { SelectStoreView } from "./components/select-store-view";
-import { SelectCashRegisterView } from "./components/select-cash-register-view";
-import { Header } from "./components/header";
-import { errorView, messageView } from "./components/views";
+import { SelectStoreView } from "./_components/select-store-view";
+import { SelectCashRegisterView } from "./_components/select-cash-register-view";
+import { HeaderPOS } from "./_components/header";
+import { errorView, messageView } from "./_components/views";
 
 export default async function Page({
   searchParams,
@@ -99,7 +99,7 @@ export default async function Page({
   return (
     <>
       <SidebarInset className="h-screen overflow-hidden">
-        <Header
+        <HeaderPOS
           store={activeStore}
           currentEmployee={currentEmployee}
           cashRegister={activeCashRegister}

@@ -1,12 +1,19 @@
 import { CloseCashDialog } from "./close-cash-dialog";
 import { StoreInfo } from "./store-info";
 
-export function Header({
-  store,
-  currentEmployee,
+import React from "react";
+
+export function HeaderPOS({
   cashRegister,
+  currentEmployee,
   sessionId,
-}: any) {
+  store,
+}: {
+  store: any;
+  currentEmployee: any;
+  cashRegister: any;
+  sessionId: any;
+}) {
   return (
     <header className="border-b px-7 h-20 py-5 flex items-center justify-between">
       <StoreInfo store={store} currentEmployee={currentEmployee} />

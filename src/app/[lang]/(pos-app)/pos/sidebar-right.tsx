@@ -25,9 +25,9 @@ import {
 import clsx from "clsx";
 import { CreditCard } from "lucide-react";
 import * as React from "react";
-import { CartItemCard } from "./components/cart-item-card";
-import { CartItemCardCompact } from "./components/cart-item-card-compact";
-import { CreateSaleModal } from "./components/create-sale-modal";
+import { CartItemCard } from "./_components/cart-item-card";
+import { CartItemCardCompact } from "./_components/cart-item-card-compact";
+import { CreateSaleModal } from "./_components/create-sale-modal";
 import { useCartStore } from "./hooks/useCartStore";
 import { useClientReady } from "./hooks/useClientReady";
 
