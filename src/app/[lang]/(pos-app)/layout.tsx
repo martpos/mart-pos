@@ -1,5 +1,5 @@
-import { HideOnPath } from "@/components/hide-on-path";
-import { BusinessCreateAlertForm } from "./_components/business-initializer";
+import { createServer } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 export default async function Layout({
   children,
@@ -9,13 +9,17 @@ export default async function Layout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  const supabase = await createServer();
 
-  return (
-    <>
-      {children}
-      <HideOnPath paths={[`/${lang}/invite-employee`, `/${lang}/get-started`]}>
-        <BusinessCreateAlertForm />
-      </HideOnPath>
-    </>
-  );
+  const { data, error } = await supabase.rpc("check_user_business_status");
+
+  if (error) {
+    return <div>{error.message}</div>;
+  }
+
+  if (!data?.has_business && !data?.has_employee) {
+    return redirect(`/${lang}/get-started`);
+  }
+
+  return children;
 }

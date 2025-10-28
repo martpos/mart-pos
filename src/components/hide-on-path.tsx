@@ -1,24 +1,26 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 type HideOnPathProps = {
   children: React.ReactNode;
   paths: string[];
+  fallback?: React.ReactNode;
+  matchType?: "exact" | "startsWith";
 };
 
-export function HideOnPath({ children, paths }: HideOnPathProps) {
+export function HideOnPath({
+  children,
+  paths,
+  fallback = null,
+  matchType = "exact",
+}: HideOnPathProps) {
   const pathname = usePathname();
-  const [currentPath, setCurrentPath] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (pathname) setCurrentPath(pathname);
-  }, [pathname]);
+  const isHidden = paths.some((path) =>
+    matchType === "startsWith" ? pathname.startsWith(path) : pathname === path
+  );
 
-  if (!currentPath) return null;
-
-  if (paths.includes(currentPath)) return null;
-
-  return <>{children}</>;
+  // 👇 clave única por ruta para que React remonte el componente al cambiar
+  return isHidden ? fallback : children;
 }

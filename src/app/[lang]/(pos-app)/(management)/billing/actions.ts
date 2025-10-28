@@ -188,7 +188,6 @@ export async function getPlanUsage() {
   const { data, error } = await supabase.rpc("get_plan_usage");
 
   if (error) {
-    console.error("Error obteniendo uso del plan:", error);
     return { data: null, error: error.message };
   }
 

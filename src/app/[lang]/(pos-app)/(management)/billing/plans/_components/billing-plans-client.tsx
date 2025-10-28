@@ -83,8 +83,8 @@ export default function BillingPlansClient({
       p.stripe_price_id === activePlan?.stripe_price_id
   );
 
-  const visiblePlans = plans.filter((p) => p.name !== "Free");
-  const planNames = ["Emprendedor", "Pro", "Premium"];
+  const visiblePlans = plans.filter((p) => p.name !== "free");
+  const planNames = ["entrepreneur", "pro", "enterprise"];
 
   return (
     <div className="space-y-8 flex flex-col gap-8">
@@ -138,12 +138,14 @@ export default function BillingPlansClient({
                   <th
                     key={i}
                     className={`space-y-3 ${
-                      name === "Pro" ? "bg-muted rounded-t-md px-4" : ""
+                      name === "pro" ? "bg-muted rounded-t-md px-4" : ""
                     }`}
                   >
                     <div className="flex flex-col items-start gap-1">
                       <div className="flex justify-between w-full items-center gap-2">
-                        <span className="font-semibold">{plan?.name}</span>
+                        <span className="font-semibold capitalize">
+                          {plan?.name}
+                        </span>
                         {isCurrentPlan && (
                           <Badge className="bg-green-500 text-white">
                             Actual
@@ -177,7 +179,7 @@ export default function BillingPlansClient({
               </td>
               {planNames.map((name) => (
                 <td
-                  className={`${name === "Pro" ? "bg-muted px-4" : ""}`}
+                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                   key={name}
                 ></td>
               ))}
@@ -202,7 +204,7 @@ export default function BillingPlansClient({
                     <td
                       key={i}
                       className={`${
-                        name === "Pro" ? "bg-muted border-none px-4" : ""
+                        name === "pro" ? "bg-muted border-none px-4" : ""
                       }`}
                     >
                       {plan?.[key] ?? "-"}
@@ -219,7 +221,7 @@ export default function BillingPlansClient({
               </td>
               {planNames.map((name) => (
                 <td
-                  className={`${name === "Pro" ? "bg-muted px-4" : ""}`}
+                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                   key={name}
                 ></td>
               ))}
@@ -237,7 +239,7 @@ export default function BillingPlansClient({
                   <td
                     key={i}
                     className={`${
-                      name === "Pro" ? "bg-muted border-none px-4" : ""
+                      name === "pro" ? "bg-muted border-none px-4" : ""
                     } font-medium`}
                   >
                     ${price}
@@ -254,7 +256,7 @@ export default function BillingPlansClient({
               {planNames.map((name, i) => (
                 <td
                   className={`${
-                    name === "Pro" ? "bg-muted rounded-b-md px-4" : ""
+                    name === "pro" ? "bg-muted rounded-b-md px-4" : ""
                   }`}
                   key={i}
                 ></td>

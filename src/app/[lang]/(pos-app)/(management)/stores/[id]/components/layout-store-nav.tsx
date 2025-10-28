@@ -7,6 +7,7 @@ import {
   IconCashRegister,
   IconInvoice,
   IconLayout,
+  IconSettings2,
   IconUsers,
 } from "@tabler/icons-react";
 import { useCurrentLocale } from "next-i18n-router/client";
@@ -78,6 +79,13 @@ export function StoreNav({ storeId, singleStore }: StoreNavProps) {
       href: `/${lang}/stores/${storeId}/stock-movements`,
       label: "Stock movimientos",
       icon: <IconBrandStocktwits className="h-4 w-4" />,
+      visibleFor: ["owner", "admin"],
+    },
+    {
+      key: "configurations",
+      href: `/${lang}/stores/${storeId}/settings`,
+      label: "configurations",
+      icon: <IconSettings2 className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
   ];

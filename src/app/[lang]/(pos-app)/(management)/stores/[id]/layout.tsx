@@ -1,4 +1,3 @@
-import { HideOnPath } from "@/components/hide-on-path";
 import { SiteHeader } from "@/components/site-header";
 import { createServer } from "@/lib/supabase/server";
 import { Metadata } from "next";
@@ -15,10 +14,10 @@ export default async function StoreLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ lang: string; id: string }>;
+  params: Promise<{ id: string }>;
 }) {
   const supabase = await createServer();
-  const { id: storeId, lang } = await params;
+  const { id: storeId } = await params;
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
@@ -44,14 +43,10 @@ export default async function StoreLayout({
   }
 
   const header_name = "Store - " + singleStore.name;
-
   return (
     <>
-      <HideOnPath paths={[`/${lang}/stores/${storeId}/settings`]}>
-        <SiteHeader>{header_name}</SiteHeader>
-        <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
-      </HideOnPath>
-      {children}
+      <SiteHeader>{header_name}</SiteHeader>
+      <LayoutUI singleStore={singleStore}>{children}</LayoutUI>
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
 import { intlMiddleware } from "@/lib/middleware/intl";
 import { updateSession } from "@/lib/supabase/middleware";
+import { NextRequest } from "next/server";
 import i18nConfig from "./i18n-config";
 
 const privateRoutes = [
@@ -10,6 +10,7 @@ const privateRoutes = [
   "billing",
   "update-password",
   "stores",
+  "get-started",
 ];
 
 export async function middleware(request: NextRequest) {
@@ -24,6 +25,12 @@ export async function middleware(request: NextRequest) {
   if (isPrivate) {
     response = await updateSession(request);
   }
+
+  const fullUrl = request.nextUrl.href;
+  const pathname = request.nextUrl.pathname;
+
+  response.headers.set("x-full-url", fullUrl);
+  response.headers.set("x-pathname", pathname);
 
   return response;
 }

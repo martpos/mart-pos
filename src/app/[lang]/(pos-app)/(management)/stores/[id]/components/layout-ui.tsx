@@ -26,9 +26,6 @@ interface StoreLayoutProps {
 }
 
 export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
-  const role = singleStore.current_user_role;
-  const isManager = role === "owner" || role === "admin";
-
   return (
     <div className="h-full w-full overflow-hidden space-y-8 p-4 py-6 md:px-16 md:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -68,16 +65,6 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
               </Badge>
             </div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {isManager && (
-            <Button size={"sm"} asChild>
-              <Link href={`/stores/${singleStore.id}/settings`}>
-                Configuración
-              </Link>
-            </Button>
-          )}
         </div>
       </div>
 

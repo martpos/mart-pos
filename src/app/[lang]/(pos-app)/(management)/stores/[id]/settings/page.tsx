@@ -61,16 +61,7 @@ export default async function PageSettingsStore({
   }
 
   return (
-    <div className="space-y-6 p-4 py-6 md:px-16 md:py-10">
-      <div>
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/stores/${storeId}`}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a la tienda
-          </Link>
-        </Button>
-      </div>
-
+    <div className="space-y-6">
       <HeaderSection
         title="Configuración de la tienda"
         description="Administra la información y configuración general de tu tienda."

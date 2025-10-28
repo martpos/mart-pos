@@ -2,7 +2,7 @@
   {
     "idx": 0,
     "id": "433b8476-704e-4fbe-b434-60e29a4bd772",
-    "name": "Pro",
+    "name": "pro",
     "description": "Ideal para negocios en crecimiento.",
     "monthly_price": "19.99",
     "yearly_price": "190.99",
@@ -22,7 +22,7 @@
   {
     "idx": 1,
     "id": "b9ea1b1c-9440-4e29-9bfa-2ff4a4b7c2d2",
-    "name": "Premium",
+    "name": "enterprise",
     "description": "Para empresas con múltiples sucursales.",
     "monthly_price": "49.99",
     "yearly_price": "479.99",
@@ -42,7 +42,7 @@
   {
     "idx": 2,
     "id": "c35608bf-e60d-443a-a4fb-9901828abdde",
-    "name": "Free",
+    "name": "free",
     "description": "Plan básico para probar el sistema.",
     "monthly_price": "0",
     "yearly_price": "0",
@@ -62,7 +62,7 @@
   {
     "idx": 3,
     "id": "e19310d5-402e-4b06-bf52-7f1c195069cb",
-    "name": "Emprendedor",
+    "name": "entrepreneur",
     "description": "Para pequeños negocios familiares.",
     "monthly_price": "9.99",
     "yearly_price": "95.99",
