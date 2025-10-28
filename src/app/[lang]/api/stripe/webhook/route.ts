@@ -1,3 +1,5 @@
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 import { getPlans } from "@/lib/getPlans";
 import { stripe } from "@/lib/stripe";
 import { createServiceSupabase } from "@/lib/supabase/service";
