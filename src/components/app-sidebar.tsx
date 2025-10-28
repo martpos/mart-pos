@@ -39,6 +39,7 @@ import { createTrialSubscription } from "@/actions";
 import { RainbowButton } from "./ui/rainbow-button";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const supabase = createClient();
@@ -49,6 +50,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [trialUsed, setTrialUsed] = React.useState<boolean>(false);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [activating, setActivating] = React.useState<boolean>(false);
+  const router = useRouter();
 
   // ✅ Centralizamos la función de obtener suscripción
   const fetchSubscription = React.useCallback(async () => {
@@ -57,7 +59,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     if (!error && data && data.length > 0) {
       const sub = data[0];
-      setPlan(sub.plan_name || "Free");
+      setPlan(sub.plan_name || "free");
       setTrialUsed(!!(sub.trial_start || sub.trial_end));
     }
     setLoading(false);
@@ -76,7 +78,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
       await fetchSubscription();
 
-      toast.success("Prueba gratuita activada correctamente ✨");
+      router.refresh();
+      router.push("/billing");
+      toast.success("Prueba gratuita activada correctamente");
 
       if (!url) throw new Error("No se pudo generar la sesión de Stripe.");
     } catch (err: any) {
@@ -147,7 +151,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <AnimatePresence mode="wait">
           {!loading && (
             <>
-              {plan === "Free" && !trialUsed && (
+              {plan === "free" && !trialUsed && (
                 <motion.div
                   key="trial"
                   initial={{ opacity: 0, y: 10 }}
@@ -183,7 +187,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </motion.div>
               )}
 
-              {plan === "Free" && trialUsed && (
+              {plan === "free" && trialUsed && (
                 <motion.div
                   key="upgrade"
                   initial={{ opacity: 0, y: 10 }}

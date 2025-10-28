@@ -10,34 +10,10 @@ import { AlertCircle, CreditCard, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { cancelSubscription, getActivePlan, getPlanUsage } from "../actions";
 import limits from "../plans-test.json";
+import { UsageCircle } from "./usage-circle";
 
 function getPlanLimits(planName: string) {
   return limits.find((p) => p.name.toLowerCase() === planName.toLowerCase());
-}
-
-function UsageBar({ used, limit }: { used: number; limit: number | null }) {
-  if (limit === null)
-    return (
-      <div className="flex items-center gap-2">
-        <div className="text-muted-foreground text-xs font-mono">Unlimited</div>
-      </div>
-    );
-
-  const percentage = Math.min((used / limit) * 100, 100);
-  const getColorClasses = () => {
-    if (percentage >= 90) return "bg-destructive";
-    if (percentage >= 70) return "bg-warning";
-    return "bg-foreground";
-  };
-
-  return (
-    <div className="w-full bg-secondary rounded-full h-1.5 overflow-hidden">
-      <div
-        className={`${getColorClasses()} h-full rounded-full transition-all duration-500 ease-out`}
-        style={{ width: `${percentage}%` }}
-      />
-    </div>
-  );
 }
 
 export default async function BillingOverview() {
@@ -285,11 +261,9 @@ export default async function BillingOverview() {
               limit: planLimits?.max_sales_per_month,
             },
           ].map(({ label, used, limit }) => {
-            const percentage = limit ? Math.min((used / limit) * 100, 100) : 0;
-            const isNearLimit = percentage >= 70;
             return (
-              <div key={label} className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
+              <div key={label} className="space-y-2 border-b last:border-b-0">
+                <div className="flex pb-2 items-center justify-between text-sm">
                   <span className="font-medium text-foreground">{label}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">
@@ -299,14 +273,9 @@ export default async function BillingOverview() {
                     <span className="text-xs font-medium">
                       {limit === null ? "∞" : limit?.toLocaleString()}
                     </span>
-                    {isNearLimit && limit && (
-                      <Badge variant="outline" className="text-xs ml-1">
-                        {percentage.toFixed(0)}%
-                      </Badge>
-                    )}
+                    <UsageCircle used={used} limit={limit!} />
                   </div>
                 </div>
-                <UsageBar used={used} limit={limit!} />
               </div>
             );
           })}
