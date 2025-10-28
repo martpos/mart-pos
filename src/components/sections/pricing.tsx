@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { BorderBeam } from "../ui/border-beam";
 import type { User } from "@supabase/supabase-js";
 import { useQueryState } from "nuqs";
+import { getPlans } from "@/lib/getPlans";
 
 interface SubscriptionData {
   plan_name: string;
@@ -41,7 +42,9 @@ export default function PricingSection() {
 
       if (data.user) {
         const { data: subData, error } = await supabase
-          .rpc("get_subscription")
+          .rpc("get_subscription", {
+            use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+          })
           .select("*")
           .single();
         if (!error && subData) {
@@ -61,11 +64,11 @@ export default function PricingSection() {
     const planParam = planName.toLowerCase();
 
     if (!user) {
-      if (isMonthly) {
-        router.push(`/signup?plan=${planParam}`);
-      } else {
-        router.push(`/signup?plan=${planParam}-yearly`);
-      }
+      router.push(
+        isMonthly
+          ? `/signup?plan=${planParam}`
+          : `/signup?plan=${planParam}-yearly`
+      );
       return;
     }
 
@@ -74,103 +77,30 @@ export default function PricingSection() {
       return;
     }
 
-    if (isMonthly) {
-      router.push(`/billing?plan=${planParam}`);
-    } else {
-      router.push(`/billing?plan=${planParam}-yearly`);
-    }
+    router.push(
+      isMonthly
+        ? `/billing?plan=${planParam}`
+        : `/billing?plan=${planParam}-yearly`
+    );
   };
 
-  const pricing = [
-    {
-      name: "EMPRENDEDOR",
-      id: "entrepreneur",
-      price: "$9.99",
-      period: "month",
-      yearlyPrice: "$95.99",
-      features: [
-        "1 Store",
-        "Up to 2 Cash Registers",
-        "Up to 3 Employees",
-        "Up to 20 Categories",
-        "Up to 500 Products",
-        "Up to 2,000 Monthly Stock Movements",
-        "Up to 5,000 Monthly Sales",
-      ],
-      featuresSoon: [],
-      description: "Para pequeños negocios familiares.",
-      isPopular: false,
-    },
-    {
-      name: "PRO",
-      id: "pro",
-      price: "$19.99",
-      period: "month",
-      yearlyPrice: "$190.99",
-      features: [
-        "Up to 2 Stores",
-        "Up to 5 Cash Registers per Store",
-        "Up to 10 Employees per Store",
-        "Up to 100 Categories per Store",
-        "Up to 25,000 Products per Store",
-        "Unlimited Stock Movements",
-        "Unlimited Sales",
-      ],
-      featuresSoon: [
-        "Agregar imagen a un producto",
-        "Agregar foto de empleado",
-        "Tarjetas de empleados",
-        "Cambio rápido de empleado con tarjeta",
-      ],
-      description: "Ideal para negocios en crecimiento.",
-      isPopular: true,
-    },
-    {
-      name: "ENTERPRISE",
-      id: "enterprise",
-      price: "$49.99",
-      period: "month",
-      yearlyPrice: "$479.99",
-      features: [
-        "Up to 5 Stores",
-        "Up to 20 Cash Registers per Store",
-        "Up to 30 Employees per Store",
-        "Up to 250 Categories per Store",
-        "Unlimited Products",
-        "Unlimited Stock Movements",
-        "Unlimited Monthly Sales",
-      ],
-      featuresSoon: [
-        "Agregar imagen a un producto",
-        "Agregar foto de empleado",
-        "Tarjetas de empleados",
-        "Cambio rápido de empleado con tarjeta",
-      ],
-      description: "Para empresas con múltiples sucursales.",
-      isPopular: false,
-    },
-  ];
+  const plans = getPlans().filter((p) => p.name !== "free");
 
-  // ⚙️ Determinar el texto dinámico del botón
   const getButtonText = (planId: string) => {
     if (!user) return "Get Started";
 
-    // Si tiene el mismo plan activo
     if (subscription?.plan_name?.toLowerCase() === planId) {
-      if (subscription.status === "trialing") return "Manage Trial";
-      return "Go to Billing";
+      return subscription.status === "trialing"
+        ? "Manage Trial"
+        : "Go to Billing";
     }
 
-    // Si tiene un trial disponible (trial_end === null y plan distinto)
     if (planId === "pro" && !subscription?.trial_end) return "Start Free Trial";
-
-    // Si ya tuvo trial o está en plan activo
     if (planId === "pro" && subscription?.trial_end) return "Upgrade Plan";
 
     return "Upgrade Plan";
   };
 
-  // 🧠 Determinar si está en trial activo
   const isTrialActive =
     subscription?.trial_start &&
     subscription?.trial_end &&
@@ -178,7 +108,6 @@ export default function PricingSection() {
 
   return (
     <Section title="Pricing" subtitle="Choose the plan that's right for you">
-      {/* 💰 Toggle mensual/anual */}
       <div className="flex justify-center mb-10">
         <span className="mr-2">Monthly</span>
         <label className="relative inline-flex items-center cursor-pointer">
@@ -186,124 +115,188 @@ export default function PricingSection() {
             <Switch checked={!isMonthly} onCheckedChange={handleToggle} />
           </Label>
         </label>
-        <span className="ml-2">Yearly</span>
+        <span className="ml-2">Yearly 20% OFF</span>
       </div>
 
-      {/* 🧱 Cards de planes */}
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
-        {pricing.map((plan, index) => (
-          <motion.div
-            key={index}
-            initial={{ y: 50, opacity: 1 }}
-            whileInView={
-              isDesktop
-                ? {
-                    y: 0,
-                    opacity: 1,
-                    x:
-                      index === pricing.length - 1 ? -30 : index === 0 ? 30 : 0,
-                    scale:
-                      index === 0 || index === pricing.length - 1 ? 0.94 : 1.0,
-                  }
-                : {}
-            }
-            viewport={{ once: true }}
-            transition={{
-              duration: 1.6,
-              type: "spring",
-              stiffness: 100,
-              damping: 30,
-              delay: 0.4,
-              opacity: { duration: 0.5 },
-            }}
-            className={cn(
-              `rounded-2xl p-6 border bg-sidebar border-border text-center lg:flex lg:flex-col lg:justify-center relative`,
-              index === 0 || index === pricing.length - 1
-                ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
-                : "z-10",
-              index === 0 && "origin-right",
-              index === pricing.length - 1 && "origin-left",
-              plan.isPopular && "md:shadow-sm"
-            )}
-          >
-            <div>
-              <p className="text-base font-semibold text-muted-foreground">
-                {plan.name}
-              </p>
-              <p className="mt-6 flex items-center justify-center gap-x-2">
-                <span className="text-5xl font-bold tracking-tight text-foreground">
-                  {isMonthly ? plan.price : plan.yearlyPrice}
-                </span>
-                <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
-                  / {isMonthly ? plan.period : "year"}
-                </span>
-              </p>
+        {plans.map((plan, index) => {
+          const yearlyPrice = parseFloat(plan.yearly_price);
+          const monthlyEquivalent = (yearlyPrice / 12).toFixed(2);
 
-              <p className="text-xs leading-5 text-muted-foreground">
-                {isMonthly ? "billed monthly" : "billed annually"}
-              </p>
-
-              <ul className="mt-5 gap-2 flex flex-col">
-                {plan.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center">
-                    <Check className="mr-2 h-4 w-4 text-primary" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-                {plan.featuresSoon.map((feature, idx) => (
-                  <li key={idx} className="flex items-center">
-                    <Clock className="mr-2 h-4 w-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <hr className="w-full my-4" />
-
-              <button
-                onClick={() => handleSelectPlan(plan.id)}
-                className={cn(
-                  buttonVariants({
-                    variant: plan.isPopular ? "default" : "outline",
-                  }),
-                  "w-full mt-4"
-                )}
-              >
-                {getButtonText(plan.id)}
-              </button>
-
-              {isTrialActive && plan.id === "pro" && (
-                <p className="mt-2 text-xs text-green-500">
-                  Your free trial is currently active.
-                </p>
+          return (
+            <motion.div
+              key={plan.id}
+              initial={{ y: 50, opacity: 1 }}
+              whileInView={
+                isDesktop
+                  ? {
+                      y: 0,
+                      opacity: 1,
+                      x:
+                        index === plans.length - 1 ? -30 : index === 0 ? 30 : 0,
+                      scale:
+                        index === 0 || index === plans.length - 1 ? 0.94 : 1.0,
+                    }
+                  : {}
+              }
+              viewport={{ once: true }}
+              transition={{
+                duration: 1.6,
+                type: "spring",
+                stiffness: 100,
+                damping: 30,
+                delay: 0.4,
+                opacity: { duration: 0.5 },
+              }}
+              className={cn(
+                `rounded-2xl p-6 border bg-sidebar border-border text-center lg:flex lg:flex-col lg:justify-center relative`,
+                index === 0 || index === plans.length - 1
+                  ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
+                  : "z-10",
+                index === 0 && "origin-right",
+                index === plans.length - 1 && "origin-left",
+                plan.name === "pro" && "md:shadow-sm"
               )}
+            >
+              <div>
+                <p className="text-base font-semibold text-muted-foreground">
+                  {plan.name.toUpperCase()}
+                </p>
 
-              <p className="mt-6 text-xs leading-5 text-muted-foreground">
-                {plan.description}
-              </p>
-            </div>
+                {/* 💰 Precio principal */}
+                <p className="mt-6 flex items-center justify-center gap-x-2">
+                  <span className="text-5xl font-bold tracking-tight text-foreground">
+                    {isMonthly
+                      ? `$${plan.monthly_price}`
+                      : `$${plan.yearly_price}`}
+                  </span>
+                  <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
+                    / {isMonthly ? "month" : "year"}
+                  </span>
+                </p>
 
-            {plan.isPopular && (
-              <>
-                <BorderBeam
-                  duration={12}
-                  size={500}
-                  className="from-transparent via-red-500/59 to-transparent"
-                />
-                <BorderBeam
-                  duration={12}
-                  size={1500}
-                  className="from-transparent via-blue-500/50 to-transparent"
-                />
-                <BorderBeam
-                  duration={12}
-                  size={500}
-                  className="from-transparent via-yellow-500/50 to-transparent"
-                />
-              </>
-            )}
-          </motion.div>
-        ))}
+                {/* 🧮 Mostrar precio equivalente mensual si es anual */}
+                {!isMonthly && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    ≈ ${monthlyEquivalent} / month
+                  </p>
+                )}
+
+                <p className="text-xs leading-5 text-muted-foreground mt-1">
+                  {isMonthly ? "billed monthly" : "billed annually"}
+                </p>
+
+                {/* Lista de features */}
+                <ul className="mt-5 gap-2 text-start flex flex-col text-sm">
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    Up to {plan.max_stores} Stores
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    Up to {plan.max_cash_registers} Cash Registers
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    Up to {plan.max_employees} Employees
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    Up to {plan.max_categories} Categories
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    {plan.max_products
+                      ? `Up to ${plan.max_products} Products`
+                      : "Unlimited Products"}
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    {plan.max_stock_movements
+                      ? `Up to ${plan.max_stock_movements} Stock Movements`
+                      : "Unlimited Stock Movements"}
+                  </li>
+                  <li>
+                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    {plan.max_sales_per_month
+                      ? `Up to ${plan.max_sales_per_month} Sales / Month`
+                      : "Unlimited Sales"}
+                  </li>
+
+                  {/* 🎨 Features visuales */}
+                  {plan.employee_photo && (
+                    <li>
+                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      Employee photo upload
+                    </li>
+                  )}
+                  {plan.product_image && (
+                    <li>
+                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      Product image gallery
+                    </li>
+                  )}
+                  {plan.employee_cards && (
+                    <li>
+                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      Employee ID cards (QR)
+                    </li>
+                  )}
+                  {plan.watermark_free_receipts && (
+                    <li>
+                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      Receipts without watermark
+                    </li>
+                  )}
+                </ul>
+
+                <hr className="w-full my-4" />
+
+                <button
+                  onClick={() => handleSelectPlan(plan.name)}
+                  className={cn(
+                    buttonVariants({
+                      variant: plan.name === "pro" ? "default" : "outline",
+                    }),
+                    "w-full mt-4"
+                  )}
+                >
+                  {getButtonText(plan.name)}
+                </button>
+
+                {isTrialActive && plan.name === "pro" && (
+                  <p className="mt-2 text-xs text-green-500">
+                    Your free trial is currently active.
+                  </p>
+                )}
+
+                <p className="mt-6 text-xs leading-5 text-muted-foreground">
+                  {plan.description}
+                </p>
+              </div>
+
+              {plan.name === "pro" && (
+                <>
+                  <BorderBeam
+                    duration={12}
+                    size={500}
+                    className="from-transparent via-red-500/59 to-transparent"
+                  />
+                  <BorderBeam
+                    duration={12}
+                    size={1500}
+                    className="from-transparent via-blue-500/50 to-transparent"
+                  />
+                  <BorderBeam
+                    duration={12}
+                    size={500}
+                    className="from-transparent via-yellow-500/50 to-transparent"
+                  />
+                </>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
     </Section>
   );

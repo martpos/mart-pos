@@ -1,13 +1,9 @@
 "use server";
 
-import Stripe from "stripe";
-import { createServer } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/site-config/site-config-es";
+import { stripe } from "@/lib/stripe";
+import { createServer } from "@/lib/supabase/server";
 import { redirect, RedirectType } from "next/navigation";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
-  apiVersion: "2025-09-30.clover",
-});
 
 export async function cancelSubscription() {
   const supabase = await createServer();
@@ -17,7 +13,9 @@ export async function cancelSubscription() {
 
   if (!user) throw new Error("Usuario no autenticado");
 
-  const { data: activeSub, error } = await supabase.rpc("get_subscription");
+  const { data: activeSub, error } = await supabase.rpc("get_subscription", {
+    use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+  });
 
   if (error || !activeSub?.length) {
     throw new Error("No se encontró una suscripción activa para cancelar");
@@ -87,10 +85,14 @@ export async function createCheckoutSession(formData: FormData) {
     }
   }
 
-  const { data: subscription } = await supabase
-    .rpc("get_subscription")
+  const { data: subscription, error: subscriptionerrr } = await supabase
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
     .select("*")
     .single();
+
+  console.log(subscriptionerrr);
 
   if (
     subscription.provider_subscription_id !== null &&
@@ -131,7 +133,9 @@ export async function getInvoices() {
   const supabase = await createServer();
 
   const { data: subscription, error } = await supabase
-    .rpc("get_subscription")
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
     .select("*")
     .single();
 
@@ -157,7 +161,9 @@ export async function getInvoices() {
 
 export async function getActivePlan() {
   const supabase = await createServer();
-  const { data, error } = await supabase.rpc("get_subscription");
+  const { data, error } = await supabase.rpc("get_subscription", {
+    use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+  });
 
   if (error) {
     const message = error.message || "Error desconocido al obtener el plan";

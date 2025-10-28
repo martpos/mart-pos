@@ -3,18 +3,14 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { getPlans } from "@/lib/getPlans";
 import { cn } from "@/lib/utils";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { AlertCircle, CreditCard, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { cancelSubscription, getActivePlan, getPlanUsage } from "../actions";
-import limits from "../plans-test.json";
 import { UsageCircle } from "./usage-circle";
-
-function getPlanLimits(planName: string) {
-  return limits.find((p) => p.name.toLowerCase() === planName.toLowerCase());
-}
 
 export default async function BillingOverview() {
   const { data: plan, error } = await getActivePlan();
@@ -32,7 +28,7 @@ export default async function BillingOverview() {
     );
   }
 
-  const planLimits = getPlanLimits(plan.plan_name);
+  const planLimits = getPlans().find((p) => p.name === plan.plan_name);
 
   if (usageError) {
     return (

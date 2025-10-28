@@ -1,10 +1,8 @@
-import Stripe from "stripe";
-import { NextRequest, NextResponse } from "next/server";
+import { getPlans } from "@/lib/getPlans";
+import { stripe } from "@/lib/stripe";
 import { createServiceSupabase } from "@/lib/supabase/service";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
-  apiVersion: "2025-09-30.clover",
-});
+import { NextRequest, NextResponse } from "next/server";
+import Stripe from "stripe";
 
 export async function POST(req: NextRequest) {
   const supabase = createServiceSupabase();
@@ -38,10 +36,7 @@ export async function POST(req: NextRequest) {
         const productId = item.price?.product;
         const itemId = item.id;
 
-        const { data: planData } = await supabase.rpc("get_plan_by_price_id", {
-          p_price_id: priceId,
-        });
-        const plan = Array.isArray(planData) ? planData[0] : planData;
+        const plan = getPlans().find((p) => p.stripe_price_id === priceId);
 
         if (!plan) {
           console.warn("⚠️ No se encontró plan con price_id:", priceId);
@@ -86,11 +81,12 @@ export async function POST(req: NextRequest) {
         const productId = item.price?.product;
         const itemId = item.id;
 
-        const { data: planData } = await supabase.rpc("get_plan_by_price_id", {
-          p_price_id: priceId,
-        });
-        const plan = Array.isArray(planData) ? planData[0] : planData;
-        if (!plan) break;
+        const plan = getPlans().find((p) => p.stripe_price_id === priceId);
+
+        if (!plan) {
+          console.warn("⚠️ No se encontró plan con price_id:", priceId);
+          break;
+        }
 
         await supabase.rpc("upsert_subscription_stripe", {
           p_canceled_at: sub.cancel_at
@@ -161,19 +157,7 @@ export async function POST(req: NextRequest) {
       case "customer.subscription.deleted": {
         const sub = data as Stripe.Subscription;
 
-        const { data: freePlan, error: freeError } = await supabase
-          .from("plans")
-          .select("id, name")
-          .eq("name", "Free")
-          .single();
-
-        if (freeError || !freePlan) {
-          console.error(
-            "❌ No se encontró el plan Free en la base de datos:",
-            freeError
-          );
-          break;
-        }
+        const free_plan_id = getPlans().find((p) => p.name === "free")?.id;
 
         const trialStart =
           sub.trial_start && new Date(sub.trial_start * 1000).toISOString();
@@ -184,7 +168,7 @@ export async function POST(req: NextRequest) {
           p_canceled_at: null,
           p_current_period_start: new Date().toISOString(),
           p_current_period_end: new Date().toISOString(),
-          p_plan_id: freePlan.id,
+          p_plan_id: free_plan_id,
           p_provider: "internal",
           p_provider_customer_id: sub.customer,
           p_provider_subscription_id: null,

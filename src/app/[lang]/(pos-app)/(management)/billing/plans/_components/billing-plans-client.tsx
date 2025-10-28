@@ -12,33 +12,13 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { AlertCircle, ArrowRightCircle, Cpu, Sparkles } from "lucide-react";
+import { ArrowRightCircle, Cpu, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../../actions";
-import plansData from "../../plans-test.json";
 
-const plans = plansData as Plan[];
-
-type Plan = {
-  idx: number;
-  id: string;
-  name: string;
-  description: string;
-  monthly_price: string;
-  yearly_price: string;
-  stripe_price_id: string;
-  stripe_yearly_price_id: string;
-  max_stores: number;
-  max_cash_registers: number;
-  max_employees: number;
-  max_categories: number;
-  max_products: number;
-  max_sales_per_month: number;
-  support_level: string;
-  stripe_product_id: string;
-  [key: string]: string | number;
-};
+import { getPlans } from "@/lib/getPlans";
+import { IconImageInPicture } from "@tabler/icons-react";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
@@ -53,6 +33,11 @@ export default function BillingPlansClient({
   const [isYearly, setIsYearly] = useState(false);
 
   const activePlan = activePlanData ?? null;
+
+  // ✅ Obtenemos los planes dinámicamente
+  const allPlans = getPlans();
+  const visiblePlans = allPlans.filter((p) => p.name !== "free");
+  const planNames = ["entrepreneur", "pro", "enterprise"];
 
   const handleSelect = (plan: any) => {
     setSelectedPlan(plan);
@@ -70,29 +55,35 @@ export default function BillingPlansClient({
       );
       await createCheckoutSession(formData);
     } catch (err) {
-      toast.error(`Error al iniciar el cambio de plan. ${err}`);
+      toast.error(`Error starting plan change: ${err}`);
     } finally {
       setLoading(false);
       setOpen(false);
     }
   };
 
-  const currentPlanData = plans.find(
+  const currentPlanData = visiblePlans.find(
     (p) =>
       p.name.toLowerCase() === activePlan?.plan_name?.toLowerCase() ||
       p.stripe_price_id === activePlan?.stripe_price_id
   );
 
-  const visiblePlans = plans.filter((p) => p.name !== "free");
-  const planNames = ["entrepreneur", "pro", "enterprise"];
+  // 🔹 Lista de visual features
+  const visualFeatures = [
+    { key: "employee_photo", label: "Employee photo" },
+    { key: "product_image", label: "Product image" },
+    { key: "employee_cards", label: "Employee cards (QR)" },
+    { key: "watermark_free_receipts", label: "Receipts without watermark" },
+  ];
 
   return (
     <div className="space-y-8 flex flex-col gap-8">
+      {/* Encabezado */}
       <div className="flex items-center justify-between mb-6">
         <div className="space-y-1">
-          <h2 className="text-md font-semibold">Planes</h2>
+          <h2 className="text-md font-semibold">Plans</h2>
           <p className="text-muted-foreground text-sm">
-            Administra tu suscripción y cambia de plan cuando quieras.
+            Manage or upgrade your subscription anytime.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -100,7 +91,7 @@ export default function BillingPlansClient({
             htmlFor="billing-cycle"
             className="text-sm text-muted-foreground"
           >
-            {isYearly ? "Anual" : "Mensual"}
+            {isYearly ? "Yearly" : "Monthly"}
           </Label>
           <Switch
             id="billing-cycle"
@@ -110,6 +101,7 @@ export default function BillingPlansClient({
         </div>
       </div>
 
+      {/* Tabla comparativa */}
       <div className="overflow-x-auto">
         <table className="w-[200vw] md:w-full border-separate border-spacing-x-3">
           <thead className="sticky top-0 bg-background z-10">
@@ -120,10 +112,8 @@ export default function BillingPlansClient({
                 const isYearlyActive =
                   activePlan?.provider_price_id ===
                   plan?.stripe_yearly_price_id;
-
                 const isSameProduct =
                   plan?.stripe_product_id === activePlan?.stripe_product_id;
-
                 const isCurrentPlan =
                   isSameProduct &&
                   (plan?.stripe_price_id === activePlan?.provider_price_id ||
@@ -148,7 +138,7 @@ export default function BillingPlansClient({
                         </span>
                         {isCurrentPlan && (
                           <Badge className="bg-green-500 text-white">
-                            Actual
+                            Current
                           </Badge>
                         )}
                       </div>
@@ -159,10 +149,10 @@ export default function BillingPlansClient({
                         disabled={!showSelectButton}
                       >
                         {isCurrentPlan && !showSelectButton
-                          ? "En uso"
+                          ? "In use"
                           : isSameProduct && isYearly !== isYearlyActive
-                            ? "Cambiar ciclo"
-                            : "Elegir"}
+                            ? "Change cycle"
+                            : "Select"}
                       </Button>
                     </div>
                   </th>
@@ -172,15 +162,16 @@ export default function BillingPlansClient({
           </thead>
 
           <tbody className="text-sm">
+            {/* Capacidades */}
             <tr className="*:py-3">
               <td className="flex items-center gap-2 font-medium">
                 <Cpu className="size-4" />
-                <span>Capacidades</span>
+                <span>Capacities</span>
               </td>
               {planNames.map((name) => (
                 <td
-                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                   key={name}
+                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                 ></td>
               ))}
             </tr>
@@ -191,6 +182,7 @@ export default function BillingPlansClient({
               "max_employees",
               "max_categories",
               "max_products",
+              "max_stock_movements",
               "max_sales_per_month",
               "support_level",
             ].map((key, idx) => (
@@ -207,39 +199,76 @@ export default function BillingPlansClient({
                         name === "pro" ? "bg-muted border-none px-4" : ""
                       }`}
                     >
-                      {plan?.[key] ?? "-"}
+                      {plan?.[key] ?? "Unlimited"}
                     </td>
                   );
                 })}
               </tr>
             ))}
 
-            <tr className="*:pb-3 *:pt-8">
+            {/* 🎨 Funcionalidades visuales */}
+            <tr className="*:py-4 *:pt-8">
               <td className="flex items-center gap-2 font-medium">
-                <Sparkles className="size-4" />
-                <span>Precios</span>
+                <IconImageInPicture className="size-4" />
+                <span>Visual Features</span>
               </td>
               {planNames.map((name) => (
                 <td
-                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                   key={name}
+                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
+                ></td>
+              ))}
+            </tr>
+
+            {visualFeatures.map(({ key, label }) => (
+              <tr key={key} className="*:border-b *:py-3">
+                <td className="text-muted-foreground">{label}</td>
+                {planNames.map((name) => {
+                  const plan = visiblePlans.find((p) => p.name === name);
+                  const value = plan?.[key];
+                  return (
+                    <td
+                      key={name}
+                      className={`text-center ${
+                        name === "pro" ? "bg-muted border-none px-4" : ""
+                      }`}
+                    >
+                      {value ? "✓" : "✕"}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+
+            {/* 💰 Precios */}
+            <tr className="*:pb-3 *:pt-8">
+              <td className="flex items-center gap-2 font-medium">
+                <Sparkles className="size-4" />
+                <span>Pricing</span>
+              </td>
+              {planNames.map((name) => (
+                <td
+                  key={name}
+                  className={`${name === "pro" ? "bg-muted px-4" : ""}`}
                 ></td>
               ))}
             </tr>
 
             <tr className="*:border-b *:py-3">
-              <td className="text-muted-foreground">Precio</td>
+              <td className="text-muted-foreground">Price</td>
               {planNames.map((name, i) => {
                 const plan = visiblePlans.find((p) => p.name === name);
                 const price = isYearly
                   ? plan?.yearly_price
                   : plan?.monthly_price;
-                const suffix = isYearly ? "/año" : "/mes";
+                const suffix = isYearly ? "/year" : "/month";
                 return (
                   <td
                     key={i}
                     className={`${
-                      name === "pro" ? "bg-muted border-none px-4" : ""
+                      name === "pro"
+                        ? "bg-muted border-none rounded-b-md px-4"
+                        : ""
                     } font-medium`}
                   >
                     ${price}
@@ -250,73 +279,46 @@ export default function BillingPlansClient({
                 );
               })}
             </tr>
-
-            <tr className="*:py-6">
-              <td></td>
-              {planNames.map((name, i) => (
-                <td
-                  className={`${
-                    name === "pro" ? "bg-muted rounded-b-md px-4" : ""
-                  }`}
-                  key={i}
-                ></td>
-              ))}
-            </tr>
           </tbody>
         </table>
       </div>
 
-      {/* Diálogo de confirmación */}
+      {/* Modal de confirmación */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ArrowRightCircle className="w-5 stroke-[1.5pxs] h-5 text-primary" />
-              Confirmar cambio de plan
+              Confirm plan change
             </DialogTitle>
           </DialogHeader>
 
           {selectedPlan && (
             <div className="space-y-4 mt-2">
               <p className="text-sm text-muted-foreground">
-                Estás por cambiar de tu plan{" "}
+                You are about to switch from{" "}
                 <strong className="text-foreground">
-                  {currentPlanData?.name || "actual"}
+                  {currentPlanData?.name || "current plan"}
                 </strong>{" "}
-                al plan <strong>{selectedPlan.name}</strong> por{" "}
+                to <strong>{selectedPlan.name}</strong> for{" "}
                 <strong>
                   $
                   {isYearly
                     ? selectedPlan.yearly_price
                     : selectedPlan.monthly_price}
-                  {isYearly ? "/año" : "/mes"}
+                  {isYearly ? "/year" : "/month"}
                 </strong>
                 .
               </p>
-
-              {activePlan?.plan_name?.toLowerCase() ===
-                selectedPlan.name.toLowerCase() &&
-                isYearly && (
-                  <div className="mt-3 flex items-start gap-2 rounded-md border border-green-200 bg-green-50 p-3">
-                    <AlertCircle className="w-5 h-5 text-green-500 mt-0.5" />
-                    <div className="text-sm text-green-800 leading-snug">
-                      <strong>
-                        Estás cambiando de facturación mensual a anual.
-                      </strong>{" "}
-                      Tu suscripción anual comenzará de inmediato con el nuevo
-                      ciclo de facturación.
-                    </div>
-                  </div>
-                )}
             </div>
           )}
 
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={() => handleConfirm()} disabled={loading}>
-              {loading ? "Procesando..." : "Confirmar cambio"}
+              {loading ? "Processing..." : "Confirm"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,14 +1,8 @@
 "use server";
 
-import Stripe from "stripe";
 import { createServer } from "@/lib/supabase/server";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_TEST_KEY!, {
-  apiVersion: "2025-09-30.clover",
-});
-
-const PLAN_PRO_PRICE_ID = "price_1SHTvaRr4w2Na2gnzaV2RWyP";
-const PLAN_PRO_ID = "433b8476-704e-4fbe-b434-60e29a4bd772";
+import { stripe } from "./lib/stripe";
+import { getPlans } from "@/lib/getPlans";
 
 export async function createTrialSubscription() {
   const supabase = await createServer();
@@ -54,7 +48,19 @@ export async function createTrialSubscription() {
     }
   }
 
-  const trialEnd = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60; // 14 days
+  const plans = getPlans();
+  const planPro = plans.find((p) => p.name === "pro");
+
+  if (!planPro)
+    throw new Error("No se encontró el plan PRO en la configuración.");
+
+  const PLAN_PRO_PRICE_ID = planPro.stripe_price_id;
+  const PLAN_PRO_ID = planPro.id;
+
+  if (!PLAN_PRO_PRICE_ID)
+    throw new Error("El plan PRO no tiene price_id configurado.");
+
+  const trialEnd = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60;
 
   const subscription = await stripe.subscriptions.create({
     customer: customerId,
@@ -66,7 +72,6 @@ export async function createTrialSubscription() {
   });
 
   const item = subscription.items.data[0];
-
   const { error: upsertError } = await supabase.rpc(
     "upsert_subscription_stripe",
     {

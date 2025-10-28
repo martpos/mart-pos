@@ -22,12 +22,12 @@ import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../actions";
-import plans from "../plans-test.json";
+import { getPlans } from "@/lib/getPlans";
 
 export default function PlanModal() {
   const supabase = createClient();
   const [subscription, setSubscription] = useState<any>(null);
-  const [plan] = useQueryState("plan");
+  const [plan, setPlan] = useQueryState("plan");
   const [isOpenAlert, setIsOpenAlert] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -50,7 +50,7 @@ export default function PlanModal() {
   const isTrialPlan = plan === "trial";
   const isYearly = planSelect?.includes("yearly");
 
-  const planData = plans.find(
+  const planData = getPlans().find(
     (p) => p.name.toLowerCase() === planSelect?.replace("-yearly", "")
   );
 
@@ -60,7 +60,9 @@ export default function PlanModal() {
 
   useEffect(() => {
     async function getSubscription() {
-      const { data, error } = await supabase.rpc("get_subscription");
+      const { data, error } = await await supabase.rpc("get_subscription", {
+        use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+      });
       if (!error && data?.[0]) setSubscription(data[0]);
       setLoading(false);
     }
@@ -155,7 +157,6 @@ export default function PlanModal() {
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          {/* Características */}
           <div className="mt-4 space-y-2 text-sm">
             {features.map(
               (f) =>
@@ -176,7 +177,6 @@ export default function PlanModal() {
             )}
           </div>
 
-          {/* Fecha de renovación */}
           {subscription.plan_name !== "free" && periodEnd && (
             <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
@@ -189,7 +189,6 @@ export default function PlanModal() {
             </div>
           )}
 
-          {/* Precios */}
           {!isTrialPlan && (
             <div className="mt-4 text-right text-sm">
               {isYearly ? (
@@ -210,9 +209,13 @@ export default function PlanModal() {
             </div>
           )}
 
-          {/* Acciones */}
           <AlertDialogFooter className="mt-5">
-            <AlertDialogCancel disabled={isProcessing || isStartingTrial}>
+            <AlertDialogCancel
+              onClick={() => {
+                setPlan("");
+              }}
+              disabled={isProcessing || isStartingTrial}
+            >
               Cancelar
             </AlertDialogCancel>
 
