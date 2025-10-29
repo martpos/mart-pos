@@ -143,6 +143,13 @@ export async function POST(req: NextRequest) {
           ?.subscription as string;
         if (!subId) break;
 
+        if (invoice.amount_paid === 0) {
+          console.log(
+            "⚪ Trial invoice detectado — no se cambia a active todavía"
+          );
+          break;
+        }
+
         await supabase.rpc("set_subscription_status", {
           p_provider_subscription_id: subId,
           p_status: "active",
