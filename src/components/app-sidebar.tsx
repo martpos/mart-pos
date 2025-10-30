@@ -156,9 +156,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {plan === "free" && !trialUsed && (
                 <motion.div
                   key="trial"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: {
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 20,
+                    },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    scale: 0.97,
+                    y: -10,
+                    transition: { duration: 0.25, ease: "easeInOut" },
+                  }}
+                  className={cn("block", {
+                    hidden: state !== "expanded",
+                  })}
                 >
                   <Card className="bg-background">
                     <CardHeader>
@@ -192,9 +209,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {plan === "free" && trialUsed && (
                 <motion.div
                   key="upgrade"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: {
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 20,
+                    },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    scale: 0.97,
+                    y: -10,
+                    transition: { duration: 0.25, ease: "easeInOut" },
+                  }}
+                  className={cn("block", {
+                    hidden: state !== "expanded",
+                  })}
                 >
                   <Card>
                     <CardHeader>
