@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,9 +9,13 @@ import {
 import { siteConfig } from "@/lib/site-config/site-config-es";
 import { stripe } from "@/lib/stripe";
 import { createServer } from "@/lib/supabase/server";
-import { CreditCard, PlusCircle, RefreshCcw, ShieldCheck } from "lucide-react";
+import { CreditCard, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
+import { SubmitButton } from "./submit-button";
 
+//
+// 🧠 1️⃣ Server Action: crear sesión para agregar o actualizar tarjeta
+//
 async function createSetupSession(customerId: string, businessId?: string) {
   "use server";
 
@@ -28,12 +31,35 @@ async function createSetupSession(customerId: string, businessId?: string) {
   redirect(session.url!);
 }
 
+//
+// 🧠 2️⃣ Server Action: establecer una tarjeta como predeterminada
+//
+async function setDefaultCard(customerId: string, paymentMethodId: string) {
+  "use server";
+  await stripe.customers.update(customerId, {
+    invoice_settings: { default_payment_method: paymentMethodId },
+  });
+  redirect(`${siteConfig.url}/billing/payment-method?status=updated`);
+}
+
+//
+// 🧠 3️⃣ Server Action: eliminar una tarjeta
+//
+async function deleteCard(paymentMethodId: string) {
+  "use server";
+  await stripe.paymentMethods.detach(paymentMethodId);
+  redirect(`${siteConfig.url}/billing/payment-method?status=removed`);
+}
+
+//
+// 🧩 4️⃣ Componente principal
+//
 export default async function PaymentMethodPage() {
   const supabase = await createServer();
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
   if (!user)
     return (
       <div className="text-center py-10 text-muted-foreground">
@@ -41,6 +67,7 @@ export default async function PaymentMethodPage() {
       </div>
     );
 
+  // 🔹 Obtener cliente de Stripe
   const { data: subscription, error } = await supabase
     .rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
@@ -51,13 +78,14 @@ export default async function PaymentMethodPage() {
   if (error || !subscription?.provider_customer_id)
     return (
       <div className="text-center py-10 text-muted-foreground">
-        Aun no tienes un plan activo
+        Aún no tienes un plan activo.
       </div>
     );
 
   const customerId = subscription.provider_customer_id;
   const businessId = subscription.business_id;
 
+  // 🔹 Obtener tarjetas del cliente
   const paymentMethods = await stripe.paymentMethods.list({
     customer: customerId,
     type: "card",
@@ -68,36 +96,47 @@ export default async function PaymentMethodPage() {
     (customer as any).invoice_settings?.default_payment_method ||
     (customer as any).default_source;
 
-  const paymentMethod =
-    paymentMethods.data.find((pm) => pm.id === defaultPaymentId) ||
-    paymentMethods.data[0] ||
-    null;
+  const cards = paymentMethods.data;
+  const mainCard =
+    cards.find((pm) => pm.id === defaultPaymentId) || cards[0] || null;
 
+  //
+  // 🧾 Render
+  //
   return (
     <div className="space-y-8">
+      {/* Header */}
       <div className="space-y-2">
         <h1 className="text-lg font-semibold tracking-tight">Método de pago</h1>
         <p className="text-sm text-muted-foreground">
-          Administra tu tarjeta asociada para cobros automáticos y renovaciones
-          de suscripción.
+          Administra tus tarjetas asociadas para cobros automáticos y
+          renovaciones de suscripción.
         </p>
       </div>
 
+      {/* Aviso modo prueba */}
+      {!process.env.NEXT_PUBLIC_STRIPE_LIVE_MODE && (
+        <div className="rounded-md bg-yellow-500/10 border border-yellow-500/30 text-yellow-700 px-3 py-2 text-xs font-medium">
+          Estás en <b>modo de prueba</b>. No se realizarán cobros reales.
+        </div>
+      )}
+
+      {/* Card principal */}
       <Card className="border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-muted-foreground" />
-            {paymentMethod ? "Tarjeta registrada" : "Sin método de pago"}
+            {mainCard ? "Tarjetas registradas" : "Sin método de pago"}
           </CardTitle>
           <CardDescription>
-            {paymentMethod
-              ? "Tu método de pago actual será usado para la próxima renovación."
+            {mainCard
+              ? "Tu tarjeta predeterminada se usará para la próxima renovación."
               : "Aún no has agregado una tarjeta para tu cuenta."}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-5">
-          {!paymentMethod ? (
+          {!mainCard ? (
             <div className="flex flex-col items-center justify-center gap-3 py-6">
               <ShieldCheck className="h-10 w-10 text-muted-foreground/60" />
               <p className="text-sm text-muted-foreground text-center">
@@ -109,43 +148,77 @@ export default async function PaymentMethodPage() {
                   await createSetupSession(customerId, businessId);
                 }}
               >
-                <Button size="sm" className="gap-2">
-                  <PlusCircle className="h-4 w-4" />
-                  Agregar tarjeta
-                </Button>
+                <SubmitButton label="Agregar tarjeta" icon="plus" />
               </form>
             </div>
           ) : (
-            <div className="space-y-5">
-              <div className="flex items-center justify-between border border-border rounded-md p-4 bg-muted/30">
-                <div className="space-y-1">
-                  <p className="font-medium text-foreground">
-                    {paymentMethod.card?.brand.toUpperCase()} ••••{" "}
-                    {paymentMethod.card?.last4}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Expira {paymentMethod.card?.exp_month}/
-                    {paymentMethod.card?.exp_year}
-                  </p>
-                </div>
-                <Badge variant="secondary">Predeterminada</Badge>
-              </div>
+            <div className="space-y-4">
+              {cards.map((c) => {
+                const isDefault = c.id === defaultPaymentId;
+                return (
+                  <div
+                    key={c.id}
+                    className="flex items-center justify-between border border-border rounded-md p-4 bg-muted/30"
+                  >
+                    <div className="space-y-1">
+                      <p className="font-medium text-foreground">
+                        {c.card?.brand.toUpperCase()} •••• {c.card?.last4}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Expira {c.card?.exp_month}/{c.card?.exp_year}
+                      </p>
+                    </div>
 
-              <div className="flex gap-3 justify-end">
+                    <div className="flex items-center gap-2">
+                      {isDefault ? (
+                        <Badge variant="secondary">Predeterminada</Badge>
+                      ) : (
+                        <form
+                          action={async () => {
+                            "use server";
+                            await setDefaultCard(customerId, c.id);
+                          }}
+                        >
+                          <SubmitButton
+                            label="Predeterminar"
+                            icon="star"
+                            variant="secondary"
+                          />
+                        </form>
+                      )}
+
+                      {!isDefault && (
+                        <form
+                          action={async () => {
+                            "use server";
+                            await deleteCard(c.id);
+                          }}
+                        >
+                          <SubmitButton
+                            label=""
+                            icon="trash"
+                            variant="destructive"
+                          />
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Botón agregar tarjeta */}
+              <div className="flex justify-end">
                 <form
                   action={async () => {
                     "use server";
                     await createSetupSession(customerId, businessId);
                   }}
                 >
-                  <Button
-                    size="sm"
+                  <SubmitButton
+                    label="Agregar nueva tarjeta"
+                    icon="plus"
                     variant="secondary"
-                    className="gap-2 border-border"
-                  >
-                    <RefreshCcw className="h-4 w-4" />
-                    Cambiar método de pago
-                  </Button>
+                  />
                 </form>
               </div>
             </div>
