@@ -42,6 +42,7 @@ export async function createCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string;
   if (!priceId) throw new Error("❌ Falta priceId");
 
+  // 🧠 1️⃣ Autenticación Supabase
   const supabase = await createServer();
   const {
     data: { user },
@@ -49,6 +50,7 @@ export async function createCheckoutSession(formData: FormData) {
 
   if (!user) throw new Error("Usuario no autenticado");
 
+  // 🧠 2️⃣ Obtener o crear cliente en Stripe
   const { data: info, error } = await supabase
     .rpc("get_or_create_stripe_customer")
     .select("provider_customer_id, user_email, user_id, business_id")
@@ -57,9 +59,10 @@ export async function createCheckoutSession(formData: FormData) {
   if (error || !info)
     throw new Error("No se pudo obtener el negocio o usuario");
 
-  let customerId = info.provider_customer_id;
   const businessId = info.business_id;
+  let customerId = info.provider_customer_id;
 
+  // 🧾 Crear cliente si no existe
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: info.user_email,
@@ -85,45 +88,62 @@ export async function createCheckoutSession(formData: FormData) {
     }
   }
 
-  const { data: subscription, error: subscriptionerrr } = await supabase
+  // 🧠 3️⃣ Obtener la suscripción actual
+  const { data: subscription } = await supabase
     .rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     })
     .select("*")
     .single();
 
-  console.log(subscriptionerrr);
+  const customer = await stripe.customers.retrieve(customerId);
 
-  const trialEnd = subscription.trial_end
-    ? new Date(subscription.trial_end)
-    : null;
+  const defaultPaymentId =
+    (customer as any).invoice_settings?.default_payment_method ||
+    (customer as any).default_source;
 
-  const now = new Date();
+  const paymentMethods = await stripe.paymentMethods.list({
+    customer: customerId,
+    type: "card",
+  });
 
-  const isRealActive =
-    subscription.status === "active" && (trialEnd === null || trialEnd < now);
+  const hasPaymentMethod =
+    Boolean(defaultPaymentId) || paymentMethods.data.length > 0;
 
   if (
-    subscription.provider_subscription_id &&
-    subscription.provider_subscription_item_id &&
-    isRealActive
+    subscription?.provider_subscription_id &&
+    subscription?.provider_subscription_item_id &&
+    subscription?.status === "active"
   ) {
-    await stripe.subscriptions.update(subscription.provider_subscription_id, {
-      cancel_at_period_end: false,
-      proration_behavior: "create_prorations",
-      items: [
-        {
-          id: subscription.provider_subscription_item_id,
-          price: priceId,
-        },
-      ],
-      metadata: { business_id: businessId },
-    });
+    if (!hasPaymentMethod) {
+      const setupSession = await stripe.checkout.sessions.create({
+        mode: "setup",
+        payment_method_types: ["card"],
+        customer: customerId,
+        success_url: `${siteConfig.url}/billing?status=setup-success`,
+        cancel_url: `${siteConfig.url}/billing?status=setup-cancel`,
+        metadata: { business_id: businessId },
+      });
 
-    return redirect(
-      `${siteConfig.url}/billing?status=updated`,
-      RedirectType.push
+      return redirect(setupSession.url!, RedirectType.replace);
+    }
+
+    const data = await stripe.subscriptions.update(
+      subscription.provider_subscription_id,
+      {
+        cancel_at_period_end: false,
+        proration_behavior: "create_prorations",
+        items: [
+          {
+            id: subscription.provider_subscription_item_id,
+            price: priceId,
+          },
+        ],
+        metadata: { business_id: businessId },
+      }
     );
+
+    return data.status === "active";
   }
 
   const session = await stripe.checkout.sessions.create({

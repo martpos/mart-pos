@@ -3,6 +3,8 @@ import { SidebarInset } from "@/components/ui/sidebar";
 import { ReactNode } from "react";
 import BillingNav from "./components/billing-nav";
 import PlanModal from "./components/plan-modal";
+import { SubscriptionStatusCard } from "./components/subscription-status-card";
+import { createServer } from "@/lib/supabase/server";
 
 interface BillingLayoutProps {
   children: ReactNode;
@@ -16,13 +18,22 @@ export default async function BillingLayout({
   params,
 }: BillingLayoutProps) {
   const { lang } = await params;
+  const supabase = await createServer();
+  const { data: plan } = await supabase
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
+    .select("*")
+    .single();
 
   return (
     <SidebarInset>
       <SiteHeader>All Stores</SiteHeader>
       <PlanModal />
+
       <div className="min-h-screen w-full bg-background p-6 lg:p-12">
         <div className="mx-auto max-w-5xl space-y-8">
+          <SubscriptionStatusCard subscription={plan} />
           <BillingNav lang={lang} />
           {children}
         </div>

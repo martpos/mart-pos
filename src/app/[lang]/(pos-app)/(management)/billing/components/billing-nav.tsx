@@ -6,6 +6,7 @@ import {
   CreditCard,
   LayoutDashboard as IconLayout,
   Receipt,
+  Gem,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,7 +18,7 @@ export default function BillingNav({ lang }: { lang: string }) {
     {
       key: "summary",
       href: `/${lang}/billing`,
-      label: "Resumen",
+      label: "Plan Usage",
       icon: IconLayout,
     },
     {
@@ -30,6 +31,12 @@ export default function BillingNav({ lang }: { lang: string }) {
       key: "plans",
       href: `/${lang}/billing/plans`,
       label: "Planes",
+      icon: Gem, // 💎 reemplazo visual más claro
+    },
+    {
+      key: "payment-method",
+      href: `/${lang}/billing/payment-method`,
+      label: "Payment Method",
       icon: CreditCard,
     },
   ];
@@ -43,7 +50,7 @@ export default function BillingNav({ lang }: { lang: string }) {
 
   return (
     <Tabs key={pathname} value={activeKey} className="w-full bg-transparent">
-      <TabsList className="flex justify-start gap-1 bg-transparent px-1 py-1 w-max">
+      <TabsList className="flex justify-start gap-1 bg-transparent py-1 w-max">
         {tabs.map((link) => (
           <TabsTrigger
             key={link.key}
@@ -57,8 +64,13 @@ export default function BillingNav({ lang }: { lang: string }) {
               href={link.href}
               className="flex items-center gap-2 px-3 py-2 rounded-md"
             >
-              <link.icon className="h-4 w-4" />
-              <span>{link.label}</span>
+              <link.icon
+                className={cn(
+                  "h-4 w-4 transition-transform duration-150",
+                  activeKey === link.key && "scale-110 text-primary"
+                )}
+              />
+              <span className="text-sm font-medium">{link.label}</span>
             </Link>
           </TabsTrigger>
         ))}
