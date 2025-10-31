@@ -121,6 +121,8 @@ export default async function PaymentMethodPage() {
         </div>
       )}
 
+      <div>{process.env.NEXT_PUBLIC_STRIPE_LIVE_MODE}</div>
+
       {/* Card principal */}
       <Card className="border border-border bg-card">
         <CardHeader>
