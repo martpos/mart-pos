@@ -1,5 +1,6 @@
 "use server";
 
+import { getPlans } from "@/lib/getPlans";
 import { siteConfig } from "@/lib/site-config/site-config-es";
 import { stripe } from "@/lib/stripe";
 import { createServer } from "@/lib/supabase/server";
@@ -184,6 +185,27 @@ export async function createCheckoutSession(formData: FormData) {
           })),
         },
       };
+    }
+
+    const plan = getPlans().find(
+      (p) =>
+        p.stripe_price_id === priceId || p.stripe_yearly_price_id === priceId
+    );
+
+    if (!hasPaymentMethod) {
+      const setupSession = await stripe.checkout.sessions.create({
+        mode: "setup",
+        customer: customerId,
+        payment_method_types: ["card"],
+        success_url: `${siteConfig.url}/billing/payment-method?status=success&plan=${plan?.name}`,
+        cancel_url: `${siteConfig.url}/billing/payment-method?status=cancel&plan=${plan?.name}`,
+        metadata: { business_id: businessId },
+        setup_intent_data: {
+          metadata: { business_id: businessId },
+        },
+      });
+
+      return redirect(setupSession.url!, RedirectType.replace);
     }
 
     const updated = await stripe.subscriptions.update(

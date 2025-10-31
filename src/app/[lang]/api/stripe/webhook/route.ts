@@ -32,6 +32,49 @@ export async function POST(req: NextRequest) {
   const data = event.data.object as any;
   const eventType = event.type;
 
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+
+    if (session.mode === "setup" && session.setup_intent) {
+      const setupIntent = await stripe.setupIntents.retrieve(
+        session.setup_intent as string
+      );
+
+      if (setupIntent.payment_method && setupIntent.customer) {
+        await stripe.customers.update(setupIntent.customer as string, {
+          invoice_settings: {
+            default_payment_method: setupIntent.payment_method as string,
+          },
+        });
+        console.log(
+          `✅ Tarjeta guardada y establecida como default para cliente ${setupIntent.customer}`
+        );
+      }
+    }
+
+    if (session.mode === "subscription" && session.subscription) {
+      const subscription = await stripe.subscriptions.retrieve(
+        session.subscription as string,
+        { expand: ["default_payment_method", "latest_invoice.payment_intent"] }
+      );
+
+      const paymentMethodId =
+        (subscription.default_payment_method as any)?.id ||
+        (subscription.latest_invoice as any)?.payment_intent?.payment_method;
+
+      if (paymentMethodId && subscription.customer) {
+        await stripe.customers.update(subscription.customer as string, {
+          invoice_settings: {
+            default_payment_method: paymentMethodId,
+          },
+        });
+        console.log(
+          `✅ Método de pago ${paymentMethodId} asignado como default al crear suscripción para cliente ${subscription.customer}`
+        );
+      }
+    }
+  }
+
   try {
     switch (eventType) {
       case "customer.subscription.created": {
