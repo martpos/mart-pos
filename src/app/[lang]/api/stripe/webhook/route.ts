@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
     switch (eventType) {
       case "customer.subscription.created": {
         const sub = data;
+
         if (sub.status === "trialing") {
           break;
         }
@@ -46,7 +47,11 @@ export async function POST(req: NextRequest) {
         const productId = item.price?.product;
         const itemId = item.id;
 
-        const plan = getPlans().find((p) => p.stripe_price_id === priceId);
+        const plan = getPlans().find(
+          (p) =>
+            p.stripe_price_id === priceId ||
+            p.stripe_yearly_price_id === priceId
+        );
 
         if (!plan) {
           console.warn("⚠️ No se encontró plan con price_id:", priceId);
@@ -54,6 +59,7 @@ export async function POST(req: NextRequest) {
         }
 
         await supabase.rpc("upsert_subscription_stripe", {
+          p_business_id: sub.metadata?.business_id,
           p_canceled_at: sub.cancel_at
             ? new Date(sub.cancel_at * 1000).toISOString()
             : null,
@@ -91,7 +97,11 @@ export async function POST(req: NextRequest) {
         const productId = item.price?.product;
         const itemId = item.id;
 
-        const plan = getPlans().find((p) => p.stripe_price_id === priceId);
+        const plan = getPlans().find(
+          (p) =>
+            p.stripe_price_id === priceId ||
+            p.stripe_yearly_price_id === priceId
+        );
 
         if (!plan) {
           console.warn("⚠️ No se encontró plan con price_id:", priceId);
@@ -99,6 +109,7 @@ export async function POST(req: NextRequest) {
         }
 
         await supabase.rpc("upsert_subscription_stripe", {
+          p_business_id: sub.metadata?.business_id,
           p_canceled_at: sub.cancel_at
             ? new Date(sub.cancel_at * 1000).toISOString()
             : null,
@@ -201,6 +212,7 @@ export async function POST(req: NextRequest) {
             : subscription?.trial_end;
 
         await supabase.rpc("upsert_subscription_stripe", {
+          p_business_id: sub.metadata?.business_id,
           p_canceled_at: new Date().toISOString(),
           p_current_period_start: new Date().toISOString(),
           p_current_period_end: new Date().toISOString(),

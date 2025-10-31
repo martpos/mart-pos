@@ -5,8 +5,8 @@ export type Plan = {
   id: string;
   name: string;
   description: string;
-  monthly_price: string;
-  yearly_price: string;
+  monthly_price: number;
+  yearly_price: number;
   stripe_price_id: string | null;
   stripe_yearly_price_id: string | null;
   stripe_product_id: string | null;

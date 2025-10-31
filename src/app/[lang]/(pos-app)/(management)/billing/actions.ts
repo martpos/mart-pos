@@ -37,32 +37,29 @@ export async function cancelSubscription() {
     RedirectType.push
   );
 }
-
 export async function createCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string;
+  const confirmChange = formData.get("confirmChange") === "true";
+  const isDowngrade = formData.get("isDowngrade") === "true";
+
   if (!priceId) throw new Error("❌ Falta priceId");
 
-  // 🧠 1️⃣ Autenticación Supabase
   const supabase = await createServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
   if (!user) throw new Error("Usuario no autenticado");
 
-  // 🧠 2️⃣ Obtener o crear cliente en Stripe
   const { data: info, error } = await supabase
     .rpc("get_or_create_stripe_customer")
     .select("provider_customer_id, user_email, user_id, business_id")
     .single();
-
   if (error || !info)
     throw new Error("No se pudo obtener el negocio o usuario");
 
   const businessId = info.business_id;
   let customerId = info.provider_customer_id;
 
-  // 🧾 Crear cliente si no existe
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: info.user_email,
@@ -71,7 +68,6 @@ export async function createCheckoutSession(formData: FormData) {
         business_id: info.business_id,
       },
     });
-
     customerId = customer.id;
 
     const { error: rpcError } = await supabase.rpc(
@@ -88,16 +84,50 @@ export async function createCheckoutSession(formData: FormData) {
     }
   }
 
-  // 🧠 3️⃣ Obtener la suscripción actual
-  const { data: subscription } = await supabase
+  const { data: subscription, error: subError } = await supabase
     .rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     })
     .select("*")
     .single();
 
-  const customer = await stripe.customers.retrieve(customerId);
+  if (subError) {
+    console.error("Error obteniendo suscripción:", subError);
+    throw new Error("No se pudo obtener la suscripción actual");
+  }
 
+  if (subscription?.last_changed_at) {
+    const lastChange = new Date(subscription.last_changed_at);
+    const now = new Date();
+
+    const sameMonth =
+      lastChange.getMonth() === now.getMonth() &&
+      lastChange.getFullYear() === now.getFullYear();
+
+    const totalChanges = Number(subscription?.monthly_changes ?? 1);
+
+    if (sameMonth && totalChanges >= 3) {
+      throw new Error(
+        "Ya realizaste 3 cambios de plan este mes. No puedes realizar más cambios hasta el próximo mes."
+      );
+    }
+  }
+
+  if (subscription?.last_changed_at && isDowngrade) {
+    const lastChange = new Date(subscription.last_changed_at);
+    const now = new Date();
+    const daysSinceChange = Math.floor(
+      (now.getTime() - lastChange.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    if (daysSinceChange < 15) {
+      throw new Error(
+        `Solo puedes hacer un downgrade cada 15 días. Han pasado ${daysSinceChange} días desde el último cambio.`
+      );
+    }
+  }
+
+  const customer = await stripe.customers.retrieve(customerId);
   const defaultPaymentId =
     (customer as any).invoice_settings?.default_payment_method ||
     (customer as any).default_source;
@@ -115,45 +145,90 @@ export async function createCheckoutSession(formData: FormData) {
     subscription?.provider_subscription_item_id &&
     subscription?.status === "active"
   ) {
-    if (!hasPaymentMethod) {
-      const setupSession = await stripe.checkout.sessions.create({
-        mode: "setup",
-        payment_method_types: ["card"],
-        customer: customerId,
-        success_url: `${siteConfig.url}/billing?status=setup-success`,
-        cancel_url: `${siteConfig.url}/billing?status=setup-cancel`,
-        metadata: { business_id: businessId },
+    if (isDowngrade) {
+      await stripe.subscriptions.update(subscription.provider_subscription_id, {
+        cancel_at_period_end: false,
+        metadata: {
+          business_id: businessId,
+          pending_downgrade_to: priceId,
+          requested_downgrade_at: new Date().toISOString(),
+        },
       });
 
-      return redirect(setupSession.url!, RedirectType.replace);
+      return {
+        message:
+          "Tu cambio a un plan inferior se aplicará al final de tu ciclo actual.",
+      };
     }
 
-    const data = await stripe.subscriptions.update(
+    if (!confirmChange) {
+      const preview = await stripe.invoices.createPreview({
+        customer: customerId,
+        subscription: subscription.provider_subscription_id,
+        subscription_details: {
+          items: [
+            { id: subscription.provider_subscription_item_id, deleted: true },
+            { price: priceId, quantity: 1 },
+          ],
+        },
+      });
+
+      return {
+        preview: {
+          amount_due: preview.amount_due,
+          currency: preview.currency,
+          lines: preview.lines.data.map((line) => ({
+            description: line.description,
+            amount: line.amount,
+            period: line.period,
+          })),
+        },
+      };
+    }
+
+    const updated = await stripe.subscriptions.update(
       subscription.provider_subscription_id,
       {
         cancel_at_period_end: false,
-        proration_behavior: "create_prorations",
+        proration_behavior: "none",
         items: [
           {
             id: subscription.provider_subscription_item_id,
             price: priceId,
           },
         ],
-        metadata: { business_id: businessId },
+        metadata: {
+          business_id: businessId,
+          changed_at: new Date().toISOString(),
+          change_type: "upgrade",
+        },
       }
     );
 
-    return data.status === "active";
+    if (updated.latest_invoice) {
+      const invoice = await stripe.invoices.retrieve(
+        updated.latest_invoice as string
+      );
+      if (invoice.status === "open" && invoice.hosted_invoice_url) {
+        return redirect(invoice.hosted_invoice_url, RedirectType.replace);
+      }
+    }
+
+    return null;
   }
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
-    payment_method_types: ["card"],
     customer: customerId,
+    payment_method_types: ["card"],
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${siteConfig.url}/billing?status=success`,
     cancel_url: `${siteConfig.url}/billing?status=cancel`,
     metadata: { business_id: businessId },
+    payment_method_collection: hasPaymentMethod ? "if_required" : "always",
+    subscription_data: {
+      metadata: { business_id: businessId },
+    },
   });
 
   return redirect(session.url!, RedirectType.replace);
@@ -228,4 +303,62 @@ export async function getPlanUsage() {
   }
 
   return { data: data ?? null, error: null };
+}
+
+export async function getUpcomingInvoice() {
+  const supabase = await createServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: info } = await supabase
+    .rpc("get_or_create_stripe_customer")
+    .select("provider_customer_id")
+    .single();
+
+  if (!info?.provider_customer_id) return null;
+
+  try {
+    const subscriptions = await stripe.subscriptions.list({
+      customer: info.provider_customer_id,
+      status: "active",
+      limit: 1,
+    });
+
+    const subscription = subscriptions.data[0];
+    if (!subscription) {
+      console.log("No active subscription found for this customer");
+      return null;
+    }
+
+    const preview = await stripe.invoices.createPreview({
+      customer: info.provider_customer_id,
+      subscription: subscription.id,
+    });
+
+    if (!preview?.lines?.data?.length) return null;
+
+    return {
+      amount_due: preview.amount_due,
+      currency: preview.currency,
+      next_payment_attempt: preview.next_payment_attempt,
+      lines: preview.lines.data.map((line) => {
+        const item = line as any;
+        return {
+          id: item.id,
+          description:
+            item.description ||
+            item.price?.nickname ||
+            item.plan?.nickname ||
+            "Servicio",
+          amount: item.amount,
+        };
+      }),
+    };
+  } catch (error: any) {
+    if (error.code === "invoice_upcoming_none") return null;
+    console.error("Error obteniendo próxima factura:", error);
+    return null;
+  }
 }

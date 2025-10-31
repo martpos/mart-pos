@@ -81,6 +81,23 @@ export default function PlanModal() {
     try {
       const formData = new FormData();
       formData.append("priceId", priceId);
+
+      const currentPlan = getPlans().find(
+        (p) =>
+          p.stripe_price_id === subscription?.stripe_price_id ||
+          p.stripe_yearly_price_id === subscription?.stripe_price_id
+      );
+
+      const currentAmount = isYearly
+        ? currentPlan?.yearly_price
+        : currentPlan?.monthly_price;
+      const newAmount = isYearly
+        ? planData?.yearly_price
+        : planData?.monthly_price;
+
+      const isDowngrade = newAmount < currentAmount!;
+      formData.append("isDowngrade", String(isDowngrade));
+
       await createCheckoutSession(formData);
     } finally {
       setIsProcessing(false);

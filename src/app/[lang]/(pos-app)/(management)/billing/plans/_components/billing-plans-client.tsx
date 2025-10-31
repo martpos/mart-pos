@@ -11,14 +11,20 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { getPlans } from "@/lib/getPlans";
 import { cn } from "@/lib/utils";
-import { ArrowRightCircle, Cpu, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { IconImageInPicture } from "@tabler/icons-react";
+import {
+  ArrowRightCircle,
+  Cpu,
+  Info,
+  Sparkles,
+  ShieldCheck,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../../actions";
-
-import { getPlans } from "@/lib/getPlans";
-import { IconImageInPicture } from "@tabler/icons-react";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
@@ -31,36 +37,30 @@ export default function BillingPlansClient({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isYearly, setIsYearly] = useState(false);
+  const [preview, setPreview] = useState<any>(null);
+  const [isDowngrade, setIsDowngrade] = useState(false);
+  const router = useRouter();
 
   const activePlan = activePlanData ?? null;
 
-  // ✅ Obtenemos los planes dinámicamente
+  const hasChangedThisMonth = useMemo(() => {
+    if (!activePlan?.last_changed_at) return false;
+
+    const lastChange = new Date(activePlan.last_changed_at);
+    const now = new Date();
+
+    const sameMonth =
+      lastChange.getMonth() === now.getMonth() &&
+      lastChange.getFullYear() === now.getFullYear();
+
+    const totalChanges = Number(activePlan?.monthly_changes ?? 1);
+
+    return sameMonth && totalChanges >= 3;
+  }, [activePlan?.last_changed_at, activePlan?.monthly_changes]);
+
   const allPlans = getPlans();
   const visiblePlans = allPlans.filter((p) => p.name !== "free");
   const planNames = ["entrepreneur", "pro", "enterprise"];
-
-  const handleSelect = (plan: any) => {
-    setSelectedPlan(plan);
-    setOpen(true);
-  };
-
-  const handleConfirm = async (plan?: any) => {
-    const planToUse = plan ?? selectedPlan;
-    try {
-      setLoading(true);
-      const formData = new FormData();
-      formData.append(
-        "priceId",
-        isYearly ? planToUse.stripe_yearly_price_id : planToUse.stripe_price_id
-      );
-      await createCheckoutSession(formData);
-    } catch (err) {
-      toast.error(`Error starting plan change: ${err}`);
-    } finally {
-      setLoading(false);
-      setOpen(false);
-    }
-  };
 
   const currentPlanData = visiblePlans.find(
     (p) =>
@@ -68,22 +68,77 @@ export default function BillingPlansClient({
       p.stripe_price_id === activePlan?.stripe_price_id
   );
 
-  // 🔹 Lista de visual features
+  const handleSelect = (plan: any) => {
+    setSelectedPlan(plan);
+    setPreview(null);
+
+    const currentPrice = isYearly
+      ? currentPlanData?.yearly_price
+      : currentPlanData?.monthly_price;
+    const newPrice = isYearly ? plan?.yearly_price : plan?.monthly_price;
+    setIsDowngrade(newPrice < (currentPrice ?? 0));
+
+    setOpen(true);
+  };
+
+  const handleConfirm = async (plan?: any, confirmed = false) => {
+    const planToUse = plan ?? selectedPlan;
+
+    try {
+      setLoading(true);
+      const formData = new FormData();
+      formData.append(
+        "priceId",
+        isYearly ? planToUse.stripe_yearly_price_id : planToUse.stripe_price_id
+      );
+      formData.append("isDowngrade", String(isDowngrade));
+      if (confirmed) formData.append("confirmChange", "true");
+
+      const result = await createCheckoutSession(formData);
+
+      if (result?.preview && !confirmed) {
+        setPreview(result.preview);
+        setLoading(false);
+        return;
+      }
+
+      if (result?.message && isDowngrade) {
+        toast.info(result.message);
+        router.refresh();
+        return;
+      }
+
+      if (!result?.preview && confirmed) {
+        toast.success(
+          isDowngrade
+            ? "Tu cambio a un plan inferior se aplicará al final del ciclo actual."
+            : "Tu plan se ha actualizado exitosamente 🚀"
+        );
+        router.refresh();
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(`${err}`);
+    } finally {
+      setLoading(false);
+      if (confirmed) setOpen(false);
+    }
+  };
+
   const visualFeatures = [
-    { key: "employee_photo", label: "Employee photo" },
-    { key: "product_image", label: "Product image" },
-    { key: "employee_cards", label: "Employee cards (QR)" },
-    { key: "watermark_free_receipts", label: "Receipts without watermark" },
+    { key: "employee_photo", label: "Foto de empleados" },
+    { key: "product_image", label: "Imagen de productos" },
+    { key: "employee_cards", label: "Tarjetas de empleado (QR)" },
+    { key: "watermark_free_receipts", label: "Recibos sin marca de agua" },
   ];
 
   return (
     <div className="space-y-8 flex flex-col gap-8">
-      {/* Encabezado */}
       <div className="flex items-center justify-between mb-6">
         <div className="space-y-1">
-          <h2 className="text-md font-semibold">Plans</h2>
+          <h2 className="text-md font-semibold">Planes y suscripciones</h2>
           <p className="text-muted-foreground text-sm">
-            Manage or upgrade your subscription anytime.
+            Administra, mejora o cambia tu suscripción cuando lo necesites.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -91,7 +146,7 @@ export default function BillingPlansClient({
             htmlFor="billing-cycle"
             className="text-sm text-muted-foreground"
           >
-            {isYearly ? "Yearly" : "Monthly"}
+            {isYearly ? "Anual" : "Mensual"}
           </Label>
           <Switch
             id="billing-cycle"
@@ -101,7 +156,29 @@ export default function BillingPlansClient({
         </div>
       </div>
 
-      {/* Tabla comparativa */}
+      <div className="flex items-start gap-3 bg-amber-50 border border-amber-300 rounded-md p-4 text-amber-800">
+        <ShieldCheck className="w-5 h-5 mt-0.5 flex-shrink-0" />
+        <div>
+          <p className="text-sm leading-relaxed">
+            <strong>Downgrades</strong> will take effect at the end of your
+            current billing cycle. <br />
+            <strong>Upgrades</strong> are applied immediately, and any
+            difference will be charged automatically. <br />
+            You can change your plan again after <strong>15 days</strong>.
+          </p>
+        </div>
+      </div>
+
+      {hasChangedThisMonth && (
+        <div className="flex items-center gap-2 bg-blue-50 border border-blue-300 rounded-md p-3 text-blue-800">
+          <Info className="w-4 h-4" />
+          <p className="text-sm font-medium">
+            Alcanzaste el límite de 3 cambios de plan este mes. Podrás realizar
+            un nuevo cambio a partir del próximo mes.
+          </p>
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="w-[200vw] md:w-full border-separate border-spacing-x-3">
           <thead className="sticky top-0 bg-background z-10">
@@ -138,7 +215,7 @@ export default function BillingPlansClient({
                         </span>
                         {isCurrentPlan && (
                           <Badge className="bg-green-500 text-white">
-                            Current
+                            Actual
                           </Badge>
                         )}
                       </div>
@@ -146,13 +223,19 @@ export default function BillingPlansClient({
                         onClick={() => handleSelect(plan)}
                         variant={isCurrentPlan ? "outline" : "default"}
                         size="sm"
-                        disabled={!showSelectButton}
+                        disabled={!showSelectButton || hasChangedThisMonth}
                       >
                         {isCurrentPlan && !showSelectButton
-                          ? "In use"
+                          ? "En uso"
                           : isSameProduct && isYearly !== isYearlyActive
-                            ? "Change cycle"
-                            : "Select"}
+                            ? "Cambiar ciclo"
+                            : plan!.monthly_price <
+                                (currentPlanData?.monthly_price ?? 0)
+                              ? "Bajar de plan"
+                              : plan!.monthly_price >
+                                  (currentPlanData?.monthly_price ?? 0)
+                                ? "Mejorar plan"
+                                : "Seleccionar"}
                       </Button>
                     </div>
                   </th>
@@ -162,11 +245,10 @@ export default function BillingPlansClient({
           </thead>
 
           <tbody className="text-sm">
-            {/* Capacidades */}
             <tr className="*:py-3">
               <td className="flex items-center gap-2 font-medium">
                 <Cpu className="size-4" />
-                <span>Capacities</span>
+                <span>Capacidades</span>
               </td>
               {planNames.map((name) => (
                 <td
@@ -199,18 +281,17 @@ export default function BillingPlansClient({
                         name === "pro" ? "bg-muted border-none px-4" : ""
                       }`}
                     >
-                      {plan?.[key] ?? "Unlimited"}
+                      {plan?.[key] ?? "Ilimitado"}
                     </td>
                   );
                 })}
               </tr>
             ))}
 
-            {/* 🎨 Funcionalidades visuales */}
             <tr className="*:py-4 *:pt-8">
               <td className="flex items-center gap-2 font-medium">
                 <IconImageInPicture className="size-4" />
-                <span>Visual Features</span>
+                <span>Características visuales</span>
               </td>
               {planNames.map((name) => (
                 <td
@@ -240,11 +321,10 @@ export default function BillingPlansClient({
               </tr>
             ))}
 
-            {/* 💰 Precios */}
             <tr className="*:pb-3 *:pt-8">
               <td className="flex items-center gap-2 font-medium">
                 <Sparkles className="size-4" />
-                <span>Pricing</span>
+                <span>Precios</span>
               </td>
               {planNames.map((name) => (
                 <td
@@ -255,13 +335,13 @@ export default function BillingPlansClient({
             </tr>
 
             <tr className="*:border-b *:py-3">
-              <td className="text-muted-foreground">Price</td>
+              <td className="text-muted-foreground">Precio</td>
               {planNames.map((name, i) => {
                 const plan = visiblePlans.find((p) => p.name === name);
                 const price = isYearly
                   ? plan?.yearly_price
                   : plan?.monthly_price;
-                const suffix = isYearly ? "/year" : "/month";
+                const suffix = isYearly ? "/año" : "/mes";
                 return (
                   <td
                     key={i}
@@ -283,42 +363,77 @@ export default function BillingPlansClient({
         </table>
       </div>
 
-      {/* Modal de confirmación */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ArrowRightCircle className="w-5 stroke-[1.5pxs] h-5 text-primary" />
-              Confirm plan change
+              <ArrowRightCircle className="w-5 h-5 text-primary" />
+              Confirmar cambio de plan
             </DialogTitle>
           </DialogHeader>
 
+          {preview && (
+            <div className="mt-4 bg-muted p-3 rounded text-sm">
+              <p className="font-medium">
+                Diferencia estimada de costo:{" "}
+                <strong>
+                  ${(preview.amount_due / 100).toFixed(2)}{" "}
+                  {preview.currency?.toUpperCase()}
+                </strong>
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                A continuación se muestra el detalle del cálculo:
+              </p>
+              <ul className="list-disc pl-4 mt-2">
+                {preview.lines.map((line: any, idx: number) => (
+                  <li key={idx}>
+                    {line.description}: ${(line.amount / 100).toFixed(2)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {selectedPlan && (
             <div className="space-y-4 mt-2">
-              <p className="text-sm text-muted-foreground">
-                You are about to switch from{" "}
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Estás a punto de cambiar del plan{" "}
                 <strong className="text-foreground">
-                  {currentPlanData?.name || "current plan"}
+                  {currentPlanData?.name || "actual"}
                 </strong>{" "}
-                to <strong>{selectedPlan.name}</strong> for{" "}
+                al plan <strong>{selectedPlan.name}</strong> por{" "}
                 <strong>
                   $
                   {isYearly
                     ? selectedPlan.yearly_price
                     : selectedPlan.monthly_price}
-                  {isYearly ? "/year" : "/month"}
+                  {isYearly ? "/año" : "/mes"}
                 </strong>
-                .
+                .<br />
+                {isDowngrade
+                  ? "Este cambio se aplicará al final de tu ciclo de facturación actual."
+                  : "Este cambio se aplicará de inmediato."}
               </p>
             </div>
           )}
 
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              Volver
             </Button>
-            <Button onClick={() => handleConfirm()} disabled={loading}>
-              {loading ? "Processing..." : "Confirm"}
+            <Button
+              onClick={() =>
+                preview
+                  ? handleConfirm(selectedPlan, true)
+                  : handleConfirm(selectedPlan)
+              }
+              disabled={loading}
+            >
+              {loading
+                ? "Aplicando cambio..."
+                : preview
+                  ? "Confirmar cambio"
+                  : "Ver costo estimado"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -75,6 +75,7 @@ export async function createTrialSubscription() {
   const { error: upsertError } = await supabase.rpc(
     "upsert_subscription_stripe",
     {
+      p_business_id: info.business_id,
       p_canceled_at: subscription.cancel_at
         ? new Date(subscription.cancel_at * 1000).toISOString()
         : null,

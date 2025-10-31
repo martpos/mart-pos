@@ -2,8 +2,8 @@ export type PlanBase = {
   id: string;
   name: string;
   description: string;
-  monthly_price: string;
-  yearly_price: string;
+  monthly_price: number;
+  yearly_price: number;
   max_stores: number;
   max_cash_registers: number;
   max_employees: number;
@@ -24,8 +24,8 @@ export const basePlans: PlanBase[] = [
     id: "c734eb36-31e2-4f14-aaff-9e65693cf21f",
     name: "entrepreneur",
     description: "For small family businesses.",
-    monthly_price: "9.99",
-    yearly_price: "95.99",
+    monthly_price: 9.99,
+    yearly_price: 95.99,
     max_stores: 1,
     max_cash_registers: 1,
     max_employees: 2,
@@ -44,8 +44,8 @@ export const basePlans: PlanBase[] = [
     id: "5ff91f9d-7803-4398-977d-87da316658ae",
     name: "pro",
     description: "Ideal for growing businesses.",
-    monthly_price: "19.99",
-    yearly_price: "190.99",
+    monthly_price: 19.99,
+    yearly_price: 190.99,
     max_stores: 2,
     max_cash_registers: 5,
     max_employees: 10,
@@ -63,8 +63,8 @@ export const basePlans: PlanBase[] = [
     id: "afbea425-3827-4c27-92bc-cff95e2400b6",
     name: "enterprise",
     description: "For companies with multiple branches.",
-    monthly_price: "49.99",
-    yearly_price: "479.99",
+    monthly_price: 49.99,
+    yearly_price: 479.99,
     max_stores: 5,
     max_cash_registers: 15,
     max_employees: 30,
@@ -83,8 +83,8 @@ export const basePlans: PlanBase[] = [
     id: "d349a7e7-0a1e-4466-a1de-fc08c6ecad3a",
     name: "free",
     description: "Basic plan to try the system.",
-    monthly_price: "0",
-    yearly_price: "0",
+    monthly_price: 0,
+    yearly_price: 0,
     max_stores: 1,
     max_cash_registers: 1,
     max_employees: 1,
