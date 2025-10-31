@@ -120,7 +120,7 @@ export default function PricingSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
         {plans.map((plan, index) => {
-          const yearlyPrice = parseFloat(plan.yearly_price);
+          const yearlyPrice = plan.yearly_price;
           const monthlyEquivalent = (yearlyPrice / 12).toFixed(2);
 
           return (
