@@ -113,16 +113,6 @@ export default async function PaymentMethodPage() {
           renovaciones de suscripción.
         </p>
       </div>
-
-      {/* Aviso modo prueba */}
-      {!process.env.NEXT_PUBLIC_STRIPE_LIVE_MODE && (
-        <div className="rounded-md bg-yellow-500/10 border border-yellow-500/30 text-yellow-700 px-3 py-2 text-xs font-medium">
-          Estás en <b>modo de prueba</b>. No se realizarán cobros reales.
-        </div>
-      )}
-
-      <div>{process.env.NEXT_PUBLIC_STRIPE_LIVE_MODE}</div>
-
       {/* Card principal */}
       <Card className="border border-border bg-card">
         <CardHeader>
