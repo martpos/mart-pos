@@ -190,7 +190,8 @@ export async function createCheckoutSession(formData: FormData) {
       subscription.provider_subscription_id,
       {
         cancel_at_period_end: false,
-        proration_behavior: "none",
+        proration_behavior: "create_prorations",
+        billing_cycle_anchor: "now",
         items: [
           {
             id: subscription.provider_subscription_item_id,

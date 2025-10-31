@@ -8,6 +8,8 @@ export default async function BillingInvoices() {
     getUpcomingInvoice(),
   ]);
 
+  console.log(invoices);
+
   return (
     <div className="rounded-md space-y-8">
       {/* 🧾 Próxima factura */}
@@ -98,7 +100,7 @@ export default async function BillingInvoices() {
                     </td>
 
                     <td className="px-4 py-2">
-                      ${(inv.amount_paid / 100).toFixed(2)} {inv.currency}
+                      ${inv.amount_paid} {inv.currency}
                     </td>
                     <td className="px-4 py-2 capitalize">
                       <span
