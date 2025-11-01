@@ -28,7 +28,7 @@ export default async function BillingLayout({
 
   return (
     <SidebarInset>
-      <SiteHeader>All Stores</SiteHeader>
+      <SiteHeader>Billing and Subscriptions</SiteHeader>
       <PlanModal />
 
       <div className="min-h-screen w-full bg-background p-6 lg:p-12">
