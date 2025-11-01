@@ -13,9 +13,6 @@ import { CreditCard, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "./submit-button";
 
-//
-// 🧠 1️⃣ Server Action: crear sesión para agregar o actualizar tarjeta
-//
 async function createSetupSession(customerId: string, businessId?: string) {
   "use server";
 
@@ -31,9 +28,6 @@ async function createSetupSession(customerId: string, businessId?: string) {
   redirect(session.url!);
 }
 
-//
-// 🧠 2️⃣ Server Action: establecer una tarjeta como predeterminada
-//
 async function setDefaultCard(customerId: string, paymentMethodId: string) {
   "use server";
   await stripe.customers.update(customerId, {
@@ -42,18 +36,12 @@ async function setDefaultCard(customerId: string, paymentMethodId: string) {
   redirect(`${siteConfig.url}/billing/payment-method?status=updated`);
 }
 
-//
-// 🧠 3️⃣ Server Action: eliminar una tarjeta
-//
 async function deleteCard(paymentMethodId: string) {
   "use server";
   await stripe.paymentMethods.detach(paymentMethodId);
   redirect(`${siteConfig.url}/billing/payment-method?status=removed`);
 }
 
-//
-// 🧩 4️⃣ Componente principal
-//
 export default async function PaymentMethodPage() {
   const supabase = await createServer();
   const {
@@ -67,7 +55,6 @@ export default async function PaymentMethodPage() {
       </div>
     );
 
-  // 🔹 Obtener cliente de Stripe
   const { data: subscription, error } = await supabase
     .rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
@@ -85,7 +72,6 @@ export default async function PaymentMethodPage() {
   const customerId = subscription.provider_customer_id;
   const businessId = subscription.business_id;
 
-  // 🔹 Obtener tarjetas del cliente
   const paymentMethods = await stripe.paymentMethods.list({
     customer: customerId,
     type: "card",
@@ -100,21 +86,19 @@ export default async function PaymentMethodPage() {
   const mainCard =
     cards.find((pm) => pm.id === defaultPaymentId) || cards[0] || null;
 
-  //
-  // 🧾 Render
-  //
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-lg font-semibold tracking-tight">Método de pago</h1>
-        <p className="text-sm text-muted-foreground">
-          Administra tus tarjetas asociadas para cobros automáticos y
-          renovaciones de suscripción.
+      <div className="space-y-1">
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">
+          Método de pago
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-md">
+          Gestiona tus tarjetas guardadas para pagos automáticos y renovaciones
+          de tu suscripción.
         </p>
       </div>
-      {/* Card principal */}
-      <Card className="border border-border bg-card">
+
+      <Card className="bg-background border rounded-md shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-muted-foreground" />
@@ -123,15 +107,15 @@ export default async function PaymentMethodPage() {
           <CardDescription>
             {mainCard
               ? "Tu tarjeta predeterminada se usará para la próxima renovación."
-              : "Aún no has agregado una tarjeta para tu cuenta."}
+              : "Aún no has agregado una tarjeta a tu cuenta."}
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-6">
           {!mainCard ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-6">
-              <ShieldCheck className="h-10 w-10 text-muted-foreground/60" />
-              <p className="text-sm text-muted-foreground text-center">
+            <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
+              <ShieldCheck className="h-12 w-12 text-muted-foreground" />
+              <p className="text-base text-muted-foreground">
                 No tienes una tarjeta registrada en Stripe.
               </p>
               <form
@@ -150,10 +134,10 @@ export default async function PaymentMethodPage() {
                 return (
                   <div
                     key={c.id}
-                    className="flex items-center justify-between border border-border rounded-md p-4 bg-muted/30"
+                    className="flex items-center justify-between rounded-lg border p-4 bg-muted/20 hover:bg-muted transition-colors"
                   >
-                    <div className="space-y-1">
-                      <p className="font-medium text-foreground">
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium text-foreground">
                         {c.card?.brand.toUpperCase()} •••• {c.card?.last4}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -172,7 +156,7 @@ export default async function PaymentMethodPage() {
                           }}
                         >
                           <SubmitButton
-                            label="Predeterminar"
+                            label="Usar como predeterminada"
                             icon="star"
                             variant="secondary"
                           />
@@ -198,8 +182,7 @@ export default async function PaymentMethodPage() {
                 );
               })}
 
-              {/* Botón agregar tarjeta */}
-              <div className="flex justify-end">
+              <div className="flex justify-end pt-4">
                 <form
                   action={async () => {
                     "use server";
@@ -209,7 +192,7 @@ export default async function PaymentMethodPage() {
                   <SubmitButton
                     label="Agregar nueva tarjeta"
                     icon="plus"
-                    variant="secondary"
+                    variant="default"
                   />
                 </form>
               </div>

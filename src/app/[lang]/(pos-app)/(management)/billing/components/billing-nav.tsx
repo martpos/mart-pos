@@ -49,7 +49,11 @@ export default function BillingNav({ lang }: { lang: string }) {
     )?.key ?? "summary";
 
   return (
-    <Tabs key={pathname} value={activeKey} className="w-full bg-transparent">
+    <Tabs
+      key={pathname}
+      value={activeKey}
+      className="w-full bg-transparent overflow-x-auto scrollbar-none"
+    >
       <TabsList className="flex justify-start gap-1 bg-transparent py-1 w-max">
         {tabs.map((link) => (
           <TabsTrigger
