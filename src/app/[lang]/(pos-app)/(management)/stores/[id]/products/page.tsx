@@ -1,8 +1,6 @@
+"use server";
+
 import { Button } from "@/components/ui/button";
-import { createServer } from "@/lib/supabase/server";
-import ProductDialog from "./_components/create-product-modal";
-import { DataTable } from "./_components/data-table";
-import { columns } from "./_components/columns";
 import {
   Empty,
   EmptyContent,
@@ -11,9 +9,15 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { getPlans } from "@/lib/getPlans";
+import { createServer } from "@/lib/supabase/server";
 import { IconArrowLeft, IconShieldOff } from "@tabler/icons-react";
+import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { HeaderSection } from "../components/header-section";
+import { columns } from "./_components/columns";
+import ProductDialog from "./_components/create-product-modal";
+import { DataTable } from "./_components/data-table";
 import { ProductFilters } from "./_components/product-filter";
 
 export default async function ProductsPage({
@@ -23,6 +27,7 @@ export default async function ProductsPage({
 }) {
   const supabase = await createServer();
   const { id: store_id } = await params;
+
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: store_id }
@@ -36,6 +41,24 @@ export default async function ProductsPage({
       </div>
     );
   }
+
+  const { data: plan } = await supabase
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
+    .select("plan_name")
+    .single();
+
+  const { data: planUsage } = await supabase.rpc("get_plan_usage", {
+    p_store_id: store_id,
+  });
+
+  const planLimits = getPlans().find((p) => p.name === plan?.plan_name);
+  const maxProducts = planLimits?.max_products ?? 0;
+  const usedProducts = planUsage?.products ?? 0;
+  const hasReachedLimit = usedProducts >= maxProducts && maxProducts > 0;
+
+  const canUpgradePlan = singleStore?.current_user_role === "owner";
 
   if (singleStore?.current_user_role === "cashier") {
     return (
@@ -81,13 +104,54 @@ export default async function ProductsPage({
 
   return (
     <div className="space-y-6">
+      {hasReachedLimit && (
+        <div
+          className={`${
+            canUpgradePlan
+              ? "bg-amber-100 border-amber-300 text-amber-800"
+              : "bg-red-100 border-red-300 text-red-800"
+          } border px-4 py-3 rounded-md flex items-start gap-3`}
+        >
+          <AlertCircle
+            className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+              canUpgradePlan ? "text-amber-700" : "text-red-700"
+            }`}
+          />
+          <div>
+            <p className="font-semibold text-sm">Límite del plan alcanzado</p>
+            {canUpgradePlan ? (
+              <p className="text-sm leading-tight opacity-90">
+                Has alcanzado el máximo de productos permitidos por tu plan
+                actual (<b>{usedProducts}</b> de <b>{maxProducts}</b>).{" "}
+                <Link
+                  href="/billing"
+                  className="underline font-medium hover:text-amber-900"
+                >
+                  Actualiza tu plan
+                </Link>{" "}
+                para crear más productos.
+              </p>
+            ) : (
+              <p className="text-sm leading-tight opacity-90">
+                Has alcanzado el máximo de productos permitidos por el plan
+                actual (<b>{usedProducts}</b> de <b>{maxProducts}</b>). Contacta
+                al <b>propietario</b> para actualizar el plan si deseas crear
+                más productos.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <HeaderSection
           title="Productos"
           description="Gestiona los productos activos de la tienda."
         />
         <ProductDialog storeId={store_id}>
-          <Button size="sm">+ Crear producto</Button>
+          <Button size="sm" disabled={hasReachedLimit}>
+            + Crear producto
+          </Button>
         </ProductDialog>
       </div>
 
@@ -108,7 +172,7 @@ export default async function ProductsPage({
 
           <EmptyContent>
             <ProductDialog storeId={store_id}>
-              <Button>+ Crear producto</Button>
+              <Button disabled={hasReachedLimit}>+ Crear producto</Button>
             </ProductDialog>
           </EmptyContent>
         </Empty>

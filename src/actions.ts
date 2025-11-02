@@ -13,6 +13,17 @@ export async function createTrialSubscription() {
 
   if (!user) throw new Error("No estás autenticado.");
 
+  const { data: sub, error: errSub } = await supabase
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
+    .select("trial_end, trial_start")
+    .single();
+
+  if (errSub || (sub && sub.trial_end !== null && sub.trial_start !== null)) {
+    throw new Error("Ya has provado tu prueva gratuita");
+  }
+
   const { data: info, error } = await supabase
     .rpc("get_or_create_stripe_customer")
     .select("provider_customer_id, user_email, user_id, business_id")
@@ -61,6 +72,7 @@ export async function createTrialSubscription() {
     throw new Error("El plan PRO no tiene price_id configurado.");
 
   const trialEnd = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60;
+  // const trialEndOne = Math.floor(Date.now() / 1000) + 60;
 
   const subscription = await stripe.subscriptions.create({
     customer: customerId,
@@ -69,6 +81,10 @@ export async function createTrialSubscription() {
     cancel_at: trialEnd,
     payment_behavior: "default_incomplete",
     collection_method: "charge_automatically",
+    metadata: {
+      user_auth_id: info.user_id,
+      business_id: info.business_id,
+    },
   });
 
   const item = subscription.items.data[0];

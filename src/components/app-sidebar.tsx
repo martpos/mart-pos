@@ -55,7 +55,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // ✅ Centralizamos la función de obtener suscripción
   const fetchSubscription = React.useCallback(async () => {
     setLoading(true);
-    const { data, error } = await await supabase.rpc("get_subscription", {
+    const { data, error } = await supabase.rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     });
 

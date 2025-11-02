@@ -181,6 +181,57 @@ export async function POST(req: NextRequest) {
         break;
       }
 
+      case "customer.subscription.deleted": {
+        const sub = data as Stripe.Subscription;
+        const free_plan_id = getPlans().find((p) => p.name === "free")?.id;
+
+        const { data: subscription, error: getSubError } = await supabase
+          .rpc("get_subscription_by_customer", {
+            p_provider_customer_id: sub.customer,
+            use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+          })
+          .select("*")
+          .single();
+
+        if (getSubError) {
+          console.error(
+            "⚠️ No se pudo obtener la suscripción previa:",
+            getSubError
+          );
+        }
+
+        const trialStart =
+          sub.trial_start !== null
+            ? new Date(sub.trial_start * 1000).toISOString()
+            : subscription?.trial_start;
+
+        const trialEnd =
+          sub.trial_end !== null
+            ? new Date(sub.trial_end * 1000).toISOString()
+            : subscription?.trial_end;
+
+        const { error } = await supabase.rpc("upsert_subscription_stripe", {
+          p_business_id: sub.metadata?.business_id,
+          p_canceled_at: new Date().toISOString(),
+          p_current_period_start: new Date().toISOString(),
+          p_current_period_end: new Date().toISOString(),
+          p_plan_id: free_plan_id,
+          p_provider: "internal",
+          p_provider_customer_id: sub.customer,
+          p_provider_subscription_id: null,
+          p_provider_subscription_item_id: null,
+          p_provider_price_id: null,
+          p_provider_product_id: null,
+          p_status: "free",
+          p_trial_start: trialStart,
+          p_trial_end: trialEnd,
+        });
+
+        console.log(error);
+
+        break;
+      }
+
       case "customer.subscription.trial_will_end": {
         const sub = data as Stripe.Subscription;
         console.log(
@@ -222,55 +273,6 @@ export async function POST(req: NextRequest) {
           p_provider_subscription_id: subId,
           p_status: "past_due",
         });
-        break;
-      }
-
-      case "customer.subscription.deleted": {
-        const sub = data as Stripe.Subscription;
-        const free_plan_id = getPlans().find((p) => p.name === "free")?.id;
-
-        const { data: subscription, error: getSubError } = await supabase
-          .rpc("get_subscription_by_customer", {
-            p_provider_customer_id: sub.customer,
-            use_test_mode: process.env.SUPABASE_TEST_MODE || false,
-          })
-          .select("*")
-          .single();
-
-        if (getSubError) {
-          console.error(
-            "⚠️ No se pudo obtener la suscripción previa:",
-            getSubError
-          );
-        }
-
-        const trialStart =
-          sub.trial_start !== null
-            ? new Date(sub.trial_start * 1000).toISOString()
-            : subscription?.trial_start;
-
-        const trialEnd =
-          sub.trial_end !== null
-            ? new Date(sub.trial_end * 1000).toISOString()
-            : subscription?.trial_end;
-
-        await supabase.rpc("upsert_subscription_stripe", {
-          p_business_id: sub.metadata?.business_id,
-          p_canceled_at: new Date().toISOString(),
-          p_current_period_start: new Date().toISOString(),
-          p_current_period_end: new Date().toISOString(),
-          p_plan_id: free_plan_id,
-          p_provider: "internal",
-          p_provider_customer_id: sub.customer,
-          p_provider_subscription_id: null,
-          p_provider_subscription_item_id: null,
-          p_provider_price_id: null,
-          p_provider_product_id: null,
-          p_status: "free",
-          p_trial_start: trialStart,
-          p_trial_end: trialEnd,
-        });
-
         break;
       }
     }

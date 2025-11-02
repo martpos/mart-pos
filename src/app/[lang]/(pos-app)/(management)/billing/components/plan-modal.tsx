@@ -60,9 +60,10 @@ export default function PlanModal() {
 
   useEffect(() => {
     async function getSubscription() {
-      const { data, error } = await await supabase.rpc("get_subscription", {
+      const { data, error } = await supabase.rpc("get_subscription", {
         use_test_mode: process.env.SUPABASE_TEST_MODE || false,
       });
+      console.log(data);
       if (!error && data?.[0]) setSubscription(data[0]);
       setLoading(false);
     }
@@ -99,6 +100,8 @@ export default function PlanModal() {
       formData.append("isDowngrade", String(isDowngrade));
 
       await createCheckoutSession(formData);
+    } catch (err: any) {
+      toast.error(err.message || "Error al iniciar la prueba gratuita");
     } finally {
       setIsProcessing(false);
     }
@@ -110,6 +113,7 @@ export default function PlanModal() {
       await createTrialSubscription();
       toast.success("Tu prueba gratuita ha comenzado 🎉");
       setIsOpenAlert(false);
+      setPlan("");
       router.refresh();
     } catch (err: any) {
       toast.error(err.message || "Error al iniciar la prueba gratuita");
@@ -150,6 +154,15 @@ export default function PlanModal() {
       : "Nuevo plan";
 
   if (loading) return null;
+
+  if (
+    subscription &&
+    plan === "trial" &&
+    subscription.trial_end !== null &&
+    subscription.trial_start !== null
+  ) {
+    return null;
+  }
 
   return (
     planData && (

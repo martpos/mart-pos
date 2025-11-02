@@ -83,9 +83,6 @@ export function SubscriptionStatusCard({
   return <FreeCard subscription={subscription} />;
 }
 
-/* ------------------------------------------------------------
-🟢 Free Plan
------------------------------------------------------------- */
 function FreeCard({ subscription }: { subscription: Subscription }) {
   const hadPreviousPlan =
     !!subscription.last_plan_name && subscription.last_plan_name !== "free";
@@ -133,7 +130,7 @@ function FreeCard({ subscription }: { subscription: Subscription }) {
             size="sm"
             className="bg-green-600 hover:bg-green-700 text-white w-fit"
           >
-            <Link href="/billing">
+            <Link href={`/billing?plan=${subscription.last_plan_name}`}>
               Reactivar plan {subscription.last_plan_name}
             </Link>
           </Button>
@@ -147,9 +144,6 @@ function FreeCard({ subscription }: { subscription: Subscription }) {
   );
 }
 
-/* ------------------------------------------------------------
-🟡 Trial Activo
------------------------------------------------------------- */
 function TrialCard({ subscription }: { subscription: Subscription }) {
   const trialEnd = subscription.trial_end
     ? new Date(subscription.trial_end)
@@ -167,7 +161,6 @@ function TrialCard({ subscription }: { subscription: Subscription }) {
         <Badge variant="outline">Trial</Badge>
       </div>
 
-      {/* Body */}
       {trialEnd && (
         <p className="text-sm leading-relaxed text-muted-foreground">
           Tu plan actual es{" "}
@@ -189,9 +182,6 @@ function TrialCard({ subscription }: { subscription: Subscription }) {
   );
 }
 
-/* ------------------------------------------------------------
-💳 Plan Activo
------------------------------------------------------------- */
 function ActiveCard({ subscription }: { subscription: Subscription }) {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
@@ -254,7 +244,7 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
               <AlertTriangle className="w-5 h-5 text-yellow-500" />
               ¿Estás seguro de cancelar tu plan?
             </AlertDialogTitle>
-            <p className="space-y-2 text-sm leading-relaxed">
+            <div className="space-y-2 text-sm leading-relaxed">
               <span>
                 Si bajas o cancelas tu suscripción, podrías perder acceso a
                 funciones premium como:
@@ -272,7 +262,7 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
                 Tus datos no se eliminarán, pero solo podrás usar los permitidos
                 por el plan gratuito o inferior.
               </span>
-            </p>
+            </div>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Volver</AlertDialogCancel>
@@ -323,9 +313,6 @@ function ScheduledCancelCard({ subscription }: { subscription: Subscription }) {
   );
 }
 
-/* ------------------------------------------------------------
-🔴 Plan Cancelado (ahora en Free)
------------------------------------------------------------- */
 function CanceledCard({ subscription }: { subscription: Subscription }) {
   const lastCanceledAt = subscription.last_canceled_at
     ? new Date(subscription.last_canceled_at)
@@ -386,9 +373,6 @@ function CanceledCard({ subscription }: { subscription: Subscription }) {
   );
 }
 
-/* ------------------------------------------------------------
-⚠️ Pago Pendiente (past_due / unpaid)
------------------------------------------------------------- */
 function PastDueCard({ subscription }: { subscription: Subscription }) {
   const hadPreviousPlan = !!subscription.last_plan_name;
 
