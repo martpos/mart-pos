@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RainbowButton } from "@/components/ui/rainbow-button";
@@ -7,6 +16,10 @@ import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { AlertTriangle, Calendar, Crown, RefreshCcw } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { cancelSubscription } from "../actions";
 
 interface Subscription {
   plan_name: string;
@@ -74,7 +87,8 @@ export function SubscriptionStatusCard({
 🟢 Free Plan
 ------------------------------------------------------------ */
 function FreeCard({ subscription }: { subscription: Subscription }) {
-  const hadPreviousPlan = !!subscription.last_plan_name;
+  const hadPreviousPlan =
+    !!subscription.last_plan_name && subscription.last_plan_name !== "free";
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-5">
@@ -179,9 +193,21 @@ function TrialCard({ subscription }: { subscription: Subscription }) {
 💳 Plan Activo
 ------------------------------------------------------------ */
 function ActiveCard({ subscription }: { subscription: Subscription }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
+
   const periodEnd = subscription.current_period_end
     ? new Date(subscription.current_period_end)
     : null;
+
+  async function handleCancel() {
+    toast.promise(cancelSubscription(), {
+      loading: "Cancelando suscripción...",
+      success: "Tu plan será cancelado al final del período actual.",
+      error: "No se pudo cancelar la suscripción. Inténtalo nuevamente.",
+    });
+    router.refresh();
+  }
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-5">
@@ -209,13 +235,60 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
           </span>
         </div>
       )}
+
+      <div>
+        <Button
+          variant="destructive"
+          size="sm"
+          className="w-fit"
+          onClick={() => setIsOpen(true)}
+        >
+          Cancelar plan
+        </Button>
+      </div>
+
+      <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              ¿Estás seguro de cancelar tu plan?
+            </AlertDialogTitle>
+            <p className="space-y-2 text-sm leading-relaxed">
+              <span>
+                Si bajas o cancelas tu suscripción, podrías perder acceso a
+                funciones premium como:
+              </span>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  Catálogos de más de{" "}
+                  {subscription.plan_name === "pro" ? "700" : "25 000"}{" "}
+                  productos
+                </li>
+                <li>Empleados adicionales</li>
+                <li>Fotografías, credenciales QR y analíticas avanzadas</li>
+              </ul>
+              <span className="text-muted-foreground/80">
+                Tus datos no se eliminarán, pero solo podrás usar los permitidos
+                por el plan gratuito o inferior.
+              </span>
+            </p>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Volver</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={handleCancel}
+            >
+              Sí, cancelar plan
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-/* ------------------------------------------------------------
-🕒 Cancelación programada
------------------------------------------------------------- */
 function ScheduledCancelCard({ subscription }: { subscription: Subscription }) {
   const cancelAt = subscription.canceled_at
     ? new Date(subscription.canceled_at)

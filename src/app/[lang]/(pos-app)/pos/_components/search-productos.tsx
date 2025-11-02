@@ -54,7 +54,9 @@ export default function SearchProductos({
   currentEmployee: any;
 }) {
   const supabase = createClient();
-  const [mode, setMode] = useQueryState("mode");
+  const [mode, setMode] = useQueryState("mode", {
+    defaultValue: "scan",
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [autoAddEnabled, setAutoAddEnabled] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);

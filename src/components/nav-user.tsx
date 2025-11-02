@@ -1,10 +1,10 @@
 "use client";
 
 import {
+  IconAppWindow,
   IconCreditCard,
   IconDotsVertical,
   IconLogout,
-  IconNotification,
   IconUserCircle,
 } from "@tabler/icons-react";
 
@@ -96,17 +96,17 @@ export function NavUser({
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigation.push("/settings")}>
                   <IconUserCircle />
                   Cuenta
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigation.push("/billing")}>
                   <IconCreditCard />
                   Suscripción
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <IconNotification />
-                  Notificaciones
+                <DropdownMenuItem onClick={() => navigation.push("/")}>
+                  <IconAppWindow />
+                  Home Page
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

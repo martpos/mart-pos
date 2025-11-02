@@ -33,10 +33,7 @@ export async function cancelSubscription() {
     cancel_at_period_end: true,
   });
 
-  return redirect(
-    `${siteConfig.url}/billing?status=canceled`,
-    RedirectType.push
-  );
+  return;
 }
 export async function createCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string;
