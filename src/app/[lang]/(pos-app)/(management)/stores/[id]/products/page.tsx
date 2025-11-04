@@ -1,5 +1,3 @@
-"use server";
-
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -22,11 +20,30 @@ import { ProductFilters } from "./_components/product-filter";
 
 export default async function ProductsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    search?: string;
+    productId?: string;
+    sku?: string;
+    status?: string;
+    limit?: string;
+    page?: string;
+  }>;
 }) {
   const supabase = await createServer();
   const { id: store_id } = await params;
+
+  const SearchParams = await searchParams;
+
+  const p_search = SearchParams.search || null;
+  const p_product_id = SearchParams.productId || null;
+  const p_sku = SearchParams.sku || null;
+  const p_status = SearchParams.status || null;
+  const p_limit = Number(SearchParams.limit) || 20;
+  const p_page = Number(SearchParams.page) || 1;
+  const p_offset = (p_page - 1) * p_limit;
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
@@ -57,8 +74,11 @@ export default async function ProductsPage({
   const maxProducts = planLimits?.max_products ?? 0;
   const usedProducts = planUsage?.products ?? 0;
   const hasReachedLimit = usedProducts >= maxProducts && maxProducts > 0;
-
   const canUpgradePlan = singleStore?.current_user_role === "owner";
+
+  // 🧠 Detectar si hay filtros activos
+  const hasActiveFilters =
+    !!p_search || !!p_product_id || !!p_sku || !!p_status;
 
   if (singleStore?.current_user_role === "cashier") {
     return (
@@ -89,6 +109,12 @@ export default async function ProductsPage({
 
   const { data: products, error } = await supabase.rpc("get_store_products", {
     p_store_id: store_id,
+    p_search,
+    p_product_id,
+    p_sku,
+    p_status,
+    p_limit,
+    p_offset,
   });
 
   if (error) {
@@ -155,28 +181,40 @@ export default async function ProductsPage({
         </ProductDialog>
       </div>
 
-      {hasProducts ? (
-        <div className="space-y-6">
-          <ProductFilters />
+      <div className="space-y-6">
+        <ProductFilters
+          initialValues={{
+            search: p_search ?? "",
+            productId: p_product_id ?? "",
+            sku: p_sku ?? "",
+            status: p_status ?? "",
+            limit: p_limit,
+            page: p_page,
+          }}
+        />
+        {hasProducts ? (
           <DataTable columns={columns} data={products} />
-        </div>
-      ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>No hay productos</EmptyTitle>
-            <EmptyDescription>
-              Actualmente no tienes productos en el inventario. Comienza creando
-              uno nuevo.
-            </EmptyDescription>
-          </EmptyHeader>
-
-          <EmptyContent>
-            <ProductDialog storeId={store_id}>
-              <Button disabled={hasReachedLimit}>+ Crear producto</Button>
-            </ProductDialog>
-          </EmptyContent>
-        </Empty>
-      )}
+        ) : hasActiveFilters ? (
+          // 👇 Si hay filtros, mostrar la tabla vacía con mensaje interno
+          <DataTable columns={columns} data={[]} />
+        ) : (
+          // 👇 Si no hay filtros, mostrar estado vacío completo
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>No hay productos</EmptyTitle>
+              <EmptyDescription>
+                Actualmente no tienes productos en el inventario. Comienza
+                creando uno nuevo.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <ProductDialog storeId={store_id}>
+                <Button disabled={hasReachedLimit}>+ Crear producto</Button>
+              </ProductDialog>
+            </EmptyContent>
+          </Empty>
+        )}
+      </div>
     </div>
   );
 }

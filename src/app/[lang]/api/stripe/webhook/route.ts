@@ -210,7 +210,7 @@ export async function POST(req: NextRequest) {
             ? new Date(sub.trial_end * 1000).toISOString()
             : subscription?.trial_end;
 
-        const { error } = await supabase.rpc("upsert_subscription_stripe", {
+        await supabase.rpc("upsert_subscription_stripe", {
           p_business_id: sub.metadata?.business_id,
           p_canceled_at: new Date().toISOString(),
           p_current_period_start: new Date().toISOString(),
@@ -227,7 +227,9 @@ export async function POST(req: NextRequest) {
           p_trial_end: trialEnd,
         });
 
-        console.log(error);
+        await supabase.rpc("enforce_employee_limit", {
+          p_business_id: sub.metadata?.business_id,
+        });
 
         break;
       }
