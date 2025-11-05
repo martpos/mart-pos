@@ -23,7 +23,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Product } from "./columns";
-import { toast } from "sonner";
 
 const schema = z.object({
   name: z.string().min(2, "El nombre es obligatorio"),
@@ -52,8 +51,8 @@ export function EditProductDialog({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: product.name ?? "",
-      price: product.price ?? "",
+      name: product.name,
+      price: product.price,
       sku: product.sku ?? "",
       cost_price: product.cost_price ?? 0,
       tax: product.tax ?? 0,
@@ -63,21 +62,19 @@ export function EditProductDialog({
 
   async function onSubmit(values: FormValues) {
     setLoading(true);
-    const { error } = await supabase.rpc("update_product_info", {
+    const { error } = await supabase.rpc("edit_product", {
       p_product_id: product.id,
       p_name: values.name,
       p_sku: values.sku || null,
-      p_category_id: null,
       p_price: values.price,
       p_cost_price: values.cost_price || null,
-      p_barcode: values.barcode || null,
       p_tax: values.tax || 0,
+      p_barcode: values.barcode || null,
     });
 
     if (error) {
       console.error(error);
-      setLoading(false);
-      toast.error(error.message);
+      alert(`Error: ${error.message}`);
       return;
     }
 
