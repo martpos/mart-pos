@@ -98,7 +98,7 @@ export function DialogEditStore({
       router.refresh();
       onSuccess?.();
     } catch (err: any) {
-      console.error(err);
+      console.log(err);
       toast.error("Hubo un problema al guardar los cambios");
     }
   }

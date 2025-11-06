@@ -1,5 +1,98 @@
 drop function if exists enforce_employee_limit(uuid) cascade;
 
+drop function if exists toggle_employee_status(uuid) cascade;
+
+create or replace function toggle_employee_status(p_employee_id uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public, extensions, pg_temp
+as $$
+declare
+  v_self employees;
+  v_target employees;
+  v_new_status boolean;
+  v_any_store uuid;
+  v_plan json;
+  v_max_employees int;
+  v_total int;
+begin
+  set local row_security = off;
+
+  -- 🔍 Empleado objetivo
+  select * into v_target
+  from employees
+  where id = p_employee_id
+  limit 1;
+
+  if not found then
+    raise exception 'EMPLOYEE_NOT_FOUND: Employee does not exist';
+  end if;
+
+  -- 👤 Empleado actual (quien ejecuta)
+  v_self := app.current_employee_in_store(v_target.store_id);
+
+  if v_self.role <> 'owner' then
+    raise exception 'ACCESS_DENIED: Only owner can activate or deactivate employees';
+  end if;
+
+  if v_target.role = 'owner' then
+    raise exception 'INVALID_ACTION: An owner cannot be deactivated';
+  end if;
+
+  -- 🧱 Obtener una tienda del negocio (para usar get_current_plan)
+  select id into v_any_store
+  from stores
+  where business_id = v_target.business_id
+  limit 1;
+
+  if v_any_store is null then
+    raise exception 'BUSINESS_HAS_NO_STORE: No se encontró tienda asociada al negocio';
+  end if;
+
+  -- 💳 Obtener plan del negocio
+  v_plan := get_current_plan(v_any_store);
+  v_max_employees := (v_plan->>'max_employees')::int;
+
+  if v_max_employees is null or v_max_employees <= 0 then
+    v_max_employees := 1;
+  end if;
+
+  -- 🧩 Determinar nuevo estado
+  v_new_status := not v_target.is_active;
+
+  -- 🚫 Si intenta activar pero ya está al límite → bloquear
+  if v_new_status = true then
+    select count(*) into v_total
+    from employees
+    where business_id = v_target.business_id
+      and is_active = true;
+
+    if v_total >= v_max_employees then
+      raise exception 'PLAN_LIMIT_REACHED: No puedes activar más empleados (%).', v_max_employees;
+    end if;
+  end if;
+
+  -- ✅ Actualizar estado
+  update employees
+  set is_active = v_new_status,
+      updated_at = now()
+  where id = p_employee_id;
+
+  -- 📦 Retornar respuesta JSON
+  return json_build_object(
+    'employee_id', v_target.id,
+    'full_name', v_target.full_name,
+    'new_status', case when v_new_status then 'active' else 'inactive' end,
+    'message', case
+      when v_new_status then 'EMPLOYEE_REACTIVATED: Employee reactivated successfully'
+      else 'EMPLOYEE_DEACTIVATED: Employee deactivated successfully'
+    end
+  );
+end;
+$$;
+
+
 create or replace function enforce_employee_limit(p_business_id uuid)
 returns json
 language plpgsql

@@ -91,7 +91,7 @@ export default function CreateEmployeeModal({
         setOpen(false);
         form.reset();
       } catch (err: any) {
-        console.error("❌ Error:", err);
+        console.log("❌ Error:", err);
         toast.error("Error inesperado al crear empleado");
       }
     });

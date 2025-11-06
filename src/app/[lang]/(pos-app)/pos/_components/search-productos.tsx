@@ -85,7 +85,7 @@ export default function SearchProductos({
       });
 
       if (error) {
-        console.error("❌ Error al buscar productos:", error);
+        console.log("❌ Error al buscar productos:", error);
         setProducts([]);
       } else {
         setProducts(data || []);

@@ -61,7 +61,7 @@ export function EditCashRegisterDialog({
       toast.success("Caja actualizada");
       onOpenChange(false);
     } catch (err) {
-      console.error("Error al editar caja:", err);
+      console.log("Error al editar caja:", err);
       toast.error("Error al editar la caja", {
         description: (err as Error).message,
       });

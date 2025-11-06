@@ -367,7 +367,9 @@ begin
 
   v_usage := json_build_object(
     'stores', (
-      select count(*) from stores s where s.business_id = v_business_id
+      select count(*)
+      from stores s
+      where s.business_id = v_business_id
     ),
     'cashRegisters', (
       select count(*)
@@ -375,14 +377,12 @@ begin
       join stores s on s.id = cr.store_id
       where s.business_id = v_business_id
         and (p_store_id is null or s.id = p_store_id)
-        and cr.is_active = true
     ),
     'employees', (
       select count(*)
       from employees e
       where e.business_id = v_business_id
         and (p_store_id is null or e.store_id = p_store_id)
-        and e.is_active = true
     ),
     'categories', (
       select count(*)

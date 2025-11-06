@@ -21,7 +21,7 @@ export async function openCashSessionAction({
   });
 
   if (error) {
-    console.error("❌ Error abriendo caja:", error);
+    console.log("❌ Error abriendo caja:", error);
     throw new Error(error.message);
   }
 

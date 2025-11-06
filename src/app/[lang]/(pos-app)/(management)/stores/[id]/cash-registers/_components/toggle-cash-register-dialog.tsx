@@ -39,7 +39,7 @@ export function ToggleCashRegisterDialog({
       toast.success(`Caja ${register.is_active ? "desactivada" : "activada"}`);
       onOpenChange(false);
     } catch (err) {
-      console.error("Error al cambiar estado de caja:", err);
+      console.log("Error al cambiar estado de caja:", err);
       toast.error("Error al cambiar el estado de la caja", {
         description: (err as Error).message,
       });

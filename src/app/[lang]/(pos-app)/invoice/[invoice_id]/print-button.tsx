@@ -13,7 +13,7 @@ export function ClientPrintButton({ data }: { data: any }) {
       setLoading(true);
       await printThermalTicket(data);
     } catch (err) {
-      console.error("Error al imprimir ticket:", err);
+      console.log("Error al imprimir ticket:", err);
       alert("No se pudo generar el ticket.");
     } finally {
       setLoading(false);

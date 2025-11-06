@@ -75,7 +75,7 @@ export default function PageGetStarted() {
       router.push(`/stores/${data.store_id}`);
     } catch (err: any) {
       toast.error(err.message || "Error al crear el negocio");
-      console.error(err);
+      console.log(err);
     } finally {
       setSubmitting(false);
     }

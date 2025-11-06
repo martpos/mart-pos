@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
       }
     );
   } catch (err) {
-    console.error(err);
+    console.log(err);
     return new Response("Failed to generate image", { status: 500 });
   }
 }

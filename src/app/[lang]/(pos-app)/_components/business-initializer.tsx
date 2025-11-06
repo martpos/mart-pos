@@ -17,7 +17,7 @@ export function BusinessCreateAlertForm() {
         );
 
         if (error) {
-          console.error(
+          console.log(
             "Error verificando el estado del negocio:",
             error.message
           );
@@ -30,7 +30,7 @@ export function BusinessCreateAlertForm() {
           router.push("/get-started");
         }
       } catch (err) {
-        console.error("Error en checkBusinessStatus:", err);
+        console.log("Error en checkBusinessStatus:", err);
       }
     }
 

@@ -90,7 +90,7 @@ export async function createCheckoutSession(formData: FormData) {
     .single();
 
   if (subError) {
-    console.error("Error obteniendo suscripción:", subError);
+    console.log("Error obteniendo suscripción:", subError);
     throw new Error("No se pudo obtener la suscripción actual");
   }
 
@@ -378,7 +378,7 @@ export async function getUpcomingInvoice() {
     };
   } catch (error: any) {
     if (error.code === "invoice_upcoming_none") return null;
-    console.error("Error obteniendo próxima factura:", error);
+    console.log("Error obteniendo próxima factura:", error);
     return null;
   }
 }

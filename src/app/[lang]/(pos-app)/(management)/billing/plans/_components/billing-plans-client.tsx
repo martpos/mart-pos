@@ -117,7 +117,7 @@ export default function BillingPlansClient({
         router.refresh();
       }
     } catch (err) {
-      console.error(err);
+      console.log(err);
       toast.error(`${err}`);
     } finally {
       setLoading(false);

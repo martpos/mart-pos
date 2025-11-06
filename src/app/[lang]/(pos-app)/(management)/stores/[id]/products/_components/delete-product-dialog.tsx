@@ -34,7 +34,7 @@ export function DeleteProductDialog({
       });
 
       if (error) {
-        console.error(error);
+        console.log(error);
         alert(`Error: ${error.message}`);
         return;
       }
@@ -42,7 +42,7 @@ export function DeleteProductDialog({
       router.refresh();
       onOpenChange(false);
     } catch (err) {
-      console.error(err);
+      console.log(err);
       alert("Error al eliminar el producto.");
     } finally {
       setLoading(false);

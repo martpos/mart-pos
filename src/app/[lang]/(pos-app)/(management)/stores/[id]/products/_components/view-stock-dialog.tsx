@@ -34,7 +34,7 @@ export function ViewStockDialog({
       });
 
       if (error) {
-        console.error(error);
+        console.log(error);
         setStock(0);
       } else {
         setStock(data);

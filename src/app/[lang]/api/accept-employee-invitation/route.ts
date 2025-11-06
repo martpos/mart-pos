@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
-      console.error("❌ Error aceptando invitación:", error.message);
+      console.log("❌ Error aceptando invitación:", error.message);
       return NextResponse.redirect(
         new URL(`/login?error=${encodeURIComponent(error.message)}`, req.url)
       );

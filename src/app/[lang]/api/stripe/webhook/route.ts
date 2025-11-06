@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       process.env.STRIPE_WEBHOOK_SECRET!
     );
   } catch (err: any) {
-    console.error("❌ Invalid signature:", err.message);
+    console.log("❌ Invalid signature:", err.message);
     return new NextResponse(`Webhook Error: ${err.message}`, { status: 400 });
   }
 
@@ -194,7 +194,7 @@ export async function POST(req: NextRequest) {
           .single();
 
         if (getSubError) {
-          console.error(
+          console.log(
             "⚠️ No se pudo obtener la suscripción previa:",
             getSubError
           );
@@ -228,6 +228,10 @@ export async function POST(req: NextRequest) {
         });
 
         await supabase.rpc("enforce_employee_limit", {
+          p_business_id: sub.metadata?.business_id,
+        });
+
+        await supabase.rpc("enforce_cash_register_limit", {
           p_business_id: sub.metadata?.business_id,
         });
 
@@ -281,7 +285,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ received: true });
   } catch (error: any) {
-    console.error("❌ Error procesando webhook:", error);
+    console.log("❌ Error procesando webhook:", error);
     return new NextResponse(`Webhook Error: ${error.message}`, { status: 500 });
   }
 }

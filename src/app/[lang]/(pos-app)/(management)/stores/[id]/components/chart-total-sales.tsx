@@ -59,7 +59,7 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
     });
 
     if (error) {
-      console.error("Error loading sales trend:", error);
+      console.log("Error loading sales trend:", error);
       setChartData([]);
     } else {
       const formatted = (data ?? []).map((row: any) => ({

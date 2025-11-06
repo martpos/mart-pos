@@ -36,7 +36,7 @@ export function ToggleProductDialog({
       });
 
       if (error) {
-        console.error(error);
+        console.log(error);
         alert(`Error: ${error.message}`);
         return;
       }
@@ -44,7 +44,7 @@ export function ToggleProductDialog({
       router.refresh();
       onOpenChange(false);
     } catch (err) {
-      console.error(err);
+      console.log(err);
       alert("Error al cambiar el estado del producto.");
     } finally {
       setLoading(false);

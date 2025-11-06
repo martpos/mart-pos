@@ -55,7 +55,7 @@ export async function createTrialSubscription() {
     );
 
     if (rpcError) {
-      console.error("Error guardando cliente en Supabase:", rpcError);
+      console.log("Error guardando cliente en Supabase:", rpcError);
     }
   }
 
@@ -119,7 +119,7 @@ export async function createTrialSubscription() {
   );
 
   if (upsertError) {
-    console.error("Error guardando suscripción:", upsertError);
+    console.log("Error guardando suscripción:", upsertError);
   }
 
   return {

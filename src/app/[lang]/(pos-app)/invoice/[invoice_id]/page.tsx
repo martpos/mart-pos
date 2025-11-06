@@ -39,7 +39,7 @@ export default async function InvoicePage({ params }: PageProps) {
   });
 
   if (error) {
-    console.error("❌ Error:", error);
+    console.log("❌ Error:", error);
     return (
       <Empty className="max-w-md mx-auto text-center py-24">
         <EmptyHeader>

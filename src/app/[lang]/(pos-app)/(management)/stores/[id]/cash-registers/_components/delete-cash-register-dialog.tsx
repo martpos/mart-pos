@@ -38,7 +38,7 @@ export function DeleteCashRegisterDialog({
       toast.success("Caja eliminada");
       onOpenChange(false);
     } catch (err) {
-      console.error("Error al eliminar caja:", err);
+      console.log("Error al eliminar caja:", err);
       toast.error("Error al eliminar la caja", {
         description: (err as Error).message,
       });

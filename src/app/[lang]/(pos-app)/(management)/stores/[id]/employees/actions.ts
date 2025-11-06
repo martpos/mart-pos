@@ -41,7 +41,7 @@ export async function inviteEmployeeAction({
       .single();
 
     if (existsError) {
-      console.error("⚠️ Error verificando empleado:", existsError.message);
+      console.log("⚠️ Error verificando empleado:", existsError.message);
       return {
         type: "error",
         message: existsError.message,
@@ -81,7 +81,7 @@ export async function inviteEmployeeAction({
       });
 
       if (rpcError) {
-        console.error("❌ Error RPC invite_employee:", rpcError.message);
+        console.log("❌ Error RPC invite_employee:", rpcError.message);
         return {
           type: "error",
           message: rpcError.message,
@@ -125,7 +125,7 @@ export async function inviteEmployeeAction({
           `,
         });
       } catch (mailErr: any) {
-        console.error("⚠️ Error enviando correo:", mailErr.message);
+        console.log("⚠️ Error enviando correo:", mailErr.message);
       }
     }
 
