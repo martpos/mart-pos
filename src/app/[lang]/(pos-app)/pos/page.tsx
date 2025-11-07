@@ -75,6 +75,10 @@ export default async function Page({
   const activeCashRegister =
     registers.find((r: any) => r.id === selectedCashId) || registers[0];
 
+  if (!activeCashRegister) {
+    return <div>no tienes cajas registradoras activas o creadas aun</div>;
+  }
+
   const { data: openSession, error: sessionError } = await supabase.rpc(
     "get_open_cash_session",
     {
