@@ -13,16 +13,13 @@ export function SelectStoreView({ stores }: { stores: any[] }) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[80vh] space-y-8">
+    <div className="flex flex-col items-center justify-center w-full h-screen space-y-8">
       <h2 className="text-2xl font-semibold text-center">
         Selecciona una tienda
       </h2>
       <div className="grid gap-4 w-full max-w-md">
         {stores.map((store) => (
-          <Card
-            key={store.id}
-            className="cursor-pointer transition hover:shadow-lg"
-          >
+          <Card key={store.id} className="cursor-pointer transition">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-muted-foreground" />

@@ -227,11 +227,7 @@ export async function POST(req: NextRequest) {
           p_trial_end: trialEnd,
         });
 
-        await supabase.rpc("enforce_employee_limit", {
-          p_business_id: sub.metadata?.business_id,
-        });
-
-        await supabase.rpc("enforce_cash_register_limit", {
+        await supabase.rpc("enforce_plan_limits", {
           p_business_id: sub.metadata?.business_id,
         });
 

@@ -12,6 +12,7 @@ import { createServer } from "@/lib/supabase/server";
 import {
   IconAlertTriangle,
   IconArrowLeft,
+  IconBan,
   IconBuildingStore,
   IconShieldOff,
   IconUserX,
@@ -41,13 +42,22 @@ export default async function StoreLayout({
     { p_store_id: storeId }
   );
 
-  // 🏪 Estado 1: Tienda desactivada
-  if (storeError?.message === "STORE_DEACTIVATED") {
+  console.log(singleStore, storeError);
+
+  // 🧩 Extract message safely
+  const errorMessage = storeError?.message || "";
+
+  // ============================
+  // 💥 1️⃣ Tienda desactivada — Owner
+  // ============================
+  if (errorMessage.includes("STORE_DEACTIVATED_OWNER")) {
     return <StoreDeactivatedCard storeId={storeId} />;
   }
 
-  // 🚷 Estado 2: Empleado desactivado
-  if (storeError?.message === "EMPLOYEE_DEACTIVATED") {
+  // ============================
+  // 🚷 2️⃣ Tienda desactivada — Empleado
+  // ============================
+  if (errorMessage.includes("STORE_DEACTIVATED_EMPLOYEE")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
         <Empty>
@@ -56,13 +66,12 @@ export default async function StoreLayout({
               variant="icon"
               className="bg-amber-100 dark:bg-amber-900/20"
             >
-              <IconUserX className="h-10 w-10 text-amber-500 dark:text-amber-400" />
+              <IconBan className="h-10 w-10 text-amber-500 dark:text-amber-400" />
             </EmptyMedia>
-            <EmptyTitle>Perfil de empleado desactivado</EmptyTitle>
+            <EmptyTitle>Tienda desactivada por el propietario</EmptyTitle>
             <EmptyDescription>
-              Tu perfil de empleado en esta tienda se encuentra desactivado. Por
-              favor, contacta al propietario o administrador si crees que se
-              trata de un error, o selecciona otra tienda para continuar.
+              El propietario ha desactivado esta tienda. No puedes acceder hasta
+              que sea reactivada.
             </EmptyDescription>
           </EmptyHeader>
 
@@ -79,30 +88,64 @@ export default async function StoreLayout({
     );
   }
 
-  // 🚫 Estado 3: Error genérico o sin datos
+  // ============================
+  // 🧑‍💼 3️⃣ Empleado desactivado
+  // ============================
+  if (errorMessage.includes("EMPLOYEE_DEACTIVATED")) {
+    return (
+      <div className="flex min-h-[80vh] items-center justify-center p-6">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia
+              variant="icon"
+              className="bg-amber-100 dark:bg-amber-900/20"
+            >
+              <IconUserX className="h-10 w-10 text-amber-500 dark:text-amber-400" />
+            </EmptyMedia>
+            <EmptyTitle>Perfil de empleado desactivado</EmptyTitle>
+            <EmptyDescription>
+              Tu perfil de empleado se encuentra desactivado. Contacta al
+              propietario o administrador para resolverlo.
+            </EmptyDescription>
+          </EmptyHeader>
+
+          <EmptyContent>
+            <Button asChild variant="outline">
+              <Link href="/stores">
+                <IconArrowLeft className="mr-2 h-4 w-4" />
+                Volver a mis tiendas
+              </Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </div>
+    );
+  }
+
+  // ============================
+  // 🧱 4️⃣ Acceso restringido o error genérico
+  // ============================
   if (storeError || !singleStore) {
     const isAccessDenied =
-      storeError?.message === "Access denied to this store";
+      errorMessage.includes("ACCESS_DENIED") ||
+      errorMessage.includes("Access denied");
 
     const errorTitle = isAccessDenied
       ? "Acceso restringido"
-      : storeError?.message
-        ? "Error al cargar la tienda"
-        : "Tienda no encontrada";
+      : errorMessage.includes("STORE_NOT_FOUND")
+        ? "Tienda no encontrada"
+        : "Error al cargar la tienda";
 
     const errorDescription = isAccessDenied
-      ? "No tienes permisos para acceder a esta tienda. Solo el propietario o un administrador puede visualizar esta información."
-      : storeError?.message
-        ? storeError.message
-        : "La tienda que intentas abrir no existe o fue eliminada.";
+      ? "No tienes permisos para acceder a esta tienda."
+      : errorMessage ||
+        "La tienda que intentas abrir no existe o fue eliminada.";
 
-    const errorIcon = isAccessDenied
+    const Icon = isAccessDenied
       ? IconShieldOff
-      : storeError?.message
-        ? IconAlertTriangle
-        : IconBuildingStore;
-
-    const Icon = errorIcon;
+      : errorMessage.includes("STORE_NOT_FOUND")
+        ? IconBuildingStore
+        : IconAlertTriangle;
 
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -141,7 +184,9 @@ export default async function StoreLayout({
     );
   }
 
-  // ✅ Estado 4: Tienda activa → render normal
+  // ============================
+  // ✅ 5️⃣ Tienda activa → render normal
+  // ============================
   const headerName = `Tienda • ${singleStore.name}`;
 
   return (
