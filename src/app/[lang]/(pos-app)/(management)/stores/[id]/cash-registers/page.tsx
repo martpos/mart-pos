@@ -42,7 +42,8 @@ export default async function CashRegistersPage({
 
   // 💳 Obtener plan actual
   const { data: plan } = await supabase
-    .rpc("get_subscription", {
+    .rpc("get_subscription_by_store", {
+      p_store_id: storeId,
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     })
     .select("plan_name")
@@ -88,7 +89,7 @@ export default async function CashRegistersPage({
   return (
     <div className="space-y-6">
       {/* 🚨 Banner de límite de plan */}
-      {hasReachedLimit && (
+      {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
             canUpgradePlan

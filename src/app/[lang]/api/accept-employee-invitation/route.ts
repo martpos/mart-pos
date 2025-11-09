@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.redirect(
-      new URL(`/stores/${invite.store_id}/overview`, req.url)
+      new URL(`/stores/${invite.store_id}`, req.url)
     );
   } catch (err: any) {
     console.log(err);

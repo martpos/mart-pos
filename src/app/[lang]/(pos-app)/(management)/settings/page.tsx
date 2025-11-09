@@ -3,14 +3,29 @@ import { LanguageChanger } from "@/components/language-changer";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
+import { IconBuildingStore } from "@tabler/icons-react";
 import { Globe, LogOut, Palette, User } from "lucide-react";
 import { ButtonLogout } from "./_components/button-logout";
+import { CreateStoreDialog } from "./_components/create-store-dialog";
 
 export default async function SettingsPage() {
   const supabase = await createServer();
 
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+
+  const { data: plan } = await supabase
+    .rpc("get_subscription", {
+      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+    })
+    .select("plan_name")
+    .single();
+
+  const { data: businessStatus } = await supabase.rpc(
+    "check_user_business_status"
+  );
+
+  const businessId = businessStatus?.business_id || null;
   const last_sign_in_at = user?.last_sign_in_at;
   const email_verified = user?.user_metadata.email_verified;
 
@@ -143,6 +158,35 @@ export default async function SettingsPage() {
             </CardContent>
           </Card>
 
+          {plan?.plan_name !== "free" && (
+            <Card>
+              <CardContent>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg">
+                    <IconBuildingStore className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold text-foreground">
+                      Create new Store
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Crea una nueva tienda la cual podrás administrar
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ml-[52px]">
+                  {businessId ? (
+                    <CreateStoreDialog businessId={businessId} />
+                  ) : (
+                    <p className="text-muted-foreground text-sm">
+                      No se encontró un negocio asociado. Crea uno primero.
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardContent>
               <div className="flex items-center gap-3 mb-6">

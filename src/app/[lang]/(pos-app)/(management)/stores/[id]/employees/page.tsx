@@ -1,11 +1,6 @@
 "use server";
 
 import { Button } from "@/components/ui/button";
-import { createServer } from "@/lib/supabase/server";
-import { HeaderSection } from "../components/header-section";
-import { columns } from "./_components/columns";
-import { DataTable } from "./_components/data-table";
-import CreateEmployeeModal from "./_components/create-employee-modal";
 import {
   Empty,
   EmptyContent,
@@ -14,9 +9,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { getPlans } from "@/lib/getPlans";
-import Link from "next/link";
+import { createServer } from "@/lib/supabase/server";
 import { AlertCircle } from "lucide-react";
-import { IconArrowLeft, IconShieldOff } from "@tabler/icons-react";
+import Link from "next/link";
+import { HeaderSection } from "../components/header-section";
+import { columns } from "./_components/columns";
+import CreateEmployeeModal from "./_components/create-employee-modal";
+import { DataTable } from "./_components/data-table";
 
 export default async function EmployeesPage({
   params,
@@ -41,11 +40,14 @@ export default async function EmployeesPage({
   }
 
   const { data: plan } = await supabase
-    .rpc("get_subscription", {
+    .rpc("get_subscription_by_store", {
+      p_store_id: storeId,
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     })
     .select("plan_name")
     .single();
+
+  console.log(plan);
 
   const { data: planUsage } = await supabase.rpc("get_plan_usage", {
     p_store_id: storeId,
@@ -56,33 +58,6 @@ export default async function EmployeesPage({
   const usedEmployees = planUsage?.employees ?? 0;
   const hasReachedLimit = usedEmployees >= maxEmployees && maxEmployees > 0;
   const canUpgradePlan = singleStore?.current_user_role === "owner";
-
-  if (singleStore?.current_user_role === "cashier") {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <div className="bg-red-100 dark:bg-red-900/20 rounded-full p-3 w-fit mx-auto">
-            <IconShieldOff className="h-10 w-10 text-red-500 dark:text-red-400" />
-          </div>
-          <EmptyTitle>Acceso restringido</EmptyTitle>
-          <EmptyDescription>
-            No tienes permisos para gestionar empleados. Solo el{" "}
-            <b>propietario</b> o un <b>administrador</b> puede acceder a esta
-            sección.
-          </EmptyDescription>
-        </EmptyHeader>
-
-        <EmptyContent>
-          <Button asChild variant="outline">
-            <Link href={`/stores/${storeId}`}>
-              <IconArrowLeft className="mr-2 h-4 w-4" />
-              Volver al panel
-            </Link>
-          </Button>
-        </EmptyContent>
-      </Empty>
-    );
-  }
 
   // 👥 Obtener empleados
   const { data: empData, error: empError } = await supabase.rpc(
@@ -105,7 +80,7 @@ export default async function EmployeesPage({
   return (
     <div className="space-y-6">
       {/* 🚨 Banner de límite de plan */}
-      {hasReachedLimit && (
+      {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
             canUpgradePlan

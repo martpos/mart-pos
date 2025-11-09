@@ -60,7 +60,8 @@ export default async function ProductsPage({
   }
 
   const { data: plan } = await supabase
-    .rpc("get_subscription", {
+    .rpc("get_subscription_by_store", {
+      p_store_id: store_id,
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     })
     .select("plan_name")
@@ -130,7 +131,7 @@ export default async function ProductsPage({
 
   return (
     <div className="space-y-6">
-      {hasReachedLimit && (
+      {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
             canUpgradePlan
