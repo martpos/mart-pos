@@ -90,7 +90,7 @@ export default async function Blog({
       <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 lg:px-8 space-y-4 my-12">
         <Suspense
           fallback={
-            <div className="mb-8 w-full h-64 bg-gray-200 animate-pulse rounded-lg"></div>
+            <div className="mb-8 w-full h-64 bg-card animate-pulse rounded-lg"></div>
           }
         >
           {post.metadata.image && (

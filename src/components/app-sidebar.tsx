@@ -150,111 +150,113 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
 
       <SidebarFooter>
-        <AnimatePresence mode="wait">
-          {!loading && (
-            <>
-              {plan === "free" && !trialUsed && (
-                <motion.div
-                  key="trial"
-                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    y: 0,
-                    transition: {
-                      type: "spring",
-                      stiffness: 260,
-                      damping: 20,
-                    },
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.97,
-                    y: -10,
-                    transition: { duration: 0.25, ease: "easeInOut" },
-                  }}
-                  className={cn("block", {
-                    hidden: state !== "expanded",
-                  })}
-                >
-                  <Card className="bg-background">
-                    <CardHeader>
-                      <CardTitle>
-                        {activating
-                          ? "Activando prueba..."
-                          : "Comienza una prueba gratuita"}
-                      </CardTitle>
-                      <CardDescription>
-                        Desbloquea funciones avanzadas por 14 días sin pagar
-                        nada.
-                      </CardDescription>
-                    </CardHeader>
+        <div className="px-2">
+          <AnimatePresence mode="wait">
+            {!loading && (
+              <>
+                {plan === "free" && !trialUsed && (
+                  <motion.div
+                    key="trial"
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: {
+                        type: "spring",
+                        stiffness: 260,
+                        damping: 20,
+                      },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.97,
+                      y: -10,
+                      transition: { duration: 0.25, ease: "easeInOut" },
+                    }}
+                    className={cn("block", {
+                      hidden: state !== "expanded",
+                    })}
+                  >
+                    <Card className="dark:bg-popover">
+                      <CardHeader>
+                        <CardTitle>
+                          {activating
+                            ? "Activando prueba..."
+                            : "Comienza una prueba gratuita"}
+                        </CardTitle>
+                        <CardDescription>
+                          Desbloquea funciones avanzadas por 14 días sin pagar
+                          nada.
+                        </CardDescription>
+                      </CardHeader>
 
-                    <CardContent>
-                      <RainbowButton
-                        className="rounded-md w-full flex justify-center items-center gap-2"
-                        onClick={handleActivateTrial}
-                        disabled={activating}
-                      >
-                        {activating && (
-                          <IconLoader2 className="w-4 h-4 animate-spin" />
-                        )}
-                        {activating ? "Activando..." : "Iniciar prueba"}
-                      </RainbowButton>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
+                      <CardContent>
+                        <RainbowButton
+                          className="rounded-md w-full flex justify-center items-center gap-2"
+                          onClick={handleActivateTrial}
+                          disabled={activating}
+                        >
+                          {activating && (
+                            <IconLoader2 className="w-4 h-4 animate-spin" />
+                          )}
+                          {activating ? "Activando..." : "Iniciar prueba"}
+                        </RainbowButton>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
 
-              {plan === "free" && trialUsed && (
-                <motion.div
-                  key="upgrade"
-                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    y: 0,
-                    transition: {
-                      type: "spring",
-                      stiffness: 260,
-                      damping: 20,
-                    },
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.97,
-                    y: -10,
-                    transition: { duration: 0.25, ease: "easeInOut" },
-                  }}
-                  className={cn("block", {
-                    hidden: state !== "expanded",
-                  })}
-                >
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Mejora tu plan</CardTitle>
-                      <CardDescription>
-                        Ya usaste tu prueba gratuita. Obtén acceso ilimitado con
-                        el{" "}
-                        <span className="font-semibold text-foreground">
-                          Plan Pro
-                        </span>
-                        .
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button className="w-full" asChild>
-                        <Link href={`/${lang}/billing?plan=pro`}>
-                          Upgrade to Pro
-                        </Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-            </>
-          )}
-        </AnimatePresence>
+                {plan === "free" && trialUsed && (
+                  <motion.div
+                    key="upgrade"
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: {
+                        type: "spring",
+                        stiffness: 260,
+                        damping: 20,
+                      },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.97,
+                      y: -10,
+                      transition: { duration: 0.25, ease: "easeInOut" },
+                    }}
+                    className={cn("block", {
+                      hidden: state !== "expanded",
+                    })}
+                  >
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Mejora tu plan</CardTitle>
+                        <CardDescription>
+                          Ya usaste tu prueba gratuita. Obtén acceso ilimitado
+                          con el{" "}
+                          <span className="font-semibold text-foreground">
+                            Plan Pro
+                          </span>
+                          .
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button className="w-full" asChild>
+                          <Link href={`/${lang}/billing?plan=pro`}>
+                            Upgrade to Pro
+                          </Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </>
+            )}
+          </AnimatePresence>
+        </div>
 
         <NavUser user={data.user} />
       </SidebarFooter>
