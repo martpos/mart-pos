@@ -58,9 +58,11 @@ export default async function Blog({
 }) {
   const allParams = await params;
   let post = await getLegal(allParams.slug);
+  console.log("HOLA", post.metadata.image);
   if (!post) {
     notFound();
   }
+
   return (
     <section id="legal">
       <script
@@ -94,6 +96,7 @@ export default async function Blog({
           {post.metadata.image && (
             <div className="mb-8">
               <Image
+                priority
                 width={1920}
                 height={1080}
                 src={post.metadata.image}
