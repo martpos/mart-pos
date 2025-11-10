@@ -115,6 +115,7 @@ export function CloseCashDialog({
   return (
     <>
       <ButtonGroup aria-label="Button group">
+        {/* Ventas recientes: solo icono en mobile, texto+icon en md+ */}
         <Button
           size="sm"
           variant="outline"
@@ -123,13 +124,14 @@ export function CloseCashDialog({
             fetchRecentSales();
           }}
         >
-          Ventas recientes
-          <IconHistory className="ml-2 h-4 w-4" />
+          <span className="hidden lg:inline">Ventas recientes</span>
+          <IconHistory className="h-4 w-4 lg:ml-2" />
         </Button>
 
+        {/* Cerrar caja: solo icono en mobile, texto+icon en md+ */}
         <Button size="sm" onClick={() => setIsOpen(true)} variant="outline">
-          Cerrar Caja
-          <X className="ml-2 h-4 w-4" />
+          <span className="hidden lg:inline">Cerrar caja</span>
+          <X className="h-4 w-4 lg:ml-2" />
         </Button>
       </ButtonGroup>
 

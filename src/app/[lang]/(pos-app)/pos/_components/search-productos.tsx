@@ -16,6 +16,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Kbd } from "@/components/ui/kbd";
+import { useSidebar } from "@/components/ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
@@ -23,7 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
-import { IconSearch } from "@tabler/icons-react";
+import { IconSearch, IconShoppingCart } from "@tabler/icons-react";
 import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useState } from "react";
@@ -64,8 +65,10 @@ export default function SearchProductos({
   const [scanValue, setScanValue] = useQueryState("search");
   const [searchValue, setSearchValue] = useQueryState("search");
   const [autoSearch, setAutoSearch] = useQueryState("auto-search");
+  const { toggleSidebar } = useSidebar();
 
-  const { addItem } = useCartStore();
+  const { addItem, getItems } = useCartStore();
+  const items = getItems(cashRegisterId);
 
   const fetchProducts = useCallback(
     async (term?: string) => {
@@ -171,7 +174,7 @@ export default function SearchProductos({
   return (
     <div className="flex flex-col h-full">
       <div className="flex px-7 items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
           POS
           <Badge variant={"secondary"}>{cashRegisterName}</Badge>
         </h1>
@@ -360,7 +363,7 @@ export default function SearchProductos({
           products.length === 0 &&
           mode === "search" &&
           !hasSearched && (
-            <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
+            <div className="text-center whitespace-normal break-words text-muted-foreground py-8 flex flex-wrap items-center justify-center gap-2">
               Presiona <Kbd>Enter</Kbd> o haz clic en
               <span className="text-sm font-semibold">Buscar</span> para
               encontrar: <span className="text-foreground">{searchValue}</span>
@@ -371,7 +374,7 @@ export default function SearchProductos({
           products.length === 0 &&
           mode === "scan" &&
           !hasSearched && (
-            <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
+            <div className="text-center whitespace-normal break-words text-muted-foreground py-8 flex flex-wrap items-center justify-center gap-2">
               Escaneando automáticamente código:
               <span className="text-foreground font-semibold">{scanValue}</span>
             </div>
@@ -383,8 +386,17 @@ export default function SearchProductos({
           </div>
         )}
       </div>
-      <div className="border-t border-border/80 h-8 flex items-center justify-center text-center">
-        <span className="text-xs text-muted-foreground opacity-80">
+      <div className="border-t border-border/80 h-14 flex items-center justify-center text-center">
+        <div className="flex md:hidden items-center justify-between w-full px-5">
+          <p className="text-sm text-muted-foreground">
+            Products Agregados -{" "}
+            <span className="numeric">({items.length})</span>
+          </p>
+          <Button onClick={toggleSidebar} variant={"secondary"} size={"icon"}>
+            <IconShoppingCart />
+          </Button>
+        </div>
+        <span className="text-xs max-md:hidden text-muted-foreground opacity-80">
           martpos.app
         </span>
       </div>

@@ -1,6 +1,6 @@
 "use server";
 
-import { SidebarInset } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { createServer } from "@/lib/supabase/server";
 import { OpenSessionView } from "./_components/cash-register-views";
 import SearchProductos from "./_components/search-productos";
@@ -101,8 +101,18 @@ export default async function Page({
   }
 
   return (
-    <>
-      <SidebarInset className="h-screen overflow-hidden">
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "25rem",
+          "--sidebar-width-mobile": "20rem",
+          "--header-height": "calc(var(--spacing) * 12)",
+        } as React.CSSProperties
+      }
+      defaultOpen={false}
+      open={false}
+    >
+      <SidebarInset className="h-screen w-full">
         <HeaderPOS
           store={activeStore}
           currentEmployee={currentEmployee}
@@ -110,7 +120,7 @@ export default async function Page({
           sessionId={openSession.session_id}
         />
 
-        <div className="py-5 pb-0 h-full overflow-scroll">
+        <div className="py-5 w-full pb-0 h-full overflow-scroll">
           <SearchProductos
             currentEmployee={currentEmployee}
             cashRegisterName={activeCashRegister.name}
@@ -128,6 +138,6 @@ export default async function Page({
         locale={lang}
         side="right"
       />
-    </>
+    </SidebarProvider>
   );
 }

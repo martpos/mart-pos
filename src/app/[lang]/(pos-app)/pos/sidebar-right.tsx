@@ -31,11 +31,10 @@ import { CreateSaleModal } from "./_components/create-sale-modal";
 import { useCartStore } from "./hooks/useCartStore";
 import { useClientReady } from "./hooks/useClientReady";
 
-// 💵 Formateador de moneda dinámico
 export const formatCurrency = (
   value: number,
   currency: string = "USD",
-  locale?: string // detecta automáticamente si no se pasa
+  locale?: string
 ) => {
   try {
     return new Intl.NumberFormat(locale || "es", {
@@ -50,7 +49,7 @@ export const formatCurrency = (
 };
 
 export function SidebarRight({
-  currency = "COP",
+  currency = "USD",
   locale,
   cashRegisterId,
   storeId,
@@ -79,7 +78,6 @@ export function SidebarRight({
 
   const [openSaleModal, setOpenSaleModal] = React.useState(false);
 
-  // 🧠 Si aún no está montado el cliente → mostramos un loading placeholder
   if (!isClient) {
     return (
       <Sidebar

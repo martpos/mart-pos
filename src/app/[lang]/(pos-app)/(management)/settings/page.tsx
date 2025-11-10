@@ -95,12 +95,7 @@ export default async function SettingsPage() {
                     </p>
                     <div className="mt-1.5">
                       {email_verified ? (
-                        <Badge
-                          variant="default"
-                          className="bg-green-500/10 text-green-700 dark:text-green-400 hover:bg-green-500/20"
-                        >
-                          Verificado
-                        </Badge>
+                        <Badge variant="green">Verificado</Badge>
                       ) : (
                         <Badge
                           variant="secondary"

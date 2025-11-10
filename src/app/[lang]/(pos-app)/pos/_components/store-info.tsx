@@ -25,7 +25,7 @@ export function StoreInfo({ store, currentEmployee }: StoreInfoProps) {
   return (
     <div className={cn("flex items-center gap-3")}>
       <div className="flex items-center justify-center bg-secondary/60 rounded-md size-10">
-        <Store className="h-5 w-5 text-muted-foreground" />
+        <Store className="h-4 w-4 text-muted-foreground" />
       </div>
 
       <div className="flex flex-col">
@@ -36,7 +36,7 @@ export function StoreInfo({ store, currentEmployee }: StoreInfoProps) {
           {currentEmployee ? (
             <>
               {currentEmployee.full_name} —{" "}
-              <span className="uppercase">{currentEmployee.role}</span>
+              <span className="capitalize">{currentEmployee.role}</span>
             </>
           ) : (
             "Empleado desconocido"

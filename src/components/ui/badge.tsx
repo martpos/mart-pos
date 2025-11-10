@@ -18,7 +18,7 @@ const badgeVariants = cva(
         outline:
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         green:
-          "border border-green-400 bg-green-500/30 text-green-800 [a&]:hover:bg-green-700",
+          "bg-green-500/10 text-green-700 dark:text-green-400 hover:bg-green-500/20",
         blue: "border border-blue-300 bg-blue-500/30 text-blue-800 [a&]:hover:bg-blue-700",
       },
     },
