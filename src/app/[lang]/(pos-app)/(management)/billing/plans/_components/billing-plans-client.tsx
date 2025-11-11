@@ -29,7 +29,6 @@ import { useTranslation } from "react-i18next";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
-  lang: string;
 }
 
 export default function BillingPlansClient({
