@@ -122,9 +122,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1"
+              className="data-[slot=sidebar-menu-button]:!p-1 hover:bg-transparent"
             >
-              <a href="#">
+              <Link href="/pos">
                 <Image
                   src={"/logo-ligth.svg"}
                   alt="Logo"
@@ -139,7 +139,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   height={99}
                   className="invert dark:invert-0"
                 />
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
