@@ -12,6 +12,7 @@ import { createServer } from "@/lib/supabase/server";
 import { CreditCard, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "./submit-button";
+import initTranslations from "@/i18n";
 
 async function createSetupSession(customerId: string, businessId?: string) {
   "use server";
@@ -42,7 +43,14 @@ async function deleteCard(paymentMethodId: string) {
   redirect(`${siteConfig.url}/billing/payment-method?status=removed`);
 }
 
-export default async function PaymentMethodPage() {
+export default async function PaymentMethodPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["billing-payment-method"]);
+
   const supabase = await createServer();
   const {
     data: { user },
@@ -51,7 +59,7 @@ export default async function PaymentMethodPage() {
   if (!user)
     return (
       <div className="text-center py-10 text-muted-foreground">
-        Debes iniciar sesión para ver esta sección.
+        {t("no_user")}
       </div>
     );
 
@@ -65,7 +73,7 @@ export default async function PaymentMethodPage() {
   if (error || !subscription?.provider_customer_id)
     return (
       <div className="text-center py-10 text-muted-foreground">
-        Aún no tienes un plan activo.
+        {t("no_plan")}
       </div>
     );
 
@@ -90,11 +98,10 @@ export default async function PaymentMethodPage() {
     <div className="space-y-8">
       <div className="space-y-1">
         <h1 className="text-lg font-semibold tracking-tight text-foreground">
-          Método de pago
+          {t("title")}
         </h1>
         <p className="text-sm text-muted-foreground max-w-md">
-          Gestiona tus tarjetas guardadas para pagos automáticos y renovaciones
-          de tu suscripción.
+          {t("description")}
         </p>
       </div>
 
@@ -102,12 +109,10 @@ export default async function PaymentMethodPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-muted-foreground" />
-            {mainCard ? "Tarjetas registradas" : "Sin método de pago"}
+            {mainCard ? t("cards.title") : t("no_cards.title")}
           </CardTitle>
           <CardDescription>
-            {mainCard
-              ? "Tu tarjeta predeterminada se usará para la próxima renovación."
-              : "Aún no has agregado una tarjeta a tu cuenta."}
+            {mainCard ? t("cards.description") : t("no_cards.description")}
           </CardDescription>
         </CardHeader>
 
@@ -116,7 +121,7 @@ export default async function PaymentMethodPage() {
             <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
               <ShieldCheck className="h-12 w-12 text-muted-foreground" />
               <p className="text-base text-muted-foreground">
-                No tienes una tarjeta registrada en Stripe.
+                {t("no_cards.empty_state")}
               </p>
               <form
                 action={async () => {
@@ -124,7 +129,7 @@ export default async function PaymentMethodPage() {
                   await createSetupSession(customerId, businessId);
                 }}
               >
-                <SubmitButton label="Agregar tarjeta" icon="plus" />
+                <SubmitButton label={t("no_cards.add_button")} icon="plus" />
               </form>
             </div>
           ) : (
@@ -138,16 +143,24 @@ export default async function PaymentMethodPage() {
                   >
                     <div className="space-y-0.5">
                       <p className="text-sm font-medium text-foreground">
-                        {c.card?.brand.toUpperCase()} •••• {c.card?.last4}
+                        {t("labels.brand", {
+                          brand: c.card?.brand.toUpperCase(),
+                          last4: c.card?.last4,
+                        })}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Expira {c.card?.exp_month}/{c.card?.exp_year}
+                        {t("labels.expires", {
+                          month: c.card?.exp_month,
+                          year: c.card?.exp_year,
+                        })}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {isDefault ? (
-                        <Badge variant="secondary">Predeterminada</Badge>
+                        <Badge variant="secondary">
+                          {t("cards.default_badge")}
+                        </Badge>
                       ) : (
                         <form
                           action={async () => {
@@ -156,7 +169,7 @@ export default async function PaymentMethodPage() {
                           }}
                         >
                           <SubmitButton
-                            label="Usar como predeterminada"
+                            label={t("cards.set_default")}
                             icon="star"
                             variant="secondary"
                           />
@@ -171,7 +184,7 @@ export default async function PaymentMethodPage() {
                           }}
                         >
                           <SubmitButton
-                            label=""
+                            label={t("cards.delete")}
                             icon="trash"
                             variant="destructive"
                           />
@@ -190,7 +203,7 @@ export default async function PaymentMethodPage() {
                   }}
                 >
                   <SubmitButton
-                    label="Agregar nueva tarjeta"
+                    label={t("no_cards.add_new_button")}
                     icon="plus"
                     variant="default"
                   />

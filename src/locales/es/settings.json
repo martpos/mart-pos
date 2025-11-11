@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "page": {
+      "title": "Configuración",
+      "description": "Administra tus preferencias, idioma, tema y cuenta desde un solo lugar."
+    },
+    "sections": {
+      "account": {
+        "title": "Cuenta",
+        "description": "Gestiona la información básica de tu cuenta",
+        "email_label": "Correo electrónico",
+        "last_login_label": "Último inicio de sesión",
+        "verified_label": "Estado de verificación",
+        "verified": "Verificado",
+        "not_verified": "No verificado",
+        "no_data": "No disponible",
+        "loading": "Cargando..."
+      },
+      "language": {
+        "title": "Idioma",
+        "description": "Selecciona tu idioma preferido para la aplicación",
+        "placeholder": "Elegir idioma"
+      },
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Personaliza los colores y el tema de la aplicación"
+      },
+      "store": {
+        "title": "Nueva tienda",
+        "description": "Crea una nueva tienda y comienza a gestionarla fácilmente",
+        "no_business": "No se encontró un negocio asociado. Crea uno primero."
+      },
+      "session": {
+        "title": "Sesión",
+        "description": "Cierra tu sesión actual de forma segura",
+        "logout": "Cerrar sesión"
+      }
+    },
+    "ui": {
+      "badges": {
+        "verified": "Verificado",
+        "not_verified": "No verificado"
+      },
+      "buttons": {
+        "create_store": "Crear tienda",
+        "logout": "Cerrar sesión"
+      },
+      "status": {
+        "loading": "Cargando...",
+        "error": "Ocurrió un error. Inténtalo de nuevo."
+      }
+    },
+    "messages": {
+      "welcome_back": "¡Bienvenido de nuevo!",
+      "save_success": "Cambios guardados correctamente.",
+      "save_error": "No se pudieron guardar los cambios. Inténtalo más tarde."
+    }
+  }
+}

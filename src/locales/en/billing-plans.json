@@ -1,0 +1,54 @@
+{
+  "title": "Plans and Subscriptions",
+  "description": "Manage, upgrade, or change your subscription whenever you need.",
+  "billing_cycle": {
+    "monthly": "Monthly",
+    "yearly": "Yearly"
+  },
+  "notice": {
+    "title": "Plan Changes",
+    "content": "Downgrades will take effect at the end of your current billing cycle. Upgrades are applied immediately, and any difference will be charged automatically. You can change your plan again after 15 days."
+  },
+  "limit_reached": "You’ve reached the limit of 3 plan changes this month. You can make another change next month.",
+  "table": {
+    "headers": {
+      "capabilities": "Capabilities",
+      "visual_features": "Visual Features",
+      "pricing": "Pricing",
+      "price": "Price"
+    },
+    "unlimited": "Unlimited",
+    "per_month": "/month",
+    "per_year": "/year"
+  },
+  "features": {
+    "employee_photo": "Employee photos",
+    "product_image": "Product images",
+    "employee_cards": "Employee cards (QR)",
+    "watermark_free_receipts": "Watermark-free receipts"
+  },
+  "buttons": {
+    "current": "In use",
+    "change_cycle": "Change cycle",
+    "downgrade": "Downgrade",
+    "upgrade": "Upgrade",
+    "select": "Select"
+  },
+  "dialog": {
+    "title": "Confirm Plan Change",
+    "cost_difference": "Estimated cost difference",
+    "cost_detail": "The following details the estimated calculation:",
+    "changing_from": "You are about to change from the {{current}} plan to the {{next}} plan for {{price}}.",
+    "apply_downgrade": "This change will take effect at the end of your current billing cycle.",
+    "apply_upgrade": "This change will take effect immediately.",
+    "buttons": {
+      "back": "Back",
+      "confirm": "Confirm change",
+      "view_cost": "View estimated cost",
+      "applying": "Applying change..."
+    }
+  },
+  "badges": {
+    "current": "Current"
+  }
+}

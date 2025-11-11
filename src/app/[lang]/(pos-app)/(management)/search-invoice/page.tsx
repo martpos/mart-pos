@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQueryState } from "nuqs";
 
 import {
   Card,
@@ -23,7 +25,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-
 import {
   Table,
   TableBody,
@@ -33,17 +34,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { FileX, Loader2, Search } from "lucide-react";
+import { IconFileSearch } from "@tabler/icons-react";
 
 export default function Page() {
   const [invoiceId, setInvoiceId] = useQueryState("invoiceId");
   const [sale, setSale] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { t } = useTranslation("invoice-search", {
+    keyPrefix: "invoiceSearch",
+  });
 
   async function handleSearch() {
     if (!invoiceId?.trim()) {
-      setError("Por favor, introduce un ID de factura válido.");
+      setError(t("form.error_invalid"));
       setSale(null);
       return;
     }
@@ -58,13 +65,13 @@ export default function Page() {
       });
 
       if (error || !data) {
-        setError("No se encontró ninguna factura con ese ID.");
+        setError(t("form.error_not_found"));
         setSale(null);
       } else {
         setSale(data);
       }
     } catch (err: any) {
-      setError(`Ocurrió un error al buscar la factura., ${err.message}`);
+      setError(`${t("form.error_generic")} ${err.message}`);
       setSale(null);
     } finally {
       setLoading(false);
@@ -73,19 +80,19 @@ export default function Page() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-16 space-y-10">
+      {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Búsqueda de Facturas
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("page.title")}</h1>
         <p className="text-muted-foreground text-base">
-          Ingresa el ID de una factura para ver todos sus detalles.
+          {t("page.description")}
         </p>
       </div>
 
+      {/* Search Bar */}
       <div className="flex justify-center">
         <InputGroup className="w-full sm:max-w-md">
           <InputGroupInput
-            placeholder="ID de factura (UUID)"
+            placeholder={t("form.placeholder")}
             value={invoiceId || ""}
             onChange={(e) => setInvoiceId(e.target.value)}
           />
@@ -100,20 +107,21 @@ export default function Page() {
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                "Buscar"
+                t("form.button.default")
               )}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
       </div>
 
+      {/* Empty states */}
       {!sale && error && (
         <Empty className="max-w-md mx-auto text-center">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FileX className="h-8 w-8 text-red-500" />
             </EmptyMedia>
-            <EmptyTitle>Factura no encontrada</EmptyTitle>
+            <EmptyTitle>{t("empty.not_found.title")}</EmptyTitle>
             <EmptyDescription>{error}</EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -125,90 +133,108 @@ export default function Page() {
             <EmptyMedia variant="icon">
               <IconFileSearch className="h-8 w-8 text-muted-foreground" />
             </EmptyMedia>
-            <EmptyTitle>Busca una factura</EmptyTitle>
+            <EmptyTitle>{t("empty.default.title")}</EmptyTitle>
             <EmptyDescription>
-              Ingresa un ID de factura válido para consultar los detalles de la
-              venta, productos, método de pago y más.
+              {t("empty.default.description")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
+      {/* Sale details */}
       {sale && (
         <Card className="border">
           <CardHeader>
             <CardTitle className="text-2xl font-semibold">
-              Detalles de la factura{" "}
+              {t("details.title")}{" "}
               <span className="text-muted-foreground numeric">#{sale.id}</span>
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              Información detallada del pago, empleado y artículos vendidos en
-              esta transacción.
+              {t("details.description")}
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-10">
+            {/* General Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
-                  Información general
+                  {t("details.sections.general.title")}
                 </p>
-                <InfoItem label="Estado">
+                <InfoItem label={t("details.sections.general.status")}>
                   <StatusBadge status={sale.status} />
                 </InfoItem>
-                <InfoItem label="¿Reembolso?">
-                  {sale.is_refund ? "Sí" : "No"}
+                <InfoItem label={t("details.sections.general.refund")}>
+                  {sale.is_refund
+                    ? t("details.sections.general.refund_yes")
+                    : t("details.sections.general.refund_no")}
                 </InfoItem>
-                <InfoItem label="Fecha de pago">
+                <InfoItem label={t("details.sections.general.paid_at")}>
                   {new Date(sale.paid_at).toLocaleString()}
                 </InfoItem>
-                <InfoItem label="Método de pago">
+                <InfoItem label={t("details.sections.general.payment_method")}>
                   {sale.payment_method}
                 </InfoItem>
-                <InfoItem label="Moneda">{sale.currency_code}</InfoItem>
-                <InfoItem label="Monto pagado">
+                <InfoItem label={t("details.sections.general.currency")}>
+                  {sale.currency_code}
+                </InfoItem>
+                <InfoItem label={t("details.sections.general.amount")}>
                   ${sale.payment_amount.toFixed(2)}
                 </InfoItem>
               </div>
 
+              {/* Employee Info */}
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
-                  Empleado y Caja
+                  {t("details.sections.employee.title")}
                 </p>
-                <InfoItem label="Empleado">{sale.employee?.full_name}</InfoItem>
-                <InfoItem label="Rol">{sale.employee?.role}</InfoItem>
-                <InfoItem label="Caja">{sale.cash_register?.name}</InfoItem>
-                <InfoItem label="ID Caja">{sale.cash_register?.id}</InfoItem>
+                <InfoItem label={t("details.sections.employee.employee")}>
+                  {sale.employee?.full_name}
+                </InfoItem>
+                <InfoItem label={t("details.sections.employee.role")}>
+                  {sale.employee?.role}
+                </InfoItem>
+                <InfoItem label={t("details.sections.employee.register")}>
+                  {sale.cash_register?.name}
+                </InfoItem>
+                <InfoItem label={t("details.sections.employee.register_id")}>
+                  {sale.cash_register?.id}
+                </InfoItem>
               </div>
             </div>
 
             <Separator />
+
+            {/* Totals */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
               <div className="space-y-4">
-                <p className="text-base font-semibold text-gray-900">Totales</p>
-                <InfoItem label="Subtotal">
+                <p className="text-base font-semibold text-gray-900">
+                  {t("details.sections.totals.title")}
+                </p>
+                <InfoItem label={t("details.sections.totals.subtotal")}>
                   ${sale.subtotal.toFixed(2)}
                 </InfoItem>
-                <InfoItem label="Descuento total">
+                <InfoItem label={t("details.sections.totals.discount_total")}>
                   ${sale.discount_total.toFixed(2)}
                 </InfoItem>
-                <InfoItem label="Impuestos">
+                <InfoItem label={t("details.sections.totals.tax_total")}>
                   ${sale.tax_total.toFixed(2)}
                 </InfoItem>
-                <InfoItem label="Total final">
+                <InfoItem label={t("details.sections.totals.grand_total")}>
                   ${sale.grand_total.toFixed(2)}
                 </InfoItem>
               </div>
 
+              {/* Additional Info */}
               <div className="space-y-4">
                 <p className="text-base font-semibold text-gray-900">
-                  Información adicional
+                  {t("details.sections.additional.title")}
                 </p>
-                <InfoItem label="Fecha de creación">
+                <InfoItem label={t("details.sections.additional.created_at")}>
                   {new Date(sale.created_at).toLocaleString()}
                 </InfoItem>
                 {sale.notes && (
-                  <InfoItem label="Notas">
+                  <InfoItem label={t("details.sections.additional.notes")}>
                     <span className="italic text-muted-foreground">
                       {sale.notes}
                     </span>
@@ -219,19 +245,30 @@ export default function Page() {
 
             <Separator />
 
+            {/* Items */}
             <div className="space-y-3">
               <h3 className="text-base font-semibold text-gray-900">
-                Artículos vendidos
+                {t("details.sections.items.title")}
               </h3>
               <div className="rounded-lg border overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Producto</TableHead>
-                      <TableHead>Cantidad</TableHead>
-                      <TableHead>Precio</TableHead>
-                      <TableHead>Descuento</TableHead>
-                      <TableHead>Impuesto</TableHead>
+                      <TableHead>
+                        {t("details.sections.items.headers.product")}
+                      </TableHead>
+                      <TableHead>
+                        {t("details.sections.items.headers.quantity")}
+                      </TableHead>
+                      <TableHead>
+                        {t("details.sections.items.headers.price")}
+                      </TableHead>
+                      <TableHead>
+                        {t("details.sections.items.headers.discount")}
+                      </TableHead>
+                      <TableHead>
+                        {t("details.sections.items.headers.tax")}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -257,6 +294,7 @@ export default function Page() {
   );
 }
 
+/* Helper components */
 function InfoItem({
   label,
   children,
@@ -272,12 +310,9 @@ function InfoItem({
   );
 }
 
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { IconFileSearch } from "@tabler/icons-react";
-import { useQueryState } from "nuqs";
-
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation("invoiceSearch");
+
   const colorMap: Record<string, string> = {
     paid: "bg-green-100 text-green-800",
     pending: "bg-yellow-100 text-yellow-800",
@@ -285,6 +320,7 @@ function StatusBadge({ status }: { status: string }) {
   };
 
   const style = colorMap[status.toLowerCase()] || "bg-gray-100 text-gray-800";
+  const label = t(`status.${status.toLowerCase()}`) || t("status.unknown");
 
-  return <Badge className={style}>{status}</Badge>;
+  return <Badge className={style}>{label}</Badge>;
 }

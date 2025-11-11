@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "page": {
+      "title": "Settings",
+      "description": "Manage your preferences, language, theme, and account all in one place."
+    },
+    "sections": {
+      "account": {
+        "title": "Account",
+        "description": "Manage your basic account information",
+        "email_label": "Email address",
+        "last_login_label": "Last sign-in",
+        "verified_label": "Verification status",
+        "verified": "Verified",
+        "not_verified": "Not verified",
+        "no_data": "Not available",
+        "loading": "Loading..."
+      },
+      "language": {
+        "title": "Language",
+        "description": "Select your preferred app language",
+        "placeholder": "Choose language"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize the app colors and theme"
+      },
+      "store": {
+        "title": "New Store",
+        "description": "Create a new store and start managing it easily",
+        "no_business": "No business found. Please create one first."
+      },
+      "session": {
+        "title": "Session",
+        "description": "Sign out from your current session safely",
+        "logout": "Sign out"
+      }
+    },
+    "ui": {
+      "badges": {
+        "verified": "Verified",
+        "not_verified": "Not verified"
+      },
+      "buttons": {
+        "create_store": "Create store",
+        "logout": "Sign out"
+      },
+      "status": {
+        "loading": "Loading...",
+        "error": "Something went wrong. Please try again."
+      }
+    },
+    "messages": {
+      "welcome_back": "Welcome back!",
+      "save_success": "Changes saved successfully.",
+      "save_error": "Couldn’t save changes. Please try again later."
+    }
+  }
+}

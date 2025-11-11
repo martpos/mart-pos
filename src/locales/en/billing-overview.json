@@ -1,0 +1,35 @@
+{
+  "title": "Plan Usage",
+  "description": "Monitor the usage of your resources and the limits of your current plan.",
+  "errors": {
+    "general": {
+      "title": "Error",
+      "message": "An unexpected error occurred while loading your plan information."
+    },
+    "usage_load": {
+      "title": "Unable to load usage data",
+      "message": "There was a problem retrieving your usage information. Please try again later."
+    },
+    "no_usage": "No usage information available."
+  },
+  "labels": {
+    "stores": "Stores",
+    "cash_registers": "Cash Registers",
+    "employees": "Employees",
+    "categories": "Categories",
+    "products": "Products",
+    "stock_movements": "Stock Movements",
+    "monthly_sales": "Monthly Sales"
+  },
+  "limits": {
+    "used": "Used",
+    "of": "of",
+    "unlimited": "∞"
+  },
+  "tabs": {
+    "summary": "Plan Usage",
+    "invoices": "Invoices",
+    "plans": "Plans",
+    "payment_method": "Payment Method"
+  }
+}

@@ -10,33 +10,35 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export default function BillingNav({ lang }: { lang: string }) {
   const pathname = usePathname();
+  const { t } = useTranslation("billing-overview");
 
   const tabs = [
     {
       key: "summary",
       href: `/${lang}/billing`,
-      label: "Plan Usage",
+      label: t("tabs.summary"),
       icon: IconLayout,
     },
     {
       key: "invoices",
       href: `/${lang}/billing/invoices`,
-      label: "Facturas",
+      label: t("tabs.invoices"),
       icon: Receipt,
     },
     {
       key: "plans",
       href: `/${lang}/billing/plans`,
-      label: "Planes",
-      icon: Gem, // 💎 reemplazo visual más claro
+      label: t("tabs.plans"),
+      icon: Gem,
     },
     {
       key: "payment-method",
       href: `/${lang}/billing/payment-method`,
-      label: "Payment Method",
+      label: t("tabs.payment_method"),
       icon: CreditCard,
     },
   ];

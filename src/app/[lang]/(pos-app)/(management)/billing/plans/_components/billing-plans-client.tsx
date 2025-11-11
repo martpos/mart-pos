@@ -25,9 +25,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../../actions";
+import { useTranslation } from "react-i18next";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
+  lang: string;
 }
 
 export default function BillingPlansClient({
@@ -40,6 +42,7 @@ export default function BillingPlansClient({
   const [preview, setPreview] = useState<any>(null);
   const [isDowngrade, setIsDowngrade] = useState(false);
   const router = useRouter();
+  const { t } = useTranslation("billing-plans");
 
   const activePlan = activePlanData ?? null;
 
@@ -110,9 +113,7 @@ export default function BillingPlansClient({
 
       if (!result?.preview && confirmed) {
         toast.success(
-          isDowngrade
-            ? "Tu cambio a un plan inferior se aplicará al final del ciclo actual."
-            : "Tu plan se ha actualizado exitosamente 🚀"
+          isDowngrade ? t("dialog.apply_downgrade") : t("dialog.apply_upgrade")
         );
         router.refresh();
       }
@@ -126,27 +127,28 @@ export default function BillingPlansClient({
   };
 
   const visualFeatures = [
-    { key: "employee_photo", label: "Foto de empleados" },
-    { key: "product_image", label: "Imagen de productos" },
-    { key: "employee_cards", label: "Tarjetas de empleado (QR)" },
-    { key: "watermark_free_receipts", label: "Recibos sin marca de agua" },
+    { key: "employee_photo", label: t("features.employee_photo") },
+    { key: "product_image", label: t("features.product_image") },
+    { key: "employee_cards", label: t("features.employee_cards") },
+    {
+      key: "watermark_free_receipts",
+      label: t("features.watermark_free_receipts"),
+    },
   ];
 
   return (
     <div className="space-y-5 flex flex-col gap-5">
       <div className="flex items-center justify-between mb-6">
         <div className="space-y-1">
-          <h2 className="text-md font-semibold">Planes y suscripciones</h2>
-          <p className="text-muted-foreground text-sm">
-            Administra, mejora o cambia tu suscripción cuando lo necesites.
-          </p>
+          <h2 className="text-md font-semibold">{t("title")}</h2>
+          <p className="text-muted-foreground text-sm">{t("description")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Label
             htmlFor="billing-cycle"
             className="text-sm text-muted-foreground"
           >
-            {isYearly ? "Anual" : "Mensual"}
+            {isYearly ? t("billing_cycle.yearly") : t("billing_cycle.monthly")}
           </Label>
           <Switch
             id="billing-cycle"
@@ -160,31 +162,21 @@ export default function BillingPlansClient({
         <div className="flex items-start gap-3 bg-amber-50 border border-amber-300 rounded-md p-4 text-amber-800">
           <ShieldCheck className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm leading-relaxed">
-              <strong>Downgrades</strong> will take effect at the end of your
-              current billing cycle. <br />
-              <strong>Upgrades</strong> are applied immediately, and any
-              difference will be charged automatically. <br />
-              You can change your plan again after <strong>15 days</strong>.
-            </p>
+            <p className="text-sm leading-relaxed">{t("notice.content")}</p>
           </div>
         </div>
 
         {hasChangedThisMonth && (
           <div className="flex items-center gap-2 bg-blue-50 border border-blue-300 rounded-md p-3 text-blue-800">
             <Info className="w-4 h-4" />
-            <p className="text-sm font-medium">
-              Alcanzaste el límite de 3 cambios de plan este mes. Podrás
-              realizar un nuevo cambio a partir del próximo mes.
-            </p>
+            <p className="text-sm font-medium">{t("limit_reached")}</p>
           </div>
         )}
       </div>
 
+      {/* 🧱 Tabla de planes */}
       <div className="w-full hidden md:block overflow-x-auto">
         <div className="min-w-[800px] md:min-w-0">
-          {" "}
-          {/* 🔒 ancho mínimo para scroll en móviles */}
           <table className="w-[200vw] md:w-full border-separate border-spacing-x-3 text-sm">
             <thead className="sticky top-0 bg-background z-10">
               <tr className="*:py-4 *:text-left *:font-medium">
@@ -220,7 +212,7 @@ export default function BillingPlansClient({
                           </span>
                           {isCurrentPlan && (
                             <Badge className="bg-green-500 text-white">
-                              Actual
+                              {t("badges.current")}
                             </Badge>
                           )}
                         </div>
@@ -231,16 +223,16 @@ export default function BillingPlansClient({
                           disabled={!showSelectButton || hasChangedThisMonth}
                         >
                           {isCurrentPlan && !showSelectButton
-                            ? "En uso"
+                            ? t("buttons.current")
                             : isSameProduct && isYearly !== isYearlyActive
-                              ? "Cambiar ciclo"
+                              ? t("buttons.change_cycle")
                               : plan!.monthly_price <
                                   (currentPlanData?.monthly_price ?? 0)
-                                ? "Bajar de plan"
+                                ? t("buttons.downgrade")
                                 : plan!.monthly_price >
                                     (currentPlanData?.monthly_price ?? 0)
-                                  ? "Mejorar plan"
-                                  : "Seleccionar"}
+                                  ? t("buttons.upgrade")
+                                  : t("buttons.select")}
                         </Button>
                       </div>
                     </th>
@@ -250,16 +242,17 @@ export default function BillingPlansClient({
             </thead>
 
             <tbody className="text-sm">
+              {/* Capacidades */}
               <tr className="*:py-3">
                 <td className="flex items-center gap-2 font-medium">
                   <Cpu className="size-4" />
-                  <span>Capacidades</span>
+                  <span>{t("table.headers.capabilities")}</span>
                 </td>
                 {planNames.map((name) => (
                   <td
                     key={name}
                     className={`${name === "pro" ? "bg-muted px-4" : ""}`}
-                  ></td>
+                  />
                 ))}
               </tr>
 
@@ -286,23 +279,24 @@ export default function BillingPlansClient({
                           name === "pro" ? "bg-muted border-none px-4" : ""
                         }`}
                       >
-                        {plan?.[key] ?? "Ilimitado"}
+                        {plan?.[key] ?? t("table.unlimited")}
                       </td>
                     );
                   })}
                 </tr>
               ))}
 
+              {/* Características visuales */}
               <tr className="*:py-4 *:pt-8">
                 <td className="flex items-center gap-2 font-medium">
                   <IconImageInPicture className="size-4" />
-                  <span>Características visuales</span>
+                  <span>{t("table.headers.visual_features")}</span>
                 </td>
                 {planNames.map((name) => (
                   <td
                     key={name}
                     className={`${name === "pro" ? "bg-muted px-4" : ""}`}
-                  ></td>
+                  />
                 ))}
               </tr>
 
@@ -326,27 +320,32 @@ export default function BillingPlansClient({
                 </tr>
               ))}
 
+              {/* Precios */}
               <tr className="*:pb-3 *:pt-8">
                 <td className="flex items-center gap-2 font-medium">
                   <Sparkles className="size-4" />
-                  <span>Precios</span>
+                  <span>{t("table.headers.pricing")}</span>
                 </td>
                 {planNames.map((name) => (
                   <td
                     key={name}
                     className={`${name === "pro" ? "bg-muted px-4" : ""}`}
-                  ></td>
+                  />
                 ))}
               </tr>
 
               <tr className="*:border-b *:py-3">
-                <td className="text-muted-foreground">Precio</td>
+                <td className="text-muted-foreground">
+                  {t("table.headers.price")}
+                </td>
                 {planNames.map((name, i) => {
                   const plan = visiblePlans.find((p) => p.name === name);
                   const price = isYearly
                     ? plan?.yearly_price
                     : plan?.monthly_price;
-                  const suffix = isYearly ? "/año" : "/mes";
+                  const suffix = isYearly
+                    ? t("table.per_year")
+                    : t("table.per_month");
                   return (
                     <td
                       key={i}
@@ -369,134 +368,27 @@ export default function BillingPlansClient({
         </div>
       </div>
 
-      <div className="block md:hidden space-y-6">
-        {visiblePlans.map((plan) => {
-          const isYearlyActive =
-            activePlan?.provider_price_id === plan?.stripe_yearly_price_id;
-          const isSameProduct =
-            plan?.stripe_product_id === activePlan?.stripe_product_id;
-          const isCurrentPlan =
-            isSameProduct &&
-            (plan?.stripe_price_id === activePlan?.provider_price_id ||
-              plan?.stripe_yearly_price_id === activePlan?.provider_price_id);
-          const showSelectButton =
-            !isCurrentPlan || (isSameProduct && isYearly !== isYearlyActive);
-
-          const price = isYearly ? plan?.yearly_price : plan?.monthly_price;
-          const suffix = isYearly ? "/año" : "/mes";
-
-          return (
-            <div
-              key={plan.name}
-              className="rounded-xl border border-border bg-card p-4 "
-            >
-              {/* 🏷 Header */}
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-lg font-semibold capitalize">
-                  {plan.name}
-                </h3>
-                {isCurrentPlan && (
-                  <Badge className="bg-green-500 text-white">Actual</Badge>
-                )}
-              </div>
-
-              {/* 💰 Precio */}
-              <div className="mb-4">
-                <span className="text-2xl font-bold">${price}</span>
-                <span className="text-sm text-muted-foreground ml-1">
-                  {suffix}
-                </span>
-              </div>
-
-              {/* ⚙️ Capacidades */}
-              <div className="space-y-2 mb-4">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Cpu className="size-4" />
-                  <span>Capacidades</span>
-                </div>
-                <ul className="pl-5 text-sm list-disc text-muted-foreground space-y-1">
-                  {[
-                    "max_stores",
-                    "max_cash_registers",
-                    "max_employees",
-                    "max_categories",
-                    "max_products",
-                    "max_stock_movements",
-                    "max_sales_per_month",
-                    "support_level",
-                  ].map((key) => (
-                    <li key={key}>
-                      <span className="capitalize">
-                        {key.replaceAll("_", " ")}:
-                      </span>{" "}
-                      <span className="text-foreground font-medium">
-                        {plan?.[key] ?? "Ilimitado"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* 🎨 Características visuales */}
-              <div className="space-y-2 mb-4">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <IconImageInPicture className="size-4" />
-                  <span>Características visuales</span>
-                </div>
-                <ul className="pl-5 text-sm list-disc text-muted-foreground space-y-1">
-                  {visualFeatures.map(({ key, label }) => (
-                    <li key={key} className="flex items-center gap-2">
-                      {plan?.[key] ? "✓" : "✕"} {label}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* ✨ Botón */}
-              <Button
-                onClick={() => handleSelect(plan)}
-                variant={isCurrentPlan ? "outline" : "default"}
-                size="sm"
-                disabled={!showSelectButton || hasChangedThisMonth}
-                className="w-full"
-              >
-                {isCurrentPlan && !showSelectButton
-                  ? "En uso"
-                  : isSameProduct && isYearly !== isYearlyActive
-                    ? "Cambiar ciclo"
-                    : plan!.monthly_price <
-                        (currentPlanData?.monthly_price ?? 0)
-                      ? "Bajar de plan"
-                      : plan!.monthly_price >
-                          (currentPlanData?.monthly_price ?? 0)
-                        ? "Mejorar plan"
-                        : "Seleccionar"}
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-
+      {/* 💬 Diálogo de confirmación */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ArrowRightCircle className="w-5 h-5 text-primary" />
-              Confirmar cambio de plan
+              {t("dialog.title")}
             </DialogTitle>
           </DialogHeader>
 
           {preview && (
             <div className="mt-4 bg-muted p-3 rounded text-sm">
               <p className="font-medium">
-                Diferencia estimada de costo:{" "}
+                {t("dialog.cost_difference")}:{" "}
                 <strong>
                   ${(preview.amount_due / 100).toFixed(2)}{" "}
                   {preview.currency?.toUpperCase()}
                 </strong>
               </p>
               <p className="mt-1 text-muted-foreground">
-                A continuación se muestra el detalle del cálculo:
+                {t("dialog.cost_detail")}
               </p>
               <ul className="list-disc pl-4 mt-2">
                 {preview.lines.map((line: any, idx: number) => (
@@ -511,29 +403,22 @@ export default function BillingPlansClient({
           {selectedPlan && (
             <div className="space-y-4 mt-2">
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Estás a punto de cambiar del plan{" "}
-                <strong className="text-foreground">
-                  {currentPlanData?.name || "actual"}
-                </strong>{" "}
-                al plan <strong>{selectedPlan.name}</strong> por{" "}
-                <strong>
-                  $
-                  {isYearly
-                    ? selectedPlan.yearly_price
-                    : selectedPlan.monthly_price}
-                  {isYearly ? "/año" : "/mes"}
-                </strong>
-                .<br />
+                {t("dialog.changing_from", {
+                  current: currentPlanData?.name || "actual",
+                  next: selectedPlan.name,
+                  price: `$${isYearly ? selectedPlan.yearly_price : selectedPlan.monthly_price}${isYearly ? t("table.per_year") : t("table.per_month")}`,
+                })}
+                <br />
                 {isDowngrade
-                  ? "Este cambio se aplicará al final de tu ciclo de facturación actual."
-                  : "Este cambio se aplicará de inmediato."}
+                  ? t("dialog.apply_downgrade")
+                  : t("dialog.apply_upgrade")}
               </p>
             </div>
           )}
 
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Volver
+              {t("dialog.buttons.back")}
             </Button>
             <Button
               onClick={() =>
@@ -544,10 +429,10 @@ export default function BillingPlansClient({
               disabled={loading}
             >
               {loading
-                ? "Aplicando cambio..."
+                ? t("dialog.buttons.applying")
                 : preview
-                  ? "Confirmar cambio"
-                  : "Ver costo estimado"}
+                  ? t("dialog.buttons.confirm")
+                  : t("dialog.buttons.view_cost")}
             </Button>
           </DialogFooter>
         </DialogContent>

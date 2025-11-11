@@ -6,12 +6,22 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { es, enUS } from "date-fns/locale";
 import { getInvoices, getUpcomingInvoice } from "../actions";
 import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
+import initTranslations from "@/i18n";
 
-export default async function BillingInvoices() {
+export default async function BillingInvoices({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["billing-invoices"]);
+
+  const locale = lang === "es" ? es : enUS;
+
   const [invoices, upcomingInvoice] = await Promise.all([
     getInvoices(),
     getUpcomingInvoice(),
@@ -19,58 +29,68 @@ export default async function BillingInvoices() {
 
   return (
     <div className="space-y-10">
+      {/* --- Próxima factura --- */}
       <Card>
         <CardHeader>
-          <CardTitle>Próxima factura</CardTitle>
-          <CardDescription>
-            Detalles de la próxima factura programada con Stripe.
-          </CardDescription>
+          <CardTitle>{t("upcoming.title")}</CardTitle>
+          <CardDescription>{t("upcoming.description")}</CardDescription>
         </CardHeader>
+
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           {upcomingInvoice ? (
             <>
+              {/* Fecha estimada */}
               {upcomingInvoice.next_payment_attempt && (
                 <p>
                   <strong className="text-foreground">
-                    Fecha estimada de cobro:
+                    {t("upcoming.estimated_date")}
                   </strong>{" "}
                   {format(
                     new Date(upcomingInvoice.next_payment_attempt * 1000),
                     "PPPp",
-                    { locale: es }
+                    { locale }
                   )}
                 </p>
               )}
+
+              {/* Monto estimado */}
               <p>
-                <strong className="text-foreground">Monto estimado:</strong> $
-                {(upcomingInvoice.amount_due / 100).toFixed(2)}{" "}
+                <strong className="text-foreground">
+                  {t("upcoming.estimated_amount")}
+                </strong>{" "}
+                ${(upcomingInvoice.amount_due / 100).toFixed(2)}{" "}
                 {upcomingInvoice.currency.toUpperCase()}
               </p>
+
+              {/* Detalle de líneas */}
               {upcomingInvoice.lines.length > 0 && (
                 <ul className="list-disc pl-5 space-y-1">
                   {upcomingInvoice.lines.map((line: any, idx: number) => (
                     <li key={idx}>
-                      {line.description} — ${(line.amount / 100).toFixed(2)}{" "}
-                      {upcomingInvoice.currency.toUpperCase()}
+                      {t("upcoming.line_item", {
+                        description: line.description,
+                        amount: (line.amount / 100).toFixed(2),
+                        currency: upcomingInvoice.currency.toUpperCase(),
+                      })}
                     </li>
                   ))}
                 </ul>
               )}
             </>
           ) : (
-            <p>No hay próxima factura programada.</p>
+            <p>{t("upcoming.no_invoice")}</p>
           )}
         </CardContent>
       </Card>
 
+      {/* --- Historial de facturas --- */}
       <div className="space-y-4">
         <div className="flex gap-1 flex-col">
           <h2 className="text-lg font-semibold tracking-tight">
-            Historial de facturas
+            {t("history.title")}
           </h2>
           <p className="text-sm text-muted-foreground max-w-md">
-            Consulta tus facturas anteriores, incluyendo el estado de pago,
-            montos y enlaces para ver o descargar los comprobantes.
+            {t("history.description")}
           </p>
         </div>
 
@@ -78,7 +98,7 @@ export default async function BillingInvoices() {
           <DataTable columns={columns} data={invoices} />
         ) : (
           <p className="text-muted-foreground text-sm">
-            Aún no tienes facturas registradas.
+            {t("history.no_invoices")}
           </p>
         )}
       </div>

@@ -93,7 +93,15 @@ export default async function RootLayout({
 }>) {
   const allParams = await params;
   const lang = allParams.lang ?? "es";
-  const namespaces = ["landing"];
+  const namespaces = [
+    "landing",
+    "settings",
+    "invoice-search",
+    "metadata",
+    "subscription-status",
+    "billing-plans",
+    "billing-overview",
+  ];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";
 

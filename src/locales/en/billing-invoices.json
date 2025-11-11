@@ -1,0 +1,32 @@
+{
+  "upcoming": {
+    "title": "Upcoming Invoice",
+    "description": "Details of your next scheduled invoice with Stripe.",
+    "no_invoice": "No upcoming invoice scheduled.",
+    "estimated_date": "Estimated charge date:",
+    "estimated_amount": "Estimated amount:",
+    "currency": "{{currency}}",
+    "line_item": "{{description}} — ${{amount}} {{currency}}"
+  },
+  "history": {
+    "title": "Invoice History",
+    "description": "View your past invoices, including payment status, amounts, and links to view or download receipts.",
+    "no_invoices": "You don’t have any invoices yet."
+  },
+  "table": {
+    "columns": {
+      "id": "Invoice ID",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "download": "Download",
+      "view": "View in Stripe"
+    },
+    "status": {
+      "paid": "Paid",
+      "open": "Pending",
+      "void": "Voided",
+      "uncollectible": "Uncollectible"
+    }
+  }
+}

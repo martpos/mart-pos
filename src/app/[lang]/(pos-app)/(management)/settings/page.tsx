@@ -7,9 +7,16 @@ import { IconBuildingStore } from "@tabler/icons-react";
 import { Globe, LogOut, Palette, User } from "lucide-react";
 import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
+import initTranslations from "@/i18n";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
   const supabase = await createServer();
+  const { t } = await initTranslations(lang, ["settings"]);
 
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
@@ -32,16 +39,18 @@ export default async function SettingsPage() {
   return (
     <div className="min-h-screen w-full bg-background">
       <div className="px-4 py-12 sm:px-6 lg:px-8">
+        {/* HEADER */}
         <div className="mb-12">
-          <h1 className="text-2xl font-bold text-foreground mb-2">
-            Configuración
+          <h1 className="text-xl font-bold text-foreground">
+            {t("settings.page.title")}
           </h1>
           <p className="text-muted-foreground">
-            Administra tus preferencias y configuración de cuenta
+            {t("settings.page.description")}
           </p>
         </div>
 
         <div className="space-y-6 w-full">
+          {/* ACCOUNT SECTION */}
           <Card>
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
@@ -50,58 +59,64 @@ export default async function SettingsPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    Cuenta
+                    {t("settings.sections.account.title")}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Información de tu cuenta
+                    {t("settings.sections.account.description")}
                   </p>
                 </div>
               </div>
+
               <div className="space-y-6">
+                {/* Email */}
                 <div className="flex items-start gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-muted-foreground mb-1">
-                      Correo electrónico
+                      {t("settings.sections.account.email_label")}
                     </p>
                     <p className="text-sm text-foreground font-medium break-all">
-                      {user?.email || "Cargando..."}
+                      {user?.email || t("settings.sections.account.loading")}
                     </p>
                   </div>
                 </div>
 
+                {/* Last login */}
                 <div className="flex items-start gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-muted-foreground mb-1">
-                      Último inicio de sesión
+                      {t("settings.sections.account.last_login_label")}
                     </p>
                     <p className="text-sm text-foreground font-medium">
                       {last_sign_in_at
-                        ? new Date(last_sign_in_at).toLocaleString("es-ES", {
+                        ? new Date(last_sign_in_at).toLocaleString(lang, {
                             day: "numeric",
                             month: "long",
                             year: "numeric",
                             hour: "2-digit",
                             minute: "2-digit",
                           })
-                        : "No disponible"}
+                        : t("settings.sections.account.no_data")}
                     </p>
                   </div>
                 </div>
 
+                {/* Verification */}
                 <div className="flex items-start gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-muted-foreground mb-1">
-                      Estado de verificación
+                      {t("settings.sections.account.verified_label")}
                     </p>
                     <div className="mt-1.5">
                       {email_verified ? (
-                        <Badge variant="green">Verificado</Badge>
+                        <Badge variant="green">
+                          {t("settings.ui.badges.verified")}
+                        </Badge>
                       ) : (
                         <Badge
                           variant="secondary"
                           className="bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
                         >
-                          No verificado
+                          {t("settings.ui.badges.not_verified")}
                         </Badge>
                       )}
                     </div>
@@ -111,6 +126,7 @@ export default async function SettingsPage() {
             </CardContent>
           </Card>
 
+          {/* LANGUAGE SECTION */}
           <Card>
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
@@ -119,10 +135,10 @@ export default async function SettingsPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    Idioma
+                    {t("settings.sections.language.title")}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Selecciona tu idioma preferido
+                    {t("settings.sections.language.description")}
                   </p>
                 </div>
               </div>
@@ -132,6 +148,7 @@ export default async function SettingsPage() {
             </CardContent>
           </Card>
 
+          {/* APPEARANCE SECTION */}
           <Card>
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
@@ -140,10 +157,10 @@ export default async function SettingsPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    Apariencia
+                    {t("settings.sections.appearance.title")}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Personaliza el tema de la aplicación
+                    {t("settings.sections.appearance.description")}
                   </p>
                 </div>
               </div>
@@ -153,6 +170,7 @@ export default async function SettingsPage() {
             </CardContent>
           </Card>
 
+          {/* STORE SECTION */}
           {plan?.plan_name !== "free" && (
             <Card>
               <CardContent>
@@ -162,10 +180,10 @@ export default async function SettingsPage() {
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">
-                      Create new Store
+                      {t("settings.sections.store.title")}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                      Crea una nueva tienda la cual podrás administrar
+                      {t("settings.sections.store.description")}
                     </p>
                   </div>
                 </div>
@@ -175,13 +193,15 @@ export default async function SettingsPage() {
                     <CreateStoreDialog businessId={businessId} />
                   ) : (
                     <p className="text-muted-foreground text-sm">
-                      No se encontró un negocio asociado. Crea uno primero.
+                      {t("settings.sections.store.no_business")}
                     </p>
                   )}
                 </div>
               </CardContent>
             </Card>
           )}
+
+          {/* SESSION SECTION */}
           <Card>
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
@@ -190,10 +210,10 @@ export default async function SettingsPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    Sesión
+                    {t("settings.sections.session.title")}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Cierra tu sesión actual
+                    {t("settings.sections.session.description")}
                   </p>
                 </div>
               </div>

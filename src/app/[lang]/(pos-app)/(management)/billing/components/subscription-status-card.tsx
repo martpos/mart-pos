@@ -12,13 +12,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RainbowButton } from "@/components/ui/rainbow-button";
-import { format, formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
+import { format, formatDistanceToNow, Locale } from "date-fns";
+import { es, enUS } from "date-fns/locale";
 import { AlertTriangle, Calendar, Crown, RefreshCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { cancelSubscription } from "../actions";
 
 interface Subscription {
@@ -39,7 +40,10 @@ export function SubscriptionStatusCard({
 }: {
   subscription: Subscription;
 }) {
+  const { t, i18n } = useTranslation("subscription-status");
   const now = new Date();
+  const locale = i18n.language === "es" ? es : enUS;
+
   const trialEnd = subscription.trial_end
     ? new Date(subscription.trial_end)
     : null;
@@ -71,19 +75,33 @@ export function SubscriptionStatusCard({
     subscription.canceled_at &&
     new Date(subscription.canceled_at) > now;
 
-  if (isFree) return <FreeCard subscription={subscription} />;
-  if (isCanceled) return <CanceledCard subscription={subscription} />;
+  if (isFree)
+    return <FreeCard subscription={subscription} t={t} locale={locale} />;
+  if (isCanceled)
+    return <CanceledCard subscription={subscription} t={t} locale={locale} />;
   if (isScheduledCancel)
-    return <ScheduledCancelCard subscription={subscription} />;
-  if (isPastDue) return <PastDueCard subscription={subscription} />;
+    return (
+      <ScheduledCancelCard subscription={subscription} t={t} locale={locale} />
+    );
+  if (isPastDue) return <PastDueCard subscription={subscription} t={t} />;
+  if (isTrial)
+    return <TrialCard subscription={subscription} t={t} locale={locale} />;
+  if (isActive)
+    return <ActiveCard subscription={subscription} t={t} locale={locale} />;
 
-  if (isTrial) return <TrialCard subscription={subscription} />;
-  if (isActive) return <ActiveCard subscription={subscription} />;
-
-  return <FreeCard subscription={subscription} />;
+  return <FreeCard subscription={subscription} t={t} locale={locale} />;
 }
 
-function FreeCard({ subscription }: { subscription: Subscription }) {
+/* --- Free Plan --- */
+function FreeCard({
+  subscription,
+  t,
+  locale,
+}: {
+  subscription: Subscription;
+  t: any;
+  locale: Locale;
+}) {
   const hadPreviousPlan =
     !!subscription.last_plan_name && subscription.last_plan_name !== "free";
 
@@ -92,38 +110,24 @@ function FreeCard({ subscription }: { subscription: Subscription }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-yellow-500" />
-          <h3 className="text-lg font-semibold">Plan gratuito</h3>
+          <h3 className="text-lg font-semibold">{t("free.title")}</h3>
         </div>
-        <Badge variant="secondary">Free</Badge>
+        <Badge variant="secondary">{t("free.badge")}</Badge>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        Actualmente estás en el plan <b className="text-foreground">Free</b>.{" "}
-        {!hadPreviousPlan &&
-          "Actualiza a Pro para desbloquear todas las herramientas premium."}
-      </p>
+      <p className="text-sm text-muted-foreground">{t("free.description")}</p>
 
       {hadPreviousPlan ? (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">
-            Tu último plan fue{" "}
-            <b className="text-foreground">{subscription.last_plan_name}</b>
-            {subscription.last_canceled_at && (
-              <>
-                {" "}
-                — cancelado el{" "}
-                <span className="font-medium text-foreground">
-                  {format(
-                    new Date(subscription.last_canceled_at),
-                    "d MMM yyyy",
-                    {
-                      locale: es,
-                    }
-                  )}
-                </span>
-              </>
-            )}
-            .
+            {t("free.previous_plan", {
+              plan: subscription.last_plan_name,
+              date: format(
+                new Date(subscription.last_canceled_at!),
+                "d MMM yyyy",
+                { locale }
+              ),
+            })}
           </p>
           <Button
             asChild
@@ -131,58 +135,70 @@ function FreeCard({ subscription }: { subscription: Subscription }) {
             className="bg-green-600 hover:bg-green-700 text-white w-fit"
           >
             <Link href={`/billing?plan=${subscription.last_plan_name}`}>
-              Reactivar plan {subscription.last_plan_name}
+              {t("free.reactivate", { plan: subscription.last_plan_name })}
             </Link>
           </Button>
         </div>
       ) : (
         <Button asChild size="sm">
-          <Link href="/billing?plan=pro">Upgrade to Pro</Link>
+          <Link href="/billing?plan=pro">{t("free.upgrade")}</Link>
         </Button>
       )}
     </div>
   );
 }
 
-function TrialCard({ subscription }: { subscription: Subscription }) {
+/* --- Trial Period --- */
+function TrialCard({
+  subscription,
+  t,
+  locale,
+}: {
+  subscription: Subscription;
+  t: any;
+  locale: Locale;
+}) {
   const trialEnd = subscription.trial_end
     ? new Date(subscription.trial_end)
     : null;
   const trialEndsIn = trialEnd
-    ? formatDistanceToNow(trialEnd, { locale: es, addSuffix: false })
+    ? formatDistanceToNow(trialEnd, { locale, addSuffix: false })
     : null;
 
   return (
-    <div className="relative overflow-hidden bg-card rounded-xl p-6 flex flex-col gap-5 border border-border/80">
+    <div className="bg-card border border-border/80 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold ">Periodo de prueba activo</h3>
-        </div>
-        <Badge variant="outline">Trial</Badge>
+        <h3 className="text-lg font-semibold">{t("trial.title")}</h3>
+        <Badge variant="outline">{t("trial.badge")}</Badge>
       </div>
 
       {trialEnd && (
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Tu plan actual es{" "}
-          <b className="text-foreground capitalize">{subscription.plan_name}</b>
-          . La prueba finaliza el{" "}
-          <b className="text-foreground">
-            {format(trialEnd, "d MMM yyyy", { locale: es })}
-          </b>{" "}
-          ({trialEndsIn} restantes).
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {t("trial.description", {
+            plan: subscription.plan_name,
+            date: format(trialEnd, "d MMM yyyy", { locale }),
+            remaining: trialEndsIn,
+          })}
         </p>
       )}
 
-      <div>
-        <RainbowButton asChild>
-          <Link href="/billing?plan=pro">Upgrade to Pro</Link>
-        </RainbowButton>
-      </div>
+      <RainbowButton asChild>
+        <Link href="/billing?plan=pro">{t("trial.button")}</Link>
+      </RainbowButton>
     </div>
   );
 }
 
-function ActiveCard({ subscription }: { subscription: Subscription }) {
+/* --- Active Plan --- */
+function ActiveCard({
+  subscription,
+  t,
+  locale,
+}: {
+  subscription: Subscription;
+  t: any;
+  locale: Locale;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
 
@@ -192,9 +208,9 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
 
   async function handleCancel() {
     toast.promise(cancelSubscription(), {
-      loading: "Cancelando suscripción...",
-      success: "Tu plan será cancelado al final del período actual.",
-      error: "No se pudo cancelar la suscripción. Inténtalo nuevamente.",
+      loading: t("active.cancel_dialog.toast.loading"),
+      success: t("active.cancel_dialog.toast.success"),
+      error: t("active.cancel_dialog.toast.error"),
     });
     router.refresh();
   }
@@ -204,73 +220,67 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-yellow-500" />
-          <h3 className="text-lg font-semibold">Plan activo</h3>
+          <h3 className="text-lg font-semibold">{t("active.title")}</h3>
         </div>
-        <Badge>Activo</Badge>
+        <Badge>{t("active.badge")}</Badge>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Estás disfrutando del plan{" "}
-        <b className="text-foreground capitalize">{subscription.plan_name}</b>.
+        {t("active.description", { plan: subscription.plan_name })}
       </p>
 
       {periodEnd && (
         <div className="text-sm text-muted-foreground flex items-center gap-2">
           <Calendar className="w-4 h-4 text-muted-foreground" />
           <span>
-            Próxima renovación el{" "}
-            <b className="text-foreground">
-              {format(periodEnd, "d MMM yyyy", { locale: es })}
-            </b>
+            {t("active.renewal", {
+              date: format(periodEnd, "d MMM yyyy", { locale }),
+            })}
           </span>
         </div>
       )}
 
-      <div>
-        <Button
-          variant="destructive"
-          size="sm"
-          className="w-fit"
-          onClick={() => setIsOpen(true)}
-        >
-          Cancelar plan
-        </Button>
-      </div>
+      <Button
+        variant="destructive"
+        size="sm"
+        className="w-fit"
+        onClick={() => setIsOpen(true)}
+      >
+        {t("active.cancel_button")}
+      </Button>
 
       <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              ¿Estás seguro de cancelar tu plan?
+              {t("active.cancel_dialog.title")}
             </AlertDialogTitle>
             <div className="space-y-2 text-sm leading-relaxed">
-              <span>
-                Si bajas o cancelas tu suscripción, podrías perder acceso a
-                funciones premium como:
-              </span>
+              <span>{t("active.cancel_dialog.warning")}</span>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
-                  Catálogos de más de{" "}
-                  {subscription.plan_name === "pro" ? "700" : "25 000"}{" "}
-                  productos
+                  {t("active.cancel_dialog.features.catalogs", {
+                    count: subscription.plan_name === "pro" ? "700" : "25 000",
+                  })}
                 </li>
-                <li>Empleados adicionales</li>
-                <li>Fotografías, credenciales QR y analíticas avanzadas</li>
+                <li>{t("active.cancel_dialog.features.employees")}</li>
+                <li>{t("active.cancel_dialog.features.analytics")}</li>
               </ul>
               <span className="text-muted-foreground/80">
-                Tus datos no se eliminarán, pero solo podrás usar los permitidos
-                por el plan gratuito o inferior.
+                {t("active.cancel_dialog.note")}
               </span>
             </div>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Volver</AlertDialogCancel>
+            <AlertDialogCancel>
+              {t("active.cancel_dialog.actions.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={handleCancel}
             >
-              Sí, cancelar plan
+              {t("active.cancel_dialog.actions.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -279,7 +289,16 @@ function ActiveCard({ subscription }: { subscription: Subscription }) {
   );
 }
 
-function ScheduledCancelCard({ subscription }: { subscription: Subscription }) {
+/* --- Scheduled Cancel --- */
+function ScheduledCancelCard({
+  subscription,
+  t,
+  locale,
+}: {
+  subscription: Subscription;
+  t: any;
+  locale: Locale;
+}) {
   const cancelAt = subscription.canceled_at
     ? new Date(subscription.canceled_at)
     : null;
@@ -290,30 +309,36 @@ function ScheduledCancelCard({ subscription }: { subscription: Subscription }) {
         <div className="flex items-center gap-2">
           <RefreshCcw className="w-5 h-5 text-orange-500" />
           <h3 className="text-lg font-semibold text-orange-600">
-            Cancelación programada
+            {t("scheduled_cancel.title")}
           </h3>
         </div>
         <Badge variant="outline" className="border-orange-400 text-orange-500">
-          Activo hasta
+          {t("scheduled_cancel.badge")}
         </Badge>
       </div>
 
       {cancelAt && (
         <p className="text-sm text-muted-foreground">
-          Tu plan{" "}
-          <b className="text-foreground capitalize">{subscription.plan_name}</b>{" "}
-          se mantendrá activo hasta el{" "}
-          <b className="text-foreground">
-            {format(cancelAt, "d MMM yyyy", { locale: es })}
-          </b>
-          . Después de esta fecha, volverás al plan Free.
+          {t("scheduled_cancel.description", {
+            plan: subscription.plan_name,
+            date: format(cancelAt, "d MMM yyyy", { locale }),
+          })}
         </p>
       )}
     </div>
   );
 }
 
-function CanceledCard({ subscription }: { subscription: Subscription }) {
+/* --- Canceled --- */
+function CanceledCard({
+  subscription,
+  t,
+  locale,
+}: {
+  subscription: Subscription;
+  t: any;
+  locale: Locale;
+}) {
   const lastCanceledAt = subscription.last_canceled_at
     ? new Date(subscription.last_canceled_at)
     : null;
@@ -323,39 +348,28 @@ function CanceledCard({ subscription }: { subscription: Subscription }) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2">
           <RefreshCcw className="w-5 h-5 text-muted-foreground" />
-          Plan cancelado
+          {t("canceled.title")}
         </h3>
-        <Badge variant="secondary">Cancelado</Badge>
+        <Badge variant="secondary">{t("canceled.badge")}</Badge>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Actualmente estás usando el plan{" "}
-        <b className="text-foreground capitalize">
-          {subscription.plan_name || "Free"}
-        </b>
-        .
+        {t("canceled.current_plan", {
+          plan: subscription.plan_name || "Free",
+        })}
       </p>
 
       {subscription.last_plan_name && (
         <div className="text-sm text-muted-foreground space-y-1">
           <p>
-            Tu último plan fue{" "}
-            <b className="text-foreground">{subscription.last_plan_name}</b>
-            {lastCanceledAt && (
-              <>
-                {" "}
-                — cancelado el{" "}
-                <span className="font-medium text-foreground">
-                  {format(lastCanceledAt, "d MMM yyyy", { locale: es })}
-                </span>
-              </>
-            )}
-            .
+            {t("canceled.previous_plan", {
+              plan: subscription.last_plan_name,
+              date: lastCanceledAt
+                ? format(lastCanceledAt, "d MMM yyyy", { locale })
+                : "",
+            })}
           </p>
-          <p className="text-xs opacity-80">
-            Puedes reactivarlo en cualquier momento para recuperar todas las
-            funciones premium.
-          </p>
+          <p className="text-xs opacity-80">{t("canceled.reactivate_note")}</p>
         </div>
       )}
 
@@ -365,15 +379,23 @@ function CanceledCard({ subscription }: { subscription: Subscription }) {
         className="bg-green-600 hover:bg-green-700 text-white w-fit"
       >
         <Link href={`/billing?plan=${subscription.last_plan_name}`}>
-          Reactivar plan{" "}
-          {subscription.last_plan_name ? subscription.last_plan_name : "Pro"}
+          {t("canceled.reactivate_button", {
+            plan: subscription.last_plan_name || "Pro",
+          })}
         </Link>
       </Button>
     </div>
   );
 }
 
-function PastDueCard({ subscription }: { subscription: Subscription }) {
+/* --- Past Due --- */
+function PastDueCard({
+  subscription,
+  t,
+}: {
+  subscription: Subscription;
+  t: any;
+}) {
   const hadPreviousPlan = !!subscription.last_plan_name;
 
   return (
@@ -381,16 +403,13 @@ function PastDueCard({ subscription }: { subscription: Subscription }) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2 text-destructive">
           <AlertTriangle className="w-5 h-5" />
-          Pago pendiente
+          {t("past_due.title")}
         </h3>
-        <Badge variant="destructive">Past due</Badge>
+        <Badge variant="destructive">{t("past_due.badge")}</Badge>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Tu plan actual es
-        <b className="text-foreground capitalize">{subscription.plan_name}</b>.
-        El último intento de pago falló. Actualiza tu método de pago para
-        mantener tu cuenta activa.
+        {t("past_due.description", { plan: subscription.plan_name })}
       </p>
 
       {hadPreviousPlan ? (
@@ -400,12 +419,14 @@ function PastDueCard({ subscription }: { subscription: Subscription }) {
           className="bg-green-600 hover:bg-green-700 text-white w-fit"
         >
           <Link href={`/billing?plan=${subscription.last_plan_name}`}>
-            Reactivar plan {subscription.last_plan_name}
+            {t("past_due.reactivate_button", {
+              plan: subscription.last_plan_name,
+            })}
           </Link>
         </Button>
       ) : (
         <Button asChild size="sm" variant="destructive" className="w-fit">
-          <Link href="/billing?plan=pro">Actualizar pago</Link>
+          <Link href="/billing?plan=pro">{t("past_due.update_payment")}</Link>
         </Button>
       )}
     </div>
