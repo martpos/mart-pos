@@ -6,11 +6,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [activated, setActivated] = useState(false);
+  const { t } = useTranslation("store");
 
   const handleReactivate = async () => {
     setLoading(true);
@@ -27,14 +29,16 @@ export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
     }
 
     setActivated(true);
-    toast.success("Tienda activada correctamente, recargando...");
+    toast.success(t("store_deactivated.success"));
     window.location.reload();
   };
 
   if (activated) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-sm text-muted-foreground">Actualizando...</p>
+        <p className="text-sm text-muted-foreground">
+          {t("store_deactivated.updating")}
+        </p>
       </div>
     );
   }
@@ -43,12 +47,11 @@ export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
     <div className="flex h-full w-full items-center justify-center p-8">
       <Card className="w-[380px] border border-muted/40 text-center">
         <CardHeader>
-          <CardTitle>Tienda Desactivada</CardTitle>
+          <CardTitle>{t("store_deactivated.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Esta tienda está actualmente desactivada. Los empleados no pueden
-            acceder ni realizar operaciones.
+            {t("store_deactivated.description")}
           </p>
           <Button
             onClick={handleReactivate}
@@ -57,10 +60,11 @@ export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
           >
             {loading ? (
               <>
-                <Loader2 className="animate-spin mr-2 h-4 w-4" /> Activando...
+                <Loader2 className="animate-spin mr-2 h-4 w-4" />{" "}
+                {t("store_deactivated.activating")}
               </>
             ) : (
-              "Activar tienda"
+              t("store_deactivated.activate")
             )}
           </Button>
         </CardContent>

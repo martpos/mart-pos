@@ -1,0 +1,11 @@
+{
+  "title": "All Stores",
+  "no_stores": "You have no associated stores.",
+  "sections": {
+    "owner": "Your Stores (Owner)",
+    "employee": "Stores Where You Work"
+  },
+  "errors": {
+    "load_error": "Error loading stores: {{message}}"
+  }
+}

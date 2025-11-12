@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-
 import { Badge } from "@/components/ui/badge";
 import { IconArrowLeft, IconBuildingStore } from "@tabler/icons-react";
 import { StoreNav } from "./layout-store-nav";
+import { useTranslation } from "react-i18next";
 
 interface StoreLayoutProps {
   children: React.ReactNode;
@@ -26,10 +26,13 @@ interface StoreLayoutProps {
 }
 
 export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
+  const { t } = useTranslation("store");
+
   return (
     <div className="h-full w-full overflow-hidden space-y-8 p-4 py-6 md:px-16 md:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-6">
+          {/* 🔙 Botón para volver a todas las tiendas */}
           <Button
             size="sm"
             variant="ghost"
@@ -38,9 +41,11 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
           >
             <Link href="/stores">
               <IconArrowLeft />
-              All Stores
+              {t("nav.back_to_all")}
             </Link>
           </Button>
+
+          {/* 🏪 Información de la tienda actual */}
           <div className="flex items-center gap-4">
             {singleStore.logo_url ? (
               <Image
@@ -51,7 +56,7 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
                 className="h-12 w-12 rounded-md border object-cover"
               />
             ) : (
-              <div className="flex items-center justify-center h-11 w-11  bg-muted rounded-md size-12">
+              <div className="flex items-center justify-center h-11 w-11 bg-muted rounded-md size-12">
                 <IconBuildingStore className="h-5 w-5 stroke-[1.5px] text-muted-foreground" />
               </div>
             )}
@@ -68,7 +73,10 @@ export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
         </div>
       </div>
 
+      {/* 🔹 Navegación interna de la tienda */}
       <StoreNav storeId={singleStore.id} singleStore={singleStore} />
+
+      {/* 🧩 Contenido interno */}
       {children}
     </div>
   );

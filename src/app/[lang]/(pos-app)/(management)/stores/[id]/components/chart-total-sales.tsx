@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Card,
@@ -27,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { createClient } from "@/lib/supabase/client";
+import { useTranslation } from "react-i18next";
 
 export const description = "Interactive bar chart powered by Supabase RPC";
 
@@ -45,6 +45,8 @@ interface ChartData {
 export function ChartBarInteractive({ storeId }: { storeId: string }) {
   const supabase = createClient();
   const isMobile = useIsMobile();
+  const { t } = useTranslation("store");
+
   const [timeRange, setTimeRange] = React.useState("3m");
   const [chartData, setChartData] = React.useState<ChartData[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -84,34 +86,43 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
     if (["1h"].includes(timeRange)) return value;
     if (["1d"].includes(timeRange)) {
       const date = new Date(value);
-      return date.toLocaleTimeString("en-US", {
+      return date.toLocaleTimeString(undefined, {
         hour: "numeric",
         hour12: true,
       });
     }
     const date = new Date(value);
-    return date.toLocaleDateString("en-US", {
+    return date.toLocaleDateString(undefined, {
       month: "short",
       day: "numeric",
     });
   };
 
+  // 🔹 Usamos traducciones del JSON
   const chartTitleMap: Record<string, string> = {
-    "3m": "Total Sales (Last 3 Months)",
-    "30d": "Total Sales (Last 30 Days)",
-    "7d": "Total Sales (Last 7 Days)",
-    "1d": "Total Sales (Last 24 Hours)",
-    "1h": "Total Sales (Last 60 Minutes)",
+    "3m": t("chart.title.3m"),
+    "30d": t("chart.title.30d"),
+    "7d": t("chart.title.7d"),
+    "1d": t("chart.title.1d"),
+    "1h": t("chart.title.1h"),
+  };
+
+  const rangeLabels: Record<string, string> = {
+    "3m": t("chart.ranges.3m"),
+    "30d": t("chart.ranges.30d"),
+    "7d": t("chart.ranges.7d"),
+    "1d": t("chart.ranges.1d"),
+    "1h": t("chart.ranges.1h"),
   };
 
   return (
     <Card className="@container/card">
       <CardHeader>
         <CardTitle>{chartTitleMap[timeRange]}</CardTitle>
-        <CardDescription>
-          View total completed sales in different time intervals
-        </CardDescription>
+        <CardDescription>{t("chart.description")}</CardDescription>
+
         <CardAction>
+          {/* 🧭 Toggle buttons for desktop */}
           <ToggleGroup
             type="single"
             value={timeRange}
@@ -126,43 +137,45 @@ export function ChartBarInteractive({ storeId }: { storeId: string }) {
             <ToggleGroupItem value="1h">1H</ToggleGroupItem>
           </ToggleGroup>
 
+          {/* 📱 Dropdown for mobile */}
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger
               className="flex w-40 @[767px]/card:hidden"
               size="sm"
-              aria-label="Select time range"
+              aria-label={t("chart.select_range")}
             >
-              <SelectValue placeholder="Last 3 months" />
+              <SelectValue placeholder={t("chart.ranges.3m")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="3m" className="rounded-lg">
-                Last 3 Months
+                {rangeLabels["3m"]}
               </SelectItem>
               <SelectItem value="30d" className="rounded-lg">
-                Last 30 Days
+                {rangeLabels["30d"]}
               </SelectItem>
               <SelectItem value="7d" className="rounded-lg">
-                Last 7 Days
+                {rangeLabels["7d"]}
               </SelectItem>
               <SelectItem value="1d" className="rounded-lg">
-                Last 24 Hours
+                {rangeLabels["1d"]}
               </SelectItem>
               <SelectItem value="1h" className="rounded-lg">
-                Last 60 Minutes
+                {rangeLabels["1h"]}
               </SelectItem>
             </SelectContent>
           </Select>
         </CardAction>
       </CardHeader>
 
+      {/* 📊 Chart content */}
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         {loading ? (
           <div className="h-[250px] flex items-center justify-center text-sm text-muted-foreground">
-            Loading sales data...
+            {t("chart.loading")}
           </div>
         ) : chartData.length === 0 ? (
           <div className="h-[250px] flex items-center justify-center text-sm text-muted-foreground">
-            No sales data available
+            {t("chart.empty")}
           </div>
         ) : (
           <ChartContainer

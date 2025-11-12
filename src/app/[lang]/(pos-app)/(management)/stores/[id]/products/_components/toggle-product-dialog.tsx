@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import type { Product } from "./columns";
+import { useTranslation } from "react-i18next";
 
 export function ToggleProductDialog({
   product,
@@ -22,6 +23,7 @@ export function ToggleProductDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-products");
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -36,47 +38,52 @@ export function ToggleProductDialog({
       });
 
       if (error) {
-        console.log(error);
-        alert(`Error: ${error.message}`);
+        console.error(error);
+        alert(`${t("toggle.common.error")} ${error.message}`);
         return;
       }
 
       router.refresh();
       onOpenChange(false);
     } catch (err) {
-      console.log(err);
-      alert("Error al cambiar el estado del producto.");
+      console.error(err);
+      alert(t("toggle.common.error"));
     } finally {
       setLoading(false);
     }
   }
+
+  const icon = isActive ? (
+    <EyeOff className="h-5 w-5 text-red-500" />
+  ) : (
+    <Eye className="h-5 w-5 text-green-600" />
+  );
+
+  const title = isActive
+    ? t("toggle.deactivate.title")
+    : t("toggle.activate.title");
+
+  const description = isActive
+    ? t("toggle.deactivate.description", { name: product.name })
+    : t("toggle.activate.description", { name: product.name });
+
+  const buttonText = loading
+    ? t("toggle.common.processing")
+    : isActive
+      ? t("toggle.deactivate.button")
+      : t("toggle.activate.button");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {isActive ? (
-              <>
-                <EyeOff className="h-5 w-5 text-red-500" />
-                Desactivar producto
-              </>
-            ) : (
-              <>
-                <Eye className="h-5 w-5 text-green-600" />
-                Activar producto
-              </>
-            )}
+            {icon}
+            {title}
           </DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground mt-1">
-          El producto <strong>{product.name}</strong> se marcará como{" "}
-          <span className="font-semibold">
-            {isActive ? "inactivo" : "activo"}
-          </span>{" "}
-          y será {isActive ? "ocultado del inventario" : "visible nuevamente"}.
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">{description}</p>
 
         <div className="flex justify-end gap-2 mt-6">
           <Button
@@ -85,7 +92,7 @@ export function ToggleProductDialog({
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
-            Cancelar
+            {t("toggle.common.cancel")}
           </Button>
           <Button
             type="button"
@@ -93,11 +100,7 @@ export function ToggleProductDialog({
             disabled={loading}
             variant={isActive ? "destructive" : "secondary"}
           >
-            {loading
-              ? "Procesando..."
-              : isActive
-                ? "Desactivar producto"
-                : "Activar producto"}
+            {buttonText}
           </Button>
         </div>
       </DialogContent>

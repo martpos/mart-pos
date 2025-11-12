@@ -24,22 +24,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-
-const productSchema = z.object({
-  name: z.string().min(2, "El nombre es obligatorio"),
-  price: z.coerce.number().nonnegative("El precio debe ser positivo"),
-  sku: z.string().optional(),
-  cost_price: z.coerce
-    .number()
-    .nonnegative("El costo debe ser positivo")
-    .optional(),
-  tax: z.coerce
-    .number()
-    .nonnegative("El impuesto debe ser positivo")
-    .optional(),
-});
-
-type ProductFormValues = z.infer<typeof productSchema>;
+import { useTranslation } from "react-i18next";
 
 export default function ProductDialog({
   children,
@@ -48,10 +33,28 @@ export default function ProductDialog({
   children: React.ReactNode;
   storeId: string;
 }) {
+  const { t } = useTranslation("store-products");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
+
+  // ✅ Schema traducido dinámicamente
+  const productSchema = z.object({
+    name: z.string().min(2, t("create.messages.name_required")),
+    price: z.coerce.number().nonnegative(t("create.messages.price_positive")),
+    sku: z.string().optional(),
+    cost_price: z.coerce
+      .number()
+      .nonnegative(t("create.messages.cost_positive"))
+      .optional(),
+    tax: z.coerce
+      .number()
+      .nonnegative(t("create.messages.tax_positive"))
+      .optional(),
+  });
+
+  type ProductFormValues = z.infer<typeof productSchema>;
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -82,13 +85,12 @@ export default function ProductDialog({
         return;
       }
 
-      toast.success("Producto creado");
-
+      toast.success(t("create.messages.success"));
       setOpen(false);
       form.reset();
       router.refresh();
     } catch (err: any) {
-      toast.error(`Ocurrio un error inesperado ${err.message}`);
+      toast.error(`${t("create.messages.unexpected")}: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -99,9 +101,9 @@ export default function ProductDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crear producto</DialogTitle>
+          <DialogTitle>{t("create.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Agrega un nuevo producto al inventario de esta tienda.
+            {t("create.description")}
           </p>
         </DialogHeader>
 
@@ -113,9 +115,12 @@ export default function ProductDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre</FormLabel>
+                    <FormLabel>{t("create.fields.name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Coca-Cola 1.5L" {...field} />
+                      <Input
+                        placeholder={t("create.placeholders.name")}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -128,13 +133,16 @@ export default function ProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      SKU{" "}
+                      {t("create.fields.sku")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("create.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: SKU-001" {...field} />
+                      <Input
+                        placeholder={t("create.placeholders.sku")}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -142,18 +150,19 @@ export default function ProductDialog({
               />
             </div>
 
+            {/* 🧱 Segunda fila */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Precio</FormLabel>
+                    <FormLabel>{t("create.fields.price")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej: 2.50"
+                        placeholder={t("create.placeholders.price")}
                         {...field}
                       />
                     </FormControl>
@@ -168,16 +177,16 @@ export default function ProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Costo{" "}
+                      {t("create.fields.cost")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("create.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej: 1.30"
+                        placeholder={t("create.placeholders.cost")}
                         {...field}
                       />
                     </FormControl>
@@ -187,22 +196,23 @@ export default function ProductDialog({
               />
             </div>
 
+            {/* 🧱 Campo de impuesto */}
             <FormField
               control={form.control}
               name="tax"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Impuesto (%){" "}
+                    {t("create.fields.tax")}{" "}
                     <span className="text-xs text-muted-foreground">
-                      (opcional)
+                      {t("create.optional")}
                     </span>
                   </FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       step="0.01"
-                      placeholder="Ej: 19"
+                      placeholder={t("create.placeholders.tax")}
                       {...field}
                     />
                   </FormControl>
@@ -212,7 +222,7 @@ export default function ProductDialog({
             />
 
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Creando..." : "Guardar producto"}
+              {loading ? t("create.button.loading") : t("create.button.save")}
             </Button>
           </form>
         </Form>

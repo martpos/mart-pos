@@ -9,8 +9,8 @@ export function ContainerWidth({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "w-[calc(100vw-var(--sidebar-width))]!",
-        !open && "w-full!"
+        "md:w-[calc(100vw-var(--sidebar-width))]! max-md:w-full!",
+        !open && "md:w-full!"
       )}
     >
       {children}

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 import type { Product } from "./columns";
+import { useTranslation } from "react-i18next";
 
 export function DeleteProductDialog({
   product,
@@ -22,6 +23,7 @@ export function DeleteProductDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-products");
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -34,16 +36,16 @@ export function DeleteProductDialog({
       });
 
       if (error) {
-        console.log(error);
-        alert(`Error: ${error.message}`);
+        console.error(error);
+        alert(`${t("delete.error")} ${error.message}`);
         return;
       }
 
       router.refresh();
       onOpenChange(false);
     } catch (err) {
-      console.log(err);
-      alert("Error al eliminar el producto.");
+      console.error(err);
+      alert(t("delete.error"));
     } finally {
       setLoading(false);
     }
@@ -55,15 +57,12 @@ export function DeleteProductDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-5 w-5" />
-            Eliminar producto
+            {t("delete.title")}
           </DialogTitle>
         </DialogHeader>
 
         <p className="text-sm text-muted-foreground mt-2">
-          ¿Estás seguro de que deseas eliminar el producto{" "}
-          <span className="font-semibold text-foreground">{product.name}</span>?
-          Esta acción no se puede deshacer y eliminará todos sus datos
-          relacionados.
+          {t("delete.message", { name: product.name })}
         </p>
 
         <div className="flex justify-end gap-2 mt-6">
@@ -72,14 +71,14 @@ export function DeleteProductDialog({
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
-            Cancelar
+            {t("delete.cancel")}
           </Button>
           <Button
             variant="destructive"
             onClick={handleDelete}
             disabled={loading}
           >
-            {loading ? "Eliminando..." : "Eliminar"}
+            {loading ? t("delete.loading") : t("delete.confirm")}
           </Button>
         </div>
       </DialogContent>

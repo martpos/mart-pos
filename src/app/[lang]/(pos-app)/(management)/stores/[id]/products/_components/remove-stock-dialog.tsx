@@ -12,8 +12,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function RemoveStockDialog({ product, open, onOpenChange }: any) {
+  const { t } = useTranslation("store-products");
   const [qty, setQty] = useState<string>("");
   const [reason, setReason] = useState("");
   const [stock, setStock] = useState<number | null>(null);
@@ -36,9 +38,12 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
     try {
       setLoading(true);
       const quantity = Number(qty);
-      if (isNaN(quantity) || quantity <= 0) return alert("Cantidad inválida.");
+
+      if (isNaN(quantity) || quantity <= 0)
+        return alert(t("removeStock.errors.invalidQty"));
+
       if (stock !== null && quantity > stock)
-        return alert(`No puedes quitar más de ${stock} unidades disponibles.`);
+        return alert(t("removeStock.errors.exceedsStock", { stock }));
 
       const { error } = await supabase.rpc("remove_stock", {
         p_store: product.store_id,
@@ -46,6 +51,7 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
         p_qty: quantity,
         p_reason: reason || "ajuste manual",
       });
+
       if (error) throw error;
 
       router.refresh();
@@ -63,24 +69,26 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Quitar stock del producto</DialogTitle>
+          <DialogTitle>{t("removeStock.title")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="text-sm text-muted-foreground">
-            Stock disponible:{" "}
+            {t("removeStock.available")}:{" "}
             <span className="font-semibold">
-              {stock === null ? "Cargando..." : `${stock} unidades`}
+              {stock === null
+                ? t("removeStock.loading")
+                : `${stock} ${t("removeStock.units")}`}
             </span>
           </div>
 
           <div>
-            <Label htmlFor="qty">Cantidad a quitar</Label>
+            <Label htmlFor="qty">{t("removeStock.fields.qty")}</Label>
             <Input
               id="qty"
               type="number"
               value={qty}
-              placeholder="Ej: 3"
+              placeholder={t("removeStock.placeholders.qty")}
               onChange={(e) => {
                 const val = e.target.value;
                 if (Number(val) < 0) return;
@@ -91,21 +99,21 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
               max={stock ?? undefined}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Solo puedes quitar hasta {stock ?? 0} unidades.
+              {t("removeStock.notes.limit", { stock: stock ?? 0 })}
             </p>
           </div>
 
           <div>
-            <Label htmlFor="reason">Motivo</Label>
+            <Label htmlFor="reason">{t("removeStock.fields.reason")}</Label>
             <Input
               id="reason"
               type="text"
-              placeholder="Ej: producto dañado"
+              placeholder={t("removeStock.placeholders.reason")}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Puedes registrar el motivo de este ajuste para mantener historial.
+              {t("removeStock.notes.reason")}
             </p>
           </div>
 
@@ -115,7 +123,9 @@ export function RemoveStockDialog({ product, open, onOpenChange }: any) {
             disabled={loading || Number(qty) <= 0}
             className="w-full"
           >
-            {loading ? "Procesando..." : "Quitar stock"}
+            {loading
+              ? t("removeStock.buttons.processing")
+              : t("removeStock.buttons.remove")}
           </Button>
         </div>
       </DialogContent>

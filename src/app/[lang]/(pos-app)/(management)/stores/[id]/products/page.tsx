@@ -17,12 +17,13 @@ import { columns } from "./_components/columns";
 import ProductDialog from "./_components/create-product-modal";
 import { DataTable } from "./_components/data-table";
 import { ProductFilters } from "./_components/product-filter";
+import initTranslations from "@/i18n";
 
 export default async function ProductsPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
   searchParams: Promise<{
     search?: string;
     productId?: string;
@@ -33,8 +34,8 @@ export default async function ProductsPage({
   }>;
 }) {
   const supabase = await createServer();
-  const { id: store_id } = await params;
-
+  const { id: store_id, lang } = await params;
+  const { t } = await initTranslations(lang, ["store-products"]);
   const SearchParams = await searchParams;
 
   const p_search = SearchParams.search || null;
@@ -53,8 +54,10 @@ export default async function ProductsPage({
   if (storeError) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
-        <h2 className="font-semibold">No se pudo cargar la tienda.</h2>
-        <p className="text-sm">{storeError.message}</p>
+        <h2 className="font-semibold">{t("errors.store_load.title")}</h2>
+        <p className="text-sm">
+          {storeError.message || t("errors.store_load.message")}
+        </p>
       </div>
     );
   }
@@ -77,10 +80,10 @@ export default async function ProductsPage({
   const hasReachedLimit = usedProducts >= maxProducts && maxProducts > 0;
   const canUpgradePlan = singleStore?.current_user_role === "owner";
 
-  // 🧠 Detectar si hay filtros activos
   const hasActiveFilters =
     !!p_search || !!p_product_id || !!p_sku || !!p_status;
 
+  // 🚫 Restricción por rol
   if (singleStore?.current_user_role === "cashier") {
     return (
       <Empty>
@@ -88,11 +91,9 @@ export default async function ProductsPage({
           <EmptyMedia variant="icon" className="bg-red-100 dark:bg-red-900/20">
             <IconShieldOff className="h-10 w-10 text-red-500 dark:text-red-400" />
           </EmptyMedia>
-          <EmptyTitle>Acceso restringido</EmptyTitle>
+          <EmptyTitle>{t("access.restricted_title")}</EmptyTitle>
           <EmptyDescription>
-            No tienes permisos para gestionar productos. Solo el{" "}
-            <b>propietario</b> o un <b>administrador</b> puede acceder a esta
-            sección.
+            {t("access.restricted_description")}
           </EmptyDescription>
         </EmptyHeader>
 
@@ -100,7 +101,7 @@ export default async function ProductsPage({
           <Button asChild variant="outline">
             <Link href={`/stores/${store_id}`}>
               <IconArrowLeft className="mr-2 h-4 w-4" />
-              Volver al panel
+              {t("buttons.back_to_dashboard")}
             </Link>
           </Button>
         </EmptyContent>
@@ -121,8 +122,10 @@ export default async function ProductsPage({
   if (error) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
-        <h2 className="font-semibold">No se pudieron cargar los productos.</h2>
-        <p className="text-sm">{error.message}</p>
+        <h2 className="font-semibold">{t("errors.products_load.title")}</h2>
+        <p className="text-sm">
+          {error.message || t("errors.products_load.message")}
+        </p>
       </div>
     );
   }
@@ -131,6 +134,7 @@ export default async function ProductsPage({
 
   return (
     <div className="space-y-6">
+      {/* ⚠️ Mensaje de límite de plan */}
       {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
@@ -145,43 +149,44 @@ export default async function ProductsPage({
             }`}
           />
           <div>
-            <p className="font-semibold text-sm">Límite del plan alcanzado</p>
+            <p className="font-semibold text-sm">{t("plan_limit.title")}</p>
             {canUpgradePlan ? (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de productos permitidos por tu plan
-                actual (<b>{usedProducts}</b> de <b>{maxProducts}</b>).{" "}
+                {t("plan_limit.owner_message", {
+                  used: usedProducts,
+                  max: maxProducts,
+                })}{" "}
                 <Link
                   href="/billing"
                   className="underline font-medium hover:text-amber-900"
                 >
-                  Actualiza tu plan
-                </Link>{" "}
-                para crear más productos.
+                  {t("plan_limit.upgrade_link")}
+                </Link>
+                .
               </p>
             ) : (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de productos permitidos por el plan
-                actual (<b>{usedProducts}</b> de <b>{maxProducts}</b>). Contacta
-                al <b>propietario</b> para actualizar el plan si deseas crear
-                más productos.
+                {t("plan_limit.employee_message", {
+                  used: usedProducts,
+                  max: maxProducts,
+                })}
               </p>
             )}
           </div>
         </div>
       )}
 
+      {/* 🧭 Encabezado */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <HeaderSection
-          title="Productos"
-          description="Gestiona los productos activos de la tienda."
-        />
+        <HeaderSection title={t("title")} description={t("description")} />
         <ProductDialog storeId={store_id}>
           <Button size="sm" disabled={hasReachedLimit}>
-            + Crear producto
+            {t("buttons.create")}
           </Button>
         </ProductDialog>
       </div>
 
+      {/* 🧮 Tabla de productos */}
       <div className="space-y-6">
         <ProductFilters
           initialValues={{
@@ -193,24 +198,22 @@ export default async function ProductsPage({
             page: p_page,
           }}
         />
+
         {hasProducts ? (
           <DataTable columns={columns} data={products} />
         ) : hasActiveFilters ? (
-          // 👇 Si hay filtros, mostrar la tabla vacía con mensaje interno
           <DataTable columns={columns} data={[]} />
         ) : (
-          // 👇 Si no hay filtros, mostrar estado vacío completo
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>No hay productos</EmptyTitle>
-              <EmptyDescription>
-                Actualmente no tienes productos en el inventario. Comienza
-                creando uno nuevo.
-              </EmptyDescription>
+              <EmptyTitle>{t("empty.title")}</EmptyTitle>
+              <EmptyDescription>{t("empty.description")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <ProductDialog storeId={store_id}>
-                <Button disabled={hasReachedLimit}>+ Crear producto</Button>
+                <Button disabled={hasReachedLimit}>
+                  {t("buttons.create")}
+                </Button>
               </ProductDialog>
             </EmptyContent>
           </Empty>

@@ -3,14 +3,16 @@ import { createServer } from "@/lib/supabase/server";
 import { DollarSign, Package, Percent, TrendingUp } from "lucide-react";
 import { ChartBarInteractive } from "./components/chart-total-sales";
 import { HeaderSection } from "./components/header-section";
+import initTranslations from "@/i18n";
 
 export default async function StoreDashboardPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
   const supabase = await createServer();
-  const { id: storeId } = await params;
+  const { id: storeId, lang } = await params;
+  const { t } = await initTranslations(lang, ["store"]);
 
   const { data: monthlySummary } = await supabase.rpc(
     "get_monthly_sales_comparison",
@@ -20,41 +22,60 @@ export default async function StoreDashboardPage({
   return (
     <div className="space-y-8">
       <HeaderSection
-        title="Store Dashboard"
-        description=" A quick glance at your store’s current status and performance."
+        title={t("dashboard.title")}
+        description={t("dashboard.description")}
       />
 
       {monthlySummary && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <MetricCard
-            title="Total Sales"
+            title={t("dashboard.metrics.total_sales")}
             value={`$${Number(monthlySummary.total_sales.value).toLocaleString()}`}
             change={monthlySummary.total_sales.change_percent}
-            trend={monthlySummary.total_sales.trend}
+            trend={
+              monthlySummary.total_sales.trend === "up"
+                ? t("dashboard.trend.positive")
+                : t("dashboard.trend.negative")
+            }
             description={monthlySummary.total_sales.description}
             icon={<DollarSign className="h-5 w-5 text-muted-foreground" />}
           />
+
           <MetricCard
-            title="Products Sold"
+            title={t("dashboard.metrics.products_sold")}
             value={monthlySummary.products_sold.value.toLocaleString()}
             change={monthlySummary.products_sold.change_percent}
-            trend={monthlySummary.products_sold.trend}
+            trend={
+              monthlySummary.products_sold.trend === "up"
+                ? t("dashboard.trend.positive")
+                : t("dashboard.trend.negative")
+            }
             description={monthlySummary.products_sold.description}
             icon={<Package className="h-5 w-5 text-muted-foreground" />}
           />
+
           <MetricCard
-            title="Best Seller"
+            title={t("dashboard.metrics.best_seller")}
             value={monthlySummary.best_selling_product.name}
             change={monthlySummary.best_selling_product.quantity}
-            trend={monthlySummary.best_selling_product.trend}
+            trend={
+              monthlySummary.best_selling_product.trend === "up"
+                ? t("dashboard.trend.positive")
+                : t("dashboard.trend.negative")
+            }
             description={monthlySummary.best_selling_product.description}
             icon={<TrendingUp className="h-5 w-5 text-muted-foreground" />}
           />
+
           <MetricCard
-            title="Total Profit"
+            title={t("dashboard.metrics.total_profit")}
             value={`$${Number(monthlySummary.total_profit.value).toLocaleString()}`}
             change={monthlySummary.total_profit.change_percent}
-            trend={monthlySummary.total_profit.trend}
+            trend={
+              monthlySummary.total_profit.trend === "up"
+                ? t("dashboard.trend.positive")
+                : t("dashboard.trend.negative")
+            }
             description={monthlySummary.total_profit.description}
             icon={<Percent className="h-5 w-5 text-muted-foreground" />}
           />
@@ -88,6 +109,7 @@ function MetricCard({
         <CardTitle className="text-sm font-sans">{title}</CardTitle>
         {icon}
       </CardHeader>
+
       <CardContent>
         <p className="text-xl font-semibold">{value}</p>
         <p

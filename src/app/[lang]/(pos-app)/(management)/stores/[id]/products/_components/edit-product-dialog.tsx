@@ -23,17 +23,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Product } from "./columns";
-
-const schema = z.object({
-  name: z.string().min(2, "El nombre es obligatorio"),
-  price: z.coerce.number().nonnegative("El precio debe ser positivo"),
-  sku: z.string().optional(),
-  cost_price: z.coerce.number().nonnegative("Debe ser positivo").optional(),
-  tax: z.coerce.number().nonnegative("Debe ser positivo").optional(),
-  barcode: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof schema>;
+import { useTranslation } from "react-i18next";
 
 export function EditProductDialog({
   product,
@@ -44,11 +34,24 @@ export function EditProductDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-products");
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<FormValues>({
+  const schema = z.object({
+    name: z.string().min(2, t("edit.errors.name_required")),
+    price: z.coerce.number().nonnegative(t("edit.errors.price_positive")),
+    sku: z.string().optional(),
+    cost_price: z.coerce
+      .number()
+      .nonnegative(t("edit.errors.positive"))
+      .optional(),
+    tax: z.coerce.number().nonnegative(t("edit.errors.positive")).optional(),
+    barcode: z.string().optional(),
+  });
+
+  const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       name: product.name,
@@ -60,36 +63,39 @@ export function EditProductDialog({
     },
   });
 
-  async function onSubmit(values: FormValues) {
-    setLoading(true);
-    const { error } = await supabase.rpc("edit_product", {
-      p_product_id: product.id,
-      p_name: values.name,
-      p_sku: values.sku || null,
-      p_price: values.price,
-      p_cost_price: values.cost_price || null,
-      p_tax: values.tax || 0,
-      p_barcode: values.barcode || null,
-    });
+  async function onSubmit(values: z.infer<typeof schema>) {
+    try {
+      setLoading(true);
 
-    if (error) {
-      console.log(error);
-      alert(`Error: ${error.message}`);
-      return;
+      const { error } = await supabase.rpc("edit_product", {
+        p_product_id: product.id,
+        p_name: values.name,
+        p_sku: values.sku || null,
+        p_price: values.price,
+        p_cost_price: values.cost_price || null,
+        p_tax: values.tax || 0,
+        p_barcode: values.barcode || null,
+      });
+
+      if (error) {
+        alert(`Error: ${error.message}`);
+        return;
+      }
+
+      router.refresh();
+      onOpenChange(false);
+    } finally {
+      setLoading(false);
     }
-
-    router.refresh();
-    onOpenChange(false);
-    setLoading(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Editar producto</DialogTitle>
+          <DialogTitle>{t("edit.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Actualiza los detalles del producto seleccionado en esta tienda.
+            {t("edit.description")}
           </p>
         </DialogHeader>
 
@@ -101,9 +107,12 @@ export function EditProductDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre</FormLabel>
+                    <FormLabel>{t("edit.fields.name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Agua Cristal 1.5L" {...field} />
+                      <Input
+                        placeholder={t("edit.placeholders.name")}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -115,12 +124,12 @@ export function EditProductDialog({
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Precio</FormLabel>
+                    <FormLabel>{t("edit.fields.price")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej: 2.50"
+                        placeholder={t("edit.placeholders.price")}
                         {...field}
                       />
                     </FormControl>
@@ -135,13 +144,16 @@ export function EditProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      SKU{" "}
+                      {t("edit.fields.sku")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("edit.fields.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: SKU-ABC-01" {...field} />
+                      <Input
+                        placeholder={t("edit.placeholders.sku")}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -154,16 +166,16 @@ export function EditProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Costo{" "}
+                      {t("edit.fields.cost")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("edit.fields.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej: 1.00"
+                        placeholder={t("edit.placeholders.cost")}
                         {...field}
                       />
                     </FormControl>
@@ -178,13 +190,16 @@ export function EditProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Código de barras{" "}
+                      {t("edit.fields.barcode")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("edit.fields.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: 7701234567890" {...field} />
+                      <Input
+                        placeholder={t("edit.placeholders.barcode")}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -197,16 +212,16 @@ export function EditProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Impuesto (%){" "}
+                      {t("edit.fields.tax")}{" "}
                       <span className="text-xs text-muted-foreground">
-                        (opcional)
+                        {t("edit.fields.optional")}
                       </span>
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej: 19"
+                        placeholder={t("edit.placeholders.tax")}
                         {...field}
                       />
                     </FormControl>
@@ -217,7 +232,7 @@ export function EditProductDialog({
             </div>
 
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Guardando..." : "Guardar cambios"}
+              {loading ? t("edit.actions.saving") : t("edit.actions.save")}
             </Button>
           </form>
         </Form>

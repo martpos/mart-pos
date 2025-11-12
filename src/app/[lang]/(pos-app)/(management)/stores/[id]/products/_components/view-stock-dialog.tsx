@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Loader2, Package } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function ViewStockDialog({
   product,
@@ -19,6 +20,7 @@ export function ViewStockDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-products");
   const supabase = createClient();
   const [stock, setStock] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,7 +36,8 @@ export function ViewStockDialog({
       });
 
       if (error) {
-        console.log(error);
+        console.error(error);
+        alert(t("viewStock.error"));
         setStock(0);
       } else {
         setStock(data);
@@ -44,7 +47,7 @@ export function ViewStockDialog({
     };
 
     fetchStock();
-  }, [open, product.id, product.store_id, supabase]);
+  }, [open, product.id, product.store_id, supabase, t]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -52,7 +55,7 @@ export function ViewStockDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="w-5 h-5 text-primary" />
-            Stock disponible
+            {t("viewStock.title")}
           </DialogTitle>
         </DialogHeader>
 
@@ -60,14 +63,16 @@ export function ViewStockDialog({
           {loading ? (
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
               <Loader2 className="animate-spin h-6 w-6" />
-              <span>Consultando stock...</span>
+              <span>{t("viewStock.loading")}</span>
             </div>
           ) : (
             <div>
               <p className="text-sm text-muted-foreground mb-1">
-                Producto: <strong>{product.name}</strong>
+                {t("viewStock.product")}: <strong>{product.name}</strong>
               </p>
-              <p className="text-3xl font-bold">{stock} unidades</p>
+              <p className="text-3xl font-bold">
+                {stock} {t("viewStock.units")}
+              </p>
             </div>
           )}
         </div>

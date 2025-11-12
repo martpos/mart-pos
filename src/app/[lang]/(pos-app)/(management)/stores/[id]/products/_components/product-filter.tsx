@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface ProductFiltersProps {
   initialValues?: {
@@ -34,6 +35,7 @@ interface ProductFiltersProps {
 }
 
 export function ProductFilters({ initialValues }: ProductFiltersProps) {
+  const { t } = useTranslation("store-products");
   const router = useRouter();
   const params = useSearchParams();
 
@@ -55,7 +57,7 @@ export function ProductFilters({ initialValues }: ProductFiltersProps) {
   );
 
   useEffect(() => {
-    // sincroniza valores del URL al cambiar filtros externos
+    // 🔄 Sincroniza cambios del URL si se actualizan desde fuera
     setSearch(params.get("search") ?? "");
     setProductId(params.get("productId") ?? "");
     setSku(params.get("sku") ?? "");
@@ -87,17 +89,17 @@ export function ProductFilters({ initialValues }: ProductFiltersProps) {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
-      {/* 🔍 Buscar por nombre, SKU o código de barras */}
+      {/* 🔍 Buscar producto */}
       <div className="md:col-span-2 flex flex-col gap-1">
         <label className="text-xs font-medium text-muted-foreground">
-          Buscar producto
+          {t("filters.search_label")}
         </label>
         <InputGroup>
           <InputGroupAddon>
             <IconSearch className="w-4 h-4" />
           </InputGroupAddon>
           <InputGroupInput
-            placeholder="Nombre, SKU o código de barras"
+            placeholder={t("filters.search_placeholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -107,14 +109,14 @@ export function ProductFilters({ initialValues }: ProductFiltersProps) {
       {/* 🆔 ID exacto */}
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-muted-foreground">
-          ID exacto
+          {t("filters.id_label")}
         </label>
         <InputGroup>
           <InputGroupAddon>
             <IconId className="w-4 h-4" />
           </InputGroupAddon>
           <InputGroupInput
-            placeholder="UUID del producto"
+            placeholder={t("filters.id_placeholder")}
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
           />
@@ -123,13 +125,15 @@ export function ProductFilters({ initialValues }: ProductFiltersProps) {
 
       {/* 🏷️ SKU */}
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">SKU</label>
+        <label className="text-xs font-medium text-muted-foreground">
+          {t("filters.sku_label")}
+        </label>
         <InputGroup>
           <InputGroupAddon>
             <IconBarcode className="w-4 h-4" />
           </InputGroupAddon>
           <InputGroupInput
-            placeholder="Código SKU"
+            placeholder={t("filters.sku_placeholder")}
             value={sku}
             onChange={(e) => setSku(e.target.value)}
           />
@@ -139,28 +143,30 @@ export function ProductFilters({ initialValues }: ProductFiltersProps) {
       {/* ⚙️ Estado */}
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-muted-foreground">
-          Estado
+          {t("filters.status_label")}
         </label>
         <Select value={status} onValueChange={setStatus}>
           <SelectTrigger>
-            <SelectValue placeholder="Todos" />
+            <SelectValue placeholder={t("filters.status_all")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="active">Activos</SelectItem>
-            <SelectItem value="inactive">Inactivos</SelectItem>
+            <SelectItem value="all">{t("filters.status_all")}</SelectItem>
+            <SelectItem value="active">{t("filters.status_active")}</SelectItem>
+            <SelectItem value="inactive">
+              {t("filters.status_inactive")}
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      {/* 🎛️ Acciones */}
+      {/* 🎛️ Botones */}
       <div className="flex gap-2 justify-end md:justify-start">
         <Button variant="secondary" size="sm" onClick={resetFilters}>
-          Limpiar
+          {t("filters.clear")}
         </Button>
         <Button size="sm" onClick={applyFilters}>
           <IconFilter className="w-4 h-4 mr-1" />
-          Filtrar
+          {t("filters.apply")}
         </Button>
       </div>
     </div>

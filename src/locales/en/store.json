@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "title": "Store Management",
+    "description": "Store administration panel",
+    "statuses": {
+      "store_deactivated_owner": {
+        "title": "Store deactivated by the owner",
+        "description": "The store owner has deactivated this store. You cannot access it until it is reactivated."
+      },
+      "store_deactivated_employee": {
+        "title": "Store deactivated by the owner",
+        "description": "The owner has temporarily deactivated this store. Please contact them for more information."
+      },
+      "employee_deactivated": {
+        "title": "Employee profile deactivated",
+        "description": "Your employee profile is currently deactivated. Contact the owner or administrator to resolve it."
+      },
+      "access_denied": {
+        "title": "Access restricted",
+        "description": "You do not have permission to access this store."
+      },
+      "not_found": {
+        "title": "Store not found",
+        "description": "The store you are trying to open does not exist or has been deleted."
+      },
+      "generic_error": {
+        "title": "Error loading store",
+        "description": "An error occurred while loading the store information."
+      }
+    },
+    "buttons": {
+      "back_to_stores": "Back to my stores",
+      "back_to_list": "Back to list",
+      "create_new_store": "Create new store",
+      "contact_support": "Contact support"
+    },
+    "active_store_header": "Store • {{name}}"
+  },
+
+  "dashboard": {
+    "title": "Store Dashboard",
+    "description": "A quick glance at your store’s current status and performance.",
+    "metrics": {
+      "total_sales": "Total Sales",
+      "products_sold": "Products Sold",
+      "best_seller": "Best Seller",
+      "total_profit": "Total Profit"
+    },
+    "trend": {
+      "positive": "Increasing",
+      "negative": "Decreasing"
+    }
+  },
+
+  "chart": {
+    "title": {
+      "3m": "Total Sales (Last 3 Months)",
+      "30d": "Total Sales (Last 30 Days)",
+      "7d": "Total Sales (Last 7 Days)",
+      "1d": "Total Sales (Last 24 Hours)",
+      "1h": "Total Sales (Last 60 Minutes)"
+    },
+    "description": "View total completed sales in different time intervals.",
+    "loading": "Loading sales data...",
+    "empty": "No sales data available",
+    "select_range": "Select time range",
+    "ranges": {
+      "3m": "Last 3 Months",
+      "30d": "Last 30 Days",
+      "7d": "Last 7 Days",
+      "1d": "Last 24 Hours",
+      "1h": "Last 60 Minutes"
+    }
+  },
+
+  "nav": {
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "employees": "Employees",
+    "cash_registers": "Cash Registers",
+    "sales_history": "Sales History",
+    "stock_movements": "Stock Movements",
+    "configurations": "Settings",
+    "back_to_all": "All Stores"
+  },
+
+  "store_deactivated": {
+    "title": "Store Deactivated",
+    "description": "This store is currently deactivated. Employees cannot access or perform operations.",
+    "activate": "Activate Store",
+    "activating": "Activating...",
+    "updating": "Updating...",
+    "success": "Store successfully reactivated, reloading..."
+  }
+}

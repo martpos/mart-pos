@@ -14,6 +14,7 @@ import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTranslation } from "react-i18next";
 
 interface StoreNavProps {
   storeId: string;
@@ -35,13 +36,14 @@ interface StoreNavProps {
 export function StoreNav({ storeId, singleStore }: StoreNavProps) {
   const pathname = usePathname();
   const lang = useCurrentLocale(i18nConfig);
+  const { t } = useTranslation("store");
   const userRole = singleStore.current_user_role;
 
   const links = [
     {
       key: "dashboard",
       href: `/${lang}/stores/${storeId}`,
-      label: "Dashboard",
+      label: t("nav.dashboard"),
       icon: <IconLayout className="h-4 w-4" />,
       exact: true,
       visibleFor: ["owner", "admin"],
@@ -49,42 +51,42 @@ export function StoreNav({ storeId, singleStore }: StoreNavProps) {
     {
       key: "products",
       href: `/${lang}/stores/${storeId}/products`,
-      label: "Productos",
+      label: t("nav.products"),
       icon: <IconBox className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
     {
       key: "employees",
       href: `/${lang}/stores/${storeId}/employees`,
-      label: "Empleados",
+      label: t("nav.employees"),
       icon: <IconUsers className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
     {
       key: "cash-registers",
       href: `/${lang}/stores/${storeId}/cash-registers`,
-      label: "Cajas",
+      label: t("nav.cash_registers"),
       icon: <IconCashRegister className="h-4 w-4" />,
       visibleFor: ["owner", "admin", "cashier"],
     },
     {
       key: "sales-history",
       href: `/${lang}/stores/${storeId}/sales-history`,
-      label: "Historial de ventas",
+      label: t("nav.sales_history"),
       icon: <IconInvoice className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
     {
       key: "stock-movements",
       href: `/${lang}/stores/${storeId}/stock-movements`,
-      label: "Stock movimientos",
+      label: t("nav.stock_movements"),
       icon: <IconBrandStocktwits className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },
     {
       key: "configurations",
       href: `/${lang}/stores/${storeId}/settings`,
-      label: "configurations",
+      label: t("nav.configurations"),
       icon: <IconSettings2 className="h-4 w-4" />,
       visibleFor: ["owner", "admin"],
     },

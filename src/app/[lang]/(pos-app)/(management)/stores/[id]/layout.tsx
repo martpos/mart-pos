@@ -21,6 +21,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { LayoutUI } from "./components/layout-ui";
 import { StoreDeactivatedCard } from "./components/store-deactivated-card";
+import initTranslations from "@/i18n";
 
 export const metadata: Metadata = {
   title: "Gestión de Tienda",
@@ -32,31 +33,25 @@ export default async function StoreLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
   const supabase = await createServer();
-  const { id: storeId } = await params;
+  const { id: storeId, lang } = await params;
+  const { t } = await initTranslations(lang, ["store"]);
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: storeId }
   );
 
-  console.log(singleStore, storeError);
-
-  // 🧩 Extract message safely
   const errorMessage = storeError?.message || "";
 
-  // ============================
-  // 💥 1️⃣ Tienda desactivada — Owner
-  // ============================
+  // 1️⃣ Tienda desactivada — Owner
   if (errorMessage.includes("STORE_DEACTIVATED_OWNER")) {
     return <StoreDeactivatedCard storeId={storeId} />;
   }
 
-  // ============================
-  // 🚷 2️⃣ Tienda desactivada — Empleado
-  // ============================
+  // 2️⃣ Tienda desactivada — Empleado
   if (errorMessage.includes("STORE_DEACTIVATED_EMPLOYEE")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -68,10 +63,11 @@ export default async function StoreLayout({
             >
               <IconBan className="h-10 w-10 text-amber-500 dark:text-amber-400" />
             </EmptyMedia>
-            <EmptyTitle>Tienda desactivada por el propietario</EmptyTitle>
+            <EmptyTitle>
+              {t("layout.statuses.store_deactivated_owner.title")}
+            </EmptyTitle>
             <EmptyDescription>
-              El propietario ha desactivado esta tienda. No puedes acceder hasta
-              que sea reactivada.
+              {t("layout.statuses.store_deactivated_owner.description")}
             </EmptyDescription>
           </EmptyHeader>
 
@@ -79,7 +75,7 @@ export default async function StoreLayout({
             <Button asChild variant="outline">
               <Link href="/stores">
                 <IconArrowLeft className="mr-2 h-4 w-4" />
-                Volver a mis tiendas
+                {t("layout.buttons.back_to_stores")}
               </Link>
             </Button>
           </EmptyContent>
@@ -88,9 +84,7 @@ export default async function StoreLayout({
     );
   }
 
-  // ============================
-  // 🧑‍💼 3️⃣ Empleado desactivado
-  // ============================
+  // 3️⃣ Empleado desactivado
   if (errorMessage.includes("EMPLOYEE_DEACTIVATED")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -102,10 +96,11 @@ export default async function StoreLayout({
             >
               <IconUserX className="h-10 w-10 text-amber-500 dark:text-amber-400" />
             </EmptyMedia>
-            <EmptyTitle>Perfil de empleado desactivado</EmptyTitle>
+            <EmptyTitle>
+              {t("layout.statuses.employee_deactivated.title")}
+            </EmptyTitle>
             <EmptyDescription>
-              Tu perfil de empleado se encuentra desactivado. Contacta al
-              propietario o administrador para resolverlo.
+              {t("layout.statuses.employee_deactivated.description")}
             </EmptyDescription>
           </EmptyHeader>
 
@@ -113,7 +108,7 @@ export default async function StoreLayout({
             <Button asChild variant="outline">
               <Link href="/stores">
                 <IconArrowLeft className="mr-2 h-4 w-4" />
-                Volver a mis tiendas
+                {t("layout.buttons.back_to_stores")}
               </Link>
             </Button>
           </EmptyContent>
@@ -122,30 +117,29 @@ export default async function StoreLayout({
     );
   }
 
-  // ============================
-  // 🧱 4️⃣ Acceso restringido o error genérico
-  // ============================
+  // 4️⃣ Acceso restringido o error genérico
   if (storeError || !singleStore) {
     const isAccessDenied =
       errorMessage.includes("ACCESS_DENIED") ||
       errorMessage.includes("Access denied");
 
-    const errorTitle = isAccessDenied
-      ? "Acceso restringido"
-      : errorMessage.includes("STORE_NOT_FOUND")
-        ? "Tienda no encontrada"
-        : "Error al cargar la tienda";
+    let errorTitle = "";
+    let errorDescription = "";
+    let Icon = IconAlertTriangle;
 
-    const errorDescription = isAccessDenied
-      ? "No tienes permisos para acceder a esta tienda."
-      : errorMessage ||
-        "La tienda que intentas abrir no existe o fue eliminada.";
-
-    const Icon = isAccessDenied
-      ? IconShieldOff
-      : errorMessage.includes("STORE_NOT_FOUND")
-        ? IconBuildingStore
-        : IconAlertTriangle;
+    if (isAccessDenied) {
+      errorTitle = t("layout.statuses.access_denied.title");
+      errorDescription = t("layout.statuses.access_denied.description");
+      Icon = IconShieldOff;
+    } else if (errorMessage.includes("STORE_NOT_FOUND")) {
+      errorTitle = t("layout.statuses.not_found.title");
+      errorDescription = t("layout.statuses.not_found.description");
+      Icon = IconBuildingStore;
+    } else {
+      errorTitle = t("layout.statuses.generic_error.title");
+      errorDescription =
+        errorMessage || t("layout.statuses.generic_error.description");
+    }
 
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -165,17 +159,21 @@ export default async function StoreLayout({
             <Button asChild variant="outline">
               <Link href="/stores">
                 <IconArrowLeft className="mr-2 h-4 w-4" />
-                Volver al listado
+                {t("layout.buttons.back_to_list")}
               </Link>
             </Button>
 
             {isAccessDenied ? (
               <Button asChild>
-                <Link href="/support">Contactar soporte</Link>
+                <Link href="/support">
+                  {t("layout.buttons.contact_support")}
+                </Link>
               </Button>
             ) : (
               <Button asChild>
-                <Link href="/stores/new">Crear nueva tienda</Link>
+                <Link href="/stores/new">
+                  {t("layout.buttons.create_new_store")}
+                </Link>
               </Button>
             )}
           </EmptyContent>
@@ -184,10 +182,10 @@ export default async function StoreLayout({
     );
   }
 
-  // ============================
-  // ✅ 5️⃣ Tienda activa → render normal
-  // ============================
-  const headerName = `Tienda • ${singleStore.name}`;
+  // 5️⃣ Tienda activa → render normal
+  const headerName = t("layout.active_store_header", {
+    name: singleStore.name,
+  });
 
   return (
     <>

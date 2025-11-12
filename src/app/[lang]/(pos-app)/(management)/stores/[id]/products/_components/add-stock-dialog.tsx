@@ -13,8 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function AddStockDialog({ product, open, onOpenChange }: any) {
+  const { t } = useTranslation("store-products");
   const [qty, setQty] = useState<number>(0);
   const [cost, setCost] = useState<number>(product.cost_price ?? 0);
   const [loading, setLoading] = useState(false);
@@ -23,7 +25,7 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
 
   async function handleAddStock() {
     if (qty <= 0) {
-      toast.error("La cantidad debe ser mayor a 0");
+      toast.error(t("add_stock.toasts.qty_error"));
       return;
     }
 
@@ -37,15 +39,15 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
       });
 
       if (error) {
-        toast.error("Error agregando stock: " + error.message);
+        toast.error(t("add_stock.toasts.error", { message: error.message }));
         return;
       }
 
-      toast.success("Stock actualizado correctamente");
+      toast.success(t("add_stock.toasts.success"));
       router.refresh();
       onOpenChange(false);
     } catch (err: any) {
-      toast.error(`Error inesperado, ${err}`);
+      toast.error(t("add_stock.toasts.unexpected", { message: err.message }));
     } finally {
       setLoading(false);
     }
@@ -55,34 +57,34 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Agregar stock</DialogTitle>
+          <DialogTitle>{t("add_stock.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Ingrese la cantidad y costo para actualizar el inventario.
+            {t("add_stock.description")}
           </p>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1">
-            <Label htmlFor="qty">Cantidad a agregar</Label>
+            <Label htmlFor="qty">{t("add_stock.labels.qty")}</Label>
             <Input
               id="qty"
               type="number"
               min={1}
               step={1}
-              placeholder="Ej: 10"
+              placeholder={t("add_stock.placeholders.qty")}
               value={qty}
               onChange={(e) => setQty(Number(e.target.value))}
             />
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="cost">Costo unitario</Label>
+            <Label htmlFor="cost">{t("add_stock.labels.cost")}</Label>
             <Input
               id="cost"
               type="number"
               min={0}
               step="0.01"
-              placeholder="Ej: 2.50"
+              placeholder={t("add_stock.placeholders.cost")}
               value={cost}
               onChange={(e) => setCost(Number(e.target.value))}
             />
@@ -93,7 +95,9 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
             disabled={loading || qty <= 0 || cost < 0}
             className="w-full"
           >
-            {loading ? "Guardando..." : "Agregar stock"}
+            {loading
+              ? t("add_stock.buttons.saving")
+              : t("add_stock.buttons.save")}
           </Button>
         </div>
       </DialogContent>
