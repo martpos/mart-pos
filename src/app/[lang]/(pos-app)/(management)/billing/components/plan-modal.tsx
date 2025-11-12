@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RainbowButton } from "@/components/ui/rainbow-button";
+import { getPlans } from "@/lib/getPlans";
 import { createClient } from "@/lib/supabase/client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -20,11 +21,12 @@ import { Calendar, CheckCircle2, Crown, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../actions";
-import { getPlans } from "@/lib/getPlans";
 
 export default function PlanModal() {
+  const { t } = useTranslation("plan-modal");
   const supabase = createClient();
   const [subscription, setSubscription] = useState<any>(null);
   const [plan, setPlan] = useQueryState("plan");
@@ -63,7 +65,6 @@ export default function PlanModal() {
       const { data, error } = await supabase.rpc("get_subscription", {
         use_test_mode: process.env.SUPABASE_TEST_MODE || false,
       });
-      console.log(data);
       if (!error && data?.[0]) setSubscription(data[0]);
       setLoading(false);
     }
@@ -101,7 +102,7 @@ export default function PlanModal() {
 
       await createCheckoutSession(formData);
     } catch (err: any) {
-      toast.error(err.message || "Error al iniciar la prueba gratuita");
+      toast.error(err.message || t("errors.checkout"));
     } finally {
       setIsProcessing(false);
     }
@@ -111,12 +112,12 @@ export default function PlanModal() {
     try {
       setIsStartingTrial(true);
       await createTrialSubscription();
-      toast.success("Tu prueba gratuita ha comenzado 🎉");
+      toast.success(t("messages.trial_started"));
       setIsOpenAlert(false);
       setPlan("");
       router.refresh();
     } catch (err: any) {
-      toast.error(err.message || "Error al iniciar la prueba gratuita");
+      toast.error(err.message || t("errors.trial"));
     } finally {
       setIsStartingTrial(false);
     }
@@ -132,13 +133,13 @@ export default function PlanModal() {
     : null;
 
   const features = [
-    { label: "Tiendas disponibles", value: planData.max_stores },
-    { label: "Cajas registradoras", value: planData.max_cash_registers },
-    { label: "Empleados", value: planData.max_employees },
-    { label: "Categorías de productos", value: planData.max_categories },
-    { label: "Productos totales", value: planData.max_products },
-    { label: "Ventas mensuales", value: planData.max_sales_per_month },
-    { label: "Nivel de soporte", value: planData.support_level },
+    { label: t("features.stores"), value: planData.max_stores },
+    { label: t("features.cash_registers"), value: planData.max_cash_registers },
+    { label: t("features.employees"), value: planData.max_employees },
+    { label: t("features.categories"), value: planData.max_categories },
+    { label: t("features.products"), value: planData.max_products },
+    { label: t("features.sales"), value: planData.max_sales_per_month },
+    { label: t("features.support"), value: planData.support_level },
   ];
 
   const badgeVariant = isCurrent
@@ -148,10 +149,10 @@ export default function PlanModal() {
       : "default";
 
   const badgeText = isCurrent
-    ? "Plan actual"
+    ? t("badges.current")
     : isTrialing
-      ? "Trial activo"
-      : "Nuevo plan";
+      ? t("badges.trial")
+      : t("badges.new");
 
   if (loading) return null;
 
@@ -165,129 +166,128 @@ export default function PlanModal() {
   }
 
   return (
-    planData && (
-      <AlertDialog open={isOpenAlert} onOpenChange={setIsOpenAlert}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="capitalize text-lg font-semibold flex flex-wrap items-center gap-2">
-              {isTrialPlan ? (
-                <>Prueba gratuita: {planData.name}</>
-              ) : (
-                planData.name
-              )}
-              {isYearly && <Badge variant="outline">Anual</Badge>}
-              <Badge variant={badgeVariant}>{badgeText}</Badge>
-            </AlertDialogTitle>
+    <AlertDialog open={isOpenAlert} onOpenChange={setIsOpenAlert}>
+      <AlertDialogContent className="max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="capitalize text-lg font-semibold flex flex-wrap items-center gap-2">
+            {isTrialPlan ? (
+              <>
+                {t("trial.title")} {planData.name}
+              </>
+            ) : (
+              planData.name
+            )}
+            {isYearly && <Badge variant="outline">{t("badges.yearly")}</Badge>}
+            <Badge variant={badgeVariant}>{badgeText}</Badge>
+          </AlertDialogTitle>
 
-            <AlertDialogDescription className="text-muted-foreground text-sm">
-              {isTrialPlan
-                ? "Obtén acceso gratuito al plan Pro durante 14 días. No se requiere tarjeta de crédito."
-                : planData.description ||
-                  "Disfruta de todas las funciones del plan seleccionado."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
+          <AlertDialogDescription className="text-muted-foreground text-sm">
+            {isTrialPlan
+              ? t("trial.description")
+              : planData.description || t("messages.default_description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
 
-          <div className="mt-4 space-y-2 text-sm">
-            {features.map(
-              (f) =>
-                f.value && (
-                  <div
-                    key={f.label}
-                    className="flex items-center justify-between rounded-md bg-muted/40 p-2"
-                  >
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <CheckCircle2 className="h-4 w-4 text-green-500" />
-                      <span className="font-medium">{f.label}</span>
-                    </div>
-                    <span className="text-foreground/90 font-mono text-xs">
-                      {f.value}
-                    </span>
+        <div className="mt-4 space-y-2 text-sm">
+          {features.map(
+            (f) =>
+              f.value && (
+                <div
+                  key={f.label}
+                  className="flex items-center justify-between rounded-md bg-muted/40 p-2"
+                >
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    <span className="font-medium">{f.label}</span>
                   </div>
-                )
+                  <span className="text-foreground/90 font-mono text-xs">
+                    {f.value}
+                  </span>
+                </div>
+              )
+          )}
+        </div>
+
+        {subscription.plan_name !== "free" && periodEnd && (
+          <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <Calendar className="w-4 h-4" />
+              {isTrialing ? t("labels.trial_end") : t("labels.renews_on")}:
+            </div>
+            <span className="font-medium text-foreground">
+              {format(periodEnd, "d MMM yyyy", { locale: es })}
+            </span>
+          </div>
+        )}
+
+        {!isTrialPlan && (
+          <div className="mt-4 text-right text-sm">
+            {isYearly ? (
+              <p>
+                {t("labels.annual_price")}:{" "}
+                <span className="font-semibold text-foreground">
+                  ${planData.yearly_price}
+                </span>
+              </p>
+            ) : (
+              <p>
+                {t("labels.monthly_price")}:{" "}
+                <span className="font-semibold text-foreground">
+                  ${planData.monthly_price}
+                </span>
+              </p>
             )}
           </div>
+        )}
 
-          {subscription.plan_name !== "free" && periodEnd && (
-            <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Calendar className="w-4 h-4" />
-                {isTrialing ? "Tu trial finaliza el" : "Renueva el"}:
-              </div>
-              <span className="font-medium text-foreground">
-                {format(periodEnd, "d MMM yyyy", { locale: es })}
-              </span>
-            </div>
-          )}
+        <AlertDialogFooter className="mt-5">
+          <AlertDialogCancel
+            onClick={() => {
+              setPlan("");
+            }}
+            disabled={isProcessing || isStartingTrial}
+          >
+            {t("buttons.cancel")}
+          </AlertDialogCancel>
 
-          {!isTrialPlan && (
-            <div className="mt-4 text-right text-sm">
-              {isYearly ? (
-                <p>
-                  Precio anual:{" "}
-                  <span className="font-semibold text-foreground">
-                    ${planData.yearly_price}
-                  </span>
-                </p>
-              ) : (
-                <p>
-                  Precio mensual:{" "}
-                  <span className="font-semibold text-foreground">
-                    ${planData.monthly_price}
-                  </span>
-                </p>
-              )}
-            </div>
-          )}
-
-          <AlertDialogFooter className="mt-5">
-            <AlertDialogCancel
-              onClick={() => {
-                setPlan("");
-              }}
-              disabled={isProcessing || isStartingTrial}
+          {isTrialPlan && !isTrialing ? (
+            <RainbowButton
+              onClick={handleStartTrial}
+              disabled={isStartingTrial}
+              className="rounded-md w-fit flex justify-center items-center gap-2"
             >
-              Cancelar
-            </AlertDialogCancel>
-
-            {isTrialPlan && !isTrialing ? (
-              <RainbowButton
-                onClick={handleStartTrial}
-                disabled={isStartingTrial}
-                className="rounded-md w-fit flex justify-center items-center gap-2"
-              >
-                {isStartingTrial ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Activando...
-                  </>
-                ) : (
-                  <>Iniciar prueba</>
-                )}
-              </RainbowButton>
-            ) : (
-              <Button
-                disabled={isCurrent || isProcessing}
-                onClick={handleContinue}
-                className="min-w-[140px] flex justify-center"
-              >
-                {isProcessing ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Procesando...
-                  </>
-                ) : isCurrent ? (
-                  <>
-                    <Crown className="w-4 h-4 mr-1" />
-                    Plan activo
-                  </>
-                ) : (
-                  "Suscribirse"
-                )}
-              </Button>
-            )}
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    )
+              {isStartingTrial ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {t("buttons.activating")}
+                </>
+              ) : (
+                t("buttons.start_trial")
+              )}
+            </RainbowButton>
+          ) : (
+            <Button
+              disabled={isCurrent || isProcessing}
+              onClick={handleContinue}
+              className="min-w-[140px] flex justify-center"
+            >
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {t("buttons.processing")}
+                </>
+              ) : isCurrent ? (
+                <>
+                  <Crown className="w-4 h-4 mr-1" />
+                  {t("buttons.active_plan")}
+                </>
+              ) : (
+                t("buttons.subscribe")
+              )}
+            </Button>
+          )}
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

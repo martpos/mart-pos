@@ -1,6 +1,7 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
+import { ContainerWidth } from "./_components/container-width";
 
 export default async function Layout({
   children,
@@ -22,7 +23,7 @@ export default async function Layout({
     >
       <AppSidebar variant="sidebar" collapsible="icon" />
 
-      {children}
+      <ContainerWidth>{children}</ContainerWidth>
     </SidebarProvider>
   );
 }

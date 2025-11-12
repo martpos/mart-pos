@@ -106,7 +106,7 @@ function FreeCard({
     !!subscription.last_plan_name && subscription.last_plan_name !== "free";
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border border-border w-full rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-yellow-500" />
@@ -140,7 +140,7 @@ function FreeCard({
           </Button>
         </div>
       ) : (
-        <Button asChild size="sm">
+        <Button className="w-fit" asChild size="sm">
           <Link href="/billing?plan=pro">{t("free.upgrade")}</Link>
         </Button>
       )}
@@ -166,7 +166,7 @@ function TrialCard({
     : null;
 
   return (
-    <div className="bg-card border border-border/80 rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border w-full border-border/80 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">{t("trial.title")}</h3>
         <Badge variant="outline">{t("trial.badge")}</Badge>
@@ -216,7 +216,7 @@ function ActiveCard({
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border w-full border-border rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-yellow-500" />
@@ -304,7 +304,7 @@ function ScheduledCancelCard({
     : null;
 
   return (
-    <div className="bg-card border border-orange-300/40 rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border w-full border-orange-300/40 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <RefreshCcw className="w-5 h-5 text-orange-500" />
@@ -344,7 +344,7 @@ function CanceledCard({
     : null;
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border w-full border-border rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2">
           <RefreshCcw className="w-5 h-5 text-muted-foreground" />
@@ -399,7 +399,7 @@ function PastDueCard({
   const hadPreviousPlan = !!subscription.last_plan_name;
 
   return (
-    <div className="bg-card border border-destructive/30 rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card border w-full border-destructive/30 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2 text-destructive">
           <AlertTriangle className="w-5 h-5" />

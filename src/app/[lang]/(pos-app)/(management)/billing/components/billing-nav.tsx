@@ -4,9 +4,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   CreditCard,
+  Gem,
   LayoutDashboard as IconLayout,
   Receipt,
-  Gem,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,7 +54,7 @@ export default function BillingNav({ lang }: { lang: string }) {
     <Tabs
       key={pathname}
       value={activeKey}
-      className="w-full bg-transparent overflow-x-auto scrollbar-none"
+      className="bg-transparent overflow-x-auto scrollbar-none"
     >
       <TabsList className="flex justify-start gap-1 bg-transparent py-1 w-max">
         {tabs.map((link) => (

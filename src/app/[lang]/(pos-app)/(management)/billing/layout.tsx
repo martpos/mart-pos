@@ -32,7 +32,7 @@ export default async function BillingLayout({
       <PlanModal />
 
       <div className="min-h-screen w-full bg-background p-6 lg:p-12">
-        <div className="mx-auto max-w-5xl space-y-8">
+        <div className="space-y-8">
           <SubscriptionStatusCard subscription={plan} />
           <BillingNav lang={lang} />
           {children}

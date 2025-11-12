@@ -39,7 +39,6 @@ export default async function SettingsPage({
   return (
     <div className="min-h-screen w-full bg-background">
       <div className="px-4 py-12 sm:px-6 lg:px-8">
-        {/* HEADER */}
         <div className="mb-12">
           <h1 className="text-xl font-bold text-foreground">
             {t("settings.page.title")}

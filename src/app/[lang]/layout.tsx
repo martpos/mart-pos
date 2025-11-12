@@ -101,6 +101,7 @@ export default async function RootLayout({
     "subscription-status",
     "billing-plans",
     "billing-overview",
+    "plan-modal",
   ];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";
