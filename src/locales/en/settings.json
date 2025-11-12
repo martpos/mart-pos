@@ -55,5 +55,17 @@
       "save_success": "Changes saved successfully.",
       "save_error": "Couldn’t save changes. Please try again later."
     }
+  },
+  "language": {
+    "label": "Language",
+    "placeholder": "Select a language",
+    "options": {
+      "es": "Spanish (Beta)",
+      "en": "English"
+    },
+    "messages": {
+      "changed": "Language changed successfully",
+      "error": "Error changing language"
+    }
   }
 }

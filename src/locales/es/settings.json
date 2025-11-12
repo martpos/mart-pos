@@ -54,6 +54,18 @@
       "welcome_back": "¡Bienvenido de nuevo!",
       "save_success": "Cambios guardados correctamente.",
       "save_error": "No se pudieron guardar los cambios. Inténtalo más tarde."
+    },
+    "language": {
+      "label": "Idioma",
+      "placeholder": "Selecciona un idioma",
+      "options": {
+        "es": "Español (Beta)",
+        "en": "Inglés"
+      },
+      "messages": {
+        "changed": "Idioma cambiado correctamente",
+        "error": "Error al cambiar el idioma"
+      }
     }
   }
 }
