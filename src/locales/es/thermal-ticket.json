@@ -1,0 +1,17 @@
+{
+  "store_fallback": "TIENDA",
+  "invoice": "Factura",
+  "date": "Fecha",
+  "served_by": "Atendido por",
+  "product": "Producto",
+  "qty": "Cant.",
+  "price": "Precio",
+  "total": "Total",
+  "subtotal": "Subtotal",
+  "tax": "IVA",
+  "discount": "Descuento",
+  "grand_total": "TOTAL",
+  "payment_method": "Método",
+  "thanks": "¡Gracias por su compra!",
+  "scan_to_view": "Escanea para ver tu factura"
+}

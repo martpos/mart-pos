@@ -24,17 +24,29 @@ import {
 } from "@/components/ui/table";
 import { createServer } from "@/lib/supabase/server";
 import { FileX, ReceiptText } from "lucide-react";
+import dynamic from "next/dynamic";
+import initTranslations from "@/i18n";
+import Link from "next/link";
+import { Icons } from "@/components/icons";
+import { LanguageChanger } from "@/components/language-changer";
+
+const ClientPrintButton = dynamic(
+  () => import("./print-button").then((m) => m.ClientPrintButton),
+  {}
+);
 
 interface PageProps {
-  params: Promise<{ invoice_id: string }>;
+  params: Promise<{ lang: string; invoice_id: string }>;
 }
 
 export default async function InvoicePage({ params }: PageProps) {
+  const { lang, invoice_id } = await params;
+  const { t } = await initTranslations(lang, ["invoice"]);
+
   const supabase = await createServer();
-  const paramsResolved = await params;
 
   const { data, error } = await supabase.rpc("print_sale_receipt", {
-    p_sale_id: paramsResolved.invoice_id,
+    p_sale_id: invoice_id,
     p_format: "ticket",
   });
 
@@ -45,8 +57,10 @@ export default async function InvoicePage({ params }: PageProps) {
           <EmptyMedia variant="icon">
             <FileX className="h-8 w-8 text-red-500" />
           </EmptyMedia>
-          <EmptyTitle>Error al cargar factura</EmptyTitle>
-          <EmptyDescription>{error.message}</EmptyDescription>
+          <EmptyTitle>{t("billing-invoice:error.title")}</EmptyTitle>
+          <EmptyDescription>
+            {error.message || t("billing-invoice:error.description")}
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -59,9 +73,9 @@ export default async function InvoicePage({ params }: PageProps) {
           <EmptyMedia variant="icon">
             <ReceiptText className="h-8 w-8 text-muted-foreground" />
           </EmptyMedia>
-          <EmptyTitle>Factura no encontrada</EmptyTitle>
+          <EmptyTitle>{t("billing-invoice:error.not_found_title")}</EmptyTitle>
           <EmptyDescription>
-            No existe una factura con el ID proporcionado.
+            {t("billing-invoice:error.not_found_description")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -72,44 +86,75 @@ export default async function InvoicePage({ params }: PageProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-16 space-y-10">
+      <header className="w-full border-b bg-background/60 backdrop-blur-lg">
+        <div className="max-w-4xl mx-auto py-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          {/* IZQUIERDA: LOGO */}
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              title="brand-logo"
+              className="flex items-center gap-2 hover:opacity-90 transition"
+            >
+              <Icons.logo className="h-[35px] w-auto" />
+              <Icons.logotipo className="h-[20px] w-auto" />
+            </Link>
+
+            <Separator orientation="vertical" className="hidden md:flex h-6" />
+          </div>
+
+          {/* DERECHA: IDIOMA + IMPRESIÓN */}
+          <div className="flex items-center gap-3">
+            <LanguageChanger />
+
+            <ClientPrintButton data={data} />
+          </div>
+        </div>
+      </header>
+
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold tracking-tight">
-          Factura #{sale.id}
+          {t("billing-invoice:header.title", { id: sale.id })}
         </h1>
-
-        <ClientPrintButton data={data} />
       </div>
 
       <Card className="border">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold">Detalles</CardTitle>
+          <CardTitle className="text-xl font-semibold">
+            {t("billing-invoice:details.title")}
+          </CardTitle>
           <CardDescription className="text-muted-foreground">
-            Información de la venta y artículos vendidos.
+            {t("billing-invoice:details.description")}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
-              <InfoItem label="Estado">
-                <StatusBadge status={sale.status} />
+              <InfoItem label={t("billing-invoice:details.status")}>
+                <StatusBadge status={sale.status} t={t} />
               </InfoItem>
-              <InfoItem label="Fecha de pago">
-                {new Date(sale.date).toLocaleString("es-CO")}
+              <InfoItem label={t("billing-invoice:details.date")}>
+                {new Date(sale.date).toLocaleString(lang)}
               </InfoItem>
-              <InfoItem label="Método de pago">{sale.payment_method}</InfoItem>
-              <InfoItem label="Total pagado">
+              <InfoItem label={t("billing-invoice:details.payment_method")}>
+                {sale.payment_method}
+              </InfoItem>
+              <InfoItem label={t("billing-invoice:details.total_paid")}>
                 ${Number(sale.payment_amount).toFixed(2)} {sale.currency}
               </InfoItem>
             </div>
 
             <div className="space-y-3">
-              <InfoItem label="Empleado">
-                {employee?.name || "No disponible"}
+              <InfoItem label={t("billing-invoice:details.employee")}>
+                {employee?.name || "—"}
               </InfoItem>
-              <InfoItem label="Tienda">{store?.name}</InfoItem>
+              <InfoItem label={t("billing-invoice:details.store")}>
+                {store?.name}
+              </InfoItem>
               {store?.phone && (
-                <InfoItem label="Teléfono">{store.phone}</InfoItem>
+                <InfoItem label={t("billing-invoice:details.phone")}>
+                  {store.phone}
+                </InfoItem>
               )}
             </div>
           </div>
@@ -118,16 +163,16 @@ export default async function InvoicePage({ params }: PageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
-              <InfoItem label="Subtotal">
+              <InfoItem label={t("billing-invoice:details.subtotal")}>
                 ${Number(sale.subtotal).toFixed(2)}
               </InfoItem>
-              <InfoItem label="Descuento">
+              <InfoItem label={t("billing-invoice:details.discount")}>
                 ${Number(sale.discount_total).toFixed(2)}
               </InfoItem>
-              <InfoItem label="IVA">
+              <InfoItem label={t("billing-invoice:details.tax")}>
                 ${Number(sale.tax_total).toFixed(2)}
               </InfoItem>
-              <InfoItem label="Total final">
+              <InfoItem label={t("billing-invoice:details.grand_total")}>
                 ${Number(sale.grand_total).toFixed(2)}
               </InfoItem>
             </div>
@@ -137,16 +182,21 @@ export default async function InvoicePage({ params }: PageProps) {
 
           <div className="space-y-3">
             <h3 className="text-base font-semibold">
-              Artículos vendidos {items.length > 0 ? `(${items.length})` : ""}
+              {t("billing-invoice:details.items_sold")}{" "}
+              {items.length > 0 ? `(${items.length})` : ""}
             </h3>
             <div className="rounded-lg border-none overflow-hidden">
               <Table className="border-none">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Cantidad</TableHead>
-                    <TableHead>Precio</TableHead>
-                    <TableHead>Total</TableHead>
+                    <TableHead>
+                      {t("billing-invoice:details.product")}
+                    </TableHead>
+                    <TableHead>
+                      {t("billing-invoice:details.quantity")}
+                    </TableHead>
+                    <TableHead>{t("billing-invoice:details.price")}</TableHead>
+                    <TableHead>{t("billing-invoice:details.total")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -185,17 +235,19 @@ function InfoItem({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({
+  status,
+  t,
+}: {
+  status: string;
+  t: (key: string) => string;
+}) {
   const colorMap: Record<string, string> = {
     completed: "bg-green-100 text-green-800",
     draft: "bg-yellow-100 text-yellow-800",
     canceled: "bg-red-100 text-red-800",
   };
   const color = colorMap[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
-  return <Badge className={color}>{status}</Badge>;
+  const label = t(`billing-invoice:status.${status?.toLowerCase()}`) || status;
+  return <Badge className={color}>{label}</Badge>;
 }
-import dynamic from "next/dynamic";
-const ClientPrintButton = dynamic(
-  () => import("./print-button").then((m) => m.ClientPrintButton),
-  {}
-);

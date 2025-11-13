@@ -39,8 +39,6 @@ export function LanguageChanger() {
           currentPathname.replace(`/${currentLocale}`, `/${newLocale}`)
         );
       }
-
-      toast.success(t("language.messages.changed"));
     } catch (err) {
       console.error(err);
       toast.error(t("language.messages.error"));
