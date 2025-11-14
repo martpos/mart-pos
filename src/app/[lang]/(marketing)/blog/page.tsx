@@ -2,8 +2,15 @@ import BlogCard from "@/components/blog-card";
 import { getBlogPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 
-export default async function Blog() {
-  const allPosts = await getBlogPosts();
+export default async function Blog({
+  params,
+}: {
+  params: Promise<{
+    lang: string;
+  }>;
+}) {
+  const { lang } = await params;
+  const allPosts = await getBlogPosts(lang);
 
   const articles = await Promise.all(
     allPosts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))

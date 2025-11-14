@@ -14,10 +14,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{
     slug: string;
+    lang: string;
   }>;
 }): Promise<Metadata | undefined> {
   const allParams = await params;
-  let post = await getPost(allParams.slug);
+  let post = await getPost(allParams.slug, allParams.lang);
   let {
     title,
     publishedAt: publishedTime,
@@ -54,10 +55,11 @@ export default async function Blog({
 }: {
   params: Promise<{
     slug: string;
+    lang: string;
   }>;
 }) {
   const allParams = await params;
-  let post = await getPost(allParams.slug);
+  let post = await getPost(allParams.slug, allParams.lang);
   if (!post) {
     notFound();
   }

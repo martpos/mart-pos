@@ -28,7 +28,7 @@ function parseFrontmatter(fileContent: string) {
   frontMatterLines.forEach((line) => {
     const [key, ...valueArr] = line.split(": ");
     let value = valueArr.join(": ").trim();
-    value = value.replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
+    value = value.replace(/^['"](.*)['"]$/, "$1");
     metadata[key.trim() as keyof Post] = value;
   });
 
@@ -58,8 +58,8 @@ export async function markdownToHTML(markdown: string) {
   return p.toString();
 }
 
-export async function getPost(slug: string) {
-  const filePath = path.join("blog", `${slug}.mdx`);
+export async function getPost(slug: string, lang: string) {
+  const filePath = path.join("blog", lang, `${slug}.mdx`);
   const source = fs.readFileSync(filePath, "utf-8");
   const { content: rawContent, data: metadata } = parseFrontmatter(source);
   const content = await markdownToHTML(rawContent);
@@ -76,12 +76,12 @@ export async function getPost(slug: string) {
   };
 }
 
-async function getAllPosts(dir: string) {
+async function getAllPosts(dir: string, lang: string) {
   const mdxFiles = getMDXFiles(dir);
   return Promise.all(
     mdxFiles.map(async (file) => {
       const slug = path.basename(file, path.extname(file));
-      const { metadata, source } = await getPost(slug);
+      const { metadata, source } = await getPost(slug, lang);
       return {
         ...metadata,
         slug,
@@ -91,6 +91,6 @@ async function getAllPosts(dir: string) {
   );
 }
 
-export async function getBlogPosts() {
-  return getAllPosts(path.join(process.cwd(), "blog"));
+export async function getBlogPosts(lang: string) {
+  return getAllPosts(path.join(process.cwd(), "blog", lang), lang);
 }
