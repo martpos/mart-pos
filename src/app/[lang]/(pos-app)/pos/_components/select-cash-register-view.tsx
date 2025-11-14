@@ -42,7 +42,7 @@ export function SelectCashRegisterView({
   };
 
   return (
-    <div className="flex flex-col w-full items-center justify-center h-screen space-y-8 px-4">
+    <div className="flex flex-col w-full items-center justify-center space-y-8 px-4">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">

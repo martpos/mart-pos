@@ -47,10 +47,12 @@ export function OpenSessionView({
   cashRegisterId,
   cashRegisterName,
   requirePin,
+  total_registers,
 }: {
   cashRegisterName: string;
   cashRegisterId: string;
   requirePin: boolean;
+  total_registers: number;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -81,17 +83,19 @@ export function OpenSessionView({
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center h-screen w-full px-4">
-      <div className="absolute top-4 left-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="flex items-center gap-2"
-          onClick={() => router.push("/pos")}
-        >
-          <IconArrowLeft className="h-4 w-4" />
-          Seleccionar otra caja
-        </Button>
+    <div className="relative flex flex-col items-center h-full justify-center w-full px-4">
+      <div className="absolute top-0 left-4">
+        {total_registers > 1 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="flex items-center gap-2"
+            onClick={() => router.push("/pos")}
+          >
+            <IconArrowLeft className="h-4 w-4" />
+            Seleccionar otra caja
+          </Button>
+        )}
       </div>
 
       <Empty>

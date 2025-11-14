@@ -1,0 +1,30 @@
+{
+  "nav": {
+    "checkout": "Checkout",
+    "stores": "Stores",
+    "search_invoice": "Search invoice",
+    "billing": "Billing",
+    "settings": "Settings"
+  },
+
+  "trial": {
+    "title": "Start a free trial",
+    "description": "Unlock advanced features for 14 days with no cost.",
+    "button": "Start trial",
+    "activating": "Activating trial...",
+    "activating_button": "Activating...",
+    "activated_success": "Free trial activated successfully",
+    "error": "Error activating the free trial"
+  },
+
+  "upgrade": {
+    "title": "Upgrade your plan",
+    "description": "You already used your free trial. Get unlimited access with the Pro Plan.",
+    "button": "Upgrade to Pro"
+  },
+
+  "user": {
+    "label": "Account",
+    "email_placeholder": "email@example.com"
+  }
+}

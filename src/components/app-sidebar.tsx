@@ -40,30 +40,36 @@ import { RainbowButton } from "./ui/rainbow-button";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const supabase = createClient();
   const lang = useCurrentLocale(i18nConfig);
   const { state } = useSidebar();
+  const router = useRouter();
+  const { t } = useTranslation("sidebar");
 
   const [plan, setPlan] = React.useState<string | null>(null);
   const [trialUsed, setTrialUsed] = React.useState<boolean>(false);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [activating, setActivating] = React.useState<boolean>(false);
-  const router = useRouter();
 
-  // ✅ Centralizamos la función de obtener suscripción
+  // --------------------------------------
+  // Obtener suscripción
+  // --------------------------------------
   const fetchSubscription = React.useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("get_subscription", {
+
+    const { data } = await supabase.rpc("get_subscription", {
       use_test_mode: process.env.SUPABASE_TEST_MODE || false,
     });
 
-    if (!error && data && data.length > 0) {
+    if (data?.length > 0) {
       const sub = data[0];
       setPlan(sub.plan_name || "free");
       setTrialUsed(!!(sub.trial_start || sub.trial_end));
     }
+
     setLoading(false);
   }, [supabase]);
 
@@ -71,48 +77,67 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     fetchSubscription();
   }, [fetchSubscription]);
 
+  // --------------------------------------
+  // Activar prueba gratuita
+  // --------------------------------------
   const handleActivateTrial = async () => {
     try {
       setActivating(true);
-      const url = await createTrialSubscription();
 
+      const url = await createTrialSubscription();
       await new Promise((r) => setTimeout(r, 1000));
 
       await fetchSubscription();
 
       router.refresh();
-      router.push("/billing");
-      toast.success("Prueba gratuita activada correctamente");
+      router.push(`/${lang}/billing`);
+      toast.success(t("trial.activated_success"));
 
-      if (!url) throw new Error("No se pudo generar la sesión de Stripe.");
+      if (!url) throw new Error("Stripe session missing");
     } catch (err: any) {
-      toast.error(err.message || "Error al activar la prueba gratuita");
+      toast.error(err.message || t("trial.error"));
     } finally {
       setActivating(false);
     }
   };
 
+  // --------------------------------------
+  // Navegación
+  // --------------------------------------
   const data = {
     user: {
-      name: "Account",
-      email: "m@example.com",
+      name: t("user.label"),
+      email: t("user.email_placeholder"),
       avatar: "/avatars/shadcn.jpg",
     },
     navMain: [
-      { title: "Checkout", url: `/${lang}/pos`, icon: IconCashRegister },
-      { title: "Stores", url: `/${lang}/stores`, icon: IconBuildingStore },
+      { title: t("nav.checkout"), url: `/${lang}/pos`, icon: IconCashRegister },
       {
-        title: "Search invoice",
+        title: t("nav.stores"),
+        url: `/${lang}/stores`,
+        icon: IconBuildingStore,
+      },
+      {
+        title: t("nav.search_invoice"),
         url: `/${lang}/search-invoice`,
         icon: IconFileSearch,
       },
-      { title: "Billing", url: `/${lang}/billing`, icon: IconCreditCard },
-      { title: "Settings", url: `/${lang}/settings`, icon: IconSettings },
+      {
+        title: t("nav.billing"),
+        url: `/${lang}/billing`,
+        icon: IconCreditCard,
+      },
+      {
+        title: t("nav.settings"),
+        url: `/${lang}/settings`,
+        icon: IconSettings,
+      },
     ],
   };
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" {...props}>
+      {/* -------------------------------------- HEADER -------------------------------------- */}
       <SidebarHeader
         className={cn({
           "border-b p-[7.5px]": state === "expanded",
@@ -124,7 +149,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1 hover:bg-transparent"
             >
-              <Link href="/pos">
+              <Link href={`/${lang}/pos`}>
                 <Image
                   src={"/logo-ligth.svg"}
                   alt="Logo"
@@ -145,15 +170,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
+      {/* -------------------------------------- CONTENIDO -------------------------------------- */}
       <SidebarContent>
         <NavMain items={data.navMain} />
       </SidebarContent>
 
+      {/* -------------------------------------- FOOTER -------------------------------------- */}
       <SidebarFooter>
         <div className="px-2">
           <AnimatePresence mode="wait">
             {!loading && (
               <>
+                {/* ---------------- PRUEBA GRATIS ---------------- */}
                 {plan === "free" && !trialUsed && (
                   <motion.div
                     key="trial"
@@ -174,20 +202,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       y: -10,
                       transition: { duration: 0.25, ease: "easeInOut" },
                     }}
-                    className={cn("block", {
-                      hidden: state !== "expanded",
-                    })}
+                    className={cn("block", { hidden: state !== "expanded" })}
                   >
                     <Card className="dark:bg-popover">
                       <CardHeader>
                         <CardTitle>
                           {activating
-                            ? "Activando prueba..."
-                            : "Comienza una prueba gratuita"}
+                            ? t("trial.activating")
+                            : t("trial.title")}
                         </CardTitle>
                         <CardDescription>
-                          Desbloquea funciones avanzadas por 14 días sin pagar
-                          nada.
+                          {t("trial.description")}
                         </CardDescription>
                       </CardHeader>
 
@@ -200,13 +225,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           {activating && (
                             <IconLoader2 className="w-4 h-4 animate-spin" />
                           )}
-                          {activating ? "Activando..." : "Iniciar prueba"}
+                          {activating
+                            ? t("trial.activating_button")
+                            : t("trial.button")}
                         </RainbowButton>
                       </CardContent>
                     </Card>
                   </motion.div>
                 )}
 
+                {/* ---------------- UPGRADE ---------------- */}
                 {plan === "free" && trialUsed && (
                   <motion.div
                     key="upgrade"
@@ -227,26 +255,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       y: -10,
                       transition: { duration: 0.25, ease: "easeInOut" },
                     }}
-                    className={cn("block", {
-                      hidden: state !== "expanded",
-                    })}
+                    className={cn("block", { hidden: state !== "expanded" })}
                   >
                     <Card>
                       <CardHeader>
-                        <CardTitle>Mejora tu plan</CardTitle>
+                        <CardTitle>{t("upgrade.title")}</CardTitle>
                         <CardDescription>
-                          Ya usaste tu prueba gratuita. Obtén acceso ilimitado
-                          con el{" "}
-                          <span className="font-semibold text-foreground">
-                            Plan Pro
-                          </span>
-                          .
+                          {t("upgrade.description")}
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
                         <Button className="w-full" asChild>
                           <Link href={`/${lang}/billing?plan=pro`}>
-                            Upgrade to Pro
+                            {t("upgrade.button")}
                           </Link>
                         </Button>
                       </CardContent>

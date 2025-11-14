@@ -13,7 +13,7 @@ export function SelectStoreView({ stores }: { stores: any[] }) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-screen space-y-8">
+    <div className="flex flex-col items-center justify-center w-full space-y-8">
       <h2 className="text-2xl font-semibold text-center">
         Selecciona una tienda
       </h2>
