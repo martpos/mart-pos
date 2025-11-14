@@ -45,7 +45,7 @@ export default async function Home({
           <PricingSection />
         </Suspense>
         <FAQ lang={lang} />
-        <BlogSection />
+        <BlogSection lang={lang} />
         <CTA />
         <Footer lang={lang} />
       </div>

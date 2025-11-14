@@ -2,14 +2,7 @@ import BlogCard from "@/components/blog-card";
 import Section from "@/components/section";
 import { getBlogPosts } from "@/lib/blog";
 
-export default async function BlogSection({
-  params,
-}: {
-  params: Promise<{
-    lang: string;
-  }>;
-}) {
-  const { lang } = await params;
+export default async function BlogSection({ lang }: { lang: string }) {
   const allPosts = await getBlogPosts(lang);
 
   const articles = await Promise.all(
