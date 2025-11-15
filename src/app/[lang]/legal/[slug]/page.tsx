@@ -1,5 +1,4 @@
 /* eslint-disable prefer-const */
-import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { getLegal } from "@/lib/legal";
@@ -125,13 +124,6 @@ export default async function Blog({
               </time>
             </div>
           </Suspense>
-        </div>
-        <div className="flex items-center space-x-2">
-          <Author
-            twitterUsername={post.metadata.author}
-            name={post.metadata.author}
-            image={"/favicon.ico"}
-          />
         </div>
         <article
           className="prose dark:prose-invert mx-auto max-w-full"

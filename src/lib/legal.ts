@@ -45,8 +45,13 @@ export async function markdownToHTML(markdown: string) {
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypePrettyCode, {
-      theme: { light: "min-dark", dark: "min-dark" },
+      theme: {
+        light: "github-light",
+        dark: "rose-pine-moon", // ⭐ sin azules fuerte, super premium
+      },
       keepBackground: false,
+      defaultLang: "ts",
+      grid: true,
     })
     .use(rehypeStringify)
     .process(markdown);

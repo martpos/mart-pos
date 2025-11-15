@@ -38,10 +38,10 @@ export default function Author({
           className="rounded-full"
         />
         <div className="flex flex-col">
-          <p className="text-sm text-neutral-500">Written by {name}</p>
+          <p className="text-sm text-muted-foreground">Written by {name}</p>
           <time
             dateTime={updatedAt}
-            className="text-sm font-light text-neutral-400"
+            className="text-sm font-light text-muted-foreground"
           >
             Last updated {formatDate(updatedAt)}
           </time>
@@ -65,8 +65,8 @@ export default function Author({
         className="rounded-full transition-all group-hover:brightness-90"
       />
       <div className="flex flex-col">
-        <p className="font-semibold text-gray-700">{name}</p>
-        <p className="text-sm text-neutral-500">@{twitterUsername}</p>
+        <p className="font-semibold text-primary">{name}</p>
+        <p className="text-sm text-muted-foreground">@{twitterUsername}</p>
       </div>
     </Link>
   );
