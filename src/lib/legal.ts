@@ -28,7 +28,7 @@ function parseFrontmatter(fileContent: string) {
   frontMatterLines.forEach((line) => {
     const [key, ...valueArr] = line.split(": ");
     let value = valueArr.join(": ").trim();
-    value = value.replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
+    value = value.replace(/^['"](.*)['"]$/, "$1");
     metadata[key.trim() as keyof Post] = value;
   });
 
@@ -45,11 +45,7 @@ export async function markdownToHTML(markdown: string) {
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypePrettyCode, {
-      // https://rehype-pretty.pages.dev/#usage
-      theme: {
-        light: "min-dark",
-        dark: "min-dark",
-      },
+      theme: { light: "min-dark", dark: "min-dark" },
       keepBackground: false,
     })
     .use(rehypeStringify)
@@ -58,14 +54,17 @@ export async function markdownToHTML(markdown: string) {
   return p.toString();
 }
 
-export async function getLegal(slug: string) {
-  const filePath = path.join("legal", `${slug}.mdx`);
+export async function getLegal(slug: string, lang: string) {
+  const filePath = path.join("legal", lang, `${slug}.mdx`);
   const source = fs.readFileSync(filePath, "utf-8");
+
   const { content: rawContent, data: metadata } = parseFrontmatter(source);
   const content = await markdownToHTML(rawContent);
-  const defaultImage = `${siteConfig.url}/en/og?title=${encodeURIComponent(
+
+  const defaultImage = `${siteConfig.url}/${lang}/og?title=${encodeURIComponent(
     metadata.title
   )}`;
+
   return {
     source: content,
     metadata: {
@@ -76,21 +75,19 @@ export async function getLegal(slug: string) {
   };
 }
 
-async function getAllLegal(dir: string) {
+async function getAllLegal(dir: string, lang: string) {
   const mdxFiles = getMDXFiles(dir);
+
   return Promise.all(
     mdxFiles.map(async (file) => {
-      const slug = path.basename(file, path.extname(file));
-      const { metadata, source } = await getLegal(slug);
-      return {
-        ...metadata,
-        slug,
-        source,
-      };
+      const slug = path.basename(file, ".mdx");
+      const { metadata, source } = await getLegal(slug, lang);
+      return { ...metadata, slug, source };
     })
   );
 }
 
-export async function getLegalPosts() {
-  return getAllLegal(path.join(process.cwd(), "legal"));
+export async function getLegalPosts(lang: string) {
+  const dir = path.join(process.cwd(), "legal", lang);
+  return getAllLegal(dir, lang);
 }

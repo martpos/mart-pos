@@ -2,8 +2,15 @@ import { getLegalPosts } from "@/lib/legal";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import LegalCard from "./_components/legal-card";
 
-export default async function Blog() {
-  const allPosts = await getLegalPosts();
+export default async function LegalPage({
+  params,
+}: {
+  params: Promise<{
+    lang: string;
+  }>;
+}) {
+  const { lang } = await params;
+  const allPosts = await getLegalPosts(lang);
 
   const articles = await Promise.all(
     allPosts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))

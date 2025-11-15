@@ -1,6 +1,7 @@
 /* eslint-disable prefer-const */
 import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { getLegal } from "@/lib/legal";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
@@ -14,10 +15,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{
     slug: string;
+    lang: string;
   }>;
 }): Promise<Metadata | undefined> {
   const allParams = await params;
-  let post = await getLegal(allParams.slug);
+  let post = await getLegal(allParams.slug, allParams.lang);
   let {
     title,
     publishedAt: publishedTime,
@@ -54,11 +56,11 @@ export default async function Blog({
 }: {
   params: Promise<{
     slug: string;
+    lang: string;
   }>;
 }) {
   const allParams = await params;
-  let post = await getLegal(allParams.slug);
-  console.log("HOLA", post.metadata.image);
+  let post = await getLegal(allParams.slug, allParams.lang);
   if (!post) {
     notFound();
   }
@@ -95,14 +97,15 @@ export default async function Blog({
         >
           {post.metadata.image && (
             <div className="mb-8">
-              <Image
-                priority
-                width={1920}
-                height={1080}
-                src={post.metadata.image}
-                alt={post.metadata.title}
-                className="w-full h-auto rounded-lg border shadow-md"
-              />
+              <AspectRatio ratio={16 / 9} className="bg-muted rounded-lg">
+                <Image
+                  width={1920}
+                  height={1080}
+                  src={post.metadata.image}
+                  alt={post.metadata.title}
+                  className="w-full h-auto object-cover aspect-video rounded-lg border shadow-md"
+                />
+              </AspectRatio>
             </div>
           )}
         </Suspense>
@@ -131,7 +134,7 @@ export default async function Blog({
           />
         </div>
         <article
-          className="prose dark:prose-invert mx-auto max-w-full"
+          className=" mx-auto max-w-full"
           dangerouslySetInnerHTML={{ __html: post.source }}
         ></article>
       </div>

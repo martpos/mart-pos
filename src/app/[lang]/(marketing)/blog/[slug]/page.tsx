@@ -1,6 +1,7 @@
 /* eslint-disable prefer-const */
 import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { getPost } from "@/lib/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
@@ -95,13 +96,15 @@ export default async function Blog({
         >
           {post.metadata.image && (
             <div className="mb-8">
-              <Image
-                width={1920}
-                height={1080}
-                src={post.metadata.image}
-                alt={post.metadata.title}
-                className="w-full h-auto rounded-lg border shadow-md"
-              />
+              <AspectRatio ratio={16 / 9} className="bg-muted rounded-lg">
+                <Image
+                  width={1920}
+                  height={1080}
+                  src={post.metadata.image}
+                  alt={post.metadata.title}
+                  className="w-full h-auto object-cover aspect-video rounded-lg border shadow-md"
+                />
+              </AspectRatio>
             </div>
           )}
         </Suspense>
