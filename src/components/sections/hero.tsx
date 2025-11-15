@@ -44,10 +44,6 @@ function HeroTitles() {
         transition={{ duration: 1, ease, staggerChildren: 0.2 }}
       >
         {[t("titles.line1"), t("titles.line2")].map((text, index) => {
-          const parts = text.includes("minutos")
-            ? text.split("minutos")
-            : [text];
-
           return (
             <motion.span
               key={index}
@@ -62,15 +58,7 @@ function HeroTitles() {
                 ease,
               }}
             >
-              {parts.length > 1 ? (
-                <>
-                  {parts[0]}
-                  <LineShadowText>complicaciones</LineShadowText>
-                  {parts[1]}
-                </>
-              ) : (
-                text
-              )}
+              {text}
             </motion.span>
           );
         })}
@@ -101,10 +89,12 @@ function HeroCTA() {
         <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full flex gap-4 justify-center items-center">
             <Button size={"lg"} asChild>
-              <Link href={"/signup?plan=trial"}>Start Free Trial</Link>
+              <Link href="/signup?plan=trial">
+                {toastT("buttons.startTrial")}
+              </Link>
             </Button>
             <Button size={"lg"} variant={"secondary"}>
-              <Link href={"/login"}>Login</Link>
+              <Link href="/login">{toastT("buttons.login")}</Link>
             </Button>
           </div>
         </div>

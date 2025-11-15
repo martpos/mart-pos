@@ -15,6 +15,7 @@ import { BorderBeam } from "../ui/border-beam";
 import type { User } from "@supabase/supabase-js";
 import { useQueryState } from "nuqs";
 import { getPlans } from "@/lib/getPlans";
+import { useTranslation } from "react-i18next";
 
 interface SubscriptionData {
   plan_name: string;
@@ -32,6 +33,7 @@ export default function PricingSection() {
   const { isDesktop } = useWindowSize();
   const supabase = createClient();
   const router = useRouter();
+  const { t } = useTranslation("landing");
 
   const handleToggle = () => setIsMonthly(isMonthly === "true" ? null : "true");
 
@@ -87,18 +89,18 @@ export default function PricingSection() {
   const plans = getPlans().filter((p) => p.name !== "free");
 
   const getButtonText = (planId: string) => {
-    if (!user) return "Get Started";
+    if (!user) return t("pricing.buttons.getStarted");
 
     if (subscription?.plan_name?.toLowerCase() === planId) {
       return subscription.status === "trialing"
-        ? "Manage Trial"
-        : "Go to Billing";
+        ? t("pricing.buttons.manageTrial")
+        : t("pricing.buttons.goToBilling");
     }
 
-    if (planId === "pro" && !subscription?.trial_end) return "Start Free Trial";
-    if (planId === "pro" && subscription?.trial_end) return "Upgrade Plan";
+    if (planId === "pro" && !subscription?.trial_end)
+      return t("pricing.buttons.startTrial");
 
-    return "Upgrade Plan";
+    return t("pricing.buttons.upgrade");
   };
 
   const isTrialActive =
@@ -107,15 +109,17 @@ export default function PricingSection() {
     new Date(subscription.trial_end) > new Date();
 
   return (
-    <Section title="Pricing" subtitle="Choose the plan that's right for you">
+    <Section title={t("pricing.title")} subtitle={t("pricing.subtitle")}>
       <div className="flex justify-center mb-10">
-        <span className="mr-2">Monthly</span>
+        <span className="mr-2">{t("pricing.toggle.monthly")}</span>
+
         <label className="relative inline-flex items-center cursor-pointer">
           <Label>
             <Switch checked={!isMonthly} onCheckedChange={handleToggle} />
           </Label>
         </label>
-        <span className="ml-2">Yearly 20% OFF</span>
+
+        <span className="ml-2">{t("pricing.toggle.yearly")}</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
@@ -170,82 +174,115 @@ export default function PricingSection() {
                       ? `$${plan.monthly_price}`
                       : `$${plan.yearly_price}`}
                   </span>
+
                   <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
-                    / {isMonthly ? "month" : "year"}
+                    /{" "}
+                    {isMonthly
+                      ? t("pricing.duration.month")
+                      : t("pricing.duration.year")}
                   </span>
                 </p>
 
-                {/* 🧮 Mostrar precio equivalente mensual si es anual */}
+                {/* 🧮 Equivalente mensual */}
                 {!isMonthly && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    ≈ ${monthlyEquivalent} / month
+                    {t("pricing.duration.monthlyEquivalent", {
+                      value: monthlyEquivalent,
+                    })}
                   </p>
                 )}
 
+                {/* 📌 Billed */}
                 <p className="text-xs leading-5 text-muted-foreground mt-1">
-                  {isMonthly ? "billed monthly" : "billed annually"}
+                  {isMonthly
+                    ? t("pricing.billing.monthly")
+                    : t("pricing.billing.annually")}
                 </p>
 
                 {/* Lista de features */}
                 <ul className="mt-5 gap-2 text-start flex flex-col text-sm">
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
-                    Up to {plan.max_stores} Stores
+                    {t("pricing.features.stores", {
+                      value: plan.max_stores,
+                    })}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
-                    Up to {plan.max_cash_registers} Cash Registers
+                    {t("pricing.features.registers", {
+                      value: plan.max_cash_registers,
+                    })}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
-                    Up to {plan.max_employees} Employees
+                    {t("pricing.features.employees", {
+                      value: plan.max_employees,
+                    })}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
-                    Up to {plan.max_categories} Categories
+                    {t("pricing.features.categories", {
+                      value: plan.max_categories,
+                    })}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
+
                     {plan.max_products
-                      ? `Up to ${plan.max_products} Products`
-                      : "Unlimited Products"}
+                      ? t("pricing.features.products", {
+                          value: plan.max_products,
+                        })
+                      : t("pricing.features.products_unlimited")}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
                     {plan.max_stock_movements
-                      ? `Up to ${plan.max_stock_movements} Stock Movements`
-                      : "Unlimited Stock Movements"}
+                      ? t("pricing.features.stockMovements", {
+                          value: plan.max_stock_movements,
+                        })
+                      : t("pricing.features.stockMovements_unlimited")}
                   </li>
+
                   <li>
                     <Check className="inline mr-2 h-4 w-4 text-primary" />
                     {plan.max_sales_per_month
-                      ? `Up to ${plan.max_sales_per_month} Sales / Month`
-                      : "Unlimited Sales"}
+                      ? t("pricing.features.sales", {
+                          value: plan.max_sales_per_month,
+                        })
+                      : t("pricing.features.sales_unlimited")}
                   </li>
 
                   {/* 🎨 Features visuales */}
                   {plan.employee_photo && (
                     <li>
                       <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      Employee photo upload
+                      {t("pricing.features.employeePhoto")}
                     </li>
                   )}
+
                   {plan.product_image && (
                     <li>
                       <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      Product image gallery
+                      {t("pricing.features.productImage")}
                     </li>
                   )}
+
                   {plan.employee_cards && (
                     <li>
                       <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      Employee ID cards (QR)
+                      {t("pricing.features.employeeCards")}
                     </li>
                   )}
+
                   {plan.watermark_free_receipts && (
                     <li>
                       <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      Receipts without watermark
+                      {t("pricing.features.watermarkFreeReceipts")}
                     </li>
                   )}
                 </ul>
@@ -266,7 +303,7 @@ export default function PricingSection() {
 
                 {isTrialActive && plan.name === "pro" && (
                   <p className="mt-2 text-xs text-green-500">
-                    Your free trial is currently active.
+                    {t("pricing.trial.active")}
                   </p>
                 )}
 

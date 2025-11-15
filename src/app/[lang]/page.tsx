@@ -34,13 +34,10 @@ export default async function Home({
       <Header />
       <div className="overflow-x-hidden">
         <Hero />
-        {/* <Logos /> */}
         <Problem />
         <Solution />
         <HowItWorks />
-        {/* <TestimonialsCarousel /> */}
         <Features />
-        {/* <Testimonials /> */}
         <Suspense fallback={<>cargando</>}>
           <PricingSection />
         </Suspense>

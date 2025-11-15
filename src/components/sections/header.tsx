@@ -9,9 +9,11 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
+import { useTranslation } from "react-i18next";
 
 export default function Header() {
   const [addBorder, setAddBorder] = useState(false);
+  const { t } = useTranslation("landing", { keyPrefix: "header" });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,13 +34,13 @@ export default function Header() {
   return (
     <header
       className={cn(
-        "sticky w-full top-0 z-20 py-2 transition-all bg-background/0 backdrop-blur-none",
+        "sticky w-full top-0 z-20 py-2 h-16 flex items-center justify-between transition-all bg-background/0 backdrop-blur-none",
         {
-          "bg-background/60 transition-all backdrop-blur-lg": addBorder,
+          "bg-background/50 transition-all backdrop-blur-sm": addBorder,
         }
       )}
     >
-      <div className="flex px-3 md:px-22 justify-between items-center">
+      <div className="flex w-full px-3 md:px-22 justify-between items-center">
         <Link
           href="/"
           title="brand-logo"
@@ -55,11 +57,11 @@ export default function Header() {
             </nav> */}
 
             <div className="gap-2 flex">
-              <Button variant={"secondary"} asChild>
-                <Link href={"/signup"}>Try It Now</Link>
+              <Button size={"lg"} variant={"secondary"} asChild>
+                <Link href={"/signup"}>{t("buttons.tryItNow")}</Link>
               </Button>
-              <Button asChild>
-                <Link href={"/login"}>Login</Link>
+              <Button size={"lg"} asChild>
+                <Link href={"/login"}>{t("buttons.login")}</Link>
               </Button>
             </div>
           </div>

@@ -4,134 +4,205 @@
       "text": "Presentamos Mart POS"
     },
     "titles": {
-      "line1": "Tu tienda bajo control.",
-      "line2": "En minutos."
+      "line1": "Simplifica tus ventas.",
+      "line2": "Impulsa tu negocio."
     },
-    "description": "Mart POS te ayuda a vender más y trabajar menos. Lleva tus ventas, productos e inventario desde cualquier lugar.",
+    "description": "Mart POS te ayuda a vender más y administrar menos. Controla ventas, inventario y productos desde cualquier lugar.",
+    "buttons": {
+      "startTrial": "Iniciar prueba gratuita",
+      "login": "Iniciar sesión"
+    },
     "form": {
       "placeholder": "Ingresa tu correo electrónico",
       "button": {
-        "default": "Quiero probarlo ahora",
-        "loading": "Uniendo..."
+        "default": "Obtener acceso anticipado",
+        "loading": "Registrando..."
       },
-      "success": "¡Te has unido a la lista de espera con éxito!",
+      "success": "¡Te has unido exitosamente a la lista de espera!",
       "already": "Ya estás en la lista de espera.",
-      "error": "Ocurrió un error al unirte a la lista de espera.",
-      "invalid_email": "Por favor ingresa un correo electrónico válido"
+      "error": "Hubo un error al unirte a la lista de espera.",
+      "invalid_email": "Por favor ingresa un correo válido"
     },
-    "footer_note": "Prueba gratis por 14 días. No necesitas tarjeta de crédito.",
-    "image_alt": "Panel de control"
+    "footer_note": "Prueba gratuita de 14 días. No necesitas tarjeta de crédito.",
+    "image_alt": "Vista previa del panel"
   },
   "problem": {
-    "title": "¿Por qué los POS tradicionales ya no funcionan?",
-    "subtitle": "Los problemas que afectan tus ventas y operación",
-    "description": "La mayoría de sistemas POS están desactualizados, son rígidos o demasiado técnicos. Aquí te mostramos los errores más comunes y cómo Mart POS los resuelve desde el primer día.",
+    "title": "Por qué los sistemas POS tradicionales ya no funcionan",
+    "subtitle": "Los problemas que afectan tus ventas y operaciones",
+    "description": "La mayoría de sistemas POS son antiguos, rígidos o demasiado técnicos. Estos son los problemas más comunes — y cómo Mart POS los soluciona desde el primer día.",
     "problems": [
       {
-        "title": "Instalación y configuración complicadas",
-        "description": "Muchos POS requieren técnicos, instalaciones locales o hardware específico. Mart POS funciona 100% en la nube — listo para usar desde cualquier dispositivo."
+        "title": "Instalación complicada y costosa",
+        "description": "Muchos POS requieren técnicos, instalaciones físicas o hardware especial. Mart POS es 100% en la nube: listo para usar en cualquier dispositivo al instante."
       },
       {
-        "title": "No se adapta a tu tipo de producto",
-        "description": "La mayoría de sistemas POS no entienden que vendes por peso, cajas o variantes. Mart POS se adapta a productos estándar, a granel, unit/box o con tallas y colores."
+        "title": "No se adaptan a tu tipo de productos",
+        "description": "La mayoría no soportan ventas por peso, paquetes o variantes. Mart POS se adapta a productos estándar, ventas al peso, unidad/caja y variantes como talla o color."
       },
       {
-        "title": "Sin sincronización entre dispositivos o sucursales",
-        "description": "Los cambios no se reflejan en tiempo real, causando errores de inventario y ventas. Mart POS sincroniza todo automáticamente en la nube, en todas tus tiendas."
+        "title": "Sin sincronización en tiempo real",
+        "description": "Los cambios no se actualizan al instante, generando errores en inventario y ventas. Mart POS sincroniza todo automáticamente en la nube en todas tus tiendas."
       }
     ]
   },
+
   "solution": {
-    "title": "Tu tienda, en control total",
+    "title": "Tu tienda, completamente bajo control",
     "subtitle": "Un sistema flexible, listo en minutos",
-    "description": "Mart POS simplifica tu operación desde el primer día. Sin instalaciones complicadas, sin técnicos, y con todo lo que necesitas para vender, controlar tu inventario y crecer.",
+    "description": "Mart POS simplifica tu operación desde el primer día. Sin instalaciones complicadas, sin técnicos, con todo lo que necesitas para vender, manejar inventario y crecer.",
     "features": [
       {
-        "title": "Activa tu sistema en minutos",
-        "description": "Mart POS no necesita técnicos ni instalaciones complicadas. Desde que creas tu cuenta puedes empezar a vender, controlar inventario y gestionar tu tienda, todo desde el navegador."
+        "title": "Comienza en minutos",
+        "description": "No necesitas técnicos ni instalaciones complejas. Crea tu cuenta y empieza a vender, administrar tu inventario y operar tu tienda directamente desde el navegador."
       },
       {
         "title": "Todo sincronizado en tiempo real",
-        "description": "Cuando actualizas productos, precios o inventario desde una caja, se refleja en todas. Mart POS mantiene tus tiendas y dispositivos perfectamente conectados sin esfuerzo."
+        "description": "Actualiza productos, precios o inventario y se reflejará al instante en todas tus cajas y dispositivos. Sincronización automática sin esfuerzo."
       },
       {
-        "title": "Productos a tu manera",
-        "description": "No importa si vendes por unidad, en paquetes, por peso o con variantes como talla o color. Mart POS tiene estructuras listas para adaptarse a tu inventario real."
+        "title": "Productos como tú los vendes",
+        "description": "Unidad, paquetes, peso, variantes… Mart POS se ajusta a la forma real en que manejas tu inventario."
       },
       {
-        "title": "Funciona para cualquier tipo de tienda",
-        "description": "Ya sea que vendas ropa, comida, repuestos o herramientas, Mart POS se adapta a tu operación. Puedes tener varias sucursales, gestionar usuarios y ver reportes en tiempo real."
+        "title": "Funciona para cualquier tipo de negocio",
+        "description": "Ropa, alimentos, repuestos, herramientas… Mart POS se adapta a tu operación. Administra sucursales, usuarios y obtén reportes en tiempo real."
       }
     ]
   },
+
   "how-it-works": {
-    "title": "Empieza a vender hoy mismo",
-    "subtitle": "Solo necesitas 3 pasos",
-    "description": "Con Mart POS no hay entrenamientos largos ni instalaciones complejas. Solo crea tu cuenta, configura tu tienda y empieza a facturar.",
+    "title": "Empieza a vender hoy",
+    "subtitle": "Solo 3 pasos sencillos",
+    "description": "Con Mart POS no necesitas capacitaciones largas ni configuraciones complejas. Simplemente crea tu cuenta, configura tu tienda y comienza a vender.",
     "0": {
       "title": "1. Crea tu inventario",
-      "content": "Agrega todos tus productos en minutos. Mart POS permite registrar precios, stock, variantes y tipos especiales como productos a granel o por cajas, sin complicaciones.",
+      "content": "Agrega tus productos en minutos. Registra precios, stock, variantes y tipos especiales como granel o paquetes, sin complicaciones.",
       "imageAlt": "Ilustración de inventario"
     },
     "1": {
       "title": "2. Activa tu caja registradora",
-      "content": "Configura tu primera caja de ventas y vincúlala al inventario. Puedes tener varias cajas funcionando al mismo tiempo, todas conectadas en la nube y sin errores de sincronización.",
+      "content": "Configura tu primera caja y conéctala a tu inventario. Usa varias cajas a la vez, todas sincronizadas en la nube.",
       "imageAlt": "Ilustración de caja registradora"
     },
     "2": {
-      "title": "3. Comienza a vender al instante",
-      "content": "Accede a la interfaz de ventas desde cualquier dispositivo. Busca, escanea y vende tus productos fácilmente. Todo está diseñado para ser rápido, claro y sin curva de aprendizaje.",
+      "title": "3. Empieza a vender al instante",
+      "content": "Accede a la interfaz de ventas desde cualquier dispositivo. Busca, escanea y cobra fácilmente. Rápido, intuitivo y sin curva de aprendizaje.",
       "imageAlt": "Ilustración de punto de venta"
     }
   },
+
   "features": {
-    "title": "Funciones principales",
-    "subtitle": "Todo lo que necesitas para gestionar tu tienda con facilidad",
+    "title": "Características principales",
+    "subtitle": "Todo lo que necesitas para administrar tu tienda",
     "0": {
-      "title": "Inventario que se adapta a tu forma de vender",
-      "content": "Registra productos por unidad, peso, volumen o en paquetes. Ideal para tiendas de alimentos, ferreterías y más."
+      "title": "Inventario adaptado a tu forma de vender",
+      "content": "Agrega productos por unidad, peso, volumen o paquetes. Ideal para tiendas, supermercados, ferreterías y más."
     },
     "1": {
       "title": "Actualizaciones en tiempo real",
-      "content": "Cambia un precio o agrega stock desde un dispositivo y se sincroniza al instante en todas tus cajas y tiendas."
+      "content": "Modifica precios, stock o productos desde cualquier dispositivo y se sincronizará al instante."
     },
     "2": {
       "title": "Cajas conectadas a tu inventario",
-      "content": "Crea múltiples cajas registradoras y asígnales inventarios específicos. Ideal para controlar mejor tus puntos de venta."
+      "content": "Configura múltiples cajas y asigna inventarios específicos. Perfecto para manejar mejor tus puntos de venta."
     },
     "3": {
-      "title": "Todo en la nube, sin complicaciones",
-      "content": "Accede desde cualquier lugar, sin instalaciones locales ni servidores. Solo necesitas conexión a internet."
+      "title": "100% en la nube",
+      "content": "Accede desde cualquier lugar sin instalaciones locales, servidores ni complicaciones."
     }
   },
+
+  "pricing": {
+    "title": "Planes y precios",
+    "subtitle": "Elige el plan ideal para tu negocio",
+
+    "toggle": {
+      "monthly": "Mensual",
+      "yearly": "Anual 20% OFF"
+    },
+
+    "duration": {
+      "month": "mes",
+      "year": "año",
+      "monthlyEquivalent": "≈ {{value}} / mes"
+    },
+
+    "billing": {
+      "monthly": "facturado mensualmente",
+      "annually": "facturado anualmente"
+    },
+
+    "buttons": {
+      "getStarted": "Comenzar",
+      "manageTrial": "Administrar prueba",
+      "goToBilling": "Ir a facturación",
+      "startTrial": "Iniciar prueba gratuita",
+      "upgrade": "Actualizar plan"
+    },
+
+    "trial": {
+      "active": "Tu prueba gratuita está activa."
+    },
+
+    "features": {
+      "stores": "Hasta {{value}} tiendas",
+      "registers": "Hasta {{value}} cajas registradoras",
+      "employees": "Hasta {{value}} empleados",
+      "categories": "Hasta {{value}} categorías",
+
+      "products": "Hasta {{value}} productos",
+      "products_unlimited": "Productos ilimitados",
+
+      "stockMovements": "Hasta {{value}} movimientos de inventario",
+      "stockMovements_unlimited": "Movimientos ilimitados",
+
+      "sales": "Hasta {{value}} ventas por mes",
+      "sales_unlimited": "Ventas ilimitadas",
+
+      "employeePhoto": "Fotos de empleados",
+      "productImage": "Galería de imágenes de productos",
+      "employeeCards": "Tarjetas de empleado con QR",
+      "watermarkFreeReceipts": "Recibos sin marca de agua"
+    }
+  },
+
   "testimonial": {
     "title": "Opinión destacada",
-    "subtitle": "Lo que dicen nuestros clientes",
+    "subtitle": "Lo que dicen nuestros primeros usuarios",
     "0": {
-      "quote": "Estamos construyendo Mart POS pensando en los pequeños negocios: simple, flexible y diseñado para adaptarse a la forma real en que trabajas. Los primeros usuarios están ayudando a dar forma al futuro del punto de venta.",
-      "author": "Próximamente",
-      "role": "Futuro usuario de Mart POS",
+      "quote": "Mart POS está siendo creado para negocios reales: rápido de implementar, fácil de usar y lo suficientemente flexible para ajustarse a tu forma de trabajar.",
+      "author": "Muy pronto",
+      "role": "Primer usuario de Mart POS",
       "company": "Mart POS"
     }
   },
+
   "cta": {
-    "title": "Accede antes que nadie a Mart POS",
-    "subtitle": "Forma parte de nuestra lista exclusiva de acceso anticipado.",
-    "description": "Sé uno de los primeros en probar Mart POS y recibe tips, novedades y funciones antes que todos.",
-    "placeholder": "Ingresa tu correo",
-    "button": "Quiero ser de los primeros",
-    "loading": "Registrando...",
-    "successMessage": "¡Te has unido con éxito a la lista prioritaria!",
-    "alreadyRegistered": "Ya estás en la lista prioritaria.",
-    "errorMessage": "Ocurrió un error al registrarte."
+    "title": "Sé de los primeros en probar Mart POS",
+    "subtitle": "Únete a nuestra lista exclusiva de acceso anticipado.",
+    "description": "Recibe acceso anticipado, novedades del producto y consejos antes que nadie.",
+    "buttons": {
+      "startTrial": "Iniciar prueba gratuita",
+      "login": "Iniciar sesión"
+    }
   },
+
   "faq": {
-    "title": "Preguntas Frecuentes",
+    "title": "Preguntas frecuentes",
     "subtitle": "Todo lo que necesitas saber sobre Mart POS",
-    "description": "Aquí están las preguntas más comunes que recibimos sobre Mart POS. Si tienes más, no dudes en contactarnos.",
-    "contact": "Si tienes más preguntas, contáctanos en"
+    "description": "Aquí respondemos las dudas más comunes sobre Mart POS. Si necesitas más ayuda, contáctanos.",
+    "contact": "Si tienes más preguntas, contáctanos en",
+    "footer": {
+      "text": "¿No encontraste lo que buscabas?",
+      "cta": "Habla con nuestro equipo de soporte"
+    }
   },
+
   "header": {
-    "cta": "Unirme Ahora"
+    "cta": "Únete ahora",
+    "buttons": {
+      "tryItNow": "Probar ahora",
+      "login": "Iniciar sesión"
+    }
   }
 }

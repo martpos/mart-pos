@@ -44,9 +44,9 @@ export default async function FAQ({ lang }: { lang: string }) {
         </Accordion>
 
         <p className="text-muted-foreground mt-6 px-8">
-          {"Can't"} find what {"you're"} looking for? Contact our
+          {t("faq.footer.text")}{" "}
           <Link href="#" className="text-primary font-medium hover:underline">
-            customer support team
+            {t("faq.footer.cta")}
           </Link>
         </p>
       </div>

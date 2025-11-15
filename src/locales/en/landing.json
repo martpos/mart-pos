@@ -7,6 +7,10 @@
       "line1": "Simplify sales.",
       "line2": "Empower your business."
     },
+    "buttons": {
+      "startTrial": "Start Free Trial",
+      "login": "Login"
+    },
     "description": "Mart POS helps you sell more and manage less. Track sales, inventory, and products from anywhere.",
     "form": {
       "placeholder": "Enter your email address",
@@ -104,6 +108,60 @@
       "content": "Access your system from anywhere, no local installs or servers needed. Just an internet connection."
     }
   },
+
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Choose the plan that's right for you",
+
+    "toggle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly 20% OFF"
+    },
+
+    "duration": {
+      "month": "month",
+      "year": "year",
+      "monthlyEquivalent": "≈ {{value}} / month"
+    },
+
+    "billing": {
+      "monthly": "billed monthly",
+      "annually": "billed annually"
+    },
+
+    "buttons": {
+      "getStarted": "Get Started",
+      "manageTrial": "Manage Trial",
+      "goToBilling": "Go to Billing",
+      "startTrial": "Start Free Trial",
+      "upgrade": "Upgrade Plan"
+    },
+
+    "trial": {
+      "active": "Your free trial is currently active."
+    },
+
+    "features": {
+      "stores": "Up to {{value}} Stores",
+      "registers": "Up to {{value}} Cash Registers",
+      "employees": "Up to {{value}} Employees",
+      "categories": "Up to {{value}} Categories",
+
+      "products": "Up to {{value}} Products",
+      "products_unlimited": "Unlimited Products",
+
+      "stockMovements": "Up to {{value}} Stock Movements",
+      "stockMovements_unlimited": "Unlimited Stock Movements",
+
+      "sales": "Up to {{value}} Sales / Month",
+      "sales_unlimited": "Unlimited Sales",
+
+      "employeePhoto": "Employee photo upload",
+      "productImage": "Product image gallery",
+      "employeeCards": "Employee ID cards (QR)",
+      "watermarkFreeReceipts": "Receipts without watermark"
+    }
+  },
   "testimonial": {
     "title": "Featured insight",
     "subtitle": "What early users are saying",
@@ -118,20 +176,26 @@
     "title": "Be the first to try Mart POS",
     "subtitle": "Join our exclusive early access list.",
     "description": "Get early access to Mart POS and receive product updates, news, and insider tips before anyone else.",
-    "placeholder": "Enter your email",
-    "button": "Request early access",
-    "loading": "Signing up...",
-    "successMessage": "You're on the early access list!",
-    "alreadyRegistered": "You're already on the list.",
-    "errorMessage": "There was an error signing you up."
+    "buttons": {
+      "startTrial": "Start Free Trial",
+      "login": "Login"
+    }
   },
   "faq": {
     "title": "Frequently Asked Questions",
     "subtitle": "Everything you need to know about Mart POS",
     "description": "Here are the most common questions we receive about Mart POS. If you have more, feel free to reach out to us.",
-    "contact": "If you have more questions, contact us at"
+    "contact": "If you have more questions, contact us at",
+    "footer": {
+      "text": "Can't find what you're looking for?",
+      "cta": "Contact our customer support team"
+    }
   },
   "header": {
-    "cta": "Join Now"
+    "cta": "Únete ahora",
+    "buttons": {
+      "tryItNow": "Try It Now",
+      "login": "Login"
+    }
   }
 }
