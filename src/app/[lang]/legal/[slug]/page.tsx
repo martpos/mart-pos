@@ -134,7 +134,7 @@ export default async function Blog({
           />
         </div>
         <article
-          className=" mx-auto max-w-full"
+          className="prose dark:prose-invert mx-auto max-w-full"
           dangerouslySetInnerHTML={{ __html: post.source }}
         ></article>
       </div>
