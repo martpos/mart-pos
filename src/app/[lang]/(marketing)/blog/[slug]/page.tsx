@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Streamdown } from "streamdown";
 
 export async function generateMetadata({
   params,
@@ -132,10 +133,7 @@ export default async function Blog({
             image={"/author.jpg"}
           />
         </div>
-        <article
-          className="prose dark:prose-invert mx-auto max-w-full"
-          dangerouslySetInnerHTML={{ __html: post.source }}
-        ></article>
+        <Streamdown>{post.source}</Streamdown>
       </div>
       <CtaSection />
     </section>

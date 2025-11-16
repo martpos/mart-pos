@@ -1,6 +1,7 @@
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "tailwindcss";
+@source "../node_modules/streamdown/dist/index.js";
 
 @theme inline {
   --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
