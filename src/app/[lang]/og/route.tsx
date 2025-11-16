@@ -14,6 +14,13 @@ export async function GET(req: NextRequest) {
       new URL("../../../assets/fonts/Inter-SemiBold.ttf", import.meta.url)
     ).then((res) => res.arrayBuffer());
 
+    const productImg = await fetch(`${siteConfig.url}/pos.png`).then((res) =>
+      res.arrayBuffer()
+    );
+    const base64Img = `data:image/png;base64,${Buffer.from(productImg).toString(
+      "base64"
+    )}`;
+
     return new ImageResponse(
       (
         <div
@@ -40,7 +47,6 @@ export async function GET(req: NextRequest) {
               top: "125px",
             }}
           >
-            {/* Title */}
             <div
               style={{
                 fontSize: "64px",
@@ -53,7 +59,6 @@ export async function GET(req: NextRequest) {
               {postTitle}
             </div>
 
-            {/* Name of sale */}
             <div
               style={{
                 fontSize: "16px",
@@ -66,16 +71,16 @@ export async function GET(req: NextRequest) {
             </div>
           </div>
 
-          {/* Background image or product*/}
-          <img
-            src={`${siteConfig.url}/pos.png`}
-            width={900}
-            alt="Preview"
+          {/* Background block instead of img */}
+          <div
             style={{
               position: "relative",
               bottom: -160,
+              width: "1200px",
+              height: "600px",
+              backgroundImage: `url(${base64Img})`,
               border: "4px solid lightgray",
-              background: "lightgray",
+              backgroundColor: "lightgray",
               borderRadius: 20,
             }}
           />

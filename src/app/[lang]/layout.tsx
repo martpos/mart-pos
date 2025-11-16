@@ -107,6 +107,8 @@ export default async function RootLayout({
     "invoice",
     "thermal-ticket",
     "sidebar",
+    "login",
+    "signup",
   ];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";

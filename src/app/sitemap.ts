@@ -2,7 +2,7 @@ import { getBlogPosts } from "@/lib/blog";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+  const baseUrl = "https://martpos.app";
   const now = new Date();
 
   const postsEn = await getBlogPosts("en");

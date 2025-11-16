@@ -6,5 +6,21 @@
     "ogDescription": "Manage sales, inventory, customers, and locations from any device. Mart POS is the system your retail business needs to grow without hassle.",
     "twitterTitle": "Mart POS | Modern Cloud POS for Retail Stores",
     "twitterDescription": "Sell more and work less with a modern POS system. No setup, no limits."
+  },
+  "login": {
+    "title": "Log In | Mart POS",
+    "description": "Access your account and manage sales, inventory, and stores from any device. Mart POS is your fast and easy cloud-based POS system.",
+    "ogTitle": "Access Your Account | Mart POS",
+    "ogDescription": "Log in to manage sales, inventory, employees, and more—all in one modern, flexible POS platform.",
+    "twitterTitle": "Log In | Mart POS",
+    "twitterDescription": "Access your dashboard and run your business with Mart POS, the cloud POS system built to grow with you."
+  },
+  "signup": {
+    "title": "Sign Up | Mart POS",
+    "description": "Create your account and start managing sales, inventory, and stores with Mart POS, the fast and easy cloud-based POS system.",
+    "ogTitle": "Create Your Account | Mart POS",
+    "ogDescription": "Sign up to manage sales, inventory, employees, and more—from any device—with a modern and flexible POS platform.",
+    "twitterTitle": "Sign Up | Mart POS",
+    "twitterDescription": "Create your account and access your Mart POS dashboard, the cloud POS system built to help your business grow."
   }
 }

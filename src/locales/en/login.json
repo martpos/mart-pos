@@ -1,0 +1,32 @@
+{
+  "banner": {
+    "logged_in_as": "You’re logged in as {{email}}",
+    "description": "Access your dashboard or sign out to switch accounts.",
+    "go_to_pos": "Go to POS",
+    "sign_out": "Sign out",
+    "signed_out": "Signed out",
+    "signed_out_desc": "You’ve been logged out successfully.",
+    "close_banner": "Close banner"
+  },
+  "card": {
+    "title": "Welcome back",
+    "description": "Enter your email and password to sign in"
+  },
+  "form": {
+    "email_label": "Email",
+    "email_placeholder": "m@example.com",
+    "password_label": "Password",
+    "password_placeholder": "********",
+    "forgot_password": "Forgot your password?",
+    "button_login": "Login",
+    "button_loading": "Logging in...",
+    "no_account": "Don't have an account?",
+    "sign_up": "Sign up"
+  },
+  "legal": {
+    "tos_prefix": "By clicking continue, you agree to our",
+    "terms": "Terms of Service",
+    "and": "and",
+    "privacy": "Privacy Policy"
+  }
+}

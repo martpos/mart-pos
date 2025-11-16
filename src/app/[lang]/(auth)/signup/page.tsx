@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup, SingUpState } from "./actions";
+import { useTranslation } from "react-i18next";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -26,9 +27,11 @@ const initialState: SingUpState = {
 };
 
 export default function SignUpPage() {
+  const { t } = useTranslation("signup");
   const [state, formAction, isPending] = useActionState(signup, initialState);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [user, setUser] = useState<any>(null);
+
   const navigation = useRouter();
   const supabase = createClient();
   const searchParams = useSearchParams();
@@ -78,6 +81,7 @@ export default function SignUpPage() {
 
   return (
     <div className="grid min-h-svh w-full lg:grid-cols-2">
+      {/* LEFT SIDE FORM */}
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link href="/" className="flex items-center gap-2 font-medium">
@@ -92,52 +96,56 @@ export default function SignUpPage() {
               action={(fd) => {
                 setHasSubmitted(true);
                 if (plan) fd.set("plan", plan);
-
                 formAction(fd);
               }}
               className={cn("flex flex-col gap-6")}
             >
+              {/* HEADER */}
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-semibold">Create new account</h1>
+                <h1 className="text-2xl font-semibold">{t("header.title")}</h1>
                 <p className="text-muted-foreground text-sm text-balance">
-                  Enter your email below to create your account
+                  {t("header.subtitle")}
                 </p>
               </div>
 
+              {/* FORM FIELDS */}
               <div className="grid gap-6">
+                {/* Email */}
                 <div className="grid gap-3">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{t("form.email_label")}</Label>
                   <Input
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="m@example.com"
+                    placeholder={t("form.email_placeholder") || ""}
                     disabled={isPending}
                   />
                 </div>
 
+                {/* Password */}
                 <div className="grid gap-3">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">{t("form.password_label")}</Label>
                   <Input
                     name="password"
                     id="password"
                     type="password"
-                    placeholder="********"
+                    placeholder={t("form.password_placeholder") || ""}
                     minLength={6}
                     required
                     disabled={isPending}
                   />
                 </div>
 
+                {/* BUTTONS */}
                 {plan === "trial" ? (
                   <RainbowButton disabled={isPending}>
                     {isPending ? (
                       <>
                         <Icons.spinner className="h-4 w-4 animate-spin" />
-                        Creating...
+                        {t("form.button_creating")}
                       </>
                     ) : (
-                      "Create Account"
+                      t("form.button_create")
                     )}
                   </RainbowButton>
                 ) : (
@@ -149,23 +157,23 @@ export default function SignUpPage() {
                     {isPending ? (
                       <>
                         <Icons.spinner className="h-4 w-4 animate-spin" />
-                        Creating...
+                        {t("form.button_creating")}
                       </>
                     ) : (
-                      "Create Account"
+                      t("form.button_create")
                     )}
                   </Button>
                 )}
               </div>
 
+              {/* FOOTER */}
               <div className="text-center text-sm">
-                Already have an account?{" "}
+                {t("footer.have_account")}{" "}
                 <Link
                   href="/login"
-                  type="button"
                   className="underline underline-offset-4 hover:text-primary"
                 >
-                  Login
+                  {t("footer.login")}
                 </Link>
               </div>
             </form>
@@ -173,6 +181,7 @@ export default function SignUpPage() {
         </div>
       </div>
 
+      {/* RIGHT SIDE CARD */}
       <div className="bg-neutral-200 dark:bg-neutral-900 flex items-center w-full justify-center relative max-lg:hidden">
         <CometCard className="w-fit relative shadow-none">
           <div
@@ -184,15 +193,18 @@ export default function SignUpPage() {
                 <IconUserFilled className="fill-neutral-500 dark:fill-neutral-700 w-40 h-40" />
               </div>
             </div>
+
             <div className="mt-2 flex flex-shrink-0 items-center justify-between p-4 font-mono text-primary">
               <div className="text-xs">
-                {user ? maskEmail(user.email) : "Your Name"}
+                {user ? maskEmail(user.email) : t("sidebar.your_name")}
               </div>
               <div className="text-xs text-primary opacity-50">
-                {user ? "You" : "Visitor"}
+                {user ? t("sidebar.you") : t("sidebar.visitor")}
               </div>
             </div>
           </div>
+
+          {/* Rainbow animation only for trial */}
           {plan === "trial" && (
             <>
               <BorderBeam

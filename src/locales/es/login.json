@@ -1,0 +1,32 @@
+{
+  "banner": {
+    "logged_in_as": "Estás conectado como {{email}}",
+    "description": "Accede a tu panel o cierra sesión para cambiar de cuenta.",
+    "go_to_pos": "Ir al POS",
+    "sign_out": "Cerrar sesión",
+    "signed_out": "Sesión cerrada",
+    "signed_out_desc": "Has cerrado sesión correctamente.",
+    "close_banner": "Cerrar aviso"
+  },
+  "card": {
+    "title": "Bienvenido de nuevo",
+    "description": "Ingresa tu correo y contraseña para iniciar sesión"
+  },
+  "form": {
+    "email_label": "Correo electrónico",
+    "email_placeholder": "m@ejemplo.com",
+    "password_label": "Contraseña",
+    "password_placeholder": "********",
+    "forgot_password": "¿Olvidaste tu contraseña?",
+    "button_login": "Iniciar sesión",
+    "button_loading": "Iniciando...",
+    "no_account": "¿No tienes una cuenta?",
+    "sign_up": "Regístrate"
+  },
+  "legal": {
+    "tos_prefix": "Al continuar, aceptas nuestros",
+    "terms": "Términos de Servicio",
+    "and": "y",
+    "privacy": "Política de Privacidad"
+  }
+}

@@ -6,5 +6,21 @@
     "ogDescription": "Gestiona ventas, inventario, clientes y sucursales desde cualquier dispositivo. Mart POS es el sistema que tu tienda necesita para crecer sin complicaciones.",
     "twitterTitle": "Mart POS | Sistema de punto de venta en la nube para tiendas físicas",
     "twitterDescription": "Vende más y trabaja menos con un POS moderno. Sin instalaciones, sin límites."
+  },
+  "login": {
+    "title": "Iniciar Sesión | Mart POS",
+    "description": "Accede a tu cuenta y gestiona tus ventas, inventario y tiendas desde cualquier dispositivo. Mart POS es tu sistema POS en la nube, rápido y fácil de usar.",
+    "ogTitle": "Accede a tu cuenta | Mart POS",
+    "ogDescription": "Inicia sesión para administrar ventas, inventario, empleados y más. Todo centralizado en un POS moderno y flexible.",
+    "twitterTitle": "Iniciar Sesión | Mart POS",
+    "twitterDescription": "Accede a tu panel y gestiona tu negocio con Mart POS, el sistema POS en la nube hecho para crecer contigo."
+  },
+  "signup": {
+    "title": "Crear Cuenta | Mart POS",
+    "description": "Crea tu cuenta y comienza a gestionar ventas, inventario y tiendas con Mart POS, el sistema POS en la nube fácil y rápido de usar.",
+    "ogTitle": "Crea tu Cuenta | Mart POS",
+    "ogDescription": "Regístrate y administra ventas, inventario, empleados y más desde cualquier dispositivo con un POS moderno y flexible.",
+    "twitterTitle": "Crear Cuenta | Mart POS",
+    "twitterDescription": "Crea tu cuenta y accede al panel de Mart POS, el sistema POS en la nube diseñado para hacer crecer tu negocio."
   }
 }
