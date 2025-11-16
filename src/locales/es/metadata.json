@@ -1,11 +1,11 @@
 {
   "landing": {
-    "title": "Mart POS | Punto de venta para tiendas físicas en la nube",
-    "description": "Optimiza tu tienda con Mart POS: punto de venta moderno, gestión de inventario en tiempo real, ventas desde cualquier lugar y múltiples sucursales. Sin instalaciones complicadas.",
-    "ogTitle": "Mart POS - Punto de venta moderno y flexible para tiendas físicas",
-    "ogDescription": "Gestiona ventas, inventario, clientes y sucursales desde cualquier dispositivo. Mart POS es el sistema que tu tienda necesita para crecer sin complicaciones.",
-    "twitterTitle": "Mart POS | Sistema de punto de venta en la nube para tiendas físicas",
-    "twitterDescription": "Vende más y trabaja menos con un POS moderno. Sin instalaciones, sin límites."
+    "title": "Mart POS | Punto de venta en la nube para tiendas físicas",
+    "description": "Administra tu tienda con Mart POS: punto de venta moderno, control de inventario en tiempo real, ventas rápidas y soporte para múltiples sucursales. Sin instalaciones ni configuraciones técnicas.",
+    "ogTitle": "Mart POS – Punto de venta moderno para tiendas físicas",
+    "ogDescription": "Controla ventas, inventario, empleados y sucursales desde cualquier dispositivo. Un POS simple, rápido y listo para usar desde el primer día.",
+    "twitterTitle": "Mart POS | POS moderno y fácil de usar para tiendas",
+    "twitterDescription": "Vende más y administra mejor con un sistema de punto de venta en la nube. Rápido, seguro y sin instalaciones."
   },
   "login": {
     "title": "Iniciar Sesión | Mart POS",

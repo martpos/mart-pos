@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const metadata = constructMetadata({
     title: t("landing.title"),
     description: t("landing.description"),
-    image: absoluteUrl(`/${lang}/og`, lang),
+    image: absoluteUrl(`/${lang}/og?title=${t("landing.title")}`, lang),
     lang,
   });
 
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Mart POS",
       images: [
         {
-          url: absoluteUrl(`/${lang}/og`, lang),
+          url: absoluteUrl(`/${lang}/og?title=${t("landing.ogTitle")}`, lang),
           width: 1200,
           height: 630,
           alt: "Mart POS - Dashboard view",
@@ -63,7 +63,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: t("landing.twitterTitle"),
       description: t("landing.twitterDescription"),
-      images: [absoluteUrl(`/${lang}/og`, lang)],
+      images: [
+        absoluteUrl(`/${lang}/og?title=${t("landing.twitterTitle")}`, lang),
+      ],
     },
   };
 }

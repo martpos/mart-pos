@@ -4,14 +4,14 @@
       "text": "Introducing Mart POS"
     },
     "titles": {
-      "line1": "Simplify sales.",
-      "line2": "Empower your business."
+      "line1": "Modern POS",
+      "line2": "Fast, simple, and ready to sell"
     },
+    "description": "Mart POS helps you record sales, manage inventory, track employees, and run all your stores from any browser — no installations required.",
     "buttons": {
       "startTrial": "Start Free Trial",
       "login": "Login"
     },
-    "description": "Mart POS helps you sell more and manage less. Track sales, inventory, and products from anywhere.",
     "form": {
       "placeholder": "Enter your email address",
       "button": {
@@ -23,176 +23,139 @@
       "error": "Something went wrong while joining the waitlist.",
       "invalid_email": "Please enter a valid email address"
     },
-    "footer_note": "Start a 14-day free trial. No credit card required.",
-    "image_alt": "Dashboard preview"
+    "footer_note": "14-day free trial. No credit card required.",
+    "image_alt": "Mart POS dashboard preview"
   },
+
   "problem": {
-    "title": "Why Traditional POS Systems No Longer Work",
-    "subtitle": "The challenges affecting your sales and operations",
-    "description": "Most POS systems are outdated, inflexible, or too technical. Here are the most common pitfalls — and how Mart POS solves them from day one.",
+    "title": "Traditional POS systems no longer work for modern stores",
+    "subtitle": "Too complex, slow, or difficult to use",
+    "description": "Many POS systems are built for restaurants or very specific industries. Mart POS is designed for stores and small businesses that need a clear, simple, and easy-to-use solution.",
     "problems": [
       {
-        "title": "Complicated Setup and Installation",
-        "description": "Many POS systems require technicians, on-site installations, or special hardware. Mart POS is 100% cloud-based ready to use on any device instantly."
+        "title": "Complicated setup",
+        "description": "Most POS systems require technicians, servers, or special hardware. Mart POS works entirely in the cloud — just open your browser and start selling."
       },
       {
-        "title": "Doesn’t Fit Your Product Types",
-        "description": "Most POS systems don’t accommodate sales by weight, packages, or variants. Mart POS adapts to standard items, bulk sales, unit/box, and variants like size and color."
+        "title": "Difficult inventory management",
+        "description": "Older systems make basic tasks like adding products or checking stock unnecessarily hard. Mart POS keeps everything simple, fast, and updated in real time."
       },
       {
-        "title": "No Real-Time Sync Across Devices or Locations",
-        "description": "Changes don’t update in real time, causing inventory and sales errors. Mart POS automatically syncs everything in the cloud across all your stores."
+        "title": "Lack of clarity for staff",
+        "description": "Without clear roles or permissions, mistakes are common. Mart POS includes roles, permissions, and PIN protection for sensitive actions."
       }
     ]
   },
+
   "solution": {
-    "title": "Your store, fully in control",
-    "subtitle": "A flexible system, ready in minutes",
-    "description": "Mart POS simplifies your operation from day one. No complicated installations, no technicians needed, and everything you need to sell, manage inventory, and grow.",
+    "title": "Everything your business needs to run smoothly",
+    "subtitle": "Simple, clear, and designed for stores",
+    "description": "From day one, you’ll have complete control over sales, inventory, employees, and registers — all synced automatically.",
     "features": [
       {
-        "title": "Get started in minutes",
-        "description": "Mart POS requires no technicians or complicated installations. Once you create your account, you can start selling, managing inventory, and running your store — all from your browser."
+        "title": "Organized inventory",
+        "description": "Create products, categories, manage stock, and review the full history of inventory movements."
       },
       {
-        "title": "Everything synced in real-time",
-        "description": "When you update products, prices, or inventory on one register, it instantly reflects on all others. Mart POS keeps your stores and devices perfectly connected without effort."
+        "title": "Fast and secure sales",
+        "description": "Search, scan, and charge in seconds. Print receipts and generate invoices with QR codes for online viewing."
       },
       {
-        "title": "Products your way",
-        "description": "Whether you sell by unit, packages, weight, or variants like size or color, Mart POS offers ready-made structures that fit your real inventory."
+        "title": "Employee management",
+        "description": "Create employees with roles like owner, administrator, and cashier. Enable PIN protection for sensitive operations."
       },
       {
-        "title": "Works for any type of store",
-        "description": "Whether you sell clothing, food, spare parts, or tools, Mart POS adapts to your operation. Manage multiple branches, users, and view real-time reports."
+        "title": "Multiple stores and registers",
+        "description": "Manage several locations, each with their own inventory and synced registers."
       }
     ]
   },
+
   "how-it-works": {
-    "title": "Start Selling Today",
-    "subtitle": "Just 3 Easy Steps",
-    "description": "With Mart POS, no long trainings or complex setups. Just create your account, set up your store, and start ringing sales.",
+    "title": "Start selling today",
+    "subtitle": "Set up your POS in minutes",
+    "description": "Setting up your store and getting started has never been easier.",
     "0": {
-      "title": "1. Create Your Inventory",
-      "content": "Add all your products in minutes. Mart POS lets you register prices, stock, variants, and special types like bulk or boxed products, hassle-free.",
-      "imageAlt": "Inventory illustration"
+      "title": "1. Set up your store",
+      "content": "Add basic information like store name, currency, country, and tax settings — all in one place.",
+      "imageAlt": "Store setup screen"
     },
     "1": {
-      "title": "2. Activate Your Cash Register",
-      "content": "Set up your first sales register and link it to your inventory. You can run multiple registers simultaneously, all cloud-connected with no sync errors.",
-      "imageAlt": "Cash register illustration"
+      "title": "2. Add your products",
+      "content": "Create products, categories, and set your initial stock levels in just a few clicks.",
+      "imageAlt": "Inventory screen"
     },
     "2": {
-      "title": "3. Start Selling Instantly",
-      "content": "Access the sales interface from any device. Search, scan, and sell your products easily. Designed to be fast, clear, and with zero learning curve.",
-      "imageAlt": "Point of sale illustration"
+      "title": "3. Open your register and start selling",
+      "content": "Access the POS, record sales, and generate receipts with QR codes for your customers.",
+      "imageAlt": "Point of sale interface"
     }
   },
+
   "features": {
     "title": "Key Features",
-    "subtitle": "Everything you need to manage your store with ease",
+    "subtitle": "Everything you need to run your business",
     "0": {
-      "title": "Inventory tailored to how you sell",
-      "content": "Add products by unit, weight, volume, or in packages. Perfect for grocery stores, hardware shops, and more."
+      "title": "Complete inventory",
+      "content": "Products, categories, stock adjustments, and full movement history."
     },
     "1": {
-      "title": "Real-time updates",
-      "content": "Change a price or add stock from any device, and it syncs instantly across all your registers and stores."
+      "title": "Employees and roles",
+      "content": "Owner, administrator, and cashier — with clear and controlled permissions."
     },
     "2": {
-      "title": "Registers linked to your inventory",
-      "content": "Set up multiple registers and assign specific inventories. Ideal for better managing your sales points."
+      "title": "Registers and sessions",
+      "content": "Open sessions, protect sensitive actions with PINs, and keep everything logged."
     },
     "3": {
-      "title": "Cloud-based, hassle-free",
-      "content": "Access your system from anywhere, no local installs or servers needed. Just an internet connection."
+      "title": "Fast sales",
+      "content": "Search, scan, charge, and print receipts with QR codes for online access."
     }
+  },
+
+  "roadmap": {
+    "title": "Coming soon",
+    "subtitle": "What we’re building next",
+    "items": [
+      "User profile photo",
+      "Store logo upload",
+      "Employee photos",
+      "Employee ID card with QR"
+    ]
   },
 
   "pricing": {
     "title": "Pricing",
-    "subtitle": "Choose the plan that's right for you",
-
+    "subtitle": "Choose the plan that fits your business",
     "toggle": {
       "monthly": "Monthly",
       "yearly": "Yearly 20% OFF"
-    },
-
-    "duration": {
-      "month": "month",
-      "year": "year",
-      "monthlyEquivalent": "≈ {{value}} / month"
-    },
-
-    "billing": {
-      "monthly": "billed monthly",
-      "annually": "billed annually"
-    },
-
-    "buttons": {
-      "getStarted": "Get Started",
-      "manageTrial": "Manage Trial",
-      "goToBilling": "Go to Billing",
-      "startTrial": "Start Free Trial",
-      "upgrade": "Upgrade Plan"
-    },
-
-    "trial": {
-      "active": "Your free trial is currently active."
-    },
-
-    "features": {
-      "stores": "Up to {{value}} Stores",
-      "registers": "Up to {{value}} Cash Registers",
-      "employees": "Up to {{value}} Employees",
-      "categories": "Up to {{value}} Categories",
-
-      "products": "Up to {{value}} Products",
-      "products_unlimited": "Unlimited Products",
-
-      "stockMovements": "Up to {{value}} Stock Movements",
-      "stockMovements_unlimited": "Unlimited Stock Movements",
-
-      "sales": "Up to {{value}} Sales / Month",
-      "sales_unlimited": "Unlimited Sales",
-
-      "employeePhoto": "Employee photo upload",
-      "productImage": "Product image gallery",
-      "employeeCards": "Employee ID cards (QR)",
-      "watermarkFreeReceipts": "Receipts without watermark"
     }
   },
-  "testimonial": {
-    "title": "Featured insight",
-    "subtitle": "What early users are saying",
-    "0": {
-      "quote": "Mart POS is being built for small businesses: fast to launch, simple to run, and flexible enough to match how you actually work. Our first users are helping shape the future of point-of-sale.",
-      "author": "Coming soon",
-      "role": "Future Mart POS user",
-      "company": "Mart POS"
-    }
-  },
+
   "cta": {
-    "title": "Be the first to try Mart POS",
-    "subtitle": "Join our exclusive early access list.",
-    "description": "Get early access to Mart POS and receive product updates, news, and insider tips before anyone else.",
+    "title": "Be among the first to try Mart POS",
+    "subtitle": "Start free for 14 days",
+    "description": "No credit card, no installation, no hassle.",
     "buttons": {
       "startTrial": "Start Free Trial",
       "login": "Login"
     }
   },
+
   "faq": {
     "title": "Frequently Asked Questions",
     "subtitle": "Everything you need to know about Mart POS",
-    "description": "Here are the most common questions we receive about Mart POS. If you have more, feel free to reach out to us.",
-    "contact": "If you have more questions, contact us at",
+    "description": "We’ve answered the most common questions below.",
+    "contact": "If you need more help, contact us at",
     "footer": {
-      "text": "Can't find what you're looking for?",
-      "cta": "Contact our customer support team"
+      "text": "Didn’t find what you were looking for?",
+      "cta": "Contact support"
     }
   },
+
   "header": {
-    "cta": "Únete ahora",
+    "cta": "Join now",
     "buttons": {
       "tryItNow": "Try It Now",
       "login": "Login"

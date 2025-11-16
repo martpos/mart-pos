@@ -137,7 +137,7 @@ export default function Hero2() {
   return (
     <section id="hero">
       <div className="relative flex w-full justify-center items-center flex-col px-4 md:px-22 pt-20 sm:pt-24 md:pt-20">
-        <div className="h-[45dvh]">
+        <div className="min-h-[45dvh]">
           <HeroTitles />
           <HeroCTA />
         </div>

@@ -1,60 +1,70 @@
 import { Icons } from "@/components/icons";
 
 export const siteConfig = {
-  name: "MART POS",
+  name: "Mart POS",
   description:
-    "Tu punto de venta ideal. listo en minutos. Fácil, rápido y para siempre.",
+    "El punto de venta moderno para tiendas. Simple, rápido y listo para usar desde cualquier navegador.",
   url:
     process.env.NODE_ENV === "production"
       ? "https://martpos.app"
       : "http://localhost:3000",
   keywords: [
-    "MartPOS",
+    "Mart POS",
     "Sistema POS",
-    "Punto de venta para tiendas",
+    "Punto de venta",
+    "POS para tiendas",
     "POS en la nube",
-    "SaaS para tiendas",
-    "Sistema de facturación",
     "Software para negocios",
-    "Gestión de tiendas",
-    "Inventario y ventas",
-    "Caja registradora digital",
+    "Control de inventario",
+    "Caja registradora",
+    "Ventas rápidas",
+    "Sistema de facturación",
     "POS moderno",
-    "POS con control de inventario",
+    "POS multi tienda",
   ],
   links: {
     email: "contact@martpos.app",
-    // twitter: "https://twitter.com/magicuidesign",
-    // discord: "https://discord.gg/87p2vpsat5",
-    // github: "https://github.com/magicuidesign/magicui",
-    // instagram: "https://instagram.com/magicuidesign/",
   },
+
   header: [
     {
       trigger: "Funciones",
       content: {
         main: {
           icon: <Icons.logo className="h-6 w-6" />,
-          title: "Automatización con IA",
+          title: "Todo lo que tu tienda necesita",
           description:
-            "Optimiza tu flujo de trabajo con automatización inteligente.",
-          href: "#",
+            "Funciones esenciales para administrar ventas, inventario, empleados y cajas.",
+          href: "#features",
         },
         items: [
           {
             href: "#",
-            title: "Automatización de tareas",
-            description: "Automatiza tareas repetitivas y ahorra tiempo.",
+            title: "Ventas rápidas",
+            description:
+              "Busca, escanea, cobra y genera comprobantes con QR al instante.",
           },
           {
             href: "#",
-            title: "Optimización de procesos",
-            description: "Mejora tus procesos con análisis impulsados por IA.",
+            title: "Inventario completo",
+            description:
+              "Productos, categorías, stock y movimientos registrados automáticamente.",
           },
           {
             href: "#",
-            title: "Agendamiento inteligente",
-            description: "Programación automática para máxima eficiencia.",
+            title: "Empleados y roles",
+            description:
+              "Propietario, administrador y cajero con permisos definidos.",
+          },
+          {
+            href: "#",
+            title: "Cajas registradoras",
+            description: "Sesiones, control por PIN y operaciones protegidas.",
+          },
+          {
+            href: "#",
+            title: "Múltiples tiendas",
+            description: "Administra varias tiendas desde la misma cuenta.",
           },
         ],
       },
@@ -64,39 +74,21 @@ export const siteConfig = {
       content: {
         items: [
           {
-            title: "Para pequeños negocios",
+            title: "Para tiendas pequeñas",
             href: "#",
-            description:
-              "Soluciones de automatización hechas para empresas en crecimiento.",
+            description: "Todo lo necesario para empezar a vender en minutos.",
           },
           {
-            title: "Empresas",
+            title: "Negocios en crecimiento",
             href: "#",
             description:
-              "Automatización escalable para grandes organizaciones.",
+              "Control de inventario, empleados y cajas para operaciones más grandes.",
           },
           {
-            title: "Desarrolladores",
+            title: "Cadenas y múltiples locales",
             href: "#",
             description:
-              "APIs y herramientas de integración para desarrolladores.",
-          },
-          {
-            title: "Salud",
-            href: "#",
-            description:
-              "Automatización especializada para flujos de trabajo en salud.",
-          },
-          {
-            title: "Finanzas",
-            href: "#",
-            description: "Automatiza procesos financieros con IA.",
-          },
-          {
-            title: "Educación",
-            href: "#",
-            description:
-              "Agiliza tareas administrativas en instituciones educativas.",
+              "Gestiona varias tiendas con sincronización en tiempo real.",
           },
         ],
       },
@@ -106,74 +98,16 @@ export const siteConfig = {
       label: "Blog",
     },
   ],
-  pricing: [
-    {
-      name: "INICIAL",
-      href: "#",
-      price: "$9",
-      period: "mes",
-      yearlyPrice: "$6",
-      features: [
-        "1 Inventario",
-        "1 Caja registradora",
-        "Hasta 1,500 productos",
-        "Reportes de cierre diarios",
-        "Facturación automática",
-        "Control de permisos basado en inventario",
-        "Almacenamiento y sincronización en la nube",
-      ],
-      description: "Ideal para tiendas pequeñas y negocios individuales",
-      buttonText: "Comenzar",
-      isPopular: false,
-    },
-    {
-      name: "CRECER",
-      href: "#",
-      price: "$25",
-      period: "mes",
-      yearlyPrice: "$23",
-      features: [
-        "Hasta 10 Inventarios",
-        "Hasta 5 Cajas registradoras",
-        "Productos ilimitados",
-        "Reportes de cierre diarios",
-        "Facturación automática",
-        "Control de permisos basado en inventario",
-        "Almacenamiento y sincronización en la nube",
-      ],
-      description: "Perfecto para negocios en expansión con mayor volumen",
-      buttonText: "Elegir plan",
-      isPopular: true,
-    },
-    {
-      name: "ESCALAR",
-      href: "#",
-      price: "$49",
-      period: "mes",
-      yearlyPrice: "$47",
-      features: [
-        "Inventarios ilimitados",
-        "Cajas registradoras ilimitadas",
-        "Productos ilimitados",
-        "Reportes de cierre diarios",
-        "Facturación automática",
-        "Control de permisos basado en inventario",
-        "Almacenamiento y sincronización en la nube",
-      ],
-      description: "Diseñado para grandes tiendas o cadenas de alto volumen",
-      buttonText: "Contactar ventas",
-      isPopular: false,
-    },
-  ],
+
   faqs: [
     {
       id: "faq-1",
       question: "¿Qué es Mart POS?",
       answer: (
         <span>
-          Es un sistema de punto de venta moderno y en la nube. Te permite
-          vender, gestionar tu inventario y controlar tu tienda desde cualquier
-          dispositivo, sin instalaciones complicadas ni hardware costoso.
+          Es un sistema de punto de venta moderno en la nube. Te permite vender,
+          controlar inventario y administrar tus tiendas desde cualquier
+          dispositivo, sin instalaciones ni equipos especiales.
         </span>
       ),
     },
@@ -182,20 +116,18 @@ export const siteConfig = {
       question: "¿Cómo empiezo a usarlo?",
       answer: (
         <span>
-          Solo regístrate, carga tus productos, crea una caja registradora y
-          empieza a vender. Todo está diseñado para que puedas comenzar sin
-          ayuda técnica ni capacitación.
+          Crea tu cuenta, agrega tus productos, configura una caja y empieza a
+          vender. Todo está diseñado para funcionar en minutos.
         </span>
       ),
     },
     {
       id: "faq-3",
-      question: "¿Qué tipo de negocios pueden usar Mart POS?",
+      question: "¿Qué tipo de negocios usan Mart POS?",
       answer: (
         <span>
-          Está pensado para tiendas físicas que venden productos: ropa,
-          abarrotes, panaderías, ferreterías, farmacias y más. No es para
-          restaurantes ni servicios.
+          Tiendas de barrio, minimarkets, ropa, papelerías, ferreterías,
+          farmacias, panaderías y cualquier negocio que venda productos físicos.
         </span>
       ),
     },
@@ -204,30 +136,28 @@ export const siteConfig = {
       question: "¿Necesito conocimientos técnicos?",
       answer: (
         <span>
-          No. Mart POS es simple e intuitivo. Lo puede usar cualquier persona
-          desde el primer día, sin ser experto en tecnología.
+          No. Mart POS es muy sencillo de usar: cualquier persona puede
+          dominarlo desde el primer día.
         </span>
       ),
     },
     {
       id: "faq-5",
-      question: "¿Qué tan seguros están mis datos?",
+      question: "¿Mis datos están seguros?",
       answer: (
         <span>
-          Tus datos se almacenan de forma segura en la nube. Todo se sincroniza
-          automáticamente para que accedas desde cualquier lugar con total
-          seguridad.
+          Sí. Tus datos se almacenan de forma segura en la nube y se sincronizan
+          automáticamente en todos tus dispositivos.
         </span>
       ),
     },
     {
       id: "faq-6",
-      question: "¿Funciona sin internet?",
+      question: "¿Necesito internet para usarlo?",
       answer: (
         <span>
-          Mart POS requiere internet para funcionar correctamente. Sin embargo,
-          estamos trabajando en un modo limitado sin conexión para ciertas
-          funciones clave.
+          Sí, Mart POS requiere conexión a internet. Estamos trabajando en un
+          modo limitado sin conexión para funciones clave.
         </span>
       ),
     },
@@ -236,18 +166,18 @@ export const siteConfig = {
       question: "¿Puedo usarlo en varios dispositivos a la vez?",
       answer: (
         <span>
-          Sí. Puedes tener múltiples cajas registradoras funcionando al mismo
+          Sí. Puedes tener varias cajas registradoras funcionando al mismo
           tiempo, todas sincronizadas en tiempo real.
         </span>
       ),
     },
     {
       id: "faq-8",
-      question: "¿Tienen soporte técnico?",
+      question: "¿Ofrecen soporte?",
       answer: (
         <span>
           Sí, ofrecemos soporte por correo y chat para ayudarte cuando lo
-          necesites. Nuestro equipo está listo para asistirte.
+          necesites.
         </span>
       ),
     },
@@ -256,16 +186,11 @@ export const siteConfig = {
   footer: [
     {
       title: "Producto",
-      links: [
-        { href: "/", text: "POS", icon: null },
-        // { href: "#", text: "Precios", icon: null },
-        // { href: "#", text: "Documentación", icon: null },
-      ],
+      links: [{ href: "/", text: "POS", icon: null }],
     },
     {
       title: "Empresa",
       links: [
-        // { href: "#", text: "Sobre nosotros", icon: null },
         { href: "/blog", text: "Blog", icon: null },
         {
           href: "https://www.facebook.com/profile.php?id=61578145828096",
@@ -288,6 +213,5 @@ export const siteConfig = {
 
 export type SiteConfig = typeof siteConfig;
 export type SiteConfigHeader = (typeof siteConfig)["header"][number];
-export type SiteConfigPricing = (typeof siteConfig)["pricing"][number];
 export type SiteConfigFAQ = (typeof siteConfig)["faqs"][number];
 export type SiteConfigFooter = (typeof siteConfig)["footer"][number];
