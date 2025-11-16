@@ -8,6 +8,8 @@ import { passwordReset, passwordResetState } from "./action";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
+
 const initialState: passwordResetState = {
   data: null,
   error: null,
@@ -18,6 +20,7 @@ const initialState: passwordResetState = {
 };
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation("password_reset");
   const [state, formAction, isPending] = useActionState(
     passwordReset,
     initialState
@@ -28,20 +31,18 @@ export default function ResetPasswordPage() {
     if (!hasSubmitted || isPending) return;
 
     if (state.type === "error") {
-      toast.error(state.title, {
-        description: state.message,
-      });
+      toast.error(state.title, { description: state.message });
     }
 
     if (state.type === "success") {
-      toast.success(state.title, {
-        description: state.message,
-      });
+      toast.success(state.title, { description: state.message });
     }
   }, [hasSubmitted, isPending, state.type, state.title, state.message]);
+
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
+        {/* Logo */}
         <Link
           href="/"
           className="flex w-full items-center self-center gap-2 font-medium"
@@ -49,12 +50,16 @@ export default function ResetPasswordPage() {
           <Icons.logo className="w-auto h-[35px]" />
           <Icons.logotipo className="w-auto h-[20px]" />
         </Link>
+
+        {/* Header */}
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">Reset Your Password</h1>
+          <h1 className="text-2xl font-semibold">{t("header.title")}</h1>
           <p className="text-muted-foreground text-sm text-balance">
-            Please enter your email address to receive a password reset link.
+            {t("header.subtitle")}
           </p>
         </div>
+
+        {/* Form */}
         <form
           className="mt-8 space-y-6"
           action={(fd) => {
@@ -65,7 +70,7 @@ export default function ResetPasswordPage() {
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
               <Label htmlFor="email" className="sr-only">
-                Email address
+                {t("form.email_label")}
               </Label>
               <Input
                 id="email"
@@ -73,22 +78,25 @@ export default function ResetPasswordPage() {
                 type="email"
                 autoComplete="email"
                 required
-                placeholder="Enter your email address"
+                placeholder={t("form.email_placeholder") || ""}
               />
             </div>
           </div>
-          <Button className="w-full" type="submit">
-            Send password reset email
+
+          <Button className="w-full" type="submit" disabled={isPending}>
+            {t("form.button_send")}
           </Button>
         </form>
+
+        {/* Footer */}
         <div className="text-center text-sm">
-          Remember your password?{" "}
+          {t("footer.remember")}{" "}
           <Link
             href="/login"
             type="button"
             className="underline underline-offset-4"
           >
-            Login
+            {t("footer.login")}
           </Link>
         </div>
       </div>

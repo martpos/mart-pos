@@ -22,5 +22,21 @@
     "ogDescription": "Sign up to manage sales, inventory, employees, and more—from any device—with a modern and flexible POS platform.",
     "twitterTitle": "Sign Up | Mart POS",
     "twitterDescription": "Create your account and access your Mart POS dashboard, the cloud POS system built to help your business grow."
+  },
+  "reset_password": {
+    "title": "Reset Password | Mart POS",
+    "description": "Reset your account password and regain secure access to your Mart POS dashboard in just a few moments.",
+    "ogTitle": "Reset Your Password | Mart POS",
+    "ogDescription": "Change your password and return to managing sales, inventory, and stores with a secure and modern POS system.",
+    "twitterTitle": "Reset Password | Mart POS",
+    "twitterDescription": "Reset your password and continue running your business with Mart POS, the cloud-based POS platform."
+  },
+  "update_password": {
+    "title": "Update Password | Mart POS",
+    "description": "Update your account password to keep your information secure and continue managing your business without interruptions.",
+    "ogTitle": "Update Your Password | Mart POS",
+    "ogDescription": "Securely update your password and continue managing sales, inventory, and stores with a reliable and modern POS system.",
+    "twitterTitle": "Update Password | Mart POS",
+    "twitterDescription": "Update your password and maintain account security while running your business with Mart POS."
   }
 }

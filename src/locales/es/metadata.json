@@ -22,5 +22,21 @@
     "ogDescription": "Regístrate y administra ventas, inventario, empleados y más desde cualquier dispositivo con un POS moderno y flexible.",
     "twitterTitle": "Crear Cuenta | Mart POS",
     "twitterDescription": "Crea tu cuenta y accede al panel de Mart POS, el sistema POS en la nube diseñado para hacer crecer tu negocio."
+  },
+  "reset_password": {
+    "title": "Restablecer Contraseña | Mart POS",
+    "description": "Restablece la contraseña de tu cuenta y recupera el acceso a tu negocio en Mart POS de manera segura y rápida.",
+    "ogTitle": "Restablece tu Contraseña | Mart POS",
+    "ogDescription": "Cambia tu contraseña y vuelve a acceder a tu panel de ventas, inventarios y tiendas en un POS moderno y seguro.",
+    "twitterTitle": "Restablecer Contraseña | Mart POS",
+    "twitterDescription": "Restablece tu contraseña y continúa administrando tu negocio con Mart POS, el sistema POS en la nube."
+  },
+  "update_password": {
+    "title": "Actualizar Contraseña | Mart POS",
+    "description": "Actualiza la contraseña de tu cuenta para mantener tu información segura y continuar gestionando tu negocio sin interrupciones.",
+    "ogTitle": "Actualiza tu Contraseña | Mart POS",
+    "ogDescription": "Modifica tu contraseña de forma segura y sigue administrando ventas, inventario y tiendas con un POS moderno y confiable.",
+    "twitterTitle": "Actualizar Contraseña | Mart POS",
+    "twitterDescription": "Actualiza tu contraseña y mantén la seguridad de tu cuenta mientras gestionas tu negocio con Mart POS."
   }
 }

@@ -109,6 +109,8 @@ export default async function RootLayout({
     "sidebar",
     "login",
     "signup",
+    "password_reset",
+    "update_password",
   ];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";
