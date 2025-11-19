@@ -2,10 +2,10 @@
   "hero": {
     "pill": { "text": "Introducing Mart POS" },
     "titles": {
-      "line1": "Modern POS",
-      "line2": "Fast, simple, and ready to sell"
+      "line1": "Retail POS System",
+      "line2": "Fast and easy to use"
     },
-    "description": "Mart POS helps you record sales, manage inventory, handle employees, and operate your stores from any browser. No installations required, everything in real time.",
+    "description": "A modern cloud POS to manage sales and inventory in real time. Fast, reliable, and easy to use.",
     "buttons": {
       "startTrial": "Start free trial",
       "login": "Log in"

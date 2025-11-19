@@ -2,10 +2,10 @@
   "hero": {
     "pill": { "text": "Presentamos Mart POS" },
     "titles": {
-      "line1": "POS moderno",
-      "line2": "Rápido, simple y listo para vender"
+      "line1": "Sistema POS para Tiendas",
+      "line2": "Rápido y fácil de usar"
     },
-    "description": "Mart POS te ayuda a registrar ventas, controlar inventario, manejar empleados y administrar tus tiendas desde cualquier navegador. Sin instalaciones y en tiempo real.",
+    "description": "Un POS moderno para gestionar ventas e inventario en tiempo real. Rápido, intuitivo y sencillo de usar.",
     "buttons": {
       "startTrial": "Iniciar prueba gratuita",
       "login": "Iniciar sesión"
