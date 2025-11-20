@@ -5,7 +5,7 @@
   },
   "limit_banner": {
     "title": "Plan limit reached",
-    "owner_message": "You have reached the maximum number of employees allowed by your current plan ({used} of {max}). Update your plan to add more employees.",
+    "owner_message": "You have reached the maximum number of employees allowed by your current plan ({{used}} of {{max}}). Update your plan to add more employees.",
     "update_link": "Upgrade your plan",
     "non_owner_message": "You have reached the maximum number of employees allowed by the current plan ({used} of {max}). Contact the owner if you need to add more employees."
   },
