@@ -5,7 +5,7 @@
   },
   "limit_banner": {
     "title": "Límite del plan alcanzado",
-    "owner_message": "Has alcanzado el máximo de empleados permitidos por tu plan actual ({used} de {max}). Actualiza tu plan para agregar más empleados.",
+    "owner_message": "Has alcanzado el máximo de empleados permitidos por tu plan actual ({{used}} de {{max}}). Actualiza tu plan para agregar más empleados.",
     "update_link": "Actualiza tu plan",
     "non_owner_message": "Has alcanzado el máximo de empleados permitidos por el plan actual ({used} de {max}). Contacta al propietario si deseas agregar más empleados."
   },
