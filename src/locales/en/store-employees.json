@@ -1,0 +1,121 @@
+{
+  "errors": {
+    "store_load_title": "Could not load the store.",
+    "employees_load_title": "Could not load employees."
+  },
+  "limit_banner": {
+    "title": "Plan limit reached",
+    "owner_message": "You have reached the maximum number of employees allowed by your current plan ({used} of {max}). Update your plan to add more employees.",
+    "update_link": "Upgrade your plan",
+    "non_owner_message": "You have reached the maximum number of employees allowed by the current plan ({used} of {max}). Contact the owner if you need to add more employees."
+  },
+  "header": {
+    "title": "Employees",
+    "description": "Manage the users who have access to this store."
+  },
+  "create_button": "+ Create employee",
+  "empty": {
+    "title": "No employees",
+    "description": "There are currently no employees assigned to this store. Start by adding a new one."
+  },
+  "toggle_status": {
+    "activate_title": "Activate employee",
+    "deactivate_title": "Deactivate employee",
+    "activate_description": "Are you sure you want to activate this employee again?",
+    "deactivate_description": "Are you sure you want to deactivate this employee? They will not be able to access the system until reactivated.",
+    "cancel": "Cancel",
+    "processing": "Processing...",
+    "activate_button": "Activate",
+    "deactivate_button": "Deactivate",
+    "success_activate": "Employee activated successfully",
+    "success_deactivate": "Employee deactivated successfully",
+    "error": "Error updating status"
+  },
+  "edit_dialog": {
+    "title": "Edit employee",
+    "description": "Modify the employee's personal information. Only owners can make these changes.",
+    "fields": {
+      "full_name_label": "Full name",
+      "full_name_placeholder": "Employee name",
+      "phone_label": "Primary phone",
+      "phone_placeholder": "+1 555...",
+      "phone2_label": "Secondary phone",
+      "phone2_placeholder": "Optional",
+      "requires_pin_label": "Requires PIN at register",
+      "requires_pin_description": "If enabled, the employee must enter a PIN to open the cash register."
+    },
+    "role_section": {
+      "current_role": "Current role:",
+      "owner": "Full control over the business.",
+      "admin": "Store and inventory management.",
+      "cashier": "Access only to sales and stock for their store."
+    },
+    "button_saving": "Saving...",
+    "button_save": "Save changes",
+    "success": "Employee updated successfully",
+    "error": "Error updating employee"
+  },
+  "create_employee": {
+    "title": "Invite new employee",
+    "subtitle": "Fill out the following fields to invite a new team member.",
+    "fields": {
+      "full_name_label": "Full name",
+      "full_name_placeholder": "e.g., Carla Rodríguez",
+      "email_label": "Email",
+      "email_placeholder": "example@domain.com",
+      "phone_label": "Phone (optional)",
+      "phone_placeholder": "e.g., 0991234567",
+      "role_label": "Role",
+      "role_placeholder": "Select a role",
+      "role_admin": "Administrator",
+      "role_cashier": "Cashier"
+    },
+    "button_inviting": "Inviting...",
+    "button_create": "Create employee",
+    "messages": {
+      "error": "Could not create employee",
+      "unexpected_error": "Unexpected error while creating employee",
+      "success": "Employee created successfully"
+    }
+  },
+  "table": {
+    "columns": {
+      "photo": "",
+      "full_name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Role",
+      "active": "Active",
+      "last_login": "Last login",
+      "created": "Created"
+    },
+    "values": {
+      "none": "None",
+      "yes": "Yes",
+      "no": "No",
+      "never": "Never"
+    },
+    "actions": {
+      "label": "Actions",
+      "edit": "Edit information",
+      "change_role": "Change role",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    }
+  },
+  "change_role": {
+    "title": "Change employee role",
+    "description": "Only the owner can change an employee's role.",
+    "no_change": "The role has not changed.",
+    "error_title": "Could not update role",
+    "success": "Role updated to \"{{role}}\"",
+    "button": {
+      "saving": "Updating...",
+      "default": "Save changes"
+    },
+    "roles": {
+      "admin": "Administrator",
+      "cashier": "Cashier"
+    }
+  }
+}

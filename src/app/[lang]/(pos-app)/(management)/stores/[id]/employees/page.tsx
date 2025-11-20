@@ -16,14 +16,17 @@ import { HeaderSection } from "../components/header-section";
 import { columns } from "./_components/columns";
 import CreateEmployeeModal from "./_components/create-employee-modal";
 import { DataTable } from "./_components/data-table";
+import initTranslations from "@/i18n";
 
 export default async function EmployeesPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
+  const { id: storeId, lang } = await params;
+  const { t } = await initTranslations(lang, ["store-employees"]);
+
   const supabase = await createServer();
-  const { id: storeId } = await params;
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
@@ -33,7 +36,7 @@ export default async function EmployeesPage({
   if (storeError) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
-        <h2 className="font-semibold">No se pudo cargar la tienda.</h2>
+        <h2 className="font-semibold">{t("errors.store_load_title")}</h2>
         <p className="text-sm">{storeError.message}</p>
       </div>
     );
@@ -47,8 +50,6 @@ export default async function EmployeesPage({
     .select("plan_name")
     .single();
 
-  console.log(plan);
-
   const { data: planUsage } = await supabase.rpc("get_plan_usage", {
     p_store_id: storeId,
   });
@@ -56,10 +57,11 @@ export default async function EmployeesPage({
   const planLimits = getPlans().find((p) => p.name === plan?.plan_name);
   const maxEmployees = planLimits?.max_employees ?? 0;
   const usedEmployees = planUsage?.employees ?? 0;
+
   const hasReachedLimit = usedEmployees >= maxEmployees && maxEmployees > 0;
   const canUpgradePlan = singleStore?.current_user_role === "owner";
 
-  // 👥 Obtener empleados
+  // Employees
   const { data: empData, error: empError } = await supabase.rpc(
     "get_store_employees",
     { p_store_id: storeId }
@@ -68,7 +70,7 @@ export default async function EmployeesPage({
   if (empError) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
-        <h2 className="font-semibold">No se pudieron cargar los empleados.</h2>
+        <h2 className="font-semibold">{t("errors.employees_load_title")}</h2>
         <p className="text-sm">{empError.message}</p>
       </div>
     );
@@ -79,7 +81,7 @@ export default async function EmployeesPage({
 
   return (
     <div className="space-y-6">
-      {/* 🚨 Banner de límite de plan */}
+      {/* Banner */}
       {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
@@ -93,62 +95,63 @@ export default async function EmployeesPage({
               canUpgradePlan ? "text-amber-700" : "text-red-700"
             }`}
           />
+
           <div>
-            <p className="font-semibold text-sm">Límite del plan alcanzado</p>
+            <p className="font-semibold text-sm">{t("limit_banner.title")}</p>
+
             {canUpgradePlan ? (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de empleados permitidos por tu plan
-                actual (<b>{usedEmployees}</b> de <b>{maxEmployees}</b>).{" "}
+                {t("limit_banner.owner_message", {
+                  used: usedEmployees,
+                  max: maxEmployees,
+                })}{" "}
                 <Link
                   href="/billing"
                   className="underline font-medium hover:text-amber-900"
                 >
-                  Actualiza tu plan
-                </Link>{" "}
-                para agregar más empleados.
+                  {t("limit_banner.update_link")}
+                </Link>
+                .
               </p>
             ) : (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de empleados permitidos por el plan
-                actual (<b>{usedEmployees}</b> de <b>{maxEmployees}</b>).
-                Contacta al <b>propietario</b> para actualizar el plan si deseas
-                agregar más empleados.
+                {t("limit_banner.non_owner_message", {
+                  used: usedEmployees,
+                  max: maxEmployees,
+                })}
               </p>
             )}
           </div>
         </div>
       )}
 
-      {/* 🧾 Cabecera */}
+      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <HeaderSection
-          title="Empleados"
-          description="Administra los usuarios que tienen acceso a esta tienda."
+          title={t("header.title")}
+          description={t("header.description")}
         />
 
         <CreateEmployeeModal storeId={storeId}>
           <Button size="sm" disabled={hasReachedLimit}>
-            + Crear empleado
+            {t("create_button")}
           </Button>
         </CreateEmployeeModal>
       </div>
 
-      {/* 📋 Tabla o estado vacío */}
+      {/* Table or empty */}
       {hasEmployees ? (
         <DataTable columns={columns} data={employees} />
       ) : (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>No hay empleados</EmptyTitle>
-            <EmptyDescription>
-              Actualmente no hay empleados asignados a esta tienda. Comienza
-              agregando uno nuevo.
-            </EmptyDescription>
+            <EmptyTitle>{t("empty.title")}</EmptyTitle>
+            <EmptyDescription>{t("empty.description")}</EmptyDescription>
           </EmptyHeader>
 
           <EmptyContent>
             <CreateEmployeeModal storeId={storeId}>
-              <Button disabled={hasReachedLimit}>+ Crear empleado</Button>
+              <Button disabled={hasReachedLimit}>{t("create_button")}</Button>
             </CreateEmployeeModal>
           </EmptyContent>
         </Empty>

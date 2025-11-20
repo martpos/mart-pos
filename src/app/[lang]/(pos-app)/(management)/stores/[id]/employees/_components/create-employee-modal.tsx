@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import {
   Dialog,
@@ -34,13 +35,13 @@ import {
 
 import { inviteEmployeeAction } from "../actions";
 
-// 🧩 Esquema de validación
+// Validation schema
 const employeeSchema = z.object({
-  full_name: z.string().min(2, "El nombre es obligatorio"),
-  email: z.string().email("Correo electrónico inválido"),
+  full_name: z.string().min(2),
+  email: z.string().email(),
   phone_number: z
     .string()
-    .regex(/^\d{7,15}$/, "Número de teléfono inválido")
+    .regex(/^\d{7,15}$/, "invalid_phone")
     .optional()
     .or(z.literal("")),
   role: z.enum(["admin", "cashier"]),
@@ -55,6 +56,7 @@ export default function CreateEmployeeModal({
   children: React.ReactNode;
   storeId: string;
 }) {
+  const { t } = useTranslation("store-employees");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -79,9 +81,11 @@ export default function CreateEmployeeModal({
         });
 
         if (result.type === "error") {
-          toast.error(result.message || "No se pudo crear el empleado");
+          toast.error(result.message || t("create_employee.messages.error"));
         } else if (result.type === "success") {
-          toast.success(result.message || "Empleado creado correctamente");
+          toast.success(
+            result.message || t("create_employee.messages.success")
+          );
         } else if (result.type === "warning") {
           toast.warning(result.message);
         } else if (result.type === "info") {
@@ -91,40 +95,45 @@ export default function CreateEmployeeModal({
         setOpen(false);
         form.reset();
       } catch (err: any) {
-        console.log("❌ Error:", err);
-        toast.error("Error inesperado al crear empleado");
+        console.log(err);
+        toast.error(t("create_employee.messages.unexpected_error"));
       }
     });
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
+      {/* Trigger */}
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Invitar nuevo empleado</DialogTitle>
+          <DialogTitle>{t("create_employee.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Completa los siguientes campos para invitar a un nuevo miembro del
-            equipo.
+            {t("create_employee.subtitle")}
           </p>
         </DialogHeader>
 
+        {/* Form */}
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 pt-2"
           >
-            {/* Nombre completo */}
+            {/* Full name */}
             <FormField
               control={form.control}
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre completo</FormLabel>
+                  <FormLabel>
+                    {t("create_employee.fields.full_name_label")}
+                  </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Ej: Carla Rodríguez"
+                      placeholder={t(
+                        "create_employee.fields.full_name_placeholder"
+                      )}
                       {...field}
                       disabled={isPending}
                     />
@@ -134,16 +143,20 @@ export default function CreateEmployeeModal({
               )}
             />
 
-            {/* Correo electrónico */}
+            {/* Email */}
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Correo electrónico</FormLabel>
+                  <FormLabel>
+                    {t("create_employee.fields.email_label")}
+                  </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="ejemplo@correo.com"
+                      placeholder={t(
+                        "create_employee.fields.email_placeholder"
+                      )}
                       {...field}
                       disabled={isPending}
                     />
@@ -153,16 +166,20 @@ export default function CreateEmployeeModal({
               )}
             />
 
-            {/* Teléfono (opcional) */}
+            {/* Phone (optional) */}
             <FormField
               control={form.control}
               name="phone_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Teléfono (opcional)</FormLabel>
+                  <FormLabel>
+                    {t("create_employee.fields.phone_label")}
+                  </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Ej: 0991234567"
+                      placeholder={t(
+                        "create_employee.fields.phone_placeholder"
+                      )}
                       {...field}
                       disabled={isPending}
                     />
@@ -172,13 +189,15 @@ export default function CreateEmployeeModal({
               )}
             />
 
-            {/* Rol */}
+            {/* Role */}
             <FormField
               control={form.control}
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rol</FormLabel>
+                  <FormLabel>
+                    {t("create_employee.fields.role_label")}
+                  </FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -186,12 +205,20 @@ export default function CreateEmployeeModal({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecciona un rol" />
+                        <SelectValue
+                          placeholder={t(
+                            "create_employee.fields.role_placeholder"
+                          )}
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="admin">Administrador</SelectItem>
-                      <SelectItem value="cashier">Cajero</SelectItem>
+                      <SelectItem value="admin">
+                        {t("create_employee.fields.role_admin")}
+                      </SelectItem>
+                      <SelectItem value="cashier">
+                        {t("create_employee.fields.role_cashier")}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -199,10 +226,12 @@ export default function CreateEmployeeModal({
               )}
             />
 
-            {/* Botón */}
+            {/* Submit */}
             <Button type="submit" disabled={isPending} className="w-full">
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isPending ? "Invitando..." : "Crear empleado"}
+              {isPending
+                ? t("create_employee.button_inviting")
+                : t("create_employee.button_create")}
             </Button>
           </form>
         </Form>

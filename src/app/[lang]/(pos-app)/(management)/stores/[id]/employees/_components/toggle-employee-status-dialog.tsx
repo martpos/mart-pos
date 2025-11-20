@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function ToggleEmployeeStatusDialog({
   employee,
@@ -24,6 +25,7 @@ export function ToggleEmployeeStatusDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-employees");
   const supabase = createClient();
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -35,15 +37,16 @@ export function ToggleEmployeeStatusDialog({
       });
 
       if (error) {
-        toast.error("Error al actualizar estado", {
+        toast.error(t("toggle_status.error"), {
           description: error.message,
         });
       } else {
         toast.success(
           employee.is_active
-            ? "Empleado desactivado correctamente"
-            : "Empleado activado correctamente"
+            ? t("toggle_status.success_deactivate")
+            : t("toggle_status.success_activate")
         );
+
         router.refresh();
         onOpenChange(false);
       }
@@ -55,26 +58,31 @@ export function ToggleEmployeeStatusDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {employee.is_active ? "Desactivar empleado" : "Activar empleado"}
+            {employee.is_active
+              ? t("toggle_status.deactivate_title")
+              : t("toggle_status.activate_title")}
           </AlertDialogTitle>
+
           <AlertDialogDescription>
             {employee.is_active
-              ? "¿Seguro que deseas desactivar este empleado? No podrá acceder al sistema hasta ser reactivado."
-              : "¿Seguro que deseas activar nuevamente este empleado?"}
+              ? t("toggle_status.deactivate_description")
+              : t("toggle_status.activate_description")}
           </AlertDialogDescription>
         </AlertDialogHeader>
+
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel>{t("toggle_status.cancel")}</AlertDialogCancel>
+
           <AlertDialogAction
             onClick={handleConfirm}
             disabled={isPending}
             className={employee.is_active ? "bg-red-600 hover:bg-red-700" : ""}
           >
             {isPending
-              ? "Procesando..."
+              ? t("toggle_status.processing")
               : employee.is_active
-                ? "Desactivar"
-                : "Activar"}
+                ? t("toggle_status.deactivate_button")
+                : t("toggle_status.activate_button")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

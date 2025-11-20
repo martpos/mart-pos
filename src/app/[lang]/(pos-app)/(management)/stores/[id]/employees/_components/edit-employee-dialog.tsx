@@ -24,6 +24,7 @@ import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 
 const schema = z.object({
   full_name: z.string().min(2, "Nombre requerido"),
@@ -41,6 +42,7 @@ export function EditEmployeeDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-employees");
   const supabase = createClient();
   const [isPending, startTransition] = useTransition();
 
@@ -66,11 +68,11 @@ export function EditEmployeeDialog({
       });
 
       if (error) {
-        toast.error("Error al actualizar empleado", {
+        toast.error(t("edit_dialog.error"), {
           description: error.message,
         });
       } else {
-        toast.success("Empleado actualizado correctamente");
+        toast.success(t("edit_dialog.success"));
         onOpenChange(false);
       }
     });
@@ -80,11 +82,8 @@ export function EditEmployeeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Editar empleado</DialogTitle>
-          <DialogDescription>
-            Modifica los datos personales del empleado. Solo los propietarios
-            pueden realizar estos cambios.
-          </DialogDescription>
+          <DialogTitle>{t("edit_dialog.title")}</DialogTitle>
+          <DialogDescription>{t("edit_dialog.description")}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -92,58 +91,76 @@ export function EditEmployeeDialog({
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-5 mt-3"
           >
+            {/* Full Name */}
             <FormField
               control={form.control}
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre completo</FormLabel>
+                  <FormLabel>
+                    {t("edit_dialog.fields.full_name_label")}
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="Nombre del empleado" {...field} />
+                    <Input
+                      placeholder={t(
+                        "edit_dialog.fields.full_name_placeholder"
+                      )}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            {/* Phone */}
             <FormField
               control={form.control}
               name="phone_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Teléfono principal</FormLabel>
+                  <FormLabel>{t("edit_dialog.fields.phone_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="+57 300..." {...field} />
+                    <Input
+                      placeholder={t("edit_dialog.fields.phone_placeholder")}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            {/* Second Phone */}
             <FormField
               control={form.control}
               name="second_phone_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Teléfono secundario</FormLabel>
+                  <FormLabel>{t("edit_dialog.fields.phone2_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Opcional" {...field} />
+                    <Input
+                      placeholder={t("edit_dialog.fields.phone2_placeholder")}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            {/* Requires PIN */}
             <FormField
               control={form.control}
               name="requieres_pin_cash_register"
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
                   <div className="space-y-0.5">
-                    <FormLabel>Requiere PIN en caja</FormLabel>
+                    <FormLabel>
+                      {t("edit_dialog.fields.requires_pin_label")}
+                    </FormLabel>
                     <p className="text-sm text-muted-foreground">
-                      Si está activo, el empleado deberá ingresar un PIN para
-                      abrir caja.
+                      {t("edit_dialog.fields.requires_pin_description")}
                     </p>
                   </div>
                   <FormControl>
@@ -156,21 +173,29 @@ export function EditEmployeeDialog({
               )}
             />
 
+            {/* Role section */}
             <div className="rounded-md bg-muted/30 p-3 text-sm">
               <p>
-                <span className="font-medium">Rol actual:</span> {employee.role}
+                <span className="font-medium">
+                  {t("edit_dialog.role_section.current_role")}
+                </span>{" "}
+                {employee.role}
               </p>
+
               <p className="text-muted-foreground">
                 {employee.role === "owner"
-                  ? "Control total sobre el negocio."
+                  ? t("edit_dialog.role_section.owner")
                   : employee.role === "admin"
-                    ? "Gestión de tienda e inventario."
-                    : "Solo acceso a ventas y stock de su tienda."}
+                    ? t("edit_dialog.role_section.admin")
+                    : t("edit_dialog.role_section.cashier")}
               </p>
             </div>
 
+            {/* Submit button */}
             <Button type="submit" disabled={isPending} className="w-full">
-              {isPending ? "Guardando..." : "Guardar cambios"}
+              {isPending
+                ? t("edit_dialog.button_saving")
+                : t("edit_dialog.button_save")}
             </Button>
           </form>
         </Form>

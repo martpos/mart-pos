@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 
 import { useState, useTransition } from "react";
@@ -16,14 +17,11 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-
-const ROLES = [
-  { value: "admin", label: "Administrador" },
-  { value: "cashier", label: "Cajero" },
-];
+import { useTranslation } from "react-i18next";
 
 export function ChangeRoleDialog({
   employee,
@@ -38,6 +36,7 @@ export function ChangeRoleDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("store-employees");
   const supabase = createClient();
   const [role, setRole] = useState(employee.role);
   const [isPending, startTransition] = useTransition();
@@ -45,7 +44,7 @@ export function ChangeRoleDialog({
 
   const handleSubmit = () => {
     if (role === employee.role) {
-      toast.info("El rol no ha cambiado.");
+      toast.info(t("change_role.no_change"));
       return;
     }
 
@@ -56,15 +55,18 @@ export function ChangeRoleDialog({
       });
 
       if (error) {
-        toast.error("No se pudo actualizar el rol", {
+        toast.error(t("change_role.error_title"), {
           description: error.message,
         });
         return;
       }
 
       toast.success(
-        `Rol actualizado a "${ROLES.find((r) => r.value === role)?.label}"`
+        t("change_role.success", {
+          role: t(`change_role.roles.${role}`),
+        })
       );
+
       router.refresh();
       onOpenChange(false);
     });
@@ -74,10 +76,8 @@ export function ChangeRoleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Cambiar rol del empleado</DialogTitle>
-          <DialogDescription>
-            Solo los propietarios pueden cambiar el rol de un empleado.
-          </DialogDescription>
+          <DialogTitle>{t("change_role.title")}</DialogTitle>
+          <DialogDescription>{t("change_role.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -85,12 +85,14 @@ export function ChangeRoleDialog({
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
+
             <SelectContent>
-              {ROLES.map((r) => (
-                <SelectItem key={r.value} value={r.value}>
-                  {r.label}
-                </SelectItem>
-              ))}
+              <SelectItem value="admin">
+                {t("change_role.roles.admin")}
+              </SelectItem>
+              <SelectItem value="cashier">
+                {t("change_role.roles.cashier")}
+              </SelectItem>
             </SelectContent>
           </Select>
 
@@ -99,7 +101,9 @@ export function ChangeRoleDialog({
             disabled={isPending || role === null}
             className="w-full"
           >
-            {isPending ? "Actualizando..." : "Guardar cambios"}
+            {isPending
+              ? t("change_role.button.saving")
+              : t("change_role.button.default")}
           </Button>
         </div>
       </DialogContent>
