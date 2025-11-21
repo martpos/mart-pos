@@ -13,6 +13,8 @@ export function PrintTestButton() {
       const res = await fetch("http://localhost:3300/print-test");
       const data = await res.json();
 
+      console.log(data);
+
       if (!data.ok) {
         alert("Error: " + data.error);
       } else {

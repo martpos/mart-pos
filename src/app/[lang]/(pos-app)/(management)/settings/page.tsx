@@ -9,6 +9,7 @@ import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
 import { PrintTestButton } from "./_components/print-test-button";
+import { PrinterAgentCard } from "./_components/printer-agent-card";
 
 export default async function SettingsPage({
   params,
@@ -70,6 +71,8 @@ export default async function SettingsPage({
                 </div>
               </div>
 
+              {/* PRINTER AGENT SECTION */}
+
               <div className="space-y-6">
                 {/* Email */}
                 <div className="flex items-start gap-4">
@@ -128,6 +131,8 @@ export default async function SettingsPage({
               </div>
             </CardContent>
           </Card>
+
+          <PrinterAgentCard />
 
           {/* LANGUAGE SECTION */}
           <Card>

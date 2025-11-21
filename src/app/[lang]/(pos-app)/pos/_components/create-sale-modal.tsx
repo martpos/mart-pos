@@ -98,10 +98,8 @@ export function CreateSaleModal({
 
       if (receiptType === "ticket") {
         printThermalTicket(data);
-        toast.success("Ticket impreso correctamente");
       } else {
         generateInvoicePDF(data, currency, locale);
-        toast.success("Factura PDF generada");
       }
 
       clearCart(cashRegisterId);
