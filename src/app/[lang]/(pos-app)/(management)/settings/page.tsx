@@ -8,7 +8,6 @@ import { Globe, LogOut, Palette, User } from "lucide-react";
 import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
-import { PrintTestButton } from "./_components/print-test-button";
 import { PrinterAgentCard } from "./_components/printer-agent-card";
 
 export default async function SettingsPage({
@@ -48,9 +47,6 @@ export default async function SettingsPage({
           <p className="text-muted-foreground">
             {t("settings.page.description")}
           </p>
-        </div>
-        <div className="ml-[52px]">
-          <PrintTestButton />
         </div>
 
         <div className="space-y-6 w-full">

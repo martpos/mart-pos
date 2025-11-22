@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Printer, Power, Star } from "lucide-react";
-import { toast } from "sonner";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2, Power, Printer, ServerOff, Star } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface PrinterInfo {
   vendorId: number;
@@ -16,7 +15,9 @@ interface PrinterInfo {
 }
 
 export function PrinterAgentCard() {
-  const [status, setStatus] = useState<"online" | "offline">("offline");
+  const [status, setStatus] = useState<"online" | "offline" | "error">(
+    "offline"
+  );
   const [loading, setLoading] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -28,70 +29,59 @@ export function PrinterAgentCard() {
 
   const API = "http://localhost:3300";
 
-  // ===================================================
-  // Cargar estado del agente
-  // ===================================================
+  // ======================================================
+  //  ESTADO GLOBAL
+  // ======================================================
   async function loadStatus() {
     try {
-      const res = await fetch(`${API}/agent/status`);
+      const res = await fetch(`${API}/agent/status`, {
+        signal: AbortSignal.timeout(1800),
+      });
       const data = await res.json();
+
       setStatus(data.enabled ? "online" : "offline");
+      return true;
     } catch {
-      setStatus("offline");
+      setStatus("error");
+      return false;
     }
   }
 
-  // ===================================================
-  // Cargar impresoras
-  // ===================================================
+  // ======================================================
+  //  IMPRESORAS (solo si vivo)
+  // ======================================================
   async function loadPrinters() {
-    setLoading(true);
+    if (status === "error") return;
 
+    setLoading(true);
     try {
       const res = await fetch(`${API}/printers`);
       const data = await res.json();
-
-      if (data.ok) {
-        setPrinters(data.printers);
-      } else {
-        toast.error("No se pudieron cargar las impresoras");
-        setPrinters([]);
-      }
+      setPrinters(data.ok ? data.printers : []);
     } catch {
-      toast.error("Error al comunicar con el agente");
+      setStatus("error");
       setPrinters([]);
     }
-
     setLoading(false);
   }
 
-  // ===================================================
-  // Cargar impresora predeterminada
-  // ===================================================
   async function loadDefaultPrinter() {
+    if (status === "error") return;
     try {
       const res = await fetch(`${API}/printer/default`);
       const data = await res.json();
-
-      if (data.ok) {
-        setDefaultPrinter(data.defaultPrinter || null);
-      }
-    } catch {
-      // No error visible para no molestar al usuario
-    }
+      if (data.ok) setDefaultPrinter(data.defaultPrinter || null);
+    } catch {}
   }
 
-  // ===================================================
-  // Establecer una impresora como predeterminada
-  // ===================================================
+  // ======================================================
+  //  CAMBIAR DEFAULT
+  // ======================================================
   async function handleSetDefault(p: PrinterInfo) {
-    if (status === "offline") {
-      toast.error("El agente está apagado");
-      return;
-    }
+    if (status !== "online") return;
 
     try {
-      const res = await fetch(`${API}/printer/default`, {
+      await fetch(`${API}/printer/default`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -100,27 +90,21 @@ export function PrinterAgentCard() {
         }),
       });
 
-      const data = await res.json();
-
-      if (data.ok) {
-        setDefaultPrinter({
-          vendorId: p.vendorId,
-          productId: p.productId,
-        });
-
-        toast.success(`Impresora predeterminada: ${p.product}`);
-      } else {
-        toast.error(data.error || "No se pudo establecer");
-      }
+      setDefaultPrinter({
+        vendorId: p.vendorId,
+        productId: p.productId,
+      });
     } catch {
-      toast.error("Error al comunicar con el agente");
+      setStatus("error");
     }
   }
 
-  // ===================================================
-  // Encender / Apagar Agente
-  // ===================================================
+  // ======================================================
+  //  ENCENDER / APAGAR MP CORE
+  // ======================================================
   async function toggleAgent() {
+    if (status === "error") return;
+
     setToggling(true);
 
     const endpoint = status === "online" ? "/agent/off" : "/agent/on";
@@ -128,177 +112,228 @@ export function PrinterAgentCard() {
     try {
       const res = await fetch(`${API}${endpoint}`, { method: "POST" });
       const data = await res.json();
-
-      if (data.ok) {
-        setStatus(data.enabled ? "online" : "offline");
-        toast.success(data.enabled ? "Agente encendido" : "Agente apagado");
-      } else {
-        toast.error(data.error || "No se pudo cambiar el estado");
-      }
+      setStatus(data.enabled ? "online" : "offline");
     } catch {
-      toast.error("No se pudo comunicar con el agente");
+      setStatus("error");
     }
 
     setToggling(false);
   }
 
-  // ===================================================
-  // Print Test
-  // ===================================================
+  // ======================================================
+  //  TICKET TEST
+  // ======================================================
   async function handleTestPrint() {
-    if (status === "offline") {
-      toast.error("El agente está apagado");
-      return;
-    }
-
-    if (printers.length === 0) {
-      toast.error("No hay impresoras detectadas");
-      return;
-    }
+    if (status !== "online") return;
 
     try {
-      const res = await fetch(`${API}/print-test`);
-      const data = await res.json();
-
-      if (!data.ok) toast.error(data.error);
-      else toast.success("Ticket impreso correctamente");
+      await fetch(`${API}/print-test`);
     } catch {
-      toast.error("El agente no responde");
+      setStatus("error");
     }
   }
 
+  // ======================================================
+  //  INIT
+  // ======================================================
+  async function init() {
+    const alive = await loadStatus(); // esperar SIEMPRE
+
+    if (!alive) return;
+
+    await loadPrinters();
+    await loadDefaultPrinter();
+  }
+
   useEffect(() => {
-    loadStatus();
-    loadPrinters();
-    loadDefaultPrinter();
+    init();
   }, []);
 
-  // ===================================================
-  // UI
-  // ===================================================
+  // ======================================================
+  //  UI
+  // ======================================================
   return (
     <Card>
       <CardContent className="space-y-6 pt-6">
-        {/* -------------------- HEADER -------------------- */}
+        {/* ------------------------------------------- */}
+        {/* ENCABEZADO */}
+        {/* ------------------------------------------- */}
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <Printer className="w-5 h-5 text-primary" />
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold">Mart POS Printer Agent</h2>
+            <h2 className="text-xl font-semibold">MP CORE</h2>
             <p className="text-sm text-muted-foreground">
-              Estado y configuración del agente de impresión
+              Estado del servicio local
             </p>
           </div>
 
-          <Button
-            className="ml-auto"
-            variant={status === "online" ? "destructive" : "default"}
-            onClick={toggleAgent}
-            disabled={toggling}
-          >
-            {toggling ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Power className="w-4 h-4 mr-1" />
-            )}
-            {status === "online" ? "Apagar" : "Encender"}
-          </Button>
-        </div>
-
-        {/* -------------------- IMPRESORAS -------------------- */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Impresoras Detectadas
-            </h3>
-
+          {/* Ocultar totalmente si error */}
+          {status !== "error" && (
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                loadPrinters();
-                loadDefaultPrinter();
-              }}
-              disabled={loading || status === "offline"}
+              className="ml-auto"
+              variant={status === "online" ? "destructive" : "default"}
+              onClick={toggleAgent}
+              disabled={toggling}
             >
-              {loading ? (
+              {toggling ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                "Refrescar"
+                <Power className="w-4 h-4 mr-1" />
               )}
+              {status === "online" ? "Apagar" : "Encender"}
             </Button>
+          )}
+        </div>
+
+        {/* ------------------------------------------- */}
+        {/* ESTADO GLOBAL: ERROR (UI bloqueada) */}
+        {/* ------------------------------------------- */}
+        {status === "error" && (
+          <div className="p-5 border rounded-lg bg-neutral-50 text-neutral-700 text-sm space-y-4">
+            <div className="flex items-start gap-3">
+              <ServerOff className="w-5 h-5 text-neutral-500 mt-0.5" />
+
+              <div className="flex-1 space-y-2">
+                <p className="font-semibold text-neutral-900">
+                  MP CORE no está disponible
+                </p>
+
+                <p className="text-xs leading-relaxed">
+                  No se pudo establecer comunicación con el servicio local. Esto
+                  suele ocurrir cuando:
+                </p>
+
+                <ul className="text-xs list-disc list-inside space-y-1">
+                  <li>MP CORE está cerrado o no se inició correctamente.</li>
+                  <li>
+                    El servicio local no tiene permisos para acceder a
+                    dispositivos USB.
+                  </li>
+                  <li>MP CORE no está instalado en este equipo.</li>
+                </ul>
+
+                <p className="text-xs leading-relaxed">
+                  Intenta abrir MP CORE manualmente desde tu equipo. Si MP CORE
+                  no está instalado, puedes descargarlo aquí:
+                </p>
+
+                <a
+                  href="https://martpos.app/mp-core"
+                  className="underline text-xs font-medium text-neutral-900"
+                  target="_blank"
+                >
+                  Descargar MP CORE
+                </a>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <Button size="sm" variant="outline" onClick={init}>
+                Reintentar
+              </Button>
+            </div>
           </div>
+        )}
 
-          <div className="border rounded-lg p-3 bg-muted/10">
-            {printers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {status === "offline"
-                  ? "El agente está apagado"
-                  : "No se detectaron impresoras"}
-              </p>
-            ) : (
-              <ul className="space-y-3 text-sm">
-                {printers.map((p, i) => {
-                  const isDefault =
-                    defaultPrinter &&
-                    defaultPrinter.vendorId === p.vendorId &&
-                    defaultPrinter.productId === p.productId;
+        {/* ------------------------------------------- */}
+        {/* IMPRESORAS (solo si NO error) */}
+        {/* ------------------------------------------- */}
+        {status !== "error" && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium text-muted-foreground">
+                Impresoras detectadas
+              </h3>
 
-                  return (
-                    <li
-                      key={i}
-                      className="p-3 rounded-md border bg-background flex flex-col gap-2"
-                    >
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <span className="font-medium">
-                            {p.manufacturer || "Unknown"} –{" "}
-                            {p.product || "Unknown"}
-                          </span>
-                          <div className="text-xs text-muted-foreground">
-                            Vendor: {p.vendorId} | Product: {p.productId}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={loading || status !== "online"}
+                onClick={init}
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Refrescar"
+                )}
+              </Button>
+            </div>
+
+            <div className="border rounded-lg p-3 bg-muted/10">
+              {status !== "online" ? (
+                <p className="text-sm text-muted-foreground">
+                  MP CORE está apagado.
+                </p>
+              ) : printers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No se detectaron impresoras.
+                </p>
+              ) : (
+                <ul className="space-y-3 text-sm">
+                  {printers.map((p, i) => {
+                    const isDefault =
+                      defaultPrinter?.vendorId === p.vendorId &&
+                      defaultPrinter?.productId === p.productId;
+
+                    return (
+                      <li
+                        key={i}
+                        className="p-3 rounded-md border bg-background flex flex-col gap-2"
+                      >
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <span className="font-medium">
+                              {p.manufacturer || "Desconocido"} –{" "}
+                              {p.product || "Desconocido"}
+                            </span>
+
+                            <div className="text-xs text-muted-foreground">
+                              Vendor: {p.vendorId} | Product: {p.productId}
+                            </div>
                           </div>
+
+                          {isDefault ? (
+                            <div className="flex items-center gap-1 text-green-700 font-semibold text-xs">
+                              <Star className="w-4 h-4 fill-green-600" />
+                              Predeterminada
+                            </div>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleSetDefault(p)}
+                            >
+                              <Star className="w-4 h-4 mr-1" />
+                              Usar predeterminada
+                            </Button>
+                          )}
                         </div>
 
-                        {isDefault ? (
-                          <div className="flex items-center gap-1 text-green-700 font-semibold text-xs">
-                            <Star className="w-4 h-4 fill-green-600" />
-                            Predeterminada
-                          </div>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleSetDefault(p)}
-                            disabled={status === "offline"}
-                          >
-                            <Star className="w-4 h-4 mr-1" />
-                            Usar como predeterminada
-                          </Button>
+                        {p.isThermalPrinter && (
+                          <span className="text-xs text-green-700 font-semibold">
+                            Impresora térmica
+                          </span>
                         )}
-                      </div>
-
-                      {p.isThermalPrinter && (
-                        <span className="text-xs text-green-700 font-semibold">
-                          Impresora térmica
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* -------------------- IMPRIMIR -------------------- */}
-        <div className="flex justify-end">
-          <Button onClick={handleTestPrint} disabled={status === "offline"}>
-            Imprimir ticket de prueba
-          </Button>
-        </div>
+        {/* ------------------------------------------- */}
+        {/* TEST PRINT (solo cuando está online) */}
+        {/* ------------------------------------------- */}
+        {status === "online" && (
+          <div className="flex justify-end">
+            <Button onClick={handleTestPrint}>Imprimir ticket de prueba</Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
