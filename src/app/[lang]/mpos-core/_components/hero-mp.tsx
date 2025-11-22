@@ -72,7 +72,7 @@ export function HeroMP({ lang }: { lang: string }) {
             className="w-full sm:w-auto"
             asChild
           >
-            <Link href="/downloads/mpos-core-mac.dmg">
+            <Link href="https://github.com/mart-pos/mpos-core/releases/tag/mpos-core#:~:text=MPOS.Core%2D1.1.1%2Darm64.dmg">
               Descargar para macOS
             </Link>
           </Button>
