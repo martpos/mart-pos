@@ -186,27 +186,18 @@ export const siteConfig = {
   footer: [
     {
       title: "Product",
-      links: [{ href: "/", text: "POS", icon: null }],
-    },
-    {
-      title: "Company",
       links: [
-        { href: "/blog", text: "Blog", icon: null },
+        { href: "/", text: "POS", icon: <Icons.logo className="w-5!" /> },
         {
-          href: "https://www.facebook.com/profile.php?id=61578145828096",
-          text: "Facebook",
-          icon: null,
-        },
-        {
-          href: "https://www.instagram.com/mart.pos/",
-          text: "Instagram",
-          icon: null,
+          href: "/mpos-core",
+          text: "MPOS-Core",
+          icon: <Icons.mpos_core_logo className="w-5! h-5!" />,
         },
       ],
     },
     {
-      title: "Resources",
-      links: [{ href: "#", text: "Contact", icon: null }],
+      title: "Company",
+      links: [{ href: "/blog", text: "Blog", icon: null }],
     },
   ],
 };

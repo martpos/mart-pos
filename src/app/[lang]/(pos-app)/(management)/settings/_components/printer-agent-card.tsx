@@ -29,9 +29,9 @@ export function PrinterAgentCard() {
 
   const API = "http://localhost:3300";
 
-  // ======================================================
-  //  ESTADO DEL SERVICIO
-  // ======================================================
+  /* ======================================================
+     ESTADO DEL SERVICIO
+  ====================================================== */
   async function loadStatus() {
     try {
       const res = await fetch(`${API}/agent/status`, {
@@ -47,9 +47,9 @@ export function PrinterAgentCard() {
     }
   }
 
-  // ======================================================
-  //  IMPRESORAS
-  // ======================================================
+  /* ======================================================
+     IMPRESORAS
+  ====================================================== */
   async function loadPrinters() {
     if (status === "error") return;
 
@@ -75,9 +75,9 @@ export function PrinterAgentCard() {
     } catch {}
   }
 
-  // ======================================================
-  //  CAMBIAR DEFAULT
-  // ======================================================
+  /* ======================================================
+     CAMBIAR IMPRESORA PREDETERMINADA
+  ====================================================== */
   async function handleSetDefault(p: PrinterInfo) {
     if (status !== "online") return;
 
@@ -100,9 +100,9 @@ export function PrinterAgentCard() {
     }
   }
 
-  // ======================================================
-  //  ENCENDER / APAGAR CORE
-  // ======================================================
+  /* ======================================================
+     ENCENDER / APAGAR MPOS-CORE
+  ====================================================== */
   async function toggleAgent() {
     if (status === "error") return;
 
@@ -120,9 +120,9 @@ export function PrinterAgentCard() {
     setToggling(false);
   }
 
-  // ======================================================
-  //  TICKET TEST
-  // ======================================================
+  /* ======================================================
+     IMPRESIÓN DE PRUEBA
+  ====================================================== */
   async function handleTestPrint() {
     if (status !== "online") return;
 
@@ -133,9 +133,9 @@ export function PrinterAgentCard() {
     }
   }
 
-  // ======================================================
-  //  INIT
-  // ======================================================
+  /* ======================================================
+     INIT
+  ====================================================== */
   async function init() {
     const alive = await loadStatus();
     if (!alive) return;
@@ -147,12 +147,12 @@ export function PrinterAgentCard() {
     init();
   }, []);
 
-  // ======================================================
-  //  UI
-  // ======================================================
+  /* ======================================================
+     UI
+  ====================================================== */
   return (
     <Card>
-      <CardContent className="space-y-6 pt-6">
+      <CardContent className="space-y-6">
         {/* ------------------------------------------- */}
         {/* ENCABEZADO */}
         {/* ------------------------------------------- */}
@@ -162,9 +162,9 @@ export function PrinterAgentCard() {
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold">Mart POS Core</h2>
+            <h2 className="text-xl font-semibold">MPOS-Core</h2>
             <p className="text-sm text-muted-foreground">
-              Servicio local de impresión
+              Servicio local de impresión y dispositivos
             </p>
           </div>
 
@@ -195,7 +195,7 @@ export function PrinterAgentCard() {
 
               <div className="flex-1 space-y-2">
                 <p className="font-semibold text-neutral-900">
-                  Mart POS Core no está disponible
+                  MPOS-Core no está disponible
                 </p>
 
                 <p className="text-xs leading-relaxed">
@@ -204,25 +204,21 @@ export function PrinterAgentCard() {
                 </p>
 
                 <ul className="text-xs list-disc list-inside space-y-1">
-                  <li>
-                    Mart POS Core está cerrado o no se inició correctamente.
-                  </li>
-                  <li>
-                    El servicio no pudo acceder a los puertos USB disponibles.
-                  </li>
-                  <li>Mart POS Core no está instalado en este equipo.</li>
+                  <li>La aplicación está cerrada o no inició correctamente.</li>
+                  <li>No fue posible acceder a los puertos USB disponibles.</li>
+                  <li>MPOS-Core no está instalado en este equipo.</li>
                 </ul>
 
                 <p className="text-xs leading-relaxed">
-                  Abre Mart POS Core manualmente o descárgalo nuevamente:
+                  Abre la aplicación manualmente o descárgala nuevamente:
                 </p>
 
                 <a
-                  href="https://martpos.app/mart-pos-core"
+                  href="https://martpos.app/mpos-core"
                   className="underline text-xs font-medium"
                   target="_blank"
                 >
-                  Descargar Mart POS Core
+                  Descargar MPOS-Core
                 </a>
               </div>
             </div>
@@ -262,7 +258,7 @@ export function PrinterAgentCard() {
             <div className="border rounded-lg p-3 bg-muted/10">
               {status !== "online" ? (
                 <p className="text-sm text-muted-foreground">
-                  Mart POS Core está apagado.
+                  MPOS-Core está apagado.
                 </p>
               ) : printers.length === 0 ? (
                 <p className="text-sm text-muted-foreground">

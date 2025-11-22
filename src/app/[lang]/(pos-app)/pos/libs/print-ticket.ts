@@ -3,9 +3,9 @@
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 
-export async function printThermalTicket(saleId: string) {
+export async function printThermalTicket(saleId: string, locale: string) {
   const supabase = createClient();
-  // 1) Obtener datos del ticket desde Supabase RPC
+
   const { data, error } = await supabase.rpc("print_sale_receipt", {
     p_sale_id: saleId,
     p_format: "ticket",
@@ -16,25 +16,29 @@ export async function printThermalTicket(saleId: string) {
     return false;
   }
 
-  // 2) Enviar al agente local
+  // Aquí enviamos la data del RPC + locale
+  const payload = {
+    ...data,
+    locale, // <<< ESTA ES LA CLAVE
+  };
+
   try {
     const res = await fetch("http://localhost:3300/print-sale", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
 
     const result = await res.json();
 
     if (!result.ok) {
-      toast.error(result.error || "El agente no pudo imprimir.");
+      toast.error(result.code || "El agente no pudo imprimir.");
       return false;
     }
 
     toast.success("Ticket enviado a la impresora.");
     return true;
-  } catch (err: any) {
-    console.log(err);
+  } catch {
     toast.error("No se pudo comunicar con el agente de impresión.");
     return false;
   }

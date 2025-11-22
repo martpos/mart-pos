@@ -72,6 +72,7 @@
     },
     "status": {
       "paid": "Pagada",
+      "completed": "Completada",
       "pending": "Pendiente",
       "failed": "Fallida",
       "unknown": "Desconocida"

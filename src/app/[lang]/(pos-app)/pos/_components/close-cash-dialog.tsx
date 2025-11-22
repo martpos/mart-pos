@@ -36,12 +36,19 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconHistory } from "@tabler/icons-react";
-import { Loader2, X } from "lucide-react";
+import { Copy, FileSearch, Loader2, MoreVertical, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { closeCashSessionAction } from "../actions";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 
 const formSchema = z.object({
   closingCash: z
@@ -134,7 +141,6 @@ export function CloseCashDialog({
           <X className="h-4 w-4 lg:ml-2" />
         </Button>
       </ButtonGroup>
-
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -244,7 +250,7 @@ export function CloseCashDialog({
               No hay ventas registradas hoy.
             </p>
           ) : (
-            <div className="rounded-lg border overflow-hidden">
+            <div className="rounded-lg border max-h-[50dvh]! overflow-y-auto overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -254,25 +260,66 @@ export function CloseCashDialog({
                     <TableHead>Total</TableHead>
                     <TableHead>Hora</TableHead>
                     <TableHead>Estado</TableHead>
+                    <TableHead className="text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
+
                 <TableBody>
                   {sales.map((sale) => (
                     <TableRow key={sale.sale_id}>
                       <TableCell className="text-xs font-mono truncate max-w-[100px]">
                         {sale.sale_id}
                       </TableCell>
+
                       <TableCell>{sale.employee_name}</TableCell>
                       <TableCell>{sale.payment_method}</TableCell>
                       <TableCell>${Number(sale.total).toFixed(2)}</TableCell>
+
                       <TableCell>
                         {new Date(sale.paid_at).toLocaleTimeString("es-CO", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </TableCell>
+
                       <TableCell>
                         <StatusBadge status={sale.status} />
+                      </TableCell>
+
+                      {/* ACCIONES */}
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent align="end">
+                            {/* VER FACTURA */}
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={`/search-invoice?invoiceId=${sale.sale_id}&autoSearch=on`}
+                                className="flex items-center gap-2"
+                              >
+                                <FileSearch className="h-4 w-4" />
+                                Ver factura
+                              </Link>
+                            </DropdownMenuItem>
+
+                            {/* COPIAR ID */}
+                            <DropdownMenuItem
+                              onClick={() => {
+                                navigator.clipboard.writeText(sale.sale_id);
+                                toast.success("ID copiado al portapapeles");
+                              }}
+                              className="flex items-center gap-2 cursor-pointer"
+                            >
+                              <Copy className="h-4 w-4" />
+                              Copiar ID
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}

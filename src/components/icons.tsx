@@ -13,6 +13,16 @@ export const Icons = {
       priority
     />
   ),
+  mpos_core_logo: (props: { className?: string }) => (
+    <Imagen
+      className={clsx("w-8 h-8 invert-0 dark:invert", props.className)}
+      width={24}
+      height={24}
+      alt="Logo"
+      src={"/mpos-core-logo.png"}
+      priority
+    />
+  ),
   logotipo: (props: { className?: string }) => (
     <Imagen
       className={clsx("invert dark:invert-0", props.className)}

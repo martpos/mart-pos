@@ -1,9 +1,9 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useQueryState } from "nuqs";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   Card,
@@ -35,18 +35,32 @@ import {
 } from "@/components/ui/table";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { FileX, Loader2, Search } from "lucide-react";
+import i18nConfig from "@/i18n-config";
 import { IconFileSearch } from "@tabler/icons-react";
+import { FileX, Loader2, Search } from "lucide-react";
+import { useCurrentLocale } from "next-i18n-router/client";
+import { printThermalTicket } from "../../pos/libs/print-ticket";
 
 export default function Page() {
   const [invoiceId, setInvoiceId] = useQueryState("invoiceId");
+  const [autoSearch, setAutoSearch] = useQueryState("autoSearch"); // ← NUEVO
   const [sale, setSale] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const lang = useCurrentLocale(i18nConfig);
   const { t } = useTranslation("invoice-search", {
     keyPrefix: "invoiceSearch",
   });
+
+  // ====== AUTOSEARCH LOGIC ======
+  useEffect(() => {
+    if (autoSearch === "on" && invoiceId?.trim()) {
+      handleSearch();
+      setAutoSearch(null); // limpiar para no repetir
+    }
+  }, [autoSearch, invoiceId]);
 
   async function handleSearch() {
     if (!invoiceId?.trim()) {
@@ -149,9 +163,24 @@ export default function Page() {
               {t("details.title")}{" "}
               <span className="text-muted-foreground numeric">#{sale.id}</span>
             </CardTitle>
+
             <CardDescription className="text-muted-foreground">
               {t("details.description")}
             </CardDescription>
+
+            {/* Printable Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => printThermalTicket(sale.id, lang || "es")}
+              >
+                Imprimir recibo
+              </Button>
+
+              {/* <Button>Imprimir factura</Button>
+              <Button>Cancelar Venta</Button>
+              <Button>MArcar como devuelto</Button> */}
+            </div>
           </CardHeader>
 
           <CardContent className="space-y-10">
@@ -311,7 +340,9 @@ function InfoItem({
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const { t } = useTranslation("invoiceSearch");
+  const { t } = useTranslation("invoice-search", {
+    keyPrefix: "invoiceSearch",
+  });
 
   const colorMap: Record<string, string> = {
     paid: "bg-green-100 text-green-800",

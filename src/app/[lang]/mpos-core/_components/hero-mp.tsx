@@ -35,7 +35,7 @@ export function HeroMP({ lang }: { lang: string }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
           >
-            Mart POS Core
+            MPOS-Core
           </motion.span>
         </motion.h1>
 
@@ -61,7 +61,7 @@ export function HeroMP({ lang }: { lang: string }) {
           transition={{ delay: 0.6, duration: 0.8, ease }}
         >
           <Button size="lg" className="w-full sm:w-auto" asChild>
-            <Link href="/downloads/mart-pos-core-win.exe">
+            <Link href="/downloads/mpos-core-win.exe">
               Descargar para Windows
             </Link>
           </Button>
@@ -72,7 +72,7 @@ export function HeroMP({ lang }: { lang: string }) {
             className="w-full sm:w-auto"
             asChild
           >
-            <Link href="/downloads/mart-pos-core-mac.dmg">
+            <Link href="/downloads/mpos-core-mac.dmg">
               Descargar para macOS
             </Link>
           </Button>
@@ -87,11 +87,11 @@ export function HeroMP({ lang }: { lang: string }) {
         transition={{ delay: 1.0, duration: 1.0, ease }}
       >
         <Image
-          alt="Mart POS Core dashboard preview"
+          alt="MPOS-Core dashboard preview"
           className="mt-12 sm:mt-16 rounded-xl"
           width={1300}
           height={700}
-          src={`/mart-pos-core-preview-${lang}.png`}
+          src={`/mpos-core-preview-${lang}.png`}
           priority
         />
       </motion.div>

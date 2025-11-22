@@ -74,6 +74,7 @@
       "paid": "Paid",
       "pending": "Pending",
       "failed": "Failed",
+      "completed": "Completed",
       "unknown": "Unknown"
     }
   }
