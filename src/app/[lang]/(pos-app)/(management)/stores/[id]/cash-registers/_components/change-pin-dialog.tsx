@@ -26,13 +26,14 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const schema = z.object({
   new_pin: z
     .string()
-    .length(4, "El PIN debe tener 4 dígitos")
+    .length(4, "validation_pin_length")
     .refine((val) => val !== "0000", {
-      message: "El PIN no puede ser 0000",
+      message: "validation_pin_no_zeros",
     }),
 });
 
@@ -48,6 +49,10 @@ export function ChangePinDialog({
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+
+  const { t } = useTranslation("store-cash-registers", {
+    keyPrefix: "change-pin",
+  });
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -68,13 +73,15 @@ export function ChangePinDialog({
 
       if (error) throw error;
 
-      toast.success("PIN actualizado correctamente");
+      toast.success(t("toast_success"));
       router.refresh();
       onOpenChange(false);
       form.reset();
     } catch (err) {
-      toast.error("Error al actualizar el PIN", {
-        description: (err as Error).message,
+      toast.error(t("toast_error_title"), {
+        description: t("toast_error_description", {
+          message: (err as Error).message,
+        }),
       });
     } finally {
       setLoading(false);
@@ -85,12 +92,8 @@ export function ChangePinDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cambiar PIN de {register.name}</DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            El PIN es un código de 4 dígitos que se usará para acceder a esta
-            caja registradora. Asegúrate de elegir un PIN seguro y fácil de
-            recordar para el personal autorizado.
-          </p>
+          <DialogTitle>{t("title", { name: register.name })}</DialogTitle>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </DialogHeader>
 
         <Form {...form}>
@@ -103,7 +106,8 @@ export function ChangePinDialog({
               name="new_pin"
               render={({ field }) => (
                 <FormItem className="text-start">
-                  <FormLabel>Nuevo PIN</FormLabel>
+                  <FormLabel>{t("label_new_pin")}</FormLabel>
+
                   <div className="flex justify-start mt-2">
                     <InputOTP
                       maxLength={4}
@@ -122,7 +126,11 @@ export function ChangePinDialog({
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
-                  <FormMessage className="mt-2 text-center" />
+
+                  <FormMessage className="mt-2 text-center">
+                    {form.formState.errors.new_pin &&
+                      t(form.formState.errors.new_pin.message!)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
@@ -132,7 +140,7 @@ export function ChangePinDialog({
               className="w-full"
               disabled={loading || !isValid}
             >
-              {loading ? "Actualizando..." : "Cambiar PIN"}
+              {loading ? t("button_updating") : t("button_submit")}
             </Button>
           </form>
         </Form>

@@ -1,0 +1,108 @@
+{
+  "errors": {
+    "store_load_failed": "The store could not be loaded.",
+    "registers_load_failed": "Failed to load registers",
+    "registers_load_failed_description": "There was a problem retrieving the cash registers."
+  },
+  "plan_limit": {
+    "limit_reached_title": "Register limit reached",
+    "owner_message": "You have reached the maximum number of cash registers allowed by your current plan",
+    "upgrade_link": "Upgrade your plan",
+    "non_owner_message": "You have reached the maximum number of cash registers allowed by the current plan. Contact the owner to upgrade the plan if you want to add more."
+  },
+  "header": {
+    "title": "Cash registers",
+    "description": "View and manage the active registers for this store."
+  },
+  "buttons": {
+    "new_register": "+ New register",
+    "create_register": "+ Create register"
+  },
+  "empty_state": {
+    "title": "No cash registers",
+    "description": "No cash register has been created for this store yet."
+  },
+  "toggle-cash-register": {
+    "title_activate": "Activate register",
+    "title_deactivate": "Deactivate register",
+    "description_confirm_activate": "Are you sure you want to activate the register {{name}}?",
+    "description_confirm_deactivate": "Are you sure you want to deactivate the register {{name}}?",
+    "button_cancel": "Cancel",
+    "button_processing": "Processing...",
+    "button_activate": "Activate",
+    "button_deactivate": "Deactivate",
+    "toast_activated": "Register activated",
+    "toast_deactivated": "Register deactivated",
+    "toast_error_title": "Error changing register status",
+    "toast_error_description": "An error occurred: {{message}}"
+  },
+  "edit-cash-register": {
+    "title": "Edit cash register",
+    "label_name": "Name",
+    "placeholder_name": "Main register",
+    "button_saving": "Saving...",
+    "button_save": "Save changes",
+    "toast_success": "Register updated",
+    "toast_error_title": "Error editing register",
+    "toast_error_description": "An error occurred: {{message}}",
+    "validation_name_required": "Name is required"
+  },
+  "delete-cash-register": {
+    "title": "Delete register",
+    "description": "This action cannot be undone. The register {{name}} will be permanently deleted.",
+    "button_cancel": "Cancel",
+    "button_delete": "Delete",
+    "button_deleting": "Deleting...",
+    "toast_success": "Register deleted",
+    "toast_error_title": "Error deleting register",
+    "toast_error_description": "An error occurred: {{message}}"
+  },
+  "create-cash-register": {
+    "title": "Create new cash register",
+    "subtitle": "Assign a name and an initial access PIN for the register.",
+    "label_name": "Register name",
+    "placeholder_name": "E.g.: Main Register, Secondary, 2, etc.",
+    "label_pin": "Initial PIN",
+    "button_creating": "Creating...",
+    "button_save": "Save register",
+
+    "toast_success": "Cash register created",
+    "toast_error_title": "Could not create register",
+    "toast_error_description": "An error occurred: {{message}}",
+
+    "validation_name_required": "Name is required",
+    "validation_pin_length": "PIN must be exactly 4 digits"
+  },
+  "change-pin": {
+    "title": "Change PIN for {{name}}",
+    "subtitle": "The PIN is a 4-digit code used to access this register. Choose a secure and easy-to-remember PIN for authorized staff.",
+
+    "label_new_pin": "New PIN",
+
+    "button_updating": "Updating...",
+    "button_submit": "Change PIN",
+
+    "toast_success": "PIN updated successfully",
+    "toast_error_title": "Error updating PIN",
+    "toast_error_description": "An error occurred: {{message}}",
+
+    "validation_pin_length": "PIN must be 4 digits",
+    "validation_pin_no_zeros": "PIN cannot be 0000"
+  },
+  "cash-registers-table": {
+    "header_name": "Name",
+    "header_status": "Status",
+    "header_created": "Created",
+    "header_updated": "Updated",
+    "status_active": "Active",
+    "status_inactive": "Inactive",
+    "na": "N/A",
+    "empty_message": "No cash registers found.",
+    "actions_label": "Actions",
+    "actions_edit": "Edit register",
+    "actions_change_pin": "Change PIN",
+    "actions_activate": "Activate",
+    "actions_deactivate": "Deactivate",
+    "actions_delete": "Delete"
+  }
+}

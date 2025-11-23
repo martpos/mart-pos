@@ -23,9 +23,10 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const formSchema = z.object({
-  name: z.string().min(2, "El nombre es obligatorio"),
+  name: z.string().min(2, "validation_name_required"),
 });
 
 export function EditCashRegisterDialog({
@@ -41,6 +42,10 @@ export function EditCashRegisterDialog({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation("store-cash-registers", {
+    keyPrefix: "edit-cash-register",
+  });
+
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -51,19 +56,24 @@ export function EditCashRegisterDialog({
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       setLoading(true);
+
       const { error } = await supabase.rpc("edit_cash_register", {
         p_cash_register_id: register.id,
         p_name: values.name,
       });
 
       if (error) throw error;
+
       router.refresh();
-      toast.success("Caja actualizada");
+      toast.success(t("toast_success"));
       onOpenChange(false);
     } catch (err) {
       console.log("Error al editar caja:", err);
-      toast.error("Error al editar la caja", {
-        description: (err as Error).message,
+
+      toast.error(t("toast_error_title"), {
+        description: t("toast_error_description", {
+          message: (err as Error).message,
+        }),
       });
     } finally {
       setLoading(false);
@@ -74,7 +84,7 @@ export function EditCashRegisterDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Editar caja registradora</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -84,17 +94,20 @@ export function EditCashRegisterDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre</FormLabel>
+                  <FormLabel>{t("label_name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Caja principal" {...field} />
+                    <Input placeholder={t("placeholder_name")} {...field} />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage>
+                    {form.formState.errors.name &&
+                      t(form.formState.errors.name.message!)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Guardando..." : "Guardar cambios"}
+              {loading ? t("button_saving") : t("button_save")}
             </Button>
           </form>
         </Form>

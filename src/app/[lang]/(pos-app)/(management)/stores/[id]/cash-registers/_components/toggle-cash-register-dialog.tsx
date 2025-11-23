@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function ToggleCashRegisterDialog({
   register,
@@ -26,22 +27,35 @@ export function ToggleCashRegisterDialog({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation("store-cash-registers", {
+    keyPrefix: "toggle-cash-register",
+  });
+
   const handleToggle = async () => {
     try {
       setLoading(true);
+
       const { error } = await supabase.rpc("toggle_cash_register_status", {
         p_cash_register_id: register.id,
         p_active: !register.is_active,
       });
 
       if (error) throw error;
+
       router.refresh();
-      toast.success(`Caja ${register.is_active ? "desactivada" : "activada"}`);
+
+      toast.success(
+        register.is_active ? t("toast_deactivated") : t("toast_activated")
+      );
+
       onOpenChange(false);
     } catch (err) {
       console.log("Error al cambiar estado de caja:", err);
-      toast.error("Error al cambiar el estado de la caja", {
-        description: (err as Error).message,
+
+      toast.error(t("toast_error_title"), {
+        description: t("toast_error_description", {
+          message: (err as Error).message,
+        }),
       });
     } finally {
       setLoading(false);
@@ -53,29 +67,31 @@ export function ToggleCashRegisterDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {register.is_active ? "Desactivar caja" : "Activar caja"}
+            {register.is_active ? t("title_deactivate") : t("title_activate")}
           </DialogTitle>
+
           <DialogDescription>
-            ¿Estás seguro de que deseas{" "}
-            {register.is_active ? "desactivar" : "activar"} la caja{" "}
-            <strong>{register.name}</strong>?
+            {register.is_active
+              ? t("description_confirm_deactivate", { name: register.name })
+              : t("description_confirm_activate", { name: register.name })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex justify-end gap-3 mt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("button_cancel")}
           </Button>
+
           <Button
             variant={register.is_active ? "destructive" : "default"}
             onClick={handleToggle}
             disabled={loading}
           >
             {loading
-              ? "Procesando..."
+              ? t("button_processing")
               : register.is_active
-                ? "Desactivar"
-                : "Activar"}
+                ? t("button_deactivate")
+                : t("button_activate")}
           </Button>
         </div>
       </DialogContent>

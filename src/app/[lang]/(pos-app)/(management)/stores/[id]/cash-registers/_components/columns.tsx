@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/rules-of-hooks */
+
 "use client";
 
 import { useState } from "react";
@@ -24,6 +26,7 @@ import { EditCashRegisterDialog } from "./edit-cash-register-dialog";
 import { ChangePinDialog } from "./change-pin-dialog";
 import { ToggleCashRegisterDialog } from "./toggle-cash-register-dialog";
 import { DeleteCashRegisterDialog } from "./delete-cash-register-dialog";
+import { useTranslation } from "react-i18next";
 
 export type CashRegister = {
   id: string;
@@ -36,43 +39,78 @@ export type CashRegister = {
 export const columns: ColumnDef<CashRegister>[] = [
   {
     accessorKey: "name",
-    header: "Nombre",
+    header: () => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+      return t("header_name");
+    },
     cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
   },
   {
     accessorKey: "is_active",
-    header: "Estado",
-    cell: ({ row }) => (
-      <Badge
-        variant={row.original.is_active ? "default" : "secondary"}
-        className="capitalize"
-      >
-        {row.original.is_active ? "Activa" : "Inactiva"}
-      </Badge>
-    ),
+    header: () => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+      return t("header_status");
+    },
+    cell: ({ row }) => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+
+      return (
+        <Badge
+          variant={row.original.is_active ? "default" : "secondary"}
+          className="capitalize"
+        >
+          {row.original.is_active ? t("status_active") : t("status_inactive")}
+        </Badge>
+      );
+    },
   },
   {
     accessorKey: "created_at",
-    header: "Creada",
-    cell: ({ row }) =>
-      row.original.created_at
-        ? new Date(row.original.created_at).toLocaleDateString("es-CO")
-        : "N/A",
+    header: () => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+      return t("header_created");
+    },
+    cell: ({ row }) => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+
+      return row.original.created_at
+        ? new Date(row.original.created_at).toLocaleDateString()
+        : t("na");
+    },
   },
   {
     accessorKey: "updated_at",
-    header: "Actualizada",
-    cell: ({ row }) =>
-      row.original.updated_at
-        ? new Date(row.original.updated_at).toLocaleDateString("es-CO")
-        : "N/A",
+    header: () => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+      return t("header_updated");
+    },
+    cell: ({ row }) => {
+      const { t } = useTranslation("store-cash-registers", {
+        keyPrefix: "cash-registers-table",
+      });
+
+      return row.original.updated_at
+        ? new Date(row.original.updated_at).toLocaleDateString()
+        : t("na");
+    },
   },
   {
     id: "actions",
     header: "",
     cell: ({ row }) => {
-      const register = row.original;
-      return <CellAction {...register} />;
+      return <CellAction {...row.original} />;
     },
   },
 ];
@@ -85,6 +123,10 @@ function CellAction(row: CashRegister) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isChangePinDialogOpen, setIsChangePinDialogOpen] = useState(false);
 
+  const { t } = useTranslation("store-cash-registers", {
+    keyPrefix: "cash-registers-table",
+  });
+
   return (
     <>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -95,7 +137,7 @@ function CellAction(row: CashRegister) {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("actions_label")}</DropdownMenuLabel>
 
           <DropdownMenuItem
             onSelect={(e) => {
@@ -104,7 +146,7 @@ function CellAction(row: CashRegister) {
               setTimeout(() => setIsEditDialogOpen(true), 80);
             }}
           >
-            <IconPencil className="mr-2 h-4 w-4" /> Editar caja
+            <IconPencil className="mr-2 h-4 w-4" /> {t("actions_edit")}
           </DropdownMenuItem>
 
           <DropdownMenuItem
@@ -114,7 +156,7 @@ function CellAction(row: CashRegister) {
               setTimeout(() => setIsChangePinDialogOpen(true), 80);
             }}
           >
-            <IconKey className="mr-2 h-4 w-4" /> Cambiar PIN
+            <IconKey className="mr-2 h-4 w-4" /> {t("actions_change_pin")}
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
@@ -128,11 +170,13 @@ function CellAction(row: CashRegister) {
           >
             {register.is_active ? (
               <>
-                <IconCircleOff className="mr-2 h-4 w-4" /> Desactivar
+                <IconCircleOff className="mr-2 h-4 w-4" />{" "}
+                {t("actions_deactivate")}
               </>
             ) : (
               <>
-                <IconCircleCheck className="mr-2 h-4 w-4" /> Activar
+                <IconCircleCheck className="mr-2 h-4 w-4" />{" "}
+                {t("actions_activate")}
               </>
             )}
           </DropdownMenuItem>
@@ -147,7 +191,7 @@ function CellAction(row: CashRegister) {
             }}
             variant="destructive"
           >
-            <IconTrash className="mr-2 h-4 w-4" /> Eliminar
+            <IconTrash className="mr-2 h-4 w-4" /> {t("actions_delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

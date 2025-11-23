@@ -16,14 +16,17 @@ import { HeaderSection } from "../components/header-section";
 import { columns } from "./_components/columns";
 import { CreateCashRegisterDialog } from "./_components/create-cash-register-dialog";
 import { DataTable } from "./_components/data-table";
+import initTranslations from "@/i18n";
 
 export default async function CashRegistersPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
   const supabase = await createServer();
-  const { id: storeId } = await params;
+  const { id: storeId, lang } = await params;
+
+  const { t } = await initTranslations(lang, ["store-cash-registers"]);
 
   // 🏬 Obtener tienda
   const { data: singleStore, error: storeError } = await supabase.rpc(
@@ -34,7 +37,7 @@ export default async function CashRegistersPage({
   if (storeError) {
     return (
       <div className="text-red-600 p-4 bg-red-100 rounded-lg">
-        <h2 className="font-semibold">No se pudo cargar la tienda.</h2>
+        <h2 className="font-semibold">{t("errors.store_load_failed")}</h2>
         <p className="text-sm">{storeError.message}</p>
       </div>
     );
@@ -49,7 +52,7 @@ export default async function CashRegistersPage({
     .select("plan_name")
     .single();
 
-  // 📊 Obtener uso actual (empleados, cajas, etc.)
+  // 📊 Obtener uso actual
   const { data: planUsage } = await supabase.rpc("get_plan_usage", {
     p_store_id: storeId,
   });
@@ -60,6 +63,7 @@ export default async function CashRegistersPage({
 
   const hasReachedLimit =
     usedRegisters >= maxRegisters && (maxRegisters as number) > 0;
+
   const canUpgradePlan = singleStore?.current_user_role === "owner";
 
   const { data: cashRegisters, error } = await supabase.rpc(
@@ -74,10 +78,9 @@ export default async function CashRegistersPage({
           <EmptyMedia variant="icon" className="bg-red-100 dark:bg-red-900/20">
             <IconFolderCode className="h-10 w-10 text-red-500 dark:text-red-400" />
           </EmptyMedia>
-          <EmptyTitle>Error al cargar las cajas</EmptyTitle>
+          <EmptyTitle>{t("errors.registers_load_failed")}</EmptyTitle>
           <EmptyDescription>
-            {error.message ||
-              "Ocurrió un problema al obtener las cajas registradoras."}
+            {error.message || t("errors.registers_load_failed_description")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -88,7 +91,7 @@ export default async function CashRegistersPage({
 
   return (
     <div className="space-y-6">
-      {/* 🚨 Banner de límite de plan */}
+      {/* 🚨 Banner límite del plan */}
       {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
@@ -102,26 +105,27 @@ export default async function CashRegistersPage({
               canUpgradePlan ? "text-amber-700" : "text-red-700"
             }`}
           />
+
           <div>
-            <p className="font-semibold text-sm">Límite de cajas alcanzado</p>
+            <p className="font-semibold text-sm">
+              {t("plan_limit.limit_reached_title")}
+            </p>
+
             {canUpgradePlan ? (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de cajas registradoras permitidas por tu
-                plan actual (<b>{usedRegisters}</b> de <b>{maxRegisters}</b>).{" "}
+                {t("plan_limit.owner_message")} (<b>{usedRegisters}</b>{" "}
+                {t("common.of")} <b>{maxRegisters}</b>).
                 <Link
                   href="/billing"
                   className="underline font-medium hover:text-amber-900"
                 >
-                  Actualiza tu plan
-                </Link>{" "}
-                para agregar más cajas.
+                  {t("plan_limit.upgrade_link")}
+                </Link>
               </p>
             ) : (
               <p className="text-sm leading-tight opacity-90">
-                Has alcanzado el máximo de cajas registradoras permitidas por el
-                plan actual (<b>{usedRegisters}</b> de <b>{maxRegisters}</b>).
-                Contacta al <b>propietario</b> para actualizar el plan si deseas
-                agregar más.
+                {t("plan_limit.non_owner_message")} (<b>{usedRegisters}</b>{" "}
+                {t("common.of")} <b>{maxRegisters}</b>).
               </p>
             )}
           </div>
@@ -131,13 +135,13 @@ export default async function CashRegistersPage({
       {/* 🧾 Cabecera */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <HeaderSection
-          title="Cajas registradoras"
-          description="Visualiza y gestiona las cajas activas de esta tienda."
+          title={t("header.title")}
+          description={t("header.description")}
         />
 
         <CreateCashRegisterDialog storeId={storeId}>
           <Button size="sm" disabled={hasReachedLimit}>
-            + Nueva caja
+            {t("buttons.new_register")}
           </Button>
         </CreateCashRegisterDialog>
       </div>
@@ -151,15 +155,16 @@ export default async function CashRegistersPage({
             <EmptyMedia variant="icon">
               <IconFolderCode className="h-10 w-10 text-muted-foreground" />
             </EmptyMedia>
-            <EmptyTitle>No hay cajas registradoras</EmptyTitle>
-            <EmptyDescription>
-              Todavía no se ha creado ninguna caja registradora para esta
-              tienda.
-            </EmptyDescription>
+
+            <EmptyTitle>{t("empty_state.title")}</EmptyTitle>
+            <EmptyDescription>{t("empty_state.description")}</EmptyDescription>
           </EmptyHeader>
+
           <EmptyContent>
             <CreateCashRegisterDialog storeId={storeId}>
-              <Button disabled={hasReachedLimit}>+ Crear caja</Button>
+              <Button disabled={hasReachedLimit}>
+                {t("buttons.create_register")}
+              </Button>
             </CreateCashRegisterDialog>
           </EmptyContent>
         </Empty>

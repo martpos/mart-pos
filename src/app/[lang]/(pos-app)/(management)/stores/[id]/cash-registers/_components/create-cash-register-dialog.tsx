@@ -29,10 +29,11 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const schema = z.object({
-  name: z.string().min(2, "El nombre es obligatorio"),
-  pin: z.string().length(4, "El PIN debe tener exactamente 4 dígitos"),
+  name: z.string().min(2, "validation_name_required"),
+  pin: z.string().length(4, "validation_pin_length"),
 });
 
 export function CreateCashRegisterDialog({
@@ -45,6 +46,10 @@ export function CreateCashRegisterDialog({
   const [open, setOpen] = useState(false);
   const supabase = createClient();
   const router = useRouter();
+
+  const { t } = useTranslation("store-cash-registers", {
+    keyPrefix: "create-cash-register",
+  });
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -72,13 +77,15 @@ export function CreateCashRegisterDialog({
 
       if (error) throw error;
 
-      toast.success("Caja registradora creada");
+      toast.success(t("toast_success"));
       setOpen(false);
       reset();
       router.refresh();
     } catch (err) {
-      toast.error("No se pudo crear la caja", {
-        description: (err as Error).message,
+      toast.error(t("toast_error_title"), {
+        description: t("toast_error_description", {
+          message: (err as Error).message,
+        }),
       });
     }
   };
@@ -89,37 +96,38 @@ export function CreateCashRegisterDialog({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crear nueva caja registradora</DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            Asigna un nombre y un PIN de acceso inicial para la caja.
-          </p>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 py-2">
+            {/* Nombre */}
             <FormField
               control={control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de la caja</FormLabel>
+                  <FormLabel>{t("label_name")}</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Ej: Caja Principal, Secundaria, 2, etc."
-                      {...field}
-                    />
+                    <Input placeholder={t("placeholder_name")} {...field} />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage>
+                    {form.formState.errors.name &&
+                      t(form.formState.errors.name.message!)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
 
+            {/* PIN */}
             <FormField
               control={control}
               name="pin"
               render={({ field }) => (
                 <FormItem className="text-center">
-                  <FormLabel>PIN inicial</FormLabel>
+                  <FormLabel>{t("label_pin")}</FormLabel>
+
                   <div className="flex justify-start mt-2">
                     <InputOTP
                       maxLength={4}
@@ -136,13 +144,18 @@ export function CreateCashRegisterDialog({
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
-                  <FormMessage className="mt-2 text-center" />
+
+                  <FormMessage className="mt-2 text-center">
+                    {form.formState.errors.pin &&
+                      t(form.formState.errors.pin.message!)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
 
+            {/* Botón */}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Creando..." : "Guardar caja"}
+              {isSubmitting ? t("button_creating") : t("button_save")}
             </Button>
           </form>
         </Form>
