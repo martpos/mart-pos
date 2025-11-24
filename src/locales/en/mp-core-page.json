@@ -1,0 +1,45 @@
+{
+  "doc": {
+    "what_title": "What is MPOS-Core?",
+    "what_text": "MPOS-Core is a lightweight application installed locally on your computer (Windows or macOS) that acts as the direct bridge between Mart POS, which runs entirely on the web, and your USB-connected printers. Thanks to MPOS-Core, you can print receipts and invoices automatically, quickly, and securely.",
+
+    "purpose_title": "What is MPOS-Core used for?",
+
+    "feature1_title": "1. USB device detection",
+    "feature1_text": "MPOS-Core identifies all devices connected to your computer, including thermal printers, standard printers, and other USB devices. For each device it shows its name, type, vendor ID, and product ID, helping you identify the correct printer.",
+
+    "feature2_title": "2. Default printer selection",
+    "feature2_text": "You can choose which printer you want to use for receipts and invoices, allowing Mart POS to print automatically using the configured default printer.",
+
+    "feature3_title": "3. Automatic connection with Mart POS",
+    "feature3_text": "Mart POS automatically detects MPOS-Core when the application is open. If MPOS-Core is turned off, Mart POS continues to work normally, but local printing will not be available.",
+
+    "feature4_title": "4. Control from Mart POS",
+    "feature4_li1": "Check if MPOS-Core is available.",
+    "feature4_li2": "Select a default printer.",
+    "feature4_li3": "Refresh the list of USB devices.",
+    "feature4_li4": "Turn MPOS-Core on or off from the web.",
+
+    "feature5_title": "5. Test print",
+    "feature5_text": "MPOS-Core allows you to print a test ticket to confirm that the connection and printer are working correctly.",
+
+    "detect_title": "How to know if Mart POS detected MPOS-Core?",
+    "detect_text": "Go to {link} to check the MPOS-Core status. There you can confirm whether it's available, review your USB devices, and configure your default printer.",
+
+    "requirements_title": "Requirements",
+    "requirements_li1": "Install MPOS-Core (.exe or .dmg).",
+    "requirements_li2": "Keep the application open while printing.",
+    "requirements_li3": "Connect a compatible USB printer.",
+
+    "install_title": "Installation",
+    "install_text": "• Windows: .exe file\n• macOS: .dmg file\nThe installation is guided, fast, and similar to any traditional application.",
+
+    "summary_title": "Final summary",
+    "summary_text": "MPOS-Core is the essential tool that connects Mart POS with your USB printers to print receipts and invoices in seconds. Its operation is simple, automatic, and requires no technical knowledge."
+  },
+  "hero": {
+    "title": "MPOS-Core",
+    "description": "The official application that allows Mart POS to connect with your USB printers to print receipts and invoices locally. Fast, stable, and with no complicated setup.",
+    "download_win": "Download for Windows"
+  }
+}

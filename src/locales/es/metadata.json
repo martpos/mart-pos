@@ -38,5 +38,15 @@
     "ogDescription": "Modifica tu contraseña de forma segura y sigue administrando ventas, inventario y tiendas con un POS moderno y confiable.",
     "twitterTitle": "Actualizar Contraseña | Mart POS",
     "twitterDescription": "Actualiza tu contraseña y mantén la seguridad de tu cuenta mientras gestionas tu negocio con Mart POS."
+  },
+  "mpcore": {
+    "title": "MPOS-Core – Conector local para impresoras USB",
+    "description": "MPOS-Core es la aplicación oficial que permite a Mart POS imprimir tickets y facturas mediante impresoras USB locales. Rápido, seguro y fácil de usar.",
+
+    "ogTitle": "MPOS-Core – Impresión local para Mart POS",
+    "ogDescription": "Conecta Mart POS con tus impresoras USB y habilita impresión local automática mediante MPOS-Core.",
+
+    "twitterTitle": "MPOS-Core – Conector de impresión para Mart POS",
+    "twitterDescription": "Imprime tickets y facturas desde Mart POS en segundos con MPOS-Core y tus impresoras USB locales."
   }
 }

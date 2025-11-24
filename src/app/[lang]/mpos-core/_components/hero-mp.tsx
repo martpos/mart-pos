@@ -4,10 +4,16 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { IconBrandWindowsFilled } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 const ease = [0.16, 1, 0.3, 1];
 
 export function HeroMP({ lang }: { lang: string }) {
+  const { t } = useTranslation("mp-core-page", {
+    keyPrefix: "hero",
+  });
+
   return (
     <section
       id="hero"
@@ -35,7 +41,7 @@ export function HeroMP({ lang }: { lang: string }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
           >
-            MPOS-Core
+            {t("title")}
           </motion.span>
         </motion.h1>
 
@@ -47,9 +53,7 @@ export function HeroMP({ lang }: { lang: string }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.8, ease }}
         >
-          La aplicación oficial que permite a Mart POS conectarse con tus
-          impresoras USB para imprimir tickets y facturas de forma local.
-          Rápido, estable y sin configuraciones complicadas.
+          {t("description")}
         </motion.p>
 
         {/* CTA BUTTONS */}
@@ -62,18 +66,7 @@ export function HeroMP({ lang }: { lang: string }) {
         >
           <Button size="lg" className="w-full sm:w-auto" asChild>
             <Link href="/downloads/mpos-core-win.exe">
-              Descargar para Windows
-            </Link>
-          </Button>
-
-          <Button
-            size="lg"
-            variant="secondary"
-            className="w-full sm:w-auto"
-            asChild
-          >
-            <Link href="https://github.com/mart-pos/mpos-core/releases/tag/mpos-core#:~:text=MPOS.Core%2D1.1.1%2Darm64.dmg">
-              Descargar para macOS
+              {t("download_win")} <IconBrandWindowsFilled />
             </Link>
           </Button>
         </motion.div>

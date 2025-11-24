@@ -38,5 +38,15 @@
     "ogDescription": "Securely update your password and continue managing sales, inventory, and stores with a reliable and modern POS system.",
     "twitterTitle": "Update Password | Mart POS",
     "twitterDescription": "Update your password and maintain account security while running your business with Mart POS."
+  },
+  "mpcore": {
+    "title": "MPOS-Core – Local USB printer connector",
+    "description": "MPOS-Core is the official application that allows Mart POS to print receipts and invoices through locally connected USB printers. Fast, secure, and easy to use.",
+
+    "ogTitle": "MPOS-Core – Local printing for Mart POS",
+    "ogDescription": "Connect Mart POS with your USB printers and enable automatic local printing through MPOS-Core.",
+
+    "twitterTitle": "MPOS-Core – Printing connector for Mart POS",
+    "twitterDescription": "Print receipts and invoices from Mart POS in seconds using MPOS-Core and your local USB printers."
   }
 }

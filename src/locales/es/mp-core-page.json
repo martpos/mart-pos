@@ -1,0 +1,45 @@
+{
+  "doc": {
+    "what_title": "¿Qué es MPOS-Core?",
+    "what_text": "MPOS-Core es una aplicación ligera que se instala localmente en tu computadora (Windows o macOS) y actúa como el puente directo entre Mart POS que funciona completamente en la web y tus impresoras conectadas por USB. Gracias a MPOS-Core, puedes imprimir tickets y facturas de manera automática, rápida y segura.",
+
+    "purpose_title": "¿Para qué sirve MPOS-Core?",
+
+    "feature1_title": "1. Detección de dispositivos USB",
+    "feature1_text": "MPOS-Core identifica todos los dispositivos conectados a tu equipo, incluyendo impresoras térmicas, impresoras estándar y otros dispositivos USB. Para cada dispositivo muestra su nombre, tipo, vendor ID y product ID, ayudando a identificar la impresora correcta.",
+
+    "feature2_title": "2. Selección de impresora predeterminada",
+    "feature2_text": "Puedes elegir qué impresora deseas usar para tickets y facturas, permitiendo que Mart POS imprima automáticamente en el dispositivo configurado como predeterminado.",
+
+    "feature3_title": "3. Conexión automática con Mart POS",
+    "feature3_text": "Mart POS detecta MPOS-Core de forma automática cuando la aplicación está abierta. Si MPOS-Core está apagado, Mart POS continúa funcionando normalmente, pero no será posible imprimir localmente.",
+
+    "feature4_title": "4. Control desde Mart POS",
+    "feature4_li1": "Ver si MPOS-Core está disponible.",
+    "feature4_li2": "Seleccionar una impresora predeterminada.",
+    "feature4_li3": "Actualizar la lista de dispositivos USB.",
+    "feature4_li4": "Encender o apagar MPOS-Core desde la web.",
+
+    "feature5_title": "5. Impresión de prueba",
+    "feature5_text": "MPOS-Core permite imprimir un ticket de prueba para confirmar que la conexión y la impresora funcionan correctamente.",
+
+    "detect_title": "¿Cómo saber si Mart POS detectó MPOS-Core?",
+    "detect_text": "Ingresa a {link} para ver el estado de MPOS-Core. Allí podrás confirmar si está disponible, revisar tus dispositivos USB y configurar tu impresora predeterminada.",
+
+    "requirements_title": "Requisitos",
+    "requirements_li1": "Instalar MPOS-Core (.exe o .dmg).",
+    "requirements_li2": "Mantener la aplicación abierta mientras imprimes.",
+    "requirements_li3": "Conectar una impresora USB compatible.",
+
+    "install_title": "Instalación",
+    "install_text": "• Windows: archivo .exe\n• macOS: archivo .dmg\nLa instalación es guiada, rápida y similar a cualquier aplicación tradicional.",
+
+    "summary_title": "Resumen final",
+    "summary_text": "MPOS-Core es la herramienta esencial que permite conectar Mart POS con tus impresoras USB para imprimir tickets y facturas en segundos. Su funcionamiento es simple, automático y no requiere conocimientos técnicos."
+  },
+  "hero": {
+    "title": "MPOS-Core",
+    "description": "La aplicación oficial que permite a Mart POS conectarse con tus impresoras USB para imprimir tickets y facturas de forma local. Rápido, estable y sin configuraciones complicadas.",
+    "download_win": "Descargar para Windows"
+  }
+}
