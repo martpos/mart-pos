@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -37,6 +38,10 @@ export function DataTable<TData, TValue>({
   data,
   totalCount,
 }: DataTableProps<TData, TValue>) {
+  const { t } = useTranslation("store-stock-history", {
+    keyPrefix: "table",
+  });
+
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -109,7 +114,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No hay resultados.
+                  {t("no_results")}
                 </TableCell>
               </TableRow>
             )}
@@ -118,8 +123,10 @@ export function DataTable<TData, TValue>({
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
+        {/* LIMIT SELECTOR */}
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Mostrar</span>
+          <span className="text-sm text-muted-foreground">{t("show")}</span>
+
           <Select
             value={limit.toString()}
             onValueChange={(value) => handleChangeLimit(Number(value))}
@@ -135,9 +142,11 @@ export function DataTable<TData, TValue>({
               ))}
             </SelectContent>
           </Select>
-          <span className="text-sm text-muted-foreground">por página</span>
+
+          <span className="text-sm text-muted-foreground">{t("per_page")}</span>
         </div>
 
+        {/* PAGINATION */}
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
@@ -145,12 +154,17 @@ export function DataTable<TData, TValue>({
             disabled={offset === 0}
             onClick={() => handlePagination(Math.max(0, offset - limit))}
           >
-            ← Anterior
+            {t("previous")}
           </Button>
 
           <span className="text-sm text-muted-foreground">
-            Página {currentPage} de {totalPages || 1} | Mostrando {currentStart}{" "}
-            - {currentEnd} de {totalCount}
+            {t("page_label", { current: currentPage, total: totalPages || 1 })}{" "}
+            |{" "}
+            {t("showing_label", {
+              from: currentStart,
+              to: currentEnd,
+              count: totalCount,
+            })}
           </span>
 
           <Button
@@ -159,7 +173,7 @@ export function DataTable<TData, TValue>({
             disabled={offset + limit >= totalCount}
             onClick={() => handlePagination(offset + limit)}
           >
-            Siguiente →
+            {t("next")}
           </Button>
         </div>
       </div>

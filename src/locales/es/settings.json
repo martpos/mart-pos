@@ -54,18 +54,46 @@
       "welcome_back": "¡Bienvenido de nuevo!",
       "save_success": "Cambios guardados correctamente.",
       "save_error": "No se pudieron guardar los cambios. Inténtalo más tarde."
-    },
-    "language": {
-      "label": "Idioma",
-      "placeholder": "Selecciona un idioma",
-      "options": {
-        "es": "Español (Beta)",
-        "en": "Inglés"
-      },
-      "messages": {
-        "changed": "Idioma cambiado correctamente",
-        "error": "Error al cambiar el idioma"
-      }
     }
+  },
+  "language": {
+    "label": "Idioma",
+    "placeholder": "Selecciona un idioma",
+    "options": {
+      "es": "Español (Beta)",
+      "en": "Inglés"
+    },
+    "messages": {
+      "changed": "Idioma cambiado correctamente",
+      "error": "Error al cambiar el idioma"
+    }
+  },
+  "agent-card": {
+    "title": "MPOS-Core",
+    "subtitle": "Servicio local de impresión y dispositivos",
+
+    "btn_on": "Encender",
+    "btn_off": "Apagar",
+
+    "error_title": "MPOS-Core no está disponible",
+    "error_description": "No se pudo establecer comunicación con el servicio local. Esto puede ocurrir cuando:",
+    "error_reason_1": "La aplicación está cerrada o no inició correctamente.",
+    "error_reason_2": "No fue posible acceder a los puertos USB disponibles.",
+    "error_reason_3": "MPOS-Core no está instalado en este equipo.",
+    "error_help": "Abre la aplicación manualmente o descárgala nuevamente:",
+    "error_download": "Descargar MPOS-Core",
+    "error_retry": "Reintentar",
+
+    "printers_title": "Impresoras USB detectadas",
+    "printers_refresh": "Refrescar",
+    "printers_agent_off": "MPOS-Core está apagado.",
+    "printers_none": "No se detectaron impresoras USB.",
+
+    "unknown": "Desconocido",
+    "default_label": "Predeterminada",
+    "use_default": "Usar predeterminada",
+    "thermal_detected": "Impresora térmica detectada",
+
+    "test_print": "Imprimir ticket de prueba"
   }
 }

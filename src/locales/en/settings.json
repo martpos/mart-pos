@@ -67,5 +67,33 @@
       "changed": "Language changed successfully",
       "error": "Error changing language"
     }
+  },
+  "agent-card": {
+    "title": "MPOS-Core",
+    "subtitle": "Local printing and device service",
+
+    "btn_on": "Turn on",
+    "btn_off": "Turn off",
+
+    "error_title": "MPOS-Core is unavailable",
+    "error_description": "Could not establish communication with the local service. This may happen when:",
+    "error_reason_1": "The application is closed or failed to start.",
+    "error_reason_2": "USB ports could not be accessed.",
+    "error_reason_3": "MPOS-Core is not installed on this device.",
+    "error_help": "Open the application manually or download it again:",
+    "error_download": "Download MPOS-Core",
+    "error_retry": "Retry",
+
+    "printers_title": "Detected USB Printers",
+    "printers_refresh": "Refresh",
+    "printers_agent_off": "MPOS-Core is turned off.",
+    "printers_none": "No USB printers detected.",
+
+    "unknown": "Unknown",
+    "default_label": "Default",
+    "use_default": "Set as default",
+    "thermal_detected": "Thermal printer detected",
+
+    "test_print": "Print test ticket"
   }
 }

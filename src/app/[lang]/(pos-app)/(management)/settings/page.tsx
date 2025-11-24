@@ -8,7 +8,7 @@ import { Globe, LogOut, Palette, User } from "lucide-react";
 import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
-import { PrinterAgentCard } from "./_components/printer-agent-card";
+import { PrinterAgentCard } from "./_components/mpos-core-card";
 
 export default async function SettingsPage({
   params,

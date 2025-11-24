@@ -1,5 +1,8 @@
+/* eslint-disable react-hooks/rules-of-hooks */
+
 "use client";
 import { ColumnDef } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
 
 export type StockMovement = {
   id: string;
@@ -15,47 +18,96 @@ export type StockMovement = {
 export const columns: ColumnDef<StockMovement>[] = [
   {
     accessorKey: "date",
-    header: "Fecha",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("date");
+    },
     cell: ({ getValue }) =>
       new Date(getValue<string>()).toLocaleString("es-ES"),
   },
   {
     accessorKey: "type",
-    header: "Tipo",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("type");
+    },
     cell: ({ getValue }) => {
-      const t = getValue<string>();
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+
+      const v = getValue<string>();
       const color =
-        t === "in"
+        v === "in"
           ? "text-green-600"
-          : t === "out"
+          : v === "out"
             ? "text-red-600"
             : "text-yellow-600";
-      const label = t === "in" ? "Entrada" : t === "out" ? "Salida" : "Ajuste";
+
+      const label =
+        v === "in"
+          ? t("type_in")
+          : v === "out"
+            ? t("type_out")
+            : t("type_adjust");
+
       return <span className={color}>{label}</span>;
     },
   },
   {
     accessorKey: "product_id",
-    header: "Producto ID",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("product_id");
+    },
   },
   {
     accessorKey: "quantity",
-    header: "Cantidad",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("quantity");
+    },
     cell: ({ getValue }) => Number(getValue()).toFixed(2),
   },
   {
     accessorKey: "unit_cost",
-    header: "Costo Unitario",
-    cell: ({ getValue }) =>
-      getValue() ? `$${Number(getValue()).toFixed(2)}` : "-",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("unit_cost");
+    },
+    cell: ({ getValue }) => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+
+      const value = getValue();
+      return value ? `$${Number(value).toFixed(2)}` : t("no_unit_cost");
+    },
   },
   {
     accessorKey: "reason",
-    header: "Motivo",
-    cell: ({ getValue }) => getValue() || "-",
+    header: () => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+      return t("reason");
+    },
+    cell: ({ getValue }) => {
+      const { t } = useTranslation("store-stock-history", {
+        keyPrefix: "columns",
+      });
+
+      return getValue() || t("no_reason");
+    },
   },
-  // {
-  //   accessorKey: "created_by",
-  //   header: "Creado por",
-  // },
 ];

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Power, ServerOff, Star, Usb } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface PrinterInfo {
   vendorId: number;
@@ -15,6 +16,10 @@ interface PrinterInfo {
 }
 
 export function PrinterAgentCard() {
+  const { t } = useTranslation("settings", {
+    keyPrefix: "agent-card",
+  });
+
   const [status, setStatus] = useState<"online" | "offline" | "error">(
     "offline"
   );
@@ -29,16 +34,12 @@ export function PrinterAgentCard() {
 
   const API = "http://localhost:3300";
 
-  /* ======================================================
-     ESTADO DEL SERVICIO
-  ====================================================== */
   async function loadStatus() {
     try {
       const res = await fetch(`${API}/agent/status`, {
         signal: AbortSignal.timeout(1800),
       });
       const data = await res.json();
-
       setStatus(data.enabled ? "online" : "offline");
       return true;
     } catch {
@@ -47,9 +48,6 @@ export function PrinterAgentCard() {
     }
   }
 
-  /* ======================================================
-     IMPRESORAS
-  ====================================================== */
   async function loadPrinters() {
     if (status === "error") return;
 
@@ -75,9 +73,6 @@ export function PrinterAgentCard() {
     } catch {}
   }
 
-  /* ======================================================
-     CAMBIAR IMPRESORA PREDETERMINADA
-  ====================================================== */
   async function handleSetDefault(p: PrinterInfo) {
     if (status !== "online") return;
 
@@ -100,9 +95,6 @@ export function PrinterAgentCard() {
     }
   }
 
-  /* ======================================================
-     ENCENDER / APAGAR MPOS-CORE
-  ====================================================== */
   async function toggleAgent() {
     if (status === "error") return;
 
@@ -120,12 +112,8 @@ export function PrinterAgentCard() {
     setToggling(false);
   }
 
-  /* ======================================================
-     IMPRESIÓN DE PRUEBA
-  ====================================================== */
   async function handleTestPrint() {
     if (status !== "online") return;
-
     try {
       await fetch(`${API}/print-test`);
     } catch {
@@ -133,9 +121,6 @@ export function PrinterAgentCard() {
     }
   }
 
-  /* ======================================================
-     INIT
-  ====================================================== */
   async function init() {
     const alive = await loadStatus();
     if (!alive) return;
@@ -147,25 +132,18 @@ export function PrinterAgentCard() {
     init();
   }, []);
 
-  /* ======================================================
-     UI
-  ====================================================== */
   return (
     <Card>
       <CardContent className="space-y-6">
-        {/* ------------------------------------------- */}
         {/* ENCABEZADO */}
-        {/* ------------------------------------------- */}
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <Usb className="w-5 h-5 text-primary" />
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold">MPOS-Core</h2>
-            <p className="text-sm text-muted-foreground">
-              Servicio local de impresión y dispositivos
-            </p>
+            <h2 className="text-xl font-semibold">{t("title")}</h2>
+            <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
 
           {status !== "error" && (
@@ -180,14 +158,12 @@ export function PrinterAgentCard() {
               ) : (
                 <Power className="w-4 h-4 mr-1" />
               )}
-              {status === "online" ? "Apagar" : "Encender"}
+              {status === "online" ? t("btn_off") : t("btn_on")}
             </Button>
           )}
         </div>
 
-        {/* ------------------------------------------- */}
         {/* ERROR */}
-        {/* ------------------------------------------- */}
         {status === "error" && (
           <div className="p-5 border rounded-lg bg-neutral-50 text-neutral-700 text-sm space-y-4">
             <div className="flex items-start gap-3">
@@ -195,50 +171,45 @@ export function PrinterAgentCard() {
 
               <div className="flex-1 space-y-2">
                 <p className="font-semibold text-neutral-900">
-                  MPOS-Core no está disponible
+                  {t("error_title")}
                 </p>
 
                 <p className="text-xs leading-relaxed">
-                  No se pudo establecer comunicación con el servicio local. Esto
-                  puede ocurrir cuando:
+                  {t("error_description")}
                 </p>
 
                 <ul className="text-xs list-disc list-inside space-y-1">
-                  <li>La aplicación está cerrada o no inició correctamente.</li>
-                  <li>No fue posible acceder a los puertos USB disponibles.</li>
-                  <li>MPOS-Core no está instalado en este equipo.</li>
+                  <li>{t("error_reason_1")}</li>
+                  <li>{t("error_reason_2")}</li>
+                  <li>{t("error_reason_3")}</li>
                 </ul>
 
-                <p className="text-xs leading-relaxed">
-                  Abre la aplicación manualmente o descárgala nuevamente:
-                </p>
+                <p className="text-xs leading-relaxed">{t("error_help")}</p>
 
                 <a
                   href="https://martpos.app/mpos-core"
                   className="underline text-xs font-medium"
                   target="_blank"
                 >
-                  Descargar MPOS-Core
+                  {t("error_download")}
                 </a>
               </div>
             </div>
 
             <div className="flex justify-end">
               <Button size="sm" variant="outline" onClick={init}>
-                Reintentar
+                {t("error_retry")}
               </Button>
             </div>
           </div>
         )}
 
-        {/* ------------------------------------------- */}
         {/* IMPRESORAS */}
-        {/* ------------------------------------------- */}
         {status !== "error" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-muted-foreground">
-                Impresoras USB detectadas
+                {t("printers_title")}
               </h3>
 
               <Button
@@ -250,7 +221,7 @@ export function PrinterAgentCard() {
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  "Refrescar"
+                  t("printers_refresh")
                 )}
               </Button>
             </div>
@@ -258,11 +229,11 @@ export function PrinterAgentCard() {
             <div className="border rounded-lg p-3 bg-muted/10">
               {status !== "online" ? (
                 <p className="text-sm text-muted-foreground">
-                  MPOS-Core está apagado.
+                  {t("printers_agent_off")}
                 </p>
               ) : printers.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No se detectaron impresoras USB.
+                  {t("printers_none")}
                 </p>
               ) : (
                 <ul className="space-y-3 text-sm">
@@ -279,8 +250,8 @@ export function PrinterAgentCard() {
                         <div className="flex justify-between items-center">
                           <div>
                             <span className="font-medium">
-                              {p.manufacturer || "Desconocido"} –{" "}
-                              {p.product || "Desconocido"}
+                              {p.manufacturer || t("unknown")} –{" "}
+                              {p.product || t("unknown")}
                             </span>
 
                             <div className="text-xs text-muted-foreground">
@@ -291,7 +262,7 @@ export function PrinterAgentCard() {
                           {isDefault ? (
                             <div className="flex items-center gap-1 text-green-700 font-semibold text-xs">
                               <Star className="w-4 h-4 fill-green-600" />
-                              Predeterminada
+                              {t("default_label")}
                             </div>
                           ) : (
                             <Button
@@ -300,14 +271,14 @@ export function PrinterAgentCard() {
                               onClick={() => handleSetDefault(p)}
                             >
                               <Star className="w-4 h-4 mr-1" />
-                              Usar predeterminada
+                              {t("use_default")}
                             </Button>
                           )}
                         </div>
 
                         {p.isThermalPrinter && (
                           <span className="text-xs text-green-700 font-semibold">
-                            Impresora térmica detectada
+                            {t("thermal_detected")}
                           </span>
                         )}
                       </li>
@@ -319,12 +290,10 @@ export function PrinterAgentCard() {
           </div>
         )}
 
-        {/* ------------------------------------------- */}
         {/* TEST PRINT */}
-        {/* ------------------------------------------- */}
         {status === "online" && (
           <div className="flex justify-end">
-            <Button onClick={handleTestPrint}>Imprimir ticket de prueba</Button>
+            <Button onClick={handleTestPrint}>{t("test_print")}</Button>
           </div>
         )}
       </CardContent>

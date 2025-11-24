@@ -1,5 +1,4 @@
-import { createServer } from "@/lib/supabase/server";
-import StoreSettingsCard from "./_components/store-settings-card";
+import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -8,20 +7,23 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import initTranslations from "@/i18n";
+import { createServer } from "@/lib/supabase/server";
 import { IconShieldOff } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import DesactiveStoreFormCard from "./_components/desactive-store-form-card";
 import { HeaderSection } from "../components/header-section";
+import DesactiveStoreFormCard from "./_components/desactive-store-form-card";
+import StoreSettingsCard from "./_components/store-settings-card";
 
 export default async function PageSettingsStore({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
   const supabase = await createServer();
-  const { id: storeId } = await params;
+  const { id: storeId, lang } = await params;
+  const { t } = await initTranslations(lang, ["store-settings"]);
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
@@ -35,18 +37,19 @@ export default async function PageSettingsStore({
           <EmptyMedia variant="icon" className="bg-red-100 dark:bg-red-900/20">
             <IconShieldOff className="h-10 w-10 text-red-500 dark:text-red-400" />
           </EmptyMedia>
-          <EmptyTitle>Acceso restringido</EmptyTitle>
-          <EmptyDescription>
-            Solo el <b>propietario</b> puede editar la configuración general de
-            la tienda.
-          </EmptyDescription>
+          <EmptyTitle>{t("page.restricted_title")}</EmptyTitle>
+          <EmptyDescription
+            dangerouslySetInnerHTML={{
+              __html: t("page.restricted_description"),
+            }}
+          />
         </EmptyHeader>
 
         <EmptyContent>
           <Button asChild variant="outline">
             <Link href={`/stores/${storeId}`}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver
+              {t("page.restricted_back")}
             </Link>
           </Button>
         </EmptyContent>
@@ -56,15 +59,17 @@ export default async function PageSettingsStore({
 
   if (storeError || !singleStore) {
     return (
-      <div className="p-6">Error cargando store: {storeError?.message}</div>
+      <div className="p-6">
+        {t("page.error_loading")} {storeError?.message}
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
       <HeaderSection
-        title="Configuración de la tienda"
-        description="Administra la información y configuración general de tu tienda."
+        title={t("page.title")}
+        description={t("page.description")}
       />
 
       <StoreSettingsCard store={singleStore} />

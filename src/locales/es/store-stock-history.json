@@ -1,0 +1,46 @@
+{
+  "page": {
+    "load_error": "Error al cargar movimientos de stock: {{message}}",
+    "title": "Movimientos de Stock",
+    "description": "Visualiza y gestiona los movimientos de stock de la tienda."
+  },
+  "filters": {
+    "placeholder_product": "Nombre o ID del producto",
+
+    "date_range_placeholder": "Selecciona rango",
+
+    "select_type_placeholder": "Selecciona tipo",
+    "type_all": "Todos",
+    "type_in": "Entrada",
+    "type_out": "Salida",
+    "type_adjust": "Ajuste",
+
+    "qty_min_placeholder": "Min",
+    "qty_max_placeholder": "Max",
+
+    "button_clear": "Limpiar",
+    "button_filter": "Filtrar"
+  },
+  "table": {
+    "no_results": "No hay resultados.",
+    "show": "Mostrar",
+    "per_page": "por página",
+    "previous": "← Anterior",
+    "next": "Siguiente →",
+    "page_label": "Página {{current}} de {{total}}",
+    "showing_label": "Mostrando {{from}} - {{to}} de {{count}}"
+  },
+  "columns": {
+    "date": "Fecha",
+    "type": "Tipo",
+    "type_in": "Entrada",
+    "type_out": "Salida",
+    "type_adjust": "Ajuste",
+    "product_id": "Producto ID",
+    "quantity": "Cantidad",
+    "unit_cost": "Costo Unitario",
+    "reason": "Motivo",
+    "no_unit_cost": "-",
+    "no_reason": "-"
+  }
+}

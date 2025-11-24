@@ -3,16 +3,18 @@ import { HeaderSection } from "../components/header-section";
 import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
 import StockFilters from "./_components/stock-filters";
+import initTranslations from "@/i18n";
 
 export default async function StockPage({
   searchParams,
   params,
 }: {
   searchParams: Promise<{ [key: string]: string | undefined }>;
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
-  const { id: storeId } = await params;
+  const { id: storeId, lang } = await params;
   const searchParamsResolved = await searchParams;
+  const { t } = await initTranslations(lang, ["store-stock-history"]);
 
   const supabase = await createServer();
 
@@ -24,14 +26,6 @@ export default async function StockPage({
   const maxQty = searchParamsResolved.maxQty || null;
   const limit = Number(searchParamsResolved.limit) || 10;
   const offset = Number(searchParamsResolved.offset) || 0;
-
-  if (!storeId) {
-    return (
-      <div className="p-6 text-center text-gray-500">
-        ⚠️ Debes seleccionar una tienda para ver movimientos de stock.
-      </div>
-    );
-  }
 
   const { data, error } = await supabase.rpc("get_stock_movements", {
     p_store_id: storeId,
@@ -48,7 +42,7 @@ export default async function StockPage({
   if (error) {
     return (
       <div className="p-6 text-center text-red-600">
-        Error al cargar movimientos de stock: {error.message}
+        {t("page.load_error", { message: error.message })}
       </div>
     );
   }
@@ -59,8 +53,8 @@ export default async function StockPage({
   return (
     <div className="flex flex-col w-full gap-6">
       <HeaderSection
-        title="Movimientos de Stock"
-        description="Visualiza y gestiona los movimientos de stock de la tienda."
+        title={t("page.title")}
+        description={t("page.description")}
       />
 
       <StockFilters
@@ -70,6 +64,7 @@ export default async function StockPage({
         initialProductId={productId || ""}
         storeId={storeId}
       />
+
       <DataTable columns={columns} data={records} totalCount={totalCount} />
     </div>
   );

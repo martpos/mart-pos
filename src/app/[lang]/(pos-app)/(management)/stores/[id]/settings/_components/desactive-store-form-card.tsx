@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface DesactiveStoreFormCardProps {
   store: {
@@ -34,6 +35,10 @@ export default function DesactiveStoreFormCard({
   const [loading, setLoading] = useState(false);
   const [isActive, setIsActive] = useState(store.is_active);
 
+  const { t } = useTranslation("store-settings", {
+    keyPrefix: "desactive-store-card",
+  });
+
   const handleToggle = async () => {
     setLoading(true);
     const { data, error } = await supabase.rpc("toggle_store_active", {
@@ -49,32 +54,28 @@ export default function DesactiveStoreFormCard({
     }
 
     setIsActive(data.is_active);
+
     toast.success(
-      data.is_active
-        ? "Tienda activada correctamente"
-        : "Tienda desactivada correctamente"
+      data.is_active ? t("toast_activated") : t("toast_deactivated")
     );
   };
 
   return (
     <Card className="border border-red-500/80">
       <CardHeader>
-        <CardTitle>Estado actual</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-sm text-muted-foreground mt-1">
-          Puedes activar o desactivar temporalmente la tienda. Cuando está
-          inactiva, los empleados no podrán ingresar ni operar. Esta tienda
-          está:{" "}
+          {t("description")}{" "}
           <Badge
             variant={isActive ? "outline" : "destructive"}
             className="mt-1 capitalize text-sm"
           >
-            {isActive ? "Activa" : "Desactivada"}
+            {isActive ? t("status_active") : t("status_inactive")}
           </Badge>
         </p>
       </CardHeader>
 
       <CardContent className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        {/* Botón y diálogo */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
@@ -84,9 +85,9 @@ export default function DesactiveStoreFormCard({
               {loading ? (
                 <Loader2 className="animate-spin h-4 w-4" />
               ) : isActive ? (
-                "Desactivar tienda"
+                t("btn_deactivate")
               ) : (
-                "Activar tienda"
+                t("btn_activate")
               )}
             </Button>
           </AlertDialogTrigger>
@@ -94,22 +95,24 @@ export default function DesactiveStoreFormCard({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {isActive ? "¿Desactivar tienda?" : "¿Activar tienda?"}
+                {isActive
+                  ? t("dialog_title_deactivate")
+                  : t("dialog_title_activate")}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {isActive
-                  ? "Si desactivas la tienda, los empleados no podrán acceder ni realizar operaciones hasta que la actives nuevamente."
-                  : "Al activar la tienda, los empleados podrán volver a operar con normalidad."}
+                  ? t("dialog_desc_deactivate")
+                  : t("dialog_desc_activate")}
               </AlertDialogDescription>
             </AlertDialogHeader>
 
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogCancel>{t("dialog_cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleToggle} disabled={loading}>
                 {loading ? (
                   <Loader2 className="animate-spin h-4 w-4" />
                 ) : (
-                  "Confirmar"
+                  t("dialog_confirm")
                 )}
               </AlertDialogAction>
             </AlertDialogFooter>

@@ -16,22 +16,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const schema = z.object({
-  name: z.string().min(2, "Nombre muy corto"),
+  name: z.string().min(2),
   legal_name: z.string().optional(),
   tax_id: z.string().optional(),
   address: z.string().optional(),
   phone: z.string().optional(),
   city: z.string().optional(),
   country: z.string().optional(),
-  currency_code: z.string().length(3, "Código de 3 letras"),
+  currency_code: z.string().length(3),
   default_tax: z.coerce.number().min(0),
 });
 
 type StoreForm = z.infer<typeof schema>;
 
 export default function StoreSettingsCard({ store }: { store: any }) {
+  const { t } = useTranslation("store-settings", {
+    keyPrefix: "store-settings-card",
+  });
+
   const supabase = createClient();
 
   const form = useForm<StoreForm>({
@@ -63,23 +68,20 @@ export default function StoreSettingsCard({ store }: { store: any }) {
 
     if (error) {
       if (error.message.includes("Access denied")) {
-        toast.error("No tienes permisos para editar esta tienda.");
+        toast.error(t("toast_no_permission"));
       } else {
-        toast.error("Error actualizando tienda: " + error.message);
+        toast.error(`${t("toast_error")} ${error.message}`);
       }
     } else {
-      toast.success("Tienda actualizada correctamente");
+      toast.success(t("toast_success"));
     }
   };
 
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Información general</CardTitle>
-        <p className="text-sm text-muted-foreground mt-1">
-          Edita los datos fiscales y de contacto de la tienda. Esta información
-          se mostrará en recibos, reportes y paneles administrativos.
-        </p>
+        <CardTitle>{t("title")}</CardTitle>
+        <p className="text-sm text-muted-foreground mt-1">{t("description")}</p>
       </CardHeader>
 
       <CardContent>
@@ -88,156 +90,148 @@ export default function StoreSettingsCard({ store }: { store: any }) {
             onSubmit={form.handleSubmit(onSubmit)}
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <div className="space-y-4">
-              <FormField
-                name="name"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre comercial</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Ej. Tienda El Buen Precio"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {/* Nombre comercial */}
+            <FormField
+              name="name"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.name")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.name_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                name="legal_name"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Razón social</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Ej. Inversiones ABC S.A.S."
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {/* Razón social */}
+            <FormField
+              name="legal_name"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.legal_name")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.legal_name_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                name="tax_id"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>RUC / Tax ID</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ej. 123456789-0" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* Tax ID */}
+            <FormField
+              name="tax_id"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.tax_id")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.tax_id_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            <div className="space-y-4">
-              <FormField
-                name="address"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Dirección</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Ej. Calle 123 #45-67, Bogotá"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {/* Dirección */}
+            <FormField
+              name="address"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.address")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.address_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                name="phone"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Teléfono</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ej. +57 300 123 4567" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* Tel */}
+            <FormField
+              name="phone"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.phone")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.phone_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            <div className="space-y-4">
-              <FormField
-                name="city"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ciudad</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ej. Medellín" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {/* Ciudad */}
+            <FormField
+              name="city"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.city")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.city_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                name="country"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>País</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ej. Colombia" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* País */}
+            <FormField
+              name="country"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.country")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.country_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            <div className="space-y-4">
-              <FormField
-                name="currency_code"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Moneda</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ej. COP, USD, EUR" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {/* Moneda */}
+            <FormField
+              name="currency_code"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.currency")}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t("fields.currency_ph")} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                name="default_tax"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Impuesto por defecto (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        {...field}
-                        placeholder="Ej. 19"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* Impuesto */}
+            <FormField
+              name="default_tax"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("fields.default_tax")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      {...field}
+                      placeholder={t("fields.default_tax_ph")}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="col-span-full flex pt-4">
-              <Button type="submit">Guardar cambios</Button>
+              <Button type="submit">{t("submit")}</Button>
             </div>
           </form>
         </Form>

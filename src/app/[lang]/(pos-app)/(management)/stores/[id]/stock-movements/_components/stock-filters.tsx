@@ -27,6 +27,8 @@ import { es } from "date-fns/locale";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
+import { useTranslation } from "react-i18next";
+
 interface StockFiltersProps {
   storeId: string;
   initialType?: string;
@@ -42,6 +44,10 @@ export default function StockFilters({
   initialProductId = "",
 }: StockFiltersProps) {
   const router = useRouter();
+  const { t } = useTranslation("store-stock-history", {
+    keyPrefix: "filters",
+  });
+
   const today = new Date();
   const defaultEnd = new Date(today);
   const defaultStart = new Date(today);
@@ -51,6 +57,7 @@ export default function StockFilters({
     from: initialStart ? new Date(initialStart) : defaultStart,
     to: initialEnd ? new Date(initialEnd) : defaultEnd,
   });
+
   const [type, setType] = useState(initialType);
   const [productId, setProductId] = useState(initialProductId);
   const [minQty, setMinQty] = useState("");
@@ -82,16 +89,17 @@ export default function StockFilters({
     ? date.to
       ? `${format(date.from, "dd MMM", { locale: es })} - ${format(date.to, "dd MMM", { locale: es })}`
       : `${format(date.from, "dd MMM", { locale: es })}`
-    : "Selecciona rango";
+    : t("date_range_placeholder");
 
   return (
     <div className="flex gap-4 items-end">
       <div className="flex w-full gap-4 items-end">
+        {/* SEARCH PRODUCT */}
         <div className="flex w-full flex-col gap-2">
           <InputGroup>
             <InputGroupInput
               className="w-full shadow-none"
-              placeholder="Name or ID product"
+              placeholder={t("placeholder_product")}
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
             />
@@ -101,6 +109,7 @@ export default function StockFilters({
           </InputGroup>
         </div>
 
+        {/* DATE RANGE */}
         <div className="flex flex-col gap-2">
           <Popover>
             <PopoverTrigger asChild>
@@ -124,33 +133,35 @@ export default function StockFilters({
           </Popover>
         </div>
 
+        {/* TYPE SELECT */}
         <div className="flex flex-col gap-2">
           <Select
             value={type}
             onValueChange={(v) => (v === "null" ? setType("") : setType(v))}
           >
             <SelectTrigger className="w-[150px] shadow-none">
-              <SelectValue placeholder="Selecciona tipo" />
+              <SelectValue placeholder={t("select_type_placeholder")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="null">Todos</SelectItem>
-              <SelectItem value="in">Entrada</SelectItem>
-              <SelectItem value="out">Salida</SelectItem>
-              <SelectItem value="adjust">Ajuste</SelectItem>
+              <SelectItem value="null">{t("type_all")}</SelectItem>
+              <SelectItem value="in">{t("type_in")}</SelectItem>
+              <SelectItem value="out">{t("type_out")}</SelectItem>
+              <SelectItem value="adjust">{t("type_adjust")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
+        {/* QUANTITY FILTERS */}
         <div className="flex flex-col gap-2">
           <ButtonGroup>
             <Input
               className="w-[70px] shadow-none"
-              placeholder="Min"
+              placeholder={t("qty_min_placeholder")}
               value={minQty}
               onChange={(e) => setMinQty(e.target.value)}
             />
             <Input
-              placeholder="Max"
+              placeholder={t("qty_max_placeholder")}
               className="w-[70px] shadow-none"
               value={maxQty}
               onChange={(e) => setMaxQty(e.target.value)}
@@ -158,11 +169,13 @@ export default function StockFilters({
           </ButtonGroup>
         </div>
       </div>
+
+      {/* ACTION BUTTONS */}
       <div className="flex w-fit justify-end gap-2">
         <Button variant="secondary" onClick={resetFilters}>
-          Limpiar
+          {t("button_clear")}
         </Button>
-        <Button onClick={applyFilters}>Filtrar</Button>
+        <Button onClick={applyFilters}>{t("button_filter")}</Button>
       </div>
     </div>
   );
