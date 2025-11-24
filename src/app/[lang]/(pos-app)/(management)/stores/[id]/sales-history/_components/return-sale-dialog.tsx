@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function ReturnSaleDialog({
   saleId,
@@ -35,6 +36,10 @@ export function ReturnSaleDialog({
   const [pin, setPin] = useState("");
   const router = useRouter();
 
+  const { t } = useTranslation("store-history-sales", {
+    keyPrefix: "return-sale",
+  });
+
   useEffect(() => {
     if (!open) return;
 
@@ -44,7 +49,7 @@ export function ReturnSaleDialog({
       });
 
       if (error) {
-        toast.error("No se pudo verificar el acceso", {
+        toast.error(t("toast_verify_access_error"), {
           description: error.message,
         });
         return;
@@ -54,11 +59,11 @@ export function ReturnSaleDialog({
     };
 
     fetchEmployee();
-  }, [open, supabase, storeId]);
+  }, [open, supabase, storeId, t]);
 
   const returnSale = () => {
     if (requiresPin && !pin.trim()) {
-      toast.error("Debes ingresar el PIN para continuar");
+      toast.error(t("toast_missing_pin"));
       return;
     }
 
@@ -72,11 +77,11 @@ export function ReturnSaleDialog({
       });
 
       if (error) {
-        toast.error("Error al devolver factura", {
+        toast.error(t("toast_return_error"), {
           description: error.message,
         });
       } else {
-        toast.success("Factura marcada como devuelta");
+        toast.success(t("toast_return_success"));
         router.refresh();
         setPin("");
         onOpenChange(false);
@@ -88,23 +93,21 @@ export function ReturnSaleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Devolver factura</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Esta acción marcará la factura como <strong>devuelta</strong>. Si el
-            empleado tiene restricciones, se requerirá PIN de la caja
-            <strong>{cash_register_name}</strong>.
+            {t("description", { cash_register_name })}
           </DialogDescription>
         </DialogHeader>
 
         {requiresPin && (
           <div className="mt-4 space-y-2">
             <label htmlFor="pin" className="text-sm font-medium">
-              Ingresar PIN de caja
+              {t("label_pin")}
             </label>
             <Input
               id="pin"
               type="password"
-              placeholder="PIN"
+              placeholder={t("placeholder_pin")}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
@@ -121,10 +124,10 @@ export function ReturnSaleDialog({
 
         <div className="flex justify-end gap-2 mt-6">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cerrar
+            {t("button_close")}
           </Button>
           <Button onClick={returnSale} disabled={isPending}>
-            {isPending ? "Procesando..." : "Confirmar devolución"}
+            {isPending ? t("button_processing") : t("button_confirm")}
           </Button>
         </div>
       </DialogContent>

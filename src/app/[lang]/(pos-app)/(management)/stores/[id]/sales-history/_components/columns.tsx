@@ -13,6 +13,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { ReturnSaleDialog } from "./return-sale-dialog";
+import { useTranslation } from "react-i18next";
 
 export type Sale = {
   sale_id: string;
@@ -32,42 +33,82 @@ export type Sale = {
 export const columns: ColumnDef<Sale>[] = [
   {
     accessorKey: "created_at",
-    header: "Fecha",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_date");
+    },
     cell: ({ getValue }) =>
       new Date(getValue<string>()).toLocaleString("es-ES"),
   },
   {
     accessorKey: "employee_name",
-    header: "Empleado",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_employee");
+    },
   },
   {
     accessorKey: "payment_method",
-    header: "Método de Pago",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_payment_method");
+    },
     cell: ({ getValue }) => getValue(),
   },
   {
     accessorKey: "subtotal",
-    header: "Subtotal",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_subtotal");
+    },
     cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
   },
   {
     accessorKey: "discount",
-    header: "Descuento",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_discount");
+    },
     cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
   },
   {
     accessorKey: "tax",
-    header: "Impuesto",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_tax");
+    },
     cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
   },
   {
     accessorKey: "total",
-    header: "Total",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_total");
+    },
     cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
   },
   {
     accessorKey: "status",
-    header: "Estado",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_status");
+    },
     cell: ({ getValue }) => {
       const status = getValue<string>();
       const color =
@@ -76,12 +117,18 @@ export const columns: ColumnDef<Sale>[] = [
           : status === "canceled"
             ? "text-red-600"
             : "text-yellow-600";
+
       return <span className={color}>{status}</span>;
     },
   },
   {
     id: "actions",
-    header: "",
+    header: function Header() {
+      const { t } = useTranslation("store-history-sales", {
+        keyPrefix: "columns",
+      });
+      return t("header_actions");
+    },
     cell: ({ row }) => {
       const sale = row.original;
       return <SaleActions sale={sale} />;
@@ -94,6 +141,10 @@ function SaleActions({ sale }: { sale: Sale }) {
   const [openReturn, setOpenReturn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const { t } = useTranslation("store-history-sales", {
+    keyPrefix: "columns",
+  });
+
   return (
     <>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -102,8 +153,9 @@ function SaleActions({ sale }: { sale: Sale }) {
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
+
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("menu_label")}</DropdownMenuLabel>
 
           <DropdownMenuItem
             onSelect={(e) => {
@@ -112,7 +164,7 @@ function SaleActions({ sale }: { sale: Sale }) {
               setTimeout(() => setOpenCancel(true), 80);
             }}
           >
-            Cancelar factura
+            {t("action_cancel")}
           </DropdownMenuItem>
 
           <DropdownMenuItem
@@ -122,7 +174,7 @@ function SaleActions({ sale }: { sale: Sale }) {
               setTimeout(() => setOpenReturn(true), 80);
             }}
           >
-            Marcar como devolución
+            {t("action_return")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

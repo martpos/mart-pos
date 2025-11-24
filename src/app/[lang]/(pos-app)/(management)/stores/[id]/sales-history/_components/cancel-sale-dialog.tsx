@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function CancelSaleDialog({
   saleId,
@@ -35,6 +36,10 @@ export function CancelSaleDialog({
   const [pin, setPin] = useState("");
   const router = useRouter();
 
+  const { t } = useTranslation("store-history-sales", {
+    keyPrefix: "cancel-sale",
+  });
+
   useEffect(() => {
     if (!open) return;
 
@@ -44,7 +49,7 @@ export function CancelSaleDialog({
       });
 
       if (error) {
-        toast.error("No se pudo verificar el acceso", {
+        toast.error(t("toast_verify_access_error"), {
           description: error.message,
         });
         return;
@@ -54,11 +59,11 @@ export function CancelSaleDialog({
     };
 
     fetchEmployee();
-  }, [open, supabase, storeId]);
+  }, [open, supabase, storeId, t]);
 
   const cancelSale = () => {
     if (requiresPin && !pin.trim()) {
-      toast.error("Debes ingresar el PIN para continuar");
+      toast.error(t("toast_missing_pin"));
       return;
     }
 
@@ -72,11 +77,11 @@ export function CancelSaleDialog({
       });
 
       if (error) {
-        toast.error("Error al cancelar la factura", {
+        toast.error(t("toast_cancel_error"), {
           description: error.message,
         });
       } else {
-        toast.success("Factura cancelada exitosamente");
+        toast.success(t("toast_cancel_success"));
         router.refresh();
         setPin("");
         onOpenChange(false);
@@ -88,27 +93,24 @@ export function CancelSaleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Cancelar factura</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
+
           <DialogDescription>
-            Esta acción marcará la factura como <strong>cancelada</strong>.{" "}
-            {requiresPin && (
-              <>
-                Como el empleado requiere PIN, se solicitará el código de la
-                caja <strong>{cashRegisterName}</strong>.
-              </>
-            )}
+            {t("description_base")}{" "}
+            {requiresPin && t("description_requires_pin", { cashRegisterName })}
           </DialogDescription>
         </DialogHeader>
 
         {requiresPin && (
           <div className="mt-4 space-y-2">
             <label htmlFor="pin" className="text-sm font-medium">
-              Ingresar PIN de caja
+              {t("label_pin")}
             </label>
+
             <Input
               id="pin"
               type="password"
-              placeholder="PIN"
+              placeholder={t("placeholder_pin")}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
@@ -125,14 +127,15 @@ export function CancelSaleDialog({
 
         <div className="flex justify-end gap-2 mt-6">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cerrar
+            {t("button_close")}
           </Button>
+
           <Button
             variant="destructive"
             onClick={cancelSale}
             disabled={isPending}
           >
-            {isPending ? "Cancelando..." : "Cancelar factura"}
+            {isPending ? t("button_processing") : t("button_confirm")}
           </Button>
         </div>
       </DialogContent>

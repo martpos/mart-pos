@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 
 interface FiltersProps {
   initialStart?: string;
@@ -36,6 +37,10 @@ export default function Filters({
   initialEmployeeId = "",
 }: FiltersProps) {
   const router = useRouter();
+
+  const { t } = useTranslation("store-history-sales", {
+    keyPrefix: "sales-filters",
+  });
 
   const today = new Date();
   const defaultEnd = new Date(today);
@@ -85,16 +90,21 @@ export default function Filters({
 
   const formattedRange = date?.from
     ? date.to
-      ? `${format(date.from, "dd MMM yyyy", { locale: es })} - ${format(date.to, "dd MMM yyyy", { locale: es })}`
+      ? `${format(date.from, "dd MMM yyyy", { locale: es })} - ${format(
+          date.to,
+          "dd MMM yyyy",
+          { locale: es }
+        )}`
       : `${format(date.from, "dd MMM yyyy", { locale: es })}`
-    : "Selecciona rango";
+    : t("date_range_placeholder");
 
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        {/* RANGO DE FECHAS */}
         <div className="w-full">
           <label className="block text-sm font-medium mb-1">
-            Rango de Fechas
+            {t("label_date_range")}
           </label>
           <Popover>
             <PopoverTrigger asChild>
@@ -118,27 +128,36 @@ export default function Filters({
           </Popover>
         </div>
 
+        {/* ESTADO */}
         <div className="w-full">
-          <label className="block text-sm font-medium mb-1">Estado</label>
+          <label className="block text-sm font-medium mb-1">
+            {t("label_status")}
+          </label>
+
           <Select
             value={status}
             onValueChange={(v) => (v === "null" ? setStatus("") : setStatus(v))}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Selecciona estado" />
+              <SelectValue placeholder={t("status_all")} />
             </SelectTrigger>
+
             <SelectContent>
-              <SelectItem value="null">Todas</SelectItem>
-              <SelectItem value="completed">Completadas</SelectItem>
-              <SelectItem value="canceled">Canceladas</SelectItem>
-              <SelectItem value="draft">Borradores</SelectItem>
-              <SelectItem value="returned">Revoluviones</SelectItem>
+              <SelectItem value="null">{t("status_all")}</SelectItem>
+              <SelectItem value="completed">{t("status_completed")}</SelectItem>
+              <SelectItem value="canceled">{t("status_canceled")}</SelectItem>
+              <SelectItem value="draft">{t("status_draft")}</SelectItem>
+              <SelectItem value="returned">{t("status_returned")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
+        {/* BUSCAR POR */}
         <div className="w-full">
-          <label className="block text-sm font-medium mb-1">Buscar por</label>
+          <label className="block text-sm font-medium mb-1">
+            {t("label_search_by")}
+          </label>
+
           <Select
             value={searchType}
             onValueChange={(value) =>
@@ -148,22 +167,25 @@ export default function Filters({
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
+
             <SelectContent>
-              <SelectItem value="employee">ID de Empleado</SelectItem>
-              <SelectItem value="sale">ID de Factura</SelectItem>
+              <SelectItem value="employee">
+                {t("search_by_employee")}
+              </SelectItem>
+              <SelectItem value="sale">{t("search_by_sale")}</SelectItem>
             </SelectContent>
           </Select>
 
           <div className="mt-2">
             {searchType === "employee" ? (
               <Input
-                placeholder="Buscar por ID de empleado"
+                placeholder={t("placeholder_employee")}
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
               />
             ) : (
               <Input
-                placeholder="Buscar por ID de factura"
+                placeholder={t("placeholder_sale")}
                 value={saleId}
                 onChange={(e) => setSaleId(e.target.value)}
               />
@@ -171,10 +193,11 @@ export default function Filters({
           </div>
         </div>
 
+        {/* BOTONES */}
         <div className="flex gap-2 justify-end mt-4 md:mt-0">
-          <Button onClick={applyFilters}>Filtrar</Button>
+          <Button onClick={applyFilters}>{t("button_filter")}</Button>
           <Button variant="secondary" onClick={resetFilters}>
-            Limpiar
+            {t("button_clear")}
           </Button>
         </div>
       </div>

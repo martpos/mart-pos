@@ -18,6 +18,7 @@ import {
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -32,6 +33,10 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const searchParams = useSearchParams();
   const router = useRouter();
+
+  const { t } = useTranslation("store-history-sales", {
+    keyPrefix: "table",
+  });
 
   const limit = Number(searchParams.get("limit")) || 10;
   const offset = Number(searchParams.get("offset")) || 0;
@@ -69,6 +74,7 @@ export function DataTable<TData, TValue>({
               </TableRow>
             ))}
           </TableHeader>
+
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
@@ -89,7 +95,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             )}
@@ -98,23 +104,30 @@ export function DataTable<TData, TValue>({
       </div>
 
       <div className="flex justify-between items-center">
+        {/* PREVIOUS */}
         <Button
           variant="outline"
           disabled={offset === 0}
           onClick={() => handlePagination(Math.max(0, offset - limit))}
         >
-          Anterior
+          {t("previous")}
         </Button>
+
         <span className="text-sm text-muted-foreground">
-          Mostrando {offset + 1} - {Math.min(offset + limit, totalCount)} de{" "}
-          {totalCount}
+          {t("showing", {
+            from: offset + 1,
+            to: Math.min(offset + limit, totalCount),
+            total: totalCount,
+          })}
         </span>
+
+        {/* NEXT */}
         <Button
           variant="outline"
           disabled={offset + limit >= totalCount}
           onClick={() => handlePagination(offset + limit)}
         >
-          Siguiente
+          {t("next")}
         </Button>
       </div>
     </div>

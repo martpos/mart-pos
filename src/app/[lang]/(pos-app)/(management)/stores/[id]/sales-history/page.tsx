@@ -4,12 +4,13 @@ import { columns } from "./_components/columns";
 import { DataTable } from "./_components/data-table";
 import { ErrorToastHandler } from "./_components/error-toast-handler";
 import Filters from "./_components/filters";
+import initTranslations from "@/i18n";
 
 export default async function SalesHistoryPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
   searchParams: Promise<{
     start?: string;
     end?: string;
@@ -20,7 +21,9 @@ export default async function SalesHistoryPage({
     saleId?: string;
   }>;
 }) {
-  const { id: store_id } = await params;
+  const { id: store_id, lang } = await params;
+  const { t } = await initTranslations(lang, ["store-history-sales"]);
+
   const {
     start,
     end,
@@ -61,18 +64,20 @@ export default async function SalesHistoryPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
         <HeaderSection
-          title="Historial de Ventas"
-          description="A quick glance at your store’s sales history."
+          title={t("page.title")}
+          description={t("page.description")}
         />
 
         {error && <ErrorToastHandler message={error.message} />}
       </div>
+
       <Filters
         initialStart={parsedStart.toISOString()}
         initialEnd={parsedEnd.toISOString()}
         initialStatus={status || ""}
         initialEmployeeId={employeeId || ""}
       />
+
       <DataTable
         totalCount={data ? data[0]?.total_count : 0}
         columns={columns}
