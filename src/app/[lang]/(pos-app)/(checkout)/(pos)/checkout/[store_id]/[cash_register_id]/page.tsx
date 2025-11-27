@@ -48,6 +48,8 @@ export default async function PagePOS({
         title="Error al obtener la sesión de la caja"
         description="No se pudo verificar si la caja tiene una sesión abierta."
         details={sessionError.message}
+        backUrl={`/checkout/${store_id}`}
+        actionLabel="Ver la tienda"
       />
     );
   }
@@ -64,6 +66,8 @@ export default async function PagePOS({
       <ErrorCard
         title="Error al cargar la tienda"
         description="Hubo un problema al cargar la información de la tienda."
+        backUrl={`/checkout`}
+        actionLabel="Volver a las tiendas"
         details={storeError.message}
       />
     );
@@ -74,6 +78,8 @@ export default async function PagePOS({
       <ErrorCard
         title="Tienda no encontrada"
         description="No existe una tienda asociada a este ID."
+        backUrl={`/checkout`}
+        actionLabel="Volver a las tiendas"
       />
     );
   }
@@ -93,6 +99,8 @@ export default async function PagePOS({
       <ErrorCard
         title="Error al cargar la caja registradora"
         description="No se pudo obtener la información de esta caja."
+        backUrl={`/checkout/${store_id}`}
+        actionLabel="Ver la tienda"
         details={cashRegisterError.message}
       />
     );
@@ -103,6 +111,8 @@ export default async function PagePOS({
       <ErrorCard
         title="Caja no encontrada"
         description="No existe una caja registradora asociada a este ID."
+        backUrl={`/checkout/${store_id}`}
+        actionLabel="Ver la tienda"
       />
     );
   }

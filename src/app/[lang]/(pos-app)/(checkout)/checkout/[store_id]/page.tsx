@@ -38,6 +38,8 @@ export default async function PageStoreIDCheckout({
         title="Error al cargar tu información"
         description="No se pudo obtener tu estado de empleado en esta tienda."
         hideSidebar
+        backUrl={`/checkout`}
+        actionLabel="Volver a las tiendas"
         details={employeeError.message}
       />
     );
