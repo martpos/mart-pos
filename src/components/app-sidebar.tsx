@@ -108,9 +108,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       avatar: "/avatars/shadcn.jpg",
     },
     navMain: [
-      { title: t("nav.checkout"), url: `/${lang}/pos`, icon: IconCashRegister },
       {
-        title: `${t("nav.checkout")}1`,
+        title: t("nav.checkout"),
         url: `/${lang}/checkout`,
         icon: IconCashRegister,
       },

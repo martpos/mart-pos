@@ -22,9 +22,9 @@ export async function printThermalTicket(saleId: string, locale: string) {
     ...data,
     locale,
     store: {
-      name: data.store_name,
-      address: data.store_address || "",
-      phone: data.store_phone || "",
+      name: data.store.name || "No Name",
+      address: data.store.address || "No Address",
+      phone: data.store.phone || "None",
     },
   };
 
