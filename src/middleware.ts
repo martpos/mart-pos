@@ -11,6 +11,7 @@ const privateRoutes = [
   "update-password",
   "stores",
   "get-started",
+  "checkout",
 ];
 
 export async function middleware(request: NextRequest) {
