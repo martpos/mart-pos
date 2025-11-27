@@ -20,6 +20,8 @@ import { cookies } from "next/headers";
 import { ErrorCard } from "../../../../_components/error-card";
 import OpenCashSession from "../../../../_components/open-session";
 import { SidebarRight } from "../../../../_components/sidebar-right";
+import { HeaderPOS } from "./_components/header-pos";
+import SearchProductos from "./_components/search-products-pos";
 
 export default async function PagePOS({
   params,
@@ -31,6 +33,34 @@ export default async function PagePOS({
 
   const { store_id, cash_register_id, lang } = await params;
   const supabase = await createServer();
+
+  const { data: employee, error: employeeError } = await supabase.rpc(
+    "current_employee_in_store",
+    { p_store_id: store_id }
+  );
+
+  if (employeeError)
+    return (
+      <ErrorCard
+        title="Error al cargar tu información"
+        description="No se pudo obtener tu estado de empleado en esta tienda."
+        hideSidebar
+        backUrl={`/checkout`}
+        actionLabel="Volver a las tiendas"
+        details={employeeError.message}
+      />
+    );
+
+  if (!employee.is_active)
+    return (
+      <ErrorCard
+        title="Acceso denegado"
+        description="Tu cuenta de empleado está desactivada en esta tienda."
+        actionLabel="Volver a las tiendas"
+        hideSidebar
+        backUrl={`/${lang}/checkout`}
+      />
+    );
 
   const { data: session, error: sessionError } = await supabase.rpc(
     "get_open_cash_session",
@@ -170,7 +200,10 @@ export default async function PagePOS({
                     </div>
                   </div>
                   <div className="w-full">
-                    <OpenCashSession cash_register_id={cash_register_id} />
+                    <OpenCashSession
+                      requirePin={employee.requieres_pin_cash_register}
+                      cash_register_id={cash_register_id}
+                    />
                   </div>
                 </CardContent>
               </Card>
@@ -206,8 +239,20 @@ export default async function PagePOS({
         defaultOpen={false}
         open={false}
       >
-        <SidebarInset className="h-screen w-full"></SidebarInset>
-
+        <SidebarInset className="h-screen w-full">
+          <HeaderPOS
+            cashRegister={cashRegister}
+            currentEmployee={employee}
+            sessionId={session.session_id}
+            store={store}
+          />
+          <SearchProductos
+            currentEmployee={employee}
+            cashRegisterName={cashRegister.name}
+            cashRegisterId={cashRegister.id}
+            storeId={store.id}
+          />
+        </SidebarInset>
         <SidebarRight
           storeId={store_id}
           sessionId={session.session_id}

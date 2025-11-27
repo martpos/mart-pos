@@ -11,15 +11,21 @@ export async function printThermalTicket(saleId: string, locale: string) {
     p_format: "ticket",
   });
 
+  console.log(data);
+
   if (error || !data) {
     toast.error("No se pudieron obtener los datos del ticket.");
     return false;
   }
 
-  // Aquí enviamos la data del RPC + locale
   const payload = {
     ...data,
-    locale, // <<< ESTA ES LA CLAVE
+    locale,
+    store: {
+      name: data.store_name,
+      address: data.store_address || "",
+      phone: data.store_phone || "",
+    },
   };
 
   try {

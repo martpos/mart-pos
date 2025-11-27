@@ -34,20 +34,17 @@ const formSchema = z.object({
     .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
       message: "Debe ser un número válido",
     }),
-  pin: z
-    .string()
-    .optional()
-    .refine((val) => val === undefined || val.length === 4, {
-      message: "El PIN debe tener 4 dígitos",
-    }),
+  pin: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 export default function OpenCashSession({
   cash_register_id,
+  requirePin,
 }: {
   cash_register_id: string;
+  requirePin: boolean;
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -69,7 +66,7 @@ export default function OpenCashSession({
     const { error } = await supabase.rpc("open_cash_session", {
       p_cash_register_id: cash_register_id,
       p_opening_cash: Number(values.openingCash),
-      p_pin: values.pin || null,
+      p_pin: requirePin ? values.pin : null,
     });
 
     if (error) {
@@ -107,35 +104,36 @@ export default function OpenCashSession({
           )}
         />
 
-        {/* PIN (opcional) */}
-        <FormField
-          control={form.control}
-          name="pin"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>PIN (opcional)</FormLabel>
-              <FormControl>
-                <InputOTP
-                  maxLength={4}
-                  value={field.value}
-                  onChange={(value) =>
-                    form.setValue("pin", value, {
-                      shouldValidate: true,
-                    })
-                  }
-                >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                  </InputOTPGroup>
-                </InputOTP>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {requirePin && (
+          <FormField
+            control={form.control}
+            name="pin"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>PIN (opcional)</FormLabel>
+                <FormControl>
+                  <InputOTP
+                    maxLength={4}
+                    value={field.value}
+                    onChange={(value) =>
+                      form.setValue("pin", value, {
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         {/* Error */}
         {errorMsg && (

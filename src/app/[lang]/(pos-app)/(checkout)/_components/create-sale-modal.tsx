@@ -25,7 +25,7 @@ import { FileText, Printer } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { useCartStore } from "../hooks/useCartStore";
+import { useCartStore } from "../hooks/use-cart-checkout";
 import { formatCurrency } from "../libs/format-currency";
 import { generateInvoicePDF } from "../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../libs/print-ticket";
