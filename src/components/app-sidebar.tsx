@@ -54,9 +54,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [loading, setLoading] = React.useState<boolean>(true);
   const [activating, setActivating] = React.useState<boolean>(false);
 
-  // --------------------------------------
-  // Obtener suscripción
-  // --------------------------------------
   const fetchSubscription = React.useCallback(async () => {
     setLoading(true);
 
@@ -112,6 +109,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
     navMain: [
       { title: t("nav.checkout"), url: `/${lang}/pos`, icon: IconCashRegister },
+      {
+        title: `${t("nav.checkout")}1`,
+        url: `/${lang}/checkout`,
+        icon: IconCashRegister,
+      },
       {
         title: t("nav.stores"),
         url: `/${lang}/stores`,
