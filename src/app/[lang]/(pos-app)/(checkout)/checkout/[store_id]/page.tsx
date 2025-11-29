@@ -1,3 +1,4 @@
+import { LoadingRedirect } from "@/components/loading-redirect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +16,6 @@ import { createServer } from "@/lib/supabase/server";
 import { IconCashRegister } from "@tabler/icons-react";
 import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ErrorCard } from "../../_components/error-card";
 
 export default async function PageStoreIDCheckout({
@@ -124,7 +124,9 @@ export default async function PageStoreIDCheckout({
   }
 
   if (cash_registers.length === 1) {
-    return redirect(`/checkout/${store_id}/${cash_registers[0].id}`);
+    return (
+      <LoadingRedirect to={`/checkout/${store_id}/${cash_registers[0].id}`} />
+    );
   }
 
   return (

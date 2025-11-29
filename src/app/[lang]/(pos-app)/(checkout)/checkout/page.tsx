@@ -1,3 +1,4 @@
+import { LoadingRedirect } from "@/components/loading-redirect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +23,6 @@ import { IconBuildingStore } from "@tabler/icons-react";
 import { ChevronRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ErrorCard } from "../_components/error-card";
 
 export default async function PageCheckout() {
@@ -69,7 +69,7 @@ export default async function PageCheckout() {
   }
 
   if (stores.length === 1) {
-    return redirect(`/checkout/${stores[0].id}`);
+    return <LoadingRedirect to={`/checkout/${stores[0].id}`} />;
   }
 
   const ownerStores = stores.filter((store: any) => store.is_owner);
