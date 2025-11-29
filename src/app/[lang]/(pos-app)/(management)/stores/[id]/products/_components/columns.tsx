@@ -2,9 +2,6 @@
 
 "use client";
 
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,19 +13,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  IconPencil,
-  IconTrash,
-  IconCircleOff,
   IconCircleCheck,
+  IconCircleOff,
+  IconPencil,
   IconTag,
 } from "@tabler/icons-react";
+import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import { EditProductDialog } from "./edit-product-dialog";
-import { ToggleProductDialog } from "./toggle-product-dialog";
-import { DeleteProductDialog } from "./delete-product-dialog";
 import { AddStockDialog } from "./add-stock-dialog";
+import { EditProductDialog } from "./edit-product-dialog";
 import { RemoveStockDialog } from "./remove-stock-dialog";
+import { ToggleProductDialog } from "./toggle-product-dialog";
 import { ViewStockDialog } from "./view-stock-dialog";
 
 export type Product = {
@@ -157,7 +155,6 @@ function CellAction(row: Product) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isToggleDialogOpen, setIsToggleDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isAddStockDialogOpen, setIsAddStockDialogOpen] = useState(false);
   const [isRemoveStockDialogOpen, setIsRemoveStockDialogOpen] = useState(false);
   const [isViewStockDialogOpen, setIsViewStockDialogOpen] = useState(false);
@@ -210,17 +207,6 @@ function CellAction(row: Product) {
             onSelect={(e) => {
               e.preventDefault();
               setMenuOpen(false);
-              setTimeout(() => setIsDeleteDialogOpen(true), 80);
-            }}
-            variant="destructive"
-          >
-            <IconTrash className="mr-2 h-4 w-4" /> {t("table.actions.delete")}
-          </DropdownMenuItem>
-
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              setMenuOpen(false);
               setTimeout(() => setIsAddStockDialogOpen(true), 80);
             }}
           >
@@ -262,12 +248,6 @@ function CellAction(row: Product) {
         product={product}
         open={isToggleDialogOpen}
         onOpenChange={setIsToggleDialogOpen}
-      />
-
-      <DeleteProductDialog
-        product={product}
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
       />
 
       <AddStockDialog
