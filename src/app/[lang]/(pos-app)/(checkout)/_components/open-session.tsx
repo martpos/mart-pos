@@ -26,7 +26,6 @@ import {
 } from "@/components/ui/input-otp";
 import { AlertCircle, Loader2 } from "lucide-react";
 
-// 📌 Esquema de validación con Zod
 const formSchema = z.object({
   openingCash: z
     .string()
@@ -34,7 +33,7 @@ const formSchema = z.object({
     .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
       message: "Debe ser un número válido",
     }),
-  pin: z.string().optional(),
+  pin: z.string().min(4, "El PIN debe tener al menos 4 dígitos").optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -55,7 +54,7 @@ export default function OpenCashSession({
     resolver: zodResolver(formSchema),
     defaultValues: {
       openingCash: "",
-      pin: "",
+      pin: requirePin ? "" : "0000",
     },
   });
 
@@ -93,7 +92,7 @@ export default function OpenCashSession({
               <FormLabel>Efectivo inicial</FormLabel>
               <FormControl>
                 <Input
-                  type="text"
+                  type="number"
                   inputMode="decimal"
                   placeholder="0.00"
                   {...field}
@@ -110,7 +109,7 @@ export default function OpenCashSession({
             name="pin"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>PIN (opcional)</FormLabel>
+                <FormLabel>PIN</FormLabel>
                 <FormControl>
                   <InputOTP
                     maxLength={4}

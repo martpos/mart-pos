@@ -2,8 +2,6 @@
 
 "use client";
 
-import { useState } from "react";
-import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,18 +13,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  IconPencil,
-  IconTrash,
-  IconCircleOff,
   IconCircleCheck,
+  IconCircleOff,
   IconKey,
+  IconPencil,
 } from "@tabler/icons-react";
+import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
-import { EditCashRegisterDialog } from "./edit-cash-register-dialog";
-import { ChangePinDialog } from "./change-pin-dialog";
-import { ToggleCashRegisterDialog } from "./toggle-cash-register-dialog";
-import { DeleteCashRegisterDialog } from "./delete-cash-register-dialog";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChangePinDialog } from "./change-pin-dialog";
+import { EditCashRegisterDialog } from "./edit-cash-register-dialog";
+import { ToggleCashRegisterDialog } from "./toggle-cash-register-dialog";
 
 export type CashRegister = {
   id: string;
@@ -120,7 +118,6 @@ function CellAction(row: CashRegister) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isToggleDialogOpen, setIsToggleDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isChangePinDialogOpen, setIsChangePinDialogOpen] = useState(false);
 
   const { t } = useTranslation("store-cash-registers", {
@@ -162,6 +159,7 @@ function CellAction(row: CashRegister) {
           <DropdownMenuSeparator />
 
           <DropdownMenuItem
+            variant="destructive"
             onSelect={(e) => {
               e.preventDefault();
               setMenuOpen(false);
@@ -179,19 +177,6 @@ function CellAction(row: CashRegister) {
                 {t("actions_activate")}
               </>
             )}
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              setMenuOpen(false);
-              setTimeout(() => setIsDeleteDialogOpen(true), 80);
-            }}
-            variant="destructive"
-          >
-            <IconTrash className="mr-2 h-4 w-4" /> {t("actions_delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -219,15 +204,6 @@ function CellAction(row: CashRegister) {
         open={isToggleDialogOpen}
         onOpenChange={(open) => {
           setIsToggleDialogOpen(open);
-          if (!open) setMenuOpen(false);
-        }}
-      />
-
-      <DeleteCashRegisterDialog
-        register={register}
-        open={isDeleteDialogOpen}
-        onOpenChange={(open) => {
-          setIsDeleteDialogOpen(open);
           if (!open) setMenuOpen(false);
         }}
       />

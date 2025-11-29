@@ -37,7 +37,7 @@ export async function closeCashSessionAction({
 }: {
   sessionId: string;
   closingCash: number;
-  pin: string | null;
+  pin: string | null | undefined;
 }) {
   const supabase = await createServer();
 

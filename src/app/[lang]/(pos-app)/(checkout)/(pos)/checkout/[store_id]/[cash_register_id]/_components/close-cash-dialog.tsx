@@ -55,7 +55,7 @@ const formSchema = z.object({
     .string()
     .min(1, "El monto final es obligatorio")
     .refine((val) => Number(val) >= 0, "El monto debe ser positivo"),
-  pin: z.string(),
+  pin: z.string().min(4, "El PIN debe tener al menos 4 dígitos").optional(),
 });
 
 export function CloseCashDialog({
@@ -77,7 +77,7 @@ export function CloseCashDialog({
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { closingCash: "", pin: "" },
+    defaultValues: { closingCash: "", pin: requirePin ? "" : "0000" },
   });
 
   async function fetchRecentSales() {
@@ -110,7 +110,7 @@ export function CloseCashDialog({
           pin: requirePin ? values.pin : null,
         });
 
-        toast.success("✅ Caja cerrada correctamente");
+        toast.success("Caja cerrada correctamente");
         setIsOpen(false);
         form.reset();
       } catch (error: any) {
@@ -122,7 +122,6 @@ export function CloseCashDialog({
   return (
     <>
       <ButtonGroup aria-label="Button group">
-        {/* Ventas recientes: solo icono en mobile, texto+icon en md+ */}
         <Button
           size="sm"
           variant="outline"
@@ -135,7 +134,6 @@ export function CloseCashDialog({
           <IconHistory className="h-4 w-4 lg:ml-2" />
         </Button>
 
-        {/* Cerrar caja: solo icono en mobile, texto+icon en md+ */}
         <Button size="sm" onClick={() => setIsOpen(true)} variant="outline">
           <span className="hidden lg:inline">Cerrar caja</span>
           <X className="h-4 w-4 lg:ml-2" />
