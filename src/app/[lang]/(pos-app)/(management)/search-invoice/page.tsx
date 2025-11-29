@@ -41,7 +41,7 @@ import i18nConfig from "@/i18n-config";
 import { IconFileSearch } from "@tabler/icons-react";
 import { FileX, Loader2, Search } from "lucide-react";
 import { useCurrentLocale } from "next-i18n-router/client";
-import { printThermalTicket } from "../../pos/libs/print-ticket";
+import { printThermalTicket } from "../../(checkout)/libs/print-ticket";
 
 export default function Page() {
   const [invoiceId, setInvoiceId] = useQueryState("invoiceId");

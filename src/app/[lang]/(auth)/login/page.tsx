@@ -73,7 +73,7 @@ export default function LoginPage() {
     }
 
     if (state.data.user && state.data.session) {
-      router.push("/pos");
+      router.push("/stores");
     }
   }, [state, router, hasSubmitted, isPending]);
 
@@ -107,7 +107,7 @@ export default function LoginPage() {
                     variant="outline"
                     asChild
                   >
-                    <Link href={"/pos"}>{t("banner.go_to_pos")}</Link>
+                    <Link href={"/stores"}>{t("banner.go_to_pos")}</Link>
                   </Button>
                   <Button
                     size="sm"

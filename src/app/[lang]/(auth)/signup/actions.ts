@@ -59,7 +59,7 @@ export async function signup(
       "pro-yearly",
     ];
     const isPremium = premiumPlans.includes(plan);
-    const baseUrl = `${siteConfig.url}${isPremium ? "/billing" : "/pos"}`;
+    const baseUrl = `${siteConfig.url}${isPremium ? "/billing" : "/stores"}`;
     const params = new URLSearchParams({
       plan,
     });

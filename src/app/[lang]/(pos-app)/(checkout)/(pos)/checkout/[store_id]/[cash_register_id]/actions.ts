@@ -25,7 +25,7 @@ export async function openCashSessionAction({
     throw new Error(error.message);
   }
 
-  revalidatePath("/pos");
+  revalidatePath("/checkout");
 
   return { success: true };
 }
