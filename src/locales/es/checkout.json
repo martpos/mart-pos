@@ -1,0 +1,253 @@
+{
+  "layout": {
+    "header": "Punto de venta"
+  },
+
+  "selectStore": {
+    "errorTitle": "Error al cargar las tiendas",
+    "errorDescription": "No fue posible obtener las tiendas asociadas a tu usuario.",
+
+    "emptyTitle": "No tienes tiendas disponibles",
+    "emptyDescription": "Actualmente no estás asignado a ninguna tienda. Contacta al administrador.",
+    "emptyButton": "Volver al inicio",
+
+    "title": "Selecciona una tienda",
+    "description": "Estas son las tiendas en las que tienes acceso. Elige una para continuar al punto de venta.",
+
+    "ownerStores": "Tiendas que administras",
+    "otherStores": "Otras tiendas"
+  },
+
+  "storeList": {
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "noAddress": "Sin dirección registrada",
+    "activateButton": "Activar tienda"
+  },
+  "select-cash-register": {
+    "errorEmployeeTitle": "Error al cargar tu información",
+    "errorEmployeeDescription": "No se pudo obtener tu estado de empleado en esta tienda.",
+    "errorStoreAccessTitle": "Acceso denegado",
+    "errorStoreAccessDescription": "Tu cuenta de empleado está desactivada en esta tienda.",
+    "errorStoreDeactivatedTitle": "Tienda desactivada",
+    "errorStoreDeactivatedDescription": "La tienda fue desactivada por el propietario. Actívala desde el panel de administración para continuar.",
+    "errorStoreTitle": "Error al cargar la tienda",
+    "errorStoreDescription": "Ocurrió un problema al obtener la información de la tienda.",
+    "errorRegistersTitle": "Error al cargar cajas",
+    "errorRegistersDescription": "No fue posible cargar las cajas registradoras asignadas.",
+    "noRegistersTitle": "No hay cajas registradoras",
+    "noRegistersDescription": "Esta tienda no tiene cajas asignadas. Contacta al administrador.",
+
+    "backToStores": "Volver a las tiendas",
+
+    "roleLabel": "Tu rol:",
+    "selectCashRegisterTitle": "Selecciona una caja registradora",
+    "selectCashRegisterDescription": "Elige una de las cajas disponibles para comenzar a vender.",
+
+    "active": "Activada",
+    "inactive": "Inactiva"
+  },
+  "open-cash-session": {
+    "openingCashLabel": "Efectivo inicial",
+    "openingCashPlaceholder": "0.00",
+    "pinLabel": "PIN",
+    "errorTitle": "Error",
+    "submitting": "Abriendo...",
+    "submit": "Abrir caja",
+
+    "validationOpeningCashRequired": "Este campo es obligatorio",
+    "validationOpeningCashNumber": "Debe ser un número válido",
+    "validationPinMin": "El PIN debe tener al menos 4 dígitos"
+  },
+  "error-card": {
+    "fallbackAction": "Volver",
+    "footerNote": "Si el problema persiste, contacta al administrador."
+  },
+  "pos": {
+    "errorLoadEmployeeTitle": "Error al cargar tu información",
+    "errorLoadEmployeeDescription": "No se pudo obtener tu estado de empleado en esta tienda.",
+    "accessDeniedTitle": "Acceso denegado",
+    "accessDeniedDescription": "Tu cuenta de empleado está desactivada en esta tienda.",
+    "errorLoadSessionTitle": "Error al obtener la sesión de la caja",
+    "errorLoadSessionDescription": "No se pudo verificar si la caja tiene una sesión abierta.",
+    "viewStore": "Ver la tienda",
+
+    "errorLoadStoreTitle": "Error al cargar la tienda",
+    "errorLoadStoreDescription": "Hubo un problema al cargar la información de la tienda.",
+
+    "storeNotFoundTitle": "Tienda no encontrada",
+    "storeNotFoundDescription": "No existe una tienda asociada a este ID.",
+
+    "errorLoadCashRegisterTitle": "Error al cargar la caja registradora",
+    "errorLoadCashRegisterDescription": "No se pudo obtener la información de esta caja.",
+
+    "cashRegisterNotFoundTitle": "Caja no encontrada",
+    "cashRegisterNotFoundDescription": "No existe una caja registradora asociada a este ID.",
+
+    "sessionClosedTitle": "Caja Registradora",
+    "sessionClosedDescription": "La caja registradora está actualmente cerrada. Debes abrir una sesión para poder comenzar a vender y registrar transacciones.",
+    "sessionClosedBadge": "Sesión cerrada",
+
+    "storeLabel": "Tienda",
+    "cashRegisterLabel": "Caja registradora",
+    "roleLabel": "Rol",
+
+    "openSessionButton": "Abrir sesión",
+
+    "posHeader": "Punto de venta"
+  },
+  "sidebarRight": {
+    "title": "Facturar",
+
+    "viewButtonDetailed": "Cambiar a vista detallada",
+    "viewButtonCompact": "Cambiar a vista compacta",
+    "viewLabel": "Vista",
+
+    "emptyTitle": "No hay productos agregados",
+    "emptyDescription": "Selecciona productos para facturar",
+
+    "productsLabelSingular": "Producto",
+    "productsLabelPlural": "Productos",
+
+    "subtotal": "Subtotal",
+    "tax": "IVA",
+    "discount": "Descuento",
+    "total": "Total",
+
+    "processSale": "Procesar Venta",
+
+    "processingSale": "Procesando...",
+    "clearCart": "Limpiar carrito",
+
+    "testFallbackTitle": "Facturar",
+    "testFallbackProducts": "Productos:"
+  },
+  "searchProducts": {
+    "posTitle": "POS",
+    "badgeRegister": "Caja",
+
+    "autoAddOn": "Desactivar auto-agregado",
+    "autoAddOff": "Activar auto-agregado",
+
+    "modeSearchTooltip": "Buscar por texto",
+    "modeScanTooltip": "Escanear código",
+
+    "placeholderSearch": "Buscar por nombre, SKU o código...",
+    "placeholderScan": "Escanea el código...",
+
+    "buttonSearch": "Buscar",
+    "buttonClear": "Limpiar",
+
+    "emptyStartTitle": "Busca un producto para empezar",
+    "emptyStartDescription": "Ingresa el nombre, SKU o código de barras para encontrar productos.",
+
+    "emptyNoResultsTitle": "Sin resultados",
+    "emptyNoResultsDescription": "No se encontraron productos que coincidan con tu búsqueda.",
+
+    "resultsFound": "Resultados encontrados",
+    "pressEnterToSearch": "Presiona Enter o haz clic en Buscar para encontrar:",
+    "autoScanning": "Escaneando automáticamente código:",
+
+    "loading": "Buscando productos…",
+
+    "mobileFooterProducts": "Productos agregados",
+
+    "storeFooter": "martpos.app"
+  },
+  "productCard": {
+    "labels": {
+      "outOfStock": "Agotado",
+      "lowStock": "Stock bajo",
+      "noCategory": "Sin categoría",
+      "noSku": "Sin SKU",
+      "noBarcode": "Sin código",
+      "taxIncluded": "IVA {{tax}}% incluido",
+      "available": "Disponible",
+      "units": "{{count}} unidades"
+    },
+    "buttons": {
+      "addToCart": "Agregar",
+      "addStock": "Agregar stock"
+    }
+  },
+  "headerPOS": {
+    "storeWithoutName": "Tienda sin nombre",
+    "unknownEmployee": "Empleado desconocido",
+    "roleSeparator": "—"
+  },
+  "closeCash": {
+    "recentSales": "Ventas recientes",
+    "closeCash": "Cerrar caja",
+    "dialogTitle": "Cerrar sesión de caja",
+    "dialogDescription1": "Ingresa el monto final antes de cerrar la caja",
+    "dialogDescription2": "Este proceso no se puede deshacer.",
+    "closingCashLabel": "Monto final en caja",
+    "closingCashPlaceholder": "Ej. 250.00",
+    "pinLabel": "PIN de seguridad",
+    "pinDescription": "Introduce tu PIN de 4 dígitos para confirmar el cierre.",
+    "cancel": "Cancelar",
+    "confirmClose": "Confirmar cierre",
+    "closing": "Cerrando...",
+    "fetchSalesError": "Error al obtener ventas recientes",
+    "fetchServerError": "Error al conectar con el servidor.",
+    "recentSalesTitle": "Ventas recientes del día",
+    "recentSalesDescription": "Aquí puedes ver las últimas ventas realizadas hoy.",
+    "noSales": "No hay ventas registradas hoy.",
+    "saleId": "ID Venta",
+    "employee": "Empleado",
+    "method": "Método",
+    "total": "Total",
+    "time": "Hora",
+    "status": "Estado",
+    "actions": "Acciones",
+    "viewInvoice": "Ver factura",
+    "copyId": "Copiar ID",
+    "copied": "ID copiado al portapapeles",
+    "close": "Cerrar"
+  },
+  "cartItem": {
+    "unitPrice": "Precio unitario",
+    "quantity": "Cantidad",
+    "total": "Total",
+    "taxIncluded": "IVA {{tax}}% incl."
+  },
+  "cartItemCompact": {
+    "unit": "Unidad",
+    "units": "Unidades",
+    "remove": "Eliminar producto"
+  },
+  "addStockModal": {
+    "title": "Agregar stock",
+    "description": "Agregar unidades al producto",
+    "quickUnits": "Unidades rápidas:",
+    "pinLabel": "PIN de la caja registradora:",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "sending": "Enviando…",
+    "success": "Stock actualizado: +{{units}} unidades",
+    "error": "Error al actualizar stock"
+  },
+  "createSale": {
+    "title": "Confirmar Venta",
+    "description": "Selecciona el tipo de recibo y método de pago para completar la venta.",
+    "totalToPay": "Total a pagar",
+    "receiptType": "Tipo de recibo",
+    "receiptTicket": "Ticket térmico",
+    "receiptPDF": "Factura PDF",
+    "paymentMethod": "Método de pago",
+    "cashLabel": "Efectivo",
+    "cardLabel": "Tarjeta",
+    "amountReceivedPlaceholder": "Ingrese el monto",
+    "change": "Cambio",
+    "confirm": "Confirmar Venta",
+    "cancel": "Cancelar",
+    "processing": "Procesando...",
+    "errors": {
+      "insufficientAmount": "El monto recibido es insuficiente.",
+      "createSale": "Error al crear la venta: {{error}}"
+    },
+    "success": {
+      "saleCreated": "Venta registrada correctamente"
+    }
+  }
+}

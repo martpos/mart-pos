@@ -3,14 +3,20 @@ import { ContainerWidth } from "@/components/container-width";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
+import initTranslations from "@/i18n";
 
 export default async function LayoutCheckout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["checkout"]);
+
   return (
     <SidebarProvider
       style={
@@ -22,8 +28,9 @@ export default async function LayoutCheckout({
       defaultOpen={defaultOpen}
     >
       <AppSidebar variant="sidebar" collapsible="icon" />
+
       <ContainerWidth>
-        <SiteHeader>Checkout</SiteHeader>
+        <SiteHeader>{t("layout.header")}</SiteHeader>
         {children}
       </ContainerWidth>
     </SidebarProvider>

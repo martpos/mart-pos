@@ -16,7 +16,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
 import { useSidebar } from "@/components/ui/sidebar";
 import {
   Tooltip,
@@ -29,6 +28,7 @@ import { IconSearch, IconShoppingCart } from "@tabler/icons-react";
 import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ProductCard } from "./product-card";
 
 interface Product {
@@ -54,6 +54,8 @@ export default function SearchProductos({
   cashRegisterName: string;
   currentEmployee: any;
 }) {
+  const { t } = useTranslation("checkout", { keyPrefix: "searchProducts" });
+
   const supabase = createClient();
   const [mode, setMode] = useQueryState("mode", {
     defaultValue: "scan",
@@ -174,15 +176,17 @@ export default function SearchProductos({
   return (
     <div className="py-5 w-full pb-0 h-full overflow-scroll">
       <div className="flex flex-col h-full">
+        {/* HEADER */}
         <div className="flex px-7 items-center justify-between">
           <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-            POS
+            {t("posTitle")}
             <Badge variant={"secondary"}>{cashRegisterName}</Badge>
           </h1>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <TooltipProvider>
               <div className="flex items-center gap-4">
+                {/* AUTO ADD */}
                 {mode === "scan" && (
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -199,13 +203,12 @@ export default function SearchProductos({
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
-                      {autoAddEnabled
-                        ? "Desactivar auto-agregado"
-                        : "Activar auto-agregado"}
+                      {autoAddEnabled ? t("autoAddOn") : t("autoAddOff")}
                     </TooltipContent>
                   </Tooltip>
                 )}
 
+                {/* MODE TOGGLES */}
                 <div className="flex items-center gap-1 rounded-lg border border-border">
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -214,13 +217,13 @@ export default function SearchProductos({
                         variant={mode === "search" ? "secondary" : "ghost"}
                         size="sm"
                         onClick={mode === "scan" ? toggleMode : undefined}
-                        aria-label="Modo búsqueda"
+                        aria-label={t("modeSearchTooltip")}
                       >
                         <Search className="h-4 w-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
-                      Buscar por texto
+                      {t("modeSearchTooltip")}
                     </TooltipContent>
                   </Tooltip>
 
@@ -231,13 +234,13 @@ export default function SearchProductos({
                         variant={mode === "scan" ? "secondary" : "ghost"}
                         size="sm"
                         onClick={mode === "search" ? toggleMode : undefined}
-                        aria-label="Modo escáner"
+                        aria-label={t("modeScanTooltip")}
                       >
                         <Barcode className="h-4 w-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
-                      Escanear código
+                      {t("modeScanTooltip")}
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -246,6 +249,7 @@ export default function SearchProductos({
           </div>
         </div>
 
+        {/* INPUT */}
         <div className="px-7 mt-4">
           <InputGroup>
             <InputGroupInput
@@ -263,10 +267,11 @@ export default function SearchProductos({
               }
               placeholder={
                 mode === "search"
-                  ? "Buscar por nombre, SKU o código..."
-                  : "Escanea el código..."
+                  ? t("placeholderSearch")
+                  : t("placeholderScan")
               }
             />
+
             <InputGroupAddon onClick={toggleMode}>
               {mode === "search" ? (
                 <SearchIcon size={18} />
@@ -280,19 +285,24 @@ export default function SearchProductos({
                 <InputGroupButton
                   onClick={() => searchValue && fetchProducts(searchValue)}
                 >
-                  Search
+                  {t("buttonSearch")}
                 </InputGroupButton>
               </InputGroupAddon>
             )}
+
             {mode === "scan" && scanValue && (
               <InputGroupAddon align="inline-end">
-                <InputGroupButton onClick={clearSearch}>Clear</InputGroupButton>
+                <InputGroupButton onClick={clearSearch}>
+                  {t("buttonClear")}
+                </InputGroupButton>
               </InputGroupAddon>
             )}
           </InputGroup>
         </div>
 
+        {/* CONTENT */}
         <div className="flex-1 px-7 py-3 overflow-y-auto mt-6">
+          {/* EMPTY START */}
           {!isLoading &&
             !searchValue &&
             !scanValue &&
@@ -302,14 +312,15 @@ export default function SearchProductos({
                   <EmptyMedia variant="icon">
                     <IconSearch />
                   </EmptyMedia>
-                  <EmptyTitle>Busca un producto para empezar</EmptyTitle>
+                  <EmptyTitle>{t("emptyStartTitle")}</EmptyTitle>
                   <EmptyDescription>
-                    Ingresa el nombre, SKU o código de barras para encontrar
-                    productos.
+                    {t("emptyStartDescription")}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             )}
+
+          {/* NO RESULTS */}
           {!isLoading &&
             hasSearched &&
             (searchValue || scanValue) &&
@@ -319,19 +330,21 @@ export default function SearchProductos({
                   <EmptyMedia variant="icon">
                     <IconSearch />
                   </EmptyMedia>
-                  <EmptyTitle>Sin resultados</EmptyTitle>
+                  <EmptyTitle>{t("emptyNoResultsTitle")}</EmptyTitle>
                   <EmptyDescription>
-                    No se encontraron productos que coincidan con tu búsqueda.
+                    {t("emptyNoResultsDescription")}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             )}
 
+          {/* RESULTS */}
           {!isLoading && products.length > 0 && (
             <>
               <h3 className="text-sm font-medium mb-2 text-muted-foreground">
-                Resultados encontrados: {products.length}
+                {t("resultsFound")}: {products.length}
               </h3>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {products
                   .sort((a, b) => {
@@ -364,49 +377,54 @@ export default function SearchProductos({
             </>
           )}
 
+          {/* PRESS ENTER */}
           {!isLoading &&
             searchValue &&
             products.length === 0 &&
             mode === "search" &&
             !hasSearched && (
               <div className="text-center whitespace-normal break-words text-muted-foreground py-8 flex flex-wrap items-center justify-center gap-2">
-                Presiona <Kbd>Enter</Kbd> o haz clic en
-                <span className="text-sm font-semibold">Buscar</span> para
-                encontrar:{" "}
+                {t("pressEnterToSearch")}{" "}
                 <span className="text-foreground">{searchValue}</span>
               </div>
             )}
+
+          {/* SCANNING */}
           {!isLoading &&
             scanValue &&
             products.length === 0 &&
             mode === "scan" &&
             !hasSearched && (
               <div className="text-center whitespace-normal break-words text-muted-foreground py-8 flex flex-wrap items-center justify-center gap-2">
-                Escaneando automáticamente código:
+                {t("autoScanning")}{" "}
                 <span className="text-foreground font-semibold">
                   {scanValue}
                 </span>
               </div>
             )}
 
+          {/* LOADING */}
           {isLoading && (
             <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
-              <Loader className="animate-spin w-4" /> Buscando productos…
+              <Loader className="animate-spin w-4" /> {t("loading")}
             </div>
           )}
         </div>
+
+        {/* FOOTER */}
         <div className="border-t border-border/80 h-14 flex items-center justify-center text-center">
           <div className="flex md:hidden items-center justify-between w-full px-5">
             <p className="text-sm text-muted-foreground">
-              Products Agregados -{" "}
+              {t("mobileFooterProducts")} -{" "}
               <span className="numeric">({items.length})</span>
             </p>
             <Button onClick={toggleSidebar} variant={"secondary"} size={"icon"}>
               <IconShoppingCart />
             </Button>
           </div>
+
           <span className="text-xs max-md:hidden text-muted-foreground opacity-80">
-            martpos.app
+            {t("storeFooter")}
           </span>
         </div>
       </div>

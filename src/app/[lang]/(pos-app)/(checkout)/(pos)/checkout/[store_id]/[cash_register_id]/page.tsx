@@ -19,9 +19,10 @@ import {
 import { cookies } from "next/headers";
 import { ErrorCard } from "../../../../_components/error-card";
 import OpenCashSession from "../../../../_components/open-session";
-import { SidebarRight } from "../../../../_components/sidebar-right";
+import { SidebarRight } from "./_components/sidebar-right";
 import { HeaderPOS } from "./_components/header-pos";
 import SearchProductos from "./_components/search-products-pos";
+import initTranslations from "@/i18n";
 
 export default async function PagePOS({
   params,
@@ -34,6 +35,12 @@ export default async function PagePOS({
   const { store_id, cash_register_id, lang } = await params;
   const supabase = await createServer();
 
+  const { t } = await initTranslations(lang, ["checkout"]);
+  const tp = (key: string) => t(`pos.${key}`);
+
+  /* ===========================================================
+        1. EMPLOYEE STATUS
+  ============================================================ */
   const { data: employee, error: employeeError } = await supabase.rpc(
     "current_employee_in_store",
     { p_store_id: store_id }
@@ -42,26 +49,31 @@ export default async function PagePOS({
   if (employeeError)
     return (
       <ErrorCard
-        title="Error al cargar tu información"
-        description="No se pudo obtener tu estado de empleado en esta tienda."
+        title={tp("errorLoadEmployeeTitle")}
+        description={tp("errorLoadEmployeeDescription")}
         hideSidebar
         backUrl={`/checkout`}
-        actionLabel="Volver a las tiendas"
+        actionLabel={tp("viewStore")}
         details={employeeError.message}
+        lang={lang}
       />
     );
 
   if (!employee.is_active)
     return (
       <ErrorCard
-        title="Acceso denegado"
-        description="Tu cuenta de empleado está desactivada en esta tienda."
-        actionLabel="Volver a las tiendas"
+        title={tp("accessDeniedTitle")}
+        description={tp("accessDeniedDescription")}
+        actionLabel={tp("viewStore")}
         hideSidebar
         backUrl={`/${lang}/checkout`}
+        lang={lang}
       />
     );
 
+  /* ===========================================================
+        2. SESSION
+  ============================================================ */
   const { data: session, error: sessionError } = await supabase.rpc(
     "get_open_cash_session",
     {
@@ -71,49 +83,52 @@ export default async function PagePOS({
   );
 
   if (sessionError) {
-    console.log("get_open_cash_session error:", sessionError);
-
     return (
       <ErrorCard
-        title="Error al obtener la sesión de la caja"
-        description="No se pudo verificar si la caja tiene una sesión abierta."
+        title={tp("errorLoadSessionTitle")}
+        description={tp("errorLoadSessionDescription")}
         details={sessionError.message}
         backUrl={`/checkout/${store_id}`}
-        actionLabel="Ver la tienda"
+        actionLabel={tp("viewStore")}
+        lang={lang}
       />
     );
   }
 
+  /* ===========================================================
+        3. STORE
+  ============================================================ */
   const { data: store, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: store_id }
   );
 
-  if (storeError) {
-    console.log("get_store_by_id error:", storeError);
-
+  if (storeError)
     return (
       <ErrorCard
-        title="Error al cargar la tienda"
-        description="Hubo un problema al cargar la información de la tienda."
+        title={tp("errorLoadStoreTitle")}
+        description={tp("errorLoadStoreDescription")}
         backUrl={`/checkout`}
-        actionLabel="Volver a las tiendas"
+        actionLabel={tp("viewStore")}
         details={storeError.message}
+        lang={lang}
       />
     );
-  }
 
-  if (!store) {
+  if (!store)
     return (
       <ErrorCard
-        title="Tienda no encontrada"
-        description="No existe una tienda asociada a este ID."
+        title={tp("storeNotFoundTitle")}
+        description={tp("storeNotFoundDescription")}
         backUrl={`/checkout`}
-        actionLabel="Volver a las tiendas"
+        actionLabel={tp("viewStore")}
+        lang={lang}
       />
     );
-  }
 
+  /* ===========================================================
+        4. CASH REGISTER
+  ============================================================ */
   const { data: cashRegister, error: cashRegisterError } = await supabase.rpc(
     "get_cash_register_by_id",
     {
@@ -122,31 +137,32 @@ export default async function PagePOS({
     }
   );
 
-  if (cashRegisterError) {
-    console.log("get_cash_register_by_id error:", cashRegisterError);
-
+  if (cashRegisterError)
     return (
       <ErrorCard
-        title="Error al cargar la caja registradora"
-        description="No se pudo obtener la información de esta caja."
+        title={tp("errorLoadCashRegisterTitle")}
+        description={tp("errorLoadCashRegisterDescription")}
         backUrl={`/checkout/${store_id}`}
-        actionLabel="Ver la tienda"
+        actionLabel={tp("viewStore")}
         details={cashRegisterError.message}
+        lang={lang}
       />
     );
-  }
 
-  if (!cashRegister) {
+  if (!cashRegister)
     return (
       <ErrorCard
-        title="Caja no encontrada"
-        description="No existe una caja registradora asociada a este ID."
+        title={tp("cashRegisterNotFoundTitle")}
+        description={tp("cashRegisterNotFoundDescription")}
         backUrl={`/checkout/${store_id}`}
-        actionLabel="Ver la tienda"
+        actionLabel={tp("viewStore")}
+        lang={lang}
       />
     );
-  }
 
+  /* ===========================================================
+        5. SESSION CLOSED → OPEN SESSION UI
+  ============================================================ */
   if (!session || session.status !== "open") {
     return (
       <SidebarProvider
@@ -159,26 +175,28 @@ export default async function PagePOS({
         defaultOpen={defaultOpen}
       >
         <AppSidebar variant="sidebar" collapsible="icon" />
+
         <ContainerWidth>
-          <SiteHeader>Checkout</SiteHeader>
+          <SiteHeader>{tp("posHeader")}</SiteHeader>
+
           <div className="flex items-center justify-center w-full h-full">
             <div className="p-6 mt-10 space-y-6 w-full max-w-3xl mx-auto">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-xl font-semibold">
-                    Caja Registradora
+                    {tp("sessionClosedTitle")}
                   </CardTitle>
+
                   <CardDescription>
-                    La caja registradora está actualmente{" "}
-                    <span className="font-semibold">cerrada</span>. Debes abrir
-                    una sesión para poder comenzar a vender y registrar
-                    transacciones.
+                    {tp("sessionClosedDescription")}
                   </CardDescription>
                 </CardHeader>
 
                 <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="flex w-full flex-col items-start gap-4">
-                    <Badge variant="secondary">Sesión cerrada</Badge>
+                    <Badge variant="secondary">
+                      {tp("sessionClosedBadge")}
+                    </Badge>
 
                     <div className="flex items-center gap-2">
                       <IconBuildingStore className="w-5 h-5 text-muted-foreground" />
@@ -186,12 +204,14 @@ export default async function PagePOS({
                         {store?.name}
                       </span>
                     </div>
+
                     <div className="flex items-center gap-2">
                       <IconCashRegister className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
-                        {cashRegister.name as any}
+                        {cashRegister.name}
                       </span>
                     </div>
+
                     <div className="flex items-center gap-2">
                       <IconUser className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
@@ -199,6 +219,7 @@ export default async function PagePOS({
                       </span>
                     </div>
                   </div>
+
                   <div className="w-full">
                     <OpenCashSession
                       requirePin={employee.requieres_pin_cash_register}
@@ -214,6 +235,9 @@ export default async function PagePOS({
     );
   }
 
+  /* ===========================================================
+        6. SESSION OPEN → POS VIEW
+  ============================================================ */
   return (
     <>
       <SidebarProvider
@@ -228,6 +252,7 @@ export default async function PagePOS({
       >
         <AppSidebar variant="sidebar" collapsible="icon" />
       </SidebarProvider>
+
       <SidebarProvider
         style={
           {
@@ -246,6 +271,7 @@ export default async function PagePOS({
             sessionId={session.session_id}
             store={store}
           />
+
           <SearchProductos
             currentEmployee={employee}
             cashRegisterName={cashRegister.name}
@@ -253,6 +279,7 @@ export default async function PagePOS({
             storeId={store.id}
           />
         </SidebarInset>
+
         <SidebarRight
           storeId={store_id}
           sessionId={session.session_id}

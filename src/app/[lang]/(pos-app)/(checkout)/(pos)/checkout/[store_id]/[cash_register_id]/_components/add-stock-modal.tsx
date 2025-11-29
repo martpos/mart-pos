@@ -19,6 +19,7 @@ import { Loader2 } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function AddStockModal({
   open,
@@ -44,9 +45,14 @@ export function AddStockModal({
   const [, setSearch] = useQueryState("search");
   const [, setAutoSearch] = useQueryState("auto-search");
 
+  const { t } = useTranslation("checkout", {
+    keyPrefix: "addStockModal",
+  });
+
   async function handleConfirm() {
     try {
       setLoading(true);
+
       const { data, error } = await supabase.rpc("add_product_stock", {
         p_cash_register_id: cashRegisterId,
         p_pin: requirePin ? pin : null,
@@ -57,9 +63,12 @@ export function AddStockModal({
 
       if (error) throw error;
 
-      toast.success(`Stock actualizado: +${units} unidades`);
+      toast.success(t("success", { units }));
+
       onOpenChange(false);
       setPin("");
+
+      // Rebuscar el producto automáticamente
       setSearch(data.product.name);
       setAutoSearch("on");
 
@@ -67,7 +76,8 @@ export function AddStockModal({
         onStockUpdated(Number(data.new_stock));
       }
     } catch (err: any) {
-      toast.error(err.message || "Error al actualizar stock");
+      console.log(err);
+      toast.error(t("error"));
     } finally {
       setLoading(false);
     }
@@ -77,14 +87,15 @@ export function AddStockModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Agregar stock</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Agregar unidades al producto <b>{product.name}</b>.
+            {t("description")} <b>{product.name}</b>.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">Unidades rápidas:</p>
+          <p className="text-sm text-muted-foreground">{t("quickUnits")}</p>
+
           <div className="flex gap-2">
             {[3, 5, 10].map((u) => (
               <Button
@@ -100,8 +111,9 @@ export function AddStockModal({
           {requirePin && (
             <div className="mt-2">
               <p className="text-sm mb-2 text-muted-foreground">
-                PIN de la caja registradora:
+                {t("pinLabel")}
               </p>
+
               <InputOTP
                 inputMode="numeric"
                 maxLength={4}
@@ -121,8 +133,9 @@ export function AddStockModal({
 
         <DialogFooter className="pt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("cancel")}
           </Button>
+
           <Button
             onClick={handleConfirm}
             disabled={loading || (requirePin && pin.length < 4)}
@@ -130,10 +143,10 @@ export function AddStockModal({
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                Enviando…
+                {t("sending")}
               </>
             ) : (
-              "Confirmar"
+              t("confirm")
             )}
           </Button>
         </DialogFooter>

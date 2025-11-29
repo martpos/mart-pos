@@ -24,26 +24,34 @@ import { ChevronRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ErrorCard } from "../_components/error-card";
+import initTranslations from "@/i18n";
 
-export default async function PageCheckout() {
+export default async function PageCheckoutSelectStore({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["checkout"]);
+
   const supabase = await createServer();
-
   const { data: stores, error: storesError } =
     await supabase.rpc("get_user_stores");
 
+  /* ------------------------------ ERROR ------------------------------ */
   if (storesError) {
-    console.log("get_user_stores error:", storesError);
-
     return (
       <ErrorCard
-        title="Error al cargar las tiendas"
-        description="No fue posible obtener las tiendas asociadas a tu usuario."
+        title={t("selectStore.errorTitle")}
+        description={t("selectStore.errorDescription")}
         hideSidebar
         details={storesError.message}
+        lang={lang}
       />
     );
   }
 
+  /* --------------------------- SIN TIENDAS --------------------------- */
   if (!stores?.length) {
     return (
       <div className="w-full h-full flex items-center justify-center">
@@ -52,15 +60,14 @@ export default async function PageCheckout() {
             <EmptyMedia variant="icon">
               <IconBuildingStore />
             </EmptyMedia>
-            <EmptyTitle>No tienes tiendas disponibles</EmptyTitle>
+            <EmptyTitle>{t("selectStore.emptyTitle")}</EmptyTitle>
             <EmptyDescription>
-              Actualmente no estás asignado a ninguna tienda. Contacta al
-              administrador.
+              {t("selectStore.emptyDescription")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href="/">Volver al inicio</Link>
+              <Link href="/">{t("selectStore.emptyButton")}</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -68,41 +75,47 @@ export default async function PageCheckout() {
     );
   }
 
+  /* -------------------- REDIRECCIÓN SI SOLO HAY 1 -------------------- */
   if (stores.length === 1) {
     return <LoadingRedirect to={`/checkout/${stores[0].id}`} />;
   }
 
-  const ownerStores = stores.filter((store: any) => store.is_owner);
-  const otherStores = stores.filter((store: any) => !store.is_owner);
+  const ownerStores = stores.filter((s: any) => s.is_owner);
+  const otherStores = stores.filter((s: any) => !s.is_owner);
 
   return (
     <div className="p-10 mt-10 space-y-10 max-w-2xl mx-auto">
       <div className="flex items-center justify-center flex-col">
-        <h1 className="font-semibold text-lg">Selecciona una tienda</h1>
+        <h1 className="font-semibold text-lg">{t("selectStore.title")}</h1>
         <p className="text-muted-foreground text-sm">
-          Estas son las tiendas en las que tienes acceso. Elige una para
-          continuar al punto de venta.
+          {t("selectStore.description")}
         </p>
       </div>
 
       {ownerStores.length > 0 && (
         <div className="space-y-3">
-          <h2 className="font-semibold">Tiendas que administras</h2>
-          <StoreList stores={ownerStores} />
+          <h2 className="font-semibold">{t("selectStore.ownerStores")}</h2>
+          <StoreList stores={ownerStores} lang={lang} />
         </div>
       )}
 
       {otherStores.length > 0 && (
         <div className="space-y-3 pt-6">
-          <h2 className="font-semibold">Otras tiendas</h2>
-          <StoreList stores={otherStores} />
+          <h2 className="font-semibold">{t("selectStore.otherStores")}</h2>
+          <StoreList stores={otherStores} lang={lang} />
         </div>
       )}
     </div>
   );
 }
 
-function StoreList({ stores }: { stores: any[] }) {
+/* ===================================================================== */
+/* STORE LIST (SERVER COMPONENT) */
+/* ===================================================================== */
+
+async function StoreList({ stores, lang }: { stores: any[]; lang: string }) {
+  const { t } = await initTranslations(lang, ["checkout"]);
+
   return (
     <ItemGroup className="space-y-3">
       {stores.map((store: any) => {
@@ -127,15 +140,17 @@ function StoreList({ stores }: { stores: any[] }) {
             <ItemContent>
               <ItemTitle className="flex items-center gap-2">
                 {store.name}
+
                 <Badge
                   variant={isActive ? "green" : "destructive"}
                   className="text-xs"
                 >
-                  {isActive ? "Activa" : "Inactiva"}
+                  {isActive ? t("storeList.active") : t("storeList.inactive")}
                 </Badge>
               </ItemTitle>
+
               <ItemDescription className="text-muted-foreground text-sm">
-                {store.address || "Sin dirección registrada"} •{" "}
+                {store.address || t("storeList.noAddress")} •{" "}
                 <span className="uppercase">{store.currency || "USD"}</span>
               </ItemDescription>
             </ItemContent>
@@ -145,7 +160,9 @@ function StoreList({ stores }: { stores: any[] }) {
                 <ChevronRightIcon className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
               ) : (
                 <Button size="sm" variant="outline" className="text-xs">
-                  <Link href={`/stores/${store.id}`}>Activar tienda</Link>
+                  <Link href={`/stores/${store.id}`}>
+                    {t("storeList.activateButton")}
+                  </Link>
                 </Button>
               )}
             </ItemActions>

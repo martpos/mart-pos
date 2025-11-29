@@ -49,14 +49,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { closeCashSessionAction } from "../actions";
-
-const formSchema = z.object({
-  closingCash: z
-    .string()
-    .min(1, "El monto final es obligatorio")
-    .refine((val) => Number(val) >= 0, "El monto debe ser positivo"),
-  pin: z.string().min(4, "El PIN debe tener al menos 4 dígitos").optional(),
-});
+import { useTranslation } from "react-i18next";
 
 export function CloseCashDialog({
   sessionId,
@@ -69,11 +62,21 @@ export function CloseCashDialog({
   requirePin: boolean;
   storeId: string;
 }) {
+  const { t } = useTranslation("checkout", { keyPrefix: "closeCash" });
+
   const [isOpen, setIsOpen] = useState(false);
   const [isSalesOpen, setIsSalesOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [loadingSales, setLoadingSales] = useState(false);
   const [sales, setSales] = useState<any[]>([]);
+
+  const formSchema = z.object({
+    closingCash: z
+      .string()
+      .min(1, t("closingCashRequired"))
+      .refine((val) => Number(val) >= 0, t("closingCashPositive")),
+    pin: z.string().min(4, t("pinMin")).optional(),
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -89,13 +92,13 @@ export function CloseCashDialog({
       });
 
       if (error) {
-        toast.error("Error al obtener ventas recientes");
+        toast.error(t("fetchSalesError"));
         setSales([]);
       } else {
         setSales(data || []);
       }
     } catch (err: any) {
-      toast.error(`Error al conectar con el servidor. ${err.message}`);
+      toast.error(`${t("fetchServerError")} ${err.message}`);
     } finally {
       setLoadingSales(false);
     }
@@ -110,17 +113,18 @@ export function CloseCashDialog({
           pin: requirePin ? values.pin : null,
         });
 
-        toast.success("Caja cerrada correctamente");
+        toast.success(t("success"));
         setIsOpen(false);
         form.reset();
       } catch (error: any) {
-        toast.error(error.message || "No se pudo cerrar la caja.");
+        toast.error(error.message || t("errorClosing"));
       }
     });
   };
 
   return (
     <>
+      {/* --- BUTTON GROUP --- */}
       <ButtonGroup aria-label="Button group">
         <Button
           size="sm"
@@ -130,22 +134,24 @@ export function CloseCashDialog({
             fetchRecentSales();
           }}
         >
-          <span className="hidden lg:inline">Ventas recientes</span>
+          <span className="hidden lg:inline">{t("recentSales")}</span>
           <IconHistory className="h-4 w-4 lg:ml-2" />
         </Button>
 
         <Button size="sm" onClick={() => setIsOpen(true)} variant="outline">
-          <span className="hidden lg:inline">Cerrar caja</span>
+          <span className="hidden lg:inline">{t("closeCash")}</span>
           <X className="h-4 w-4 lg:ml-2" />
         </Button>
       </ButtonGroup>
+
+      {/* --- CLOSE CASH DIALOG --- */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cerrar sesión de caja</DialogTitle>
+            <DialogTitle>{t("dialogTitle")}</DialogTitle>
             <DialogDescription>
-              Ingresa el monto final antes de cerrar la caja{" "}
-              <b>{cashRegisterName}</b>. Este proceso no se puede deshacer.
+              {t("dialogDescription1")} <b>{cashRegisterName}</b>.{" "}
+              {t("dialogDescription2")}
             </DialogDescription>
           </DialogHeader>
 
@@ -154,17 +160,18 @@ export function CloseCashDialog({
               onSubmit={form.handleSubmit(handleCloseCash)}
               className="space-y-4 mt-3"
             >
+              {/* FINAL CASH */}
               <FormField
                 control={form.control}
                 name="closingCash"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monto final en caja</FormLabel>
+                    <FormLabel>{t("closingCashLabel")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         step="0.01"
-                        placeholder="Ej. 250.00"
+                        placeholder={t("closingCashPlaceholder")}
                         {...field}
                       />
                     </FormControl>
@@ -173,17 +180,19 @@ export function CloseCashDialog({
                 )}
               />
 
+              {/* PIN FIELD */}
               {requirePin && (
                 <FormField
                   control={form.control}
                   name="pin"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>PIN de seguridad</FormLabel>
+                      <FormLabel>{t("pinLabel")}</FormLabel>
                       <p className="text-xs text-muted-foreground mb-2">
-                        Introduce tu PIN de 4 dígitos para confirmar el cierre.
+                        {t("pinDescription")}
                       </p>
-                      <div className="flex justify-center">
+
+                      <div className="flex justify-start">
                         <InputOTP
                           inputMode="numeric"
                           maxLength={4}
@@ -202,12 +211,14 @@ export function CloseCashDialog({
                           </InputOTPGroup>
                         </InputOTP>
                       </div>
+
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               )}
 
+              {/* FOOTER BUTTONS */}
               <DialogFooter className="pt-2">
                 <Button
                   variant="outline"
@@ -215,14 +226,14 @@ export function CloseCashDialog({
                   onClick={() => setIsOpen(false)}
                   disabled={isPending}
                 >
-                  Cancelar
+                  {t("cancel")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isPending}
                   className="bg-destructive text-destructive-foreground"
                 >
-                  {isPending ? "Cerrando..." : "Confirmar cierre"}
+                  {isPending ? t("closing") : t("confirmClose")}
                 </Button>
               </DialogFooter>
             </form>
@@ -230,13 +241,12 @@ export function CloseCashDialog({
         </DialogContent>
       </Dialog>
 
+      {/* --- RECENT SALES DIALOG --- */}
       <Dialog open={isSalesOpen} onOpenChange={setIsSalesOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Ventas recientes del día</DialogTitle>
-            <DialogDescription>
-              Aquí puedes ver las últimas ventas realizadas hoy.
-            </DialogDescription>
+            <DialogTitle>{t("recentSalesTitle")}</DialogTitle>
+            <DialogDescription>{t("recentSalesDescription")}</DialogDescription>
           </DialogHeader>
 
           {loadingSales ? (
@@ -245,20 +255,20 @@ export function CloseCashDialog({
             </div>
           ) : sales.length === 0 ? (
             <p className="text-center text-muted-foreground py-6">
-              No hay ventas registradas hoy.
+              {t("noSales")}
             </p>
           ) : (
             <div className="rounded-lg border max-h-[50dvh]! overflow-y-auto overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>ID Venta</TableHead>
-                    <TableHead>Empleado</TableHead>
-                    <TableHead>Método</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Hora</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
+                    <TableHead>{t("saleId")}</TableHead>
+                    <TableHead>{t("employee")}</TableHead>
+                    <TableHead>{t("method")}</TableHead>
+                    <TableHead>{t("total")}</TableHead>
+                    <TableHead>{t("time")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -284,7 +294,7 @@ export function CloseCashDialog({
                         <StatusBadge status={sale.status} />
                       </TableCell>
 
-                      {/* ACCIONES */}
+                      {/* ROW ACTIONS */}
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -294,27 +304,25 @@ export function CloseCashDialog({
                           </DropdownMenuTrigger>
 
                           <DropdownMenuContent align="end">
-                            {/* VER FACTURA */}
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/search-invoice?invoiceId=${sale.sale_id}&autoSearch=on`}
                                 className="flex items-center gap-2"
                               >
                                 <FileSearch className="h-4 w-4" />
-                                Ver factura
+                                {t("viewInvoice")}
                               </Link>
                             </DropdownMenuItem>
 
-                            {/* COPIAR ID */}
                             <DropdownMenuItem
                               onClick={() => {
                                 navigator.clipboard.writeText(sale.sale_id);
-                                toast.success("ID copiado al portapapeles");
+                                toast.success(t("copied"));
                               }}
                               className="flex items-center gap-2 cursor-pointer"
                             >
                               <Copy className="h-4 w-4" />
-                              Copiar ID
+                              {t("copyId")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -328,7 +336,7 @@ export function CloseCashDialog({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsSalesOpen(false)}>
-              Cerrar
+              {t("close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -344,6 +352,7 @@ function StatusBadge({ status }: { status: string }) {
     canceled: "bg-red-100 text-red-800",
   };
   const color = colors[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
+
   return (
     <Badge className={color} variant="secondary">
       {status}

@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { tCart } from "../libs/cart-translation";
 
 export interface CartItem {
   id: string;
@@ -32,6 +33,11 @@ interface CartState {
   total: (cashRegisterId: string) => number;
 }
 
+function getLang() {
+  if (typeof window === "undefined") return "es";
+  return document.documentElement.lang === "en" ? "en" : "es";
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -40,6 +46,8 @@ export const useCartStore = create<CartState>()(
       getItems: (cashRegisterId) => get().items[cashRegisterId] || [],
 
       addItem: (cashRegisterId, item) => {
+        const lang = getLang();
+
         const all = get().items;
         const cart = all[cashRegisterId] || [];
         const existing = cart.find((i) => i.id === item.id);
@@ -57,8 +65,11 @@ export const useCartStore = create<CartState>()(
           const newQty = existing.quantity + item.quantity;
 
           if (newQty > updatedItem.on_hand) {
-            toast.warning("Stock insuficiente", {
-              description: `Solo hay ${updatedItem.on_hand} unidades disponibles de ${updatedItem.name}.`,
+            toast.warning(tCart(lang, "insufficientStock"), {
+              description: tCart(lang, "onlyAvailable", {
+                units: updatedItem.on_hand,
+                name: updatedItem.name,
+              }),
             });
             return;
           }
@@ -68,11 +79,15 @@ export const useCartStore = create<CartState>()(
           );
         } else {
           if (item.quantity > item.on_hand) {
-            toast.warning("Stock insuficiente", {
-              description: `Solo hay ${item.on_hand} unidades disponibles de ${item.name}.`,
+            toast.warning(tCart(lang, "insufficientStock"), {
+              description: tCart(lang, "onlyAvailable", {
+                units: item.on_hand,
+                name: item.name,
+              }),
             });
             return;
           }
+
           updatedCart = [...cart, item];
         }
 
@@ -96,14 +111,18 @@ export const useCartStore = create<CartState>()(
       },
 
       updateQuantity: (cashRegisterId, id, quantity) => {
+        const lang = getLang();
         const all = get().items;
         const cart = all[cashRegisterId] || [];
         const item = cart.find((i) => i.id === id);
         if (!item) return;
 
         if (quantity > item.on_hand) {
-          toast.warning("Stock insuficiente", {
-            description: `Solo hay ${item.on_hand} unidades disponibles de ${item.name}.`,
+          toast.warning(tCart(lang, "insufficientStock"), {
+            description: tCart(lang, "onlyAvailable", {
+              units: item.on_hand,
+              name: item.name,
+            }),
           });
           return;
         }

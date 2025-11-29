@@ -25,18 +25,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { AlertCircle, Loader2 } from "lucide-react";
-
-const formSchema = z.object({
-  openingCash: z
-    .string()
-    .min(1, "Este campo es obligatorio")
-    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
-      message: "Debe ser un número válido",
-    }),
-  pin: z.string().min(4, "El PIN debe tener al menos 4 dígitos").optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+import { useTranslation } from "react-i18next";
 
 export default function OpenCashSession({
   cash_register_id,
@@ -47,8 +36,24 @@ export default function OpenCashSession({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const { t } = useTranslation("checkout", {
+    keyPrefix: "open-cash-session",
+  });
+
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const formSchema = z.object({
+    openingCash: z
+      .string()
+      .min(1, t("validationOpeningCashRequired"))
+      .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
+        message: t("validationOpeningCashNumber"),
+      }),
+    pin: z.string().min(4, t("validationPinMin")).optional(),
+  });
+
+  type FormValues = z.infer<typeof formSchema>;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -89,12 +94,12 @@ export default function OpenCashSession({
           name="openingCash"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Efectivo inicial</FormLabel>
+              <FormLabel>{t("openingCashLabel")}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
                   inputMode="decimal"
-                  placeholder="0.00"
+                  placeholder={t("openingCashPlaceholder")}
                   {...field}
                 />
               </FormControl>
@@ -109,7 +114,7 @@ export default function OpenCashSession({
             name="pin"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>PIN</FormLabel>
+                <FormLabel>{t("pinLabel")}</FormLabel>
                 <FormControl>
                   <InputOTP
                     maxLength={4}
@@ -138,7 +143,7 @@ export default function OpenCashSession({
         {errorMsg && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
+            <AlertTitle>{t("errorTitle")}</AlertTitle>
             <AlertDescription>{errorMsg}</AlertDescription>
           </Alert>
         )}
@@ -146,7 +151,7 @@ export default function OpenCashSession({
         {/* Botón */}
         <Button type="submit" disabled={loading} className="w-full">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {loading ? "Abriendo..." : "Abrir Caja"}
+          {loading ? t("submitting") : t("submit")}
         </Button>
       </form>
     </Form>

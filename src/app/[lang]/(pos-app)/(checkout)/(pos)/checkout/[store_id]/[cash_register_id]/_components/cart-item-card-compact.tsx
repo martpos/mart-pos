@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 
 interface CartItemCardCompactProps {
   item: {
@@ -38,6 +39,9 @@ export function CartItemCardCompact({
   locale,
 }: CartItemCardCompactProps) {
   const total = item.price * item.quantity;
+  const { t } = useTranslation("checkout", {
+    keyPrefix: "cartItemCompact",
+  });
 
   const handleIncrement = () => {
     updateQuantity(cashRegisterId, item.id, item.quantity + 1);
@@ -65,40 +69,49 @@ export function CartItemCardCompact({
             className="object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
-            <span className="text-[10px]">IMG</span>
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-[10px]">
+            IMG
           </div>
         )}
       </div>
 
+      {/* Content */}
       <div className="flex-1 min-w-0 flex flex-col gap-1">
+        {/* Title + Remove */}
         <div className="flex items-start justify-between gap-1">
           <h4 className="text-sm font-medium leading-tight truncate flex-1">
             {item.name}
           </h4>
+
           <Button
             variant="ghost"
             size="icon"
             onClick={handleRemove}
+            title={t("remove")}
             className="h-6 w-6 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <X className="h-3 w-3" />
           </Button>
         </div>
 
+        {/* Quantity + prices */}
         <div className="flex items-center justify-between gap-2">
+          {/* Quantity selector */}
           <div className="flex items-center gap-1 bg-muted rounded">
             <Button
               variant="ghost"
               size="icon"
               onClick={handleDecrement}
+              disabled={item.quantity <= 1}
               className="h-6 w-6 hover:bg-background"
             >
               <Minus className="h-3 w-3" />
             </Button>
+
             <span className="text-xs font-medium w-6 text-center">
               {item.quantity}
             </span>
+
             <Button
               variant="ghost"
               size="icon"
@@ -109,6 +122,7 @@ export function CartItemCardCompact({
             </Button>
           </div>
 
+          {/* Prices */}
           <div className="flex items-center gap-2 text-xs">
             <span className="text-muted-foreground">
               {formatCurrency(item.price, currency!, locale!)}

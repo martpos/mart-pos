@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Package, Hash, Barcode, Boxes } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddStockModal } from "./add-stock-modal";
+import { useTranslation } from "react-i18next";
 
 interface Product {
   id: string;
@@ -33,6 +34,8 @@ export function ProductCard({
   cashRegisterId,
   requirePin,
 }: ProductCardProps) {
+  const { t } = useTranslation("checkout", { keyPrefix: "productCard" });
+
   const [currentStock, setCurrentStock] = useState<number | undefined>(
     product.stock
   );
@@ -56,14 +59,14 @@ export function ProductCard({
         <div className="absolute top-3 right-3 z-10">
           {isOutOfStock ? (
             <Badge variant="destructive" className="text-xs font-medium">
-              Agotado
+              {t("labels.outOfStock")}
             </Badge>
           ) : isLowStock ? (
             <Badge
               variant="secondary"
               className="text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400"
             >
-              Stock bajo
+              {t("labels.lowStock")}
             </Badge>
           ) : null}
         </div>
@@ -75,13 +78,15 @@ export function ProductCard({
             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
               <Package className="w-5 h-5 text-primary" />
             </div>
+
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-base text-foreground leading-tight mb-1 line-clamp-2">
                 {product.name}
               </h3>
+
               {product.category && (
                 <span className="text-xs text-muted-foreground">
-                  {product.category ?? "No category"}
+                  {product.category ?? t("labels.noCategory")}
                 </span>
               )}
             </div>
@@ -91,34 +96,40 @@ export function ProductCard({
         <div className="space-y-2 mb-4 pb-4 border-b border-border/50">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Hash className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="font-mono">{product.sku ?? "No sku"}</span>
+            <span className="font-mono">
+              {product.sku ?? t("labels.noSku")}
+            </span>
           </div>
+
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Barcode className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="font-mono">{product.barcode ?? "No barcode"}</span>
+            <span className="font-mono">
+              {product.barcode ?? t("labels.noBarcode")}
+            </span>
           </div>
         </div>
 
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col">
-            <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-foreground">
-                ${product.price.toFixed(2)}
-              </span>
-            </div>
+            <span className="text-2xl font-bold text-foreground">
+              ${product.price.toFixed(2)}
+            </span>
+
             <span className="text-xs text-muted-foreground mt-0.5">
-              IVA {(product.tax * 100).toFixed(0)}% incluido
+              {t("labels.taxIncluded", {
+                tax: (product.tax * 100).toFixed(0),
+              })}
             </span>
           </div>
 
           {isOutOfStock ? (
             <Button
               size="default"
-              variant={"secondary"}
+              variant="secondary"
               onClick={() => setOpenStockModal(true)}
             >
               <Boxes className="w-4 h-4" />
-              Agregar stock
+              {t("buttons.addStock")}
             </Button>
           ) : (
             <Button
@@ -130,14 +141,16 @@ export function ProductCard({
               onClick={() => onAddToCart()}
             >
               <Plus className="w-4 h-4" />
-              Agregar
+              {t("buttons.addToCart")}
             </Button>
           )}
         </div>
 
         <div className="mt-3 pt-3 border-t border-border/50">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Disponible</span>
+            <span className="text-muted-foreground">
+              {t("labels.available")}
+            </span>
             <span
               className={cn(
                 "font-medium",
@@ -146,7 +159,7 @@ export function ProductCard({
                   : "text-foreground"
               )}
             >
-              {currentStock} unidades
+              {t("labels.units", { count: currentStock })}
             </span>
           </div>
         </div>

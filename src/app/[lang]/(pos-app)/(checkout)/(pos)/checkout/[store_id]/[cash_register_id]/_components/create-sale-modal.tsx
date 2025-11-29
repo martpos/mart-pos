@@ -25,10 +25,11 @@ import { FileText, Printer } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { useCartStore } from "../hooks/use-cart-checkout";
-import { formatCurrency } from "../libs/format-currency";
-import { generateInvoicePDF } from "../libs/generate-invoice-pdf";
-import { printThermalTicket } from "../libs/print-ticket";
+import { useCartStore } from "../../../../../hooks/use-cart-checkout";
+import { formatCurrency } from "../../../../../libs/format-currency";
+import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
+import { printThermalTicket } from "../../../../../libs/print-ticket";
+import { useTranslation } from "react-i18next";
 
 export function CreateSaleModal({
   open,
@@ -47,6 +48,8 @@ export function CreateSaleModal({
   currency?: string;
   locale?: string;
 }) {
+  const { t } = useTranslation("checkout");
+
   const supabase = createClient();
   const { items, total, clearCart } = useCartStore();
   const [loading, setLoading] = useState(false);
@@ -69,7 +72,7 @@ export function CreateSaleModal({
         method === "cash" &&
         (received === "" || Number(received) < totalToPay)
       ) {
-        toast.error("El monto recibido es insuficiente.");
+        toast.error(t("createSale.errors.insufficientAmount"));
         return;
       }
 
@@ -94,7 +97,7 @@ export function CreateSaleModal({
 
       if (error) throw error;
 
-      toast.success("Venta registrada correctamente");
+      toast.success(t("createSale.success.saleCreated"));
 
       if (receiptType === "ticket") {
         printThermalTicket(data, locale);
@@ -106,7 +109,7 @@ export function CreateSaleModal({
       setSearchValue("");
       onClose();
     } catch (err: any) {
-      toast.error(`Error al crear la venta: ${err.message}`);
+      toast.error(t("createSale.errors.createSale", { error: err.message }));
     } finally {
       setLoading(false);
     }
@@ -117,43 +120,47 @@ export function CreateSaleModal({
       <DialogContent className="max-w-md border-border/40">
         <DialogHeader>
           <DialogTitle className="text-xl font-medium">
-            Confirmar Venta
+            {t("createSale.title")}
           </DialogTitle>
-          <DialogDescription>
-            Selecciona el tipo de recibo y método de pago para completar la
-            venta.
-          </DialogDescription>
+
+          <DialogDescription>{t("createSale.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           {/* Total */}
           <div className="flex justify-between items-center py-3 px-4 bg-muted/30 rounded-lg border border-border/40">
-            <span className="text-sm text-muted-foreground">Total a pagar</span>
+            <span className="text-sm text-muted-foreground">
+              {t("createSale.totalToPay")}
+            </span>
             <strong className="text-lg font-semibold">
               {formatCurrency(totalToPay, currency, locale)}
             </strong>
           </div>
-          {/* Tipo de recibo - SELECT */}
+
+          {/* Tipo de recibo */}
           <div className="space-y-2">
-            <Label>Tipo de recibo</Label>
+            <Label>{t("createSale.receiptType")}</Label>
+
             <Select
               value={receiptType}
               onValueChange={(val) => setReceiptType(val as "ticket" | "pdf")}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecciona un tipo" />
+                <SelectValue placeholder={t("createSale.receiptType")} />
               </SelectTrigger>
+
               <SelectContent>
                 <SelectItem value="ticket">
                   <div className="flex items-center gap-2">
                     <Printer className="h-4 w-4 text-primary" />
-                    Ticket térmico
+                    {t("createSale.receiptTicket")}
                   </div>
                 </SelectItem>
+
                 <SelectItem value="pdf">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
-                    Factura PDF
+                    {t("createSale.receiptPDF")}
                   </div>
                 </SelectItem>
               </SelectContent>
@@ -167,39 +174,53 @@ export function CreateSaleModal({
               value={method}
               onValueChange={(val) => setMethod(val as "cash" | "card")}
             >
-              {/* Efectivo */}
-              <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 bg-card py-3 text-center shadow-xs transition-all has-data-[state=checked]:border-primary/30 dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring">
+              {/* Cash */}
+              <div
+                className="relative flex cursor-pointer flex-col items-center 
+                  gap-2 rounded-md border border-input px-2 bg-card py-3 text-center 
+                  shadow-xs transition-all has-data-[state=checked]:border-primary/30 
+                  dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring"
+              >
                 <RadioGroupItem
                   id={`${id}-cash`}
                   value="cash"
                   className="sr-only"
                 />
+
                 <IconCash className="opacity-70" size={22} aria-hidden="true" />
+
                 <label
                   htmlFor={`${id}-cash`}
                   className="cursor-pointer text-xs font-medium text-foreground after:absolute after:inset-0"
                 >
-                  Efectivo
+                  {t("createSale.cashLabel")}
                 </label>
               </div>
 
-              {/* Tarjeta */}
-              <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 bg-card py-3 text-center shadow-xs transition-all has-data-[state=checked]:border-primary/30 dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring">
+              {/* Card */}
+              <div
+                className="relative flex cursor-pointer flex-col items-center 
+                  gap-2 rounded-md border border-input px-2 bg-card py-3 text-center 
+                  shadow-xs transition-all has-data-[state=checked]:border-primary/30 
+                  dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring"
+              >
                 <RadioGroupItem
                   id={`${id}-card`}
                   value="card"
                   className="sr-only"
                 />
+
                 <IconCreditCard
                   className="opacity-70"
                   size={22}
                   aria-hidden="true"
                 />
+
                 <label
                   htmlFor={`${id}-card`}
                   className="cursor-pointer text-xs font-medium text-foreground after:absolute after:inset-0"
                 >
-                  Tarjeta
+                  {t("createSale.cardLabel")}
                 </label>
               </div>
             </RadioGroup>
@@ -210,7 +231,7 @@ export function CreateSaleModal({
             <div className="space-y-3">
               <Input
                 type="number"
-                placeholder="Ingrese el monto"
+                placeholder={t("createSale.amountReceivedPlaceholder")}
                 value={received}
                 onChange={(e) =>
                   setReceived(
@@ -219,9 +240,13 @@ export function CreateSaleModal({
                 }
                 min={0}
               />
+
               {received !== "" && (
                 <div className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded-md border border-border/30">
-                  <span className="text-sm text-muted-foreground">Cambio</span>
+                  <span className="text-sm text-muted-foreground">
+                    {t("createSale.change")}
+                  </span>
+
                   <strong
                     className={
                       change < 0
@@ -239,14 +264,15 @@ export function CreateSaleModal({
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose} className="flex-1">
-            Cancelar
+            {t("createSale.cancel")}
           </Button>
+
           <Button
             onClick={handleConfirmSale}
             disabled={loading}
             className="flex-1 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
           >
-            {loading ? "Procesando..." : "Confirmar Venta"}
+            {loading ? t("createSale.processing") : t("createSale.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

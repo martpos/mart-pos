@@ -13,45 +13,41 @@ import {
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import initTranslations from "@/i18n";
 
 export async function ErrorCard({
   title,
   description,
   details,
   backUrl,
-  retry = false,
   actionLabel,
   actionVariant = "secondary",
   hideSidebar = false,
   icon,
+  lang,
 }: {
   title: string;
   description: string;
   details?: string;
 
   backUrl?: string;
-  retry?: boolean;
   actionLabel?: string;
   actionVariant?: "default" | "secondary" | "outline";
   hideSidebar?: boolean;
   icon?: React.ReactNode;
+  lang?: string;
 }) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+  const { t } = await initTranslations(lang || "es", ["checkout"]);
 
   const ActionButton = () => {
-    if (retry) {
-      return (
-        <Button variant={actionVariant} onClick={() => location.reload()}>
-          {actionLabel || "Reintentar"}
-        </Button>
-      );
-    }
-
     if (backUrl) {
       return (
         <Link href={backUrl}>
-          <Button variant={actionVariant}>{actionLabel || "Volver"}</Button>
+          <Button variant={actionVariant}>
+            {actionLabel || t("error-card.fallbackAction")}
+          </Button>
         </Link>
       );
     }
@@ -79,7 +75,7 @@ export async function ErrorCard({
 
         <CardFooter className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Si el problema persiste, contacta al administrador.
+            {t("error-card.footerNote")}
           </p>
 
           <ActionButton />
@@ -104,7 +100,7 @@ export async function ErrorCard({
     >
       <AppSidebar variant="sidebar" collapsible="icon" />
       <ContainerWidth>
-        <SiteHeader>Checkout</SiteHeader>
+        <SiteHeader>{t("layout.header")}</SiteHeader>
         {Content}
       </ContainerWidth>
     </SidebarProvider>

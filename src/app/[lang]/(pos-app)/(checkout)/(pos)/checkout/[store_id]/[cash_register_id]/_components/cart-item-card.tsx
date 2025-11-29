@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Minus, Package, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 
 interface CartItemCardProps {
   item: {
@@ -37,12 +38,15 @@ export function CartItemCard({
   updateQuantity,
   formatCurrency,
 }: CartItemCardProps) {
+  const { t } = useTranslation("checkout", { keyPrefix: "cartItem" });
+
   const subtotal = item.price * item.quantity;
-  const taxAmount = subtotal * (item.tax / 100);
-  const total = subtotal + taxAmount;
+  const totalTax = subtotal * (item.tax / 100);
+  const total = subtotal + totalTax;
 
   return (
     <div className="group relative bg-card border rounded-md p-3 transition-all duration-200">
+      {/* IMAGE + TITLE + REMOVE BUTTON */}
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
           {item.image ? (
@@ -66,6 +70,7 @@ export function CartItemCard({
             {item.category}
           </p>
         </div>
+
         <Button
           variant="ghost"
           size="sm"
@@ -76,19 +81,23 @@ export function CartItemCard({
         </Button>
       </div>
 
+      {/* BARCODE */}
       <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3 pb-3 border-b border-border/50">
         <span className="truncate">{item.barcode}</span>
       </div>
 
+      {/* UNIT PRICE */}
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs text-muted-foreground">Precio unitario</span>
+        <span className="text-xs text-muted-foreground">{t("unitPrice")}</span>
         <span className="text-sm font-medium text-foreground tabular-nums">
           {formatCurrency(item.price, currency, locale)}
         </span>
       </div>
 
+      {/* QUANTITY SELECTOR */}
       <div className="flex items-center justify-between gap-3 mb-3">
-        <span className="text-xs text-muted-foreground">Cantidad</span>
+        <span className="text-xs text-muted-foreground">{t("quantity")}</span>
+
         <div className="flex items-center gap-1.5 bg-muted/50 rounded-md p-0.5">
           <Button
             variant="ghost"
@@ -105,9 +114,11 @@ export function CartItemCard({
           >
             <Minus className="h-3.5 w-3.5" />
           </Button>
+
           <span className="text-sm font-semibold w-10 text-center tabular-nums">
             {item.quantity}
           </span>
+
           <Button
             variant="ghost"
             size="sm"
@@ -121,13 +132,17 @@ export function CartItemCard({
         </div>
       </div>
 
+      {/* TOTAL */}
       <div className="flex items-center justify-between pt-3 border-t border-border/50">
         <div className="flex flex-col">
-          <span className="text-xs font-medium text-foreground">Total</span>
+          <span className="text-xs font-medium text-foreground">
+            {t("total")}
+          </span>
           <span className="text-xs text-muted-foreground">
-            IVA {item.tax.toFixed(0)}% incl.
+            {t("taxIncluded", { tax: item.tax.toFixed(0) })}
           </span>
         </div>
+
         <div className="text-xl numeric font-bold text-foreground tabular-nums">
           {formatCurrency(total, currency, locale)}
         </div>

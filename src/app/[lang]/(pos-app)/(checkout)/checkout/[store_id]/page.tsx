@@ -17,13 +17,17 @@ import { IconCashRegister } from "@tabler/icons-react";
 import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { ErrorCard } from "../../_components/error-card";
+import initTranslations from "@/i18n";
 
-export default async function PageStoreIDCheckout({
+export default async function PageCheckoutSelectCashRegister({
   params,
 }: {
   params: Promise<{ store_id: string; lang: string }>;
 }) {
   const { store_id, lang } = await params;
+
+  const { t } = await initTranslations(lang, ["checkout"]);
+
   const supabase = await createServer();
 
   const { data: employee, error: employeeError } = await supabase.rpc(
@@ -32,15 +36,15 @@ export default async function PageStoreIDCheckout({
   );
 
   if (employeeError) {
-    console.log("current_employee_in_store:", employeeError);
     return (
       <ErrorCard
-        title="Error al cargar tu información"
-        description="No se pudo obtener tu estado de empleado en esta tienda."
+        title={t("select-cash-register.errorEmployeeTitle")}
+        description={t("select-cash-register.errorEmployeeDescription")}
         hideSidebar
-        backUrl={`/checkout`}
-        actionLabel="Volver a las tiendas"
+        backUrl={`/${lang}/checkout`}
+        actionLabel={t("select-cash-register.backToStores")}
         details={employeeError.message}
+        lang={lang}
       />
     );
   }
@@ -48,43 +52,46 @@ export default async function PageStoreIDCheckout({
   if (!employee?.is_active) {
     return (
       <ErrorCard
-        title="Acceso denegado"
-        description="Tu cuenta de empleado está desactivada en esta tienda."
-        actionLabel="Volver a las tiendas"
+        title={t("select-cash-register.errorStoreAccessTitle")}
+        description={t("select-cash-register.errorStoreAccessDescription")}
+        actionLabel={t("select-cash-register.backToStores")}
         hideSidebar
         backUrl={`/${lang}/checkout`}
+        lang={lang}
       />
     );
   }
+
   const { data: store, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: store_id }
   );
 
   if (storeError) {
-    // caso especial
     if (storeError.message === "STORE_DEACTIVATED_OWNER") {
       return (
         <ErrorCard
-          title="Tienda desactivada"
-          description="La tienda fue desactivada por el propietario. Actívala desde el panel de administración para continuar."
-          actionLabel="Volver a las tiendas"
+          title={t("select-cash-register.errorStoreDeactivatedTitle")}
+          description={t(
+            "select-cash-register.errorStoreDeactivatedDescription"
+          )}
+          actionLabel={t("select-cash-register.backToStores")}
           hideSidebar
           backUrl={`/${lang}/checkout`}
+          lang={lang}
         />
       );
     }
 
-    console.log("get_store_by_id:", storeError);
-
     return (
       <ErrorCard
-        title="Error al cargar la tienda"
-        description="Ocurrió un problema al obtener la información de la tienda."
+        title={t("select-cash-register.errorStoreTitle")}
+        description={t("select-cash-register.errorStoreDescription")}
         details={storeError.message}
-        actionLabel="Volver a las tiendas"
+        actionLabel={t("select-cash-register.backToStores")}
         hideSidebar
         backUrl={`/${lang}/checkout`}
+        lang={lang}
       />
     );
   }
@@ -95,14 +102,13 @@ export default async function PageStoreIDCheckout({
   );
 
   if (registersError) {
-    console.log("get_cash_registers_by_employee:", registersError);
-
     return (
       <ErrorCard
-        title="Error al cargar cajas"
-        description="No fue posible cargar las cajas registradoras asignadas."
+        title={t("select-cash-register.errorRegistersTitle")}
+        description={t("select-cash-register.errorRegistersDescription")}
         hideSidebar
         details={registersError.message}
+        lang={lang}
       />
     );
   }
@@ -114,11 +120,12 @@ export default async function PageStoreIDCheckout({
   if (cash_registers.length === 0) {
     return (
       <ErrorCard
-        title="No hay cajas registradoras"
-        description="Esta tienda no tiene cajas asignadas. Contacta al administrador."
+        title={t("select-cash-register.noRegistersTitle")}
+        description={t("select-cash-register.noRegistersDescription")}
         hideSidebar
-        actionLabel="Volver a las tiendas"
+        actionLabel={t("select-cash-register.backToStores")}
         backUrl={`/${lang}/checkout`}
+        lang={lang}
       />
     );
   }
@@ -139,28 +146,33 @@ export default async function PageStoreIDCheckout({
               className="flex items-center gap-2"
             >
               <ArrowLeftIcon className="w-4 h-4" />
-              Volver a las tiendas
+              {t("select-cash-register.backToStores")}
             </Link>
           </Button>
         </div>
       )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-xl font-semibold">{store.name}</CardTitle>
           <div>
-            <span className="text-sm text-muted-foreground">Tu rol:</span>{" "}
+            <span className="text-sm text-muted-foreground">
+              {t("select-cash-register.roleLabel")}
+            </span>{" "}
             <Badge variant="outline">{store.current_user_role}</Badge>
           </div>
         </CardHeader>
+
         <Separator />
+
         <CardContent className="flex items-center w-full justify-between">
           <div className="space-y-6 w-full">
             <div>
               <h2 className="font-semibold">
-                Selecciona una caja registradora
+                {t("select-cash-register.selectCashRegisterTitle")}
               </h2>
               <p className="text-muted-foreground text-sm">
-                Elige una de las cajas disponibles para comenzar a vender.
+                {t("select-cash-register.selectCashRegisterDescription")}
               </p>
             </div>
 
@@ -178,18 +190,23 @@ export default async function PageStoreIDCheckout({
                       <ItemMedia className="max-md:hidden" variant="icon">
                         <IconCashRegister className="w-5 h-5" />
                       </ItemMedia>
+
                       <ItemContent>
                         <ItemTitle>{cash_register.name}</ItemTitle>
+
                         <ItemDescription>
                           <Badge
                             variant={
                               cash_register.is_active ? "green" : "outline"
                             }
                           >
-                            {cash_register.is_active ? "Activada" : "Inactiva"}
+                            {cash_register.is_active
+                              ? t("select-cash-register.active")
+                              : t("select-cash-register.inactive")}
                           </Badge>
                         </ItemDescription>
                       </ItemContent>
+
                       <ItemActions>
                         <ChevronRightIcon className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
                       </ItemActions>

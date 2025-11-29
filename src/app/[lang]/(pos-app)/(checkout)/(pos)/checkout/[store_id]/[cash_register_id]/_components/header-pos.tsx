@@ -1,8 +1,9 @@
-import { cn } from "@/lib/utils";
+"use client";
 
-import React from "react";
+import { cn } from "@/lib/utils";
 import { ChevronLeftIcon, StoreIcon } from "lucide-react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { CloseCashDialog } from "./close-cash-dialog";
 
 export function HeaderPOS({
@@ -16,34 +17,43 @@ export function HeaderPOS({
   cashRegister: any;
   sessionId: any;
 }) {
+  const { t } = useTranslation("checkout", { keyPrefix: "headerPOS" });
+
   return (
     <header className="border-b px-7 h-20 py-5 flex items-center justify-between">
       <div className={cn("flex items-center gap-3")}>
+        {/* ICONO ESCRITORIO */}
         <div className="flex items-center max-md:hidden justify-center bg-secondary/60 rounded-md size-10">
           <StoreIcon className="h-4 w-4 text-muted-foreground" />
         </div>
+
+        {/* ICONO MÓVIL */}
         <div className="flex md:hidden items-center justify-center bg-secondary/60 rounded-md size-8">
           <Link href={"/checkout/"}>
             <ChevronLeftIcon className="h-5 w-5 text-muted-foreground" />
           </Link>
         </div>
 
+        {/* INFORMACIÓN TIENDA / EMPLEADO */}
         <div className="flex flex-col">
           <span className="font-semibold text-sm text-foreground">
-            {store?.name || "Tienda sin nombre"} - {store.currency_code}
+            {store?.name || t("storeWithoutName")} - {store.currency_code}
           </span>
+
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             {currentEmployee ? (
               <>
-                {currentEmployee.full_name} —{" "}
+                {currentEmployee.full_name} {t("roleSeparator")}{" "}
                 <span className="capitalize">{currentEmployee.role}</span>
               </>
             ) : (
-              "Empleado desconocido"
+              t("unknownEmployee")
             )}
           </span>
         </div>
       </div>
+
+      {/* Cerrar Caja */}
       <div className="flex items-center gap-4">
         <CloseCashDialog
           storeId={store.id}
