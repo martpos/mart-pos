@@ -112,8 +112,6 @@ function HeroCTA() {
 }
 
 function HeroImage() {
-  const { t } = useTranslation("landing", { keyPrefix: "hero" });
-
   return (
     <motion.div
       className="relative mx-auto flex w-full px-10 items-center justify-center"
@@ -122,12 +120,18 @@ function HeroImage() {
       transition={{ delay: 1.2, duration: 1, ease }}
     >
       <Image
-        alt={t("image_alt")}
-        className="mt-16 border rounded-lg"
+        src="/pos/dark/pos.png"
+        className="hidden mt-16 dark:block border rounded-lg object-cover [object-position:0px_-1px]"
+        alt="mart pos illustration dark"
         width={1203}
         height={753}
-        src={`/pos.png`}
-        priority
+      />
+      <Image
+        src="/pos/light/pos.png"
+        className="dark:hidden mt-16 border rounded-lg object-cover [object-position:0px_-1px]"
+        alt="mart pos illustration light"
+        width={1203}
+        height={753}
       />
     </motion.div>
   );

@@ -5,32 +5,35 @@ import Section from "@/components/section";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import BlurFade from "../magicui/blur-fade";
+import { cn } from "@/lib/utils";
 
 export default function Component() {
   const { t } = useTranslation(undefined, {
     keyPrefix: "how-it-works",
   });
-
   const data = [
     {
       id: 1,
       title: t("0.title"),
       content: t("0.content"),
-      image: "/inventories.png",
+      image: "overview.png",
+      className: "",
       icon: Box,
     },
     {
       id: 2,
       title: t("1.title"),
       content: t("1.content"),
-      image: "/cash-register.png",
+      image: "product.png",
+      className: "scale-[2.2] origin-center",
       icon: MonitorPlay,
     },
     {
       id: 3,
       title: t("2.title"),
       content: t("2.content"),
-      image: "/pos.png",
+      image: "pos.png",
+      className: "",
       icon: ShoppingCart,
     },
   ];
@@ -60,15 +63,28 @@ export default function Component() {
                   </p>
                 </div>
               </div>
-
-              {/* Imagen */}
-              <Image
-                src={item.image}
-                alt={item.title}
-                width={400}
-                height={240}
-                className="z-10 aspect-auto w-full rounded-xl border object-cover min-[960px]:max-h-56 min-[960px]:w-auto shadow-none"
-              />
+              <div className="relative overflow-hidden rounded-xl min-[960px]:max-h-56 min-[960px]:w-auto">
+                <Image
+                  className={cn(
+                    "hidden dark:block object-cover [object-position:0px_-1px] z-10 aspect-auto  w-full rounded-xl border min-[960px]:max-h-56 min-[960px]:w-auto shadow-none",
+                    item.className
+                  )}
+                  src={`/pos/dark/${item.image}`}
+                  alt={item.title}
+                  width={1203}
+                  height={753}
+                />
+                <Image
+                  className={cn(
+                    "dark:hidden object-cover [object-position:0px_-1px] z-10 aspect-auto w-full rounded-xl border min-[960px]:max-h-56 min-[960px]:w-auto shadow-none",
+                    item.className
+                  )}
+                  src={`/pos/light/${item.image}`}
+                  alt={item.title}
+                  width={1203}
+                  height={753}
+                />
+              </div>
             </div>
           </BlurFade>
         ))}

@@ -83,6 +83,7 @@ type CardDataProps = {
   image?: string;
   video?: string;
   icon?: any;
+  className?: string;
 };
 
 export type FeaturesProps = {
@@ -272,20 +273,42 @@ export default function Features({
                 ltr && "md:order-1"
               }`}
             >
-              <AspectRatio ratio={16 / 7.6} className="rounded-lg">
+              <AspectRatio ratio={16 / 9} className="rounded-lg">
                 {data[currentIndex]?.image ? (
-                  <motion.img
+                  <div
                     key={currentIndex}
-                    src={data[currentIndex].image}
-                    alt="feature"
-                    className="aspect-auto h-full w-full object-contain relative border rounded-lg shadow-lg"
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    width={1203}
-                    height={753}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                  />
+                    className="relative overflow-hidden rounded-xl w-full"
+                  >
+                    <motion.img
+                      alt="feature"
+                      src={`/pos/dark/${data[currentIndex].image}`}
+                      className={cn(
+                        "hidden dark:block object-cover [object-position:0px_-1px] z-10 aspect-auto h-full w-full relative border rounded-lg shadow-lg",
+                        data[currentIndex].className
+                      )}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      width={1203}
+                      height={753}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                    />
+                    <motion.img
+                      key={currentIndex}
+                      src={`/pos/light/${data[currentIndex].image}`}
+                      alt="feature"
+                      className={cn(
+                        "dark:hidden object-cover [object-position:0px_-1px] aspect-auto h-full w-full relative border rounded-lg shadow-lg",
+                        data[currentIndex].className
+                      )}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      width={1203}
+                      height={753}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                    />
+                  </div>
                 ) : data[currentIndex]?.video ? (
                   <video
                     preload="auto"

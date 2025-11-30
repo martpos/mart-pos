@@ -42,7 +42,7 @@ export default function Component() {
             <div className="group p-5 shadow-zinc-950/5">
               <CardHeader>
                 <CardDecorator>
-                  <problem.icon className="size-6 stroke-[1px] text-primary" />
+                  <problem.icon className="size-6 stroke-[1.2px] text-muted-foreground" />
                 </CardDecorator>
                 <h3 className="text-sm font-medium">{problem.title}</h3>
               </CardHeader>
