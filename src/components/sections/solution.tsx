@@ -47,20 +47,13 @@ export default function Component() {
             <div className="aspect-88/36 relative">
               <Image
                 src="/pos/dark/overview.png"
-                className="absolute border rounded-md inset-0 z-10 object-cover [object-position:0px_-1px]"
-                alt="mart pos overview illustration dark"
-                width={2797}
-                height={1137}
-              />
-              <Image
-                src="/pos/dark/overview.png"
                 className="hidden dark:block border rounded-md object-cover [object-position:0px_-1px]"
                 alt="mart pos overview illustration dark"
                 width={2797}
                 height={1137}
               />
               <Image
-                src="/pos/dark/overview.png"
+                src="/pos/light/overview.png"
                 className="dark:hidden border rounded-md  object-cover [object-position:0px_-1px]"
                 alt="mart pos overview illustration light"
                 width={2797}
