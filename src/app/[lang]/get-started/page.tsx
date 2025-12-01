@@ -31,11 +31,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import i18nConfig from "@/i18n-config";
 import {
   IconBuildingStore,
   IconInfoCircle,
   IconUser,
 } from "@tabler/icons-react";
+import { useCurrentLocale } from "next-i18n-router/client";
 
 const formSchema = z.object({
   employee_name: z.string().min(2, "El nombre del empleado es obligatorio"),
@@ -48,6 +50,7 @@ export default function PageGetStarted() {
   const [submitting, setSubmitting] = useState(false);
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
+  const lang = useCurrentLocale(i18nConfig);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -63,11 +66,12 @@ export default function PageGetStarted() {
       const { data, error } = await supabase.rpc("create_business", {
         p_employee_name: values.employee_name,
         p_store_name: values.store_name,
-        p_register_name: "Cash Register 1",
+        p_register_name:
+          lang === "en" ? "Cash Register 1" : "Caja Registradora 1",
       });
       if (error) throw error;
 
-      toast.success("🎉 Negocio creado con éxito");
+      toast.success("Negocio creado con éxito");
       if (next) {
         router.push(decodeURIComponent(next));
         return;

@@ -163,7 +163,7 @@ export default async function PagePOS({
   /* ===========================================================
         5. SESSION CLOSED → OPEN SESSION UI
   ============================================================ */
-  if (!session || session.status !== "open") {
+  if (!session || session.status !== "SESSION_OPEN") {
     return (
       <SidebarProvider
         style={
