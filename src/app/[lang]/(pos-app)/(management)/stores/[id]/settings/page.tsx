@@ -71,7 +71,6 @@ export default async function PageSettingsStore({
         title={t("page.title")}
         description={t("page.description")}
       />
-
       <StoreSettingsCard store={singleStore} />
       <DesactiveStoreFormCard store={singleStore} />
     </div>

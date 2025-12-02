@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "next/navigation";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -36,6 +37,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
   const { t } = useTranslation("store-settings", {
     keyPrefix: "store-settings-card",
   });
+  const { refresh } = useRouter();
 
   const supabase = createClient();
 
@@ -73,6 +75,7 @@ export default function StoreSettingsCard({ store }: { store: any }) {
         toast.error(`${t("toast_error")} ${error.message}`);
       }
     } else {
+      refresh();
       toast.success(t("toast_success"));
     }
   };

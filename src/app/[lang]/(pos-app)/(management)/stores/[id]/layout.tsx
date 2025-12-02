@@ -47,12 +47,12 @@ export default async function StoreLayout({
   const errorMessage = storeError?.message || "";
 
   // 1️⃣ Tienda desactivada — Owner
-  if (errorMessage.includes("STORE_DEACTIVATED_OWNER")) {
+  if (errorMessage.includes("STORE_INACTIVE_OWNER")) {
     return <StoreDeactivatedCard storeId={storeId} />;
   }
 
   // 2️⃣ Tienda desactivada — Empleado
-  if (errorMessage.includes("STORE_DEACTIVATED_EMPLOYEE")) {
+  if (errorMessage.includes("STORE_INACTIVE_EMPLOYEE")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
         <Empty>

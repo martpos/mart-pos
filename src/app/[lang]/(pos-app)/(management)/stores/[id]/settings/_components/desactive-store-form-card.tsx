@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "next/navigation";
 
 interface DesactiveStoreFormCardProps {
   store: {
@@ -34,6 +35,7 @@ export default function DesactiveStoreFormCard({
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [isActive, setIsActive] = useState(store.is_active);
+  const { refresh } = useRouter();
 
   const { t } = useTranslation("store-settings", {
     keyPrefix: "desactive-store-card",
@@ -58,6 +60,8 @@ export default function DesactiveStoreFormCard({
     toast.success(
       data.is_active ? t("toast_activated") : t("toast_deactivated")
     );
+
+    refresh();
   };
 
   return (
