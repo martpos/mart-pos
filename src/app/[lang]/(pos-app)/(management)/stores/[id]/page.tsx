@@ -20,8 +20,6 @@ export default async function StoreDashboardPage({
     { p_store_id: storeId }
   );
 
-  console.log(monthlySummary);
-
   return (
     <div className="space-y-8">
       <HeaderSection
