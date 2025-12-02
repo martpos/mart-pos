@@ -20,6 +20,7 @@ import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { getError } from "@/lib/errors"; // <<<<<< IMPORTANTE
 
 export function AddStockModal({
   open,
@@ -42,12 +43,14 @@ export function AddStockModal({
   const [pin, setPin] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
+
   const [, setSearch] = useQueryState("search");
   const [, setAutoSearch] = useQueryState("auto-search");
 
-  const { t } = useTranslation("checkout", {
+  const { t, i18n } = useTranslation("checkout", {
     keyPrefix: "addStockModal",
   });
+  const lang = i18n.language;
 
   async function handleConfirm() {
     try {
@@ -61,7 +64,15 @@ export function AddStockModal({
         p_units: units,
       });
 
-      if (error) throw error;
+      /* ----------------------------------------
+         ✨ Manejo semántico del error
+      ---------------------------------------- */
+      if (error) {
+        const err = getError(error.message, lang);
+        toast.error(err.title, { description: err.detail });
+        setLoading(false);
+        return;
+      }
 
       toast.success(t("success", { units }));
 
@@ -76,8 +87,11 @@ export function AddStockModal({
         onStockUpdated(Number(data.new_stock));
       }
     } catch (err: any) {
-      console.log(err);
-      toast.error(t("error"));
+      /* ----------------------------------------
+         ✨ Error inesperado
+      ---------------------------------------- */
+      const e = getError(err.message, lang);
+      toast.error(e.title, { description: e.detail });
     } finally {
       setLoading(false);
     }

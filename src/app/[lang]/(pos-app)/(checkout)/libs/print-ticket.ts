@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { getError } from "@/lib/errors";
+import { redirect } from "next/navigation";
 
 export async function printThermalTicket(saleId: string, locale: string) {
   const supabase = createClient();
@@ -11,10 +13,9 @@ export async function printThermalTicket(saleId: string, locale: string) {
     p_format: "ticket",
   });
 
-  console.log(data);
-
   if (error || !data) {
-    toast.error("No se pudieron obtener los datos del ticket.");
+    const err = getError(error?.message, locale);
+    toast.error(err.title, { description: err.detail });
     return false;
   }
 
@@ -38,14 +39,28 @@ export async function printThermalTicket(saleId: string, locale: string) {
     const result = await res.json();
 
     if (!result.ok) {
-      toast.error(result.code || "El agente no pudo imprimir.");
+      const err = getError(result.code, locale);
+      toast.warning(err.title, {
+        description: err.detail,
+        action: {
+          label: "Settings",
+          onClick: () => {
+            redirect("/settings");
+          },
+        },
+      });
       return false;
     }
 
-    toast.success("Ticket enviado a la impresora.");
     return true;
-  } catch {
-    toast.error("No se pudo comunicar con el agente de impresión.");
+  } catch (err: any) {
+    const e = getError(
+      err.message === "Failed to fetch" ? "FAILED_TO_FETCH" : "",
+      locale
+    );
+    toast.warning(e.title, {
+      description: e.detail,
+    });
     return false;
   }
 }

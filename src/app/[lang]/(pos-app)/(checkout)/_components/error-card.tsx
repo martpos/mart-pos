@@ -3,17 +3,18 @@ import { ContainerWidth } from "@/components/container-width";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import initTranslations from "@/i18n";
+import clsx from "clsx";
 
 export async function ErrorCard({
   title,
@@ -21,73 +22,74 @@ export async function ErrorCard({
   details,
   backUrl,
   actionLabel,
-  actionVariant = "secondary",
+  actionVariant = "default",
   hideSidebar = false,
   icon,
   lang,
+  debug = false,
 }: {
   title: string;
   description: string;
+  serenity?: string;
   details?: string;
-
   backUrl?: string;
   actionLabel?: string;
-  actionVariant?: "default" | "secondary" | "outline";
+  actionVariant?:
+    | "default"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "link"
+    | "destructive";
   hideSidebar?: boolean;
   icon?: React.ReactNode;
   lang?: string;
+  debug?: boolean;
 }) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
   const { t } = await initTranslations(lang || "es", ["checkout"]);
 
-  const ActionButton = () => {
-    if (backUrl) {
-      return (
-        <Link href={backUrl}>
-          <Button variant={actionVariant}>
-            {actionLabel || t("error-card.fallbackAction")}
-          </Button>
-        </Link>
-      );
-    }
-
-    return null;
-  };
-
   const Content = (
     <div className="w-full h-full flex items-center justify-center p-10">
-      <Card className="max-w-lg w-full">
-        <CardHeader className="space-y-3">
-          {icon && <div className="text-4xl">{icon}</div>}
+      <div className={clsx("max-w-lg w-full rounded-lg p-6")}>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="default">
+              {icon ?? <span className={clsx("text-3xl")}>!</span>}
+            </EmptyMedia>
 
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
+            <EmptyTitle>{title}</EmptyTitle>
 
-        {details && (
-          <CardContent>
-            <pre className="text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-md whitespace-pre-wrap">
-              {details}
-            </pre>
-          </CardContent>
-        )}
+            <EmptyDescription>{description}</EmptyDescription>
+          </EmptyHeader>
 
-        <CardFooter className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            {t("error-card.footerNote")}
-          </p>
+          <EmptyContent className="space-y-4">
+            {/* Botón */}
+            {backUrl && (
+              <Link href={backUrl}>
+                <Button variant={actionVariant}>
+                  {actionLabel || t("error-card.fallbackAction")}
+                </Button>
+              </Link>
+            )}
 
-          <ActionButton />
-        </CardFooter>
-      </Card>
+            {/* Detalle técnico solo debug */}
+            {debug && details && (
+              <pre className="text-xs text-red-700 bg-red-100 border border-red-300 p-3 rounded-md whitespace-pre-wrap mt-4">
+                {details}
+              </pre>
+            )}
+          </EmptyContent>
+        </Empty>
+      </div>
     </div>
   );
 
-  if (hideSidebar) {
-    return <>{Content}</>;
-  }
+  // Vista sin sidebar
+  if (hideSidebar) return Content;
 
+  // Vista con SidebarProvider (NO tocar)
   return (
     <SidebarProvider
       style={

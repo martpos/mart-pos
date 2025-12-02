@@ -2,9 +2,11 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getError } from "@/lib/errors";
 import { Loader2, Power, ServerOff, Star, Usb } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 interface PrinterInfo {
   vendorId: number;
@@ -16,9 +18,11 @@ interface PrinterInfo {
 }
 
 export function PrinterAgentCard() {
-  const { t } = useTranslation("settings", {
+  const { t, i18n } = useTranslation("settings", {
     keyPrefix: "agent-card",
   });
+
+  const lang = i18n.language === "es" ? "es" : "en";
 
   const [status, setStatus] = useState<"online" | "offline" | "error">(
     "offline"
@@ -34,50 +38,99 @@ export function PrinterAgentCard() {
 
   const API = "http://localhost:3300";
 
-  async function loadStatus() {
+  // ===============================================
+  // LOAD STATUS
+  // ===============================================
+  async function loadStatus(silent = false) {
     try {
       const res = await fetch(`${API}/agent/status`, {
         signal: AbortSignal.timeout(1800),
       });
       const data = await res.json();
+
+      if (!data.ok && !silent) {
+        const e = getError(data.code, lang);
+        toast.error(e.title, { description: e.detail });
+      }
+
       setStatus(data.enabled ? "online" : "offline");
       return true;
     } catch {
+      const e = getError("FAILED_TO_FETCH", lang);
+
+      if (!silent) {
+        toast.error(e.title, { description: e.detail });
+      }
+
       setStatus("error");
       return false;
     }
   }
 
-  async function loadPrinters() {
+  // ===============================================
+  // LOAD PRINTER LIST
+  // ===============================================
+  async function loadPrinters(silent = false) {
     if (status === "error") return;
 
     setLoading(true);
     try {
       const res = await fetch(`${API}/printers`);
       const data = await res.json();
-      setPrinters(data.ok ? data.printers : []);
+
+      if (!data.ok) {
+        if (!silent) {
+          const e = getError(data.code, lang);
+          toast.error(e.title, { description: e.detail });
+        }
+        setPrinters([]);
+      } else {
+        setPrinters(data.printers || []);
+      }
     } catch {
+      if (!silent) {
+        const e = getError("FAILED_TO_FETCH", lang);
+        toast.error(e.title, { description: e.detail });
+      }
+
       setStatus("error");
       setPrinters([]);
     }
     setLoading(false);
   }
 
-  async function loadDefaultPrinter() {
+  // ===============================================
+  // LOAD DEFAULT PRINTER
+  // ===============================================
+  async function loadDefaultPrinter(silent = false) {
     if (status === "error") return;
 
     try {
       const res = await fetch(`${API}/printer/default`);
       const data = await res.json();
-      if (data.ok) setDefaultPrinter(data.defaultPrinter || null);
-    } catch {}
+
+      if (!data.ok && !silent) {
+        const e = getError(data.code, lang);
+        toast.error(e.title, { description: e.detail });
+      }
+
+      setDefaultPrinter(data.defaultPrinter || null);
+    } catch {
+      if (!silent) {
+        const e = getError("FAILED_TO_FETCH", lang);
+        toast.error(e.title, { description: e.detail });
+      }
+    }
   }
 
+  // ===============================================
+  // SET DEFAULT PRINTER
+  // ===============================================
   async function handleSetDefault(p: PrinterInfo) {
     if (status !== "online") return;
 
     try {
-      await fetch(`${API}/printer/default`, {
+      const res = await fetch(`${API}/printer/default`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -86,15 +139,32 @@ export function PrinterAgentCard() {
         }),
       });
 
+      const data = await res.json();
+      if (!data.ok) {
+        const e = getError(data.code, lang);
+        toast.error(e.title, {
+          description: e.detail,
+        });
+        return;
+      }
+
       setDefaultPrinter({
         vendorId: p.vendorId,
         productId: p.productId,
       });
+
+      toast.success(t("printers_set_default"));
     } catch {
-      setStatus("error");
+      const e = getError("FAILED_TO_FETCH", lang);
+      toast.error(e.title, {
+        description: e.detail,
+      });
     }
   }
 
+  // ===============================================
+  // TOGGLE AGENT (ON/OFF)
+  // ===============================================
   async function toggleAgent() {
     if (status === "error") return;
 
@@ -104,28 +174,60 @@ export function PrinterAgentCard() {
     try {
       const res = await fetch(`${API}${endpoint}`, { method: "POST" });
       const data = await res.json();
+
+      if (!data.ok) {
+        const e = getError(data.code, lang);
+        toast.error(e.title, {
+          description: e.detail,
+        });
+      }
+
       setStatus(data.enabled ? "online" : "offline");
     } catch {
+      const e = getError("FAILED_TO_FETCH", lang);
+      toast.error(e.title, {
+        description: e.detail,
+      });
       setStatus("error");
     }
 
     setToggling(false);
   }
 
+  // ===============================================
+  // TEST PRINT
+  // ===============================================
   async function handleTestPrint() {
     if (status !== "online") return;
+
     try {
-      await fetch(`${API}/print-test`);
+      const res = await fetch(`${API}/print-test`);
+      const data = await res.json();
+
+      if (!data.ok) {
+        const e = getError(data.code, lang);
+        toast.error(e.title, {
+          description: e.detail,
+        });
+        return;
+      }
+
+      toast.success(t("test_sent"));
     } catch {
-      setStatus("error");
+      const e = getError("FAILED_TO_FETCH", lang);
+      toast.error(e.title, {
+        description: e.detail,
+      });
     }
   }
 
-  async function init() {
-    const alive = await loadStatus();
+  // ===============================================
+  async function init(silent = true) {
+    const alive = await loadStatus(silent);
     if (!alive) return;
-    await loadPrinters();
-    await loadDefaultPrinter();
+
+    await loadPrinters(silent);
+    await loadDefaultPrinter(silent);
   }
 
   useEffect(() => {
@@ -197,7 +299,7 @@ export function PrinterAgentCard() {
             </div>
 
             <div className="flex justify-end">
-              <Button size="sm" variant="outline" onClick={init}>
+              <Button size="sm" variant="outline" onClick={() => init(false)}>
                 {t("error_retry")}
               </Button>
             </div>
@@ -216,7 +318,7 @@ export function PrinterAgentCard() {
                 variant="outline"
                 size="sm"
                 disabled={loading || status !== "online"}
-                onClick={init}
+                onClick={() => init(false)}
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

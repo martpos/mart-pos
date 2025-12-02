@@ -30,6 +30,7 @@ import { formatCurrency } from "../../../../../libs/format-currency";
 import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
 import { useTranslation } from "react-i18next";
+import { getError } from "@/lib/errors";
 
 export function CreateSaleModal({
   open,
@@ -95,8 +96,19 @@ export function CreateSaleModal({
         p_amount: totalToPay,
       });
 
-      if (error) throw error;
+      /* ----------------------------
+        ✨ Manejo de error semántico
+    -----------------------------*/
+      if (error) {
+        const err = getError(error.message, locale);
+        toast.error(err.title, { description: err.detail });
+        setLoading(false);
+        return;
+      }
 
+      /* ----------------------------
+        ÉXITO
+    -----------------------------*/
       toast.success(t("createSale.success.saleCreated"));
 
       if (receiptType === "ticket") {
@@ -109,7 +121,11 @@ export function CreateSaleModal({
       setSearchValue("");
       onClose();
     } catch (err: any) {
-      toast.error(t("createSale.errors.createSale", { error: err.message }));
+      /* ----------------------------
+        ✨ Manejo de error inesperado
+    -----------------------------*/
+      const e = getError(err.message, locale);
+      toast.error(e.title, { description: e.detail });
     } finally {
       setLoading(false);
     }

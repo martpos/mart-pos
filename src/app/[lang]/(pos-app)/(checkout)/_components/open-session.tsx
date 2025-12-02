@@ -16,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,8 +23,11 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+import { toast } from "sonner";
+import { getError } from "@/lib/errors";
 
 export default function OpenCashSession({
   cash_register_id,
@@ -36,11 +38,10 @@ export default function OpenCashSession({
 }) {
   const supabase = createClient();
   const router = useRouter();
-  const { t } = useTranslation("checkout", {
+  const { t, i18n } = useTranslation("checkout", {
     keyPrefix: "open-cash-session",
   });
 
-  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const formSchema = z.object({
@@ -64,7 +65,6 @@ export default function OpenCashSession({
   });
 
   async function onSubmit(values: FormValues) {
-    setErrorMsg("");
     setLoading(true);
 
     const { error } = await supabase.rpc("open_cash_session", {
@@ -74,7 +74,12 @@ export default function OpenCashSession({
     });
 
     if (error) {
-      setErrorMsg(error.message);
+      const err = getError(error.message, i18n.language);
+
+      toast.error(err.title, {
+        description: err.detail,
+      });
+
       setLoading(false);
       return;
     }
@@ -108,6 +113,7 @@ export default function OpenCashSession({
           )}
         />
 
+        {/* PIN */}
         {requirePin && (
           <FormField
             control={form.control}
@@ -137,15 +143,6 @@ export default function OpenCashSession({
               </FormItem>
             )}
           />
-        )}
-
-        {/* Error */}
-        {errorMsg && (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t("errorTitle")}</AlertTitle>
-            <AlertDescription>{errorMsg}</AlertDescription>
-          </Alert>
         )}
 
         {/* Botón */}

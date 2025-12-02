@@ -50,6 +50,7 @@ import {
 import Link from "next/link";
 import { closeCashSessionAction } from "../actions";
 import { useTranslation } from "react-i18next";
+import { getError } from "@/lib/errors"; // <<<<<< IMPORTANTE
 
 export function CloseCashDialog({
   sessionId,
@@ -62,7 +63,8 @@ export function CloseCashDialog({
   requirePin: boolean;
   storeId: string;
 }) {
-  const { t } = useTranslation("checkout", { keyPrefix: "closeCash" });
+  const { t, i18n } = useTranslation("checkout", { keyPrefix: "closeCash" });
+  const lang = i18n.language;
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSalesOpen, setIsSalesOpen] = useState(false);
@@ -83,27 +85,37 @@ export function CloseCashDialog({
     defaultValues: { closingCash: "", pin: requirePin ? "" : "0000" },
   });
 
+  /* -------------------------------------------------------
+     1. FETCH RECENT SALES (USA getError)
+  ------------------------------------------------------- */
   async function fetchRecentSales() {
     try {
       setLoadingSales(true);
       const supabase = createClient();
+
       const { data, error } = await supabase.rpc("get_recent_sales", {
         p_store_id: storeId,
       });
 
       if (error) {
-        toast.error(t("fetchSalesError"));
+        const err = getError(error.message, lang);
+        toast.error(err.title, { description: err.detail });
         setSales([]);
       } else {
         setSales(data || []);
       }
     } catch (err: any) {
-      toast.error(`${t("fetchServerError")} ${err.message}`);
+      toast.error(t("fetchServerError"), {
+        description: err.message,
+      });
     } finally {
       setLoadingSales(false);
     }
   }
 
+  /* -------------------------------------------------------
+     2. CLOSE CASH SESSION (USA getError)
+  ------------------------------------------------------- */
   const handleCloseCash = (values: z.infer<typeof formSchema>) => {
     startTransition(async () => {
       try {
@@ -117,7 +129,8 @@ export function CloseCashDialog({
         setIsOpen(false);
         form.reset();
       } catch (error: any) {
-        toast.error(error.message || t("errorClosing"));
+        const err = getError(error.message, lang);
+        toast.error(err.title, { description: err.detail });
       }
     });
   };
@@ -228,6 +241,7 @@ export function CloseCashDialog({
                 >
                   {t("cancel")}
                 </Button>
+
                 <Button
                   type="submit"
                   disabled={isPending}
@@ -241,7 +255,9 @@ export function CloseCashDialog({
         </DialogContent>
       </Dialog>
 
-      {/* --- RECENT SALES DIALOG --- */}
+      {/* ----------------------------------------------------
+          RECENT SALES DIALOG 
+      ---------------------------------------------------- */}
       <Dialog open={isSalesOpen} onOpenChange={setIsSalesOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
@@ -258,80 +274,7 @@ export function CloseCashDialog({
               {t("noSales")}
             </p>
           ) : (
-            <div className="rounded-lg border max-h-[50dvh]! overflow-y-auto overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("saleId")}</TableHead>
-                    <TableHead>{t("employee")}</TableHead>
-                    <TableHead>{t("method")}</TableHead>
-                    <TableHead>{t("total")}</TableHead>
-                    <TableHead>{t("time")}</TableHead>
-                    <TableHead>{t("status")}</TableHead>
-                    <TableHead className="text-right">{t("actions")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                  {sales.map((sale) => (
-                    <TableRow key={sale.sale_id}>
-                      <TableCell className="text-xs font-mono truncate max-w-[100px]">
-                        {sale.sale_id}
-                      </TableCell>
-
-                      <TableCell>{sale.employee_name}</TableCell>
-                      <TableCell>{sale.payment_method}</TableCell>
-                      <TableCell>${Number(sale.total).toFixed(2)}</TableCell>
-
-                      <TableCell>
-                        {new Date(sale.paid_at).toLocaleTimeString("es-CO", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </TableCell>
-
-                      <TableCell>
-                        <StatusBadge status={sale.status} />
-                      </TableCell>
-
-                      {/* ROW ACTIONS */}
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/search-invoice?invoiceId=${sale.sale_id}&autoSearch=on`}
-                                className="flex items-center gap-2"
-                              >
-                                <FileSearch className="h-4 w-4" />
-                                {t("viewInvoice")}
-                              </Link>
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem
-                              onClick={() => {
-                                navigator.clipboard.writeText(sale.sale_id);
-                                toast.success(t("copied"));
-                              }}
-                              className="flex items-center gap-2 cursor-pointer"
-                            >
-                              <Copy className="h-4 w-4" />
-                              {t("copyId")}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <RecentSalesTable sales={sales} />
           )}
 
           <DialogFooter>
@@ -342,6 +285,94 @@ export function CloseCashDialog({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function RecentSalesTable({ sales }: { sales: any[] }) {
+  const { t } = useTranslation("checkout", { keyPrefix: "closeCash" });
+
+  return (
+    <div className="rounded-lg border max-h-[50dvh]! overflow-y-auto overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("saleId")}</TableHead>
+            <TableHead>{t("employee")}</TableHead>
+            <TableHead>{t("method")}</TableHead>
+            <TableHead>{t("total")}</TableHead>
+            <TableHead>{t("time")}</TableHead>
+            <TableHead>{t("status")}</TableHead>
+            <TableHead className="text-right">{t("actions")}</TableHead>
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {sales.map((sale) => (
+            <TableRow key={sale.sale_id}>
+              <TableCell className="text-xs font-mono truncate max-w-[100px]">
+                {sale.sale_id}
+              </TableCell>
+
+              <TableCell>{sale.employee_name}</TableCell>
+              <TableCell>{sale.payment_method}</TableCell>
+              <TableCell>${Number(sale.total).toFixed(2)}</TableCell>
+
+              <TableCell>
+                {new Date(sale.paid_at).toLocaleTimeString("es-CO", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </TableCell>
+
+              <TableCell>
+                <StatusBadge status={sale.status} />
+              </TableCell>
+
+              <TableCell className="text-right">
+                <RowMenu saleId={sale.sale_id} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function RowMenu({ saleId }: { saleId: string }) {
+  const { t } = useTranslation("checkout", { keyPrefix: "closeCash" });
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <MoreVertical className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link
+            href={`/search-invoice?invoiceId=${saleId}&autoSearch=on`}
+            className="flex items-center gap-2"
+          >
+            <FileSearch className="h-4 w-4" />
+            {t("viewInvoice")}
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onClick={() => {
+            navigator.clipboard.writeText(saleId);
+            toast.success(t("copied"));
+          }}
+          className="flex items-center gap-2 cursor-pointer"
+        >
+          <Copy className="h-4 w-4" />
+          {t("copyId")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

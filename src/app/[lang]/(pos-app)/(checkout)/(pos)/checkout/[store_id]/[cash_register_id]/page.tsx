@@ -23,6 +23,7 @@ import { SidebarRight } from "./_components/sidebar-right";
 import { HeaderPOS } from "./_components/header-pos";
 import SearchProductos from "./_components/search-products-pos";
 import initTranslations from "@/i18n";
+import { getError } from "@/lib/errors";
 
 export default async function PagePOS({
   params,
@@ -46,30 +47,36 @@ export default async function PagePOS({
     { p_store_id: store_id }
   );
 
-  if (employeeError)
+  if (employeeError) {
+    const err = getError(employeeError.message, lang);
+
     return (
       <ErrorCard
-        title={tp("errorLoadEmployeeTitle")}
-        description={tp("errorLoadEmployeeDescription")}
-        hideSidebar
-        backUrl={`/checkout`}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
+        backUrl={`/${lang}/checkout`}
         actionLabel={tp("viewStore")}
         details={employeeError.message}
         lang={lang}
       />
     );
+  }
 
-  if (!employee.is_active)
+  if (!employee?.is_active) {
+    const err = getError("EMPLOYEE_INACTIVE", lang);
+
     return (
       <ErrorCard
-        title={tp("accessDeniedTitle")}
-        description={tp("accessDeniedDescription")}
-        actionLabel={tp("viewStore")}
-        hideSidebar
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/${lang}/checkout`}
+        actionLabel={tp("viewStore")}
         lang={lang}
       />
     );
+  }
 
   /* ===========================================================
         2. SESSION
@@ -83,13 +90,16 @@ export default async function PagePOS({
   );
 
   if (sessionError) {
+    const err = getError(sessionError.message, lang);
+
     return (
       <ErrorCard
-        title={tp("errorLoadSessionTitle")}
-        description={tp("errorLoadSessionDescription")}
-        details={sessionError.message}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/checkout/${store_id}`}
         actionLabel={tp("viewStore")}
+        details={sessionError.message}
         lang={lang}
       />
     );
@@ -103,28 +113,36 @@ export default async function PagePOS({
     { p_store_id: store_id }
   );
 
-  if (storeError)
+  if (storeError) {
+    const err = getError(storeError.message, lang);
+
     return (
       <ErrorCard
-        title={tp("errorLoadStoreTitle")}
-        description={tp("errorLoadStoreDescription")}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/checkout`}
         actionLabel={tp("viewStore")}
         details={storeError.message}
         lang={lang}
       />
     );
+  }
 
-  if (!store)
+  if (!store) {
+    const err = getError("STORE_NOT_FOUND", lang);
+
     return (
       <ErrorCard
-        title={tp("storeNotFoundTitle")}
-        description={tp("storeNotFoundDescription")}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/checkout`}
         actionLabel={tp("viewStore")}
         lang={lang}
       />
     );
+  }
 
   /* ===========================================================
         4. CASH REGISTER
@@ -137,28 +155,36 @@ export default async function PagePOS({
     }
   );
 
-  if (cashRegisterError)
+  if (cashRegisterError) {
+    const err = getError(cashRegisterError.message, lang);
+
     return (
       <ErrorCard
-        title={tp("errorLoadCashRegisterTitle")}
-        description={tp("errorLoadCashRegisterDescription")}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/checkout/${store_id}`}
         actionLabel={tp("viewStore")}
         details={cashRegisterError.message}
         lang={lang}
       />
     );
+  }
 
-  if (!cashRegister)
+  if (!cashRegister) {
+    const err = getError("CASH_REGISTER_NOT_FOUND", lang);
+
     return (
       <ErrorCard
-        title={tp("cashRegisterNotFoundTitle")}
-        description={tp("cashRegisterNotFoundDescription")}
+        title={err.title}
+        description={err.detail}
+        serenity={err.serenity}
         backUrl={`/checkout/${store_id}`}
         actionLabel={tp("viewStore")}
         lang={lang}
       />
     );
+  }
 
   /* ===========================================================
         5. SESSION CLOSED → OPEN SESSION UI

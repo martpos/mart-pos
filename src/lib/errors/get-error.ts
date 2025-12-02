@@ -1,24 +1,27 @@
 import { CODES, ErrorCode } from "./codes";
 
-type Lang = "es" | "en";
+export type Lang = "es" | "en";
 
-export function getError(code: ErrorCode, lang: Lang = "en") {
-  const errorObj = CODES[code];
-
-  if (!errorObj) {
-    return {
-      status: 500,
-      code: "UNKNOWN_ERROR",
-      serenity: "error",
-      title: lang === "es" ? "Error desconocido" : "Unknown error",
-      detail:
-        lang === "es"
-          ? "Ha ocurrido un error inesperado."
-          : "An unexpected error occurred.",
-    };
+function normalizeErrorCode(code: string | undefined): ErrorCode {
+  if (code && code in CODES) {
+    return code as ErrorCode;
   }
+  return "UNKNOWN_ERROR";
+}
 
-  const messages = errorObj[lang] ?? errorObj["en"];
+function normalizeLang(lang: string | undefined): Lang {
+  return lang === "es" ? "es" : "en";
+}
+
+export function getError(
+  code: ErrorCode | string | undefined,
+  lang: string = "en"
+) {
+  const normalizedCode = normalizeErrorCode(code);
+  const normalizedLang = normalizeLang(lang);
+
+  const errorObj = CODES[normalizedCode];
+  const messages = errorObj[normalizedLang];
 
   return {
     status: errorObj.status,
