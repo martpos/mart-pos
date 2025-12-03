@@ -120,6 +120,7 @@ export default async function RootLayout({
     "store-settings",
     "mp-core-page",
     "checkout",
+    "get-started",
   ];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";

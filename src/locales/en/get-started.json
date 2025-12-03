@@ -1,0 +1,24 @@
+{
+  "title": "Set up your business",
+  "subtitle": "Complete the information to create your main store, employee, and initial register.",
+
+  "form": {
+    "employeeNameLabel": "Your full name",
+    "employeeNamePlaceholder": "Ex: Jefferson Lopez",
+    "employeeNameTooltip": "Name of the owner or primary responsible person.",
+    "employeeNameRequired": "Employee name is required",
+
+    "storeNameLabel": "Business name",
+    "storeNamePlaceholder": "Ex: My Store",
+    "storeNameTooltip": "Name of the store where you operate",
+    "storeNameRequired": "Business name is required"
+  },
+
+  "buttonSubmit": "Create business",
+  "buttonSubmitting": "Creating...",
+
+  "messages": {
+    "success": "Business created successfully",
+    "error": "Error creating business"
+  }
+}

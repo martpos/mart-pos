@@ -31,26 +31,31 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
 import i18nConfig from "@/i18n-config";
 import {
   IconBuildingStore,
   IconInfoCircle,
   IconUser,
 } from "@tabler/icons-react";
-import { useCurrentLocale } from "next-i18n-router/client";
 
-const formSchema = z.object({
-  employee_name: z.string().min(2, "El nombre del empleado es obligatorio"),
-  store_name: z.string().min(2, "El nombre del negocio es obligatorio"),
-});
+import { useCurrentLocale } from "next-i18n-router/client";
+import { useTranslation } from "react-i18next";
 
 export default function PageGetStarted() {
+  const { t } = useTranslation("get-started");
+
   const supabase = createClient();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
   const lang = useCurrentLocale(i18nConfig);
+
+  const formSchema = z.object({
+    employee_name: z.string().min(2, t("form.employeeNameRequired")),
+    store_name: z.string().min(2, t("form.storeNameRequired")),
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -63,23 +68,27 @@ export default function PageGetStarted() {
   async function handleCreate(values: z.infer<typeof formSchema>) {
     try {
       setSubmitting(true);
+
       const { data, error } = await supabase.rpc("create_business", {
         p_employee_name: values.employee_name,
         p_store_name: values.store_name,
         p_register_name:
           lang === "en" ? "Cash Register 1" : "Caja Registradora 1",
       });
+
       if (error) throw error;
 
-      toast.success("Negocio creado con éxito");
+      toast.success(t("messages.success"));
+
       if (next) {
         router.push(decodeURIComponent(next));
         return;
       }
+
       router.push(`/stores/${data.store_id}`);
     } catch (err: any) {
-      toast.error(err.message || "Error al crear el negocio");
-      console.log(err);
+      toast.error(t("messages.error"));
+      console.error(err);
     } finally {
       setSubmitting(false);
     }
@@ -87,20 +96,18 @@ export default function PageGetStarted() {
 
   return (
     <div className="flex flex-col gap-6 items-center justify-center min-h-screen px-4 py-8">
-      <div className="flex justify-center gap-2 ">
+      <div className="flex justify-center gap-2">
         <div className="flex items-center gap-2 font-medium">
           <Icons.logo className="w-auto h-[35px]" />
           <Icons.logotipo className="w-auto h-[20px]" />
         </div>
       </div>
+
       <div className="max-w-md border border-border/80 rounded-md bg-sidebar p-5 w-full space-y-6">
         <div>
-          <h1 className="font-semibold text-center text-lg">
-            Configurar tu negocio
-          </h1>
+          <h1 className="font-semibold text-center text-lg">{t("title")}</h1>
           <p className="text-sm text-center text-muted-foreground">
-            Completa los datos para crear tu tienda principal, empleado y caja
-            inicial.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -109,22 +116,25 @@ export default function PageGetStarted() {
             onSubmit={form.handleSubmit(handleCreate)}
             className="space-y-5 mt-6"
           >
+            {/* EMPLOYEE NAME */}
             <FormField
               control={form.control}
               name="employee_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tu nombre completo</FormLabel>
+                  <FormLabel>{t("form.employeeNameLabel")}</FormLabel>
                   <FormControl>
                     <InputGroup>
                       <InputGroupAddon>
                         <IconUser className="text-muted-foreground" size={16} />
                       </InputGroupAddon>
+
                       <InputGroupInput
-                        placeholder="Ej: Jefferson López"
+                        placeholder={t("form.employeeNamePlaceholder")}
                         disabled={submitting}
                         {...field}
                       />
+
                       <InputGroupAddon align="inline-end">
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -137,7 +147,7 @@ export default function PageGetStarted() {
                             </InputGroupButton>
                           </TooltipTrigger>
                           <TooltipContent>
-                            Nombre del propietario o responsable principal.
+                            {t("form.employeeNameTooltip")}
                           </TooltipContent>
                         </Tooltip>
                       </InputGroupAddon>
@@ -148,12 +158,13 @@ export default function PageGetStarted() {
               )}
             />
 
+            {/* STORE NAME */}
             <FormField
               control={form.control}
               name="store_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre del negocio</FormLabel>
+                  <FormLabel>{t("form.storeNameLabel")}</FormLabel>
                   <FormControl>
                     <InputGroup>
                       <InputGroupAddon>
@@ -162,11 +173,13 @@ export default function PageGetStarted() {
                           size={16}
                         />
                       </InputGroupAddon>
+
                       <InputGroupInput
-                        placeholder="Ej: Mi Tienda"
+                        placeholder={t("form.storeNamePlaceholder")}
                         disabled={submitting}
                         {...field}
                       />
+
                       <InputGroupAddon align="inline-end">
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -179,7 +192,7 @@ export default function PageGetStarted() {
                             </InputGroupButton>
                           </TooltipTrigger>
                           <TooltipContent>
-                            Nombre de tu tienda en la cual operas
+                            {t("form.storeNameTooltip")}
                           </TooltipContent>
                         </Tooltip>
                       </InputGroupAddon>
@@ -190,13 +203,14 @@ export default function PageGetStarted() {
               )}
             />
 
+            {/* SUBMIT BUTTON */}
             <Button
-              size={"lg"}
+              size="lg"
               type="submit"
               disabled={submitting}
               className="w-full mt-4"
             >
-              {submitting ? "Creando..." : "Crear negocio"}
+              {submitting ? t("buttonSubmitting") : t("buttonSubmit")}
             </Button>
           </form>
         </Form>
