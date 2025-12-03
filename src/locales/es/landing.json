@@ -21,7 +21,7 @@
       "error": "Hubo un error al unirte.",
       "invalid_email": "Por favor ingresa un correo válido"
     },
-    "footer_note": "Prueba gratuita de 14 días. No necesitas tarjeta de crédito.",
+    "footer_note": "Prueba gratuita de 30 dias. No necesitas tarjeta de crédito.",
     "image_alt": "Vista previa del panel de Mart POS"
   },
 
@@ -177,7 +177,7 @@
 
   "cta": {
     "title": "Sé de los primeros en probar Mart POS",
-    "subtitle": "Comienza gratis por 14 días",
+    "subtitle": "Comienza gratis por 30 dias",
     "description": "Sin tarjetas, sin instalaciones, sin complicaciones.",
     "buttons": {
       "startTrial": "Iniciar prueba gratuita",
