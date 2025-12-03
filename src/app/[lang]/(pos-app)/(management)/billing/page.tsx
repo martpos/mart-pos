@@ -64,7 +64,7 @@ export default async function BillingOverviewPage({
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6">
       <div className="rounded-md">
         <div className="flex items-center gap-2 mb-6">
           <h3 className="text-lg font-semibold tracking-tight">{t("title")}</h3>

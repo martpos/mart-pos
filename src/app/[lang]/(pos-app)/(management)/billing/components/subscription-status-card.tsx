@@ -11,15 +11,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RainbowButton } from "@/components/ui/rainbow-button";
 import { format, formatDistanceToNow, Locale } from "date-fns";
-import { es, enUS } from "date-fns/locale";
+import { enUS, es } from "date-fns/locale";
 import { AlertTriangle, Calendar, Crown, RefreshCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { cancelSubscription } from "../actions";
 
 interface Subscription {
@@ -166,7 +165,7 @@ function TrialCard({
     : null;
 
   return (
-    <div className="bg-card border w-full border-border/80 rounded-xl p-6 flex flex-col gap-5">
+    <div className="bg-card relative border w-full overflow-hidden rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">{t("trial.title")}</h3>
         <Badge variant="outline">{t("trial.badge")}</Badge>
@@ -181,10 +180,6 @@ function TrialCard({
           })}
         </p>
       )}
-
-      <RainbowButton asChild>
-        <Link href="/billing?plan=pro">{t("trial.button")}</Link>
-      </RainbowButton>
     </div>
   );
 }
