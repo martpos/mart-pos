@@ -9,11 +9,10 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 interface PrinterInfo {
-  vendorId: number;
-  productId: number;
-  manufacturer: string | null;
+  name: string;
   product: string | null;
-  serial: string | null;
+  manufacturer: string | null;
+  isDefault?: boolean;
   isThermalPrinter: boolean;
 }
 
@@ -32,48 +31,38 @@ export function PrinterAgentCard() {
 
   const [printers, setPrinters] = useState<PrinterInfo[]>([]);
   const [defaultPrinter, setDefaultPrinter] = useState<{
-    vendorId: number;
-    productId: number;
+    name: string;
   } | null>(null);
 
   const API = "http://localhost:3300";
 
-  // ===============================================
-  // LOAD STATUS
   // ===============================================
   async function loadStatus(silent = false) {
     try {
       const res = await fetch(`${API}/agent/status`, {
         signal: AbortSignal.timeout(1800),
       });
+
       const data = await res.json();
-
-      if (!data.ok && !silent) {
-        const e = getError(data.code, lang);
-        toast.error(e.title, { description: e.detail });
-      }
-
       setStatus(data.enabled ? "online" : "offline");
+
       return true;
     } catch {
-      const e = getError("FAILED_TO_FETCH", lang);
-
       if (!silent) {
+        const e = getError("FAILED_TO_FETCH", lang);
         toast.error(e.title, { description: e.detail });
       }
-
       setStatus("error");
       return false;
     }
   }
 
   // ===============================================
-  // LOAD PRINTER LIST
-  // ===============================================
   async function loadPrinters(silent = false) {
     if (status === "error") return;
 
     setLoading(true);
+
     try {
       const res = await fetch(`${API}/printers`);
       const data = await res.json();
@@ -96,22 +85,22 @@ export function PrinterAgentCard() {
       setStatus("error");
       setPrinters([]);
     }
+
     setLoading(false);
   }
 
   // ===============================================
-  // LOAD DEFAULT PRINTER
-  // ===============================================
   async function loadDefaultPrinter(silent = false) {
-    if (status === "error") return;
-
     try {
       const res = await fetch(`${API}/printer/default`);
       const data = await res.json();
 
-      if (!data.ok && !silent) {
-        const e = getError(data.code, lang);
-        toast.error(e.title, { description: e.detail });
+      if (!data.ok) {
+        if (!silent) {
+          const e = getError(data.code, lang);
+          toast.error(e.title, { description: e.detail });
+        }
+        return;
       }
 
       setDefaultPrinter(data.defaultPrinter || null);
@@ -124,7 +113,7 @@ export function PrinterAgentCard() {
   }
 
   // ===============================================
-  // SET DEFAULT PRINTER
+  // SET DEFAULT PRINTER (por nombre ahora)
   // ===============================================
   async function handleSetDefault(p: PrinterInfo) {
     if (status !== "online") return;
@@ -133,37 +122,26 @@ export function PrinterAgentCard() {
       const res = await fetch(`${API}/printer/default`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          vendorId: p.vendorId,
-          productId: p.productId,
-        }),
+        body: JSON.stringify({ name: p.name }),
       });
 
       const data = await res.json();
+
       if (!data.ok) {
         const e = getError(data.code, lang);
-        toast.error(e.title, {
-          description: e.detail,
-        });
+        toast.error(e.title, { description: e.detail });
         return;
       }
 
-      setDefaultPrinter({
-        vendorId: p.vendorId,
-        productId: p.productId,
-      });
+      setDefaultPrinter({ name: p.name });
 
       toast.success(t("printers_set_default"));
     } catch {
       const e = getError("FAILED_TO_FETCH", lang);
-      toast.error(e.title, {
-        description: e.detail,
-      });
+      toast.error(e.title, { description: e.detail });
     }
   }
 
-  // ===============================================
-  // TOGGLE AGENT (ON/OFF)
   // ===============================================
   async function toggleAgent() {
     if (status === "error") return;
@@ -177,25 +155,19 @@ export function PrinterAgentCard() {
 
       if (!data.ok) {
         const e = getError(data.code, lang);
-        toast.error(e.title, {
-          description: e.detail,
-        });
+        toast.error(e.title, { description: e.detail });
       }
 
       setStatus(data.enabled ? "online" : "offline");
     } catch {
       const e = getError("FAILED_TO_FETCH", lang);
-      toast.error(e.title, {
-        description: e.detail,
-      });
+      toast.error(e.title, { description: e.detail });
       setStatus("error");
     }
 
     setToggling(false);
   }
 
-  // ===============================================
-  // TEST PRINT
   // ===============================================
   async function handleTestPrint() {
     if (status !== "online") return;
@@ -206,22 +178,17 @@ export function PrinterAgentCard() {
 
       if (!data.ok) {
         const e = getError(data.code, lang);
-        toast.error(e.title, {
-          description: e.detail,
-        });
+        toast.error(e.title, { description: e.detail });
         return;
       }
 
       toast.success(t("test_sent"));
     } catch {
       const e = getError("FAILED_TO_FETCH", lang);
-      toast.error(e.title, {
-        description: e.detail,
-      });
+      toast.error(e.title, { description: e.detail });
     }
   }
 
-  // ===============================================
   async function init(silent = true) {
     const alive = await loadStatus(silent);
     if (!alive) return;
@@ -234,6 +201,9 @@ export function PrinterAgentCard() {
     init();
   }, []);
 
+  // ===============================================
+  // UI
+  // ===============================================
   return (
     <Card>
       <CardContent className="space-y-6">
@@ -275,33 +245,16 @@ export function PrinterAgentCard() {
                 <p className="font-semibold text-neutral-900">
                   {t("error_title")}
                 </p>
-
                 <p className="text-xs leading-relaxed">
                   {t("error_description")}
                 </p>
-
-                <ul className="text-xs list-disc list-inside space-y-1">
-                  <li>{t("error_reason_1")}</li>
-                  <li>{t("error_reason_2")}</li>
-                  <li>{t("error_reason_3")}</li>
-                </ul>
-
-                <p className="text-xs leading-relaxed">{t("error_help")}</p>
-
                 <a
                   href="https://martpos.app/mpos-core"
                   className="underline text-xs font-medium"
-                  target="_blank"
                 >
                   {t("error_download")}
                 </a>
               </div>
-            </div>
-
-            <div className="flex justify-end">
-              <Button size="sm" variant="outline" onClick={() => init(false)}>
-                {t("error_retry")}
-              </Button>
             </div>
           </div>
         )}
@@ -340,9 +293,7 @@ export function PrinterAgentCard() {
               ) : (
                 <ul className="space-y-3 text-sm">
                   {printers.map((p, i) => {
-                    const isDefault =
-                      defaultPrinter?.vendorId === p.vendorId &&
-                      defaultPrinter?.productId === p.productId;
+                    const isDefault = defaultPrinter?.name === p.name;
 
                     return (
                       <li
@@ -353,11 +304,11 @@ export function PrinterAgentCard() {
                           <div>
                             <span className="font-medium">
                               {p.manufacturer || t("unknown")} –{" "}
-                              {p.product || t("unknown")}
+                              {p.product || p.name}
                             </span>
 
                             <div className="text-xs text-muted-foreground">
-                              Vendor: {p.vendorId} | Product: {p.productId}
+                              {p.name}
                             </div>
                           </div>
 
