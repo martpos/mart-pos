@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
             style={{
               width: 900,
               height: 450,
-              backgroundImage: `url(${siteConfig.url}/pos.png)`,
+              backgroundImage: `url(${siteConfig.url}/pos/light/pos.png)`,
               backgroundSize: "cover",
               border: "4px solid lightgray",
               borderRadius: 20,
