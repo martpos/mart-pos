@@ -65,7 +65,8 @@ export function HeroMP({ lang }: { lang: string }) {
           transition={{ delay: 0.6, duration: 0.8, ease }}
         >
           <Button size="lg" className="w-full sm:w-auto" asChild>
-            <Link href="/downloads/mpos-core-win.exe">
+          
+ <Link href="https://github.com/mart-pos/mpos-core/releases/download/mpos-core/MPOS.Core.Setup.1.1.1.exe”>
               {t("download_win")} <IconBrandWindowsFilled />
             </Link>
           </Button>
