@@ -1,18 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { ImageResponse } from "next/og";
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 export const runtime = "edge";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = req.nextUrl;
+    const { searchParams } = new URL(req.url);
     const postTitle = searchParams.get("title") || siteConfig.description;
 
-    const font = await fetch(
-      new URL("../../../assets/fonts/Inter-SemiBold.ttf", import.meta.url)
-    ).then((res) => res.arrayBuffer());
+    const font = await fetch(`${siteConfig.url}/fonts/Inter-SemiBold.ttf`).then(
+      (res) => res.arrayBuffer()
+    );
 
     return new ImageResponse(
       (
@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
             justifyContent: "center",
             backgroundColor: "#fff",
             backgroundImage: `url(${siteConfig.url}/og.png)`,
+            backgroundSize: "cover",
             fontSize: 32,
             fontWeight: 600,
           }}
@@ -40,10 +41,9 @@ export async function GET(req: NextRequest) {
               top: "125px",
             }}
           >
-            {/* Title */}
             <div
               style={{
-                fontSize: "64px",
+                fontSize: 64,
                 fontWeight: 600,
                 textAlign: "center",
                 width: "80%",
@@ -53,12 +53,11 @@ export async function GET(req: NextRequest) {
               {postTitle}
             </div>
 
-            {/* Name of sale */}
             <div
               style={{
-                fontSize: "16px",
+                fontSize: 16,
                 fontWeight: 500,
-                marginTop: "16px",
+                marginTop: 16,
                 color: "#808080",
               }}
             >
@@ -66,17 +65,16 @@ export async function GET(req: NextRequest) {
             </div>
           </div>
 
-          {/* Background image or product*/}
-          <img
-            src={`${siteConfig.url}/pos.png`}
-            width={900}
-            alt="Preview"
+          <div
             style={{
+              width: 900,
+              height: 450,
+              backgroundImage: `url(${siteConfig.url}/pos.png)`,
+              backgroundSize: "cover",
+              border: "4px solid lightgray",
+              borderRadius: 20,
               position: "relative",
               bottom: -160,
-              border: "4px solid lightgray",
-              background: "lightgray",
-              borderRadius: 20,
             }}
           />
         </div>
