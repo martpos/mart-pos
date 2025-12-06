@@ -57,7 +57,12 @@ export default function Header() {
             </nav> */}
 
             <div className="gap-2 flex">
-              <Button size={"lg"} variant={"secondary"} asChild>
+              <Button
+                className="max-md:hidden"
+                size={"lg"}
+                variant={"secondary"}
+                asChild
+              >
                 <Link href={"/signup"}>{t("buttons.tryItNow")}</Link>
               </Button>
               <Button size={"lg"} asChild>
