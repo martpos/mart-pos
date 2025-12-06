@@ -14,7 +14,7 @@ const privateRoutes = [
   "checkout",
 ];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = intlMiddleware(request);
 
   const regex = new RegExp(

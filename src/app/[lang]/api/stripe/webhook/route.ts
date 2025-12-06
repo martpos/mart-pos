@@ -1,5 +1,3 @@
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 import { getPlans } from "@/lib/getPlans";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { NextRequest, NextResponse } from "next/server";

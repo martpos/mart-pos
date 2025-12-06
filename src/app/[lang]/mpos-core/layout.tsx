@@ -7,7 +7,7 @@ import { Metadata } from "next";
 
 interface Props {
   children: React.ReactNode;
-  params: Promise<{ lang: "en" | "es" }>;
+  params: Promise<{ lang: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

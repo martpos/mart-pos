@@ -16,9 +16,8 @@ export interface Config {
 
 const i18nConfig: Config = {
   locales: ["en", "es"],
-  defaultLocale: "en",
+  defaultLocale: "es",
   prefixDefault: true,
-
   localeDetector: (request: NextRequest) => {
     return detectLanguage(request);
   },

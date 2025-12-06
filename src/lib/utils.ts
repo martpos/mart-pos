@@ -23,7 +23,7 @@ export function constructMetadata({
   title: string;
   description?: string;
   image?: string;
-  lang?: "en" | "es";
+  lang?: string;
   path?: string;
   [key: string]: Metadata[keyof Metadata];
 }): Metadata {
