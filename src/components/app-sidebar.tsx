@@ -147,14 +147,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton className="data-[slot=sidebar-menu-button]:!p-1 hover:bg-transparent">
               <Image
-                src={"/logo-ligth.svg"}
+                src={"/logo-light.svg"}
                 alt="Logo"
                 width={29}
                 height={29}
                 className="invert dark:invert-0"
               />
               <Image
-                src={"/mart-pos-logotipo-ligth.svg"}
+                src={"/mart-pos-logotipo-light.svg"}
                 alt="Logo"
                 width={99}
                 height={99}
