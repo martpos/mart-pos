@@ -24,7 +24,7 @@ export default function Component() {
       author: t("0.author"),
       role: t("0.role"),
       company: t("0.company"),
-      logo: "/mart-pos-logotipo-ligth.svg",
+      logo: "/mart-pos-logotipo-light.svg",
     },
   ];
 

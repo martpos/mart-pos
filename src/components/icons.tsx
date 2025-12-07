@@ -9,7 +9,7 @@ export const Icons = {
       width={24}
       height={24}
       alt="Logo"
-      src={"/logo-ligth.svg"}
+      src={"/logo-light.svg"}
       priority
     />
   ),
@@ -29,7 +29,7 @@ export const Icons = {
       width={50}
       height={50}
       alt="logotipo"
-      src={"/mart-pos-logotipo-ligth.svg"}
+      src={"/mart-pos-logotipo-light.svg"}
       priority
     />
   ),
