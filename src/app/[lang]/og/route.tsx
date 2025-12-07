@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
@@ -16,6 +15,7 @@ export async function GET(req: NextRequest) {
       (
         <div
           style={{
+            position: "relative", // importante para el fondo absoluto
             height: "100%",
             width: "100%",
             display: "flex",
@@ -23,15 +23,27 @@ export async function GET(req: NextRequest) {
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: "#fff",
-            backgroundImage: `url(${siteConfig.url}/og.png)`,
-            backgroundSize: "cover",
             fontSize: 32,
             fontWeight: 600,
           }}
         >
+          {/* Capa de fondo invertida */}
           <div
             style={{
-              position: "relative",
+              position: "absolute",
+              inset: 0, // top:0, right:0, bottom:0, left:0
+              width: 1200,
+              height: 630,
+              backgroundImage: `url(${siteConfig.url}/og.png)`,
+              backgroundPosition: "center",
+              zIndex: -1, // para que esté detrás del contenido
+            }}
+          />
+
+          {/* Contenido encima (normal) */}
+          <div
+            style={{
+              position: "relative", // para estar encima del fondo
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -42,7 +54,7 @@ export async function GET(req: NextRequest) {
             <div
               style={{
                 fontSize: 64,
-                fontWeight: 600,
+                fontWeight: 800,
                 textAlign: "center",
                 width: "80%",
                 letterSpacing: "-0.05em",
@@ -50,29 +62,19 @@ export async function GET(req: NextRequest) {
             >
               {postTitle}
             </div>
-
-            <div
-              style={{
-                fontSize: 16,
-                fontWeight: 500,
-                marginTop: 16,
-                color: "#808080",
-              }}
-            >
-              {siteConfig.name}
-            </div>
           </div>
 
           <div
             style={{
-              width: 900,
+              position: "relative",
+              width: 1000,
               height: 450,
               backgroundImage: `url(${siteConfig.url}/pos/light/pos.png)`,
-              backgroundSize: "cover",
-              border: "4px solid lightgray",
+              backgroundSize: "contain",
+              border: "2px solid lightgray",
               borderRadius: 20,
-              position: "relative",
               bottom: -160,
+              boxShadow: "0px 30px 60px rgba(0,0,0,0.25)",
             }}
           />
         </div>

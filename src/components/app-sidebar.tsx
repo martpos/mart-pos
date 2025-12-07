@@ -138,7 +138,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" {...props}>
-      {/* -------------------------------------- HEADER -------------------------------------- */}
       <SidebarHeader
         className={cn({
           "border-b p-[7.5px]": state === "expanded",
@@ -146,26 +145,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       >
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              className="data-[slot=sidebar-menu-button]:!p-1 hover:bg-transparent"
-            >
-              <Link href={`/${lang}/pos`}>
-                <Image
-                  src={"/logo-ligth.svg"}
-                  alt="Logo"
-                  width={29}
-                  height={29}
-                  className="invert dark:invert-0"
-                />
-                <Image
-                  src={"/mart-pos-logotipo-ligth.svg"}
-                  alt="Logo"
-                  width={99}
-                  height={99}
-                  className="invert dark:invert-0"
-                />
-              </Link>
+            <SidebarMenuButton className="data-[slot=sidebar-menu-button]:!p-1 hover:bg-transparent">
+              <Image
+                src={"/logo-ligth.svg"}
+                alt="Logo"
+                width={29}
+                height={29}
+                className="invert dark:invert-0"
+              />
+              <Image
+                src={"/mart-pos-logotipo-ligth.svg"}
+                alt="Logo"
+                width={99}
+                height={99}
+                className="invert dark:invert-0"
+              />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
