@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
     qualities: [50, 75, 100],
   },
   pageExtensions: ["ts", "tsx", "mdx"],
-  reactCompiler: true,
 };
 
 export default nextConfig;
