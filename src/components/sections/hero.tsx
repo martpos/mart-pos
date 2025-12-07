@@ -47,9 +47,7 @@ function HeroTitles() {
           return (
             <motion.span
               key={index}
-              className="inline-block text-balance font-semibold md:font-bold bg-clip-text text-transparent 
-  bg-gradient-to-b from-neutral-950 to-neutral-600 
-  dark:from-neutral-50 dark:to-neutral-400 dark:bg-opacity-50"
+              className="inline-block text-balance font-semibold md:font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-950 to-neutral-600 dark:from-neutral-50 dark:to-neutral-400 dark:bg-opacity-50"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{

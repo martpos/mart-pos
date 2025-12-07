@@ -38,7 +38,6 @@ export default async function PageCheckoutSelectStore({
   const { data: stores, error: storesError } =
     await supabase.rpc("get_user_stores");
 
-  /* ------------------------------ ERROR ------------------------------ */
   if (storesError) {
     return (
       <ErrorCard
@@ -51,7 +50,6 @@ export default async function PageCheckoutSelectStore({
     );
   }
 
-  /* --------------------------- SIN TIENDAS --------------------------- */
   if (!stores?.length) {
     return (
       <div className="w-full h-full flex items-center justify-center">
@@ -108,10 +106,6 @@ export default async function PageCheckoutSelectStore({
     </div>
   );
 }
-
-/* ===================================================================== */
-/* STORE LIST (SERVER COMPONENT) */
-/* ===================================================================== */
 
 async function StoreList({ stores, lang }: { stores: any[]; lang: string }) {
   const { t } = await initTranslations(lang, ["checkout"]);
