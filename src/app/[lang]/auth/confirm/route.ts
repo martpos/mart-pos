@@ -17,7 +17,11 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({
       type,
       token_hash,
+      options: {
+        redirectTo: encodeURIComponent(next),
+      },
     });
+
     if (!error) {
       redirect(
         `${siteConfig.url}/get-started?next=${encodeURIComponent(next)}`
