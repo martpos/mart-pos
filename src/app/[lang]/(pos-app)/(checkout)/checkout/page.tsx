@@ -25,6 +25,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ErrorCard } from "../_components/error-card";
 import initTranslations from "@/i18n";
+import { TFunction } from "i18next";
 
 export default async function PageCheckoutSelectStore({
   params,
@@ -93,23 +94,27 @@ export default async function PageCheckoutSelectStore({
       {ownerStores.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-semibold">{t("selectStore.ownerStores")}</h2>
-          <StoreList stores={ownerStores} lang={lang} />
+          <StoreList stores={ownerStores} t={t} />
         </div>
       )}
 
       {otherStores.length > 0 && (
         <div className="space-y-3 pt-6">
           <h2 className="font-semibold">{t("selectStore.otherStores")}</h2>
-          <StoreList stores={otherStores} lang={lang} />
+          <StoreList stores={otherStores} t={t} />
         </div>
       )}
     </div>
   );
 }
 
-async function StoreList({ stores, lang }: { stores: any[]; lang: string }) {
-  const { t } = await initTranslations(lang, ["checkout"]);
-
+function StoreList({
+  stores,
+  t,
+}: {
+  stores: any[];
+  t: TFunction<["translation", ...string[]], undefined>;
+}) {
   return (
     <ItemGroup className="space-y-3">
       {stores.map((store: any) => {
