@@ -62,7 +62,7 @@ export async function signup(
       plan,
     });
 
-    const redirectUrl = `https://martpos.app${isPremium ? "/billing" : "/stores"}?${isPremium ? params.toString() : ""}`;
+    const redirectUrl = `${isPremium ? "/billing" : "/stores"}?${isPremium ? params.toString() : ""}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
