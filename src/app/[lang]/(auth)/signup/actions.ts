@@ -70,7 +70,9 @@ export async function signup(
       email,
       password,
       options: {
-        emailRedirectTo: `https://martpos.app/auth/confirm?next=${encodeURIComponent(nextPath)}`,
+        emailRedirectTo: `https://martpos.app/auth/confirm?next=${encodeURIComponent(
+          nextPath
+        )}`,
       },
     });
 
