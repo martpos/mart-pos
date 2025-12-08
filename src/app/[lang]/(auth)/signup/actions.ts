@@ -63,7 +63,7 @@ export async function signup(
     const params = new URLSearchParams({
       plan,
     });
-    const redirectUrl = `${baseUrl}?${isPremium ? params.toString() : ""}`;
+    const redirectUrl = `?${isPremium ? params.toString() : ""}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
