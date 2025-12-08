@@ -1,11 +1,10 @@
 "use server";
 
+import type { AuthErrorCode } from "@/lib/auth-errors";
+import { getAuthErrorUI } from "@/lib/auth-errors";
 import { createServer } from "@/lib/supabase/server";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
-import { getAuthErrorUI } from "@/lib/auth-errors";
-import type { AuthErrorCode } from "@/lib/auth-errors";
 import zod, { z, ZodError } from "zod";
-import { siteConfig } from "@/lib/site-config/site-config-en";
 
 export type SingUpState = {
   data: {
@@ -59,11 +58,11 @@ export async function signup(
       "pro-yearly",
     ];
     const isPremium = premiumPlans.includes(plan);
-    const baseUrl = `${isPremium ? "/billing" : "/stores"}`;
     const params = new URLSearchParams({
       plan,
     });
-    const redirectUrl = `?${isPremium ? params.toString() : ""}`;
+
+    const redirectUrl = `https://martpos.app${isPremium ? "/billing" : "/stores"}?${isPremium ? params.toString() : ""}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
