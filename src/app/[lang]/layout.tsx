@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
+import { TourProvider } from "@/components/tour";
 import "../globals.css";
 
 type Props = {
@@ -166,7 +167,9 @@ export default async function RootLayout({
             enableSystem={true}
           >
             <StrictMode>
-              <NuqsAdapter>{children}</NuqsAdapter>
+              <NuqsAdapter>
+                <TourProvider>{children}</TourProvider>
+              </NuqsAdapter>
             </StrictMode>
             <Toaster richColors position="top-right" />
           </ThemeProvider>

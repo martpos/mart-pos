@@ -1,7 +1,8 @@
 import { SiteHeader } from "@/components/site-header";
-import { createServer } from "@/lib/supabase/server";
-import { CardStore } from "./components/card-store";
 import initTranslations from "@/i18n";
+import { createServer } from "@/lib/supabase/server";
+import { CardStore } from "./_components/card-store";
+import { StartTourStore } from "./_components/tour-stores";
 
 export default async function StoresPage({
   params,
@@ -37,9 +38,12 @@ export default async function StoresPage({
 
   return (
     <>
+      <StartTourStore store_id={stores[0].id}></StartTourStore>
       <SiteHeader>{t("title")}</SiteHeader>
-
-      <div className="h-full w-full space-y-10 p-4 py-6 md:px-16 md:py-10">
+      <div
+        id="tour-stores"
+        className="h-full w-full space-y-10 p-4 py-6 md:px-16 md:py-10"
+      >
         {ownerStores.length > 0 && (
           <section>
             <h2 className="text-xl font-semibold mb-4 text-foreground">
