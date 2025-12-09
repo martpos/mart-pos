@@ -49,7 +49,7 @@ export default function PageGetStarted() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
+  const next = searchParams.get("callback");
   const lang = useCurrentLocale(i18nConfig);
 
   const formSchema = z.object({
