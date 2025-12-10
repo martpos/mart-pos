@@ -42,6 +42,7 @@ const formatPrice = (value: number, currency: string) => {
 
 export default function BillingPlansClient({
   activePlanData,
+  country,
 }: BillingPlansClientProps) {
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [open, setOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function BillingPlansClient({
   const [preview, setPreview] = useState<any>(null);
   const [isDowngrade, setIsDowngrade] = useState(false);
   const router = useRouter();
-  const { t, i18n } = useTranslation("billing-plans");
+  const { t } = useTranslation("billing-plans");
 
   const activePlan = activePlanData ?? null;
 
@@ -70,8 +71,7 @@ export default function BillingPlansClient({
   }, [activePlan?.last_changed_at, activePlan?.monthly_changes]);
 
   const allPlans = getPlans();
-  const locale = i18n.language;
-  const isColombia = locale === "es-CO";
+  const isColombia = country === "CO";
 
   const visiblePlans = allPlans
     .filter((p) => p.name !== "free")
@@ -226,7 +226,7 @@ export default function BillingPlansClient({
                       <div className="flex flex-col items-start gap-1">
                         <div className="flex justify-between w-full items-center gap-2">
                           <span className="font-semibold capitalize">
-                            {plan?.name}
+                            {plan?.name.replaceAll("_co", "")}
                           </span>
                           {isCurrentPlan && (
                             <Badge className="bg-green-500 text-white">

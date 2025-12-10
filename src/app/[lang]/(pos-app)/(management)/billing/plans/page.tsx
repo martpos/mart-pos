@@ -6,10 +6,5 @@ export default async function BillingPage() {
   const { data: activePlan } = await getActivePlan();
   const country = (await headers()).get("x-vercel-ip-country");
 
-  return (
-    <>
-      {country?.toString() || "No country"}
-      <BillingPlansClient country={country} activePlanData={activePlan} />
-    </>
-  );
+  return <BillingPlansClient country={country} activePlanData={activePlan} />;
 }

@@ -75,20 +75,81 @@ export function SubscriptionStatusCard({
     new Date(subscription.canceled_at) > now;
 
   if (isFree)
-    return <FreeCard subscription={subscription} t={t} locale={locale} />;
+    return (
+      <FreeCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+        locale={locale}
+      />
+    );
   if (isCanceled)
-    return <CanceledCard subscription={subscription} t={t} locale={locale} />;
+    return (
+      <CanceledCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+        locale={locale}
+      />
+    );
   if (isScheduledCancel)
     return (
-      <ScheduledCancelCard subscription={subscription} t={t} locale={locale} />
+      <ScheduledCancelCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+        locale={locale}
+      />
     );
-  if (isPastDue) return <PastDueCard subscription={subscription} t={t} />;
+  if (isPastDue)
+    return (
+      <PastDueCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+      />
+    );
   if (isTrial)
-    return <TrialCard subscription={subscription} t={t} locale={locale} />;
+    return (
+      <TrialCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+        locale={locale}
+      />
+    );
   if (isActive)
-    return <ActiveCard subscription={subscription} t={t} locale={locale} />;
+    return (
+      <ActiveCard
+        subscription={{
+          ...subscription,
+          plan_name: subscription.plan_name.replaceAll("_co", ""),
+        }}
+        t={t}
+        locale={locale}
+      />
+    );
 
-  return <FreeCard subscription={subscription} t={t} locale={locale} />;
+  return (
+    <FreeCard
+      subscription={{
+        ...subscription,
+        plan_name: subscription.plan_name.replaceAll("_co", ""),
+      }}
+      t={t}
+      locale={locale}
+    />
+  );
 }
 
 /* --- Free Plan --- */
