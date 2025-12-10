@@ -1,0 +1,11 @@
+{
+  "title": "Todas las tiendas",
+  "no_stores": "No tienes tiendas asociadas.",
+  "sections": {
+    "owner": "Tus Tiendas (Propietario)",
+    "employee": "Tiendas donde eres Empleado"
+  },
+  "errors": {
+    "load_error": "Error al cargar las tiendas: {{message}}"
+  }
+}

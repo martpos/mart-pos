@@ -1,12 +1,12 @@
 import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
-export const locales = ["es", "en"] as const;
+export const locales = ["es", "en", "es-CO"] as const;
 export const defaultLocale = "es";
 
 const countryToLang: Record<string, string> = {
   MX: "es",
-  CO: "es",
+  CO: "es-CO",
   AR: "es",
   CL: "es",
   PE: "es",

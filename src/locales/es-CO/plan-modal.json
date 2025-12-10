@@ -1,0 +1,43 @@
+{
+  "trial": {
+    "title": "Prueba gratuita:",
+    "description": "Obtén acceso gratuito al plan Pro durante 30 dias. No se requiere tarjeta de crédito."
+  },
+  "features": {
+    "stores": "Tiendas disponibles",
+    "cash_registers": "Cajas registradoras",
+    "employees": "Empleados",
+    "categories": "Categorías de productos",
+    "products": "Productos totales",
+    "sales": "Ventas mensuales",
+    "support": "Nivel de soporte"
+  },
+  "labels": {
+    "trial_end": "Tu prueba finaliza el",
+    "renews_on": "Renueva el",
+    "annual_price": "Precio anual",
+    "monthly_price": "Precio mensual"
+  },
+  "badges": {
+    "current": "Plan actual",
+    "trial": "Trial activo",
+    "new": "Nuevo plan",
+    "yearly": "Anual"
+  },
+  "buttons": {
+    "cancel": "Cancelar",
+    "start_trial": "Iniciar prueba",
+    "activating": "Activando...",
+    "processing": "Procesando...",
+    "active_plan": "Plan activo",
+    "subscribe": "Suscribirse"
+  },
+  "messages": {
+    "trial_started": "Tu prueba gratuita ha comenzado 🎉",
+    "default_description": "Disfruta de todas las funciones del plan seleccionado."
+  },
+  "errors": {
+    "trial": "Error al iniciar la prueba gratuita",
+    "checkout": "Error al procesar la suscripción"
+  }
+}

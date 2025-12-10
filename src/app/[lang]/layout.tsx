@@ -15,17 +15,19 @@ import { TourProvider } from "@/components/tour";
 import "../globals.css";
 
 type Props = {
-  params: Promise<{ lang: "en" | "es" }>;
+  params: Promise<{ lang: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const isEs = lang === "es";
+  const isEs = lang.startsWith("es");
+  const isEsCO = lang === "es-CO";
+
   const siteConfig = getSiteConfig(lang);
   const { t } = await initTranslations(lang, ["metadata"]);
 
   const baseUrl = siteConfig.url;
-  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+  const fullUrl = `${baseUrl}/${lang}`;
 
   const metadata = constructMetadata({
     title: t("landing.title"),
@@ -37,12 +39,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...metadata,
     alternates: {
-      canonical: `${baseUrl}/en`,
+      canonical: `${baseUrl}/${lang}`,
       languages: {
-        en: `${baseUrl}/es`,
+        en: `${baseUrl}/en`,
         es: `${baseUrl}/es`,
+        "es-CO": `${baseUrl}/es-CO`,
       },
     },
+
     icons: "/favicon.ico",
     openGraph: {
       title: t("landing.ogTitle"),
@@ -57,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: "Mart POS - Dashboard view",
         },
       ],
-      locale: isEs ? "es_ES" : "en_US",
+      locale: isEsCO ? "es_CO" : isEs ? "es_ES" : "en_US",
       type: "website",
     },
     twitter: {
@@ -91,11 +95,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
   params: Promise<{
-    lang: string | undefined;
+    lang: string;
   }>;
 }>) {
   const allParams = await params;
-  const lang = allParams.lang ?? "es";
+  const lang = i18nConfig.locales.includes(allParams.lang)
+    ? allParams.lang
+    : i18nConfig.defaultLocale;
+
   const namespaces = [
     "landing",
     "settings",
@@ -135,7 +142,9 @@ export default async function RootLayout({
       <head>
         <link rel="alternate" hrefLang="en" href={`${urlBase}/en`} />
         <link rel="alternate" hrefLang="es" href={`${urlBase}/es`} />
+        <link rel="alternate" hrefLang="es-CO" href={`${urlBase}/es-CO`} />
         <link rel="alternate" hrefLang="x-default" href={`${urlBase}/en`} />
+
         <link
           rel="icon"
           type="image/png"

@@ -1,0 +1,62 @@
+{
+  "free": {
+    "title": "Plan gratuito",
+    "badge": "Free",
+    "description": "Actualmente estás en el plan Free. Actualiza a Pro para desbloquear todas las herramientas premium.",
+    "previous_plan": "Tu último plan fue {{plan}} — cancelado el {{date}}.",
+    "reactivate": "Reactivar plan {{plan}}",
+    "upgrade": "Actualizar a Pro"
+  },
+  "trial": {
+    "title": "Periodo de prueba activo",
+    "badge": "Trial",
+    "description": "Tu plan actual es {{plan}}. La prueba finaliza el {{date}} ({{remaining}} restantes).",
+    "button": "Actualizar a Pro"
+  },
+  "active": {
+    "title": "Plan activo",
+    "badge": "Activo",
+    "description": "Estás disfrutando del plan {{plan}}.",
+    "renewal": "Próxima renovación el {{date}}",
+    "cancel_button": "Cancelar plan",
+    "cancel_dialog": {
+      "title": "¿Estás seguro de cancelar tu plan?",
+      "warning": "Si bajas o cancelas tu suscripción, podrías perder acceso a funciones premium como:",
+      "features": {
+        "catalogs": "Catálogos de más de {{count}} productos",
+        "employees": "Empleados adicionales",
+        "analytics": "Fotografías, credenciales QR y analíticas avanzadas"
+      },
+      "note": "Tus datos no se eliminarán, pero solo podrás usar los permitidos por el plan gratuito o inferior.",
+      "actions": {
+        "cancel": "Volver",
+        "confirm": "Sí, cancelar plan"
+      },
+      "toast": {
+        "loading": "Cancelando suscripción...",
+        "success": "Tu plan será cancelado al final del período actual.",
+        "error": "No se pudo cancelar la suscripción. Inténtalo nuevamente."
+      }
+    }
+  },
+  "scheduled_cancel": {
+    "title": "Cancelación programada",
+    "badge": "Activo hasta",
+    "description": "Tu plan {{plan}} se mantendrá activo hasta el {{date}}. Después de esta fecha, volverás al plan Free."
+  },
+  "canceled": {
+    "title": "Plan cancelado",
+    "badge": "Cancelado",
+    "current_plan": "Actualmente estás usando el plan {{plan}}.",
+    "previous_plan": "Tu último plan fue {{plan}} — cancelado el {{date}}.",
+    "reactivate_note": "Puedes reactivarlo en cualquier momento para recuperar todas las funciones premium.",
+    "reactivate_button": "Reactivar plan {{plan}}"
+  },
+  "past_due": {
+    "title": "Pago pendiente",
+    "badge": "Pago vencido",
+    "description": "Tu plan actual es {{plan}}. El último intento de pago falló. Actualiza tu método de pago para mantener tu cuenta activa.",
+    "reactivate_button": "Reactivar plan {{plan}}",
+    "update_payment": "Actualizar pago"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "landing": {
+    "title": "Mart POS Colombia | Punto de venta en la nube para tiendas y minimarkets",
+    "description": "Administra tu tienda en Colombia con Mart POS: punto de venta moderno, control de inventario en tiempo real, ventas rápidas y soporte para varias sucursales. Ideal para minimarkets, tiendas de barrio y pequeños supermercados.",
+    "ogTitle": "Mart POS Colombia – POS moderno para tiendas físicas y minimarkets",
+    "ogDescription": "Controla ventas, inventario, empleados y tiendas desde cualquier dispositivo. Un POS rápido, simple y listo para usar, pensado para el comercio colombiano.",
+    "twitterTitle": "Mart POS Colombia | POS moderno para minimarkets y tiendas",
+    "twitterDescription": "Gestiona ventas e inventario con un POS en la nube diseñado para negocios colombianos. Rápido, seguro y sin instalaciones. Integración DIAN próximamente."
+  },
+
+  "login": {
+    "title": "Iniciar Sesión | Mart POS Colombia",
+    "description": "Accede a tu cuenta y gestiona ventas, inventario y tus tiendas en Colombia desde cualquier dispositivo. Mart POS es un sistema POS en la nube rápido y fácil de usar.",
+    "ogTitle": "Accede a tu cuenta | Mart POS Colombia",
+    "ogDescription": "Inicia sesión para administrar ventas, inventario, empleados y más. Ideal para minimarkets, tiendas de barrio y pequeños supermercados.",
+    "twitterTitle": "Iniciar Sesión | Mart POS Colombia",
+    "twitterDescription": "Ingresa a tu panel y controla tu negocio retail con Mart POS, el POS en la nube diseñado para Colombia."
+  },
+
+  "signup": {
+    "title": "Crear Cuenta | Mart POS Colombia",
+    "description": "Crea tu cuenta y comienza a vender con Mart POS, el sistema POS en la nube diseñado para minimarkets, tiendas de barrio y negocios retail en Colombia.",
+    "ogTitle": "Crea tu Cuenta | Mart POS Colombia",
+    "ogDescription": "Regístrate y administra ventas, inventario y empleados desde cualquier dispositivo. Integración con facturación electrónica DIAN próximamente.",
+    "twitterTitle": "Crear Cuenta | Mart POS Colombia",
+    "twitterDescription": "Crea tu cuenta y usa el POS moderno diseñado para el comercio colombiano. Rápido, sencillo y listo para vender en minutos."
+  },
+
+  "reset_password": {
+    "title": "Restablecer Contraseña | Mart POS Colombia",
+    "description": "Restablece la contraseña de tu cuenta y recupera acceso a tu negocio en Mart POS de forma segura. Ideal para tiendas en Colombia que operan día a día.",
+    "ogTitle": "Restablece tu Contraseña | Mart POS Colombia",
+    "ogDescription": "Cambia tu contraseña y vuelve a administrar tus ventas e inventario en un POS moderno y seguro.",
+    "twitterTitle": "Restablecer Contraseña | Mart POS Colombia",
+    "twitterDescription": "Recupera tu acceso y continúa gestionando tu tienda con Mart POS, el sistema POS en la nube para Colombia."
+  },
+
+  "update_password": {
+    "title": "Actualizar Contraseña | Mart POS Colombia",
+    "description": "Actualiza la contraseña de tu cuenta para mantener tu información segura y seguir gestionando tu tienda sin interrupciones.",
+    "ogTitle": "Actualiza tu Contraseña | Mart POS Colombia",
+    "ogDescription": "Modifica tu contraseña de forma segura y continúa administrando ventas, inventario y empleados con un POS moderno.",
+    "twitterTitle": "Actualizar Contraseña | Mart POS Colombia",
+    "twitterDescription": "Mantén la seguridad de tu cuenta mientras gestionas tu negocio con Mart POS, el sistema POS en la nube diseñado para tiendas en Colombia."
+  },
+
+  "mpcore": {
+    "title": "MPOS-Core – Impresión local para tiendas en Colombia",
+    "description": "MPOS-Core permite a Mart POS imprimir tickets y facturas en impresoras USB locales. Rápido, seguro y perfecto para minimarkets y tiendas de barrio.",
+    "ogTitle": "MPOS-Core – Conexión con impresoras USB para Mart POS",
+    "ogDescription": "Conecta Mart POS con tus impresoras USB y habilita impresión local automática. Ideal para comercios en Colombia.",
+    "twitterTitle": "MPOS-Core – Conector de impresión para Mart POS Colombia",
+    "twitterDescription": "Imprime tickets y facturas desde Mart POS en segundos mediante MPOS-Core, el conector oficial para tiendas colombianas."
+  }
+}

@@ -13,6 +13,13 @@ export function absoluteUrl(path: string, lang: string): string {
   return `${siteConfig.url}${path}`;
 }
 
+// Helper para convertir locales Next.js → OpenGraph
+function getOpenGraphLocale(lang: string) {
+  if (lang === "es-CO") return "es_CO";
+  if (lang === "es") return "es_ES";
+  return "en_US";
+}
+
 export function constructMetadata({
   title,
   description,
@@ -28,9 +35,8 @@ export function constructMetadata({
   [key: string]: Metadata[keyof Metadata];
 }): Metadata {
   const siteConfig = getSiteConfig(lang);
-
   const baseUrl = siteConfig.url;
-  const fullUrl = lang === "es" ? `${baseUrl}/es` : `${baseUrl}/en`;
+  const fullUrl = `${baseUrl}/${lang}`;
 
   return {
     title,
@@ -50,7 +56,7 @@ export function constructMetadata({
         },
       ],
       type: "website",
-      locale: lang === "es" ? "es_ES" : "en_US",
+      locale: getOpenGraphLocale(lang),
     },
     icons: "/favicon.ico",
     metadataBase: new URL(baseUrl),

@@ -1,0 +1,206 @@
+{
+  "hero": {
+    "pill": { "text": "Presentamos Mart POS Colombia" },
+    "titles": {
+      "line1": "Sistema POS para Minimarkets y Tiendas",
+      "line2": "Rápido, moderno y fácil de usar"
+    },
+    "description": "El POS en la nube diseñado para minimarkets, tiendas de barrio y pequeños supermercados en Colombia. Gestiona ventas e inventario en tiempo real, de forma rápida e intuitiva.",
+    "buttons": {
+      "startTrial": "Iniciar prueba gratuita",
+      "login": "Iniciar sesión"
+    },
+    "form": {
+      "placeholder": "Ingresa tu correo electrónico",
+      "button": {
+        "default": "Obtener acceso anticipado",
+        "loading": "Registrando..."
+      },
+      "success": "¡Te has unido exitosamente a la lista de espera!",
+      "already": "Ya estás en la lista de espera.",
+      "error": "Hubo un error al unirte.",
+      "invalid_email": "Por favor ingresa un correo válido"
+    },
+    "footer_note": "Prueba gratuita de 30 días. No necesitas tarjeta de crédito.",
+    "image_alt": "Vista previa del panel de Mart POS"
+  },
+
+  "problem": {
+    "title": "Los POS tradicionales ya no funcionan para las tiendas de Colombia",
+    "subtitle": "Demasiado complejos, lentos o difíciles de usar",
+    "description": "Muchos sistemas POS están hechos para restaurantes o negocios que no son como los minimarkets y tiendas colombianas. Mart POS está diseñado exclusivamente para tiendas pequeñas, medianas y supermercados locales que necesitan algo claro, ágil y fácil de usar.",
+    "problems": [
+      {
+        "title": "Instalaciones complicadas",
+        "description": "Muchos POS requieren técnicos, servidores o hardware especial. Mart POS funciona 100% en la nube: abre el navegador y empieza a vender desde cualquier computador."
+      },
+      {
+        "title": "Inventario difícil de manejar",
+        "description": "Los sistemas antiguos complican tareas básicas como registrar productos o revisar stock. Mart POS lo hace rápido, claro y totalmente en tiempo real, ideal para tiendas con muchas referencias."
+      },
+      {
+        "title": "Poca claridad para el equipo",
+        "description": "Sin roles claros ni seguridad, los errores son comunes. Mart POS incluye roles, permisos y PINs para proteger acciones importantes dentro de la tienda."
+      }
+    ]
+  },
+
+  "solution": {
+    "title": "Todo lo que tu tienda necesita para operar bien",
+    "subtitle": "Simple, claro y hecho para minimarkets y tiendas colombianas",
+    "description": "Desde el primer día tendrás control total de tus ventas, inventario, empleados y cajas. Todo sincronizado automáticamente, sin instalaciones ni complicaciones.",
+    "features": [
+      {
+        "title": "Inventario organizado",
+        "description": "Crea productos, categorías, controla stock y consulta el historial completo de movimientos. Ideal para tiendas con gran variedad de productos."
+      },
+      {
+        "title": "Ventas rápidas y seguras",
+        "description": "Busca, escanea y cobra en segundos. Imprime tickets o entrega comprobantes con QR para que el cliente consulte la venta online."
+      },
+      {
+        "title": "Control de empleados",
+        "description": "Crea empleados con roles como propietario, administrador o cajero. Activa PIN para operaciones sensibles como aperturas, cierres o anulaciones."
+      },
+      {
+        "title": "Múltiples tiendas y cajas",
+        "description": "Administra varias sedes de tu negocio, cada una con su propio inventario y cajas sincronizadas en tiempo real."
+      }
+    ]
+  },
+
+  "how-it-works": {
+    "title": "Empieza a vender hoy",
+    "subtitle": "Configura tu POS en minutos",
+    "description": "Crear tu tienda y comenzar a operar nunca ha sido tan fácil para negocios en Colombia.",
+    "0": {
+      "title": "1. Configura tu tienda",
+      "content": "Define información básica, moneda, país e impuestos. Preparado para las necesidades de comercios colombianos.",
+      "imageAlt": "Configuración de tienda"
+    },
+    "1": {
+      "title": "2. Agrega tus productos",
+      "content": "Crea productos, categorías y ajusta el stock inicial en cuestión de segundos.",
+      "imageAlt": "Inventario"
+    },
+    "2": {
+      "title": "3. Abre tu caja y comienza a vender",
+      "content": "Accede al POS, registra ventas y entrega comprobantes al instante con código QR.",
+      "imageAlt": "Punto de venta"
+    }
+  },
+
+  "features": {
+    "title": "Funciones principales",
+    "subtitle": "Lo esencial para operar tu minimarket o tienda en Colombia",
+    "0": {
+      "title": "Inventario completo",
+      "content": "Productos, categorías, ajustes de stock y movimientos registrados automáticamente para un mejor control."
+    },
+    "1": {
+      "title": "Empleados y roles",
+      "content": "Propietario, administrador y cajero con permisos definidos y seguridad por PIN."
+    },
+    "2": {
+      "title": "Cajas y sesiones",
+      "content": "Abre, cierra y controla sesiones. Protege acciones sensibles y revisa todo el historial cuando lo necesites."
+    },
+    "3": {
+      "title": "Ventas rápidas",
+      "content": "Busca, escanea y cobra ágilmente. Entrega tickets con QR para que tus clientes consulten la venta online."
+    }
+  },
+
+  "pricing": {
+    "title": "Planes y precios",
+    "subtitle": "Para tiendas pequeñas, medianas y minimarkets en Colombia",
+    "toggle": {
+      "monthly": "Mensual",
+      "yearly": "Anual 20% OFF"
+    },
+
+    "duration": {
+      "month": "mes",
+      "year": "año",
+      "monthlyEquivalent": "≈ {{value}} / mes"
+    },
+
+    "billing": {
+      "monthly": "facturado mensualmente",
+      "annually": "facturado anualmente"
+    },
+
+    "buttons": {
+      "getStarted": "Comenzar",
+      "manageTrial": "Administrar prueba",
+      "goToBilling": "Ir a facturación",
+      "startTrial": "Iniciar prueba gratuita",
+      "upgrade": "Actualizar plan"
+    },
+
+    "trial": {
+      "active": "Tu prueba gratuita está activa."
+    },
+
+    "features": {
+      "stores": "Hasta {{value}} tiendas",
+      "registers": "Hasta {{value}} cajas registradoras",
+      "employees": "Hasta {{value}} empleados",
+      "categories": "Hasta {{value}} categorías",
+
+      "products": "Hasta {{value}} productos",
+      "products_unlimited": "Productos ilimitados",
+
+      "stockMovements": "Hasta {{value}} movimientos de inventario",
+      "stockMovements_unlimited": "Movimientos ilimitados",
+
+      "sales": "Hasta {{value}} ventas por mes",
+      "sales_unlimited": "Ventas ilimitadas",
+
+      "employeePhoto": "Fotos de empleados",
+      "productImage": "Galería de imágenes de productos",
+      "employeeCards": "Tarjetas de empleado con QR",
+      "watermarkFreeReceipts": "Recibos sin marca de agua"
+    }
+  },
+
+  "testimonial": {
+    "title": "Opinión destacada",
+    "subtitle": "Lo que dicen nuestros primeros usuarios en Colombia",
+    "0": {
+      "quote": "Mart POS está siendo creado pensando en tiendas reales de Colombia: fácil de implementar, rápido para vender y lo suficientemente flexible para adaptarse a cualquier minimarket o tienda de barrio.",
+      "author": "Muy pronto",
+      "role": "Primer usuario de Mart POS",
+      "company": "Mart POS"
+    }
+  },
+
+  "cta": {
+    "title": "Sé de los primeros en probar Mart POS en Colombia",
+    "subtitle": "Comienza gratis por 30 días",
+    "description": "Sin tarjetas, sin instalaciones, sin complicaciones. Ideal para tiendas colombianas.",
+    "buttons": {
+      "startTrial": "Iniciar prueba gratuita",
+      "login": "Iniciar sesión"
+    }
+  },
+
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "subtitle": "Todo lo que necesitas saber sobre Mart POS Colombia",
+    "description": "Te ayudamos con las dudas más comunes para tiendas y minimarkets.",
+    "contact": "Si necesitas soporte, contáctanos en",
+    "footer": {
+      "text": "¿No encontraste lo que buscas?",
+      "cta": "Habla con soporte"
+    }
+  },
+
+  "header": {
+    "cta": "Únete ahora",
+    "buttons": {
+      "tryItNow": "Probar ahora",
+      "login": "Iniciar sesión"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "errors": {
+    "store_load_failed": "No se pudo cargar la tienda.",
+    "registers_load_failed": "Error al cargar las cajas",
+    "registers_load_failed_description": "Ocurrió un problema al obtener las cajas registradoras."
+  },
+  "plan_limit": {
+    "limit_reached_title": "Límite de cajas alcanzado",
+    "owner_message": "Has alcanzado el máximo de cajas registradoras permitidas por tu plan actual",
+    "upgrade_link": "Actualiza tu plan",
+    "non_owner_message": "Has alcanzado el máximo de cajas registradoras permitidas por el plan actual. Contacta al propietario para actualizar el plan si deseas agregar más."
+  },
+  "header": {
+    "title": "Cajas registradoras",
+    "description": "Visualiza y gestiona las cajas activas de esta tienda."
+  },
+  "buttons": {
+    "new_register": "+ Nueva caja",
+    "create_register": "+ Crear caja"
+  },
+  "empty_state": {
+    "title": "No hay cajas registradoras",
+    "description": "Todavía no se ha creado ninguna caja registradora para esta tienda."
+  },
+  "toggle-cash-register": {
+    "title_activate": "Activar caja",
+    "title_deactivate": "Desactivar caja",
+    "description_confirm_activate": "¿Estás seguro de que deseas activar la caja {{name}}?",
+    "description_confirm_deactivate": "¿Estás seguro de que deseas desactivar la caja {{name}}?",
+    "button_cancel": "Cancelar",
+    "button_processing": "Procesando...",
+    "button_activate": "Activar",
+    "button_deactivate": "Desactivar",
+    "toast_activated": "Caja activada",
+    "toast_deactivated": "Caja desactivada",
+    "toast_error_title": "Error al cambiar el estado de la caja",
+    "toast_error_description": "Ocurrió un error: {{message}}"
+  },
+  "edit-cash-register": {
+    "title": "Editar caja registradora",
+    "label_name": "Nombre",
+    "placeholder_name": "Caja principal",
+    "button_saving": "Guardando...",
+    "button_save": "Guardar cambios",
+    "toast_success": "Caja actualizada",
+    "toast_error_title": "Error al editar la caja",
+    "toast_error_description": "Ocurrió un error: {{message}}",
+    "validation_name_required": "El nombre es obligatorio"
+  },
+  "delete-cash-register": {
+    "title": "Eliminar caja",
+    "description": "Esta acción no se puede deshacer. Se eliminará la caja {{name}} de forma permanente.",
+    "button_cancel": "Cancelar",
+    "button_delete": "Eliminar",
+    "button_deleting": "Eliminando...",
+    "toast_success": "Caja eliminada",
+    "toast_error_title": "Error al eliminar la caja",
+    "toast_error_description": "Ocurrió un error: {{message}}"
+  },
+  "create-cash-register": {
+    "title": "Crear nueva caja registradora",
+    "subtitle": "Asigna un nombre y un PIN de acceso inicial para la caja.",
+    "label_name": "Nombre de la caja",
+    "placeholder_name": "Ej: Caja Principal, Secundaria, 2, etc.",
+    "label_pin": "PIN inicial",
+    "button_creating": "Creando...",
+    "button_save": "Guardar caja",
+
+    "toast_success": "Caja registradora creada",
+    "toast_error_title": "No se pudo crear la caja",
+    "toast_error_description": "Ocurrió un error: {{message}}",
+
+    "validation_name_required": "El nombre es obligatorio",
+    "validation_pin_length": "El PIN debe tener exactamente 4 dígitos"
+  },
+  "change-pin": {
+    "title": "Cambiar PIN de {{name}}",
+    "subtitle": "El PIN es un código de 4 dígitos que se usará para acceder a esta caja registradora. Asegúrate de elegir un PIN seguro y fácil de recordar para el personal autorizado.",
+
+    "label_new_pin": "Nuevo PIN",
+
+    "button_updating": "Actualizando...",
+    "button_submit": "Cambiar PIN",
+
+    "toast_success": "PIN actualizado correctamente",
+    "toast_error_title": "Error al actualizar el PIN",
+    "toast_error_description": "Ocurrió un error: {{message}}",
+
+    "validation_pin_length": "El PIN debe tener 4 dígitos",
+    "validation_pin_no_zeros": "El PIN no puede ser 0000"
+  },
+  "cash-registers-table": {
+    "header_name": "Nombre",
+    "header_status": "Estado",
+    "header_created": "Creada",
+    "header_updated": "Actualizada",
+    "status_active": "Activa",
+    "status_inactive": "Inactiva",
+    "na": "N/A",
+    "empty_message": "No hay cajas registradoras.",
+    "actions_label": "Acciones",
+    "actions_edit": "Editar caja",
+    "actions_change_pin": "Cambiar PIN",
+    "actions_activate": "Activar",
+    "actions_deactivate": "Desactivar",
+    "actions_delete": "Eliminar"
+  }
+}
