@@ -16,6 +16,7 @@ import type { User } from "@supabase/supabase-js";
 import { useQueryState } from "nuqs";
 import { getPlans } from "@/lib/getPlans";
 import { useTranslation } from "react-i18next";
+import Link from "next/link";
 
 const formatPrice = (value: number, currency: string) => {
   return new Intl.NumberFormat(currency === "COP" ? "CO" : "US", {
@@ -149,6 +150,8 @@ export default function PricingSection() {
           const yearlyPrice = plan.yearly_price;
           const monthlyEquivalent = yearlyPrice / 12;
           const currency = plan.name.endsWith("_co") ? "COP" : "USD";
+          const isPremiumYearly =
+            plan.name.replaceAll("_co", "") === "premium" && !isMonthly;
 
           return (
             <motion.div
@@ -193,9 +196,11 @@ export default function PricingSection() {
                 {/* 💰 Precio principal */}
                 <p className="mt-6 flex items-center justify-center gap-x-2">
                   <span className="text-3xl font-bold tracking-tight text-foreground">
-                    {isMonthly
-                      ? formatPrice(plan.monthly_price, currency)
-                      : formatPrice(plan.yearly_price, currency)}
+                    {isPremiumYearly
+                      ? "—"
+                      : isMonthly
+                        ? formatPrice(plan.monthly_price, currency)
+                        : formatPrice(plan.yearly_price, currency)}
                   </span>
 
                   <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
@@ -206,8 +211,7 @@ export default function PricingSection() {
                   </span>
                 </p>
 
-                {/* 🧮 Equivalente mensual */}
-                {!isMonthly && (
+                {!isMonthly && !isPremiumYearly && (
                   <p className="text-xs text-muted-foreground mt-1">
                     {t("pricing.duration.monthlyEquivalent", {
                       value: formatPrice(monthlyEquivalent, currency),
@@ -312,17 +316,29 @@ export default function PricingSection() {
 
                 <hr className="w-full my-4" />
 
-                <button
-                  onClick={() => handleSelectPlan(plan.name)}
-                  className={cn(
-                    buttonVariants({
-                      variant: plan.name === "pro" ? "default" : "outline",
-                    }),
-                    "w-full mt-4"
-                  )}
-                >
-                  {getButtonText(plan.name)}
-                </button>
+                {isPremiumYearly ? (
+                  <Link
+                    href="/contact"
+                    className={cn(
+                      buttonVariants({ variant: "default" }),
+                      "w-full mt-4 bg-primary text-white"
+                    )}
+                  >
+                    {t("pricing.buttons.contactUs")}
+                  </Link>
+                ) : (
+                  <button
+                    onClick={() => handleSelectPlan(plan.name)}
+                    className={cn(
+                      buttonVariants({
+                        variant: plan.name === "pro" ? "default" : "outline",
+                      }),
+                      "w-full mt-4"
+                    )}
+                  >
+                    {getButtonText(plan.name)}
+                  </button>
+                )}
 
                 {isTrialActive && plan.name === "pro" && (
                   <p className="mt-2 text-xs text-green-500">

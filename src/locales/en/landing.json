@@ -135,7 +135,8 @@
       "manageTrial": "Manage trial",
       "goToBilling": "Go to billing",
       "startTrial": "Start free trial",
-      "upgrade": "Upgrade plan"
+      "upgrade": "Upgrade plan",
+      "contactUs": "Contact Us"
     },
 
     "trial": {

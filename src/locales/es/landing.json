@@ -135,7 +135,8 @@
       "manageTrial": "Administrar prueba",
       "goToBilling": "Ir a facturación",
       "startTrial": "Iniciar prueba gratuita",
-      "upgrade": "Actualizar plan"
+      "upgrade": "Actualizar plan",
+      "contactUs": "Contactanos"
     },
 
     "trial": {

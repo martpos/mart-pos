@@ -40,7 +40,7 @@ const TEST_IDS: StripeIds = {
   premium_co: {
     stripe_product_id: "prod_Ta17OPP7lP9zdy",
     stripe_price_id: "price_1Scr5NRr4w2Na2gnHn5jhHRp", // mensual 200.000 COP
-    stripe_yearly_price_id: null, // no existe precio anual en TEST
+    stripe_yearly_price_id: "price_1ScqmhRr4w2Na2gnP0sU2ePX", // no existe precio anual en TEST
   },
 };
 
@@ -78,7 +78,7 @@ const PROD_IDS: StripeIds = {
   premium_co: {
     stripe_product_id: "prod_Ta0onMxBcXIjie",
     stripe_price_id: "price_1ScqmhRr4w2Na2gnP0sU2ePX", // mensual 200.000 COP
-    stripe_yearly_price_id: null,
+    stripe_yearly_price_id: "price_1ScqmhRr4w2Na2gnP0sU2ePX",
   },
 };
 
