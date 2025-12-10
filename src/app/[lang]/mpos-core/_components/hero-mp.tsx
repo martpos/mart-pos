@@ -9,6 +9,12 @@ import { useTranslation } from "react-i18next";
 
 const ease = [0.16, 1, 0.3, 1];
 
+const langs: any = {
+  "es-CO": "es",
+  es: "es",
+  en: "es",
+};
+
 export function HeroMP({ lang }: { lang: string }) {
   const { t } = useTranslation("mp-core-page", {
     keyPrefix: "hero",
@@ -84,7 +90,7 @@ export function HeroMP({ lang }: { lang: string }) {
           className="mt-12 sm:mt-16 rounded-xl"
           width={1300}
           height={700}
-          src={`/mpos-core-preview-${lang}.png`}
+          src={`/mpos-core-preview-${langs[lang]}.png`}
           priority
         />
       </motion.div>

@@ -28,7 +28,6 @@ export default function Footer({ lang }: { lang: string }) {
                       href={link.href}
                       className="group inline-flex cursor-pointer items-center justify-start gap-1 text-muted-foreground duration-200 hover:text-foreground hover:opacity-90"
                     >
-                      {link.icon && link.icon}
                       {link.text}
                       <ChevronRight className="h-4 w-4 translate-x-0 transform opacity-0 transition-all duration-300 ease-out group-hover:translate-x-1 group-hover:opacity-100" />
                     </Link>
