@@ -187,7 +187,7 @@ export const siteConfig = {
           Sí. Estamos trabajando en la integración con{" "}
           <strong>facturación electrónica DIAN</strong>
           para que puedas emitir facturas electrónicas directamente desde Mart
-          POS. Esta función estará disponible próximamente.123123
+          POS. Esta función estará disponible próximamente.
         </span>
       ),
     },
