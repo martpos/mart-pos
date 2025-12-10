@@ -17,6 +17,14 @@ import { useQueryState } from "nuqs";
 import { getPlans } from "@/lib/getPlans";
 import { useTranslation } from "react-i18next";
 
+const formatPrice = (value: number, currency: string) => {
+  return new Intl.NumberFormat(currency === "COP" ? "CO" : "US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: currency === "COP" ? 0 : 2,
+  }).format(value);
+};
+
 interface SubscriptionData {
   plan_name: string;
   status: string;
@@ -33,7 +41,8 @@ export default function PricingSection() {
   const { isDesktop } = useWindowSize();
   const supabase = createClient();
   const router = useRouter();
-  const { t } = useTranslation("landing");
+  const { t, i18n } = useTranslation("landing");
+  const locale = i18n.language;
 
   const handleToggle = () => setIsMonthly(isMonthly === "true" ? null : "true");
 
@@ -86,7 +95,20 @@ export default function PricingSection() {
     );
   };
 
-  const plans = getPlans().filter((p) => p.name !== "free");
+  // Regla exacta:
+  // es-CO → COP
+  // es → USD
+  // en → USD
+  const isColombia = locale === "es-CO";
+
+  const plans = getPlans()
+    .filter((p) => p.name !== "free")
+    .filter(
+      (p) =>
+        isColombia
+          ? p.name.endsWith("_co") // mostrar solo planes COP
+          : !p.name.endsWith("_co") // mostrar solo USD
+    );
 
   const getButtonText = (planId: string) => {
     if (!user) return t("pricing.buttons.getStarted");
@@ -125,7 +147,8 @@ export default function PricingSection() {
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
         {plans.map((plan, index) => {
           const yearlyPrice = plan.yearly_price;
-          const monthlyEquivalent = (yearlyPrice / 12).toFixed(2);
+          const monthlyEquivalent = yearlyPrice / 12;
+          const currency = plan.name.endsWith("_co") ? "COP" : "USD";
 
           return (
             <motion.div
@@ -163,16 +186,16 @@ export default function PricingSection() {
               )}
             >
               <div>
-                <p className="text-base font-semibold text-muted-foreground">
-                  {plan.name.toUpperCase()}
+                <p className="text-base uppercase font-semibold text-muted-foreground">
+                  {plan.name.replaceAll("_co", "")}
                 </p>
 
                 {/* 💰 Precio principal */}
                 <p className="mt-6 flex items-center justify-center gap-x-2">
-                  <span className="text-5xl font-bold tracking-tight text-foreground">
+                  <span className="text-3xl font-bold tracking-tight text-foreground">
                     {isMonthly
-                      ? `$${plan.monthly_price}`
-                      : `$${plan.yearly_price}`}
+                      ? formatPrice(plan.monthly_price, currency)
+                      : formatPrice(plan.yearly_price, currency)}
                   </span>
 
                   <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
@@ -187,7 +210,7 @@ export default function PricingSection() {
                 {!isMonthly && (
                   <p className="text-xs text-muted-foreground mt-1">
                     {t("pricing.duration.monthlyEquivalent", {
-                      value: monthlyEquivalent,
+                      value: formatPrice(monthlyEquivalent, currency),
                     })}
                   </p>
                 )}

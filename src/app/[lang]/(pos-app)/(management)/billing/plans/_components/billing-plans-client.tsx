@@ -29,7 +29,16 @@ import { useTranslation } from "react-i18next";
 
 interface BillingPlansClientProps {
   activePlanData?: any;
+  country: string | null;
 }
+
+const formatPrice = (value: number, currency: string) => {
+  return new Intl.NumberFormat(currency === "COP" ? "CO" : "US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: currency === "COP" ? 0 : 2,
+  }).format(value);
+};
 
 export default function BillingPlansClient({
   activePlanData,
@@ -41,7 +50,7 @@ export default function BillingPlansClient({
   const [preview, setPreview] = useState<any>(null);
   const [isDowngrade, setIsDowngrade] = useState(false);
   const router = useRouter();
-  const { t } = useTranslation("billing-plans");
+  const { t, i18n } = useTranslation("billing-plans");
 
   const activePlan = activePlanData ?? null;
 
@@ -61,8 +70,18 @@ export default function BillingPlansClient({
   }, [activePlan?.last_changed_at, activePlan?.monthly_changes]);
 
   const allPlans = getPlans();
-  const visiblePlans = allPlans.filter((p) => p.name !== "free");
-  const planNames = ["entrepreneur", "pro", "enterprise"];
+  const locale = i18n.language;
+  const isColombia = locale === "es-CO";
+
+  const visiblePlans = allPlans
+    .filter((p) => p.name !== "free")
+    .filter((p) =>
+      isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co")
+    );
+
+  const planNames = isColombia
+    ? ["entrepreneur_co", "pro_co", "premium_co"]
+    : ["entrepreneur", "pro", "enterprise"];
 
   const currentPlanData = visiblePlans.find(
     (p) =>
@@ -354,7 +373,10 @@ export default function BillingPlansClient({
                           : ""
                       } font-medium`}
                     >
-                      ${price}
+                      {formatPrice(
+                        price ?? 0,
+                        name.endsWith("_co") ? "COP" : "USD"
+                      )}
                       <span className="text-muted-foreground text-xs">
                         {suffix}
                       </span>
