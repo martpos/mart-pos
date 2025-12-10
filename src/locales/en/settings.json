@@ -60,8 +60,9 @@
     "label": "Language",
     "placeholder": "Select a language",
     "options": {
-      "es": "Spanish (Beta)",
-      "en": "English"
+      "es": "Spanish",
+      "en": "English",
+      "es-CO": "Spanish Colombia"
     },
     "messages": {
       "changed": "Language changed successfully",

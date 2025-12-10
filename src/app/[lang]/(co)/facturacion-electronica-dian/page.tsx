@@ -66,14 +66,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page() {
   return (
-    <div className="w-full py-16">
+    <div className="w-full max-w-3xl mx-auto  prose prose-neutral dark:prose-invert py-16">
       <div className="max-w-3xl mx-auto px-6 space-y-16">
         {/* HERO */}
         <section className="space-y-4 text-center">
-          <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
+          <h1 className="text-2xl md:text-4xl font-bold">
             Facturación Electrónica DIAN con Mart POS
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="text-lg">
             Cumple con la normativa colombiana sin complicaciones. Mart POS te
             ayuda a emitir comprobantes válidos y prepararte para la integración
             oficial con la DIAN.
@@ -85,14 +85,14 @@ export default async function Page() {
           <h2 className="text-2xl font-semibold">
             ¿Qué es la Facturación Electrónica DIAN?
           </h2>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             La <strong>facturación electrónica</strong> es un documento digital
             obligatorio para la mayoría de comercios en Colombia. La DIAN exige
             que cada factura cuente con un <strong>CUFE</strong> (Código Único
             de Factura Electrónica) y que sea validada electrónicamente antes de
             entregarla al cliente.
           </p>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             Esto reemplaza las facturas en papel tradicionales y garantiza
             control tributario, trazabilidad y cumplimiento legal.
           </p>
@@ -103,12 +103,12 @@ export default async function Page() {
           <h2 className="text-2xl font-semibold">
             ¿Quiénes están obligados a facturar electrónicamente?
           </h2>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             La mayoría de comercios colombianos deben emitir factura
             electrónica, incluyendo:
           </p>
 
-          <ul className="list-disc ml-6 space-y-2 text-gray-700">
+          <ul className="list-disc ml-6 space-y-2 ">
             <li>Tiendas de barrio y minimercados</li>
             <li>Supermercados pequeños</li>
             <li>Papelerías</li>
@@ -120,7 +120,7 @@ export default async function Page() {
             </li>
           </ul>
 
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             Si tu negocio vende bienes o servicios gravados con IVA, o si
             superas los ingresos mínimos definidos por la DIAN, estás en la
             obligación de facturar electrónicamente.
@@ -134,7 +134,7 @@ export default async function Page() {
             <span className="font-bold">Factura Electrónica DIAN</span>
           </h2>
 
-          <div className="space-y-3 text-gray-700 leading-relaxed">
+          <div className="space-y-3 leading-relaxed">
             <p>
               La <strong>Factura POS</strong> es el documento que entregas en el
               punto de venta para operaciones rápidas. No siempre requiere
@@ -148,7 +148,7 @@ export default async function Page() {
           </div>
 
           <h3 className="font-semibold mt-4">Principales diferencias:</h3>
-          <ul className="list-disc ml-6 space-y-2 text-gray-700">
+          <ul className="list-disc ml-6 space-y-2 ">
             <li>La factura POS no reemplaza la factura electrónica.</li>
             <li>La factura electrónica siempre debe enviarse a la DIAN.</li>
             <li>La factura electrónica genera CUFE.</li>
@@ -165,13 +165,13 @@ export default async function Page() {
             ¿Qué hará Mart POS para cumplir con la DIAN?
           </h2>
 
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             Mart POS está construyendo la integración oficial con la DIAN para
             que puedas emitir factura electrónica directamente desde tu tienda.
             El proceso incluirá:
           </p>
 
-          <ul className="list-disc ml-6 space-y-2 text-gray-700">
+          <ul className="list-disc ml-6 space-y-2 ">
             <li>Generación de factura electrónica desde el POS.</li>
             <li>Envío automático al proveedor tecnológico autorizado.</li>
             <li>Validación ante la DIAN en tiempo real.</li>
@@ -180,7 +180,7 @@ export default async function Page() {
             <li>Creación de notas débito y crédito cuando sea necesario.</li>
           </ul>
 
-          <p className="text-gray-700 leading-relaxed">
+          <p className="leading-relaxed">
             Mientras la integración se completa, Mart POS permite emitir{" "}
             <strong>Factura POS</strong> y recibos válidos para la operación
             diaria del negocio.
@@ -193,7 +193,7 @@ export default async function Page() {
             Roadmap de Integración con la DIAN
           </h2>
 
-          <ol className="list-decimal ml-6 space-y-2 text-gray-700">
+          <ol className="list-decimal ml-6 space-y-2 ">
             <li>Análisis y cumplimiento de la Resolución 42 de la DIAN.</li>
             <li>Integración con proveedor tecnológico autorizado.</li>
             <li>Generación de CUFE y validación en ambiente de pruebas.</li>
@@ -202,7 +202,7 @@ export default async function Page() {
             </li>
           </ol>
 
-          <p className="text-gray-700">
+          <p className="">
             Los comercios colombianos tendrán acceso prioritario durante el
             lanzamiento.
           </p>
@@ -217,7 +217,7 @@ export default async function Page() {
               <h3 className="font-semibold">
                 ¿Necesito facturación electrónica obligatoriamente?
               </h3>
-              <p className="text-gray-700">
+              <p className="">
                 Sí, la mayoría de comercios en Colombia deben expedir factura
                 electrónica, salvo casos muy específicos definidos por la DIAN.
               </p>
@@ -227,7 +227,7 @@ export default async function Page() {
               <h3 className="font-semibold">
                 ¿La factura POS reemplaza la factura electrónica?
               </h3>
-              <p className="text-gray-700">
+              <p className="">
                 No. La factura POS es solo para ventas rápidas; no reemplaza la
                 factura electrónica.
               </p>
@@ -237,7 +237,7 @@ export default async function Page() {
               <h3 className="font-semibold">
                 ¿Cuándo estará disponible la integración DIAN en Mart POS?
               </h3>
-              <p className="text-gray-700">
+              <p className="">
                 Estamos trabajando activamente en la integración. Los usuarios
                 en Colombia serán notificados tan pronto esté disponible en
                 producción.

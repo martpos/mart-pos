@@ -12,7 +12,9 @@ import PricingSection from "@/components/sections/pricing";
 import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
 import { Spotlight } from "@/components/ui/spotlight";
+import { headers } from "next/headers";
 import { Suspense } from "react";
+import { RecommendedLanguageAlert } from "@/components/recommended-language-alert";
 
 export default async function Home({
   params,
@@ -21,6 +23,20 @@ export default async function Home({
     lang: string;
   }>;
 }) {
+  const country = (await headers()).get("x-vercel-ip-country");
+
+  const countryToLang: Record<string, string> = {
+    MX: "es",
+    CO: "es-CO",
+    AR: "es",
+    CL: "es",
+    PE: "es",
+    ES: "es",
+    US: "en",
+    CA: "en",
+  };
+
+  const recommendedLang = countryToLang[country ?? "US"];
   const { lang } = await params;
 
   return (
@@ -31,16 +47,27 @@ export default async function Home({
           fill="white"
         />
       </div>
+
       <Header />
+
+      <div className="max-w-3xl mx-auto w-full">
+        <RecommendedLanguageAlert
+          userLang={lang}
+          recommendedLang={recommendedLang}
+        />
+      </div>
+
       <div className="overflow-x-hidden">
         <Hero />
         <Problem />
         <Solution />
         <HowItWorks />
         <Features />
+
         <Suspense fallback={<>cargandos</>}>
           <PricingSection />
         </Suspense>
+
         <FAQ lang={lang} />
         <BlogSection lang={lang} />
         <CTA />

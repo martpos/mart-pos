@@ -2,6 +2,8 @@ import { Icons } from "@/components/icons";
 import { getSiteConfig } from "@/lib/get-site-config";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { LanguageChanger } from "../language-changer";
+import { ChooseTheme } from "../choose-theme";
 
 export default function Footer({ lang }: { lang: string }) {
   const siteConfig = getSiteConfig(lang);
@@ -37,25 +39,31 @@ export default function Footer({ lang }: { lang: string }) {
             </div>
           ))}
         </div>
-        <div className="max-w-6xl mx-auto border-t py-2 grid md:grid-cols-2 h-full justify-between w-full grid-cols-1 gap-1">
+
+        {/* Nuevo bloque: idioma + tema */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 mt-10">
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-muted-foreground">
+              Idioma
+            </span>
+            <LanguageChanger />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-muted-foreground">
+              Tema
+            </span>
+            <ChooseTheme />
+          </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto border-t py-2 grid md:grid-cols-2 h-full justify-between w-full grid-cols-1 gap-1 mt-10">
           <span className="text-sm tracking-tight text-muted-foreground">
             Copyright © {new Date().getFullYear()}{" "}
             <Link href="/" className="cursor-pointer">
               {siteConfig.name}
-            </Link>{" "}
+            </Link>
           </span>
-          {/* <ul className="flex justify-start md:justify-end text-sm tracking-tight text-foreground">
-            <li className="mr-3 md:mx-4">
-              <Link href="#" target="_blank" rel="noopener noreferrer">
-                Privacy Policy
-              </Link>
-            </li>
-            <li className="mr-3 md:mx-4">
-              <Link href="#" target="_blank" rel="noopener noreferrer">
-                Terms of Service
-              </Link>
-            </li>
-          </ul> */}
         </div>
       </div>
     </footer>

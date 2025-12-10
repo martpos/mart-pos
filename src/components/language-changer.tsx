@@ -22,13 +22,11 @@ export function LanguageChanger() {
     try {
       const newLocale = e;
 
-      // 🕒 Configurar cookie para next-i18n-router
       const days = 30;
       const date = new Date();
       date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
       document.cookie = `NEXT_LOCALE=${newLocale};expires=${date.toUTCString()};path=/`;
 
-      // 🔄 Redirección a la nueva ruta localizada
       if (
         currentLocale === i18nConfig.defaultLocale &&
         !i18nConfig.prefixDefault
@@ -52,6 +50,7 @@ export function LanguageChanger() {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="es">{t("language.options.es")}</SelectItem>
+        <SelectItem value="es-CO">{t("language.options.es-CO")}</SelectItem>
         <SelectItem value="en">{t("language.options.en")}</SelectItem>
       </SelectContent>
     </Select>
