@@ -16,24 +16,25 @@ const countryToLang: Record<string, string> = {
 };
 
 export function detectLanguage(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const queryLang = searchParams.get("lang");
-  if (queryLang && locales.includes(queryLang as any)) {
-    return queryLang;
+  const { pathname } = new URL(request.url);
+
+  const pathLocale = pathname.split("/")[1];
+  if (locales.includes(pathLocale as any)) {
+    return pathLocale;
+  }
+
+  const country = request.headers.get("x-vercel-ip-country");
+  if (country && countryToLang[country]) {
+    return countryToLang[country];
   }
 
   const acceptLanguage = request.headers.get("accept-language") || "";
   const negotiator = new Negotiator({
     headers: { "accept-language": acceptLanguage },
   });
-  const supported = negotiator.languages();
-  const matchedFromHeader = match(supported, locales, defaultLocale);
+  const clientLanguages = negotiator.languages();
+  const matched = match(clientLanguages, locales, defaultLocale);
+  if (matched) return matched;
 
-  if (matchedFromHeader) return matchedFromHeader;
-
-  const country = request.headers.get("x-vercel-ip-country");
-  if (country && countryToLang[country]) {
-    return countryToLang[country];
-  }
   return defaultLocale;
 }
