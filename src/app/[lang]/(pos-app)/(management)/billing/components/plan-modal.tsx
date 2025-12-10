@@ -25,7 +25,24 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { createCheckoutSession } from "../actions";
 
-export default function PlanModal() {
+const formatPrice = (value: number, currency: string) => {
+  const formatted = new Intl.NumberFormat(
+    currency === "COP" ? "es-CO" : "en-US",
+    {
+      style: "currency",
+      currency,
+      minimumFractionDigits: currency === "COP" ? 0 : 2,
+    }
+  ).format(value);
+
+  return currency === "COP" ? `${formatted} COP` : formatted;
+};
+
+interface PlanModalProps {
+  country: string | null;
+}
+
+export default function PlanModal({ country }: PlanModalProps) {
   const { t } = useTranslation("plan-modal");
   const supabase = createClient();
   const [subscription, setSubscription] = useState<any>(null);
@@ -35,26 +52,44 @@ export default function PlanModal() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isStartingTrial, setIsStartingTrial] = useState(false);
   const router = useRouter();
+  const isColombia = country === "CO";
 
-  const premiumPlans = [
-    "entrepreneur",
-    "enterprise",
-    "pro",
-    "trial",
-    "entrepreneur-yearly",
-    "enterprise-yearly",
-    "pro-yearly",
-  ];
+  const allPlans = getPlans();
+
+  const visiblePlans = allPlans.filter((p) =>
+    isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co")
+  );
+
+  const premiumPlans = isColombia
+    ? [
+        "entrepreneur_co",
+        "pro_co",
+        "premium_co",
+        "trial",
+        "entrepreneur_co-yearly",
+        "pro_co-yearly",
+        "premium_co-yearly",
+      ]
+    : [
+        "entrepreneur",
+        "pro",
+        "enterprise",
+        "trial",
+        "entrepreneur-yearly",
+        "pro-yearly",
+        "enterprise-yearly",
+      ];
 
   const planSelect = premiumPlans.find(
     (p) => p === (plan === "trial" ? "pro" : plan)
   );
-  const isTrialPlan = plan === "trial";
-  const isYearly = planSelect?.includes("yearly");
 
-  const planData = getPlans().find(
+  const planData = visiblePlans.find(
     (p) => p.name.toLowerCase() === planSelect?.replace("-yearly", "")
   );
+
+  const isTrialPlan = plan === "trial";
+  const isYearly = planSelect?.includes("yearly");
 
   const priceId = isYearly
     ? planData?.stripe_yearly_price_id
@@ -172,10 +207,10 @@ export default function PlanModal() {
           <AlertDialogTitle className="capitalize text-lg font-semibold flex flex-wrap items-center gap-2">
             {isTrialPlan ? (
               <>
-                {t("trial.title")} {planData.name}
+                {t("trial.title")} {planData.name.replaceAll("_co", "")}
               </>
             ) : (
-              planData.name
+              planData.name.replaceAll("_co", "")
             )}
             {isYearly && <Badge variant="outline">{t("badges.yearly")}</Badge>}
             <Badge variant={badgeVariant}>{badgeText}</Badge>
@@ -226,14 +261,20 @@ export default function PlanModal() {
               <p>
                 {t("labels.annual_price")}:{" "}
                 <span className="font-semibold text-foreground">
-                  ${planData.yearly_price}
+                  {formatPrice(
+                    planData.yearly_price,
+                    planData.name.endsWith("_co") ? "COP" : "USD"
+                  )}
                 </span>
               </p>
             ) : (
               <p>
                 {t("labels.monthly_price")}:{" "}
                 <span className="font-semibold text-foreground">
-                  ${planData.monthly_price}
+                  {formatPrice(
+                    planData.monthly_price,
+                    planData.name.endsWith("_co") ? "COP" : "USD"
+                  )}
                 </span>
               </p>
             )}
