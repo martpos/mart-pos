@@ -6,10 +6,10 @@ import { getPost } from "@/lib/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Streamdown } from "streamdown";
+import { ThemeAwareImage } from "../_components/theme-aware-image";
 
 export async function generateMetadata({
   params,
@@ -21,6 +21,7 @@ export async function generateMetadata({
 }): Promise<Metadata | undefined> {
   const allParams = await params;
   let post = await getPost(allParams.slug, allParams.lang);
+
   let {
     title,
     publishedAt: publishedTime,
@@ -39,7 +40,7 @@ export async function generateMetadata({
       url: `${siteConfig.url}/blog/${post.slug}`,
       images: [
         {
-          url: image,
+          url: `/blog/${post.slug}/${allParams.lang.replaceAll("-CO", "")}/dark.png`,
         },
       ],
     },
@@ -97,13 +98,11 @@ export default async function Blog({
         >
           {post.metadata.image && (
             <div className="mb-8">
-              <AspectRatio ratio={16 / 9} className="bg-muted rounded-lg">
-                <Image
-                  width={1920}
-                  height={1080}
-                  src={post.metadata.image}
+              <AspectRatio ratio={1200 / 600} className="bg-muted rounded-lg">
+                <ThemeAwareImage
+                  slug={post.slug}
+                  lang={allParams.lang.replaceAll("-CO", "")}
                   alt={post.metadata.title}
-                  className="w-full h-auto object-cover aspect-video rounded-lg border shadow-md"
                 />
               </AspectRatio>
             </div>
