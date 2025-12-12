@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "title": "Planes y precios",
+    "description": "Elige el plan de Mart POS que mejor se adapte a tu tienda. Comienza con una prueba gratuita de 30 días sin tarjeta y paga mes a mes o ahorra con planes anuales."
+  },
+  "actions": {
+    "monthly": "Ver planes mensuales",
+    "yearly": "Ver planes anuales",
+    "compare": "Comparar planes"
+  },
+  "features": {
+    "title": "Todo lo que tu tienda necesita para vender",
+    "description": "Todos los planes de Mart POS incluyen ventas rápidas, inventario en tiempo real, control por empleados y soporte para tiendas modernas."
+  },
+  "billing": {
+    "title": "¿Plan mensual o plan anual?",
+    "description": "Ambas opciones ofrecen acceso completo a Mart POS. La diferencia está en la forma de pago y el ahorro.",
+    "monthly": {
+      "title": "Plan mensual",
+      "description": "Ideal para comenzar sin compromiso. Paga mes a mes y escala cuando tu tienda lo necesite.",
+      "action": "Ver planes mensuales"
+    },
+    "yearly": {
+      "title": "Plan anual",
+      "description": "Pensado para negocios establecidos. Ahorra pagando por año y mantén costos predecibles.",
+      "action": "Ver planes anuales"
+    }
+  },
+  "cta": {
+    "title": "¿Aún no estás seguro?",
+    "description": "Compara las funciones y límites de cada plan para tomar la mejor decisión.",
+    "action": "Comparar planes"
+  }
+}

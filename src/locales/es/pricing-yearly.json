@@ -1,0 +1,28 @@
+{
+  "hero": {
+    "title": "Planes anuales",
+    "description": "Ahorra pagando por año. Activa una prueba gratuita de 30 días sin tarjeta y obtén un precio preferencial para escalar tu tienda con Mart POS.",
+    "actions": {
+      "compare": "Comparar planes",
+      "monthly": "Ver planes mensuales"
+    }
+  },
+  "context": {
+    "title": "¿Para quién es el plan anual?",
+    "description": "El plan anual está diseñado para negocios establecidos que buscan estabilidad, ahorro y costos predecibles durante todo el año.",
+    "list": [
+      "Tiendas con ventas constantes",
+      "Negocios que quieren reducir costos a largo plazo",
+      "Supermercados y minimarkets en crecimiento",
+      "Empresas con múltiples sucursales"
+    ]
+  },
+  "seo": {
+    "title": "Planes anuales | Mart POS",
+    "description": "Elige un plan anual de Mart POS y ahorra pagando por año. Ideal para negocios en crecimiento que buscan estabilidad.",
+    "ogTitle": "Planes anuales Mart POS",
+    "ogDescription": "Ahorra más con los planes anuales de Mart POS. Pensados para tiendas que buscan estabilidad y crecimiento.",
+    "twitterTitle": "Planes anuales Mart POS",
+    "twitterDescription": "Planes POS anuales para tiendas y supermercados en crecimiento."
+  }
+}

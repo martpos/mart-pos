@@ -14,7 +14,7 @@ export function absoluteUrl(path: string, lang: string): string {
 }
 
 // Helper para convertir locales Next.js → OpenGraph
-function getOpenGraphLocale(lang: string) {
+export function getOpenGraphLocale(lang: string) {
   if (lang === "es-CO") return "es_CO";
   if (lang === "es") return "es_ES";
   return "en_US";
@@ -42,6 +42,14 @@ export function constructMetadata({
     title,
     description,
     keywords: siteConfig.keywords,
+    alternates: {
+      canonical: `${baseUrl}/en`,
+      languages: {
+        en: `${baseUrl}/es`,
+        es: `${baseUrl}/es`,
+        "es-CO": `${baseUrl}/es-CO`,
+      },
+    },
     openGraph: {
       title,
       description,

@@ -1,0 +1,27 @@
+{
+  "section": {
+    "title": "Precios",
+    "subtitle": "Comparación de planes",
+    "description": "Compara los planes de Mart POS y elige la mejor opción según el tamaño, volumen de ventas y necesidades de tu negocio en Colombia."
+  },
+  "actions": {
+    "monthly": "Ver planes mensuales",
+    "yearly": "Ver planes anuales"
+  },
+  "table": {
+    "feature": "Funcionalidad",
+    "rows": {
+      "max_stores": "Tiendas",
+      "max_cash_registers": "Cajas registradoras",
+      "max_employees": "Empleados",
+      "max_products": "Productos",
+      "max_sales_per_month": "Ventas mensuales",
+      "employee_photo": "Foto de empleados",
+      "product_image": "Imagen de productos",
+      "employee_cards": "Carnet de empleados",
+      "watermark_free_receipts": "Recibos sin marca de agua",
+      "support_level": "Nivel de soporte"
+    },
+    "unlimited": "Ilimitado"
+  }
+}

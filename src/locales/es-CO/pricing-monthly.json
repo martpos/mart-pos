@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "title": "Planes mensuales para tu negocio en Colombia",
+    "description": "Empieza sin ataduras. Activa una prueba gratuita de 30 días sin tarjeta y paga mes a mes mientras haces crecer tu tienda con Mart POS.",
+    "actions": {
+      "compare": "Comparar planes",
+      "yearly": "Ver planes anuales"
+    }
+  },
+  "context": {
+    "title": "¿Para quién es el plan mensual?",
+    "description": "El plan mensual está pensado para negocios en Colombia que necesitan flexibilidad y control sin compromisos a largo plazo.",
+    "list": [
+      "Tiendas nuevas o en etapa de validación",
+      "Negocios que quieren probar el sistema sin riesgo",
+      "Tiendas de barrio y minimarkets",
+      "Supermercados pequeños en crecimiento"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "title": "Plans & Pricing",
+    "description": "Choose the Mart POS plan that best fits your store. Start with a 30-day free trial, no credit card required, and pay monthly or save with annual plans."
+  },
+  "actions": {
+    "monthly": "View monthly plans",
+    "yearly": "View annual plans",
+    "compare": "Compare plans"
+  },
+  "features": {
+    "title": "Everything your store needs to sell",
+    "description": "All Mart POS plans include fast sales, real-time inventory, employee control, multi-store support, and tools designed for modern retail businesses."
+  },
+  "billing": {
+    "title": "Monthly or annual plan?",
+    "description": "Both options give you full access to Mart POS. The difference is how you pay and how much you save.",
+    "monthly": {
+      "title": "Monthly plan",
+      "description": "Perfect to get started with no long-term commitment. Pay month to month and upgrade as your business grows.",
+      "action": "View monthly plans"
+    },
+    "yearly": {
+      "title": "Annual plan",
+      "description": "Designed for established businesses. Save money by paying yearly and keep predictable costs all year long.",
+      "action": "View annual plans"
+    }
+  },
+  "cta": {
+    "title": "Still not sure?",
+    "description": "Compare features and limits across plans to choose the best option for your business.",
+    "action": "Compare plans"
+  }
+}

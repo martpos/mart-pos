@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "title": "Planes y precios para tu negocio en Colombia",
+    "description": "Elige el plan de Mart POS ideal para tu tienda, minimarket o supermercado en Colombia. Prueba gratis por 30 días, sin tarjeta, y paga mensual o anual."
+  },
+  "actions": {
+    "monthly": "Ver planes mensuales",
+    "yearly": "Ver planes anuales",
+    "compare": "Comparar planes"
+  },
+  "features": {
+    "title": "Todo lo que tu tienda en Colombia necesita",
+    "description": "Todos los planes de Mart POS incluyen ventas rápidas, inventario en tiempo real, control por empleados, multi-tienda y soporte optimizado para negocios colombianos."
+  },
+  "billing": {
+    "title": "¿Plan mensual o anual?",
+    "description": "Ambas opciones te dan acceso completo a Mart POS. Elige pagar mes a mes o ahorra pagando el año completo.",
+    "monthly": {
+      "title": "Plan mensual",
+      "description": "Perfecto para tiendas de barrio y negocios pequeños. Sin contratos largos, paga solo lo que usas.",
+      "action": "Ver planes mensuales"
+    },
+    "yearly": {
+      "title": "Plan anual",
+      "description": "Ideal para supermercados y negocios consolidados. Ahorra dinero y mantén tus costos claros todo el año.",
+      "action": "Ver planes anuales"
+    }
+  },
+  "cta": {
+    "title": "¿Tienes dudas?",
+    "description": "Compara las funciones y límites de cada plan y elige el mejor para tu negocio en Colombia.",
+    "action": "Comparar planes"
+  }
+}

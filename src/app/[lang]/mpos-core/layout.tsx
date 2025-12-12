@@ -2,7 +2,11 @@ import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
 import initTranslations from "@/i18n";
 import { getSiteConfig } from "@/lib/get-site-config";
-import { absoluteUrl, constructMetadata } from "@/lib/utils";
+import {
+  absoluteUrl,
+  constructMetadata,
+  getOpenGraphLocale,
+} from "@/lib/utils";
 import { Metadata } from "next";
 
 interface Props {
@@ -12,12 +16,12 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const isEs = lang === "es";
+
   const siteConfig = getSiteConfig(lang);
   const { t } = await initTranslations(lang, ["metadata"]);
 
   const baseUrl = siteConfig.url;
-  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+  const fullUrl = `${baseUrl}/${lang}`;
 
   const metadata = constructMetadata({
     title: t("mpcore.title"),
@@ -28,13 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     ...metadata,
-    alternates: {
-      canonical: `${baseUrl}/en`,
-      languages: {
-        en: `${baseUrl}/es`,
-        es: `${baseUrl}/es`,
-      },
-    },
+
     icons: "/favicon.ico",
     openGraph: {
       title: t("mpcore.ogTitle"),
@@ -49,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: "Mart POS - Dashboard view",
         },
       ],
-      locale: isEs ? "es_ES" : "en_US",
+      locale: getOpenGraphLocale(lang),
       type: "website",
     },
     twitter: {

@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "title": "Planes mensuales",
+    "description": "Comienza sin compromiso. Activa una prueba gratuita de 30 días sin tarjeta y paga mes a mes mientras escalas tu tienda con Mart POS.",
+    "actions": {
+      "compare": "Comparar planes",
+      "yearly": "Ver planes anuales"
+    }
+  },
+  "context": {
+    "title": "¿Para quién es el plan mensual?",
+    "description": "El modelo mensual está pensado para negocios que valoran la flexibilidad y quieren crecer sin compromisos a largo plazo.",
+    "list": [
+      "Tiendas nuevas o en etapa de validación",
+      "Negocios que prefieren flexibilidad",
+      "Minimarkets y tiendas de barrio",
+      "Supermercados pequeños en crecimiento"
+    ]
+  }
+}

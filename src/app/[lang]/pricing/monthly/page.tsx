@@ -1,7 +1,7 @@
 import PricingSection from "@/components/sections/pricing";
 import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, getOpenGraphLocale } from "@/lib/utils";
 import Link from "next/link";
 import { absoluteUrl, constructMetadata } from "@/lib/utils";
 import { Metadata } from "next";
@@ -14,12 +14,12 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const isEs = lang === "es";
+
   const siteConfig = getSiteConfig(lang);
   const { t } = await initTranslations(lang, ["metadata"]);
 
   const baseUrl = siteConfig.url;
-  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+  const fullUrl = `${baseUrl}/${lang}`;
 
   const metadata = constructMetadata({
     title: t("pricing_monthly.title"),
@@ -29,13 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     ...metadata,
-    alternates: {
-      canonical: `${baseUrl}/en`,
-      languages: {
-        en: `${baseUrl}/es`,
-        es: `${baseUrl}/es`,
-      },
-    },
+
     icons: "/favicon.ico",
     openGraph: {
       title: t("pricing_monthly.ogTitle"),
@@ -53,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: "Mart POS - Dashboard view",
         },
       ],
-      locale: isEs ? "es_ES" : "en_US",
+      locale: getOpenGraphLocale(lang),
       type: "website",
     },
     twitter: {
@@ -70,24 +64,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function MonthlyPage() {
+export default async function MonthlyPage({ params }: Props) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["pricing-monthly"]);
+
+  const contextList = t("context.list", {
+    returnObjects: true,
+  }) as string[];
+
   return (
     <>
-      {/* HERO */}
       <section
         id="pricing-monthly-hero"
-        className="relative flex w-full flex-col items-center justify-center
-        px-6 sm:px-10 md:px-20
-        pt-24 sm:pt-28 md:pt-32"
+        className="
+          relative flex w-full flex-col items-center justify-center
+          px-6 sm:px-10 md:px-20
+          pt-24 sm:pt-28 md:pt-32
+        "
       >
         <div className="max-w-3xl text-center space-y-6">
           <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-            Planes mensuales
+            {t("hero.title")}
           </h1>
 
           <p className="text-base sm:text-lg text-muted-foreground leading-7">
-            Comienza sin compromiso. Activa una prueba gratuita de 30 días sin
-            tarjeta y paga mes a mes mientras escalas tu tienda con Mart POS.
+            {t("hero.description")}
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 pt-4">
@@ -95,14 +96,14 @@ export default function MonthlyPage() {
               href="/pricing/compare"
               className={cn(buttonVariants({ variant: "outline" }))}
             >
-              Comparar planes
+              {t("hero.actions.compare")}
             </Link>
 
             <Link
               href="/pricing/yearly"
               className={cn(buttonVariants({ variant: "secondary" }))}
             >
-              Ver planes anuales
+              {t("hero.actions.yearly")}
             </Link>
           </div>
         </div>
@@ -111,14 +112,13 @@ export default function MonthlyPage() {
       <PricingSection isSection={false} billing="monthly" />
 
       <Section
-        subtitle="¿Para quién es el plan mensual?"
-        description="El modelo mensual está pensado para negocios que valoran la flexibilidad y quieren crecer sin compromisos a largo plazo."
+        subtitle={t("context.title")}
+        description={t("context.description")}
       >
         <ul className="mt-6 max-w-3xl mx-auto space-y-3 text-muted-foreground">
-          <li>Tiendas nuevas o en etapa de validación</li>
-          <li>Negocios que prefieren flexibilidad</li>
-          <li>Minimarkets y tiendas de barrio</li>
-          <li>Supermercados pequeños en crecimiento</li>
+          {contextList.map((item: string, index: number) => (
+            <li key={index}>{item}</li>
+          ))}
         </ul>
       </Section>
     </>

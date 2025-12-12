@@ -3,7 +3,12 @@ import { TranslationsProvider } from "@/components/translation-provider";
 import initTranslations from "@/i18n";
 import i18nConfig from "@/i18n-config";
 import { getSiteConfig } from "@/lib/get-site-config";
-import { absoluteUrl, cn, constructMetadata } from "@/lib/utils";
+import {
+  absoluteUrl,
+  cn,
+  constructMetadata,
+  getOpenGraphLocale,
+} from "@/lib/utils";
 import { GeistSans } from "geist/font/sans";
 import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
@@ -20,9 +25,6 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const isEs = lang.startsWith("es");
-  const isEsCO = lang === "es-CO";
-
   const siteConfig = getSiteConfig(lang);
   const { t } = await initTranslations(lang, ["metadata"]);
 
@@ -38,15 +40,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     ...metadata,
-    alternates: {
-      canonical: `${baseUrl}/${lang}`,
-      languages: {
-        en: `${baseUrl}/en`,
-        es: `${baseUrl}/es`,
-        "es-CO": `${baseUrl}/es-CO`,
-      },
-    },
-
     icons: "/favicon.ico",
     openGraph: {
       title: t("landing.ogTitle"),
@@ -61,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: "Mart POS - Dashboard view",
         },
       ],
-      locale: isEsCO ? "es_CO" : isEs ? "es_ES" : "en_US",
+      locale: getOpenGraphLocale(lang),
       type: "website",
     },
     twitter: {

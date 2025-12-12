@@ -1,0 +1,28 @@
+{
+  "hero": {
+    "title": "Annual plans",
+    "description": "Save by paying yearly. Start a 30-day free trial with no credit card required and get a preferred price to scale your store with Mart POS.",
+    "actions": {
+      "compare": "Compare plans",
+      "monthly": "View monthly plans"
+    }
+  },
+  "context": {
+    "title": "Who is the annual plan for?",
+    "description": "The annual plan is designed for established businesses that want stability, savings, and predictable costs throughout the year.",
+    "list": [
+      "Stores with consistent sales volume",
+      "Businesses looking to reduce long-term costs",
+      "Growing minimarkets and supermarkets",
+      "Companies with multiple locations"
+    ]
+  },
+  "seo": {
+    "title": "Annual pricing plans | Mart POS",
+    "description": "Choose a Mart POS annual plan and save by paying yearly. Ideal for growing retail businesses that want predictable costs.",
+    "ogTitle": "Mart POS Annual Plans",
+    "ogDescription": "Save more with Mart POS annual pricing. Built for retail stores that want long-term stability and growth.",
+    "twitterTitle": "Mart POS Annual Plans",
+    "twitterDescription": "Annual POS plans designed for growing retail businesses."
+  }
+}

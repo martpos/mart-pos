@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "title": "Monthly plans",
+    "description": "Start with no commitment. Activate a 30-day free trial with no card required and pay month to month as you scale your store with Mart POS.",
+    "actions": {
+      "compare": "Compare plans",
+      "yearly": "View yearly plans"
+    }
+  },
+  "context": {
+    "title": "Who is the monthly plan for?",
+    "description": "The monthly model is designed for businesses that value flexibility and want to grow without long-term commitments.",
+    "list": [
+      "New stores or businesses in validation stage",
+      "Businesses that prefer flexibility",
+      "Convenience stores and small shops",
+      "Small supermarkets in growth stage"
+    ]
+  }
+}

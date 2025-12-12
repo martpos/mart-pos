@@ -2,12 +2,12 @@
 module.exports = {
   siteUrl: "https://martpos.app",
   i18n: {
-    locales: ["en", "es"],
+    locales: ["en", "es", "es-CO"],
     defaultLocale: "en",
   },
   transform: async (config, path) => {
     return {
-      loc: `${config.siteUrl}/en${path}`,
+      loc: `${config.siteUrl}${path}`,
       lastmod: new Date().toISOString(),
       alternateRefs: [
         {
@@ -17,6 +17,10 @@ module.exports = {
         {
           href: `${config.siteUrl}/es${path}`,
           hreflang: "es",
+        },
+        {
+          href: `${config.siteUrl}/es-CO${path}`,
+          hreflang: "es-CO",
         },
       ],
     };

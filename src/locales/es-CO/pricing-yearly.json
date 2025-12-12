@@ -1,0 +1,28 @@
+{
+  "hero": {
+    "title": "Planes anuales para tu negocio en Colombia",
+    "description": "Ahorra pagando por año y mantén tus costos claros. Prueba Mart POS gratis por 30 días sin tarjeta y obtén un precio preferencial para tu tienda, minimarket o supermercado.",
+    "actions": {
+      "compare": "Comparar planes",
+      "monthly": "Ver planes mensuales"
+    }
+  },
+  "context": {
+    "title": "¿Para quién es el plan anual?",
+    "description": "El plan anual de Mart POS está pensado para negocios colombianos que buscan estabilidad, ahorro y control total durante todo el año.",
+    "list": [
+      "Tiendas de barrio con ventas constantes",
+      "Minimarkets y supermercados en crecimiento",
+      "Negocios que buscan reducir costos operativos",
+      "Empresas con varias sedes en Colombia"
+    ]
+  },
+  "seo": {
+    "title": "Planes anuales POS en Colombia | Mart POS",
+    "description": "Conoce los planes anuales de Mart POS en Colombia. Ahorra pagando por año y gestiona tu tienda con un POS moderno.",
+    "ogTitle": "Planes anuales Mart POS Colombia",
+    "ogDescription": "Planes POS anuales diseñados para tiendas, minimarkets y supermercados en Colombia.",
+    "twitterTitle": "Planes anuales POS Colombia",
+    "twitterDescription": "Ahorra más con los planes anuales de Mart POS para negocios en Colombia."
+  }
+}
