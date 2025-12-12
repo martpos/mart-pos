@@ -3,15 +3,72 @@ import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { absoluteUrl, constructMetadata } from "@/lib/utils";
+import { Metadata } from "next";
+import { getSiteConfig } from "@/lib/get-site-config";
+import initTranslations from "@/i18n";
 
-export const metadata = {
-  title: "Planes mensuales | Mart POS",
-  description:
-    "Planes mensuales de Mart POS para tiendas y supermercados. Paga mes a mes sin contratos ni permanencia.",
-  alternates: {
-    canonical: "/pricing/monthly",
-  },
+type Props = {
+  params: Promise<{ lang: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const isEs = lang === "es";
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["metadata"]);
+
+  const baseUrl = siteConfig.url;
+  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+
+  const metadata = constructMetadata({
+    title: t("pricing_monthly.title"),
+    image: absoluteUrl(`/${lang}/og?title=${t("pricing_monthly.title")}`, lang),
+    lang,
+  });
+
+  return {
+    ...metadata,
+    alternates: {
+      canonical: `${baseUrl}/en`,
+      languages: {
+        en: `${baseUrl}/es`,
+        es: `${baseUrl}/es`,
+      },
+    },
+    icons: "/favicon.ico",
+    openGraph: {
+      title: t("pricing_monthly.ogTitle"),
+      description: t("pricing_monthly.ogDescription"),
+      url: fullUrl,
+      siteName: "Mart POS",
+      images: [
+        {
+          url: absoluteUrl(
+            `/${lang}/og?title=${t("pricing_monthly.ogTitle")}`,
+            lang
+          ),
+          width: 1200,
+          height: 630,
+          alt: "Mart POS - Dashboard view",
+        },
+      ],
+      locale: isEs ? "es_ES" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("pricing_monthly.twitterTitle"),
+      description: t("pricing_monthly.twitterDescription"),
+      images: [
+        absoluteUrl(
+          `/${lang}/og?title=${t("pricing_monthly.twitterTitle")}`,
+          lang
+        ),
+      ],
+    },
+  };
+}
 
 export default function MonthlyPage() {
   return (

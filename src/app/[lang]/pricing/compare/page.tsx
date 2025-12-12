@@ -11,21 +11,74 @@ import {
 import { basePlans } from "@/data/plans";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { absoluteUrl, constructMetadata } from "@/lib/utils";
+import { Metadata } from "next";
+import { getSiteConfig } from "@/lib/get-site-config";
+import initTranslations from "@/i18n";
 
 interface Props {
   params: Promise<{
     lang: string;
   }>;
 }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const isEs = lang === "es";
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["metadata"]);
 
-export const metadata = {
-  title: "Comparación de planes | Mart POS",
-  description:
-    "Compara los planes de Mart POS y elige el mejor sistema POS para tu tienda, minimarket o supermercado.",
-  alternates: {
-    canonical: "/pricing/compare",
-  },
-};
+  const baseUrl = siteConfig.url;
+  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+
+  const metadata = constructMetadata({
+    title: t("pricing_compare.title"),
+    description: t("pricing_compare.description"),
+    image: absoluteUrl(`/${lang}/og?title=${t("pricing_compare.title")}`, lang),
+    lang,
+  });
+
+  return {
+    ...metadata,
+    alternates: {
+      canonical: `${baseUrl}/en`,
+      languages: {
+        en: `${baseUrl}/es`,
+        es: `${baseUrl}/es`,
+      },
+    },
+    icons: "/favicon.ico",
+    openGraph: {
+      title: t("pricing_compare.ogTitle"),
+      description: t("pricing_compare.ogDescription"),
+      url: fullUrl,
+      siteName: "Mart POS",
+      images: [
+        {
+          url: absoluteUrl(
+            `/${lang}/og?title=${t("pricing_compare.ogTitle")}`,
+            lang
+          ),
+          width: 1200,
+          height: 630,
+          alt: "Mart POS - Dashboard view",
+        },
+      ],
+      locale: isEs ? "es_ES" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("pricing_compare.twitterTitle"),
+      description: t("pricing_compare.twitterDescription"),
+      images: [
+        absoluteUrl(
+          `/${lang}/og?title=${t("pricing_compare.twitterTitle")}`,
+          lang
+        ),
+      ],
+    },
+  };
+}
 
 export default async function PricingComparisonPage({ params }: Props) {
   const { lang } = await params;

@@ -48,5 +48,37 @@
 
     "twitterTitle": "MPOS-Core – Printing connector for Mart POS",
     "twitterDescription": "Print receipts and invoices from Mart POS in seconds using MPOS-Core and your local USB printers."
+  },
+  "pricing": {
+    "title": "Plans & Pricing | Mart POS",
+    "description": "Explore Mart POS plans and pricing. Flexible monthly and annual plans for retail stores, minimarkets, and supermarkets. Start a 30-day free trial with no credit card required.",
+    "ogTitle": "Mart POS Plans & Pricing",
+    "ogDescription": "Choose the Mart POS plan that fits your business. Monthly and annual pricing with a 30-day free trial, no credit card required.",
+    "twitterTitle": "Mart POS Pricing",
+    "twitterDescription": "Flexible pricing for modern retail businesses. Try Mart POS free for 30 days — no credit card required."
+  },
+  "pricing_yearly": {
+    "title": "Annual Plans | Mart POS",
+    "description": "Save more with Mart POS annual plans. Get full access with discounted yearly pricing and start a 30-day free trial with no credit card required.",
+    "ogTitle": "Mart POS Annual Plans",
+    "ogDescription": "Choose Mart POS annual pricing and save long term. Full access, predictable costs, and a 30-day free trial.",
+    "twitterTitle": "Mart POS Annual Pricing",
+    "twitterDescription": "Save with Mart POS annual plans. Start a 30-day free trial — no credit card required."
+  },
+  "pricing_monthly": {
+    "title": "Monthly Plans | Mart POS",
+    "description": "Mart POS monthly plans for retail stores and supermarkets. Pay month to month with no long-term commitment and start a 30-day free trial — no credit card required.",
+    "ogTitle": "Mart POS Monthly Plans",
+    "ogDescription": "Start with Mart POS monthly pricing. Full access, flexible payments, and a 30-day free trial with no credit card required.",
+    "twitterTitle": "Mart POS Monthly Pricing",
+    "twitterDescription": "Flexible monthly pricing for modern retail businesses. Try Mart POS free for 30 days — no credit card required."
+  },
+  "pricing_compare": {
+    "title": "Compare Plans | Mart POS",
+    "description": "Compare Mart POS plans and choose the best point-of-sale system for your retail store, minimarket, or supermarket. Review features and limits.",
+    "ogTitle": "Compare Mart POS Plans",
+    "ogDescription": "See the differences between Mart POS plans and choose the right option based on your business needs.",
+    "twitterTitle": "Compare Mart POS Plans",
+    "twitterDescription": "Compare features and limits across Mart POS plans to find the best fit for your business."
   }
 }

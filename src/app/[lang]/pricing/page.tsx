@@ -3,21 +3,71 @@ import Image from "next/image";
 
 import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { absoluteUrl, cn, constructMetadata } from "@/lib/utils";
+import { Metadata } from "next";
+import { getSiteConfig } from "@/lib/get-site-config";
+import initTranslations from "@/i18n";
 
-export const metadata = {
-  title: "Planes y precios | Mart POS",
-  description:
-    "Conoce los planes y precios de Mart POS. Opciones mensuales y anuales para tiendas, minimarkets y supermercados. Prueba gratuita de 30 días sin tarjeta.",
-  alternates: {
-    canonical: "/pricing",
-  },
+type Props = {
+  params: Promise<{ lang: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const isEs = lang === "es";
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["metadata"]);
+
+  const baseUrl = siteConfig.url;
+  const fullUrl = isEs ? `${baseUrl}/es` : `${baseUrl}/en`;
+
+  const metadata = constructMetadata({
+    title: t("pricing.title"),
+    description: t("pricing.description"),
+    image: absoluteUrl(`/${lang}/og?title=${t("pricing.title")}`, lang),
+    lang,
+  });
+
+  return {
+    ...metadata,
+    alternates: {
+      canonical: `${baseUrl}/en`,
+      languages: {
+        en: `${baseUrl}/es`,
+        es: `${baseUrl}/es`,
+      },
+    },
+    icons: "/favicon.ico",
+    openGraph: {
+      title: t("pricing.ogTitle"),
+      description: t("pricing.ogDescription"),
+      url: fullUrl,
+      siteName: "Mart POS",
+      images: [
+        {
+          url: absoluteUrl(`/${lang}/og?title=${t("pricing.ogTitle")}`, lang),
+          width: 1200,
+          height: 630,
+          alt: "Mart POS - Dashboard view",
+        },
+      ],
+      locale: isEs ? "es_ES" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("pricing.twitterTitle"),
+      description: t("pricing.twitterDescription"),
+      images: [
+        absoluteUrl(`/${lang}/og?title=${t("pricing.twitterTitle")}`, lang),
+      ],
+    },
+  };
+}
 
 export default function PricingPage() {
   return (
     <>
-      {/* ================= HERO ================= */}
       <section
         id="pricing-hero"
         className="
@@ -62,10 +112,8 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* ================= FEATURE / IMAGE ================= */}
       <section className="relative bg-muted/30 py-24">
         <div className="container mx-auto px-6 max-w-6xl grid gap-12 md:grid-cols-2 items-center">
-          {/* TEXTO */}
           <div className="space-y-4">
             <h2 className="text-3xl font-semibold">
               Todo lo que tu tienda necesita para vender
@@ -78,7 +126,6 @@ export default function PricingPage() {
             </p>
           </div>
 
-          {/* IMAGEN */}
           <div className="relative rounded-xl overflow-hidden border bg-background shadow-sm">
             <Image
               src="/pos/dark/pos.png"
@@ -92,7 +139,6 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* ================= MONTHLY VS YEARLY ================= */}
       <Section
         subtitle="¿Plan mensual o plan anual?"
         description="Ambas opciones ofrecen acceso completo a Mart POS. La diferencia está en la forma de pago y el ahorro."
@@ -138,7 +184,6 @@ export default function PricingPage() {
         </div>
       </Section>
 
-      {/* ================= CTA FINAL ================= */}
       <Section
         subtitle="¿Aún no estás seguro?"
         description="Compara las funciones y límites de cada plan para tomar la mejor decisión para tu negocio."

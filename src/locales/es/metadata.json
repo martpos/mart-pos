@@ -48,5 +48,37 @@
 
     "twitterTitle": "MPOS-Core – Conector de impresión para Mart POS",
     "twitterDescription": "Imprime tickets y facturas desde Mart POS en segundos con MPOS-Core y tus impresoras USB locales."
+  },
+  "pricing": {
+    "title": "Planes y precios | Mart POS",
+    "description": "Conoce los planes y precios de Mart POS. Opciones mensuales y anuales para tiendas, minimarkets y supermercados. Prueba gratuita de 30 días sin tarjeta.",
+    "ogTitle": "Planes y precios de Mart POS",
+    "ogDescription": "Elige el plan de Mart POS que mejor se adapte a tu negocio. Planes mensuales y anuales con prueba gratuita de 30 días.",
+    "twitterTitle": "Planes y precios de Mart POS",
+    "twitterDescription": "Planes flexibles de Mart POS para tiendas y supermercados. Prueba gratis por 30 días, sin tarjeta."
+  },
+  "pricing_yearly": {
+    "title": "Planes anuales | Mart POS",
+    "description": "Planes anuales de Mart POS para tiendas, minimarkets y supermercados. Ahorra pagando por año y comienza con una prueba gratuita de 30 días sin tarjeta.",
+    "ogTitle": "Planes anuales de Mart POS",
+    "ogDescription": "Ahorra con los planes anuales de Mart POS. Acceso completo al sistema con prueba gratuita de 30 días y precios preferenciales.",
+    "twitterTitle": "Planes anuales Mart POS",
+    "twitterDescription": "Ahorra pagando por año con Mart POS. Planes anuales con prueba gratuita de 30 días sin tarjeta."
+  },
+  "pricing_monthly": {
+    "title": "Planes mensuales | Mart POS",
+    "description": "Planes mensuales de Mart POS para tiendas, minimarkets y supermercados. Paga mes a mes sin contratos y comienza con una prueba gratuita de 30 días sin tarjeta.",
+    "ogTitle": "Planes mensuales de Mart POS",
+    "ogDescription": "Comienza sin compromiso con los planes mensuales de Mart POS. Acceso completo al sistema y prueba gratuita de 30 días.",
+    "twitterTitle": "Planes mensuales Mart POS",
+    "twitterDescription": "Planes mensuales de Mart POS para tiendas y supermercados. Prueba gratis por 30 días, sin tarjeta."
+  },
+  "pricing_compare": {
+    "title": "Comparación de planes | Mart POS",
+    "description": "Compara los planes de Mart POS y elige el mejor sistema POS para tu tienda, minimarket o supermercado. Revisa funciones, límites y soporte.",
+    "ogTitle": "Comparación de planes de Mart POS",
+    "ogDescription": "Analiza las diferencias entre los planes de Mart POS y elige la opción ideal según el tamaño y las necesidades de tu negocio.",
+    "twitterTitle": "Comparar planes Mart POS",
+    "twitterDescription": "Compara funciones y límites de los planes de Mart POS y toma la mejor decisión para tu negocio."
   }
 }

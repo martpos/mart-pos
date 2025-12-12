@@ -45,11 +45,43 @@
   },
 
   "mpcore": {
-    "title": "MPOS-Core – Impresión local para tiendas en Colombia",
-    "description": "MPOS-Core permite a Mart POS imprimir tickets y facturas en impresoras USB locales. Rápido, seguro y perfecto para Supermercados y tiendas de barrio.",
-    "ogTitle": "MPOS-Core – Conexión con impresoras USB para Mart POS",
-    "ogDescription": "Conecta Mart POS con tus impresoras USB y habilita impresión local automática. Ideal para comercios en Colombia.",
-    "twitterTitle": "MPOS-Core – Conector de impresión para Mart POS Colombia",
-    "twitterDescription": "Imprime tickets y facturas desde Mart POS en segundos mediante MPOS-Core, el conector oficial para tiendas colombianas."
+    "title": "MPOS-Core | Impresión local para tiendas en Colombia",
+    "description": "MPOS-Core permite a Mart POS imprimir tickets y facturas en impresoras USB locales. Ideal para supermercados, tiendas de barrio y negocios retail en Colombia.",
+    "ogTitle": "MPOS-Core – Impresión local para Mart POS en Colombia",
+    "ogDescription": "Conecta Mart POS con impresoras USB y habilita impresión local rápida y confiable. Pensado para el comercio colombiano.",
+    "twitterTitle": "MPOS-Core | Impresión local para Mart POS Colombia",
+    "twitterDescription": "Imprime tickets y facturas desde Mart POS con MPOS-Core, el conector de impresión local ideal para tiendas en Colombia."
+  },
+  "pricing": {
+    "title": "Planes y precios en Colombia | Mart POS",
+    "description": "Descubre los planes y precios de Mart POS en Colombia. Planes en pesos colombianos (COP), pagos mensuales o anuales y prueba gratuita de 30 días sin tarjeta.",
+    "ogTitle": "Planes y precios de Mart POS en Colombia",
+    "ogDescription": "Sistema POS para tiendas en Colombia con precios en COP. Planes mensuales y anuales con prueba gratuita de 30 días.",
+    "twitterTitle": "Precios Mart POS Colombia",
+    "twitterDescription": "Planes de Mart POS en pesos colombianos. Prueba gratis 30 días sin tarjeta y elige pago mensual o anual."
+  },
+  "pricing_yearly": {
+    "title": "Planes anuales en Colombia | Mart POS",
+    "description": "Planes anuales de Mart POS en Colombia con precios en pesos colombianos (COP). Ahorra pagando por año y prueba el sistema gratis por 30 días sin tarjeta.",
+    "ogTitle": "Planes anuales Mart POS Colombia",
+    "ogDescription": "Sistema POS para tiendas en Colombia con planes anuales en COP. Ahorra pagando por año y comienza con una prueba gratuita de 30 días.",
+    "twitterTitle": "Planes anuales Mart POS Colombia",
+    "twitterDescription": "Planes anuales de Mart POS en pesos colombianos. Ahorra a largo plazo y prueba gratis por 30 días sin tarjeta."
+  },
+  "pricing_monthly": {
+    "title": "Planes mensuales en Colombia | Mart POS",
+    "description": "Planes mensuales de Mart POS en Colombia con precios en pesos colombianos (COP). Paga mes a mes y prueba el sistema gratis por 30 días sin tarjeta.",
+    "ogTitle": "Planes mensuales Mart POS Colombia",
+    "ogDescription": "Sistema POS para tiendas en Colombia con planes mensuales en COP. Prueba gratuita de 30 días y pago mes a mes.",
+    "twitterTitle": "Planes mensuales Mart POS Colombia",
+    "twitterDescription": "Planes mensuales de Mart POS en pesos colombianos. Prueba gratis 30 días sin tarjeta y paga mes a mes."
+  },
+  "pricing_compare": {
+    "title": "Comparación de planes en Colombia | Mart POS",
+    "description": "Compara los planes de Mart POS en Colombia y elige el sistema POS ideal para tu tienda, minimarket o supermercado. Precios en COP y funciones claras.",
+    "ogTitle": "Comparación de planes Mart POS Colombia",
+    "ogDescription": "Sistema POS para tiendas en Colombia. Compara planes, funciones y límites antes de elegir el plan adecuado para tu negocio.",
+    "twitterTitle": "Comparar planes Mart POS Colombia",
+    "twitterDescription": "Compara los planes de Mart POS en Colombia y elige el POS que mejor se adapte a tu negocio."
   }
 }
