@@ -182,191 +182,189 @@ export default function Features({
   return (
     <section ref={ref} id="features">
       <div className="container">
-        <div className="max-w-6xl mx-auto ">
-          <div className="">
-            <div
-              className={`hidden md:flex order-1 md:order-[0]  ${
-                ltr ? "md:order-2 md:justify-end" : "justify-start"
-              }`}
-            >
-              <Accordion.Root
-                className="grid md:grid-cols-4 gap-x-10 py-8"
-                type="single"
-                defaultValue={`item-${currentIndex}`}
-                value={`item-${currentIndex}`}
-                onValueChange={(value) =>
-                  setCurrentIndex(Number(value.split("-")[1]))
-                }
-              >
-                {data.map((item, index) => (
-                  <AccordionItem
-                    key={item.id}
-                    className="relative mb-8"
-                    value={`item-${index}`}
-                  >
-                    {linePosition === "left" || linePosition === "right" ? (
-                      <div
-                        className={`absolute bottom-0 top-0 h-full w-0.5 overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30 ${
-                          linePosition === "right"
-                            ? "left-auto right-0"
-                            : "left-0 right-auto"
-                        }`}
-                      >
-                        <div
-                          className={`absolute left-0 top-0 w-full ${
-                            currentIndex === index ? "h-full" : "h-0"
-                          } origin-top bg-primary transition-all ease-linear dark:bg-white`}
-                          style={{
-                            transitionDuration:
-                              currentIndex === index
-                                ? `${collapseDelay}ms`
-                                : "0s",
-                          }}
-                        ></div>
-                      </div>
-                    ) : null}
-
-                    {linePosition === "top" || linePosition === "bottom" ? (
-                      <div
-                        className={`absolute left-0 right-0 w-full h-0.5 overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30 ${
-                          linePosition === "bottom" ? "bottom-0" : "top-0"
-                        }`}
-                      >
-                        <div
-                          className={`absolute left-0 ${
-                            linePosition === "bottom" ? "bottom-0" : "top-0"
-                          } h-full ${
-                            currentIndex === index ? "w-full" : "w-0"
-                          } origin-left bg-primary transition-all ease-linear dark:bg-white`}
-                          style={{
-                            transitionDuration:
-                              currentIndex === index
-                                ? `${collapseDelay}ms`
-                                : "0s",
-                          }}
-                        ></div>
-                      </div>
-                    ) : null}
-
-                    <AccordionTrigger className="rounded-lg overflow-hidden py-5">
-                      <div
-                        key={index}
-                        className="h-full min-h-[200px] flex flex-col items-center justify-between p-5 transition-colors hover:bg-muted/20"
-                      >
-                        <div className="flex flex-col items-center gap-2">
-                          <item.icon className="size-4" />
-                          <h3 className="text-sm text-center font-medium">
-                            {item.title}
-                          </h3>
-                        </div>
-                        <p className="text-muted-foreground text-sm">
-                          {item.content}
-                        </p>
-                      </div>
-                    </AccordionTrigger>
-                  </AccordionItem>
-                ))}
-              </Accordion.Root>
-            </div>
-            <div
-              className={`w-auto overflow-hidden relative rounded-lg ${
-                ltr && "md:order-1"
-              }`}
-            >
-              <AspectRatio ratio={16 / 9} className="rounded-lg">
-                {data[currentIndex]?.image ? (
-                  <div
-                    key={currentIndex}
-                    className="relative overflow-hidden rounded-xl w-full"
-                  >
-                    <motion.img
-                      alt="feature"
-                      src={`/pos/dark/${data[currentIndex].image}`}
-                      className={cn(
-                        "hidden dark:block object-cover [object-position:0px_-1px] z-10 aspect-auto h-full w-full relative border rounded-lg shadow-lg",
-                        data[currentIndex].className
-                      )}
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      width={1203}
-                      height={753}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.25, ease: "easeOut" }}
-                    />
-                    <motion.img
-                      key={currentIndex}
-                      src={`/pos/light/${data[currentIndex].image}`}
-                      alt="feature"
-                      className={cn(
-                        "dark:hidden object-cover [object-position:0px_-1px] aspect-auto h-full w-full relative border rounded-lg shadow-lg",
-                        data[currentIndex].className
-                      )}
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      width={1203}
-                      height={753}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.25, ease: "easeOut" }}
-                    />
-                  </div>
-                ) : data[currentIndex]?.video ? (
-                  <video
-                    preload="auto"
-                    src={data[currentIndex].video}
-                    className="aspect-auto h-full w-full rounded-lg object-cover border shadow-lg"
-                    autoPlay
-                    loop
-                    muted
-                  />
-                ) : (
-                  <div className="aspect-auto h-full w-full rounded-xl border border-neutral-300/50 bg-gray-200 p-1 min-h-[600px]"></div>
-                )}
-              </AspectRatio>
-              <BorderBeam
-                size={400}
-                duration={12}
-                delay={9}
-                borderWidth={1.5}
-                colorFrom="hsl(var(--primary))"
-                colorTo="hsl(var(--primary)/0)"
-              />
-            </div>
-
-            <ul
-              ref={carouselRef}
-              className="flex h-full snap-x flex-nowrap overflow-x-auto py-10 [-ms-overflow-style:none] [-webkit-mask-image:linear-gradient(90deg,transparent,black_20%,white_80%,transparent)] [mask-image:linear-gradient(90deg,transparent,black_20%,white_80%,transparent)] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden snap-mandatory"
-              style={{
-                padding: "50px calc(50%)",
-              }}
+        <div className="max-w-6xl mx-auto">
+          <div
+            className={`hidden md:flex order-1 md:order-[0]  ${
+              ltr ? "md:order-2 md:justify-end" : "justify-start"
+            }`}
+          >
+            <Accordion.Root
+              className="grid md:grid-cols-4 gap-x-10 py-8"
+              type="single"
+              defaultValue={`item-${currentIndex}`}
+              value={`item-${currentIndex}`}
+              onValueChange={(value) =>
+                setCurrentIndex(Number(value.split("-")[1]))
+              }
             >
               {data.map((item, index) => (
-                <div
+                <AccordionItem
                   key={item.id}
-                  className="card relative mr-8 grid h-full max-w-60 shrink-0 items-start justify-center py-4 last:mr-0"
-                  onClick={() => setCurrentIndex(index)}
-                  style={{
-                    scrollSnapAlign: "center",
-                  }}
+                  className="relative mb-8"
+                  value={`item-${index}`}
                 >
-                  <div className="absolute bottom-0 left-0 right-auto top-0 h-0.5 w-full overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30">
+                  {linePosition === "left" || linePosition === "right" ? (
                     <div
-                      className={`absolute left-0 top-0 h-full ${
-                        currentIndex === index ? "w-full" : "w-0"
-                      } origin-top bg-primary transition-all ease-linear dark:bg-white`}
-                      style={{
-                        transitionDuration:
-                          currentIndex === index ? `${collapseDelay}ms` : "0s",
-                      }}
-                    ></div>
-                  </div>
-                  <h2 className="text-xl font-bold">{item.title}</h2>
-                  <p className="mx-0 max-w-sm text-balance text-sm">
-                    {item.content}
-                  </p>
-                </div>
+                      className={`absolute bottom-0 top-0 h-full w-0.5 overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30 ${
+                        linePosition === "right"
+                          ? "left-auto right-0"
+                          : "left-0 right-auto"
+                      }`}
+                    >
+                      <div
+                        className={`absolute left-0 top-0 w-full ${
+                          currentIndex === index ? "h-full" : "h-0"
+                        } origin-top bg-primary transition-all ease-linear dark:bg-white`}
+                        style={{
+                          transitionDuration:
+                            currentIndex === index
+                              ? `${collapseDelay}ms`
+                              : "0s",
+                        }}
+                      ></div>
+                    </div>
+                  ) : null}
+
+                  {linePosition === "top" || linePosition === "bottom" ? (
+                    <div
+                      className={`absolute left-0 right-0 w-full h-0.5 overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30 ${
+                        linePosition === "bottom" ? "bottom-0" : "top-0"
+                      }`}
+                    >
+                      <div
+                        className={`absolute left-0 ${
+                          linePosition === "bottom" ? "bottom-0" : "top-0"
+                        } h-full ${
+                          currentIndex === index ? "w-full" : "w-0"
+                        } origin-left bg-primary transition-all ease-linear dark:bg-white`}
+                        style={{
+                          transitionDuration:
+                            currentIndex === index
+                              ? `${collapseDelay}ms`
+                              : "0s",
+                        }}
+                      ></div>
+                    </div>
+                  ) : null}
+
+                  <AccordionTrigger className="rounded-lg overflow-hidden py-5">
+                    <div
+                      key={index}
+                      className="h-full min-h-[200px] flex flex-col items-center justify-between p-5 transition-colors hover:bg-muted/20"
+                    >
+                      <div className="flex flex-col items-center gap-2">
+                        <item.icon className="size-4" />
+                        <h3 className="text-sm text-center font-medium">
+                          {item.title}
+                        </h3>
+                      </div>
+                      <p className="text-muted-foreground text-sm">
+                        {item.content}
+                      </p>
+                    </div>
+                  </AccordionTrigger>
+                </AccordionItem>
               ))}
-            </ul>
+            </Accordion.Root>
           </div>
+          <div
+            className={`w-auto overflow-hidden relative rounded-lg ${
+              ltr && "md:order-1"
+            }`}
+          >
+            <AspectRatio ratio={16 / 9} className="rounded-lg">
+              {data[currentIndex]?.image ? (
+                <div
+                  key={currentIndex}
+                  className="relative overflow-hidden rounded-xl w-full"
+                >
+                  <motion.img
+                    alt="feature"
+                    src={`/pos/dark/${data[currentIndex].image}`}
+                    className={cn(
+                      "hidden dark:block object-cover [object-position:0px_-1px] z-10 aspect-auto h-full w-full relative border rounded-lg shadow-lg",
+                      data[currentIndex].className
+                    )}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    width={1203}
+                    height={753}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  />
+                  <motion.img
+                    key={currentIndex}
+                    src={`/pos/light/${data[currentIndex].image}`}
+                    alt="feature"
+                    className={cn(
+                      "dark:hidden object-cover [object-position:0px_-1px] aspect-auto h-full w-full relative border rounded-lg shadow-lg",
+                      data[currentIndex].className
+                    )}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    width={1203}
+                    height={753}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  />
+                </div>
+              ) : data[currentIndex]?.video ? (
+                <video
+                  preload="auto"
+                  src={data[currentIndex].video}
+                  className="aspect-auto h-full w-full rounded-lg object-cover border shadow-lg"
+                  autoPlay
+                  loop
+                  muted
+                />
+              ) : (
+                <div className="aspect-auto h-full w-full rounded-xl border border-neutral-300/50 bg-gray-200 p-1 min-h-[600px]"></div>
+              )}
+            </AspectRatio>
+            <BorderBeam
+              size={400}
+              duration={12}
+              delay={9}
+              borderWidth={1.5}
+              colorFrom="hsl(var(--primary))"
+              colorTo="hsl(var(--primary)/0)"
+            />
+          </div>
+
+          <ul
+            ref={carouselRef}
+            className="flex h-full snap-x flex-nowrap overflow-x-auto py-10 [-ms-overflow-style:none] [-webkit-mask-image:linear-gradient(90deg,transparent,black_20%,white_80%,transparent)] [mask-image:linear-gradient(90deg,transparent,black_20%,white_80%,transparent)] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden snap-mandatory"
+            style={{
+              padding: "50px calc(50%)",
+            }}
+          >
+            {data.map((item, index) => (
+              <div
+                key={item.id}
+                className="card relative mr-8 grid h-full max-w-60 shrink-0 items-start justify-center py-4 last:mr-0"
+                onClick={() => setCurrentIndex(index)}
+                style={{
+                  scrollSnapAlign: "center",
+                }}
+              >
+                <div className="absolute bottom-0 left-0 right-auto top-0 h-0.5 w-full overflow-hidden rounded-lg bg-neutral-300/50 dark:bg-neutral-300/30">
+                  <div
+                    className={`absolute left-0 top-0 h-full ${
+                      currentIndex === index ? "w-full" : "w-0"
+                    } origin-top bg-primary transition-all ease-linear dark:bg-white`}
+                    style={{
+                      transitionDuration:
+                        currentIndex === index ? `${collapseDelay}ms` : "0s",
+                    }}
+                  ></div>
+                </div>
+                <h2 className="text-xl font-bold">{item.title}</h2>
+                <p className="mx-0 max-w-sm text-balance text-sm">
+                  {item.content}
+                </p>
+              </div>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

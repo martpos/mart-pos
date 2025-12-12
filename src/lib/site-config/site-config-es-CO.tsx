@@ -3,7 +3,7 @@ import { Icons } from "@/components/icons";
 export const siteConfig = {
   name: "Mart POS",
   description:
-    "El punto de venta moderno para tiendas en Colombia. Simple, rápido y listo para usar desde cualquier navegador. Ideal para minimarkets, tiendas de barrio y pequeños supermercados.",
+    "El punto de venta moderno para tiendas en Colombia. Simple, rápido y listo para usar desde cualquier navegador. Ideal para Supermercados, tiendas de barrio y pequeños supermercados.",
   url:
     process.env.NODE_ENV === "production"
       ? "https://martpos.app"
@@ -21,7 +21,7 @@ export const siteConfig = {
     "Facturación electrónica DIAN",
     "POS moderno",
     "POS multi tienda",
-    "Minimarkets Colombia",
+    "Supermercados Colombia",
   ],
   links: {
     email: "contact@martpos.app",
@@ -43,7 +43,7 @@ export const siteConfig = {
             href: "#",
             title: "Ventas rápidas",
             description:
-              "Busca, escanea, cobra y genera comprobantes con QR al instante. Ideal para minimarkets y tiendas de barrio.",
+              "Busca, escanea, cobra y genera comprobantes con QR al instante. Ideal para Supermercados y tiendas de barrio.",
           },
           {
             href: "#",
@@ -111,7 +111,7 @@ export const siteConfig = {
         <span>
           Es un sistema de punto de venta moderno en la nube diseñado para
           tiendas en Colombia. Te permite vender, controlar inventario y
-          administrar minimarkets, tiendas de barrio y pequeños supermercados
+          administrar Supermercados, tiendas de barrio y pequeños supermercados
           desde cualquier dispositivo, sin instalaciones ni equipos especiales.
         </span>
       ),
@@ -132,7 +132,7 @@ export const siteConfig = {
       question: "¿Qué tipo de negocios usan Mart POS?",
       answer: (
         <span>
-          Minimarkets, tiendas de barrio, supermercados pequeños, papelerías,
+          Supermercados, tiendas de barrio, supermercados pequeños, papelerías,
           ferreterías, farmacias, tiendas de ropa, panaderías y cualquier
           negocio que venda productos físicos en Colombia.
         </span>

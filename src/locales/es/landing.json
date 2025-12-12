@@ -7,7 +7,7 @@
     },
     "description": "Un POS moderno para gestionar ventas e inventario en tiempo real. Rápido, intuitivo y sencillo de usar.",
     "buttons": {
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "login": "Iniciar sesión"
     },
     "form": {
@@ -134,7 +134,7 @@
       "getStarted": "Comenzar",
       "manageTrial": "Administrar prueba",
       "goToBilling": "Ir a facturación",
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "upgrade": "Actualizar plan",
       "contactUs": "Contactanos"
     },
@@ -181,7 +181,7 @@
     "subtitle": "Comienza gratis por 30 dias",
     "description": "Sin tarjetas, sin instalaciones, sin complicaciones.",
     "buttons": {
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "login": "Iniciar sesión"
     }
   },

@@ -126,7 +126,7 @@ export const siteConfig = {
       question: "¿Qué tipo de negocios usan Mart POS?",
       answer: (
         <span>
-          Tiendas de barrio, minimarkets, ropa, papelerías, ferreterías,
+          Tiendas de barrio, Supermercados, ropa, papelerías, ferreterías,
           farmacias, panaderías y cualquier negocio que venda productos físicos.
         </span>
       ),

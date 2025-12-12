@@ -63,11 +63,9 @@ export default async function Home({
         <Solution />
         <HowItWorks />
         <Features />
-
         <Suspense fallback={<>cargandos</>}>
           <PricingSection />
         </Suspense>
-
         <FAQ lang={lang} />
         <BlogSection lang={lang} />
         <CTA />

@@ -2,12 +2,12 @@
   "hero": {
     "pill": { "text": "Presentamos Mart POS Colombia" },
     "titles": {
-      "line1": "Sistema POS para Minimarkets y Tiendas",
+      "line1": "Sistema POS para Supermercados y Tiendas",
       "line2": "Rápido, moderno y fácil de usar"
     },
-    "description": "El POS en la nube diseñado para minimarkets, tiendas de barrio y pequeños supermercados en Colombia. Gestiona ventas e inventario en tiempo real, de forma rápida e intuitiva.",
+    "description": "El POS en la nube diseñado para Supermercados, tiendas de barrio y pequeños supermercados en Colombia. Gestiona ventas e inventario en tiempo real, de forma rápida e intuitiva.",
     "buttons": {
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "login": "Iniciar sesión"
     },
     "form": {
@@ -28,7 +28,7 @@
   "problem": {
     "title": "Los POS tradicionales ya no funcionan para las tiendas de Colombia",
     "subtitle": "Demasiado complejos, lentos o difíciles de usar",
-    "description": "Muchos sistemas POS están hechos para restaurantes o negocios que no son como los minimarkets y tiendas colombianas. Mart POS está diseñado exclusivamente para tiendas pequeñas, medianas y supermercados locales que necesitan algo claro, ágil y fácil de usar.",
+    "description": "Muchos sistemas POS están hechos para restaurantes o negocios que no son como los Supermercados y tiendas colombianas. Mart POS está diseñado exclusivamente para tiendas pequeñas, medianas y supermercados locales que necesitan algo claro, ágil y fácil de usar.",
     "problems": [
       {
         "title": "Instalaciones complicadas",
@@ -47,7 +47,7 @@
 
   "solution": {
     "title": "Todo lo que tu tienda necesita para operar bien",
-    "subtitle": "Simple, claro y hecho para minimarkets y tiendas colombianas",
+    "subtitle": "Simple, claro y hecho para Supermercados y tiendas colombianas",
     "description": "Desde el primer día tendrás control total de tus ventas, inventario, empleados y cajas. Todo sincronizado automáticamente, sin instalaciones ni complicaciones.",
     "features": [
       {
@@ -113,7 +113,7 @@
 
   "pricing": {
     "title": "Planes y precios",
-    "subtitle": "Para tiendas pequeñas, medianas y minimarkets en Colombia",
+    "subtitle": "Para tiendas pequeñas, medianas y Supermercados en Colombia",
     "toggle": {
       "monthly": "Mensual",
       "yearly": "Anual 20% OFF"
@@ -134,7 +134,7 @@
       "getStarted": "Comenzar",
       "manageTrial": "Administrar prueba",
       "goToBilling": "Ir a facturación",
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "upgrade": "Actualizar plan",
       "contactUs": "Contactanos"
     },
@@ -181,7 +181,7 @@
     "subtitle": "Comienza gratis por 30 días",
     "description": "Sin tarjetas, sin instalaciones, sin complicaciones. Ideal para tiendas colombianas.",
     "buttons": {
-      "startTrial": "Iniciar prueba gratuita",
+      "startTrial": "Comenzar gratis",
       "login": "Iniciar sesión"
     }
   },
@@ -189,7 +189,7 @@
   "faq": {
     "title": "Preguntas frecuentes",
     "subtitle": "Todo lo que necesitas saber sobre Mart POS Colombia",
-    "description": "Te ayudamos con las dudas más comunes para tiendas y minimarkets.",
+    "description": "Te ayudamos con las dudas más comunes para tiendas y Supermercados.",
     "contact": "Si necesitas soporte, contáctanos en",
     "footer": {
       "text": "¿No encontraste lo que buscas?",

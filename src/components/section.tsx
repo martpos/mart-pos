@@ -27,12 +27,12 @@ export default function Section({
               </h2>
             )}
             {subtitle && (
-              <h3 className="mx-auto mt-4 max-w-xs text-3xl font-semibold sm:max-w-none sm:text-4xl md:text-5xl md:max-w-5xl">
+              <h3 className="mx-auto text-balance mt-4 max-w-xs text-3xl font-semibold sm:max-w-none sm:text-4xl md:text-5xl md:max-w-5xl">
                 {subtitle}
               </h3>
             )}
             {description && (
-              <p className="mt-6 text-lg leading-8 text-muted-foreground max-w-2xl mx-auto">
+              <p className="mt-6 text-lg text-balance leading-8 text-muted-foreground max-w-2xl mx-auto">
                 {description}
               </p>
             )}
