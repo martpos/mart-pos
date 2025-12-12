@@ -5,18 +5,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://martpos.app";
   const now = new Date();
 
-  // BLOG (puede no existir en todos los idiomas)
   const postsEn = await getBlogPosts("en");
   const postsEs = await getBlogPosts("es");
   const postsEsCO = await getBlogPosts("es-CO");
 
   /* =========================
-     BASE PAGES
+     HOME
   ========================= */
   const basePages: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/en`, lastModified: now },
     { url: `${baseUrl}/es`, lastModified: now },
     { url: `${baseUrl}/es-CO`, lastModified: now },
+  ];
+
+  /* =========================
+     GLOBAL PAGES (ALL LANGS)
+  ========================= */
+  const globalSlugs = [
+    "pricing",
+    "pricing/monthly",
+    "pricing/yearly",
+    "pricing/compare",
+    "mpos-core",
+    "login",
+  ];
+
+  const globalRoutes: MetadataRoute.Sitemap = globalSlugs.flatMap((slug) => [
+    { url: `${baseUrl}/en/${slug}`, lastModified: now },
+    { url: `${baseUrl}/es/${slug}`, lastModified: now },
+    { url: `${baseUrl}/es-CO/${slug}`, lastModified: now },
+  ]);
+
+  /* =========================
+     COLOMBIA-ONLY PAGES
+  ========================= */
+  const colombiaRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/es-CO/facturacion-electronica-dian`,
       lastModified: now,
@@ -24,26 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   /* =========================
-     PRICING + MARKETING
-  ========================= */
-  const marketingSlugs = [
-    "pricing",
-    "pricing/monthly",
-    "pricing/yearly",
-    "pricing/compare",
-    "mpos-core",
-  ];
-
-  const marketingRoutes: MetadataRoute.Sitemap = marketingSlugs.flatMap(
-    (slug) => [
-      { url: `${baseUrl}/en/${slug}`, lastModified: now },
-      { url: `${baseUrl}/es/${slug}`, lastModified: now },
-      { url: `${baseUrl}/es-CO/${slug}`, lastModified: now },
-    ]
-  );
-
-  /* =========================
-     LEGAL
+     LEGAL (ALL LANGS)
   ========================= */
   const legalSlugs = ["privacy-policy", "terms", "cookies"];
 
@@ -54,39 +58,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   /* =========================
-     AUTH (noindex pages)
-  ========================= */
-  const authSlugs = ["login"];
-
-  const authRoutes: MetadataRoute.Sitemap = authSlugs.flatMap((slug) => [
-    { url: `${baseUrl}/en/${slug}`, lastModified: now },
-    { url: `${baseUrl}/es/${slug}`, lastModified: now },
-    { url: `${baseUrl}/es-CO/${slug}`, lastModified: now },
-  ]);
-
-  /* =========================
-     BLOG
+     BLOG (ONLY WHERE EXISTS)
   ========================= */
   const blogRoutes: MetadataRoute.Sitemap = [
-    ...postsEn.map((post) => ({
-      url: `${baseUrl}/en/blog/${post.slug}`,
+    ...postsEn.map((p) => ({
+      url: `${baseUrl}/en/blog/${p.slug}`,
       lastModified: now,
     })),
-    ...postsEs.map((post) => ({
-      url: `${baseUrl}/es/blog/${post.slug}`,
+    ...postsEs.map((p) => ({
+      url: `${baseUrl}/es/blog/${p.slug}`,
       lastModified: now,
     })),
-    ...postsEsCO.map((post) => ({
-      url: `${baseUrl}/es-CO/blog/${post.slug}`,
+    ...postsEsCO.map((p) => ({
+      url: `${baseUrl}/es-CO/blog/${p.slug}`,
       lastModified: now,
     })),
   ];
 
   return [
     ...basePages,
-    ...marketingRoutes,
+    ...globalRoutes,
+    ...colombiaRoutes,
     ...legalRoutes,
-    ...authRoutes,
     ...blogRoutes,
   ];
 }
