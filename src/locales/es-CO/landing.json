@@ -26,9 +26,9 @@
   },
 
   "problem": {
-    "title": "Los POS tradicionales ya no funcionan para las tiendas de Colombia",
-    "subtitle": "Demasiado complejos, lentos o difíciles de usar",
-    "description": "Muchos sistemas POS están hechos para restaurantes o negocios que no son como los Supermercados y tiendas colombianas. Mart POS está diseñado exclusivamente para tiendas pequeñas, medianas y supermercados locales que necesitan algo claro, ágil y fácil de usar.",
+    "title": "Demasiado complejos, lentos o difíciles de usar",
+    "subtitle": "Los POS tradicionales ya no funcionan para las tiendas de Colombia",
+    "description": "Muchos sistemas POS están pensados para restaurantes o modelos que no se adaptan a las tiendas colombianas.",
     "problems": [
       {
         "title": "Instalaciones complicadas",
@@ -92,7 +92,7 @@
 
   "features": {
     "title": "Funciones principales",
-    "subtitle": "Lo esencial para operar tu minimarket o tienda en Colombia",
+    "subtitle": "Lo esencial para operar tu supermercado o tienda en Colombia",
     "0": {
       "title": "Inventario completo",
       "content": "Productos, categorías, ajustes de stock y movimientos registrados automáticamente para un mejor control."
@@ -112,7 +112,7 @@
   },
 
   "pricing": {
-    "title": "Planes y precios",
+    "title": "Planes y precios de Mart POS en Pesos Colombianos",
     "subtitle": "Para tiendas pequeñas, medianas y Supermercados en Colombia",
     "toggle": {
       "monthly": "Mensual",
@@ -169,7 +169,7 @@
     "title": "Opinión destacada",
     "subtitle": "Lo que dicen nuestros primeros usuarios en Colombia",
     "0": {
-      "quote": "Mart POS está siendo creado pensando en tiendas reales de Colombia: fácil de implementar, rápido para vender y lo suficientemente flexible para adaptarse a cualquier minimarket o tienda de barrio.",
+      "quote": "Mart POS está siendo creado pensando en tiendas reales de Colombia: fácil de implementar, rápido para vender y lo suficientemente flexible para adaptarse a cualquier supermercado o tienda de barrio.",
       "author": "Muy pronto",
       "role": "Primer usuario de Mart POS",
       "company": "Mart POS"

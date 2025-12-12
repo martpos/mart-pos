@@ -36,7 +36,7 @@ function HeroTitles() {
   const { t } = useTranslation("landing", { keyPrefix: "hero" });
 
   return (
-    <div className="flex w-full max-w-3xl justify-center items-center flex-col space-y-4 overflow-hidden">
+    <div className="flex w-full max-w-[818px] justify-center items-center flex-col space-y-4 overflow-hidden">
       <motion.h1
         className="text-4xl text-center font-semibold md:font-black leading-tight text-foreground  sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}

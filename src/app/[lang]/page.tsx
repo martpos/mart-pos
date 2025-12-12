@@ -50,12 +50,10 @@ export default async function Home({
 
       <Header />
 
-      <div className="max-w-3xl mx-auto w-full">
-        <RecommendedLanguageAlert
-          userLang={lang}
-          recommendedLang={recommendedLang}
-        />
-      </div>
+      <RecommendedLanguageAlert
+        userLang={lang}
+        recommendedLang={recommendedLang}
+      />
 
       <div className="overflow-x-hidden">
         <Hero />
@@ -64,7 +62,7 @@ export default async function Home({
         <HowItWorks />
         <Features />
         <Suspense fallback={<>cargandos</>}>
-          <PricingSection />
+          <PricingSection billing="monthly" />
         </Suspense>
         <FAQ lang={lang} />
         <BlogSection lang={lang} />

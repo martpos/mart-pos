@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BorderBeam } from "../ui/border-beam";
 import type { User } from "@supabase/supabase-js";
-import { useQueryState } from "nuqs";
 import { getPlans } from "@/lib/getPlans";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -33,19 +32,27 @@ interface SubscriptionData {
   trial_end: string | null;
 }
 
-export default function PricingSection() {
-  const [isMonthly, setIsMonthly] = useQueryState("monthly");
+interface PricingSectionProps {
+  billing: "monthly" | "yearly";
+  isSection?: boolean;
+}
+
+export default function PricingSection({
+  billing,
+  isSection = true,
+}: PricingSectionProps) {
+  const isMonthly = billing === "monthly";
+
   const [user, setUser] = useState<User | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionData | null>(
     null
   );
+
   const { isDesktop } = useWindowSize();
   const supabase = createClient();
   const router = useRouter();
   const { t, i18n } = useTranslation("landing");
   const locale = i18n.language;
-
-  const handleToggle = () => setIsMonthly(isMonthly === "true" ? null : "true");
 
   useEffect(() => {
     const fetchUserAndPlan = async () => {
@@ -59,6 +66,7 @@ export default function PricingSection() {
           })
           .select("*")
           .single();
+
         if (!error && subData) {
           setSubscription({
             plan_name: subData.plan_name,
@@ -69,6 +77,7 @@ export default function PricingSection() {
         }
       }
     };
+
     fetchUserAndPlan();
   }, [supabase]);
 
@@ -96,19 +105,12 @@ export default function PricingSection() {
     );
   };
 
-  // Regla exacta:
-  // es-CO → COP
-  // es → USD
-  // en → USD
   const isColombia = locale === "es-CO";
 
   const plans = getPlans()
     .filter((p) => p.name !== "free")
-    .filter(
-      (p) =>
-        isColombia
-          ? p.name.endsWith("_co") // mostrar solo planes COP
-          : !p.name.endsWith("_co") // mostrar solo USD
+    .filter((p) =>
+      isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co")
     );
 
   const getButtonText = (planId: string) => {
@@ -132,19 +134,26 @@ export default function PricingSection() {
     new Date(subscription.trial_end) > new Date();
 
   return (
-    <Section title={t("pricing.title")} subtitle={t("pricing.subtitle")}>
-      <div className="flex justify-center mb-10">
-        <span className="mr-2">{t("pricing.toggle.monthly")}</span>
+    <Section
+      title={isSection ? t("pricing.title") : undefined}
+      subtitle={isSection ? t("pricing.subtitle") : undefined}
+    >
+      {isSection && (
+        <div className="flex justify-center mb-10">
+          <span className="mr-2">{t("pricing.toggle.monthly")}</span>
 
-        <label className="relative inline-flex items-center cursor-pointer">
-          <Label>
-            <Switch checked={!isMonthly} onCheckedChange={handleToggle} />
+          <Label className="relative inline-flex items-center cursor-pointer">
+            <Switch
+              checked={!isMonthly}
+              onCheckedChange={() =>
+                router.push(isMonthly ? "/pricing/yearly" : "/pricing/monthly")
+              }
+            />
           </Label>
-        </label>
 
-        <span className="ml-2">{t("pricing.toggle.yearly")}</span>
-      </div>
-
+          <span className="ml-2">{t("pricing.toggle.yearly")}</span>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
         {plans.map((plan, index) => {
           const yearlyPrice = plan.yearly_price;

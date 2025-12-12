@@ -181,11 +181,43 @@ export const siteConfig = {
         </span>
       ),
     },
+    {
+      id: "faq-pricing-1",
+      question: "¿Mart POS tiene prueba gratuita?",
+      answer: (
+        <span>
+          Sí. Puedes iniciar una <strong>prueba gratuita de 30 días</strong> sin
+          necesidad de tarjeta de crédito. Durante la prueba tendrás acceso a
+          las funciones del plan seleccionado.
+        </span>
+      ),
+    },
+    {
+      id: "faq-pricing-2",
+      question: "¿Cuánto cuesta Mart POS?",
+      answer: (
+        <span>
+          Mart POS ofrece planes flexibles adaptados al tamaño de tu negocio.
+          Puedes pagar de forma mensual o ahorrar eligiendo un plan anual.
+        </span>
+      ),
+    },
+    {
+      id: "faq-pricing-3",
+      question: "¿Cuál es la diferencia entre plan mensual y anual?",
+      answer: (
+        <span>
+          El <strong>plan mensual</strong> te permite pagar mes a mes con mayor
+          flexibilidad. El <strong>plan anual</strong> ofrece un ahorro
+          significativo al pagar todo el año por adelantado.
+        </span>
+      ),
+    },
   ],
 
   footer: [
     {
-      title: "Product",
+      title: "Producto",
       links: [
         { href: "/", text: "POS", icon: <Icons.logo className="w-5!" /> },
         {
@@ -196,7 +228,16 @@ export const siteConfig = {
       ],
     },
     {
-      title: "Company",
+      title: "Precios",
+      links: [
+        { href: "/pricing", text: "Planes y precios" },
+        { href: "/pricing/monthly", text: "Planes mensuales" },
+        { href: "/pricing/yearly", text: "Planes anuales" },
+        { href: "/pricing/compare", text: "Comparar planes" },
+      ],
+    },
+    {
+      title: "Empresa",
       links: [{ href: "/blog", text: "Blog", icon: null }],
     },
   ],

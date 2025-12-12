@@ -181,6 +181,39 @@ export const siteConfig = {
         </span>
       ),
     },
+    {
+      id: "faq-pricing-1",
+      question: "Does Mart POS offer a free trial?",
+      answer: (
+        <span>
+          Yes. You can start a <strong>30-day free trial</strong> with no credit
+          card required. During the trial, you’ll have access to the features of
+          your selected plan.
+        </span>
+      ),
+    },
+    {
+      id: "faq-pricing-2",
+      question: "How much does Mart POS cost?",
+      answer: (
+        <span>
+          Mart POS offers flexible pricing plans based on your business size.
+          You can choose monthly billing or save money by selecting an annual
+          plan.
+        </span>
+      ),
+    },
+    {
+      id: "faq-pricing-3",
+      question: "What’s the difference between monthly and annual plans?",
+      answer: (
+        <span>
+          The <strong>monthly plan</strong> provides flexibility with
+          month-to-month payments. The <strong>annual plan</strong> offers
+          significant savings by paying for the full year upfront.
+        </span>
+      ),
+    },
   ],
 
   footer: [
@@ -195,6 +228,16 @@ export const siteConfig = {
         },
       ],
     },
+    {
+      title: "Pricing",
+      links: [
+        { href: "/pricing", text: "Plans & pricing" },
+        { href: "/pricing/monthly", text: "Monthly plans" },
+        { href: "/pricing/yearly", text: "Annual plans" },
+        { href: "/pricing/compare", text: "Compare plans" },
+      ],
+    },
+
     {
       title: "Company",
       links: [{ href: "/blog", text: "Blog", icon: null }],
