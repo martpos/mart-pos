@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const TOUR_STEP_IDS = {
-  STORES: "tour-stores",
+  STORES: "store-one",
 };
 
 export function StartTourStore({ store_id }: { store_id: string }) {
@@ -41,9 +41,5 @@ export function StartTourStore({ store_id }: { store_id: string }) {
     return () => clearTimeout(timer);
   }, [setSteps]);
 
-  return (
-    <div>
-      <TourAlertDialog isOpen={openTour} setIsOpen={setOpenTour} />
-    </div>
-  );
+  return <TourAlertDialog isOpen={openTour} setIsOpen={setOpenTour} />;
 }

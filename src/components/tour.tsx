@@ -278,7 +278,7 @@ export function TourProvider({
                 height: steps[currentStep]?.height || elementPosition.height,
               }}
               className={cn(
-                "z-[100] border-2 border-muted-foreground",
+                "z-[100] border-2 rounded-md border-muted-foreground",
                 className
               )}
             />
@@ -370,18 +370,47 @@ export function useTour() {
 export function TourAlertDialog({
   isOpen,
   setIsOpen,
+  title = "Welcome to the Tour",
+  description = "Take a quick tour to learn about the key features and functionality of this application.",
+  primaryButtonLabel = "Start Tour",
+  secondaryButtonLabel = "Skip Tour",
+  onPrimaryAction,
+  onSecondaryAction,
+  isRender = true,
 }: {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
+  title?: string;
+  description?: string;
+  primaryButtonLabel?: string;
+  secondaryButtonLabel?: string;
+  onPrimaryAction?: () => void;
+  onSecondaryAction?: () => void;
+  isRender?: boolean;
 }) {
   const { startTour, steps, isTourCompleted, currentStep } = useTour();
+
+  useEffect(() => {
+    if (!isRender) startTour();
+  }, [isRender]);
 
   if (isTourCompleted || steps.length === 0 || currentStep > -1) {
     return null;
   }
-  const handleSkip = async () => {
+
+  const handlePrimary = () => {
+    if (onPrimaryAction) return onPrimaryAction();
+    startTour();
+  };
+
+  const handleSecondary = () => {
+    if (onSecondaryAction) return onSecondaryAction();
     setIsOpen(false);
   };
+
+  if (!isRender) {
+    return null;
+  }
 
   return (
     <AlertDialog open={isOpen}>
@@ -414,20 +443,23 @@ export function TourAlertDialog({
               <Torus className="size-32 stroke-1 text-primary" />
             </motion.div>
           </div>
+
           <AlertDialogTitle className="text-center text-xl font-medium">
-            Welcome to the Tour
+            {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-muted-foreground mt-2 text-center text-sm">
-            Take a quick tour to learn about the key features and functionality
-            of this application.
+
+          <AlertDialogDescription className="text-muted-foreground mt-2 text-center text-sm text-balance">
+            {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
+
         <div className="mt-6 space-y-3">
-          <Button onClick={startTour} className="w-full">
-            Start Tour
+          <Button onClick={handlePrimary} className="w-full">
+            {primaryButtonLabel}
           </Button>
-          <Button onClick={handleSkip} variant="ghost" className="w-full">
-            Skip Tour
+
+          <Button onClick={handleSecondary} variant="ghost" className="w-full">
+            {secondaryButtonLabel}
           </Button>
         </div>
       </AlertDialogContent>

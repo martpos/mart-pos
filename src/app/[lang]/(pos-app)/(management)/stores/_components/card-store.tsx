@@ -9,7 +9,11 @@ import Link from "next/link";
 export function CardStore({ store, lang }: { store: any; lang: string }) {
   return (
     <Link href={`/${lang}/stores/${store.id}`}>
-      <Card key={store.id} className="group overflow-hidden border">
+      <Card
+        id="store-one"
+        key={store.id}
+        className="group overflow-hidden border"
+      >
         <CardContent className="flex flex-col items-center justify-between text-sm">
           <div className="flex w-full gap-4 items-center">
             {store.logo_url ? (
