@@ -5,20 +5,21 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/en/", "/es/", "/es-CO/"],
         disallow: [
-          "*/api*",
-          "*/error*",
-          "*/update-password*",
-          "*/settings*",
-          "*/pos*",
-          "*/search-invoice*",
-          "*/billing*",
-          "*/stores*",
+          "/api/",
+          "/error",
+          "/auth/",
+          "/update-password",
+          "/settings",
+          "/pos/",
+          "/stores/",
+          "/billing/",
+          "/search-invoice",
         ],
       },
     ],
-    host: "https://martpos.app/",
+
+    host: "https://martpos.app",
     sitemap: "https://martpos.app/sitemap.xml",
   };
 }
