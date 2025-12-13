@@ -16,12 +16,6 @@
       "name": "Nombre comercial",
       "name_ph": "Ej. Tienda El Buen Precio",
 
-      "legal_name": "Razón social",
-      "legal_name_ph": "Ej. Inversiones ABC S.A.S.",
-
-      "tax_id": "RUC / Tax ID",
-      "tax_id_ph": "Ej. 123456789-0",
-
       "address": "Dirección",
       "address_ph": "Ej. Calle 123 #45-67, Bogotá",
 
@@ -35,10 +29,7 @@
       "country_ph": "Ej. Colombia",
 
       "currency": "Moneda",
-      "currency_ph": "Ej. COP, USD, EUR",
-
-      "default_tax": "Impuesto por defecto (%)",
-      "default_tax_ph": "Ej. 19"
+      "currency_ph": "Ej. COP, USD, EUR"
     },
 
     "submit": "Guardar cambios",

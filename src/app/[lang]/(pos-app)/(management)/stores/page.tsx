@@ -16,7 +16,7 @@ export default async function StoresPage({
   const { data: stores, error: storesError } = await supabase
     .rpc("get_user_stores")
     .select(
-      "id, name, logo_url, is_active, created_at, currency_code, default_tax, address, phone, legal_name, tax_id, business_id, is_owner"
+      "id, name, logo_url, is_active, created_at, currency_code, address, phone, business_id, is_owner"
     );
 
   if (storesError) {

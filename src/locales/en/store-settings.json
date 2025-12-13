@@ -16,12 +16,6 @@
       "name": "Business name",
       "name_ph": "E.g. Good Price Store",
 
-      "legal_name": "Legal name",
-      "legal_name_ph": "E.g. ABC Investments LLC",
-
-      "tax_id": "RUC / Tax ID",
-      "tax_id_ph": "E.g. 123456789-0",
-
       "address": "Address",
       "address_ph": "E.g. 123 Main St, Bogotá",
 
@@ -35,10 +29,7 @@
       "country_ph": "E.g. Colombia",
 
       "currency": "Currency",
-      "currency_ph": "E.g. COP, USD, EUR",
-
-      "default_tax": "Default tax (%)",
-      "default_tax_ph": "E.g. 19"
+      "currency_ph": "E.g. COP, USD, EUR"
     },
 
     "submit": "Save changes",

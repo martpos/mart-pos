@@ -24,12 +24,9 @@ interface StoreNavProps {
     logo_url?: string | null;
     created_at: string;
     currency_code?: string | null;
-    default_tax?: number | null;
     address?: string | null;
     phone?: string | null;
-    legal_name?: string | null;
     current_user_role: "owner" | "admin" | "cashier";
-    tax_id?: string | null;
   };
 }
 

@@ -21,14 +21,11 @@ import { useRouter } from "next/navigation";
 
 const schema = z.object({
   name: z.string().min(2),
-  legal_name: z.string().optional(),
-  tax_id: z.string().optional(),
   address: z.string().optional(),
-  phone: z.string().optional(),
-  city: z.string().optional(),
   country: z.string().optional(),
+  city: z.string().optional(),
+  phone: z.string().optional(),
   currency_code: z.string().length(3),
-  default_tax: z.coerce.number().min(0),
 });
 
 type StoreForm = z.infer<typeof schema>;
@@ -45,14 +42,11 @@ export default function StoreSettingsCard({ store }: { store: any }) {
     resolver: zodResolver(schema),
     defaultValues: {
       name: store.name || "",
-      legal_name: store.legal_name || "",
-      tax_id: store.tax_id || "",
       address: store.address || "",
       phone: store.phone || "",
       city: store.city || "",
       country: store.country || "",
       currency_code: store.currency_code || "USD",
-      default_tax: store.default_tax || 0,
     },
   });
 
@@ -63,8 +57,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
       p_address: values.address,
       p_phone: values.phone,
       p_logo_url: store.logo_url,
-      p_legal_name: values.legal_name,
-      p_default_tax: values.default_tax,
       p_currency_code: values.currency_code,
     });
 
@@ -102,36 +94,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
                   <FormLabel>{t("fields.name")}</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder={t("fields.name_ph")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Razón social */}
-            <FormField
-              name="legal_name"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.legal_name")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t("fields.legal_name_ph")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Tax ID */}
-            <FormField
-              name="tax_id"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.tax_id")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t("fields.tax_id_ph")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -207,26 +169,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
                   <FormLabel>{t("fields.currency")}</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder={t("fields.currency_ph")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Impuesto */}
-            <FormField
-              name="default_tax"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.default_tax")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      {...field}
-                      placeholder={t("fields.default_tax_ph")}
-                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
