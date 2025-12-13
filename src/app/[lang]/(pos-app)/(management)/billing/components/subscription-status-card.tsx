@@ -79,7 +79,6 @@ export function SubscriptionStatusCard({
       <FreeCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
         locale={locale}
@@ -90,7 +89,6 @@ export function SubscriptionStatusCard({
       <CanceledCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
         locale={locale}
@@ -101,7 +99,6 @@ export function SubscriptionStatusCard({
       <ScheduledCancelCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
         locale={locale}
@@ -112,7 +109,6 @@ export function SubscriptionStatusCard({
       <PastDueCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
       />
@@ -122,7 +118,6 @@ export function SubscriptionStatusCard({
       <TrialCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
         locale={locale}
@@ -133,7 +128,6 @@ export function SubscriptionStatusCard({
       <ActiveCard
         subscription={{
           ...subscription,
-          plan_name: subscription.plan_name.replaceAll("_co", ""),
         }}
         t={t}
         locale={locale}
@@ -144,7 +138,6 @@ export function SubscriptionStatusCard({
     <FreeCard
       subscription={{
         ...subscription,
-        plan_name: subscription.plan_name.replaceAll("_co", ""),
       }}
       t={t}
       locale={locale}
@@ -181,7 +174,7 @@ function FreeCard({
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">
             {t("free.previous_plan", {
-              plan: subscription.last_plan_name,
+              plan: subscription.last_plan_name?.replaceAll("_co", ""),
               date: format(
                 new Date(subscription.last_canceled_at!),
                 "d MMM yyyy",
@@ -195,7 +188,9 @@ function FreeCard({
             className="bg-green-600 hover:bg-green-700 text-white w-fit"
           >
             <Link href={`/billing?plan=${subscription.last_plan_name}`}>
-              {t("free.reactivate", { plan: subscription.last_plan_name })}
+              {t("free.reactivate", {
+                plan: subscription.last_plan_name?.replaceAll("_co", ""),
+              })}
             </Link>
           </Button>
         </div>
@@ -282,7 +277,9 @@ function ActiveCard({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {t("active.description", { plan: subscription.plan_name })}
+        {t("active.description", {
+          plan: subscription.plan_name.replaceAll("_co", ""),
+        })}
       </p>
 
       {periodEnd && (
@@ -317,7 +314,10 @@ function ActiveCard({
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   {t("active.cancel_dialog.features.catalogs", {
-                    count: subscription.plan_name === "pro" ? "700" : "25 000",
+                    count:
+                      subscription.plan_name.replaceAll("_co", "") === "pro"
+                        ? "700"
+                        : "25 000",
                   })}
                 </li>
                 <li>{t("active.cancel_dialog.features.employees")}</li>
@@ -376,7 +376,7 @@ function ScheduledCancelCard({
       {cancelAt && (
         <p className="text-sm text-muted-foreground">
           {t("scheduled_cancel.description", {
-            plan: subscription.plan_name,
+            plan: subscription.plan_name.replaceAll("_co", ""),
             date: format(cancelAt, "d MMM yyyy", { locale }),
           })}
         </p>
@@ -411,7 +411,7 @@ function CanceledCard({
 
       <p className="text-sm text-muted-foreground">
         {t("canceled.current_plan", {
-          plan: subscription.plan_name || "Free",
+          plan: subscription.plan_name.replaceAll("_co", "") || "Free",
         })}
       </p>
 
@@ -419,7 +419,7 @@ function CanceledCard({
         <div className="text-sm text-muted-foreground space-y-1">
           <p>
             {t("canceled.previous_plan", {
-              plan: subscription.last_plan_name,
+              plan: subscription.last_plan_name.replaceAll("_co", ""),
               date: lastCanceledAt
                 ? format(lastCanceledAt, "d MMM yyyy", { locale })
                 : "",
@@ -436,7 +436,7 @@ function CanceledCard({
       >
         <Link href={`/billing?plan=${subscription.last_plan_name}`}>
           {t("canceled.reactivate_button", {
-            plan: subscription.last_plan_name || "Pro",
+            plan: subscription.last_plan_name?.replaceAll("_co", "") || "Pro",
           })}
         </Link>
       </Button>
@@ -465,7 +465,9 @@ function PastDueCard({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {t("past_due.description", { plan: subscription.plan_name })}
+        {t("past_due.description", {
+          plan: subscription.plan_name.replaceAll("_co", ""),
+        })}
       </p>
 
       {hadPreviousPlan ? (
@@ -476,7 +478,7 @@ function PastDueCard({
         >
           <Link href={`/billing?plan=${subscription.last_plan_name}`}>
             {t("past_due.reactivate_button", {
-              plan: subscription.last_plan_name,
+              plan: subscription.last_plan_name?.replaceAll("_co", ""),
             })}
           </Link>
         </Button>
