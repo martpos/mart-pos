@@ -25,7 +25,6 @@ const schema = z.object({
   country: z.string().optional(),
   city: z.string().optional(),
   phone: z.string().optional(),
-  currency_code: z.string().length(3),
 });
 
 type StoreForm = z.infer<typeof schema>;
@@ -46,7 +45,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
       phone: store.phone || "",
       city: store.city || "",
       country: store.country || "",
-      currency_code: store.currency_code || "USD",
     },
   });
 
@@ -57,7 +55,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
       p_address: values.address,
       p_phone: values.phone,
       p_logo_url: store.logo_url,
-      p_currency_code: values.currency_code,
     });
 
     if (error) {
@@ -145,30 +142,15 @@ export default function StoreSettingsCard({ store }: { store: any }) {
               )}
             />
 
-            {/* País */}
             <FormField
               name="country"
               control={form.control}
+              disabled
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("fields.country")}</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder={t("fields.country_ph")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Moneda */}
-            <FormField
-              name="currency_code"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.currency")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t("fields.currency_ph")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
