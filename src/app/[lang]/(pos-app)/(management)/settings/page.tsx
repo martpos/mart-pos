@@ -9,12 +9,36 @@ import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
 import { PrinterAgentCard } from "./_components/mpos-core-card";
+import { headers } from "next/headers";
+
+function resolveCurrency(country: string) {
+  switch (country) {
+    case "CO":
+      return "COP";
+    case "MX":
+      return "MXN";
+    case "ES":
+      return "EUR";
+    case "AR":
+      return "ARS";
+    case "CL":
+      return "CLP";
+    default:
+      return "USD";
+  }
+}
 
 export default async function SettingsPage({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }) {
+  const h = await headers();
+
+  const country = h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") ?? "US";
+
+  const currency = resolveCurrency(country);
+
   const { lang } = await params;
   const supabase = await createServer();
   const { t } = await initTranslations(lang, ["settings"]);
@@ -194,7 +218,11 @@ export default async function SettingsPage({
 
                 <div className="ml-[52px]">
                   {businessId ? (
-                    <CreateStoreDialog businessId={businessId} />
+                    <CreateStoreDialog
+                      businessId={businessId}
+                      country={country}
+                      currency={currency}
+                    />
                   ) : (
                     <p className="text-muted-foreground text-sm">
                       {t("settings.sections.store.no_business")}

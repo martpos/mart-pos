@@ -16,12 +16,18 @@ import { createClient } from "@/lib/supabase/client";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-export function CreateStoreDialog({ businessId }: { businessId: string }) {
+export function CreateStoreDialog({
+  businessId,
+  country,
+  currency,
+}: {
+  businessId: string;
+  country: string;
+  currency: string;
+}) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("US");
 
   const supabase = createClient();
 
@@ -37,12 +43,11 @@ export function CreateStoreDialog({ businessId }: { businessId: string }) {
       const { error } = await supabase.rpc("create_store", {
         p_business_id: businessId,
         p_store_name: name,
-        p_city: city || null,
-        p_country: country || "US",
+        p_country: country,
+        p_currency_code: currency,
       });
 
       if (error) {
-        console.error(error);
         toast.error("Error al crear tienda", {
           description: error.message,
         });
@@ -53,10 +58,7 @@ export function CreateStoreDialog({ businessId }: { businessId: string }) {
         description: `Se creó la tienda ${name}`,
       });
 
-      // Reset form & close dialog
       setName("");
-      setCity("");
-      setCountry("US");
       setOpen(false);
     } catch (err: any) {
       toast.error("Error inesperado", {
@@ -86,24 +88,6 @@ export function CreateStoreDialog({ businessId }: { businessId: string }) {
               placeholder="Ej. Sucursal Principal"
               value={name}
               onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="city">City</Label>
-            <Input
-              id="city"
-              placeholder="Ej. Bogotá"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="country">Country code</Label>
-            <Input
-              id="country"
-              placeholder="Ej. US / CO"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
             />
           </div>
         </div>
