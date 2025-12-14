@@ -3,7 +3,10 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, VariantProps } from "class-variance-authority";
-import { IconLayoutSidebar } from "@tabler/icons-react";
+import {
+  IconLayoutSidebar,
+  IconLayoutSidebarFilled,
+} from "@tabler/icons-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -258,7 +261,7 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, open } = useSidebar();
 
   return (
     <Button
@@ -273,7 +276,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <IconLayoutSidebar />
+      {open ? <IconLayoutSidebarFilled /> : <IconLayoutSidebar />}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
