@@ -3,7 +3,7 @@ import { ContainerWidth } from "@/components/container-width";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import initTranslations from "@/i18n";
-import { Loader } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { cookies } from "next/headers";
 
 export default async function loading() {
@@ -25,7 +25,7 @@ export default async function loading() {
       <ContainerWidth>
         <SiteHeader>{t("layout.header")}</SiteHeader>
         <div className="h-full w-full flex items-center justify-center">
-          <Loader className="animate-spin h-5 w-5 text-muted-foreground" />
+          <IconLoader className="animate-spin h-5 w-5 text-muted-foreground" />
         </div>
       </ContainerWidth>
     </SidebarProvider>

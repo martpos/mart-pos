@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronLeftIcon, StoreIcon } from "lucide-react";
+import { IconChevronLeft, IconBuildingStore } from "@tabler/icons-react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { CloseCashDialog } from "./close-cash-dialog";
@@ -24,13 +24,13 @@ export function HeaderPOS({
       <div className={cn("flex items-center gap-3")}>
         {/* ICONO ESCRITORIO */}
         <div className="flex items-center max-md:hidden justify-center bg-secondary/60 rounded-md size-10">
-          <StoreIcon className="h-4 w-4 text-muted-foreground" />
+          <IconBuildingStore className="h-4 w-4 text-muted-foreground" />
         </div>
 
         {/* ICONO MÓVIL */}
         <div className="flex md:hidden items-center justify-center bg-secondary/60 rounded-md size-8">
           <Link href={"/checkout/"}>
-            <ChevronLeftIcon className="h-5 w-5 text-muted-foreground" />
+            <IconChevronLeft className="h-5 w-5 text-muted-foreground" />
           </Link>
         </div>
 

@@ -22,7 +22,7 @@ import {
   IconPencil,
   IconUser,
 } from "@tabler/icons-react";
-import { MoreHorizontal } from "lucide-react";
+import { IconMenu } from "@tabler/icons-react";
 import Image from "next/image";
 
 import { EditEmployeeDialog } from "./edit-employee-dialog";
@@ -186,7 +186,7 @@ function CellAction(employee: Employee) {
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
-            <MoreHorizontal className="h-4 w-4" />
+            <IconMenu className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
 

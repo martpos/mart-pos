@@ -1,7 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Minus, Package, Plus, Trash2 } from "lucide-react";
+import {
+  IconMinus,
+  IconPackage,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 
@@ -58,7 +63,7 @@ export function CartItemCard({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Package className="w-5 h-5 text-muted-foreground/40" />
+            <IconPackage className="w-5 h-5 text-muted-foreground/40" />
           )}
         </div>
 
@@ -77,7 +82,7 @@ export function CartItemCard({
           onClick={() => removeItem(cashRegisterId, item.id)}
           className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <IconTrash className="h-3.5 w-3.5" />
         </Button>
       </div>
 
@@ -112,7 +117,7 @@ export function CartItemCard({
             disabled={item.quantity <= 1}
             className="h-7 w-7 p-0 hover:bg-background"
           >
-            <Minus className="h-3.5 w-3.5" />
+            <IconMinus className="h-3.5 w-3.5" />
           </Button>
 
           <span className="text-sm font-semibold w-10 text-center tabular-nums">
@@ -127,7 +132,7 @@ export function CartItemCard({
             }
             className="h-7 w-7 p-0 hover:bg-background"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <IconPlus className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>

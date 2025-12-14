@@ -3,7 +3,13 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getError } from "@/lib/errors";
-import { Loader2, Power, ServerOff, Star, Usb } from "lucide-react";
+import {
+  IconLoader,
+  IconPower,
+  IconServerOff,
+  IconStar,
+  IconUsb,
+} from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -210,7 +216,7 @@ export function PrinterAgentCard() {
         {/* ENCABEZADO */}
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-            <Usb className="w-5 h-5 text-primary" />
+            <IconUsb className="w-5 h-5 text-primary" />
           </div>
 
           <div>
@@ -226,9 +232,9 @@ export function PrinterAgentCard() {
               disabled={toggling}
             >
               {toggling ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <IconLoader className="w-4 h-4 animate-spin" />
               ) : (
-                <Power className="w-4 h-4 mr-1" />
+                <IconPower className="w-4 h-4 mr-1" />
               )}
               {status === "online" ? t("btn_off") : t("btn_on")}
             </Button>
@@ -239,7 +245,7 @@ export function PrinterAgentCard() {
         {status === "error" && (
           <div className="p-5 border rounded-lg bg-neutral-50 text-neutral-700 text-sm space-y-4">
             <div className="flex items-start gap-3">
-              <ServerOff className="w-5 h-5 text-neutral-500 mt-0.5" />
+              <IconServerOff className="w-5 h-5 text-neutral-500 mt-0.5" />
 
               <div className="flex-1 space-y-2">
                 <p className="font-semibold text-neutral-900">
@@ -274,7 +280,7 @@ export function PrinterAgentCard() {
                 onClick={() => init(false)}
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <IconLoader className="w-4 h-4 animate-spin" />
                 ) : (
                   t("printers_refresh")
                 )}
@@ -314,7 +320,7 @@ export function PrinterAgentCard() {
 
                           {isDefault ? (
                             <div className="flex items-center gap-1 text-green-700 font-semibold text-xs">
-                              <Star className="w-4 h-4 fill-green-600" />
+                              <IconStar className="w-4 h-4 fill-green-600" />
                               {t("default_label")}
                             </div>
                           ) : (
@@ -323,7 +329,7 @@ export function PrinterAgentCard() {
                               variant="outline"
                               onClick={() => handleSetDefault(p)}
                             >
-                              <Star className="w-4 h-4 mr-1" />
+                              <IconStar className="w-4 h-4 mr-1" />
                               {t("use_default")}
                             </Button>
                           )}

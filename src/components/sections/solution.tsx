@@ -1,7 +1,7 @@
 "use client";
 
 import Section from "@/components/section";
-import { Cpu, Lock, Sparkles, Zap } from "lucide-react";
+import { IconCpu, IconLock, IconSparkles, IconBolt } from "@tabler/icons-react";
 
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
@@ -15,22 +15,22 @@ export default function Component() {
     {
       title: t("features.0.title"),
       description: t("features.0.description"),
-      icon: Zap,
+      icon: IconBolt,
     },
     {
       title: t("features.1.title"),
       description: t("features.1.description"),
-      icon: Cpu,
+      icon: IconCpu,
     },
     {
       title: t("features.2.title"),
       description: t("features.2.description"),
-      icon: Lock,
+      icon: IconLock,
     },
     {
       title: t("features.3.title"),
       description: t("features.3.description"),
-      icon: Sparkles,
+      icon: IconSparkles,
     },
   ];
 

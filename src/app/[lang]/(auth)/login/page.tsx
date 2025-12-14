@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { IconUser } from "@tabler/icons-react";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -133,7 +133,7 @@ export default function LoginPage() {
               onClick={() => setIsBannerVisible(false)}
               aria-label={t("banner.close_banner")}
             >
-              <X
+              <IconX
                 size={16}
                 className="opacity-60 transition-opacity group-hover:opacity-100"
                 aria-hidden="true"

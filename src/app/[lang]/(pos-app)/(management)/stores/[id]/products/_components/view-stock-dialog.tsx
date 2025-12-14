@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Package } from "lucide-react";
+import { IconLoader, IconPackage } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function ViewStockDialog({
@@ -54,7 +54,7 @@ export function ViewStockDialog({
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-primary" />
+            <IconPackage className="w-5 h-5 text-primary" />
             {t("viewStock.title")}
           </DialogTitle>
         </DialogHeader>
@@ -62,7 +62,7 @@ export function ViewStockDialog({
         <div className="text-center py-6">
           {loading ? (
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Loader2 className="animate-spin h-6 w-6" />
+              <IconLoader className="animate-spin h-6 w-6" />
               <span>{t("viewStock.loading")}</span>
             </div>
           ) : (

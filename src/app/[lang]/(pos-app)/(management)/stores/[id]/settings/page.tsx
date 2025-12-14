@@ -10,7 +10,7 @@ import {
 import initTranslations from "@/i18n";
 import { createServer } from "@/lib/supabase/server";
 import { IconShieldOff } from "@tabler/icons-react";
-import { ArrowLeft } from "lucide-react";
+import { IconArrowLeft } from "@tabler/icons-react";
 import Link from "next/link";
 import { HeaderSection } from "../components/header-section";
 import DesactiveStoreFormCard from "./_components/desactive-store-form-card";
@@ -48,7 +48,7 @@ export default async function PageSettingsStore({
         <EmptyContent>
           <Button asChild variant="outline">
             <Link href={`/stores/${storeId}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <IconArrowLeft className="mr-2 h-4 w-4" />
               {t("page.restricted_back")}
             </Link>
           </Button>

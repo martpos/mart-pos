@@ -4,7 +4,7 @@ import Marquee from "@/components/magicui/marquee";
 import Section from "@/components/section";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Star } from "lucide-react";
+import { IconStar } from "@tabler/icons-react";
 import Image from "next/image";
 
 export const Highlight = ({
@@ -57,11 +57,11 @@ export const TestimonialCard = ({
     <div className="select-none text-sm font-normal text-neutral-700 dark:text-neutral-400">
       {description}
       <div className="flex flex-row py-1">
-        <Star className="size-4 text-yellow-500 fill-yellow-500" />
-        <Star className="size-4 text-yellow-500 fill-yellow-500" />
-        <Star className="size-4 text-yellow-500 fill-yellow-500" />
-        <Star className="size-4 text-yellow-500 fill-yellow-500" />
-        <Star className="size-4 text-yellow-500 fill-yellow-500" />
+        <IconStar className="size-4 text-yellow-500 fill-yellow-500" />
+        <IconStar className="size-4 text-yellow-500 fill-yellow-500" />
+        <IconStar className="size-4 text-yellow-500 fill-yellow-500" />
+        <IconStar className="size-4 text-yellow-500 fill-yellow-500" />
+        <IconStar className="size-4 text-yellow-500 fill-yellow-500" />
       </div>
     </div>
 

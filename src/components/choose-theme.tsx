@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { useTheme } from "next-themes";
-import { CheckIcon, MinusIcon } from "lucide-react";
+import { IconCheck, IconMinus } from "@tabler/icons-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Image from "next/image";
 
@@ -45,12 +45,12 @@ export function ChooseTheme() {
               className="relative cursor-pointer overflow-hidden rounded-md border border-input shadow-xs transition-[color,box-shadow] outline-none peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50 peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent"
             />
             <span className="group mt-2 flex items-center gap-1 peer-data-[state=unchecked]:text-muted-foreground/70">
-              <CheckIcon
+              <IconCheck
                 size={16}
                 className="group-peer-data-[state=unchecked]:hidden"
                 aria-hidden="true"
               />
-              <MinusIcon
+              <IconMinus
                 size={16}
                 className="group-peer-data-[state=checked]:hidden"
                 aria-hidden="true"

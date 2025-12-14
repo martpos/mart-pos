@@ -2,7 +2,7 @@
 
 import { getPlans } from "@/lib/getPlans";
 import { createServer } from "@/lib/supabase/server";
-import { AlertCircle } from "lucide-react";
+import { IconAlertCircle } from "@tabler/icons-react";
 import initTranslations from "@/i18n";
 import { getPlanUsage } from "./actions";
 import { UsageCircle } from "./components/usage-circle";
@@ -28,7 +28,7 @@ export default async function BillingOverviewPage({
   if (error) {
     return (
       <div className="bg-destructive/10 border border-destructive/20 text-destructive-foreground p-4 rounded-md flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+        <IconAlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
         <div>
           <p className="font-semibold text-sm">{t("errors.general.title")}</p>
           <p className="text-sm opacity-90">
@@ -44,7 +44,7 @@ export default async function BillingOverviewPage({
   if (usageError) {
     return (
       <div className="bg-warning/10 border border-warning/20 text-foreground p-4 rounded-md flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0 text-warning" />
+        <IconAlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0 text-warning" />
         <div>
           <p className="font-semibold text-sm">
             {t("errors.usage_load.title")}

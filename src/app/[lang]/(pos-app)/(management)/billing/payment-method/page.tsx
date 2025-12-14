@@ -9,7 +9,7 @@ import {
 import { siteConfig } from "@/lib/site-config/site-config-es";
 import { stripe } from "@/lib/stripe";
 import { createServer } from "@/lib/supabase/server";
-import { CreditCard, ShieldCheck } from "lucide-react";
+import { IconCreditCard, IconShieldCheck } from "@tabler/icons-react";
 import { redirect } from "next/navigation";
 import { SubmitButton } from "./submit-button";
 import initTranslations from "@/i18n";
@@ -108,7 +108,7 @@ export default async function PaymentMethodPage({
       <Card className="bg-background border rounded-md shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-muted-foreground" />
+            <IconCreditCard className="h-5 w-5 text-muted-foreground" />
             {mainCard ? t("cards.title") : t("no_cards.title")}
           </CardTitle>
           <CardDescription>
@@ -119,7 +119,7 @@ export default async function PaymentMethodPage({
         <CardContent className="space-y-6">
           {!mainCard ? (
             <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
-              <ShieldCheck className="h-12 w-12 text-muted-foreground" />
+              <IconShieldCheck className="h-12 w-12 text-muted-foreground" />
               <p className="text-base text-muted-foreground">
                 {t("no_cards.empty_state")}
               </p>

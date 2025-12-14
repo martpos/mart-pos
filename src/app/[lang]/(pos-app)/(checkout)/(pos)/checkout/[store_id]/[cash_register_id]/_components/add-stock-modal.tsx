@@ -15,7 +15,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { createClient } from "@/lib/supabase/client";
-import { Loader2 } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -156,7 +156,7 @@ export function AddStockModal({
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <IconLoader className="h-4 w-4 animate-spin mr-2" />
                 {t("sending")}
               </>
             ) : (

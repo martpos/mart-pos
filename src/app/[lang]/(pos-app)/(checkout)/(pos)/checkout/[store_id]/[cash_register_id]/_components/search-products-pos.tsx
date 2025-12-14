@@ -24,8 +24,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
-import { IconSearch, IconShoppingCart } from "@tabler/icons-react";
-import { Barcode, Loader, Search, SearchIcon, Zap, ZapOff } from "lucide-react";
+import { IconShoppingCart } from "@tabler/icons-react";
+import {
+  IconBarcode,
+  IconLoader,
+  IconSearch,
+  IconBolt,
+  IconBoltFilled,
+} from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -196,9 +202,9 @@ export default function SearchProductos({
                         onClick={() => setAutoAddEnabled((prev) => !prev)}
                       >
                         {autoAddEnabled ? (
-                          <Zap className="h-5 w-5" />
+                          <IconBoltFilled className="h-5 w-5" />
                         ) : (
-                          <ZapOff className="h-5 w-5" />
+                          <IconBolt className="h-5 w-5" />
                         )}
                       </Button>
                     </TooltipTrigger>
@@ -219,7 +225,7 @@ export default function SearchProductos({
                         onClick={mode === "scan" ? toggleMode : undefined}
                         aria-label={t("modeSearchTooltip")}
                       >
-                        <Search className="h-4 w-4" />
+                        <IconSearch className="h-4 w-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
@@ -236,7 +242,7 @@ export default function SearchProductos({
                         onClick={mode === "search" ? toggleMode : undefined}
                         aria-label={t("modeScanTooltip")}
                       >
-                        <Barcode className="h-4 w-4" />
+                        <IconBarcode className="h-4 w-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom">
@@ -274,9 +280,9 @@ export default function SearchProductos({
 
             <InputGroupAddon onClick={toggleMode}>
               {mode === "search" ? (
-                <SearchIcon size={18} />
+                <IconSearch size={18} />
               ) : (
-                <Barcode size={18} />
+                <IconBarcode size={18} />
               )}
             </InputGroupAddon>
 
@@ -406,7 +412,7 @@ export default function SearchProductos({
           {/* LOADING */}
           {isLoading && (
             <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
-              <Loader className="animate-spin w-4" /> {t("loading")}
+              <IconLoader className="animate-spin w-4" /> {t("loading")}
             </div>
           )}
         </div>

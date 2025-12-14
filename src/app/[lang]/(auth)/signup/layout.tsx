@@ -5,7 +5,7 @@ import {
   constructMetadata,
   getOpenGraphLocale,
 } from "@/lib/utils";
-import { Loader } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 type Props = {
@@ -64,7 +64,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <Suspense
       fallback={
         <div className="w-full h-screen flex items-center justify-center">
-          <Loader className="text-muted-foreground animate-spin h-5 w-5"></Loader>
+          <IconLoader className="text-muted-foreground animate-spin h-5 w-5"></IconLoader>
         </div>
       }
     >

@@ -4,7 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
 import { IconBuildingStore } from "@tabler/icons-react";
-import { Globe, LogOut, Palette, User } from "lucide-react";
+import {
+  IconGlobe,
+  IconLogout2,
+  IconPalette,
+  IconUser,
+} from "@tabler/icons-react";
 import { ButtonLogout } from "./_components/button-logout";
 import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
@@ -79,7 +84,7 @@ export default async function SettingsPage({
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
-                  <User className="w-5 h-5 text-primary" />
+                  <IconUser className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
@@ -159,7 +164,7 @@ export default async function SettingsPage({
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
-                  <Globe className="w-5 h-5 text-primary" />
+                  <IconGlobe className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
@@ -181,7 +186,7 @@ export default async function SettingsPage({
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
-                  <Palette className="w-5 h-5 text-primary" />
+                  <IconPalette className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
@@ -238,7 +243,7 @@ export default async function SettingsPage({
             <CardContent>
               <div className="flex items-center gap-3 mb-6">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-destructive/10">
-                  <LogOut className="w-5 h-5 text-destructive" />
+                  <IconLogout2 className="w-5 h-5 text-destructive" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">

@@ -3,7 +3,11 @@
 import BlurFade from "@/components/magicui/blur-fade";
 import Section from "@/components/section";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { CloudOff, LayoutTemplate, Settings } from "lucide-react";
+import {
+  IconCloudOff,
+  IconLayoutBoard,
+  IconSettings,
+} from "@tabler/icons-react";
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,17 +20,17 @@ export default function Component() {
     {
       title: t("problems.0.title"),
       description: t("problems.0.description"),
-      icon: Settings,
+      icon: IconSettings,
     },
     {
       title: t("problems.1.title"),
       description: t("problems.1.description"),
-      icon: LayoutTemplate,
+      icon: IconLayoutBoard,
     },
     {
       title: t("problems.2.title"),
       description: t("problems.2.description"),
-      icon: CloudOff,
+      icon: IconCloudOff,
     },
   ];
 

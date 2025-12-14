@@ -23,7 +23,7 @@ import {
   IconShoppingCartSearch,
 } from "@tabler/icons-react";
 import clsx from "clsx";
-import { CreditCard } from "lucide-react";
+import { IconCreditCard } from "@tabler/icons-react";
 import * as React from "react";
 import { useCartStore } from "../../../../../hooks/use-cart-checkout";
 import { useClientReady } from "../../../../../hooks/useClientReady";
@@ -142,7 +142,7 @@ export function SidebarRight({
             disabled
             className="w-full opacity-70 bg-green-500 hover:bg-green-500/80"
           >
-            <CreditCard className="mr-2 h-5 w-5" />
+            <IconCreditCard className="mr-2 h-5 w-5" />
             {t("processSale")} — $0.00
           </Button>
         </SidebarFooter>

@@ -14,7 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { createServer } from "@/lib/supabase/server";
 import { IconCashRegister } from "@tabler/icons-react";
-import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react";
+import { IconArrowLeft, IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { ErrorCard } from "../../_components/error-card";
 import initTranslations from "@/i18n";
@@ -143,7 +143,7 @@ export default async function PageCheckoutSelectCashRegister({
               href={`/${lang}/checkout`}
               className="flex items-center gap-2"
             >
-              <ArrowLeftIcon className="w-4 h-4" />
+              <IconArrowLeft className="w-4 h-4" />
               {t("select-cash-register.backToStores")}
             </Link>
           </Button>
@@ -206,7 +206,7 @@ export default async function PageCheckoutSelectCashRegister({
                     </ItemContent>
 
                     <ItemActions>
-                      <ChevronRightIcon className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
+                      <IconChevronRight className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
                     </ItemActions>
                   </Link>
                 </Item>

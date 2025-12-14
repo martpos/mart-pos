@@ -1,7 +1,12 @@
 import { getDashboardText } from "@/lib/dashboard-codes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
-import { DollarSign, Package, Percent, TrendingUp } from "lucide-react";
+import {
+  IconCurrencyDollar,
+  IconPackage,
+  IconPercentage,
+  IconTrendingUp,
+} from "@tabler/icons-react";
 import { ChartBarInteractive } from "./components/chart-total-sales";
 import { HeaderSection } from "./components/header-section";
 import initTranslations from "@/i18n";
@@ -40,7 +45,9 @@ export default async function StoreDashboardPage({
               monthlySummary.total_sales.description,
               lang
             )}
-            icon={<DollarSign className="h-5 w-5 text-muted-foreground" />}
+            icon={
+              <IconCurrencyDollar className="h-5 w-5 text-muted-foreground" />
+            }
             lang={lang}
           />
 
@@ -53,7 +60,7 @@ export default async function StoreDashboardPage({
               monthlySummary.products_sold.description,
               lang
             )}
-            icon={<Package className="h-5 w-5 text-muted-foreground" />}
+            icon={<IconPackage className="h-5 w-5 text-muted-foreground" />}
             lang={lang}
           />
 
@@ -69,7 +76,7 @@ export default async function StoreDashboardPage({
               monthlySummary.best_selling_product.description,
               lang
             )}
-            icon={<TrendingUp className="h-5 w-5 text-muted-foreground" />}
+            icon={<IconTrendingUp className="h-5 w-5 text-muted-foreground" />}
             lang={lang}
           />
 
@@ -84,7 +91,7 @@ export default async function StoreDashboardPage({
               monthlySummary.total_profit.description,
               lang
             )}
-            icon={<Percent className="h-5 w-5 text-muted-foreground" />}
+            icon={<IconPercentage className="h-5 w-5 text-muted-foreground" />}
             lang={lang}
           />
         </div>

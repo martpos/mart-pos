@@ -8,7 +8,7 @@ import useWindowSize from "@/lib/hooks/use-window-size";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Check, Clock } from "lucide-react";
+import { IconCheck, IconClock } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BorderBeam } from "../ui/border-beam";
@@ -238,35 +238,35 @@ export default function PricingSection({
                 {/* Lista de features */}
                 <ul className="mt-5 gap-2 text-start flex flex-col text-sm">
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {t("pricing.features.stores", {
                       value: plan.max_stores,
                     })}
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {t("pricing.features.registers", {
                       value: plan.max_cash_registers,
                     })}
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {t("pricing.features.employees", {
                       value: plan.max_employees,
                     })}
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {t("pricing.features.categories", {
                       value: plan.max_categories,
                     })}
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
 
                     {plan.max_products
                       ? t("pricing.features.products", {
@@ -276,7 +276,7 @@ export default function PricingSection({
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {plan.max_stock_movements
                       ? t("pricing.features.stockMovements", {
                           value: plan.max_stock_movements,
@@ -285,7 +285,7 @@ export default function PricingSection({
                   </li>
 
                   <li>
-                    <Check className="inline mr-2 h-4 w-4 text-primary" />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {plan.max_sales_per_month
                       ? t("pricing.features.sales", {
                           value: plan.max_sales_per_month,
@@ -296,28 +296,28 @@ export default function PricingSection({
                   {/* 🎨 Features visuales */}
                   {plan.employee_photo && (
                     <li>
-                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
                       {t("pricing.features.employeePhoto")}
                     </li>
                   )}
 
                   {plan.product_image && (
                     <li>
-                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
                       {t("pricing.features.productImage")}
                     </li>
                   )}
 
                   {plan.employee_cards && (
                     <li>
-                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
                       {t("pricing.features.employeeCards")}
                     </li>
                   )}
 
                   {plan.watermark_free_receipts && (
                     <li>
-                      <Clock className="inline mr-2 h-4 w-4 text-muted-foreground" />
+                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
                       {t("pricing.features.watermarkFreeReceipts")}
                     </li>
                   )}

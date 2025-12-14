@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
-import { Play, XIcon } from "lucide-react";
+import { IconPlayerPlay, IconX } from "@tabler/icons-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -95,7 +95,7 @@ export default function HeroVideoDialog({
             <div
               className={`flex items-center justify-center bg-gradient-to-b from-primary/30 to-primary shadow-md rounded-full size-20 transition-all ease-out duration-200 relative group-hover:scale-[1.2] scale-100`}
             >
-              <Play
+              <IconPlayerPlay
                 className="size-8 text-white fill-white group-hover:scale-105 scale-100 transition-transform duration-200 ease-out"
                 style={{
                   filter:
@@ -121,7 +121,7 @@ export default function HeroVideoDialog({
               className="relative w-full max-w-4xl aspect-video mx-4 md:mx-0"
             >
               <motion.button className="absolute -top-16 right-0 text-white text-xl bg-neutral-900/50 ring-1 backdrop-blur-md rounded-full p-2 dark:bg-neutral-100/50 dark:text-black">
-                <XIcon className="size-5" />
+                <IconX className="size-5" />
               </motion.button>
               <div className="size-full border-2 border-white rounded-2xl overflow-hidden isolate z-[1] relative">
                 <iframe

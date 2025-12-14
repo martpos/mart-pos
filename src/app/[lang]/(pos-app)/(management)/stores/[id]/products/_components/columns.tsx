@@ -19,7 +19,7 @@ import {
   IconTag,
 } from "@tabler/icons-react";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
+import { IconMenu } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -164,7 +164,7 @@ function CellAction(row: Product) {
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
-            <MoreHorizontal className="h-4 w-4" />
+            <IconMenu className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
 

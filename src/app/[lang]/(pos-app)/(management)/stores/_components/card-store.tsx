@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { IconArrowRight } from "@tabler/icons-react";
-import { Store } from "lucide-react";
+import { IconBuildingStore } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -27,7 +27,7 @@ export function CardStore({ store, lang }: { store: any; lang: string }) {
               </div>
             ) : (
               <div className="h-12 w-12 flex items-center justify-center bg-muted rounded-md">
-                <Store className="h-7 stroke-[1.5px] w-7 text-muted-foreground" />
+                <IconBuildingStore className="h-7 stroke-[1.5px] w-7 text-muted-foreground" />
               </div>
             )}
 

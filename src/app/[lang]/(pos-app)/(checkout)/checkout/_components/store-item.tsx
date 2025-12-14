@@ -12,7 +12,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { IconBuildingStore } from "@tabler/icons-react";
-import { ChevronRightIcon } from "lucide-react";
+import { IconChevronRight } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -60,7 +60,7 @@ export function StoreList({ stores }: { stores: any[] }) {
 
             <ItemActions>
               {isActive ? (
-                <ChevronRightIcon className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
+                <IconChevronRight className="size-4 transition-all relative -left-1 group-hover:left-0 group-hover:size-5" />
               ) : (
                 <Button size="sm" variant="outline" className="text-xs">
                   <Link href={`/stores/${store.id}`}>

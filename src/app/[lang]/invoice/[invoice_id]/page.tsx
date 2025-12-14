@@ -23,7 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { createServer } from "@/lib/supabase/server";
-import { FileX, ReceiptText } from "lucide-react";
+import { IconFileX, IconReceipt } from "@tabler/icons-react";
 import dynamic from "next/dynamic";
 import initTranslations from "@/i18n";
 import Link from "next/link";
@@ -55,7 +55,7 @@ export default async function InvoicePage({ params }: PageProps) {
       <Empty className="max-w-md mx-auto text-center py-24">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <FileX className="h-8 w-8 text-red-500" />
+            <IconFileX className="h-8 w-8 text-red-500" />
           </EmptyMedia>
           <EmptyTitle>{t("billing-invoice:error.title")}</EmptyTitle>
           <EmptyDescription>
@@ -71,7 +71,7 @@ export default async function InvoicePage({ params }: PageProps) {
       <Empty className="max-w-md mx-auto text-center py-24">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <ReceiptText className="h-8 w-8 text-muted-foreground" />
+            <IconReceipt className="h-8 w-8 text-muted-foreground" />
           </EmptyMedia>
           <EmptyTitle>{t("billing-invoice:error.not_found_title")}</EmptyTitle>
           <EmptyDescription>

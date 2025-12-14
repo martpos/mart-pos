@@ -36,7 +36,13 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconHistory } from "@tabler/icons-react";
-import { Copy, FileSearch, Loader2, MoreVertical, X } from "lucide-react";
+import {
+  IconCopy,
+  IconFileSearch,
+  IconLoader,
+  IconMenu,
+  IconX,
+} from "@tabler/icons-react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -153,7 +159,7 @@ export function CloseCashDialog({
 
         <Button size="sm" onClick={() => setIsOpen(true)} variant="outline">
           <span className="hidden lg:inline">{t("closeCash")}</span>
-          <X className="h-4 w-4 lg:ml-2" />
+          <IconX className="h-4 w-4 lg:ml-2" />
         </Button>
       </ButtonGroup>
 
@@ -267,7 +273,7 @@ export function CloseCashDialog({
 
           {loadingSales ? (
             <div className="flex justify-center items-center py-10">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <IconLoader className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : sales.length === 0 ? (
             <p className="text-center text-muted-foreground py-6">
@@ -346,7 +352,7 @@ function RowMenu({ saleId }: { saleId: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon">
-          <MoreVertical className="h-4 w-4" />
+          <IconMenu className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
 
@@ -356,7 +362,7 @@ function RowMenu({ saleId }: { saleId: string }) {
             href={`/search-invoice?invoiceId=${saleId}&autoSearch=on`}
             className="flex items-center gap-2"
           >
-            <FileSearch className="h-4 w-4" />
+            <IconFileSearch className="h-4 w-4" />
             {t("viewInvoice")}
           </Link>
         </DropdownMenuItem>
@@ -368,7 +374,7 @@ function RowMenu({ saleId }: { saleId: string }) {
           }}
           className="flex items-center gap-2 cursor-pointer"
         >
-          <Copy className="h-4 w-4" />
+          <IconCopy className="h-4 w-4" />
           {t("copyId")}
         </DropdownMenuItem>
       </DropdownMenuContent>

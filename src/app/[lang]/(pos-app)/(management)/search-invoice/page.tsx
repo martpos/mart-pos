@@ -39,7 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import i18nConfig from "@/i18n-config";
 import { IconFileSearch } from "@tabler/icons-react";
-import { FileX, Loader2, Search } from "lucide-react";
+import { IconFileX, IconLoader, IconSearch } from "@tabler/icons-react";
 import { useCurrentLocale } from "next-i18n-router/client";
 import { printThermalTicket } from "../../(checkout)/libs/print-ticket";
 
@@ -111,7 +111,7 @@ export default function Page() {
             onChange={(e) => setInvoiceId(e.target.value)}
           />
           <InputGroupAddon>
-            <Search className="h-4 w-4 text-muted-foreground" />
+            <IconSearch className="h-4 w-4 text-muted-foreground" />
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
             <InputGroupButton
@@ -119,7 +119,7 @@ export default function Page() {
               disabled={loading || invoiceId?.trim() === ""}
             >
               {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <IconLoader className="h-4 w-4 animate-spin" />
               ) : (
                 t("form.button.default")
               )}
@@ -133,7 +133,7 @@ export default function Page() {
         <Empty className="max-w-md mx-auto text-center">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <FileX className="h-8 w-8 text-red-500" />
+              <IconFileX className="h-8 w-8 text-red-500" />
             </EmptyMedia>
             <EmptyTitle>{t("empty.not_found.title")}</EmptyTitle>
             <EmptyDescription>{error}</EmptyDescription>

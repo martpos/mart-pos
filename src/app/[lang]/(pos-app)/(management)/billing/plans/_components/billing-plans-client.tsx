@@ -15,12 +15,12 @@ import { getPlans } from "@/lib/getPlans";
 import { cn } from "@/lib/utils";
 import { IconImageInPicture } from "@tabler/icons-react";
 import {
-  ArrowRightCircle,
-  Cpu,
-  Info,
-  Sparkles,
-  ShieldCheck,
-} from "lucide-react";
+  IconArrowRightCircle,
+  IconCpu,
+  IconInfoCircle,
+  IconSparkles,
+  IconShieldCheck,
+} from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -178,7 +178,7 @@ export default function BillingPlansClient({
 
       <div className="flex flex-col gap-5">
         <div className="flex items-start gap-3 bg-amber-50 border border-amber-300 rounded-md p-4 text-amber-800">
-          <ShieldCheck className="w-5 h-5 mt-0.5 flex-shrink-0" />
+          <IconShieldCheck className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>
             <p className="text-sm leading-relaxed">{t("notice.content")}</p>
           </div>
@@ -186,7 +186,7 @@ export default function BillingPlansClient({
 
         {hasChangedThisMonth && (
           <div className="flex items-center gap-2 bg-blue-50 border border-blue-300 rounded-md p-3 text-blue-800">
-            <Info className="w-4 h-4" />
+            <IconInfoCircle className="w-4 h-4" />
             <p className="text-sm font-medium">{t("limit_reached")}</p>
           </div>
         )}
@@ -263,7 +263,7 @@ export default function BillingPlansClient({
               {/* Capacidades */}
               <tr className="*:py-3">
                 <td className="flex items-center gap-2 font-medium">
-                  <Cpu className="size-4" />
+                  <IconCpu className="size-4" />
                   <span>{t("table.headers.capabilities")}</span>
                 </td>
                 {planNames.map((name) => (
@@ -341,7 +341,7 @@ export default function BillingPlansClient({
               {/* Precios */}
               <tr className="*:pb-3 *:pt-8">
                 <td className="flex items-center gap-2 font-medium">
-                  <Sparkles className="size-4" />
+                  <IconSparkles className="size-4" />
                   <span>{t("table.headers.pricing")}</span>
                 </td>
                 {planNames.map((name) => (
@@ -394,7 +394,7 @@ export default function BillingPlansClient({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ArrowRightCircle className="w-5 h-5 text-primary" />
+              <IconArrowRightCircle className="w-5 h-5 text-primary" />
               {t("dialog.title")}
             </DialogTitle>
           </DialogHeader>

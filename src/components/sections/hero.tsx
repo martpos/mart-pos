@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { ArrowRightIcon } from "lucide-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ function HeroPill() {
       >
         <AnimatedShinyText className="inline-flex items-center justify-center py-1 px-4 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
           <Link href="/blog/introducing-mart-pos">{t("pill.text")}</Link>
-          <ArrowRightIcon className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
+          <IconArrowRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
         </AnimatedShinyText>
       </div>
     </div>

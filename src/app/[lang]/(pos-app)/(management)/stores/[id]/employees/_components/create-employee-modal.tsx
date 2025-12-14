@@ -5,7 +5,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -228,7 +228,9 @@ export default function CreateEmployeeModal({
 
             {/* Submit */}
             <Button type="submit" disabled={isPending} className="w-full">
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isPending && (
+                <IconLoader className="mr-2 h-4 w-4 animate-spin" />
+              )}
               {isPending
                 ? t("create_employee.button_inviting")
                 : t("create_employee.button_create")}

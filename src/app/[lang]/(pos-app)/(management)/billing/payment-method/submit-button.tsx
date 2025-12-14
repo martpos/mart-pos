@@ -2,7 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { useFormStatus } from "react-dom";
-import { Loader2, PlusCircle, RefreshCcw, Star, Trash2 } from "lucide-react";
+import {
+  IconLoader,
+  IconCirclePlus,
+  IconRefresh,
+  IconStar,
+  IconTrash,
+} from "@tabler/icons-react";
 
 export function SubmitButton({
   label,
@@ -17,12 +23,12 @@ export function SubmitButton({
 
   const IconComponent =
     icon === "refresh"
-      ? RefreshCcw
+      ? IconRefresh
       : icon === "trash"
-        ? Trash2
+        ? IconTrash
         : icon === "star"
-          ? Star
-          : PlusCircle;
+          ? IconStar
+          : IconCirclePlus;
 
   return (
     <Button
@@ -34,7 +40,7 @@ export function SubmitButton({
     >
       {pending ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <IconLoader className="h-4 w-4 animate-spin" />
           Procesando...
         </>
       ) : (

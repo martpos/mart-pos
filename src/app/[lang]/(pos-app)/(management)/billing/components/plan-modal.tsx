@@ -17,7 +17,12 @@ import { getPlans } from "@/lib/getPlans";
 import { createClient } from "@/lib/supabase/client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Calendar, CheckCircle2, Crown, Loader2 } from "lucide-react";
+import {
+  IconCalendar,
+  IconCircleCheck,
+  IconCrown,
+  IconLoader,
+} from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
@@ -232,7 +237,7 @@ export default function PlanModal({ country }: PlanModalProps) {
                   className="flex items-center justify-between rounded-md bg-muted/40 p-2"
                 >
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    <IconCircleCheck className="h-4 w-4 text-green-500" />
                     <span className="font-medium">{f.label}</span>
                   </div>
                   <span className="text-foreground/90 font-mono text-xs">
@@ -246,7 +251,7 @@ export default function PlanModal({ country }: PlanModalProps) {
         {subscription.plan_name !== "free" && periodEnd && (
           <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
+              <IconCalendar className="w-4 h-4" />
               {isTrialing ? t("labels.trial_end") : t("labels.renews_on")}:
             </div>
             <span className="font-medium text-foreground">
@@ -299,7 +304,7 @@ export default function PlanModal({ country }: PlanModalProps) {
             >
               {isStartingTrial ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <IconLoader className="w-4 h-4 mr-2 animate-spin" />
                   {t("buttons.activating")}
                 </>
               ) : (
@@ -314,12 +319,12 @@ export default function PlanModal({ country }: PlanModalProps) {
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <IconLoader className="w-4 h-4 mr-2 animate-spin" />
                   {t("buttons.processing")}
                 </>
               ) : isCurrent ? (
                 <>
-                  <Crown className="w-4 h-4 mr-1" />
+                  <IconCrown className="w-4 h-4 mr-1" />
                   {t("buttons.active_plan")}
                 </>
               ) : (

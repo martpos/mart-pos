@@ -23,7 +23,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { Loader2 } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import { toast } from "sonner";
@@ -147,7 +147,7 @@ export default function OpenCashSession({
 
         {/* Botón */}
         <Button type="submit" disabled={loading} className="w-full">
-          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {loading && <IconLoader className="mr-2 h-4 w-4 animate-spin" />}
           {loading ? t("submitting") : t("submit")}
         </Button>
       </form>

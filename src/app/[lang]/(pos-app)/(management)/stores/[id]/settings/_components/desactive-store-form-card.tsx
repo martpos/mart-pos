@@ -17,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Loader2 } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
 
@@ -87,7 +87,7 @@ export default function DesactiveStoreFormCard({
               disabled={loading}
             >
               {loading ? (
-                <Loader2 className="animate-spin h-4 w-4" />
+                <IconLoader className="animate-spin h-4 w-4" />
               ) : isActive ? (
                 t("btn_deactivate")
               ) : (
@@ -114,7 +114,7 @@ export default function DesactiveStoreFormCard({
               <AlertDialogCancel>{t("dialog_cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleToggle} disabled={loading}>
                 {loading ? (
-                  <Loader2 className="animate-spin h-4 w-4" />
+                  <IconLoader className="animate-spin h-4 w-4" />
                 ) : (
                   t("dialog_confirm")
                 )}

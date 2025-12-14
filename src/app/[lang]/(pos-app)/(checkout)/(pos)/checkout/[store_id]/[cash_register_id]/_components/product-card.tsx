@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Package, Hash, Barcode, Boxes } from "lucide-react";
+import {
+  IconPlus,
+  IconPackage,
+  IconHash,
+  IconBarcode,
+  IconPackages,
+} from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { AddStockModal } from "./add-stock-modal";
 import { useTranslation } from "react-i18next";
@@ -76,7 +82,7 @@ export function ProductCard({
         <div className="mb-4">
           <div className="flex items-start gap-3 mb-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Package className="w-5 h-5 text-primary" />
+              <IconPackage className="w-5 h-5 text-primary" />
             </div>
 
             <div className="flex-1 min-w-0">
@@ -95,14 +101,14 @@ export function ProductCard({
 
         <div className="space-y-2 mb-4 pb-4 border-b border-border/50">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Hash className="w-3.5 h-3.5 flex-shrink-0" />
+            <IconHash className="w-3.5 h-3.5 flex-shrink-0" />
             <span className="font-mono">
               {product.sku ?? t("labels.noSku")}
             </span>
           </div>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Barcode className="w-3.5 h-3.5 flex-shrink-0" />
+            <IconBarcode className="w-3.5 h-3.5 flex-shrink-0" />
             <span className="font-mono">
               {product.barcode ?? t("labels.noBarcode")}
             </span>
@@ -128,7 +134,7 @@ export function ProductCard({
               variant="secondary"
               onClick={() => setOpenStockModal(true)}
             >
-              <Boxes className="w-4 h-4" />
+              <IconPackages className="w-4 h-4" />
               {t("buttons.addStock")}
             </Button>
           ) : (
@@ -140,7 +146,7 @@ export function ProductCard({
               )}
               onClick={() => onAddToCart()}
             >
-              <Plus className="w-4 h-4" />
+              <IconPlus className="w-4 h-4" />
               {t("buttons.addToCart")}
             </Button>
           )}

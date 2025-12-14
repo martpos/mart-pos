@@ -3,11 +3,11 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
-  CreditCard,
-  Gem,
-  LayoutDashboard as IconLayout,
-  Receipt,
-} from "lucide-react";
+  IconCreditCard,
+  IconDiamond,
+  IconLayout,
+  IconReceipt,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -27,19 +27,19 @@ export default function BillingNav({ lang }: { lang: string }) {
       key: "invoices",
       href: `/${lang}/billing/invoices`,
       label: t("tabs.invoices"),
-      icon: Receipt,
+      icon: IconReceipt,
     },
     {
       key: "plans",
       href: `/${lang}/billing/plans`,
       label: t("tabs.plans"),
-      icon: Gem,
+      icon: IconDiamond,
     },
     {
       key: "payment-method",
       href: `/${lang}/billing/payment-method`,
       label: t("tabs.payment_method"),
-      icon: CreditCard,
+      icon: IconCreditCard,
     },
   ];
 

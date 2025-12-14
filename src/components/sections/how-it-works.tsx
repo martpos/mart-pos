@@ -1,6 +1,10 @@
 "use client";
 
-import { Box, MonitorPlay, ShoppingCart } from "lucide-react";
+import {
+  IconBox,
+  IconDeviceDesktop,
+  IconShoppingCart,
+} from "@tabler/icons-react";
 import Section from "@/components/section";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
@@ -18,7 +22,7 @@ export default function Component() {
       content: t("0.content"),
       image: "overview.png",
       className: "",
-      icon: Box,
+      icon: IconBox,
     },
     {
       id: 2,
@@ -26,7 +30,7 @@ export default function Component() {
       content: t("1.content"),
       image: "product.png",
       className: "scale-[2.2] origin-center",
-      icon: MonitorPlay,
+      icon: IconDeviceDesktop,
     },
     {
       id: 3,
@@ -34,7 +38,7 @@ export default function Component() {
       content: t("2.content"),
       image: "pos.png",
       className: "",
-      icon: ShoppingCart,
+      icon: IconShoppingCart,
     },
   ];
 

@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff } from "lucide-react";
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import type { Product } from "./columns";
 import { useTranslation } from "react-i18next";
 
@@ -54,9 +54,9 @@ export function ToggleProductDialog({
   }
 
   const icon = isActive ? (
-    <EyeOff className="h-5 w-5 text-red-500" />
+    <IconEyeOff className="h-5 w-5 text-red-500" />
   ) : (
-    <Eye className="h-5 w-5 text-green-600" />
+    <IconEye className="h-5 w-5 text-green-600" />
   );
 
   const title = isActive

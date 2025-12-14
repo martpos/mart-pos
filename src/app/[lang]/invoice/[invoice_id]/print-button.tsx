@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, Printer } from "lucide-react";
+import { IconLoader, IconPrinter } from "@tabler/icons-react";
 import { printThermalTicket } from "./libs/printThermalTicket";
 import { useTranslation } from "react-i18next";
 
@@ -36,12 +36,12 @@ export function ClientPrintButton({ data }: { data: any }) {
     >
       {loading ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+          <IconLoader className="h-4 w-4 animate-spin mr-2" />
           {t("print.loading")}
         </>
       ) : (
         <>
-          <Printer className="h-4 w-4 mr-2" />
+          <IconPrinter className="h-4 w-4 mr-2" />
           {t("print.button")}
         </>
       )}

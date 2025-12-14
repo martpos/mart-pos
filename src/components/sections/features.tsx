@@ -2,7 +2,12 @@
 
 import Features from "@/components/features-horizontal";
 import Section from "@/components/section";
-import { Layers3, RefreshCw, MonitorSmartphone, Cloud } from "lucide-react";
+import {
+  IconStackFront,
+  IconRefresh,
+  IconDeviceDesktop,
+  IconCloud,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export default function Component() {
@@ -17,7 +22,7 @@ export default function Component() {
       content: t("0.content"),
       image: "/product.png",
       className: "scale-[1.5] origin-center",
-      icon: Layers3,
+      icon: IconStackFront,
     },
     {
       id: 2,
@@ -25,21 +30,21 @@ export default function Component() {
       content: t("1.content"),
       image: "/employees.png",
       className: "scale-[1.3] origin-center",
-      icon: RefreshCw,
+      icon: IconRefresh,
     },
     {
       id: 3,
       title: t("2.title"),
       content: t("2.content"),
       image: "/cash-sessions-open.png",
-      icon: MonitorSmartphone,
+      icon: IconDeviceDesktop,
     },
     {
       id: 4,
       title: t("3.title"),
       content: t("3.content"),
       image: "/pos.png",
-      icon: Cloud,
+      icon: IconCloud,
     },
   ];
 

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { IconLoader } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
@@ -60,7 +60,7 @@ export function StoreDeactivatedCard({ storeId }: { storeId: string }) {
           >
             {loading ? (
               <>
-                <Loader2 className="animate-spin mr-2 h-4 w-4" />{" "}
+                <IconLoader className="animate-spin mr-2 h-4 w-4" />{" "}
                 {t("store_deactivated.activating")}
               </>
             ) : (

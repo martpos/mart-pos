@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, X } from "lucide-react";
+import { IconMinus, IconPlus, IconX } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 
@@ -90,7 +90,7 @@ export function CartItemCardCompact({
             title={t("remove")}
             className="h-6 w-6 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
           >
-            <X className="h-3 w-3" />
+            <IconX className="h-3 w-3" />
           </Button>
         </div>
 
@@ -105,7 +105,7 @@ export function CartItemCardCompact({
               disabled={item.quantity <= 1}
               className="h-6 w-6 hover:bg-background"
             >
-              <Minus className="h-3 w-3" />
+              <IconMinus className="h-3 w-3" />
             </Button>
 
             <span className="text-xs font-medium w-6 text-center">
@@ -118,7 +118,7 @@ export function CartItemCardCompact({
               onClick={handleIncrement}
               className="h-6 w-6 hover:bg-background"
             >
-              <Plus className="h-3 w-3" />
+              <IconPlus className="h-3 w-3" />
             </Button>
           </div>
 

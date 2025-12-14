@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/empty";
 import { getPlans } from "@/lib/getPlans";
 import { createServer } from "@/lib/supabase/server";
-import { AlertCircle } from "lucide-react";
+import { IconAlertCircle } from "@tabler/icons-react";
 import Link from "next/link";
 import { HeaderSection } from "../components/header-section";
 import { columns } from "./_components/columns";
@@ -90,7 +90,7 @@ export default async function EmployeesPage({
               : "bg-red-100 border-red-300 text-red-800"
           } border px-4 py-3 rounded-md flex items-start gap-3`}
         >
-          <AlertCircle
+          <IconAlertCircle
             className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
               canUpgradePlan ? "text-amber-700" : "text-red-700"
             }`}

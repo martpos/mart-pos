@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
 import { IconCash, IconCreditCard } from "@tabler/icons-react";
-import { FileText, Printer } from "lucide-react";
+import { IconFileText, IconPrinter } from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -168,14 +168,14 @@ export function CreateSaleModal({
               <SelectContent>
                 <SelectItem value="ticket">
                   <div className="flex items-center gap-2">
-                    <Printer className="h-4 w-4 text-primary" />
+                    <IconPrinter className="h-4 w-4 text-primary" />
                     {t("createSale.receiptTicket")}
                   </div>
                 </SelectItem>
 
                 <SelectItem value="pdf">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-primary" />
+                    <IconFileText className="h-4 w-4 text-primary" />
                     {t("createSale.receiptPDF")}
                   </div>
                 </SelectItem>

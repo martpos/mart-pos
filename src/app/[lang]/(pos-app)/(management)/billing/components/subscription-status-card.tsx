@@ -13,7 +13,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format, formatDistanceToNow, Locale } from "date-fns";
 import { enUS, es } from "date-fns/locale";
-import { AlertTriangle, Calendar, Crown, RefreshCcw } from "lucide-react";
+import {
+  IconAlertTriangle,
+  IconCalendar,
+  IconCrown,
+  IconRefresh,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -162,7 +167,7 @@ function FreeCard({
     <div className="bg-card border border-border w-full rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Crown className="w-5 h-5 text-yellow-500" />
+          <IconCrown className="w-5 h-5 text-yellow-500" />
           <h3 className="text-lg font-semibold">{t("free.title")}</h3>
         </div>
         <Badge variant="secondary">{t("free.badge")}</Badge>
@@ -270,7 +275,7 @@ function ActiveCard({
     <div className="bg-card border w-full border-border rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Crown className="w-5 h-5 text-yellow-500" />
+          <IconCrown className="w-5 h-5 text-yellow-500" />
           <h3 className="text-lg font-semibold">{t("active.title")}</h3>
         </div>
         <Badge>{t("active.badge")}</Badge>
@@ -284,7 +289,7 @@ function ActiveCard({
 
       {periodEnd && (
         <div className="text-sm text-muted-foreground flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <IconCalendar className="w-4 h-4 text-muted-foreground" />
           <span>
             {t("active.renewal", {
               date: format(periodEnd, "d MMM yyyy", { locale }),
@@ -306,7 +311,7 @@ function ActiveCard({
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              <IconAlertTriangle className="w-5 h-5 text-yellow-500" />
               {t("active.cancel_dialog.title")}
             </AlertDialogTitle>
             <div className="space-y-2 text-sm leading-relaxed">
@@ -363,7 +368,7 @@ function ScheduledCancelCard({
     <div className="bg-card border w-full border-orange-300/40 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <RefreshCcw className="w-5 h-5 text-orange-500" />
+          <IconRefresh className="w-5 h-5 text-orange-500" />
           <h3 className="text-lg font-semibold text-orange-600">
             {t("scheduled_cancel.title")}
           </h3>
@@ -403,7 +408,7 @@ function CanceledCard({
     <div className="bg-card border w-full border-border rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2">
-          <RefreshCcw className="w-5 h-5 text-muted-foreground" />
+          <IconRefresh className="w-5 h-5 text-muted-foreground" />
           {t("canceled.title")}
         </h3>
         <Badge variant="secondary">{t("canceled.badge")}</Badge>
@@ -458,7 +463,7 @@ function PastDueCard({
     <div className="bg-card border w-full border-destructive/30 rounded-xl p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2 text-destructive">
-          <AlertTriangle className="w-5 h-5" />
+          <IconAlertTriangle className="w-5 h-5" />
           {t("past_due.title")}
         </h3>
         <Badge variant="destructive">{t("past_due.badge")}</Badge>
