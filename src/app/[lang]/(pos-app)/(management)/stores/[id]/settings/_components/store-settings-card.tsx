@@ -44,7 +44,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
       address: store.address || "",
       phone: store.phone || "",
       city: store.city || "",
-      country: store.country || "",
     },
   });
 
@@ -136,21 +135,6 @@ export default function StoreSettingsCard({ store }: { store: any }) {
                   <FormLabel>{t("fields.city")}</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder={t("fields.city_ph")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="country"
-              control={form.control}
-              disabled
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("fields.country")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t("fields.country_ph")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
