@@ -2,7 +2,6 @@ import { SiteHeader } from "@/components/site-header";
 import initTranslations from "@/i18n";
 import { createServer } from "@/lib/supabase/server";
 import { CardStore } from "./_components/card-store";
-import { StartTourStore } from "./_components/tour-stores";
 
 export default async function StoresPage({
   params,
@@ -38,7 +37,7 @@ export default async function StoresPage({
 
   return (
     <>
-      <StartTourStore store_id={stores[0].id}></StartTourStore>
+      {/* <StartTourStore store_id={stores[0].id}></StartTourStore> */}
       <SiteHeader>{t("title")}</SiteHeader>
       <div
         id="tour-stores"

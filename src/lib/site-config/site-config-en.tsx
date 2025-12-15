@@ -186,9 +186,9 @@ export const siteConfig = {
       question: "Does Mart POS offer a free trial?",
       answer: (
         <span>
-          Yes. You can start a <strong>30-day free trial</strong> with no credit
-          card required. During the trial, you’ll have access to the features of
-          your selected plan.
+          Yes. You can start a <strong>3 months free trial</strong> with no
+          credit card required. During the trial, you’ll have access to the
+          features of your selected plan.
         </span>
       ),
     },

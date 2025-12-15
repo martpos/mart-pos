@@ -21,7 +21,7 @@
       "error": "There was an error joining the waitlist.",
       "invalid_email": "Please enter a valid email"
     },
-    "footer_note": "30-day free trial. No credit card required.",
+    "footer_note": "3 months free trial. No credit card required.",
     "image_alt": "Mart POS dashboard preview"
   },
 
@@ -178,7 +178,7 @@
 
   "cta": {
     "title": "Be one of the first to try Mart POS",
-    "subtitle": "Start free for 30 days",
+    "subtitle": "Start free for 3 months",
     "description": "No cards, no installs, no complications.",
     "buttons": {
       "startTrial": "Start free trial",

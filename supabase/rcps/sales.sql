@@ -440,7 +440,7 @@ begin
     v_start := date_trunc('day', now() - interval '3 months');
     v_group_by := 'day';
   elsif p_range = '30d' then
-    v_start := date_trunc('day', now() - interval '30 days');
+    v_start := date_trunc('day', now() - interval '3 months');
     v_group_by := 'day';
   elsif p_range = '7d' then
     v_start := date_trunc('day', now() - interval '7 days');
@@ -452,7 +452,7 @@ begin
     v_start := date_trunc('minute', now() - interval '60 minutes');
     v_group_by := 'minute';
   else
-    v_start := date_trunc('day', now() - interval '30 days');
+    v_start := date_trunc('day', now() - interval '3 months');
     v_group_by := 'day';
   end if;
 

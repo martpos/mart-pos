@@ -71,9 +71,10 @@ export async function createTrialSubscription() {
   if (!PLAN_PRO_PRICE_ID)
     throw new Error("El plan PRO no tiene price_id configurado.");
 
-  // const trialEnd14Days = Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60;
-  // const trialEnd1Day = Math.floor(Date.now() / 1000) + 60;
-  const trialEnd = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+  const now = new Date();
+  now.setMonth(now.getMonth() + 3);
+
+  const trialEnd = Math.floor(now.getTime() / 1000);
 
   const subscription = await stripe.subscriptions.create({
     customer: customerId,

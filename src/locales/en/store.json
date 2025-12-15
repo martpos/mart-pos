@@ -55,7 +55,7 @@
   "chart": {
     "title": {
       "3m": "Total Sales (Last 3 Months)",
-      "30d": "Total Sales (Last 30 Days)",
+      "30d": "Total Sales (Last 3 months)",
       "7d": "Total Sales (Last 7 Days)",
       "1d": "Total Sales (Last 24 Hours)",
       "1h": "Total Sales (Last 60 Minutes)"
@@ -66,7 +66,7 @@
     "select_range": "Select time range",
     "ranges": {
       "3m": "Last 3 Months",
-      "30d": "Last 30 Days",
+      "30d": "Last 3 months",
       "7d": "Last 7 Days",
       "1d": "Last 24 Hours",
       "1h": "Last 60 Minutes"

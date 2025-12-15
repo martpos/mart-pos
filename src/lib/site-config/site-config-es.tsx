@@ -186,7 +186,7 @@ export const siteConfig = {
       question: "¿Mart POS tiene prueba gratuita?",
       answer: (
         <span>
-          Sí. Puedes iniciar una <strong>prueba gratuita de 30 días</strong> sin
+          Sí. Puedes iniciar una <strong>prueba gratuita de 3 meses</strong> sin
           necesidad de tarjeta de crédito. Durante la prueba tendrás acceso a
           las funciones del plan seleccionado.
         </span>
