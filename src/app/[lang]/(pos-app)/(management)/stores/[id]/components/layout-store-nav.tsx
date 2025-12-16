@@ -7,6 +7,7 @@ import {
   IconCashRegister,
   IconInvoice,
   IconLayout,
+  IconReport,
   IconSettings2,
   IconUsers,
 } from "@tabler/icons-react";
@@ -49,7 +50,7 @@ export function StoreNav({ storeId, singleStore }: StoreNavProps) {
       key: "reports",
       href: `/${lang}/stores/${storeId}/reports`,
       label: "Reports",
-      icon: <IconLayout className="h-4 w-4" />,
+      icon: <IconReport className="h-4 w-4" />,
       exact: true,
       visibleFor: ["owner", "admin"],
     },

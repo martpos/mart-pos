@@ -34,11 +34,12 @@
     "description": "Enter the quantity and cost to update your inventory.",
     "labels": {
       "qty": "Quantity to add",
+      "expiration": "Expiration date",
       "cost": "Unit cost"
     },
     "placeholders": {
-      "qty": "Ex: 10",
-      "cost": "Ex: 2.50"
+      "qty": "E.g. 10",
+      "cost": "E.g. 2.50"
     },
     "buttons": {
       "save": "Add Stock",
@@ -46,9 +47,10 @@
     },
     "toasts": {
       "qty_error": "Quantity must be greater than 0",
+      "expiration_required": "Expiration date is required for this product",
       "success": "Stock updated successfully",
       "error": "Error adding stock: {{message}}",
-      "unexpected": "Unexpected error, {{message}}"
+      "unexpected": "Unexpected error: {{message}}"
     }
   },
   "table": {
@@ -86,16 +88,22 @@
     "fields": {
       "name": "Name",
       "sku": "SKU",
+      "barcode": "Barcode",
       "price": "Price",
       "cost": "Cost",
-      "tax": "Tax (%)"
+      "tax": "Tax (%)",
+      "has_expiration": "Has expiration date"
     },
     "placeholders": {
       "name": "E.g. Coca-Cola 1.5L",
       "sku": "E.g. SKU-001",
+      "barcode": "E.g. 7701234567890",
       "price": "E.g. 2.50",
       "cost": "E.g. 1.30",
       "tax": "E.g. 19"
+    },
+    "descriptions": {
+      "has_expiration": "Enable this if the product expires and needs expiration date tracking."
     },
     "optional": "(optional)",
     "button": {
@@ -106,9 +114,9 @@
       "success": "Product created successfully",
       "unexpected": "An unexpected error occurred",
       "name_required": "Name is required",
-      "price_positive": "Price must be positive",
-      "cost_positive": "Cost must be positive",
-      "tax_positive": "Tax must be positive"
+      "price_positive": "Price must be zero or greater",
+      "cost_positive": "Cost must be zero or greater",
+      "tax_positive": "Tax must be zero or greater"
     }
   },
   "filters": {
@@ -189,6 +197,81 @@
       "exceedsStock": "You cannot remove more than {{stock}} available units."
     }
   },
+  "removeStockWithExp": {
+    "title": "Adjust stock by batch",
+    "fields": {
+      "batch": "Batch",
+      "qty": "Quantity",
+      "reason": "Reason"
+    },
+    "placeholders": {
+      "batch": "Select a batch"
+    },
+    "reasons": {
+      "damaged": "Damaged",
+      "lost": "Lost",
+      "manual_adjust": "Manual adjustment"
+    },
+    "buttons": {
+      "submit": "Send to waste",
+      "processing": "Processing..."
+    },
+    "errors": {
+      "required": "All fields are required",
+      "unexpected": "Unexpected error: {{message}}"
+    },
+    "units": "units"
+  },
+  "expiringProducts": {
+    "title": "Products expiring soon (≤ {{days}} days)",
+    "description": "Review and rotate these products to reduce waste.",
+    "labels": {
+      "expires": "Expires",
+      "batch": "Batch"
+    },
+    "units": "units"
+  },
+  "expiredProducts": {
+    "title": "Expired products",
+    "description": "These products can no longer be sold and must be sent to waste.",
+    "cta": "Review expired products",
+    "labels": {
+      "expired": "Expired",
+      "batch": "Batch"
+    },
+    "units": "units"
+  },
+  "expired": {
+    "title": "Expired products",
+    "description": "Products that have passed their expiration date and must be removed from inventory.",
+
+    "empty_title": "No expired products",
+    "empty_description": "There are no expired products at this time.",
+
+    "errors": {
+      "load_store": "Error loading store information.",
+      "load_expired": "Error loading expired products."
+    },
+
+    "actions": {
+      "back_to_products": "Back to products"
+    }
+  },
+  "expiredTable": {
+    "headers": {
+      "product": "Product",
+      "expiration": "Expiration",
+      "quantity": "Quantity",
+      "action": "Action"
+    },
+    "labels": {
+      "batch": "Batch"
+    },
+    "buttons": {
+      "send_to_waste": "Send to waste"
+    }
+  },
+
   "toggle": {
     "activate": {
       "title": "Activate product",

@@ -1,4 +1,7 @@
+"use client";
+
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 type ExpiringItem = {
   batch_id: string;
@@ -16,6 +19,8 @@ export function ExpiringProductsCard({
   days: number;
   items: ExpiringItem[];
 }) {
+  const { t } = useTranslation("store-products");
+
   return (
     <div className="border rounded-lg p-4 bg-amber-50/70 dark:bg-amber-950/20">
       <div className="flex items-start justify-between gap-3">
@@ -25,10 +30,10 @@ export function ExpiringProductsCard({
           </div>
           <div>
             <p className="text-sm font-semibold">
-              Productos por vencer (≤ {days} días)
+              {t("expiringProducts.title", { days })}
             </p>
             <p className="text-sm opacity-90">
-              Revisa y rota estos productos para reducir merma.
+              {t("expiringProducts.description")}
             </p>
           </div>
         </div>
@@ -43,7 +48,8 @@ export function ExpiringProductsCard({
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{it.product_name}</p>
               <p className="text-xs opacity-80">
-                Vence: {it.expiration_date} · Lote: {it.batch_id.slice(0, 8)}
+                {t("expiringProducts.labels.expires")}: {it.expiration_date} ·{" "}
+                {t("expiringProducts.labels.batch")}: {it.batch_id.slice(0, 8)}
               </p>
             </div>
             <div className="text-sm font-semibold tabular-nums">

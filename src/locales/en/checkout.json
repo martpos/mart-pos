@@ -226,8 +226,26 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "sending": "Sending…",
+
     "success": "Stock updated: +{{units}} units",
-    "error": "Failed to update stock"
+    "success_emergency": "Emergency stock added: {{units}} units",
+
+    "error": "Failed to update stock",
+
+    "blocked": {
+      "title": "Stock locked",
+      "fefo": "This product uses expiration control. Stock must be added from inventory management."
+    },
+
+    "errors": {
+      "expiration_required": "Expiration date is required",
+      "pin_required": "PIN is required to continue"
+    },
+
+    "emergency": {
+      "title": "Emergency FEFO stock",
+      "units": "Exact required units: {{units}}"
+    }
   },
   "createSale": {
     "title": "Confirm Sale",

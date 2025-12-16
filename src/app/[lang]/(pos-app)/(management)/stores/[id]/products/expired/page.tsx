@@ -28,7 +28,7 @@ export default async function PageExpired({
   );
 
   if (storeError) {
-    return <div>Error cargando tienda</div>;
+    return <div>{t("expired.errors.load_store")}</div>;
   }
 
   if (!["owner", "admin"].includes(store.current_user_role)) {
@@ -42,7 +42,9 @@ export default async function PageExpired({
         </EmptyHeader>
         <EmptyContent>
           <Button asChild variant="outline">
-            <Link href={`/stores/${storeId}/products`}>Volver a productos</Link>
+            <Link href={`/stores/${storeId}/products`}>
+              {t("expired.actions.back_to_products")}
+            </Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -55,7 +57,7 @@ export default async function PageExpired({
   });
 
   if (error) {
-    return <div>Error cargando productos vencidos</div>;
+    return <div>{t("expired.errors.load_expired")}</div>;
   }
 
   const hasExpired = expired && expired.length > 0;
@@ -78,7 +80,7 @@ export default async function PageExpired({
           <EmptyContent>
             <Button asChild variant="outline">
               <Link href={`/stores/${storeId}/products`}>
-                Volver a productos
+                {t("expired.actions.back_to_products")}
               </Link>
             </Button>
           </EmptyContent>

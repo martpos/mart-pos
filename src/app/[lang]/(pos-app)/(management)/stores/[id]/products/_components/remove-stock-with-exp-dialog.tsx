@@ -12,13 +12,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export function RemoveStockWithExpDialog({ storeId, open, onOpenChange }: any) {
+  const { t } = useTranslation("store-products");
   const supabase = createClient();
   const router = useRouter();
 
   const [batches, setBatches] = useState<any[]>([]);
-  const [batchId, setBatchId] = useState<string>("");
+  const [batchId, setBatchId] = useState("");
   const [qty, setQty] = useState("");
   const [reason, setReason] = useState("damaged");
   const [loading, setLoading] = useState(false);
@@ -32,52 +34,68 @@ export function RemoveStockWithExpDialog({ storeId, open, onOpenChange }: any) {
   }, [open, storeId, supabase]);
 
   async function handleRemove() {
-    setLoading(true);
-
-    const { error } = await supabase.rpc("remove_stock_with_exp", {
-      p_store_id: storeId,
-      p_batch_id: batchId,
-      p_qty: Number(qty),
-      p_reason: reason,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      alert(error.message);
+    if (!batchId || !qty) {
+      alert(t("removeStockWithExp.errors.required"));
       return;
     }
 
-    router.refresh();
-    onOpenChange(false);
+    try {
+      setLoading(true);
+
+      const { error } = await supabase.rpc("remove_stock_with_exp", {
+        p_store_id: storeId,
+        p_batch_id: batchId,
+        p_qty: Number(qty),
+        p_reason: reason,
+      });
+
+      if (error) throw error;
+
+      router.refresh();
+      onOpenChange(false);
+    } catch (err: any) {
+      alert(
+        t("removeStockWithExp.errors.unexpected", {
+          message: err.message,
+        })
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ajustar stock por lote</DialogTitle>
+          <DialogTitle>{t("removeStockWithExp.title")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Batch */}
           <div>
-            <Label>Lote</Label>
+            <Label>{t("removeStockWithExp.fields.batch")}</Label>
             <select
               className="w-full border rounded-md p-2"
               value={batchId}
               onChange={(e) => setBatchId(e.target.value)}
             >
-              <option value="">Selecciona un lote</option>
+              <option value="">
+                {t("removeStockWithExp.placeholders.batch")}
+              </option>
+
               {batches.map((b) => (
                 <option key={b.batch_id} value={b.batch_id}>
-                  {b.expiration_date} · {b.quantity} unidades
+                  {b.expiration_date} · {b.quantity}{" "}
+                  {t("removeStockWithExp.units")}
                 </option>
               ))}
             </select>
           </div>
 
+          {/* Quantity */}
           <div>
-            <Label>Cantidad</Label>
+            <Label>{t("removeStockWithExp.fields.qty")}</Label>
             <Input
               type="number"
               min={1}
@@ -86,16 +104,23 @@ export function RemoveStockWithExpDialog({ storeId, open, onOpenChange }: any) {
             />
           </div>
 
+          {/* Reason */}
           <div>
-            <Label>Motivo</Label>
+            <Label>{t("removeStockWithExp.fields.reason")}</Label>
             <select
               className="w-full border rounded-md p-2"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             >
-              <option value="damaged">Dañado</option>
-              <option value="lost">Perdido</option>
-              <option value="manual_adjust">Corrección manual</option>
+              <option value="damaged">
+                {t("removeStockWithExp.reasons.damaged")}
+              </option>
+              <option value="lost">
+                {t("removeStockWithExp.reasons.lost")}
+              </option>
+              <option value="manual_adjust">
+                {t("removeStockWithExp.reasons.manual_adjust")}
+              </option>
             </select>
           </div>
 
@@ -103,8 +128,11 @@ export function RemoveStockWithExpDialog({ storeId, open, onOpenChange }: any) {
             variant="destructive"
             onClick={handleRemove}
             disabled={!batchId || !qty || loading}
+            className="w-full"
           >
-            {loading ? "Procesando…" : "Enviar a merma"}
+            {loading
+              ? t("removeStockWithExp.buttons.processing")
+              : t("removeStockWithExp.buttons.submit")}
           </Button>
         </div>
       </DialogContent>

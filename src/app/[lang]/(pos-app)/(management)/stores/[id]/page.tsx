@@ -24,17 +24,6 @@ export default async function StoreDashboardPage({
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
 
-  const endOfMonth = new Date();
-
-  const { data: wasteSummary } = await supabase.rpc(
-    "get_waste_vs_sales_summary",
-    {
-      p_store_id: storeId,
-      p_start_date: startOfMonth.toISOString(),
-      p_end_date: endOfMonth.toISOString(),
-    }
-  );
-
   const { data: monthlySummary } = await supabase.rpc(
     "get_monthly_sales_comparison",
     { p_store_id: storeId }
@@ -47,22 +36,8 @@ export default async function StoreDashboardPage({
         description={t("dashboard.description")}
       />
 
-      {wasteSummary && (
-        <MetricCard
-          title={t("dashboard.metrics.waste")}
-          value={`$${Number(wasteSummary.waste_total).toLocaleString()}`}
-          change={Number(wasteSummary.waste_percentage)}
-          trend={
-            wasteSummary.waste_percentage > 0 ? "WASTE_PRESENT" : "NO_WASTE"
-          }
-          description="WASTE_VS_SALES"
-          icon={<IconTrendingUp className="h-5 w-5 text-muted-foreground" />}
-          lang={lang}
-        />
-      )}
-
       {monthlySummary && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <MetricCard
             title={t("dashboard.metrics.total_sales")}
             value={`$${Number(
