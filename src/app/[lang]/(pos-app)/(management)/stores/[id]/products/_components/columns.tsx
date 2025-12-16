@@ -28,6 +28,7 @@ import { EditProductDialog } from "./edit-product-dialog";
 import { RemoveStockDialog } from "./remove-stock-dialog";
 import { ToggleProductDialog } from "./toggle-product-dialog";
 import { ViewStockDialog } from "./view-stock-dialog";
+import { RemoveStockWithExpDialog } from "./remove-stock-with-exp-dialog";
 
 export type Product = {
   id: string;
@@ -37,6 +38,7 @@ export type Product = {
   sku: string | null;
   barcode: string | null;
   price: number;
+  has_expiration: boolean;
   cost_price: number | null;
   tax: number | null;
   status: "active" | "inactive";
@@ -158,6 +160,8 @@ function CellAction(row: Product) {
   const [isAddStockDialogOpen, setIsAddStockDialogOpen] = useState(false);
   const [isRemoveStockDialogOpen, setIsRemoveStockDialogOpen] = useState(false);
   const [isViewStockDialogOpen, setIsViewStockDialogOpen] = useState(false);
+  const [isRemoveStockWithExpOpen, setIsRemoveStockWithExpOpen] =
+    useState(false);
 
   return (
     <>
@@ -218,7 +222,14 @@ function CellAction(row: Product) {
             onSelect={(e) => {
               e.preventDefault();
               setMenuOpen(false);
-              setTimeout(() => setIsRemoveStockDialogOpen(true), 80);
+
+              setTimeout(() => {
+                if (product.has_expiration) {
+                  setIsRemoveStockWithExpOpen(true);
+                } else {
+                  setIsRemoveStockDialogOpen(true);
+                }
+              }, 80);
             }}
           >
             <IconCircleOff className="mr-2 h-4 w-4" />{" "}
@@ -260,6 +271,13 @@ function CellAction(row: Product) {
         product={product}
         open={isRemoveStockDialogOpen}
         onOpenChange={setIsRemoveStockDialogOpen}
+      />
+
+      <RemoveStockWithExpDialog
+        storeId={product.store_id}
+        product={product}
+        open={isRemoveStockWithExpOpen}
+        onOpenChange={setIsRemoveStockWithExpOpen}
       />
 
       <ViewStockDialog

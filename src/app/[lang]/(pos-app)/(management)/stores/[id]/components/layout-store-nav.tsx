@@ -46,6 +46,14 @@ export function StoreNav({ storeId, singleStore }: StoreNavProps) {
       visibleFor: ["owner", "admin"],
     },
     {
+      key: "reports",
+      href: `/${lang}/stores/${storeId}/reports`,
+      label: "Reports",
+      icon: <IconLayout className="h-4 w-4" />,
+      exact: true,
+      visibleFor: ["owner", "admin"],
+    },
+    {
       key: "products",
       href: `/${lang}/stores/${storeId}/products`,
       label: t("nav.products"),

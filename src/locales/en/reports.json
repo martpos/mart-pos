@@ -1,0 +1,36 @@
+{
+  "title": "Reports",
+  "description": "Analyze your store performance and inventory health",
+
+  "sales": {
+    "title": "Sales reports",
+    "coming_soon": "Coming soon"
+  },
+
+  "inventory": {
+    "title": "Inventory reports",
+    "coming_soon": "Coming soon"
+  },
+
+  "waste": {
+    "title": "Waste report",
+    "description": "Analyze inventory losses due to expiration or damage",
+
+    "kpis": {
+      "sales": "Sales",
+      "waste": "Waste",
+      "percentage": "Waste %"
+    },
+
+    "by_product": "Waste by product",
+    "detail": "Waste detail",
+    "product": "Product",
+    "quantity": "Quantity",
+    "total_cost": "Total cost",
+    "unit_cost": "Unit cost",
+    "reason": "Reason",
+    "date": "Date",
+    "employee": "Employee",
+    "no_data": "No waste recorded for this period"
+  }
+}

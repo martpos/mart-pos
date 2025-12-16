@@ -25,6 +25,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function ProductDialog({
   children,
@@ -52,6 +53,8 @@ export default function ProductDialog({
       .number()
       .nonnegative(t("create.messages.tax_positive"))
       .optional(),
+    barcode: z.string().optional(),
+    has_expiration: z.boolean().optional(),
   });
 
   type ProductFormValues = z.infer<typeof productSchema>;
@@ -62,8 +65,10 @@ export default function ProductDialog({
       name: "",
       price: 0,
       sku: "",
+      barcode: "", // ✅
       cost_price: 0,
       tax: 0,
+      has_expiration: false, // ✅
     },
   });
 
@@ -78,6 +83,8 @@ export default function ProductDialog({
         p_price: values.price,
         p_cost_price: values.cost_price || null,
         p_tax: values.tax || 0,
+        p_barcode: values.barcode || null,
+        p_has_expiration: values.has_expiration ?? false,
       });
 
       if (error) {
@@ -148,6 +155,28 @@ export default function ProductDialog({
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="barcode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {t("create.fields.barcode")}{" "}
+                      <span className="text-xs text-muted-foreground">
+                        {t("create.optional")}
+                      </span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder={t("create.placeholders.barcode")}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             {/* 🧱 Segunda fila */}
@@ -191,6 +220,26 @@ export default function ProductDialog({
                       />
                     </FormControl>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="has_expiration"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>{t("create.fields.has_expiration")}</FormLabel>
+                      <p className="text-sm text-muted-foreground">
+                        {t("create.descriptions.has_expiration")}
+                      </p>
+                    </div>
                   </FormItem>
                 )}
               />

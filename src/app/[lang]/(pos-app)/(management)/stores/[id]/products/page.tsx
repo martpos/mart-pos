@@ -18,6 +18,8 @@ import ProductDialog from "./_components/create-product-modal";
 import { DataTable } from "./_components/data-table";
 import { ProductFilters } from "./_components/product-filter";
 import initTranslations from "@/i18n";
+import { ExpiringProductsCard } from "./_components/expiring-products-card";
+import { ExpiredProductsCard } from "./_components/expired-products-card";
 
 export default async function ProductsPage({
   params,
@@ -61,6 +63,28 @@ export default async function ProductsPage({
       </div>
     );
   }
+
+  const DAYS = 7;
+
+  const { data: expiringBatches, error: expiringError } = await supabase.rpc(
+    "get_expiring_batches",
+    { p_store_id: store_id, p_days: DAYS }
+  );
+
+  const { data: expiredBatches, error: expiredError } = await supabase.rpc(
+    "get_expired_batches",
+    { p_store_id: store_id }
+  );
+
+  // si falla, no rompas la página
+  const expired = expiredError ? [] : (expiredBatches ?? []);
+  const hasExpired = expired.length > 0;
+
+  console.log(expiredBatches, expiredError);
+
+  // si falla, no rompas la página: solo oculta la card
+  const expiring = expiringError ? [] : (expiringBatches ?? []);
+  const hasExpiring = expiring.length > 0;
 
   const { data: plan } = await supabase
     .rpc("get_subscription_by_store", {
@@ -175,6 +199,12 @@ export default async function ProductsPage({
           </div>
         </div>
       )}
+
+      {hasExpiring && (
+        <ExpiringProductsCard storeId={store_id} days={DAYS} items={expiring} />
+      )}
+
+      {hasExpired && <ExpiredProductsCard storeId={store_id} items={expired} />}
 
       {/* 🧭 Encabezado */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
