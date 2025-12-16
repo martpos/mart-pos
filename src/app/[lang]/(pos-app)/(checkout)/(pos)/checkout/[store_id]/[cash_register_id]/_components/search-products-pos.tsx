@@ -47,6 +47,8 @@ interface Product {
   category: string | null;
   quantity: number;
   on_hand: number;
+  expiration_date: string;
+  has_expiration: boolean;
 }
 
 export default function SearchProductos({
@@ -372,6 +374,8 @@ export default function SearchProductos({
                         tax: product.tax,
                         category: product.category!,
                         stock: product.on_hand,
+                        expiration_date: product.expiration_date,
+                        has_expiration: product.has_expiration,
                       }}
                       cashRegisterId={cashRegisterId}
                       requirePin={currentEmployee.requieres_pin_cash_register}

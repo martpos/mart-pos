@@ -23,6 +23,8 @@ interface Product {
   tax: number;
   stock?: number;
   category?: string;
+  expiration_date: string;
+  has_expiration: boolean;
 }
 
 interface ProductCardProps {
@@ -175,7 +177,13 @@ export function ProductCard({
         <AddStockModal
           open={openStockModal}
           onOpenChange={setOpenStockModal}
-          product={{ id: product.id, name: product.name }}
+          product={{
+            id: product.id,
+            name: product.name,
+            has_expiration: product.has_expiration,
+            stock: product.stock!,
+          }}
+          requiredUnits={1}
           storeId={storeId}
           cashRegisterId={cashRegisterId}
           requirePin={requirePin}
