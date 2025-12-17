@@ -1,0 +1,36 @@
+{
+  "title": "Reportes",
+  "description": "Analiza el rendimiento de tu tienda y el estado del inventario",
+
+  "sales": {
+    "title": "Reportes de ventas",
+    "coming_soon": "Próximamente"
+  },
+
+  "inventory": {
+    "title": "Reportes de inventario",
+    "coming_soon": "Próximamente"
+  },
+
+  "waste": {
+    "title": "Reporte de merma",
+    "description": "Analiza las pérdidas de inventario por vencimiento o daño",
+
+    "kpis": {
+      "sales": "Ventas",
+      "waste": "Merma",
+      "percentage": "% de merma"
+    },
+
+    "by_product": "Merma por producto",
+    "detail": "Detalle de merma",
+    "product": "Producto",
+    "quantity": "Cantidad",
+    "total_cost": "Costo total",
+    "unit_cost": "Costo unitario",
+    "reason": "Motivo",
+    "date": "Fecha",
+    "employee": "Empleado",
+    "no_data": "No hay merma registrada para este período"
+  }
+}

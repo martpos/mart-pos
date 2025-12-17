@@ -1,6 +1,6 @@
 {
   "title": "Productos",
-  "description": "Gestiona los productos activos de la tienda.",
+  "description": "Administra los productos activos de tu tienda.",
   "buttons": {
     "create": "+ Crear producto",
     "back_to_dashboard": "Volver al panel"
@@ -17,43 +17,44 @@
   },
   "access": {
     "restricted_title": "Acceso restringido",
-    "restricted_description": "No tienes permisos para gestionar productos. Solo el propietario o un administrador puede acceder a esta sección."
+    "restricted_description": "No tienes permiso para administrar productos. Solo el propietario o un administrador puede acceder a esta sección."
   },
   "plan_limit": {
     "title": "Límite del plan alcanzado",
-    "owner_message": "Has alcanzado el máximo de productos permitidos por tu plan actual ({{used}} de {{max}}). Actualiza tu plan para crear más productos.",
-    "employee_message": "Has alcanzado el máximo de productos permitidos por el plan actual ({{used}} de {{max}}). Contacta al propietario para actualizar el plan si deseas crear más productos.",
+    "owner_message": "Has alcanzado el número máximo de productos permitidos por tu plan actual ({{used}} de {{max}}). Actualiza tu plan para crear más productos.",
+    "employee_message": "Se ha alcanzado el número máximo de productos permitido por el plan actual ({{used}} de {{max}}). Contacta al propietario para actualizar el plan si necesitas crear más productos.",
     "upgrade_link": "Actualizar plan"
   },
   "empty": {
-    "title": "No hay productos",
+    "title": "Sin productos",
     "description": "Actualmente no tienes productos en el inventario. Comienza creando uno nuevo."
   },
   "add_stock": {
     "title": "Agregar stock",
-    "description": "Ingrese la cantidad y costo para actualizar el inventario.",
+    "description": "Ingresa la cantidad y el costo para actualizar el inventario.",
     "labels": {
       "qty": "Cantidad a agregar",
+      "expiration": "Fecha de vencimiento",
       "cost": "Costo unitario"
     },
     "placeholders": {
-      "qty": "Ej: 10",
-      "cost": "Ej: 2.50"
+      "qty": "Ej. 10",
+      "cost": "Ej. 2.50"
     },
     "buttons": {
       "save": "Agregar stock",
       "saving": "Guardando..."
     },
     "toasts": {
-      "qty_error": "La cantidad debe ser mayor a 0",
+      "qty_error": "La cantidad debe ser mayor que 0",
+      "expiration_required": "La fecha de vencimiento es obligatoria para este producto",
       "success": "Stock actualizado correctamente",
-      "error": "Error agregando stock: {{message}}",
-      "unexpected": "Error inesperado, {{message}}"
+      "error": "Error al agregar stock: {{message}}",
+      "unexpected": "Error inesperado: {{message}}"
     }
   },
   "table": {
-    "empty": "No hay productos aún",
-
+    "empty": "Aún no hay productos",
     "headers": {
       "name": "Nombre",
       "sku": "SKU",
@@ -87,16 +88,22 @@
     "fields": {
       "name": "Nombre",
       "sku": "SKU",
+      "barcode": "Código de barras",
       "price": "Precio",
       "cost": "Costo",
-      "tax": "Impuesto (%)"
+      "tax": "Impuesto (%)",
+      "has_expiration": "Tiene fecha de vencimiento"
     },
     "placeholders": {
-      "name": "Ej: Coca-Cola 1.5L",
-      "sku": "Ej: SKU-001",
-      "price": "Ej: 2.50",
-      "cost": "Ej: 1.30",
-      "tax": "Ej: 19"
+      "name": "Ej. Coca-Cola 1.5L",
+      "sku": "Ej. SKU-001",
+      "barcode": "Ej. 7701234567890",
+      "price": "Ej. 2.50",
+      "cost": "Ej. 1.30",
+      "tax": "Ej. 19"
+    },
+    "descriptions": {
+      "has_expiration": "Activa esta opción si el producto vence y necesita control por fecha de vencimiento."
     },
     "optional": "(opcional)",
     "button": {
@@ -107,9 +114,9 @@
       "success": "Producto creado correctamente",
       "unexpected": "Ocurrió un error inesperado",
       "name_required": "El nombre es obligatorio",
-      "price_positive": "El precio debe ser positivo",
-      "cost_positive": "El costo debe ser positivo",
-      "tax_positive": "El impuesto debe ser positivo"
+      "price_positive": "El precio debe ser cero o mayor",
+      "cost_positive": "El costo debe ser cero o mayor",
+      "tax_positive": "El impuesto debe ser cero o mayor"
     }
   },
   "filters": {
@@ -121,14 +128,14 @@
     "sku_placeholder": "Código SKU",
     "status_label": "Estado",
     "status_all": "Todos",
-    "status_active": "Activos",
-    "status_inactive": "Inactivos",
+    "status_active": "Activo",
+    "status_inactive": "Inactivo",
     "clear": "Limpiar",
     "apply": "Filtrar"
   },
   "delete": {
     "title": "Eliminar producto",
-    "message": "¿Estás seguro de que deseas eliminar el producto {{name}}? Esta acción no se puede deshacer y eliminará todos sus datos relacionados.",
+    "message": "¿Estás seguro de que deseas eliminar el producto {{name}}? Esta acción no se puede deshacer y eliminará todos los datos relacionados.",
     "cancel": "Cancelar",
     "confirm": "Eliminar",
     "loading": "Eliminando...",
@@ -136,7 +143,7 @@
   },
   "edit": {
     "title": "Editar producto",
-    "description": "Actualiza los detalles del producto seleccionado en esta tienda.",
+    "description": "Actualiza los detalles del producto seleccionado para esta tienda.",
     "fields": {
       "name": "Nombre",
       "price": "Precio",
@@ -147,12 +154,12 @@
       "optional": "(opcional)"
     },
     "placeholders": {
-      "name": "Ej: Agua Cristal 1.5L",
-      "price": "Ej: 2.50",
-      "sku": "Ej: SKU-ABC-01",
-      "cost": "Ej: 1.00",
-      "barcode": "Ej: 7701234567890",
-      "tax": "Ej: 19"
+      "name": "Ej. Agua Cristal 1.5L",
+      "price": "Ej. 2.50",
+      "sku": "Ej. SKU-ABC-01",
+      "cost": "Ej. 1.00",
+      "barcode": "Ej. 7701234567890",
+      "tax": "Ej. 19"
     },
     "actions": {
       "save": "Guardar cambios",
@@ -170,16 +177,16 @@
     "loading": "Cargando...",
     "units": "unidades",
     "fields": {
-      "qty": "Cantidad a quitar",
+      "qty": "Cantidad a retirar",
       "reason": "Motivo"
     },
     "placeholders": {
-      "qty": "Ej: 3",
-      "reason": "Ej: producto dañado"
+      "qty": "Ej. 3",
+      "reason": "Ej. producto dañado"
     },
     "notes": {
-      "limit": "Solo puedes quitar hasta {{stock}} unidades.",
-      "reason": "Puedes registrar el motivo de este ajuste para mantener historial."
+      "limit": "Solo puedes retirar hasta {{stock}} unidades.",
+      "reason": "Puedes registrar el motivo de este ajuste para mantener un historial."
     },
     "buttons": {
       "remove": "Quitar stock",
@@ -187,18 +194,93 @@
     },
     "errors": {
       "invalidQty": "Cantidad inválida.",
-      "exceedsStock": "No puedes quitar más de {{stock}} unidades disponibles."
+      "exceedsStock": "No puedes retirar más de {{stock}} unidades disponibles."
     }
   },
+  "removeStockWithExp": {
+    "title": "Ajustar stock por lote",
+    "fields": {
+      "batch": "Lote",
+      "qty": "Cantidad",
+      "reason": "Motivo"
+    },
+    "placeholders": {
+      "batch": "Selecciona un lote"
+    },
+    "reasons": {
+      "damaged": "Dañado",
+      "lost": "Perdido",
+      "manual_adjust": "Ajuste manual"
+    },
+    "buttons": {
+      "submit": "Enviar a merma",
+      "processing": "Procesando..."
+    },
+    "errors": {
+      "required": "Todos los campos son obligatorios",
+      "unexpected": "Error inesperado: {{message}}"
+    },
+    "units": "unidades"
+  },
+  "expiringProducts": {
+    "title": "Productos por vencer (≤ {{days}} días)",
+    "description": "Revisa y rota estos productos para reducir la merma.",
+    "labels": {
+      "expires": "Vence",
+      "batch": "Lote"
+    },
+    "units": "unidades"
+  },
+  "expiredProducts": {
+    "title": "Productos vencidos",
+    "description": "Estos productos ya no pueden venderse y deben enviarse a merma.",
+    "cta": "Revisar productos vencidos",
+    "labels": {
+      "expired": "Venció",
+      "batch": "Lote"
+    },
+    "units": "unidades"
+  },
+  "expired": {
+    "title": "Productos vencidos",
+    "description": "Productos que han superado su fecha de vencimiento y deben retirarse del inventario.",
+
+    "empty_title": "No hay productos vencidos",
+    "empty_description": "Actualmente no hay productos vencidos.",
+
+    "errors": {
+      "load_store": "Error al cargar la información de la tienda.",
+      "load_expired": "Error al cargar los productos vencidos."
+    },
+
+    "actions": {
+      "back_to_products": "Volver a productos"
+    }
+  },
+  "expiredTable": {
+    "headers": {
+      "product": "Producto",
+      "expiration": "Vencimiento",
+      "quantity": "Cantidad",
+      "action": "Acción"
+    },
+    "labels": {
+      "batch": "Lote"
+    },
+    "buttons": {
+      "send_to_waste": "Enviar a merma"
+    }
+  },
+
   "toggle": {
     "activate": {
       "title": "Activar producto",
-      "description": "El producto {{name}} se marcará como activo y será visible nuevamente en el inventario.",
+      "description": "El producto {{name}} será marcado como activo y volverá a ser visible en el inventario.",
       "button": "Activar producto"
     },
     "deactivate": {
       "title": "Desactivar producto",
-      "description": "El producto {{name}} se marcará como inactivo y será ocultado del inventario.",
+      "description": "El producto {{name}} será marcado como inactivo y se ocultará del inventario.",
       "button": "Desactivar producto"
     },
     "common": {
@@ -209,9 +291,9 @@
   },
   "viewStock": {
     "title": "Stock disponible",
-    "loading": "Consultando stock...",
+    "loading": "Verificando stock...",
     "product": "Producto",
     "units": "unidades",
-    "error": "Error al consultar el stock."
+    "error": "Error al obtener el stock."
   }
 }
