@@ -1,28 +1,19 @@
 import { SiteHeader } from "@/components/site-header";
 import initTranslations from "@/i18n";
-import { createServer } from "@/lib/supabase/server";
 import { CardStore } from "./_components/card-store";
+import { getUserStores } from "./get-user-stores";
+
+export const revalidate = 600;
 
 export default async function StoresPage({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }) {
-  const supabase = await createServer();
   const { lang } = await params;
   const { t } = await initTranslations(lang, ["stores"]);
 
-  const { data: stores, error: storesError } = await supabase
-    .rpc("get_user_stores")
-    .select(
-      "id, name, logo_url, is_active, created_at, currency_code, address, phone, business_id, is_owner"
-    );
-
-  if (storesError) {
-    return (
-      <div>{t("errors.load_error", { message: storesError.message })}</div>
-    );
-  }
+  const stores = await getUserStores();
 
   if (!stores || stores.length === 0) {
     return (
@@ -37,15 +28,12 @@ export default async function StoresPage({
 
   return (
     <>
-      {/* <StartTourStore store_id={stores[0].id}></StartTourStore> */}
       <SiteHeader>{t("title")}</SiteHeader>
-      <div
-        id="tour-stores"
-        className="h-full w-full space-y-10 p-4 py-6 md:px-16 md:py-10"
-      >
+
+      <div className="space-y-10 p-4 md:px-16 md:py-10">
         {ownerStores.length > 0 && (
           <section>
-            <h2 className="text-xl font-semibold mb-4 text-foreground">
+            <h2 className="mb-4 text-xl font-semibold">
               {t("sections.owner")}
             </h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +46,7 @@ export default async function StoresPage({
 
         {employeeStores.length > 0 && (
           <section>
-            <h2 className="text-xl font-semibold mb-4 text-foreground">
+            <h2 className="mb-4 text-xl font-semibold">
               {t("sections.employee")}
             </h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
