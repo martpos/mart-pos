@@ -1,22 +1,16 @@
 "use client";
 
-import {
-  IconBuildingStore,
-  IconCashRegister,
-  IconCreditCard,
-  IconFileSearch,
-  IconSettings,
-  IconLoader2,
-} from "@tabler/icons-react";
-import * as React from "react";
-import Image from "next/image";
-import { useCurrentLocale } from "next-i18n-router/client";
-import i18nConfig from "@/i18n-config";
-import { createClient } from "@/lib/supabase/client";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { createTrialSubscription } from "@/actions";
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Sidebar,
   SidebarContent,
@@ -27,20 +21,27 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import i18nConfig from "@/i18n-config";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { createTrialSubscription } from "@/actions";
-import { RainbowButton } from "./ui/rainbow-button";
+  IconBuildingStore,
+  IconCashRegister,
+  IconCreditCard,
+  IconFileSearch,
+  IconLoader2,
+  IconSettings,
+} from "@tabler/icons-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useCurrentLocale } from "next-i18n-router/client";
+import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { RainbowButton } from "./ui/rainbow-button";
+import { useCheckoutStore } from "@/hooks/use-checkout-store";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const supabase = createClient();
@@ -48,6 +49,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state } = useSidebar();
   const router = useRouter();
   const { t } = useTranslation("sidebar");
+  const storeId = useCheckoutStore((s) => s.storeId);
+  const registerId = useCheckoutStore((s) => s.cashRegisterId);
 
   const [plan, setPlan] = React.useState<string | null>(null);
   const [trialUsed, setTrialUsed] = React.useState<boolean>(false);
@@ -98,9 +101,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   };
 
-  // --------------------------------------
-  // Navegación
-  // --------------------------------------
+  const checkoutUrl = React.useMemo(() => {
+    if (storeId && registerId) {
+      return `/${lang}/checkout/${storeId}/${registerId}`;
+    }
+
+    if (storeId) {
+      return `/${lang}/checkout/${storeId}`;
+    }
+
+    return `/${lang}/checkout`;
+  }, [storeId, registerId, lang]);
+
   const data = {
     user: {
       name: t("user.label"),
@@ -110,7 +122,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     navMain: [
       {
         title: t("nav.checkout"),
-        url: `/${lang}/checkout`,
+        url: checkoutUrl,
         icon: IconCashRegister,
       },
       {
@@ -165,12 +177,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* -------------------------------------- CONTENIDO -------------------------------------- */}
       <SidebarContent>
         <NavMain items={data.navMain} />
       </SidebarContent>
 
-      {/* -------------------------------------- FOOTER -------------------------------------- */}
       <SidebarFooter>
         <div className="px-2">
           <AnimatePresence mode="wait">

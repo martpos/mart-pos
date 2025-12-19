@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import initTranslations from "@/i18n";
+import { redirect } from "next/navigation";
 import { CardStore } from "./_components/card-store";
 import { getUserStores } from "./get-user-stores";
 
@@ -12,7 +13,6 @@ export default async function StoresPage({
 }) {
   const { lang } = await params;
   const { t } = await initTranslations(lang, ["stores"]);
-
   const stores = await getUserStores();
 
   if (!stores || stores.length === 0) {
@@ -21,6 +21,10 @@ export default async function StoresPage({
         {t("no_stores")}
       </div>
     );
+  }
+
+  if (stores.length === 1) {
+    redirect(`/checkout/${stores[0].id}`);
   }
 
   const ownerStores = stores.filter((s) => s.is_owner);

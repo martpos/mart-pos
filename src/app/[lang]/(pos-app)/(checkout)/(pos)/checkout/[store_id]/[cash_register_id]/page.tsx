@@ -24,6 +24,9 @@ import { HeaderPOS } from "./_components/header-pos";
 import SearchProductos from "./_components/search-products-pos";
 import initTranslations from "@/i18n";
 import { getError } from "@/lib/errors";
+import { PersistLastCashRegister } from "@/app/[lang]/(pos-app)/_components/persist-last-cash-register";
+import { PersistLastStore } from "@/app/[lang]/(pos-app)/_components/persist-last-store";
+import BackStores from "../../../../_components/back-stores";
 
 export default async function PagePOS({
   params,
@@ -39,9 +42,6 @@ export default async function PagePOS({
   const { t } = await initTranslations(lang, ["checkout"]);
   const tp = (key: string) => t(`pos.${key}`);
 
-  /* ===========================================================
-        1. EMPLOYEE STATUS
-  ============================================================ */
   const { data: employee, error: employeeError } = await supabase.rpc(
     "current_employee_in_store",
     { p_store_id: store_id }
@@ -51,15 +51,19 @@ export default async function PagePOS({
     const err = getError(employeeError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/${lang}/checkout`}
-        actionLabel={tp("viewStore")}
-        details={employeeError.message}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/${lang}/checkout`}
+          actionLabel={tp("viewStore")}
+          details={employeeError.message}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -67,20 +71,21 @@ export default async function PagePOS({
     const err = getError("EMPLOYEE_INACTIVE", lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/${lang}/checkout`}
-        actionLabel={tp("viewStore")}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/${lang}/checkout`}
+          actionLabel={tp("viewStore")}
+          lang={lang}
+        />
+      </>
     );
   }
 
-  /* ===========================================================
-        2. SESSION
-  ============================================================ */
   const { data: session, error: sessionError } = await supabase.rpc(
     "get_open_cash_session",
     {
@@ -93,21 +98,22 @@ export default async function PagePOS({
     const err = getError(sessionError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/checkout/${store_id}`}
-        actionLabel={tp("viewStore")}
-        details={sessionError.message}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/checkout/${store_id}`}
+          actionLabel={tp("viewStore")}
+          details={sessionError.message}
+          lang={lang}
+        />
+      </>
     );
   }
 
-  /* ===========================================================
-        3. STORE
-  ============================================================ */
   const { data: store, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: store_id }
@@ -117,15 +123,19 @@ export default async function PagePOS({
     const err = getError(storeError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/checkout`}
-        actionLabel={tp("viewStore")}
-        details={storeError.message}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/checkout`}
+          actionLabel={tp("viewStore")}
+          details={storeError.message}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -133,20 +143,21 @@ export default async function PagePOS({
     const err = getError("STORE_NOT_FOUND", lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/checkout`}
-        actionLabel={tp("viewStore")}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/checkout`}
+          actionLabel={tp("viewStore")}
+          lang={lang}
+        />
+      </>
     );
   }
 
-  /* ===========================================================
-        4. CASH REGISTER
-  ============================================================ */
   const { data: cashRegister, error: cashRegisterError } = await supabase.rpc(
     "get_cash_register_by_id",
     {
@@ -159,15 +170,19 @@ export default async function PagePOS({
     const err = getError(cashRegisterError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/checkout/${store_id}`}
-        actionLabel={tp("viewStore")}
-        details={cashRegisterError.message}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/checkout/${store_id}`}
+          actionLabel={tp("viewStore")}
+          details={cashRegisterError.message}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -175,14 +190,17 @@ export default async function PagePOS({
     const err = getError("CASH_REGISTER_NOT_FOUND", lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        serenity={err.serenity}
-        backUrl={`/checkout/${store_id}`}
-        actionLabel={tp("viewStore")}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          serenity={err.serenity}
+          backUrl={`/checkout/${store_id}`}
+          actionLabel={tp("viewStore")}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -201,16 +219,18 @@ export default async function PagePOS({
         defaultOpen={defaultOpen}
       >
         <AppSidebar variant="sidebar" collapsible="icon" />
+        <PersistLastCashRegister cashRegisterId={cash_register_id} />
 
         <ContainerWidth>
           <SiteHeader>{tp("posHeader")}</SiteHeader>
 
           <div className="flex items-center justify-center w-full h-full">
             <div className="p-6 mt-10 space-y-6 w-full max-w-3xl mx-auto">
+              <BackStores />
               <Card>
                 <CardHeader>
                   <CardTitle className="text-xl font-semibold">
-                    {tp("sessionClosedTitle")}
+                    {tp("sessionClosedTitle")} - {cashRegister.name}
                   </CardTitle>
 
                   <CardDescription>
@@ -261,11 +281,9 @@ export default async function PagePOS({
     );
   }
 
-  /* ===========================================================
-        6. SESSION OPEN → POS VIEW
-  ============================================================ */
   return (
     <>
+      <PersistLastCashRegister cashRegisterId={cash_register_id} />
       <SidebarProvider
         style={
           {
@@ -278,7 +296,6 @@ export default async function PagePOS({
       >
         <AppSidebar variant="sidebar" collapsible="icon" />
       </SidebarProvider>
-
       <SidebarProvider
         style={
           {

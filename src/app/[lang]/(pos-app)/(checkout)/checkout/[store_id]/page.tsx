@@ -1,6 +1,7 @@
+"use server";
+
 import { LoadingRedirect } from "@/components/loading-redirect";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Item,
@@ -12,13 +13,17 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import { createServer } from "@/lib/supabase/server";
-import { IconCashRegister } from "@tabler/icons-react";
-import { IconArrowLeft, IconChevronRight } from "@tabler/icons-react";
-import Link from "next/link";
-import { ErrorCard } from "../../_components/error-card";
 import initTranslations from "@/i18n";
 import { getError } from "@/lib/errors";
+import { createServer } from "@/lib/supabase/server";
+import { IconCashRegister, IconChevronRight } from "@tabler/icons-react";
+import Link from "next/link";
+import { ErrorCard } from "../../_components/error-card";
+import BackStores from "../../_components/back-stores";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { PersistLastStore } from "../../../_components/persist-last-store";
+import { PersistLastCashRegister } from "../../../_components/persist-last-cash-register";
 
 export default async function PageCheckoutSelectCashRegister({
   params,
@@ -28,41 +33,12 @@ export default async function PageCheckoutSelectCashRegister({
   const { store_id, lang } = await params;
   const { t } = await initTranslations(lang, ["checkout"]);
   const supabase = await createServer();
+  const c = await cookies();
+  const last_store_id = c.get("last_store_id")?.value;
+  const last_cash_register_id = c.get("last_cash_register_id")?.value;
 
-  // 1. Obtener empleado actual
-  const { data: employee, error: employeeError } = await supabase.rpc(
-    "current_employee_in_store",
-    { p_store_id: store_id }
-  );
-
-  if (employeeError) {
-    const err = getError(employeeError.message, lang);
-
-    return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        details={employeeError.message}
-        hideSidebar
-        serenity={err.serenity}
-        backUrl={`/${lang}/checkout`}
-        actionLabel={t("select-cash-register.backToStores")}
-        lang={lang}
-      />
-    );
-  }
-
-  if (!employee?.is_active) {
-    return (
-      <ErrorCard
-        title={t("select-cash-register.errorStoreAccessTitle")}
-        description={t("select-cash-register.errorStoreAccessDescription")}
-        hideSidebar
-        backUrl={`/${lang}/checkout`}
-        actionLabel={t("select-cash-register.backToStores")}
-        lang={lang}
-      />
-    );
+  if (last_store_id && last_cash_register_id) {
+    redirect(`/checkout/${last_store_id}/${last_cash_register_id}`);
   }
 
   // 2. Obtener tienda
@@ -75,15 +51,19 @@ export default async function PageCheckoutSelectCashRegister({
     const err = getError(storeError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        details={storeError.message}
-        hideSidebar
-        backUrl={`/${lang}/checkout`}
-        actionLabel={t("select-cash-register.backToStores")}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          details={storeError.message}
+          hideSidebar
+          backUrl={`/${lang}/checkout`}
+          actionLabel={t("select-cash-register.backToStores")}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -97,13 +77,17 @@ export default async function PageCheckoutSelectCashRegister({
     const err = getError(registersError.message, lang);
 
     return (
-      <ErrorCard
-        title={err.title}
-        description={err.detail}
-        details={registersError.message}
-        hideSidebar
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={err.title}
+          description={err.detail}
+          details={registersError.message}
+          hideSidebar
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -112,43 +96,40 @@ export default async function PageCheckoutSelectCashRegister({
     .rpc("get_user_stores")
     .select("id");
 
-  // 5. Si no hay cajas disponibles
   if (cash_registers.length === 0) {
     return (
-      <ErrorCard
-        title={t("select-cash-register.noRegistersTitle")}
-        description={t("select-cash-register.noRegistersDescription")}
-        hideSidebar
-        backUrl={`/${lang}/checkout`}
-        actionLabel={t("select-cash-register.backToStores")}
-        lang={lang}
-      />
+      <>
+        <PersistLastCashRegister cashRegisterId={""} />
+        <PersistLastStore storeId={""} />
+        <ErrorCard
+          title={t("select-cash-register.noRegistersTitle")}
+          description={t("select-cash-register.noRegistersDescription")}
+          hideSidebar
+          backUrl={`/${lang}/checkout`}
+          actionLabel={t("select-cash-register.backToStores")}
+          lang={lang}
+        />
+      </>
     );
   }
 
-  // 6. Si solo hay una caja → redirigir directamente
   if (cash_registers.length === 1) {
     return (
-      <LoadingRedirect to={`/checkout/${store_id}/${cash_registers[0].id}`} />
+      <>
+        <PersistLastStore storeId={store_id}>
+          <LoadingRedirect
+            to={`/checkout/${store_id}/${cash_registers[0].id}`}
+          />
+        </PersistLastStore>
+      </>
     );
   }
 
-  // 7. Mostrar lista de cajas
   return (
     <div className="p-10 mt-10 space-y-5 max-w-2xl mx-auto">
-      {countStores && countStores.length > 1 && (
-        <div className="flex justify-start">
-          <Button asChild variant="link" size="sm">
-            <Link
-              href={`/${lang}/checkout`}
-              className="flex items-center gap-2"
-            >
-              <IconArrowLeft className="w-4 h-4" />
-              {t("select-cash-register.backToStores")}
-            </Link>
-          </Button>
-        </div>
-      )}
+      <PersistLastStore storeId={store_id} />
+
+      {countStores && countStores.length > 1 && <BackStores />}
 
       <Card>
         <CardHeader>

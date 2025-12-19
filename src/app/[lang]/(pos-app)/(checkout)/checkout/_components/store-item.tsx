@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 
 export function StoreList({ stores }: { stores: any[] }) {
   const { t } = useTranslation("checkout");
+
   return (
     <ItemGroup className="space-y-3">
       {stores.map((store: any) => {

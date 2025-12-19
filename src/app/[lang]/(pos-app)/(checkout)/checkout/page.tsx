@@ -14,6 +14,8 @@ import { IconBuildingStore } from "@tabler/icons-react";
 import Link from "next/link";
 import { ErrorCard } from "../_components/error-card";
 import { StoreList } from "./_components/store-item";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export default async function PageCheckoutSelectStore({
   params,
@@ -22,10 +24,22 @@ export default async function PageCheckoutSelectStore({
 }) {
   const { lang } = await params;
   const { t } = await initTranslations(lang, ["checkout"]);
+  const c = await cookies();
+  const last_store_id = c.get("last_store_id")?.value;
+  const last_cash_register_id = c.get("last_cash_register_id")?.value;
+
+  if (last_store_id) {
+    if (last_cash_register_id) {
+      redirect(`/checkout/${last_store_id}/${last_cash_register_id}`);
+    }
+    redirect(`/checkout/${last_store_id}`);
+  }
 
   const supabase = await createServer();
-  const { data: stores, error: storesError } =
-    await supabase.rpc("get_user_stores");
+
+  const { data: stores, error: storesError } = await supabase
+    .rpc("get_user_stores")
+    .select("id, name, logo_url, is_active, is_owner, address");
 
   if (storesError) {
     return (
@@ -62,8 +76,8 @@ export default async function PageCheckoutSelectStore({
     );
   }
 
-  /* -------------------- REDIRECCIÓN SI SOLO HAY 1 -------------------- */
   if (stores.length === 1) {
+    c.set("last_store_id", stores[0].id);
     return <LoadingRedirect to={`/checkout/${stores[0].id}`} />;
   }
 

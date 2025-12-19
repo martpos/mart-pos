@@ -8,6 +8,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import initTranslations from "@/i18n";
 import { createServer } from "@/lib/supabase/server";
 import {
   IconAlertTriangle,
@@ -21,7 +22,6 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { LayoutUI } from "./components/layout-ui";
 import { StoreDeactivatedCard } from "./components/store-deactivated-card";
-import initTranslations from "@/i18n";
 
 export const metadata: Metadata = {
   title: "Gestión de Tienda",
@@ -46,12 +46,10 @@ export default async function StoreLayout({
 
   const errorMessage = storeError?.message || "";
 
-  // 1️⃣ Tienda desactivada — Owner
   if (errorMessage.includes("STORE_INACTIVE_OWNER")) {
     return <StoreDeactivatedCard storeId={storeId} />;
   }
 
-  // 2️⃣ Tienda desactivada — Empleado
   if (errorMessage.includes("STORE_INACTIVE_EMPLOYEE")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -84,7 +82,6 @@ export default async function StoreLayout({
     );
   }
 
-  // 3️⃣ Empleado desactivado
   if (errorMessage.includes("EMPLOYEE_DEACTIVATED")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
@@ -117,7 +114,6 @@ export default async function StoreLayout({
     );
   }
 
-  // 4️⃣ Acceso restringido o error genérico
   if (storeError || !singleStore) {
     const isAccessDenied =
       errorMessage.includes("ACCESS_DENIED") ||
@@ -182,7 +178,6 @@ export default async function StoreLayout({
     );
   }
 
-  // 5️⃣ Tienda activa → render normal
   const headerName = t("layout.active_store_header", {
     name: singleStore.name,
   });

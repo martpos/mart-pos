@@ -10,6 +10,7 @@ import {
 import { ChartBarInteractive } from "./components/chart-total-sales";
 import { HeaderSection } from "./components/header-section";
 import initTranslations from "@/i18n";
+import { PersistLastStore } from "../../../_components/persist-last-store";
 
 export default async function StoreDashboardPage({
   params,
@@ -31,6 +32,8 @@ export default async function StoreDashboardPage({
 
   return (
     <div className="space-y-8">
+      <PersistLastStore storeId={storeId} />
+
       <HeaderSection
         title={t("dashboard.title")}
         description={t("dashboard.description")}
@@ -118,8 +121,8 @@ function MetricCard({
   title: string;
   value: string | number;
   change: number;
-  trend: string; // semantic code!
-  description: string; // semantic code!
+  trend: string;
+  description: string;
   icon: React.ReactNode;
   lang: string;
 }) {
@@ -140,10 +143,8 @@ function MetricCard({
       </CardHeader>
 
       <CardContent>
-        {/* VALUE */}
         <p className="text-xl font-semibold">{valueText}</p>
 
-        {/* TREND + CHANGE */}
         {!isNoSales && (
           <p
             className={`text-sm font-medium ${
@@ -155,7 +156,6 @@ function MetricCard({
           </p>
         )}
 
-        {/* DESCRIPTION */}
         <p className="text-sm text-muted-foreground">{descriptionText}</p>
       </CardContent>
     </Card>

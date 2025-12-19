@@ -17,6 +17,7 @@ import { columns } from "./_components/columns";
 import { CreateCashRegisterDialog } from "./_components/create-cash-register-dialog";
 import { DataTable } from "./_components/data-table";
 import initTranslations from "@/i18n";
+import { PersistLastCashRegister } from "@/app/[lang]/(pos-app)/_components/persist-last-cash-register";
 
 export default async function CashRegistersPage({
   params,
@@ -28,7 +29,6 @@ export default async function CashRegistersPage({
 
   const { t } = await initTranslations(lang, ["store-cash-registers"]);
 
-  // 🏬 Obtener tienda
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
     { p_store_id: storeId }
@@ -43,7 +43,6 @@ export default async function CashRegistersPage({
     );
   }
 
-  // 💳 Obtener plan actual
   const { data: plan } = await supabase
     .rpc("get_subscription_by_store", {
       p_store_id: storeId,
@@ -52,7 +51,6 @@ export default async function CashRegistersPage({
     .select("plan_name")
     .single();
 
-  // 📊 Obtener uso actual
   const { data: planUsage } = await supabase.rpc("get_plan_usage", {
     p_store_id: storeId,
   });
@@ -91,7 +89,11 @@ export default async function CashRegistersPage({
 
   return (
     <div className="space-y-6">
-      {/* 🚨 Banner límite del plan */}
+      {cashRegisters.length === 1 ? (
+        <PersistLastCashRegister cashRegisterId={cashRegisters[0].id} />
+      ) : (
+        <PersistLastCashRegister cashRegisterId={""} />
+      )}
       {hasReachedLimit && plan?.plan_name === "free" && (
         <div
           className={`${
@@ -146,7 +148,6 @@ export default async function CashRegistersPage({
         </CreateCashRegisterDialog>
       </div>
 
-      {/* 📋 Tabla o estado vacío */}
       {hasCashRegisters ? (
         <DataTable columns={columns} data={cashRegisters} />
       ) : (

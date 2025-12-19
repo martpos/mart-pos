@@ -19,7 +19,7 @@ export default async function loading() {
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }
-      defaultOpen={false}
+      defaultOpen={true}
     >
       <AppSidebar variant="sidebar" collapsible="icon" />
       <ContainerWidth>
