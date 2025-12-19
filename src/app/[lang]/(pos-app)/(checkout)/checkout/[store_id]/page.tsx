@@ -34,7 +34,6 @@ export default async function PageCheckoutSelectCashRegister({
   const { t } = await initTranslations(lang, ["checkout"]);
   const supabase = await createServer();
   const c = await cookies();
-
   const last_store_id = c.get("last_store_id")?.value;
   const last_cash_register_id = c.get("last_cash_register_id")?.value;
 

@@ -35,6 +35,23 @@ interface ProductCardProps {
   requirePin: boolean;
 }
 
+export const formatCurrency = (
+  value: number,
+  currency: string = "USD",
+  locale?: string
+) => {
+  try {
+    return new Intl.NumberFormat(locale || "es", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  } catch {
+    return `${value.toFixed(2)}`;
+  }
+};
+
 export function ProductCard({
   product,
   onAddToCart,
@@ -120,12 +137,12 @@ export function ProductCard({
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-2xl font-bold text-foreground">
-              ${product.price.toFixed(2)}
+              ${product.price}
             </span>
 
             <span className="text-xs text-muted-foreground mt-0.5">
               {t("labels.taxIncluded", {
-                tax: (product.tax * 100).toFixed(0),
+                tax: product.tax,
               })}
             </span>
           </div>

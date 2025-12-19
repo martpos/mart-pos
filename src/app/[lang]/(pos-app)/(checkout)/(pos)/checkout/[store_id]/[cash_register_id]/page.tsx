@@ -142,6 +142,8 @@ export default async function PagePOS({
     );
   }
 
+  console.log(store);
+
   return (
     <>
       <PersistLastCashRegister cashRegisterId={cash_register_id} />
@@ -184,6 +186,7 @@ export default async function PagePOS({
           storeId={store.id}
           sessionId={session.session_id}
           cashRegisterId={cash_register.id}
+          currency={store.currency_code}
           locale={lang}
           side="right"
         />

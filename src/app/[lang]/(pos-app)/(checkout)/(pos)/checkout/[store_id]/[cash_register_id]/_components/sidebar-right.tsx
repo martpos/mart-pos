@@ -41,8 +41,8 @@ export const formatCurrency = (
     return new Intl.NumberFormat(locale || "es", {
       style: "currency",
       currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
     }).format(value);
   } catch {
     return `${value.toFixed(2)}`;
