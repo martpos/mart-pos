@@ -42,33 +42,13 @@ export default async function PagePOS({
   const { t } = await initTranslations(lang, ["checkout"]);
   const tp = (key: string) => t(`pos.${key}`);
 
-  const { data: employee, error: employeeError } = await supabase.rpc(
-    "current_employee_in_store",
-    { p_store_id: store_id }
-  );
+  const { data, error } = await supabase.rpc("get_pos_context", {
+    p_store_id: store_id,
+    p_cash_register_id: cash_register_id,
+  });
 
-  if (employeeError) {
-    const err = getError(employeeError.message, lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/${lang}/checkout`}
-          actionLabel={tp("viewStore")}
-          details={employeeError.message}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  if (!employee?.is_active) {
-    const err = getError("EMPLOYEE_INACTIVE", lang);
+  if (error) {
+    const err = getError(error.message, lang);
 
     return (
       <>
@@ -80,134 +60,16 @@ export default async function PagePOS({
           serenity={err.serenity}
           backUrl={`/${lang}/checkout`}
           actionLabel={tp("viewStore")}
+          details={error.message}
           lang={lang}
         />
       </>
     );
   }
 
-  const { data: session, error: sessionError } = await supabase.rpc(
-    "get_open_cash_session",
-    {
-      p_store_id: store_id,
-      p_cash_register_id: cash_register_id,
-    }
-  );
+  const { employee, session, store, cash_register } = data;
 
-  if (sessionError) {
-    const err = getError(sessionError.message, lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/checkout/${store_id}`}
-          actionLabel={tp("viewStore")}
-          details={sessionError.message}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  const { data: store, error: storeError } = await supabase.rpc(
-    "get_store_by_id",
-    { p_store_id: store_id }
-  );
-
-  if (storeError) {
-    const err = getError(storeError.message, lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/checkout`}
-          actionLabel={tp("viewStore")}
-          details={storeError.message}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  if (!store) {
-    const err = getError("STORE_NOT_FOUND", lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/checkout`}
-          actionLabel={tp("viewStore")}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  const { data: cashRegister, error: cashRegisterError } = await supabase.rpc(
-    "get_cash_register_by_id",
-    {
-      p_store_id: store_id,
-      p_cash_register_id: cash_register_id,
-    }
-  );
-
-  if (cashRegisterError) {
-    const err = getError(cashRegisterError.message, lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/checkout/${store_id}`}
-          actionLabel={tp("viewStore")}
-          details={cashRegisterError.message}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  if (!cashRegister) {
-    const err = getError("CASH_REGISTER_NOT_FOUND", lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          serenity={err.serenity}
-          backUrl={`/checkout/${store_id}`}
-          actionLabel={tp("viewStore")}
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  /* ===========================================================
-        5. SESSION CLOSED → OPEN SESSION UI
-  ============================================================ */
-  if (!session || session.status !== "SESSION_OPEN") {
+  if (session.status !== "SESSION_OPEN") {
     return (
       <SidebarProvider
         style={
@@ -230,9 +92,8 @@ export default async function PagePOS({
               <Card>
                 <CardHeader>
                   <CardTitle className="text-xl font-semibold">
-                    {tp("sessionClosedTitle")} - {cashRegister.name}
+                    {tp("sessionClosedTitle")} - {cash_register.name}
                   </CardTitle>
-
                   <CardDescription>
                     {tp("sessionClosedDescription")}
                   </CardDescription>
@@ -247,21 +108,21 @@ export default async function PagePOS({
                     <div className="flex items-center gap-2">
                       <IconBuildingStore className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
-                        {store?.name}
+                        {store.name}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <IconCashRegister className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
-                        {cashRegister.name}
+                        {cash_register.name}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <IconUser className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
-                        {store?.current_user_role}
+                        {store.current_user_role}
                       </span>
                     </div>
                   </div>
@@ -284,32 +145,28 @@ export default async function PagePOS({
   return (
     <>
       <PersistLastCashRegister cashRegisterId={cash_register_id} />
+
       <SidebarProvider
-        style={
-          {
-            "--header-height": "calc(var(--spacing) * 12)",
-          } as React.CSSProperties
-        }
-        defaultOpen={false}
+        style={{ "--header-height": "calc(var(--spacing) * 12)" } as any}
         open={false}
         className="w-fit"
       >
         <AppSidebar variant="sidebar" collapsible="icon" />
       </SidebarProvider>
+
       <SidebarProvider
         style={
           {
             "--sidebar-width": "25rem",
             "--sidebar-width-mobile": "20rem",
             "--header-height": "calc(var(--spacing) * 12)",
-          } as React.CSSProperties
+          } as any
         }
-        defaultOpen={false}
         open={false}
       >
         <SidebarInset className="h-screen w-full">
           <HeaderPOS
-            cashRegister={cashRegister}
+            cashRegister={cash_register}
             currentEmployee={employee}
             sessionId={session.session_id}
             store={store}
@@ -317,16 +174,16 @@ export default async function PagePOS({
 
           <SearchProductos
             currentEmployee={employee}
-            cashRegisterName={cashRegister.name}
-            cashRegisterId={cashRegister.id}
+            cashRegisterName={cash_register.name}
+            cashRegisterId={cash_register.id}
             storeId={store.id}
           />
         </SidebarInset>
 
         <SidebarRight
-          storeId={store_id}
+          storeId={store.id}
           sessionId={session.session_id}
-          cashRegisterId={cash_register_id}
+          cashRegisterId={cash_register.id}
           locale={lang}
           side="right"
         />

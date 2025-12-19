@@ -117,7 +117,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     user: {
       name: t("user.label"),
       email: t("user.email_placeholder"),
-      avatar: "/avatars/shadcn.jpg",
     },
     navMain: [
       {

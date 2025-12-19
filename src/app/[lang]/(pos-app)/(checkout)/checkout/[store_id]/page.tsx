@@ -34,6 +34,7 @@ export default async function PageCheckoutSelectCashRegister({
   const { t } = await initTranslations(lang, ["checkout"]);
   const supabase = await createServer();
   const c = await cookies();
+
   const last_store_id = c.get("last_store_id")?.value;
   const last_cash_register_id = c.get("last_cash_register_id")?.value;
 
@@ -41,14 +42,13 @@ export default async function PageCheckoutSelectCashRegister({
     redirect(`/checkout/${last_store_id}/${last_cash_register_id}`);
   }
 
-  // 2. Obtener tienda
-  const { data: store, error: storeError } = await supabase.rpc(
-    "get_store_by_id",
+  const { data, error } = await supabase.rpc(
+    "get_store_cash_registers_context",
     { p_store_id: store_id }
   );
 
-  if (storeError) {
-    const err = getError(storeError.message, lang);
+  if (error) {
+    const err = getError(error.message, lang);
 
     return (
       <>
@@ -57,7 +57,7 @@ export default async function PageCheckoutSelectCashRegister({
         <ErrorCard
           title={err.title}
           description={err.detail}
-          details={storeError.message}
+          details={error.message}
           hideSidebar
           backUrl={`/${lang}/checkout`}
           actionLabel={t("select-cash-register.backToStores")}
@@ -67,34 +67,7 @@ export default async function PageCheckoutSelectCashRegister({
     );
   }
 
-  // 3. Obtener cajas del empleado
-  const { data: cash_registers, error: registersError } = await supabase.rpc(
-    "get_cash_registers_by_employee",
-    { p_store_id: store_id }
-  );
-
-  if (registersError) {
-    const err = getError(registersError.message, lang);
-
-    return (
-      <>
-        <PersistLastCashRegister cashRegisterId={""} />
-        <PersistLastStore storeId={""} />
-        <ErrorCard
-          title={err.title}
-          description={err.detail}
-          details={registersError.message}
-          hideSidebar
-          lang={lang}
-        />
-      </>
-    );
-  }
-
-  // 4. Obtener lista de tiendas para determinar si mostrar "volver"
-  const { data: countStores } = await supabase
-    .rpc("get_user_stores")
-    .select("id");
+  const { store, cash_registers, stores_count } = data;
 
   if (cash_registers.length === 0) {
     return (
@@ -115,13 +88,9 @@ export default async function PageCheckoutSelectCashRegister({
 
   if (cash_registers.length === 1) {
     return (
-      <>
-        <PersistLastStore storeId={store_id}>
-          <LoadingRedirect
-            to={`/checkout/${store_id}/${cash_registers[0].id}`}
-          />
-        </PersistLastStore>
-      </>
+      <PersistLastStore storeId={store_id}>
+        <LoadingRedirect to={`/checkout/${store_id}/${cash_registers[0].id}`} />
+      </PersistLastStore>
     );
   }
 
@@ -129,7 +98,7 @@ export default async function PageCheckoutSelectCashRegister({
     <div className="p-10 mt-10 space-y-5 max-w-2xl mx-auto">
       <PersistLastStore storeId={store_id} />
 
-      {countStores && countStores.length > 1 && <BackStores />}
+      {stores_count > 1 && <BackStores />}
 
       <Card>
         <CardHeader>
