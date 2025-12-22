@@ -15,23 +15,7 @@ import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
 import { PrinterAgentCard } from "./_components/mpos-core-card";
 import { headers } from "next/headers";
-
-function resolveCurrency(country: string) {
-  switch (country) {
-    case "CO":
-      return "COP";
-    case "MX":
-      return "MXN";
-    case "ES":
-      return "EUR";
-    case "AR":
-      return "ARS";
-    case "CL":
-      return "CLP";
-    default:
-      return "USD";
-  }
-}
+import { CountryCode, POS_COUNTRY_CONFIG } from "@/lib/country-config";
 
 export default async function SettingsPage({
   params,
@@ -40,9 +24,12 @@ export default async function SettingsPage({
 }) {
   const h = await headers();
 
-  const country = h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") ?? "US";
+  const detectedCountry = (h.get("x-vercel-ip-country") ??
+    h.get("cf-ipcountry") ??
+    "US") as CountryCode;
 
-  const currency = resolveCurrency(country);
+  const countryConfig =
+    POS_COUNTRY_CONFIG[detectedCountry] ?? POS_COUNTRY_CONFIG.US;
 
   const { lang } = await params;
   const supabase = await createServer();
@@ -225,8 +212,8 @@ export default async function SettingsPage({
                   {businessId ? (
                     <CreateStoreDialog
                       businessId={businessId}
-                      country={country}
-                      currency={currency}
+                      country={countryConfig.country}
+                      currency={countryConfig.currency}
                     />
                   ) : (
                     <p className="text-muted-foreground text-sm">

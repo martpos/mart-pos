@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { formatMoneyDisplay } from "@/lib/money";
 
 interface CartItemCardProps {
   item: {
@@ -18,40 +19,36 @@ interface CartItemCardProps {
     sku: string;
     barcode: string;
     price: number;
-    tax: number;
+    tax: number; // porcentaje (ej: 19)
     quantity: number;
     image?: string;
   };
   cashRegisterId: string;
-  currency: string;
-  locale: string;
+  storeCountry: string;
   removeItem: (cashRegisterId: string, itemId: string) => void;
   updateQuantity: (
     cashRegisterId: string,
     itemId: string,
     quantity: number
   ) => void;
-  formatCurrency: (amount: number, currency: string, locale: string) => string;
 }
 
 export function CartItemCard({
   item,
   cashRegisterId,
-  currency,
-  locale,
+  storeCountry,
   removeItem,
   updateQuantity,
-  formatCurrency,
 }: CartItemCardProps) {
   const { t } = useTranslation("checkout", { keyPrefix: "cartItem" });
 
   const subtotal = item.price * item.quantity;
-  const totalTax = subtotal * (item.tax / 100);
-  const total = subtotal + totalTax;
+  const taxAmount = subtotal * (item.tax / 100);
+  const total = subtotal + taxAmount;
 
   return (
     <div className="group relative bg-card border rounded-md p-3 transition-all duration-200">
-      {/* IMAGE + TITLE + REMOVE BUTTON */}
+      {/* IMAGE + TITLE + REMOVE */}
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
           {item.image ? (
@@ -63,7 +60,7 @@ export function CartItemCard({
               className="w-full h-full object-cover"
             />
           ) : (
-            <IconPackage className="w-5 h-5 text-muted-foreground/40" />
+            <IconPackage className="w-5 h-5 text-muted-foreground" />
           )}
         </div>
 
@@ -80,7 +77,7 @@ export function CartItemCard({
           variant="ghost"
           size="sm"
           onClick={() => removeItem(cashRegisterId, item.id)}
-          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity"
         >
           <IconTrash className="h-3.5 w-3.5" />
         </Button>
@@ -94,12 +91,12 @@ export function CartItemCard({
       {/* UNIT PRICE */}
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{t("unitPrice")}</span>
-        <span className="text-sm font-medium text-foreground tabular-nums">
-          {formatCurrency(item.price, currency, locale)}
+        <span className="text-sm font-medium tabular-nums">
+          {formatMoneyDisplay(item.price, storeCountry)}
         </span>
       </div>
 
-      {/* QUANTITY SELECTOR */}
+      {/* QUANTITY */}
       <div className="flex items-center justify-between gap-3 mb-3">
         <span className="text-xs text-muted-foreground">{t("quantity")}</span>
 
@@ -148,8 +145,8 @@ export function CartItemCard({
           </span>
         </div>
 
-        <div className="text-xl numeric font-bold text-foreground tabular-nums">
-          {formatCurrency(total, currency, locale)}
+        <div className="text-xl font-bold tabular-nums">
+          {formatMoneyDisplay(total, storeCountry)}
         </div>
       </div>
     </div>

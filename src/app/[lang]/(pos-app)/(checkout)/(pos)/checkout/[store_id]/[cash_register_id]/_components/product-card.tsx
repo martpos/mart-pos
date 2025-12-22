@@ -13,6 +13,8 @@ import {
 import { cn } from "@/lib/utils";
 import { AddStockModal } from "./add-stock-modal";
 import { useTranslation } from "react-i18next";
+import { formatMoneyDisplay } from "@/lib/money";
+import { CountryCode } from "@/lib/country-config";
 
 interface Product {
   id: string;
@@ -33,24 +35,8 @@ interface ProductCardProps {
   storeId: string;
   cashRegisterId: string;
   requirePin: boolean;
+  storeCountry: CountryCode;
 }
-
-export const formatCurrency = (
-  value: number,
-  currency: string = "USD",
-  locale?: string
-) => {
-  try {
-    return new Intl.NumberFormat(locale || "es", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return `${value.toFixed(2)}`;
-  }
-};
 
 export function ProductCard({
   product,
@@ -58,17 +44,17 @@ export function ProductCard({
   storeId,
   cashRegisterId,
   requirePin,
+  storeCountry,
 }: ProductCardProps) {
   const { t } = useTranslation("checkout", { keyPrefix: "productCard" });
 
   const [currentStock, setCurrentStock] = useState<number | undefined>(
     product.stock
   );
-  const isOutOfStock = currentStock !== undefined && Number(currentStock) === 0;
+
+  const isOutOfStock = currentStock !== undefined && currentStock === 0;
   const isLowStock =
-    currentStock !== undefined &&
-    Number(currentStock) > 0 &&
-    Number(currentStock) < 10;
+    currentStock !== undefined && currentStock > 0 && currentStock < 10;
 
   const [openStockModal, setOpenStockModal] = useState(false);
 
@@ -80,6 +66,7 @@ export function ProductCard({
         isOutOfStock && "opacity-70"
       )}
     >
+      {/* Stock badge */}
       {typeof currentStock === "number" && (
         <div className="absolute top-3 right-3 z-10">
           {isOutOfStock ? (
@@ -98,6 +85,7 @@ export function ProductCard({
       )}
 
       <div className="p-5">
+        {/* Header */}
         <div className="mb-4">
           <div className="flex items-start gap-3 mb-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -105,7 +93,7 @@ export function ProductCard({
             </div>
 
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base text-foreground leading-tight mb-1 line-clamp-2">
+              <h3 className="font-semibold text-base leading-tight mb-1 line-clamp-2">
                 {product.name}
               </h3>
 
@@ -118,52 +106,47 @@ export function ProductCard({
           </div>
         </div>
 
+        {/* SKU / Barcode */}
         <div className="space-y-2 mb-4 pb-4 border-b border-border/50">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconHash className="w-3.5 h-3.5 flex-shrink-0" />
+            <IconHash className="w-3.5 h-3.5" />
             <span className="font-mono">
               {product.sku ?? t("labels.noSku")}
             </span>
           </div>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconBarcode className="w-3.5 h-3.5 flex-shrink-0" />
+            <IconBarcode className="w-3.5 h-3.5" />
             <span className="font-mono">
               {product.barcode ?? t("labels.noBarcode")}
             </span>
           </div>
         </div>
 
+        {/* Price */}
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col">
-            <span className="text-2xl font-bold text-foreground">
-              ${product.price}
+            <span className="text-2xl font-bold">
+              {formatMoneyDisplay(product.price, storeCountry)}
             </span>
 
             <span className="text-xs text-muted-foreground mt-0.5">
-              {t("labels.taxIncluded", {
-                tax: product.tax,
-              })}
+              {t("labels.taxIncluded", { tax: product.tax })}
             </span>
           </div>
 
           {isOutOfStock ? (
-            <Button
-              size="default"
-              variant="secondary"
-              onClick={() => setOpenStockModal(true)}
-            >
+            <Button variant="secondary" onClick={() => setOpenStockModal(true)}>
               <IconPackages className="w-4 h-4" />
               {t("buttons.addStock")}
             </Button>
           ) : (
             <Button
-              size="default"
               className={cn(
                 "gap-2 font-medium shadow-sm transition-all",
                 "group-hover:shadow-md"
               )}
-              onClick={() => onAddToCart()}
+              onClick={onAddToCart}
             >
               <IconPlus className="w-4 h-4" />
               {t("buttons.addToCart")}
@@ -171,6 +154,7 @@ export function ProductCard({
           )}
         </div>
 
+        {/* Available */}
         <div className="mt-3 pt-3 border-t border-border/50">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
@@ -190,6 +174,7 @@ export function ProductCard({
         </div>
       </div>
 
+      {/* Add stock modal */}
       {isOutOfStock && (
         <AddStockModal
           open={openStockModal}

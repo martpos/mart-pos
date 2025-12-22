@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -17,44 +11,98 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { POS_COUNTRY_CONFIG, POSCountryConfig } from "@/lib/country-config";
+import { formatMoneyDisplay } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { IconX } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { NumericFormat } from "react-number-format";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useTranslation } from "react-i18next";
-import { Checkbox } from "@/components/ui/checkbox";
 
-export default function ProductDialog({
+type CurrencyFieldProps = {
+  label: string;
+  value: number | null;
+  config: POSCountryConfig;
+  onChange: (v: number | null) => void;
+};
+
+export function CurrencyField({
+  label,
+  value,
+  config,
+  onChange,
+}: CurrencyFieldProps) {
+  return (
+    <FormItem>
+      <FormLabel>{label}</FormLabel>
+      <FormControl>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+            {config.symbol}
+          </span>
+
+          <NumericFormat
+            value={value ?? ""}
+            thousandSeparator={config.thousandSeparator}
+            decimalSeparator={config.decimalSeparator}
+            decimalScale={config.decimals}
+            allowNegative={false}
+            fixedDecimalScale={false}
+            customInput={Input}
+            className="pl-7"
+            placeholder="0"
+            onValueChange={(values) => {
+              onChange(values.floatValue ?? null);
+            }}
+          />
+        </div>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  );
+}
+
+export default function ProductSheet({
   children,
   storeId,
+  storeCountry,
 }: {
   children: React.ReactNode;
   storeId: string;
+  storeCountry: string;
 }) {
   const { t } = useTranslation("store-products");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
+  const [showPrice2, setShowPrice2] = useState(false);
+  const [showPrice3, setShowPrice3] = useState(false);
+  const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
 
-  // ✅ Schema traducido dinámicamente
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
-    price: z.coerce.number().nonnegative(t("create.messages.price_positive")),
     sku: z.string().optional(),
-    cost_price: z.coerce
-      .number()
-      .nonnegative(t("create.messages.cost_positive"))
-      .optional(),
-    tax: z.coerce
-      .number()
-      .nonnegative(t("create.messages.tax_positive"))
-      .optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
+    price: z.union([z.number(), z.string()]),
+    price_2: z.union([z.number(), z.string()]).optional(),
+    price_3: z.union([z.number(), z.string()]).optional(),
+    cost_price: z.union([z.number(), z.string()]).optional(),
+    tax: z.union([z.number(), z.string()]).optional(),
   });
 
   type ProductFormValues = z.infer<typeof productSchema>;
@@ -64,17 +112,81 @@ export default function ProductDialog({
     defaultValues: {
       name: "",
       price: 0,
+      price_2: undefined,
+      price_3: undefined,
       sku: "",
-      barcode: "", // ✅
+      barcode: "",
       cost_price: 0,
       tax: 0,
-      has_expiration: false, // ✅
+      has_expiration: false,
     },
   });
+
+  function parseMoneyInput(value: string): number | "" {
+    if (value === "") return "";
+
+    if (value === "." || value === ",") {
+      return 0;
+    }
+
+    const normalized = value.replace(/\./g, "").replace(",", ".");
+
+    if (normalized.endsWith(".")) {
+      const n = Number(normalized.slice(0, -1));
+      return Number.isNaN(n) ? "" : n;
+    }
+
+    const num = Number(normalized);
+    return Number.isNaN(num) ? "" : num;
+  }
+
+  const price = form.watch("price");
+  const price2Raw = form.watch("price_2");
+  const price3Raw = form.watch("price_3");
+  const taxRaw = form.watch("tax");
+
+  const toNumberOrNull = (v: unknown) => {
+    if (v === "" || v === undefined || v === null) return null;
+    const n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const tax = toNumberOrNull(taxRaw) ?? 0;
+
+  const withTax = (v: unknown) => {
+    const base = toNumberOrNull(v);
+    if (base === null) return null;
+
+    const taxAmount = base * (tax / 100);
+
+    return base + taxAmount;
+  };
+
+  function formatSummary(value: number | null) {
+    if (value === null) return "";
+    return formatMoneyDisplay(value, storeCountry);
+  }
+
+  const price2 = toNumberOrNull(price2Raw);
+  const price3 = toNumberOrNull(price3Raw);
+
+  function removePrice2() {
+    form.setValue("price_2", "");
+    form.setValue("price_3", "");
+    setShowPrice3(false);
+    setShowPrice2(false);
+  }
+
+  function removePrice3() {
+    form.setValue("price_3", "");
+    setShowPrice3(false);
+  }
 
   async function onSubmit(values: ProductFormValues) {
     try {
       setLoading(true);
+
+      console.log(values);
 
       const { error } = await supabase.rpc("create_product", {
         p_store_id: storeId,
@@ -92,6 +204,7 @@ export default function ProductDialog({
         return;
       }
 
+      removePrice2();
       toast.success(t("create.messages.success"));
       setOpen(false);
       form.reset();
@@ -104,178 +217,311 @@ export default function ProductDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("create.title")}</DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            {t("create.description")}
-          </p>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>{children}</SheetTrigger>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("create.fields.name")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("create.placeholders.name")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      <SheetContent side="right" className="flex flex-col gap-0 p-0 h-screen">
+        <SheetHeader>
+          <SheetTitle>{t("create.title")}</SheetTitle>
+          <SheetDescription>{t("create.description")}</SheetDescription>
+        </SheetHeader>
+        <div className="grid flex-1 overflow-y-auto auto-rows-min gap-6 px-4 pb-4">
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="mt-6 space-y-8"
+            >
+              <section className="space-y-4">
+                <h4 className="text-sm font-medium text-muted-foreground">
+                  {t("create.sections.basic")}
+                </h4>
 
-              <FormField
-                control={form.control}
-                name="sku"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("create.fields.sku")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("create.optional")}
-                      </span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("create.placeholders.sku")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("create.fields.name")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t("create.placeholders.name")}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="barcode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("create.fields.barcode")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("create.optional")}
-                      </span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("create.placeholders.barcode")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    control={form.control}
+                    name="sku"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("create.fields.sku")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t("create.placeholders.sku")}
+                            {...field}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
 
-            {/* 🧱 Segunda fila */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="price"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("create.fields.price")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder={t("create.placeholders.price")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="barcode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("create.fields.barcode")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t("create.placeholders.barcode")}
+                            {...field}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </section>
 
-              <FormField
-                control={form.control}
-                name="cost_price"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("create.fields.cost")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("create.optional")}
-                      </span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder={t("create.placeholders.cost")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="has_expiration"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>{t("create.fields.has_expiration")}</FormLabel>
-                      <p className="text-sm text-muted-foreground">
-                        {t("create.descriptions.has_expiration")}
-                      </p>
-                    </div>
-                  </FormItem>
-                )}
-              />
-            </div>
+              {/* ───────────────────────
+               Precios
+            ─────────────────────── */}
+              <section className="space-y-4">
+                <h4 className="text-sm font-medium text-muted-foreground">
+                  {t("create.sections.pricing")}
+                </h4>
 
-            {/* 🧱 Campo de impuesto */}
-            <FormField
-              control={form.control}
-              name="tax"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("create.fields.tax")}{" "}
-                    <span className="text-xs text-muted-foreground">
-                      {t("create.optional")}
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      placeholder={t("create.placeholders.tax")}
-                      {...field}
+                <FormField
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <CurrencyField
+                      label={t("create.fields.price")}
+                      value={
+                        typeof field.value === "number" ? field.value : null
+                      }
+                      config={countryConfig}
+                      onChange={field.onChange}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                  )}
+                />
 
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? t("create.button.loading") : t("create.button.save")}
-            </Button>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                {/* Activar segundo precio */}
+                {!showPrice2 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setShowPrice2(true)}
+                  >
+                    + {t("create.fields.add_second_price")}
+                  </Button>
+                )}
+
+                {showPrice2 && (
+                  <div className="space-y-3 rounded-md border p-4 relative">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-2 top-2 h-7 w-7"
+                      onClick={removePrice2}
+                    >
+                      <IconX className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+
+                    <FormField
+                      control={form.control}
+                      name="price_2"
+                      render={({ field }) => (
+                        <CurrencyField
+                          label={t("create.fields.price2")}
+                          value={
+                            typeof field.value === "number" ? field.value : null
+                          }
+                          config={countryConfig}
+                          onChange={field.onChange}
+                        />
+                      )}
+                    />
+
+                    {!showPrice3 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="w-full"
+                        onClick={() => setShowPrice3(true)}
+                      >
+                        + {t("create.fields.add_third_price")}
+                      </Button>
+                    )}
+                  </div>
+                )}
+
+                {showPrice3 && (
+                  <div className="rounded-md border p-4 relative">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-2 top-2 h-7 w-7"
+                      onClick={removePrice3}
+                    >
+                      <IconX className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+
+                    <FormField
+                      control={form.control}
+                      name="price_3"
+                      render={({ field }) => (
+                        <CurrencyField
+                          label={t("create.fields.price3")}
+                          value={
+                            typeof field.value === "number" ? field.value : null
+                          }
+                          config={countryConfig}
+                          onChange={field.onChange}
+                        />
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Cost & Tax */}
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    control={form.control}
+                    name="cost_price"
+                    render={({ field }) => (
+                      <CurrencyField
+                        label={t("create.fields.cost")}
+                        value={
+                          typeof field.value === "number" ? field.value : null
+                        }
+                        config={countryConfig}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="tax"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("create.fields.tax")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0"
+                            value={field.value}
+                            onChange={(e) =>
+                              field.onChange(parseMoneyInput(e.target.value))
+                            }
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </section>
+
+              <section className="space-y-3 rounded-md border bg-muted/30 p-4">
+                <h5 className="text-sm font-medium">
+                  {t("create.sections.price_summary")}
+                </h5>
+
+                <div className="space-y-2 text-sm">
+                  {/* Precio principal */}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">
+                      {t("create.fields.price")}
+                    </span>
+                    <span className="font-medium">
+                      {formatSummary(Number(price))} →{" "}
+                      {formatSummary(withTax(price))}
+                    </span>
+                  </div>
+
+                  {/* Precio secundario */}
+                  {price2 !== null && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">
+                        {t("create.fields.price_2")}
+                      </span>
+                      <span className="font-medium">
+                        {formatSummary(price2)} →{" "}
+                        {formatSummary(withTax(price2))}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Precio terciario */}
+                  {price3 !== null && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">
+                        {t("create.fields.price_3")}
+                      </span>
+                      <span className="font-medium">
+                        {formatSummary(price3)} →{" "}
+                        {formatSummary(withTax(price3))}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {tax > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("create.descriptions.price_summary", { tax })}
+                  </p>
+                )}
+              </section>
+
+              {/* ───────────────────────
+               Configuración
+            ─────────────────────── */}
+              <section className="space-y-3">
+                <h4 className="text-sm font-medium text-muted-foreground">
+                  {t("create.sections.settings")}
+                </h4>
+
+                <FormField
+                  control={form.control}
+                  name="has_expiration"
+                  render={({ field }) => (
+                    <FormItem className="flex items-start gap-3 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1">
+                        <FormLabel>
+                          {t("create.fields.has_expiration")}
+                        </FormLabel>
+                        <p className="text-sm text-muted-foreground">
+                          {t("create.descriptions.has_expiration")}
+                        </p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </section>
+
+              <Button type="submit" disabled={loading} className="w-full">
+                {loading ? t("create.button.loading") : t("create.button.save")}
+              </Button>
+            </form>
+          </Form>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

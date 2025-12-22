@@ -92,7 +92,13 @@
       "price": "Precio",
       "cost": "Costo",
       "tax": "Impuesto (%)",
-      "has_expiration": "Tiene fecha de vencimiento"
+      "has_expiration": "Tiene fecha de vencimiento",
+      "add_second_price": "Agregar segundo precio",
+      "add_third_price": "Agregar tercer precio",
+      "price2": "Precio secundario",
+      "price3": "Precio terciario",
+      "price_2": "Precio secundario",
+      "price_3": "Precio terciario"
     },
     "placeholders": {
       "name": "Ej. Coca-Cola 1.5L",
@@ -103,12 +109,19 @@
       "tax": "Ej. 19"
     },
     "descriptions": {
-      "has_expiration": "Activa esta opción si el producto vence y necesita control por fecha de vencimiento."
+      "has_expiration": "Activa esta opción si el producto vence y necesita control por fecha de vencimiento.",
+      "price_summary": "Los precios incluyen {{tax}}% de impuesto."
     },
     "optional": "(opcional)",
     "button": {
       "save": "Guardar producto",
       "loading": "Creando..."
+    },
+    "sections": {
+      "basic": "Información básica",
+      "pricing": "Precios",
+      "price_summary": "Resumen de precios",
+      "settings": "Configuración"
     },
     "messages": {
       "success": "Producto creado correctamente",

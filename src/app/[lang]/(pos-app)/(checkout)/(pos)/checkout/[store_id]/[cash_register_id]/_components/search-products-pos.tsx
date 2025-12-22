@@ -56,11 +56,13 @@ export default function SearchProductos({
   cashRegisterId,
   cashRegisterName,
   currentEmployee,
+  storeCountry,
 }: {
   storeId: string;
   cashRegisterId: string;
   cashRegisterName: string;
   currentEmployee: any;
+  storeCountry: string;
 }) {
   const { t } = useTranslation("checkout", { keyPrefix: "searchProducts" });
 
@@ -364,6 +366,7 @@ export default function SearchProductos({
                   })
                   .map((product) => (
                     <ProductCard
+                      storeCountry={storeCountry}
                       key={product.id}
                       product={{
                         barcode: product.barcode,

@@ -83,7 +83,7 @@
     }
   },
   "create": {
-    "title": "Create Product",
+    "title": "Create product",
     "description": "Add a new product to this store’s inventory.",
     "fields": {
       "name": "Name",
@@ -92,7 +92,13 @@
       "price": "Price",
       "cost": "Cost",
       "tax": "Tax (%)",
-      "has_expiration": "Has expiration date"
+      "has_expiration": "Has expiration date",
+      "add_second_price": "Add second price",
+      "add_third_price": "Add third price",
+      "price2": "Secondary price",
+      "price3": "Tertiary price",
+      "price_2": "Secondary price",
+      "price_3": "Tertiary price"
     },
     "placeholders": {
       "name": "E.g. Coca-Cola 1.5L",
@@ -103,12 +109,19 @@
       "tax": "E.g. 19"
     },
     "descriptions": {
-      "has_expiration": "Enable this if the product expires and needs expiration date tracking."
+      "has_expiration": "Enable this option if the product expires and requires expiration date tracking.",
+      "price_summary": "Prices include {{tax}}% tax."
     },
     "optional": "(optional)",
     "button": {
-      "save": "Save Product",
+      "save": "Save product",
       "loading": "Creating..."
+    },
+    "sections": {
+      "basic": "Basic information",
+      "pricing": "Pricing",
+      "price_summary": "Price summary",
+      "settings": "Settings"
     },
     "messages": {
       "success": "Product created successfully",

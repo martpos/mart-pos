@@ -39,7 +39,6 @@ export default async function ProductsPage({
   const { id: store_id, lang } = await params;
   const { t } = await initTranslations(lang, ["store-products"]);
   const SearchParams = await searchParams;
-
   const p_search = SearchParams.search || null;
   const p_product_id = SearchParams.productId || null;
   const p_sku = SearchParams.sku || null;
@@ -81,6 +80,8 @@ export default async function ProductsPage({
   const hasExpired = expired.length > 0;
 
   console.log(expiredBatches, expiredError);
+
+  console.log(singleStore);
 
   // si falla, no rompas la página: solo oculta la card
   const expiring = expiringError ? [] : (expiringBatches ?? []);
@@ -209,7 +210,7 @@ export default async function ProductsPage({
       {/* 🧭 Encabezado */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <HeaderSection title={t("title")} description={t("description")} />
-        <ProductDialog storeId={store_id}>
+        <ProductDialog storeCountry={singleStore.country} storeId={store_id}>
           <Button size="sm" disabled={hasReachedLimit}>
             {t("buttons.create")}
           </Button>
@@ -240,7 +241,10 @@ export default async function ProductsPage({
               <EmptyDescription>{t("empty.description")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <ProductDialog storeId={store_id}>
+              <ProductDialog
+                storeCountry={singleStore.country}
+                storeId={store_id}
+              >
                 <Button disabled={hasReachedLimit}>
                   {t("buttons.create")}
                 </Button>

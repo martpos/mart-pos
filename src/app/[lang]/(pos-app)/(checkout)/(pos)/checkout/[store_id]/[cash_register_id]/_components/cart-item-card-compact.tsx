@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IconMinus, IconPlus, IconX } from "@tabler/icons-react";
+import { IconMinus, IconPackage, IconPlus, IconX } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { formatMoneyDisplay } from "@/lib/money";
 
 interface CartItemCardCompactProps {
   item: {
@@ -18,27 +19,24 @@ interface CartItemCardCompactProps {
     image?: string;
   };
   cashRegisterId: string;
-  currency?: string;
-  locale?: string;
+  storeCountry: string;
   removeItem: (cashRegisterId: string, itemId: string) => void;
   updateQuantity: (
     cashRegisterId: string,
     itemId: string,
     quantity: number
   ) => void;
-  formatCurrency: (amount: number, currency: string, locale: string) => string;
 }
 
 export function CartItemCardCompact({
   item,
   cashRegisterId,
+  storeCountry,
   removeItem,
   updateQuantity,
-  formatCurrency,
-  currency,
-  locale,
 }: CartItemCardCompactProps) {
   const total = item.price * item.quantity;
+
   const { t } = useTranslation("checkout", {
     keyPrefix: "cartItemCompact",
   });
@@ -60,18 +58,17 @@ export function CartItemCardCompact({
   return (
     <div className="group flex items-center gap-2 p-2 border-b border-border/50 hover:bg-muted/50 transition-colors">
       {/* Product Image */}
-      <div className="relative w-10 h-10 flex-shrink-0 rounded overflow-hidden bg-muted">
+      <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
         {item.image ? (
           <Image
             src={item.image || "/placeholder.svg"}
             alt={item.name}
-            fill
-            className="object-cover"
+            width={100}
+            height={100}
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-[10px]">
-            IMG
-          </div>
+          <IconPackage className="w-5 h-5 text-muted-foreground" />
         )}
       </div>
 
@@ -125,10 +122,10 @@ export function CartItemCardCompact({
           {/* Prices */}
           <div className="flex items-center gap-2 text-xs">
             <span className="text-muted-foreground">
-              {formatCurrency(item.price, currency!, locale!)}
+              {formatMoneyDisplay(item.price, storeCountry)}
             </span>
             <span className="font-semibold">
-              {formatCurrency(total, currency!, locale!)}
+              {formatMoneyDisplay(total, storeCountry)}
             </span>
           </div>
         </div>

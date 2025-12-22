@@ -20,17 +20,24 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
-import { IconCash, IconCreditCard } from "@tabler/icons-react";
-import { IconFileText, IconPrinter } from "@tabler/icons-react";
+import {
+  IconCash,
+  IconCreditCard,
+  IconFileText,
+  IconPrinter,
+} from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useCartStore } from "../../../../../hooks/use-cart-checkout";
-import { formatCurrency } from "../../../../../libs/format-currency";
 import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
 import { useTranslation } from "react-i18next";
 import { getError } from "@/lib/errors";
+import { formatMoneyDisplay } from "@/lib/money";
+import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
+import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 
 export function CreateSaleModal({
   open,
@@ -38,19 +45,16 @@ export function CreateSaleModal({
   storeId,
   cashRegisterId,
   sessionId,
-  currency = "USD",
-  locale = "es",
+  storeCountry,
 }: {
   open: boolean;
   onClose: () => void;
   storeId: string;
   cashRegisterId: string;
   sessionId: string;
-  currency?: string;
-  locale?: string;
+  storeCountry: string;
 }) {
   const { t } = useTranslation("checkout");
-
   const supabase = createClient();
   const { items, total, clearCart } = useCartStore();
   const [loading, setLoading] = useState(false);
@@ -58,9 +62,9 @@ export function CreateSaleModal({
   const [received, setReceived] = useState<number | "">("");
   const [receiptType, setReceiptType] = useState<"ticket" | "pdf">("ticket");
   const [, setSearchValue] = useQueryState("search");
+  const lang = useCurrentLocale(i18nConfig);
 
   const totalToPay = total(cashRegisterId);
-  const id = useId();
 
   const change =
     method === "cash" && received !== "" && !isNaN(Number(received))
@@ -96,35 +100,30 @@ export function CreateSaleModal({
         p_amount: totalToPay,
       });
 
-      /* ----------------------------
-        ✨ Manejo de error semántico
-    -----------------------------*/
       if (error) {
-        const err = getError(error.message, locale);
+        const err = getError(error.message);
         toast.error(err.title, { description: err.detail });
         setLoading(false);
         return;
       }
 
-      /* ----------------------------
-        ÉXITO
-    -----------------------------*/
       toast.success(t("createSale.success.saleCreated"));
 
       if (receiptType === "ticket") {
-        printThermalTicket(data, locale);
+        printThermalTicket(data, lang || "en");
       } else {
-        generateInvoicePDF(data, currency, locale);
+        generateInvoicePDF(
+          data,
+          POS_COUNTRY_CONFIG[storeCountry].currency,
+          lang
+        );
       }
 
       clearCart(cashRegisterId);
       setSearchValue("");
       onClose();
     } catch (err: any) {
-      /* ----------------------------
-        ✨ Manejo de error inesperado
-    -----------------------------*/
-      const e = getError(err.message, locale);
+      const e = getError(err.message);
       toast.error(e.title, { description: e.detail });
     } finally {
       setLoading(false);
@@ -138,7 +137,6 @@ export function CreateSaleModal({
           <DialogTitle className="text-xl font-medium">
             {t("createSale.title")}
           </DialogTitle>
-
           <DialogDescription>{t("createSale.description")}</DialogDescription>
         </DialogHeader>
 
@@ -149,7 +147,7 @@ export function CreateSaleModal({
               {t("createSale.totalToPay")}
             </span>
             <strong className="text-lg font-semibold">
-              {formatCurrency(totalToPay, currency, locale)}
+              {formatMoneyDisplay(totalToPay, storeCountry)}
             </strong>
           </div>
 
@@ -184,63 +182,25 @@ export function CreateSaleModal({
           </div>
 
           {/* Método de pago */}
-          <div className="space-y-3">
-            <RadioGroup
-              className="grid grid-cols-2 gap-3"
-              value={method}
-              onValueChange={(val) => setMethod(val as "cash" | "card")}
-            >
-              {/* Cash */}
-              <div
-                className="relative flex cursor-pointer flex-col items-center 
-                  gap-2 rounded-md border border-input px-2 bg-card py-3 text-center 
-                  shadow-xs transition-all has-data-[state=checked]:border-primary/30 
-                  dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring"
-              >
-                <RadioGroupItem
-                  id={`${id}-cash`}
-                  value="cash"
-                  className="sr-only"
-                />
+          <RadioGroup
+            className="grid grid-cols-2 gap-3"
+            value={method}
+            onValueChange={(val) => setMethod(val as "cash" | "card")}
+          >
+            {/* Cash */}
+            <label className="flex flex-col items-center gap-2 rounded-md border p-3 cursor-pointer">
+              <RadioGroupItem value="cash" className="sr-only" />
+              <IconCash size={22} />
+              <span className="text-xs">{t("createSale.cashLabel")}</span>
+            </label>
 
-                <IconCash className="opacity-70" size={22} aria-hidden="true" />
-
-                <label
-                  htmlFor={`${id}-cash`}
-                  className="cursor-pointer text-xs font-medium text-foreground after:absolute after:inset-0"
-                >
-                  {t("createSale.cashLabel")}
-                </label>
-              </div>
-
-              {/* Card */}
-              <div
-                className="relative flex cursor-pointer flex-col items-center 
-                  gap-2 rounded-md border border-input px-2 bg-card py-3 text-center 
-                  shadow-xs transition-all has-data-[state=checked]:border-primary/30 
-                  dark:has-data-[state=checked]:border-primary/50 has-data-[state=checked]:ring-ring"
-              >
-                <RadioGroupItem
-                  id={`${id}-card`}
-                  value="card"
-                  className="sr-only"
-                />
-
-                <IconCreditCard
-                  className="opacity-70"
-                  size={22}
-                  aria-hidden="true"
-                />
-
-                <label
-                  htmlFor={`${id}-card`}
-                  className="cursor-pointer text-xs font-medium text-foreground after:absolute after:inset-0"
-                >
-                  {t("createSale.cardLabel")}
-                </label>
-              </div>
-            </RadioGroup>
-          </div>
+            {/* Card */}
+            <label className="flex flex-col items-center gap-2 rounded-md border p-3 cursor-pointer">
+              <RadioGroupItem value="card" className="sr-only" />
+              <IconCreditCard size={22} />
+              <span className="text-xs">{t("createSale.cardLabel")}</span>
+            </label>
+          </RadioGroup>
 
           {/* Monto recibido */}
           {method === "cash" && (
@@ -258,19 +218,14 @@ export function CreateSaleModal({
               />
 
               {received !== "" && (
-                <div className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded-md border border-border/30">
+                <div className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded-md border">
                   <span className="text-sm text-muted-foreground">
                     {t("createSale.change")}
                   </span>
-
                   <strong
-                    className={
-                      change < 0
-                        ? "text-red-600 dark:text-red-400"
-                        : "text-green-600 dark:text-green-400"
-                    }
+                    className={change < 0 ? "text-red-600" : "text-green-600"}
                   >
-                    {formatCurrency(change, currency, locale)}
+                    {formatMoneyDisplay(change, storeCountry)}
                   </strong>
                 </div>
               )}
@@ -286,7 +241,7 @@ export function CreateSaleModal({
           <Button
             onClick={handleConfirmSale}
             disabled={loading}
-            className="flex-1 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
+            className="flex-1 bg-green-600 hover:bg-green-700"
           >
             {loading ? t("createSale.processing") : t("createSale.confirm")}
           </Button>

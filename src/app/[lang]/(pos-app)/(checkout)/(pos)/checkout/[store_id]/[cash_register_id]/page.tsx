@@ -47,6 +47,8 @@ export default async function PagePOS({
     p_cash_register_id: cash_register_id,
   });
 
+  console.log(data);
+
   if (error) {
     const err = getError(error.message, lang);
 
@@ -177,6 +179,7 @@ export default async function PagePOS({
             cashRegisterName={cash_register.name}
             cashRegisterId={cash_register.id}
             storeId={store.id}
+            storeCountry={store.country}
           />
         </SidebarInset>
 
@@ -184,8 +187,7 @@ export default async function PagePOS({
           storeId={store.id}
           sessionId={session.session_id}
           cashRegisterId={cash_register.id}
-          currency={store.currency_code}
-          locale={lang}
+          storeCountry={store.country}
           side="right"
         />
       </SidebarProvider>

@@ -31,6 +31,7 @@ import { CartItemCard } from "./cart-item-card";
 import { CartItemCardCompact } from "./cart-item-card-compact";
 import { CreateSaleModal } from "./create-sale-modal";
 import { useTranslation } from "react-i18next";
+import { formatMoneyDisplay } from "@/lib/money";
 
 export const formatCurrency = (
   value: number,
@@ -50,15 +51,13 @@ export const formatCurrency = (
 };
 
 export function SidebarRight({
-  currency = "USD",
-  locale,
+  storeCountry,
   cashRegisterId,
   storeId,
   sessionId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
-  currency?: string;
-  locale?: string;
+  storeCountry: string;
   cashRegisterId: string;
   storeId: string;
   sessionId: string;
@@ -212,12 +211,10 @@ export function SidebarRight({
               <CartItemCardCompact
                 key={i}
                 cashRegisterId={cashRegisterId}
-                currency={currency}
-                formatCurrency={formatCurrency}
                 item={item}
-                locale={locale!}
                 removeItem={removeItem}
                 updateQuantity={updateQuantity}
+                storeCountry={storeCountry}
               />
             ))
           ) : (
@@ -225,10 +222,8 @@ export function SidebarRight({
               <CartItemCard
                 key={item.id}
                 cashRegisterId={cashRegisterId}
-                currency={currency}
-                formatCurrency={formatCurrency}
+                storeCountry={storeCountry}
                 item={item}
-                locale={locale!}
                 removeItem={removeItem}
                 updateQuantity={updateQuantity}
               />
@@ -253,21 +248,21 @@ export function SidebarRight({
           <div className="flex justify-between">
             <span>{t("subtotal")}:</span>
             <span className="numeric">
-              {formatCurrency(subtotal(cashRegisterId), currency, locale)}
+              {formatMoneyDisplay(subtotal(cashRegisterId), storeCountry)}
             </span>
           </div>
 
           <div className="flex justify-between">
             <span>{t("tax")}:</span>
             <span className="numeric">
-              {formatCurrency(tax(cashRegisterId), currency, locale)}
+              {formatMoneyDisplay(tax(cashRegisterId), storeCountry)}
             </span>
           </div>
 
           <div className="flex justify-between">
             <span>{t("discount")}:</span>
             <span className="numeric">
-              {formatCurrency(0, currency, locale)}
+              {formatMoneyDisplay(0, storeCountry)}
             </span>
           </div>
 
@@ -276,7 +271,7 @@ export function SidebarRight({
           <div className="flex justify-between text-lg font-bold">
             <span>{t("total")}:</span>
             <span className="numeric">
-              {formatCurrency(total(cashRegisterId), currency, locale)}
+              {formatMoneyDisplay(total(cashRegisterId), storeCountry)}
             </span>
           </div>
         </div>
@@ -291,13 +286,12 @@ export function SidebarRight({
         </Button>
 
         <CreateSaleModal
+          storeCountry={storeCountry}
           open={openSaleModal}
           onClose={() => setOpenSaleModal(false)}
           storeId={storeId}
           cashRegisterId={cashRegisterId}
           sessionId={sessionId}
-          currency={currency}
-          locale={locale}
         />
       </SidebarFooter>
     </Sidebar>
