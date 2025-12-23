@@ -40,6 +40,7 @@
     "noRegistersDescription": "Esta tienda no tiene cajas asignadas. Contacta al administrador.",
 
     "backToStores": "Volver a tiendas",
+    "backToCashRegisters": "Volver a cajas registradoras",
 
     "roleLabel": "Tu rol:",
     "selectCashRegisterTitle": "Selecciona una caja",

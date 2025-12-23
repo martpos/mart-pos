@@ -113,6 +113,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return `/${lang}/checkout`;
   }, [storeId, registerId, lang]);
 
+  const storeUrl = React.useMemo(() => {
+    if (storeId) {
+      return `/${lang}/stores/${storeId}`;
+    }
+
+    return `/${lang}/stores`;
+  }, [storeId, lang]);
+
   const data = {
     user: {
       name: t("user.label"),
@@ -126,7 +134,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: t("nav.stores"),
-        url: `/${lang}/stores`,
+        url: storeUrl,
         icon: IconBuildingStore,
       },
       {

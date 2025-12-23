@@ -1,3 +1,5 @@
+import { PersistLastCashRegister } from "@/app/[lang]/(pos-app)/_components/persist-last-cash-register";
+import { PersistLastStore } from "@/app/[lang]/(pos-app)/_components/persist-last-store";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ContainerWidth } from "@/components/container-width";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import initTranslations from "@/i18n";
+import { getError } from "@/lib/errors";
 import { createServer } from "@/lib/supabase/server";
 import {
   IconBuildingStore,
@@ -17,15 +21,12 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import { cookies } from "next/headers";
+import BackCashRegister from "../../../../_components/back-cash-registers";
 import { ErrorCard } from "../../../../_components/error-card";
 import OpenCashSession from "../../../../_components/open-session";
-import { SidebarRight } from "./_components/sidebar-right";
 import { HeaderPOS } from "./_components/header-pos";
 import SearchProductos from "./_components/search-products-pos";
-import initTranslations from "@/i18n";
-import { getError } from "@/lib/errors";
-import { PersistLastCashRegister } from "@/app/[lang]/(pos-app)/_components/persist-last-cash-register";
-import { PersistLastStore } from "@/app/[lang]/(pos-app)/_components/persist-last-store";
+import { SidebarRight } from "./_components/sidebar-right";
 import BackStores from "../../../../_components/back-stores";
 
 export default async function PagePOS({
@@ -46,8 +47,6 @@ export default async function PagePOS({
     p_store_id: store_id,
     p_cash_register_id: cash_register_id,
   });
-
-  console.log(data);
 
   if (error) {
     const err = getError(error.message, lang);
@@ -90,7 +89,9 @@ export default async function PagePOS({
 
           <div className="flex items-center justify-center w-full h-full">
             <div className="p-6 mt-10 space-y-6 w-full max-w-3xl mx-auto">
-              <BackStores />
+              {data.store.stores_count > 1 &&
+                data.store.cash_registers_count === 1 && <BackStores />}
+              {data.store.cash_registers_count > 1 && <BackCashRegister />}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-xl font-semibold">

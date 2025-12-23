@@ -3,6 +3,7 @@ import initTranslations from "@/i18n";
 import { redirect } from "next/navigation";
 import { CardStore } from "./_components/card-store";
 import { getUserStores } from "./get-user-stores";
+import { cookies } from "next/headers";
 
 export const revalidate = 600;
 
@@ -13,6 +14,13 @@ export default async function StoresPage({
 }) {
   const { lang } = await params;
   const { t } = await initTranslations(lang, ["stores"]);
+  const c = await cookies();
+  const last_store_id = c.get("last_store_id")?.value;
+
+  if (last_store_id) {
+    redirect(`/stores/${last_store_id}`);
+  }
+
   const stores = await getUserStores();
 
   if (!stores || stores.length === 0) {
@@ -24,7 +32,7 @@ export default async function StoresPage({
   }
 
   if (stores.length === 1) {
-    redirect(`/checkout/${stores[0].id}`);
+    redirect(`/stores/${stores[0].id}`);
   }
 
   const ownerStores = stores.filter((s) => s.is_owner);

@@ -39,6 +39,7 @@
     "noRegistersDescription": "This store has no assigned cash registers. Contact the administrator.",
 
     "backToStores": "Back to stores",
+    "backToCashRegisters": "Back to cash registers",
 
     "roleLabel": "Your role:",
     "selectCashRegisterTitle": "Select a cash register",

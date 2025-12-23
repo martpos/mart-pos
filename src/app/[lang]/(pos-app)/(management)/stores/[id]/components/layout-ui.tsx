@@ -23,26 +23,10 @@ interface StoreLayoutProps {
 }
 
 export function LayoutUI({ children, singleStore }: StoreLayoutProps) {
-  const { t } = useTranslation("store");
-
   return (
     <div className="h-full w-full overflow-hidden space-y-8 p-4 py-6 md:px-16 md:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-6">
-          {/* 🔙 Botón para volver a todas las tiendas */}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-start flex justify-start w-fit"
-            asChild
-          >
-            <Link href="/stores">
-              <IconArrowLeft />
-              {t("nav.back_to_all")}
-            </Link>
-          </Button>
-
-          {/* 🏪 Información de la tienda actual */}
           <div className="flex items-center gap-4">
             {singleStore.logo_url ? (
               <Image

@@ -20,6 +20,9 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { login, LoginState } from "./actions";
 import { useTranslation } from "react-i18next";
+import { useCheckoutStore } from "@/hooks/use-checkout-store";
+import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
+import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -47,6 +50,7 @@ export default function LoginPage() {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [isBannerVisible, setIsBannerVisible] = useState(true);
+  const { setRegisterId, setStoreId } = useCheckoutStore();
 
   const router = useRouter();
   const supabase = createClient();
@@ -73,6 +77,10 @@ export default function LoginPage() {
     }
 
     if (state.data.user && state.data.session) {
+      setStoreId("");
+      setRegisterId("");
+      setLastCashRegisterId("");
+      setLastStoreId("");
       router.push("/stores");
     }
   }, [state, router, hasSubmitted, isPending]);

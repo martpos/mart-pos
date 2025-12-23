@@ -16,6 +16,7 @@ import { ErrorCard } from "../_components/error-card";
 import { StoreList } from "./_components/store-item";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { PersistLastStore } from "../../_components/persist-last-store";
 
 export default async function PageCheckoutSelectStore({
   params,
@@ -77,8 +78,11 @@ export default async function PageCheckoutSelectStore({
   }
 
   if (stores.length === 1) {
-    c.set("last_store_id", stores[0].id);
-    return <LoadingRedirect to={`/checkout/${stores[0].id}`} />;
+    return (
+      <PersistLastStore storeId={stores[0].id}>
+        <LoadingRedirect to={`/checkout/${stores[0].id}`} />;
+      </PersistLastStore>
+    );
   }
 
   const ownerStores = stores.filter((s: any) => s.is_owner);
