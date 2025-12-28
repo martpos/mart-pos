@@ -79,10 +79,6 @@ export default async function ProductsPage({
   const expired = expiredError ? [] : (expiredBatches ?? []);
   const hasExpired = expired.length > 0;
 
-  console.log(expiredBatches, expiredError);
-
-  console.log(singleStore);
-
   // si falla, no rompas la página: solo oculta la card
   const expiring = expiringError ? [] : (expiringBatches ?? []);
   const hasExpiring = expiring.length > 0;
