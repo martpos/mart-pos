@@ -28,6 +28,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { maskEmail } from "@/lib/mask-email";
 
 export function NavUser({
   user,
@@ -70,7 +71,7 @@ export function NavUser({
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
                   <span className="text-muted-foreground truncate text-xs">
-                    {data?.session?.user.email}
+                    {maskEmail(data?.session?.user.email)}
                   </span>
                 </div>
                 <IconDotsVertical className="ml-auto size-4" />
