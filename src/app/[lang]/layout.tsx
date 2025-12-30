@@ -137,20 +137,8 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="es" href={`${urlBase}/es`} />
         <link rel="alternate" hrefLang="es-CO" href={`${urlBase}/es-CO`} />
         <link rel="alternate" hrefLang="x-default" href={`${urlBase}/en`} />
-
-        <link
-          rel="icon"
-          type="image/png"
-          href="/favicon-96x96.png"
-          sizes="96x96"
-        />
         <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
         <link rel="shortcut icon" href="/favicon.ico" />
-        <link
-          rel="apple-touch-icon"
-          sizes="180x180"
-          href="/apple-touch-icon.png"
-        />
       </head>
       <body
         className={cn(
