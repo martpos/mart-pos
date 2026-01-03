@@ -76,14 +76,12 @@ export default function LoginPage() {
       toast.success(state.title, { description: state.message });
     }
 
-    if (state.data.user && state.data.session) {
-      setStoreId("");
-      setRegisterId("");
-      setLastCashRegisterId("");
-      setLastStoreId("");
-      router.push("/stores");
-    }
-  }, [state, router, hasSubmitted, isPending]);
+    setStoreId("");
+    setRegisterId("");
+    setLastCashRegisterId("");
+    setLastStoreId("");
+    router.push("/stores");
+  }, [state, router, hasSubmitted, isPending, setStoreId, setRegisterId]);
 
   return (
     <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
