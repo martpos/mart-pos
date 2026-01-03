@@ -193,6 +193,8 @@ export default function ProductSheet({
         p_name: values.name,
         p_sku: values.sku || null,
         p_price: values.price,
+        p_secondary_price: price2,
+        p_tertiary_price: price3,
         p_cost_price: values.cost_price || null,
         p_tax: values.tax || 0,
         p_barcode: values.barcode || null,

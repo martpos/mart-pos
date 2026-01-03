@@ -37,16 +37,20 @@ export type Product = {
   name: string;
   sku: string | null;
   barcode: string | null;
+
   price: number;
+  secondary_price: number | null;
+  tertiary_price: number | null;
+
   has_expiration: boolean;
   cost_price: number | null;
   tax: number | null;
   status: "active" | "inactive";
   created_at: string;
   updated_at: string;
+  store_country: string;
 };
 
-// ✅ No se usa ningún hook fuera de funciones React
 export const columns: ColumnDef<Product>[] = [
   {
     accessorKey: "name",
@@ -85,6 +89,70 @@ export const columns: ColumnDef<Product>[] = [
     },
     cell: ({ row }) => `$${Number(row.original.price).toLocaleString()}`,
   },
+
+  /* ───────────── COLUMNAS CALCULADAS ───────────── */
+
+  {
+    id: "final_price",
+    header: () => {
+      const { t } = useTranslation("store-products");
+      return t("table.headers.final_price");
+    },
+    cell: ({ row }) => {
+      const price = Number(row.original.price);
+      const tax = Number(row.original.tax ?? 0);
+      const finalPrice = price + price * (tax / 100);
+
+      return `$${finalPrice.toLocaleString()}`;
+    },
+  },
+  {
+    id: "profit",
+    header: () => {
+      const { t } = useTranslation("store-products");
+      return t("table.headers.profit");
+    },
+    cell: ({ row }) => {
+      const price = Number(row.original.price);
+      const tax = Number(row.original.tax ?? 0);
+      const cost = row.original.cost_price;
+
+      if (cost === null) return "—";
+
+      const finalPrice = price + price * (tax / 100);
+      const profit = finalPrice - cost;
+
+      return `$${profit.toLocaleString()}`;
+    },
+  },
+
+  /* ───────────── PRECIOS EXTRA ───────────── */
+
+  {
+    accessorKey: "secondary_price",
+    header: () => {
+      const { t } = useTranslation("store-products");
+      return t("table.headers.secondary_price");
+    },
+    cell: ({ row }) =>
+      row.original.secondary_price !== null
+        ? `$${Number(row.original.secondary_price).toLocaleString()}`
+        : "—",
+  },
+  {
+    accessorKey: "tertiary_price",
+    header: () => {
+      const { t } = useTranslation("store-products");
+      return t("table.headers.tertiary_price");
+    },
+    cell: ({ row }) =>
+      row.original.tertiary_price !== null
+        ? `$${Number(row.original.tertiary_price).toLocaleString()}`
+        : "—",
+  },
+
+  /* ───────────── RESTO SIN CAMBIOS ───────────── */
+
   {
     accessorKey: "cost_price",
     header: () => {
@@ -194,12 +262,12 @@ function CellAction(row: Product) {
           >
             {product.status === "active" ? (
               <>
-                <IconCircleOff className="mr-2 h-4 w-4" />{" "}
+                <IconCircleOff className="mr-2 h-4 w-4" />
                 {t("table.actions.deactivate")}
               </>
             ) : (
               <>
-                <IconCircleCheck className="mr-2 h-4 w-4" />{" "}
+                <IconCircleCheck className="mr-2 h-4 w-4" />
                 {t("table.actions.activate")}
               </>
             )}
@@ -214,7 +282,7 @@ function CellAction(row: Product) {
               setTimeout(() => setIsAddStockDialogOpen(true), 80);
             }}
           >
-            <IconCircleCheck className="mr-2 h-4 w-4" />{" "}
+            <IconCircleCheck className="mr-2 h-4 w-4" />
             {t("table.actions.add_stock")}
           </DropdownMenuItem>
 
@@ -222,17 +290,14 @@ function CellAction(row: Product) {
             onSelect={(e) => {
               e.preventDefault();
               setMenuOpen(false);
-
               setTimeout(() => {
-                if (product.has_expiration) {
-                  setIsRemoveStockWithExpOpen(true);
-                } else {
-                  setIsRemoveStockDialogOpen(true);
-                }
+                product.has_expiration
+                  ? setIsRemoveStockWithExpOpen(true)
+                  : setIsRemoveStockDialogOpen(true);
               }, 80);
             }}
           >
-            <IconCircleOff className="mr-2 h-4 w-4" />{" "}
+            <IconCircleOff className="mr-2 h-4 w-4" />
             {t("table.actions.remove_stock")}
           </DropdownMenuItem>
 
@@ -243,13 +308,14 @@ function CellAction(row: Product) {
               setTimeout(() => setIsViewStockDialogOpen(true), 80);
             }}
           >
-            <IconTag className="mr-2 h-4 w-4" /> {t("table.actions.view_stock")}
+            <IconTag className="mr-2 h-4 w-4" />
+            {t("table.actions.view_stock")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* ✅ Diálogos */}
       <EditProductDialog
+        storeCountry={product.store_country}
         product={product}
         open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}

@@ -69,7 +69,7 @@ export const columns: ColumnDef<Sale>[] = [
       });
       return t("header_subtotal");
     },
-    cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
+    cell: ({ getValue }) => `$${Number(getValue()).toLocaleString()}`,
   },
   {
     accessorKey: "discount",
@@ -79,7 +79,7 @@ export const columns: ColumnDef<Sale>[] = [
       });
       return t("header_discount");
     },
-    cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
+    cell: ({ getValue }) => `$${Number(getValue()).toLocaleString()}`,
   },
   {
     accessorKey: "tax",
@@ -89,7 +89,7 @@ export const columns: ColumnDef<Sale>[] = [
       });
       return t("header_tax");
     },
-    cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
+    cell: ({ getValue }) => `$${Number(getValue()).toLocaleString()}`,
   },
   {
     accessorKey: "total",
@@ -99,7 +99,7 @@ export const columns: ColumnDef<Sale>[] = [
       });
       return t("header_total");
     },
-    cell: ({ getValue }) => `$${Number(getValue()).toFixed(2)}`,
+    cell: ({ getValue }) => `$${Number(getValue()).toLocaleString()}`,
   },
   {
     accessorKey: "status",

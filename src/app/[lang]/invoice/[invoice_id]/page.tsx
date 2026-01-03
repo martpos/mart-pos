@@ -140,7 +140,7 @@ export default async function InvoicePage({ params }: PageProps) {
                 {sale.payment_method}
               </InfoItem>
               <InfoItem label={t("billing-invoice:details.total_paid")}>
-                ${Number(sale.payment_amount).toFixed(2)} {sale.currency}
+                ${Number(sale.payment_amount).toLocaleString()} {sale.currency}
               </InfoItem>
             </div>
 
@@ -164,16 +164,16 @@ export default async function InvoicePage({ params }: PageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
               <InfoItem label={t("billing-invoice:details.subtotal")}>
-                ${Number(sale.subtotal).toFixed(2)}
+                ${Number(sale.subtotal).toLocaleString()}
               </InfoItem>
               <InfoItem label={t("billing-invoice:details.discount")}>
-                ${Number(sale.discount_total).toFixed(2)}
+                ${Number(sale.discount_total).toLocaleString()}
               </InfoItem>
               <InfoItem label={t("billing-invoice:details.tax")}>
-                ${Number(sale.tax_total).toFixed(2)}
+                ${Number(sale.tax_total).toLocaleString()}
               </InfoItem>
               <InfoItem label={t("billing-invoice:details.grand_total")}>
-                ${Number(sale.grand_total).toFixed(2)}
+                ${Number(sale.grand_total).toLocaleString()}
               </InfoItem>
             </div>
           </div>
@@ -205,9 +205,11 @@ export default async function InvoicePage({ params }: PageProps) {
                       <TableCell>{item.name}</TableCell>
                       <TableCell>{item.quantity}</TableCell>
                       <TableCell>
-                        ${Number(item.unit_price).toFixed(2)}
+                        ${Number(item.unit_price).toLocaleString()}
                       </TableCell>
-                      <TableCell>${Number(item.total).toFixed(2)}</TableCell>
+                      <TableCell>
+                        ${Number(item.total).toLocaleString()}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

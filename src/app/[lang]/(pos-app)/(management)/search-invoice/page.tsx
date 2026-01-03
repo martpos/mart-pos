@@ -208,7 +208,7 @@ export default function Page() {
                   {sale.currency_code}
                 </InfoItem>
                 <InfoItem label={t("details.sections.general.amount")}>
-                  ${sale.payment_amount.toFixed(2)}
+                  ${sale.payment_amount.toLocaleString()}
                 </InfoItem>
               </div>
 
@@ -241,16 +241,16 @@ export default function Page() {
                   {t("details.sections.totals.title")}
                 </p>
                 <InfoItem label={t("details.sections.totals.subtotal")}>
-                  ${sale.subtotal.toFixed(2)}
+                  ${sale.subtotal.toLocaleString()}
                 </InfoItem>
                 <InfoItem label={t("details.sections.totals.discount_total")}>
-                  ${sale.discount_total.toFixed(2)}
+                  ${sale.discount_total.toLocaleString()}
                 </InfoItem>
                 <InfoItem label={t("details.sections.totals.tax_total")}>
-                  ${sale.tax_total.toFixed(2)}
+                  ${sale.tax_total.toLocaleString()}
                 </InfoItem>
                 <InfoItem label={t("details.sections.totals.grand_total")}>
-                  ${sale.grand_total.toFixed(2)}
+                  ${sale.grand_total.toLocaleString()}
                 </InfoItem>
               </div>
 
@@ -305,11 +305,15 @@ export default function Page() {
                       <TableRow key={item.id}>
                         <TableCell>{item.name}</TableCell>
                         <TableCell>{item.quantity}</TableCell>
-                        <TableCell>${item.unit_price.toFixed(2)}</TableCell>
                         <TableCell>
-                          ${item.discount_amount.toFixed(2)}
+                          ${item.unit_price.toLocaleString()}
                         </TableCell>
-                        <TableCell>${item.tax_amount.toFixed(2)}</TableCell>
+                        <TableCell>
+                          ${item.discount_amount.toLocaleString()}
+                        </TableCell>
+                        <TableCell>
+                          ${item.tax_amount.toLocaleString()}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

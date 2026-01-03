@@ -29,7 +29,7 @@ export function HeaderPOS({
 
         {/* ICONO MÓVIL */}
         <div className="flex md:hidden items-center justify-center bg-secondary/60 rounded-md size-8">
-          <Link href={"/checkout/"}>
+          <Link href={"/stores"}>
             <IconChevronLeft className="h-5 w-5 text-muted-foreground" />
           </Link>
         </div>

@@ -321,7 +321,7 @@ function RecentSalesTable({ sales }: { sales: any[] }) {
 
               <TableCell>{sale.employee_name}</TableCell>
               <TableCell>{sale.payment_method}</TableCell>
-              <TableCell>${Number(sale.total).toFixed(2)}</TableCell>
+              <TableCell>${Number(sale.total).toLocaleString()}</TableCell>
 
               <TableCell>
                 {new Date(sale.paid_at).toLocaleTimeString("es-CO", {

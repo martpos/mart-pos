@@ -75,7 +75,7 @@ export const columns: ColumnDef<StockMovement>[] = [
       });
       return t("quantity");
     },
-    cell: ({ getValue }) => Number(getValue()).toFixed(2),
+    cell: ({ getValue }) => Number(getValue()).toLocaleString(),
   },
   {
     accessorKey: "unit_cost",

@@ -16,6 +16,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -24,41 +25,50 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Product } from "./columns";
 import { useTranslation } from "react-i18next";
+import { CurrencyField } from "./create-product-modal";
 
+/* ─────────────────────────────
+   Dialog
+───────────────────────────── */
 export function EditProductDialog({
   product,
   open,
   onOpenChange,
+  storeCountry,
 }: {
   product: Product;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  storeCountry: string;
 }) {
   const { t } = useTranslation("store-products");
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
+
   const schema = z.object({
     name: z.string().min(2, t("edit.errors.name_required")),
-    price: z.coerce.number().nonnegative(t("edit.errors.price_positive")),
+    price: z.number(),
+    secondary_price: z.number().nullable().optional(),
+    tertiary_price: z.number().nullable().optional(),
     sku: z.string().optional(),
-    cost_price: z.coerce
-      .number()
-      .nonnegative(t("edit.errors.positive"))
-      .optional(),
-    tax: z.coerce.number().nonnegative(t("edit.errors.positive")).optional(),
+    cost_price: z.number().nullable().optional(),
+    tax: z.number().nullable().optional(),
     barcode: z.string().optional(),
   });
 
-  const form = useForm({
+  const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: product.name,
       price: product.price,
+      secondary_price: product.secondary_price ?? null,
+      tertiary_price: product.tertiary_price ?? null,
       sku: product.sku ?? "",
-      cost_price: product.cost_price ?? 0,
-      tax: product.tax ?? 0,
+      cost_price: product.cost_price ?? null,
+      tax: product.tax ?? null,
       barcode: product.barcode ?? "",
     },
   });
@@ -72,8 +82,10 @@ export function EditProductDialog({
         p_name: values.name,
         p_sku: values.sku || null,
         p_price: values.price,
-        p_cost_price: values.cost_price || null,
-        p_tax: values.tax || 0,
+        p_secondary_price: values.secondary_price,
+        p_tertiary_price: values.tertiary_price,
+        p_cost_price: values.cost_price,
+        p_tax: values.tax ?? 0,
         p_barcode: values.barcode || null,
       });
 
@@ -109,10 +121,7 @@ export function EditProductDialog({
                   <FormItem>
                     <FormLabel>{t("edit.fields.name")}</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("edit.placeholders.name")}
-                        {...field}
-                      />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -123,18 +132,38 @@ export function EditProductDialog({
                 control={form.control}
                 name="price"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("edit.fields.price")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder={t("edit.placeholders.price")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  <CurrencyField
+                    label={t("edit.fields.price")}
+                    value={field.value}
+                    config={countryConfig}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="secondary_price"
+                render={({ field }) => (
+                  <CurrencyField
+                    label="Secondary price"
+                    value={typeof field.value === "number" ? field.value : null}
+                    config={countryConfig}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tertiary_price"
+                render={({ field }) => (
+                  <CurrencyField
+                    label="Tertiary price"
+                    value={typeof field.value === "number" ? field.value : null}
+                    config={countryConfig}
+                    onChange={field.onChange}
+                  />
                 )}
               />
 
@@ -143,19 +172,10 @@ export function EditProductDialog({
                 name="sku"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      {t("edit.fields.sku")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("edit.fields.optional")}
-                      </span>
-                    </FormLabel>
+                    <FormLabel>{t("edit.fields.sku")}</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("edit.placeholders.sku")}
-                        {...field}
-                      />
+                      <Input {...field} />
                     </FormControl>
-                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -164,22 +184,35 @@ export function EditProductDialog({
                 control={form.control}
                 name="cost_price"
                 render={({ field }) => (
+                  <CurrencyField
+                    label={t("edit.fields.cost")}
+                    value={typeof field.value === "number" ? field.value : null}
+                    config={countryConfig}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tax"
+                render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      {t("edit.fields.cost")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("edit.fields.optional")}
-                      </span>
-                    </FormLabel>
+                    <FormLabel>{t("edit.fields.tax")}</FormLabel>
                     <FormControl>
                       <Input
-                        type="number"
-                        step="0.01"
-                        placeholder={t("edit.placeholders.cost")}
-                        {...field}
+                        type="text"
+                        inputMode="decimal"
+                        value={field.value ?? ""}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === ""
+                              ? null
+                              : Number(e.target.value)
+                          )
+                        }
                       />
                     </FormControl>
-                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -189,43 +222,10 @@ export function EditProductDialog({
                 name="barcode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      {t("edit.fields.barcode")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("edit.fields.optional")}
-                      </span>
-                    </FormLabel>
+                    <FormLabel>{t("edit.fields.barcode")}</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("edit.placeholders.barcode")}
-                        {...field}
-                      />
+                      <Input {...field} />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="tax"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      {t("edit.fields.tax")}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        {t("edit.fields.optional")}
-                      </span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder={t("edit.placeholders.tax")}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
                   </FormItem>
                 )}
               />

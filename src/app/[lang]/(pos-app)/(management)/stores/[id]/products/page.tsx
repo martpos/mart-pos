@@ -151,6 +151,13 @@ export default async function ProductsPage({
     );
   }
 
+  const productsWithCountry = products.map((product: any) => ({
+    ...product,
+    store_country: singleStore.country,
+  }));
+
+  <DataTable columns={columns} data={productsWithCountry} />;
+
   const hasProducts = products?.length > 0;
 
   return (
@@ -227,7 +234,7 @@ export default async function ProductsPage({
         />
 
         {hasProducts ? (
-          <DataTable columns={columns} data={products} />
+          <DataTable columns={columns} data={productsWithCountry} />
         ) : hasActiveFilters ? (
           <DataTable columns={columns} data={[]} />
         ) : (

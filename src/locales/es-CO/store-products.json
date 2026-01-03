@@ -61,11 +61,15 @@
       "barcode": "Código de barras",
       "price": "Precio",
       "cost": "Costo",
-      "tax": "Impuesto (%)",
+      "tax": "IVA",
       "category": "Categoría",
       "status": "Estado",
       "created_at": "Creado",
-      "updated_at": "Actualizado"
+      "updated_at": "Actualizado",
+      "final_price": "Precio final",
+      "secondary_price": "Precio secundario",
+      "tertiary_price": "Precio terciario",
+      "profit": "Ganancia"
     },
     "status": {
       "active": "Activo",
