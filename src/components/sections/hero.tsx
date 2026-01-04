@@ -98,7 +98,7 @@ function HeroCTA() {
         </div>
       </motion.div>
       <motion.p
-        className="mt-5 max-w-md text-sm text-muted-foreground"
+        className="mt-5 max-w-md text-center text-sm text-muted-foreground"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.0, duration: 0.8 }}
