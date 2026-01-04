@@ -8,13 +8,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { basePlans } from "@/data/plans";
-import { cn, getOpenGraphLocale } from "@/lib/utils";
-import Link from "next/link";
-import { absoluteUrl, constructMetadata } from "@/lib/utils";
-import { Metadata } from "next";
-import { getSiteConfig } from "@/lib/get-site-config";
 import initTranslations from "@/i18n";
+import { getSiteConfig } from "@/lib/get-site-config";
+import { getPlans } from "@/lib/getPlans";
+import {
+  absoluteUrl,
+  cn,
+  constructMetadata,
+  getOpenGraphLocale,
+} from "@/lib/utils";
+import { IconCheck, IconX } from "@tabler/icons-react";
+import { Metadata } from "next";
+import Link from "next/link";
 
 interface Props {
   params: Promise<{
@@ -80,11 +85,10 @@ export default async function PricingComparisonPage({ params }: Props) {
 
   const isColombia = lang === "es-CO";
 
-  const plans = basePlans
-    .filter((p) => p.name !== "free")
-    .filter((p) =>
-      isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co")
-    );
+  const plans = getPlans("core", "both").filter((p) => {
+    if (p.name === "free") return true;
+    return isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co");
+  });
 
   type PlanRenderableValue = number | boolean | string | null;
 
@@ -97,11 +101,15 @@ export default async function PricingComparisonPage({ params }: Props) {
       return (
         <span
           className={cn(
-            "text-lg font-semibold",
+            "text-lg text-center flex items-center justify-center w-full font-semibold",
             value ? "text-primary" : "text-muted-foreground"
           )}
         >
-          {value ? "✓" : "—"}
+          {value ? (
+            <IconCheck className="w-4 h-4" />
+          ) : (
+            <IconX className="w-4 h-4" />
+          )}
         </span>
       );
     }

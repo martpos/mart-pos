@@ -7,6 +7,7 @@ import { absoluteUrl, constructMetadata } from "@/lib/utils";
 import { Metadata } from "next";
 import { getSiteConfig } from "@/lib/get-site-config";
 import initTranslations from "@/i18n";
+import { headers } from "next/headers";
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -67,6 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MonthlyPage({ params }: Props) {
   const { lang } = await params;
   const { t } = await initTranslations(lang, ["pricing-monthly"]);
+  const country = (await headers()).get("x-vercel-ip-country");
 
   const contextList = t("context.list", {
     returnObjects: true,
@@ -109,7 +111,11 @@ export default async function MonthlyPage({ params }: Props) {
         </div>
       </section>
 
-      <PricingSection isSection={false} billing="monthly" />
+      <PricingSection
+        country={country || "US"}
+        isSection={false}
+        billing="monthly"
+      />
 
       <Section
         subtitle={t("context.title")}

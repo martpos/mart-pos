@@ -4,18 +4,15 @@ import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import useWindowSize from "@/lib/hooks/use-window-size";
+import { getPlans } from "@/lib/getPlans";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import type { User } from "@supabase/supabase-js";
 import { IconCheck, IconClock } from "@tabler/icons-react";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BorderBeam } from "../ui/border-beam";
-import type { User } from "@supabase/supabase-js";
-import { getPlans } from "@/lib/getPlans";
 import { useTranslation } from "react-i18next";
-import Link from "next/link";
 
 const formatPrice = (value: number, currency: string) => {
   return new Intl.NumberFormat(currency === "COP" ? "CO" : "US", {
@@ -35,11 +32,13 @@ interface SubscriptionData {
 interface PricingSectionProps {
   billing: "monthly" | "yearly";
   isSection?: boolean;
+  country: string;
 }
 
 export default function PricingSection({
   billing,
   isSection = true,
+  country,
 }: PricingSectionProps) {
   const isMonthly = billing === "monthly";
 
@@ -48,7 +47,6 @@ export default function PricingSection({
     null
   );
 
-  const { isDesktop } = useWindowSize();
   const supabase = createClient();
   const router = useRouter();
   const { t, i18n } = useTranslation("landing");
@@ -60,14 +58,14 @@ export default function PricingSection({
       setUser(data.user);
 
       if (data.user) {
-        const { data: subData, error } = await supabase
+        const { data: subData } = await supabase
           .rpc("get_subscription", {
             use_test_mode: process.env.SUPABASE_TEST_MODE || false,
           })
           .select("*")
           .single();
 
-        if (!error && subData) {
+        if (subData) {
           setSubscription({
             plan_name: subData.plan_name,
             status: subData.status,
@@ -81,8 +79,9 @@ export default function PricingSection({
     fetchUserAndPlan();
   }, [supabase]);
 
-  const handleSelectPlan = async (planName: string) => {
-    const planParam = planName.toLowerCase();
+  const handleSelectPlan = (planName: string) => {
+    const plan = planName.toLowerCase().replaceAll("_co", "");
+    const planParam = country === "CO" ? `${plan}_co` : plan;
 
     if (!user) {
       router.push(
@@ -94,7 +93,7 @@ export default function PricingSection({
     }
 
     if (subscription?.plan_name?.toLowerCase() === planParam) {
-      router.push(`/billing`);
+      router.push("/billing");
       return;
     }
 
@@ -107,31 +106,23 @@ export default function PricingSection({
 
   const isColombia = locale === "es-CO";
 
-  const plans = getPlans()
-    .filter((p) => p.name !== "free")
-    .filter((p) =>
-      isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co")
-    );
+  const plans = getPlans("core", "both").filter((p) => {
+    if (p.name === "free") return true;
+    return isColombia ? p.name.endsWith("_co") : !p.name.endsWith("_co");
+  });
 
-  const getButtonText = (planId: string) => {
-    if (!user) return t("pricing.buttons.getStarted");
-
-    if (subscription?.plan_name?.toLowerCase() === planId) {
-      return subscription.status === "trialing"
-        ? t("pricing.buttons.manageTrial")
-        : t("pricing.buttons.goToBilling");
+  const getButtonText = (plan: string) => {
+    if (plan === "free") {
+      return t("pricing.buttons.startTrial");
     }
 
-    if (planId === "pro" && !subscription?.trial_end)
-      return t("pricing.buttons.startTrial");
-
-    return t("pricing.buttons.upgrade");
+    if (plan.replaceAll("_co", "") === "pro") {
+      return t("pricing.buttons.upgrade");
+    }
   };
 
   const isTrialActive =
-    subscription?.trial_start &&
-    subscription?.trial_end &&
-    new Date(subscription.trial_end) > new Date();
+    subscription?.trial_end && new Date(subscription.trial_end) > new Date();
 
   return (
     <Section
@@ -141,7 +132,6 @@ export default function PricingSection({
       {isSection && (
         <div className="flex justify-center mb-10">
           <span className="mr-2">{t("pricing.toggle.monthly")}</span>
-
           <Label className="relative inline-flex items-center cursor-pointer">
             <Switch
               checked={!isMonthly}
@@ -150,234 +140,181 @@ export default function PricingSection({
               }
             />
           </Label>
-
           <span className="ml-2">{t("pricing.toggle.yearly")}</span>
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-3 sm:2 gap-4">
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
         {plans.map((plan, index) => {
-          const yearlyPrice = plan.yearly_price;
-          const monthlyEquivalent = yearlyPrice / 12;
           const currency = plan.name.endsWith("_co") ? "COP" : "USD";
-          const isPremiumYearly =
-            plan.name.replaceAll("_co", "") === "premium" && !isMonthly;
+          const price = isMonthly ? plan.monthly_price : plan.yearly_price;
 
           return (
             <motion.div
               key={plan.id}
-              initial={{ y: 50, opacity: 1 }}
-              whileInView={
-                isDesktop
-                  ? {
-                      y: 0,
-                      opacity: 1,
-                      x:
-                        index === plans.length - 1 ? -30 : index === 0 ? 30 : 0,
-                      scale:
-                        index === 0 || index === plans.length - 1 ? 0.94 : 1.0,
-                    }
-                  : {}
-              }
+              initial={{ y: 40, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
               viewport={{ once: true }}
-              transition={{
-                duration: 1.6,
-                type: "spring",
-                stiffness: 100,
-                damping: 30,
-                delay: 0.4,
-                opacity: { duration: 0.5 },
-              }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
               className={cn(
-                `rounded-2xl p-6 border bg-sidebar border-border text-center lg:flex lg:flex-col lg:justify-center relative`,
-                index === 0 || index === plans.length - 1
-                  ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
-                  : "z-10",
-                index === 0 && "origin-right",
-                index === plans.length - 1 && "origin-left",
-                plan.name === "pro" && "md:shadow-sm"
+                "relative rounded-2xl p-6 border bg-sidebar border-border flex flex-col text-center",
+                plan.name.replaceAll("_co", "") === "pro" &&
+                  "ring-1 ring-primary/80"
               )}
             >
-              <div>
-                <p className="text-base uppercase font-semibold text-muted-foreground">
-                  {plan.name.replaceAll("_co", "")}
-                </p>
+              <p className="text-sm uppercase tracking-wide font-semibold text-muted-foreground">
+                {plan.name.replaceAll("_co", "")}
+              </p>
 
-                {/* 💰 Precio principal */}
-                <p className="mt-6 flex items-center justify-center gap-x-2">
-                  <span className="text-3xl font-bold tracking-tight text-foreground">
-                    {isPremiumYearly
-                      ? "—"
-                      : isMonthly
-                        ? formatPrice(plan.monthly_price, currency)
-                        : formatPrice(plan.yearly_price, currency)}
-                  </span>
-
-                  <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
-                    /{" "}
-                    {isMonthly
-                      ? t("pricing.duration.month")
-                      : t("pricing.duration.year")}
-                  </span>
-                </p>
-
-                {!isMonthly && !isPremiumYearly && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {t("pricing.duration.monthlyEquivalent", {
-                      value: formatPrice(monthlyEquivalent, currency),
-                    })}
-                  </p>
-                )}
-
-                {/* 📌 Billed */}
-                <p className="text-xs leading-5 text-muted-foreground mt-1">
+              <p className="mt-6 flex justify-center items-end gap-2">
+                <span
+                  className={cn(
+                    "font-bold tracking-tight",
+                    plan.name === "pro" ? "text-4xl" : "text-3xl"
+                  )}
+                >
+                  {formatPrice(price, currency)}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  /
                   {isMonthly
-                    ? t("pricing.billing.monthly")
-                    : t("pricing.billing.annually")}
-                </p>
+                    ? t("pricing.duration.month")
+                    : t("pricing.duration.year")}
+                </span>
+              </p>
 
-                {/* Lista de features */}
-                <ul className="mt-5 gap-2 text-start flex flex-col text-sm">
+              <ul className="mt-6 pb-10 text-sm text-start space-y-2">
+                {/* Límites numéricos */}
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {t("pricing.features.stores", { value: plan.max_stores })}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {t("pricing.features.registers", {
+                    value: plan.max_cash_registers,
+                  })}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {t("pricing.features.employees", {
+                    value: plan.max_employees,
+                  })}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {t("pricing.features.categories", {
+                    value: plan.max_categories,
+                  })}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {plan.max_products
+                    ? t("pricing.features.products", {
+                        value: plan.max_products.toLocaleString(),
+                      })
+                    : t("pricing.features.products_unlimited")}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {plan.max_stock_movements
+                    ? t("pricing.features.stockMovements", {
+                        value: plan.max_stock_movements,
+                      })
+                    : t("pricing.features.stockMovements_unlimited")}
+                </li>
+
+                <li>
+                  <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                  {plan.max_sales_per_month
+                    ? t("pricing.features.sales", {
+                        value: plan.max_sales_per_month,
+                      })
+                    : t("pricing.features.sales_unlimited")}
+                </li>
+
+                {/* Features booleanas */}
+                {plan.employee_photo && (
                   <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {t("pricing.features.stores", {
-                      value: plan.max_stores,
-                    })}
+                    <IconClock
+                      className={cn(
+                        "inline mr-2 h-4 w-4",
+                        plan.employee_photo
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                      )}
+                    />
+                    {t("pricing.features.employeePhoto")}
                   </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {t("pricing.features.registers", {
-                      value: plan.max_cash_registers,
-                    })}
-                  </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {t("pricing.features.employees", {
-                      value: plan.max_employees,
-                    })}
-                  </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {t("pricing.features.categories", {
-                      value: plan.max_categories,
-                    })}
-                  </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-
-                    {plan.max_products
-                      ? t("pricing.features.products", {
-                          value: plan.max_products,
-                        })
-                      : t("pricing.features.products_unlimited")}
-                  </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {plan.max_stock_movements
-                      ? t("pricing.features.stockMovements", {
-                          value: plan.max_stock_movements,
-                        })
-                      : t("pricing.features.stockMovements_unlimited")}
-                  </li>
-
-                  <li>
-                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
-                    {plan.max_sales_per_month
-                      ? t("pricing.features.sales", {
-                          value: plan.max_sales_per_month,
-                        })
-                      : t("pricing.features.sales_unlimited")}
-                  </li>
-
-                  {/* 🎨 Features visuales */}
-                  {plan.employee_photo && (
-                    <li>
-                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      {t("pricing.features.employeePhoto")}
-                    </li>
-                  )}
-
-                  {plan.product_image && (
-                    <li>
-                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      {t("pricing.features.productImage")}
-                    </li>
-                  )}
-
-                  {plan.employee_cards && (
-                    <li>
-                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      {t("pricing.features.employeeCards")}
-                    </li>
-                  )}
-
-                  {plan.watermark_free_receipts && (
-                    <li>
-                      <IconClock className="inline mr-2 h-4 w-4 text-muted-foreground" />
-                      {t("pricing.features.watermarkFreeReceipts")}
-                    </li>
-                  )}
-                </ul>
-
-                <hr className="w-full my-4" />
-
-                {isPremiumYearly ? (
-                  <Link
-                    href="/contact"
-                    className={cn(
-                      buttonVariants({ variant: "default" }),
-                      "w-full mt-4 bg-primary text-white"
-                    )}
-                  >
-                    {t("pricing.buttons.contactUs")}
-                  </Link>
-                ) : (
-                  <button
-                    onClick={() => handleSelectPlan(plan.name)}
-                    className={cn(
-                      buttonVariants({
-                        variant: plan.name === "pro" ? "default" : "outline",
-                      }),
-                      "w-full mt-4"
-                    )}
-                  >
-                    {getButtonText(plan.name)}
-                  </button>
                 )}
 
-                {isTrialActive && plan.name === "pro" && (
-                  <p className="mt-2 text-xs text-green-500">
-                    {t("pricing.trial.active")}
-                  </p>
+                {plan.product_image && (
+                  <li>
+                    <IconClock
+                      className={cn(
+                        "inline mr-2 h-4 w-4",
+                        plan.product_image
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                      )}
+                    />
+                    {t("pricing.features.productImage")}
+                  </li>
                 )}
 
-                <p className="mt-6 text-xs leading-5 text-muted-foreground">
-                  {plan.description}
-                </p>
-              </div>
+                {plan.employee_cards && (
+                  <li>
+                    <IconClock
+                      className={cn(
+                        "inline mr-2 h-4 w-4",
+                        plan.employee_cards
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                      )}
+                    />
+                    {t("pricing.features.employeeCards")}
+                  </li>
+                )}
 
-              {plan.name === "pro" && (
-                <>
-                  <BorderBeam
-                    duration={12}
-                    size={500}
-                    className="from-transparent via-red-500/59 to-transparent"
-                  />
-                  <BorderBeam
-                    duration={12}
-                    size={1500}
-                    className="from-transparent via-blue-500/50 to-transparent"
-                  />
-                  <BorderBeam
-                    duration={12}
-                    size={500}
-                    className="from-transparent via-yellow-500/50 to-transparent"
-                  />
-                </>
+                {plan.watermark_free_receipts && (
+                  <li>
+                    <IconClock
+                      className={cn(
+                        "inline mr-2 h-4 w-4",
+                        plan.watermark_free_receipts
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                      )}
+                    />
+                    {t("pricing.features.watermarkFreeReceipts")}
+                  </li>
+                )}
+              </ul>
+
+              <button
+                onClick={() => handleSelectPlan(plan.name)}
+                className={cn(
+                  buttonVariants({
+                    variant:
+                      plan.name.replaceAll("_co", "") === "pro"
+                        ? "default"
+                        : "outline",
+                  }),
+                  "mt-auto w-full"
+                )}
+              >
+                {getButtonText(plan.name)}
+              </button>
+
+              {isTrialActive && plan.name === "pro" && (
+                <p className="mt-2 text-xs text-green-500">
+                  {t("pricing.trial.active")}
+                </p>
               )}
             </motion.div>
           );

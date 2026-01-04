@@ -62,7 +62,7 @@ export default async function Home({
         <HowItWorks />
         <Features />
         <Suspense fallback={<>cargandos</>}>
-          <PricingSection billing="monthly" />
+          <PricingSection country={country || "US"} billing="monthly" />
         </Suspense>
         <FAQ lang={lang} />
         <BlogSection lang={lang} />

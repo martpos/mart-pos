@@ -1,6 +1,9 @@
 import { basePlans } from "@/data/plans";
 import { STRIPE_IDS } from "@/data/stripe-ids";
 
+type BillingCycle = "monthly" | "yearly" | "both";
+type PlanScope = "all" | "core";
+
 export type Plan = {
   id: string;
   name: string;
@@ -26,8 +29,40 @@ export type Plan = {
   [key: string]: string | number | boolean | null | undefined;
 };
 
-export const getPlans = (): Plan[] =>
-  basePlans.map((plan) => ({
+const attachStripe = (plan: any, billing: BillingCycle): Plan => {
+  const stripe = STRIPE_IDS[plan.name] ?? {
+    stripe_product_id: null,
+    stripe_price_id: null,
+    stripe_yearly_price_id: null,
+  };
+
+  return {
     ...plan,
-    ...STRIPE_IDS[plan.name],
-  }));
+    stripe_product_id: stripe.stripe_product_id,
+    stripe_price_id: billing === "yearly" ? null : stripe.stripe_price_id,
+    stripe_yearly_price_id:
+      billing === "monthly" ? null : stripe.stripe_yearly_price_id,
+  };
+};
+
+export const getPlans = (
+  scope: PlanScope = "all",
+  billing: BillingCycle = "both"
+): Plan[] => {
+  if (scope !== "core") {
+    return basePlans.map((p) => attachStripe(p, billing));
+  }
+
+  const freePlan = basePlans.find((p) => p.name === "free");
+
+  const proPlans = basePlans.filter(
+    (p) => p.name === "pro" || p.name === "pro_co"
+  );
+
+  const result = [
+    ...(freePlan ? [attachStripe(freePlan, billing)] : []),
+    ...proPlans.map((p) => attachStripe(p, billing)),
+  ];
+
+  return result;
+};
