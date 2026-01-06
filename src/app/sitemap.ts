@@ -61,15 +61,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      BLOG (ONLY WHERE EXISTS)
   ========================= */
   const blogRoutes: MetadataRoute.Sitemap = [
-    ...postsEn.map((p) => ({
+    ...postsEn.map((p: any) => ({
       url: `${baseUrl}/en/blog/${p.slug}`,
       lastModified: now,
     })),
-    ...postsEs.map((p) => ({
+    ...postsEs.map((p: any) => ({
       url: `${baseUrl}/es/blog/${p.slug}`,
       lastModified: now,
     })),
-    ...postsEsCO.map((p) => ({
+    ...postsEsCO.map((p: any) => ({
       url: `${baseUrl}/es-CO/blog/${p.slug}`,
       lastModified: now,
     })),

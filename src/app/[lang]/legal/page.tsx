@@ -13,7 +13,9 @@ export default async function LegalPage({
   const allPosts = await getLegalPosts(lang);
 
   const articles = await Promise.all(
-    allPosts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    allPosts.sort((a: any, b: any) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    )
   );
 
   return (
@@ -33,7 +35,7 @@ export default async function LegalPage({
 
       <div className="min-h-[50vh] bg-white/50 shadow-[inset_10px_-50px_94px_0_rgb(199,199,199,0.2)] backdrop-blur-lg">
         <div className="mx-auto grid w-full max-w-screen-xl grid-cols-1 gap-8 px-2.5 py-10 lg:px-20 lg:grid-cols-3">
-          {articles.map((data, idx) => (
+          {articles.map((data: any, idx) => (
             <LegalCard key={data.slug} data={data} priority={idx <= 1} />
           ))}
         </div>

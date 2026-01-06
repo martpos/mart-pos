@@ -1,6 +1,7 @@
 import BlogCard from "@/components/blog-card";
 import { getBlogPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
+import { notFound } from "next/navigation";
 
 export default async function Blog({
   params,
@@ -12,8 +13,14 @@ export default async function Blog({
   const { lang } = await params;
   const allPosts = await getBlogPosts(lang);
 
+  if (!allPosts) {
+    return notFound();
+  }
+
   const articles = await Promise.all(
-    allPosts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    allPosts.sort((a: any, b: any) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    )
   );
 
   return (
@@ -31,7 +38,7 @@ export default async function Blog({
 
       <div className="min-h-[50vh] bg-sidebar">
         <div className="mx-auto grid w-full max-w-screen-xl grid-cols-1 gap-8 px-2.5 py-10 lg:px-20 lg:grid-cols-3">
-          {articles.map((data, idx) => (
+          {articles.map((data: any, idx: any) => (
             <BlogCard key={data.slug} data={data} priority={idx <= 1} />
           ))}
         </div>

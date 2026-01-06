@@ -6,13 +6,15 @@ export default async function BlogSection({ lang }: { lang: string }) {
   const allPosts = await getBlogPosts(lang);
 
   const articles = await Promise.all(
-    allPosts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    allPosts.sort((a: any, b: any) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    )
   );
 
   return (
     <Section title="Blog" subtitle="Latest Articles">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {articles.map((data, idx) => (
+        {articles.map((data: any, idx) => (
           <BlogCard key={data.slug} data={data} priority={idx <= 1} />
         ))}
       </div>

@@ -67,6 +67,7 @@ export default async function Blog({
 }) {
   const allParams = await params;
   let post = await getPost(allParams.slug, allParams.lang);
+
   if (!post) {
     notFound();
   }
