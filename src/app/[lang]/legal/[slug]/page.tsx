@@ -20,6 +20,11 @@ export async function generateMetadata({
 }): Promise<Metadata | undefined> {
   const allParams = await params;
   let post = await getLegal(allParams.slug, allParams.lang);
+
+  if (!post) {
+    return;
+  }
+
   let {
     title,
     publishedAt: publishedTime,
@@ -61,6 +66,7 @@ export default async function Blog({
 }) {
   const allParams = await params;
   let post = await getLegal(allParams.slug, allParams.lang);
+
   if (!post) {
     notFound();
   }

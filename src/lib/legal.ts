@@ -61,6 +61,11 @@ export async function markdownToHTML(markdown: string) {
 
 export async function getLegal(slug: string, lang: string) {
   const filePath = path.join("legal", lang, `${slug}.mdx`);
+
+  if (!fs.existsSync(filePath)) {
+    return undefined;
+  }
+
   const source = fs.readFileSync(filePath, "utf-8");
 
   const { content: rawContent, data: metadata } = parseFrontmatter(source);
@@ -86,7 +91,13 @@ async function getAllLegal(dir: string, lang: string) {
   return Promise.all(
     mdxFiles.map(async (file) => {
       const slug = path.basename(file, ".mdx");
-      const { metadata, source } = await getLegal(slug, lang);
+      const docs = await getLegal(slug, lang);
+
+      if (!docs) {
+        return null;
+      }
+
+      const { metadata, source } = docs;
       return { ...metadata, slug, source };
     })
   );

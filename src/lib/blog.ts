@@ -60,6 +60,10 @@ export async function markdownToHTML(markdown: string) {
 
 export async function getPost(slug: string, lang: string) {
   const filePath = path.join("blog", lang, `${slug}.mdx`);
+  if (!fs.existsSync(filePath)) {
+    return undefined;
+  }
+
   const source = fs.readFileSync(filePath, "utf-8");
   const { content: rawContent, data: metadata } = parseFrontmatter(source);
   const content = await markdownToHTML(rawContent);
@@ -81,7 +85,13 @@ async function getAllPosts(dir: string, lang: string) {
   return Promise.all(
     mdxFiles.map(async (file) => {
       const slug = path.basename(file, path.extname(file));
-      const { metadata, source } = await getPost(slug, lang);
+
+      const docs = await getPost(slug, lang);
+      if (!docs) {
+        return null;
+      }
+
+      const { metadata, source } = docs;
       return {
         ...metadata,
         slug,
