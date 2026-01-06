@@ -36,6 +36,9 @@ function parseFrontmatter(fileContent: string) {
 }
 
 function getMDXFiles(dir: string) {
+  if (!fs.existsSync(dir)) return [];
+  if (!fs.statSync(dir).isDirectory()) return [];
+
   return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
 }
 
@@ -47,7 +50,7 @@ export async function markdownToHTML(markdown: string) {
     .use(rehypePrettyCode, {
       theme: {
         light: "github-light",
-        dark: "rose-pine-moon", // ⭐ sin azules fuerte, super premium
+        dark: "rose-pine-moon",
       },
       keepBackground: false,
       defaultLang: "ts",

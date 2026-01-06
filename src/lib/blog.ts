@@ -36,6 +36,9 @@ function parseFrontmatter(fileContent: string) {
 }
 
 function getMDXFiles(dir: string) {
+  if (!fs.existsSync(dir)) return [];
+  if (!fs.statSync(dir).isDirectory()) return [];
+
   return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
 }
 
@@ -82,25 +85,26 @@ export async function getPost(slug: string, lang: string) {
 
 async function getAllPosts(dir: string, lang: string) {
   const mdxFiles = getMDXFiles(dir);
-  return Promise.all(
+
+  const posts = await Promise.all(
     mdxFiles.map(async (file) => {
       const slug = path.basename(file, path.extname(file));
-
       const docs = await getPost(slug, lang);
-      if (!docs) {
-        return null;
-      }
+      if (!docs) return null;
 
       const { metadata, source } = docs;
-      return {
-        ...metadata,
-        slug,
-        source,
-      };
+      return { ...metadata, slug, source };
     })
   );
+
+  return posts.filter(Boolean);
 }
 
 export async function getBlogPosts(lang: string) {
-  return getAllPosts(path.join(process.cwd(), "blog", lang), lang);
+  const dir = path.join(process.cwd(), "blog", lang);
+
+  if (!fs.existsSync(dir)) return [];
+  if (!fs.statSync(dir).isDirectory()) return [];
+
+  return getAllPosts(dir, lang);
 }

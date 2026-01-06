@@ -1,7 +1,8 @@
 import { intlMiddleware } from "@/lib/middleware/intl";
 import { updateSession } from "@/lib/supabase/middleware";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import i18nConfig from "./i18n-config";
+import { siteConfig } from "./lib/site-config/site-config-en";
 
 const privateRoutes = [
   "settings",
@@ -15,6 +16,27 @@ const privateRoutes = [
 ];
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (
+    pathname.endsWith(".php") ||
+    pathname.endsWith(".env") ||
+    pathname.endsWith(".git") ||
+    pathname.includes("wp-") ||
+    pathname.includes("phpmyadmin")
+  ) {
+    const ua = request.headers.get("user-agent") ?? "";
+
+    if (/bot|crawler|spider|curl|wget|python|go-http/i.test(ua)) {
+      return new NextResponse(null, { status: 404 });
+    }
+
+    return NextResponse.redirect(
+      new URL(`${siteConfig.url}/not-found`, request.url),
+      307
+    );
+  }
+
   let response = intlMiddleware(request);
 
   const regex = new RegExp(
@@ -28,7 +50,6 @@ export async function proxy(request: NextRequest) {
   }
 
   const fullUrl = request.nextUrl.href;
-  const pathname = request.nextUrl.pathname;
 
   response.headers.set("x-full-url", fullUrl);
   response.headers.set("x-pathname", pathname);
@@ -37,5 +58,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
+  matcher: ["/:path*.php", "/((?!api|_next|.*\\..*).*)"],
 };
