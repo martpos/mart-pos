@@ -22,6 +22,10 @@ export async function generateMetadata({
   const allParams = await params;
   let post = await getPost(allParams.slug, allParams.lang);
 
+  if (!post) {
+    return;
+  }
+
   let {
     title,
     publishedAt: publishedTime,
