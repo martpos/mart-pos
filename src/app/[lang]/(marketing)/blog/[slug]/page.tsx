@@ -41,7 +41,7 @@ export async function generateMetadata({
       description,
       type: "article",
       publishedTime,
-      url: `${siteConfig.url}/blog/${post.slug}`,
+      url: `${siteConfig.url}/${allParams.lang}/blog/${post.slug}`,
       images: [
         {
           url: `/blog/${post.slug}/${allParams.lang.replaceAll("-CO", "")}/dark.png`,
