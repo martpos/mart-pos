@@ -103,7 +103,7 @@
   },
 
   "sidebarRight": {
-    "title": "Caja",
+    "title": "Facturar",
 
     "viewButtonDetailed": "Cambiar a vista detallada",
     "viewButtonCompact": "Cambiar a vista compacta",
@@ -125,7 +125,7 @@
     "processingSale": "Procesando...",
     "clearCart": "Vaciar carrito",
 
-    "testFallbackTitle": "Caja",
+    "testFallbackTitle": "Nueva venta",
     "testFallbackProducts": "Productos:"
   },
 
@@ -169,7 +169,7 @@
       "noCategory": "Sin categoría",
       "noSku": "Sin SKU",
       "noBarcode": "Sin código de barras",
-      "taxIncluded": "IVA {{tax}}% incluido",
+      "taxIncluded": "Tax {{tax}}%",
       "available": "Disponible",
       "units": "{{count}} unidades"
     },
@@ -222,7 +222,7 @@
     "unitPrice": "Precio unitario",
     "quantity": "Cantidad",
     "total": "Total",
-    "taxIncluded": "Impuesto {{tax}}% incl."
+    "taxIncluded": "Tax {{tax}}%"
   },
 
   "cartItemCompact": {

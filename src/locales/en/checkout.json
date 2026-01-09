@@ -162,7 +162,7 @@
       "noCategory": "No category",
       "noSku": "No SKU",
       "noBarcode": "No barcode",
-      "taxIncluded": "VAT {{tax}}% included",
+      "taxIncluded": "Tax {{tax}}%",
       "available": "Available",
       "units": "{{count}} units"
     },
@@ -212,7 +212,7 @@
     "unitPrice": "Unit price",
     "quantity": "Quantity",
     "total": "Total",
-    "taxIncluded": "Tax {{tax}}% incl."
+    "taxIncluded": "Tax {{tax}}%"
   },
   "cartItemCompact": {
     "unit": "Unit",

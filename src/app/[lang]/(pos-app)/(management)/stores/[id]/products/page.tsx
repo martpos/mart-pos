@@ -75,11 +75,9 @@ export default async function ProductsPage({
     { p_store_id: store_id }
   );
 
-  // si falla, no rompas la página
   const expired = expiredError ? [] : (expiredBatches ?? []);
   const hasExpired = expired.length > 0;
 
-  // si falla, no rompas la página: solo oculta la card
   const expiring = expiringError ? [] : (expiringBatches ?? []);
   const hasExpiring = expiring.length > 0;
 
@@ -104,7 +102,6 @@ export default async function ProductsPage({
   const hasActiveFilters =
     !!p_search || !!p_product_id || !!p_sku || !!p_status;
 
-  // 🚫 Restricción por rol
   if (singleStore?.current_user_role === "cashier") {
     return (
       <Empty>

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   IconPlus,
-  IconHash,
   IconBarcode,
   IconPackages,
   IconTag,
@@ -16,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { formatMoneyDisplay } from "@/lib/money";
 import { CountryCode } from "@/lib/country-config";
 import Image from "next/image";
+import { Separator } from "@/components/ui/separator";
 
 interface Product {
   id: string;
@@ -35,11 +35,21 @@ interface Product {
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: () => void;
+  onAddToCart: (selectedPrice: number) => void;
   storeId: string;
   cashRegisterId: string;
   requirePin: boolean;
   storeCountry: CountryCode;
+}
+
+type PriceLevel = "primary" | "secondary" | "tertiary";
+
+function resolvePrice(product: Product, level: PriceLevel) {
+  if (level === "secondary" && product.secondary_price != null)
+    return product.secondary_price;
+  if (level === "tertiary" && product.tertiary_price != null)
+    return product.tertiary_price;
+  return product.price;
 }
 
 export function ProductCard({
@@ -55,140 +65,135 @@ export function ProductCard({
   const [currentStock, setCurrentStock] = useState<number | undefined>(
     product.stock
   );
+  const [priceLevel, setPriceLevel] = useState<PriceLevel>("primary");
+  const [openStockModal, setOpenStockModal] = useState(false);
 
+  const activePrice = resolvePrice(product, priceLevel);
   const isOutOfStock = currentStock !== undefined && currentStock === 0;
   const isLowStock =
     currentStock !== undefined && currentStock > 0 && currentStock < 10;
 
-  const [openStockModal, setOpenStockModal] = useState(false);
+  const hasAltPrices =
+    product.secondary_price != null || product.tertiary_price != null;
 
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-border/80 bg-card transition-all duration-300",
-        "hover:border-primary/20",
+        "relative flex p-3 flex-col rounded-xl border bg-card",
         isOutOfStock && "opacity-70"
       )}
     >
-      {/* Stock badge */}
-      {typeof currentStock === "number" && (
-        <div className="absolute top-3 right-3 z-10">
-          {isOutOfStock ? (
-            <Badge variant="destructive" className="text-xs font-medium">
-              {t("labels.outOfStock")}
-            </Badge>
-          ) : isLowStock ? (
-            <Badge
-              variant="secondary"
-              className="text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400"
-            >
-              {t("labels.lowStock")}
-            </Badge>
-          ) : null}
-        </div>
-      )}
-
-      <div className="p-5">
+      {/* Content */}
+      <div className="p-4 flex overflow-hidden flex-col gap-4 flex-1">
         {/* Header */}
-        <div className="mb-4">
-          <div className="flex items-start gap-3 mb-3">
-            {product.image_url ? (
-              <Image
-                height={48}
-                width={48}
-                src={product.image_url}
-                alt={product.image_url}
-                className="h-10 w-10 rounded-md border object-cover"
-              />
-            ) : (
-              <div className="flex items-center justify-center h-11 w-11 bg-muted rounded-md size-12">
-                <IconTag className="h-5 w-5 stroke-[1.5px] text-muted-foreground" />
+        <div className="flex gap-3">
+          {product.image_url ? (
+            <Image
+              src={product.image_url}
+              alt={product.name}
+              width={85}
+              height={85}
+              className="rounded-lg border object-cover"
+            />
+          ) : (
+            <div className="h-[85px] w-[85px] rounded-lg bg-muted flex items-center justify-center">
+              <IconTag className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+
+          <div className="flex-1 min-w-0">
+            <h3 className="font-medium leading-tight line-clamp-2">
+              {product.name}
+            </h3>
+
+            <div className="mt-1  inline-flex truncate items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              <IconBarcode className="h-3 w-3" />
+              <span className="font-mono w-full overflow-hidden truncate line-clamp-1">
+                {product.barcode ?? t("labels.noBarcode")}
+              </span>
+            </div>
+            {typeof currentStock === "number" && (
+              <div className=" right-3 top-3 z-10">
+                {isOutOfStock && (
+                  <Badge variant="destructive">{t("labels.outOfStock")}</Badge>
+                )}
+                {isLowStock && !isOutOfStock && (
+                  <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                    {t("labels.lowStock")} {currentStock}
+                  </Badge>
+                )}
               </div>
             )}
-
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base leading-tight mb-1 line-clamp-2">
-                {product.name}
-              </h3>
-
-              {product.category && (
-                <span className="text-xs text-muted-foreground">
-                  {product.category ?? t("labels.noCategory")}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* SKU / Barcode */}
-        <div className="space-y-2 mb-4 pb-4 border-b border-border/50">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconHash className="w-3.5 h-3.5" />
-            <span className="font-mono">
-              {product.sku ?? t("labels.noSku")}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconBarcode className="w-3.5 h-3.5" />
-            <span className="font-mono">
-              {product.barcode ?? t("labels.noBarcode")}
-            </span>
           </div>
         </div>
 
         {/* Price */}
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex flex-col">
-            <span className="text-2xl font-bold">
-              {formatMoneyDisplay(product.price, storeCountry)}
-            </span>
-
-            <span className="text-xs text-muted-foreground mt-0.5">
-              {t("labels.taxIncluded", { tax: product.tax })}
-            </span>
+        <div className="h-full">
+          <div className="text-2xl font-bold text-start w-full flex items-start justify-start numeric leading-none">
+            {formatMoneyDisplay(activePrice, storeCountry)}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {t("labels.taxIncluded", { tax: product.tax })}
           </div>
 
-          {isOutOfStock ? (
-            <Button variant="secondary" onClick={() => setOpenStockModal(true)}>
-              <IconPackages className="w-4 h-4" />
-              {t("buttons.addStock")}
-            </Button>
-          ) : (
-            <Button
-              className={cn(
-                "gap-2 font-medium shadow-sm transition-all",
-                "group-hover:shadow-md"
-              )}
-              onClick={onAddToCart}
-            >
-              <IconPlus className="w-4 h-4" />
-              {t("buttons.addToCart")}
-            </Button>
-          )}
-        </div>
+          {/* Price levels */}
+          {hasAltPrices ? (
+            <div className="mt-2 inline-flex rounded-lg border p-1 gap-1">
+              {["primary", "secondary", "tertiary"].map((level) => {
+                if (level === "secondary" && product.secondary_price == null)
+                  return null;
+                if (level === "tertiary" && product.tertiary_price == null)
+                  return null;
 
-        {/* Available */}
-        <div className="mt-3 pt-3 border-t border-border/50">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">
-              {t("labels.available")}
-            </span>
-            <span
-              className={cn(
-                "font-medium",
-                isLowStock
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-foreground"
-              )}
-            >
-              {t("labels.units", { count: currentStock })}
-            </span>
-          </div>
+                return (
+                  <button
+                    key={level}
+                    onClick={() => setPriceLevel(level as PriceLevel)}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-md transition",
+                      priceLevel === level
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    {level === "primary"
+                      ? "P1"
+                      : level === "secondary"
+                        ? "P2"
+                        : "P3"}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
+        <Separator />
       </div>
 
-      {/* Add stock modal */}
+      {/* Action */}
+      <div className="p-4 pt-0">
+        {isOutOfStock ? (
+          <Button
+            variant="secondary"
+            className="w-full gap-2"
+            onClick={() => setOpenStockModal(true)}
+          >
+            <IconPackages className="h-4 w-4" />
+            {t("buttons.addStock")}
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            className="w-full gap-2 font-semibold"
+            onClick={() => onAddToCart(activePrice)}
+          >
+            <IconPlus className="h-4 w-4" />
+            {t("buttons.addToCart")}
+          </Button>
+        )}
+      </div>
+
+      {/* Stock modal */}
       {isOutOfStock && (
         <AddStockModal
           open={openStockModal}

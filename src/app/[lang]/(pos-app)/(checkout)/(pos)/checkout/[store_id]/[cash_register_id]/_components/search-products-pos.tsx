@@ -182,8 +182,13 @@ export default function SearchProductos({
     setHasSearched(false);
   };
 
-  const handleAddToCart = (product: Product) => {
-    addItem(cashRegisterId, { ...product, quantity: 1, category: "None" });
+  const handleAddToCart = (product: Product & { selectedPrice?: number }) => {
+    addItem(cashRegisterId, {
+      ...product,
+      price: product.selectedPrice ?? product.price,
+      quantity: 1,
+      category: "None",
+    });
   };
 
   return (
@@ -389,7 +394,9 @@ export default function SearchProductos({
                       cashRegisterId={cashRegisterId}
                       requirePin={currentEmployee.requieres_pin_cash_register}
                       storeId={storeId}
-                      onAddToCart={() => handleAddToCart(product)}
+                      onAddToCart={(selectedPrice) =>
+                        handleAddToCart({ ...product, price: selectedPrice })
+                      }
                     />
                   ))}
               </div>
