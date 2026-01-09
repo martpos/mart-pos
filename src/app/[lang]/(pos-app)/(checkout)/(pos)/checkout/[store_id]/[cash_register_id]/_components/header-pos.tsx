@@ -5,6 +5,7 @@ import { IconChevronLeft, IconBuildingStore } from "@tabler/icons-react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { CloseCashDialog } from "./close-cash-dialog";
+import Image from "next/image";
 
 export function HeaderPOS({
   cashRegister,
@@ -22,10 +23,19 @@ export function HeaderPOS({
   return (
     <header className="border-b px-7 h-20 py-5 flex items-center justify-between">
       <div className={cn("flex items-center gap-3")}>
-        {/* ICONO ESCRITORIO */}
-        <div className="flex items-center max-md:hidden justify-center bg-secondary/60 rounded-md size-10">
-          <IconBuildingStore className="h-4 w-4 text-muted-foreground" />
-        </div>
+        {store.logo_url ? (
+          <Image
+            height={48}
+            width={48}
+            src={store.logo_url}
+            alt={store.name}
+            className="h-10 w-10 rounded-md border object-cover"
+          />
+        ) : (
+          <div className="flex items-center justify-center h-11 w-11 bg-muted rounded-md size-12">
+            <IconBuildingStore className="h-5 w-5 stroke-[1.5px] text-muted-foreground" />
+          </div>
+        )}
 
         {/* ICONO MÓVIL */}
         <div className="flex md:hidden items-center justify-center bg-secondary/60 rounded-md size-8">

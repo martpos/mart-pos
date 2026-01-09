@@ -15,6 +15,9 @@ export interface CartItem {
   category: string;
   quantity: number;
   on_hand: number;
+  secondary_price: number | null;
+  tertiary_price: number | null;
+  image_url: string | null;
 }
 
 interface CartState {

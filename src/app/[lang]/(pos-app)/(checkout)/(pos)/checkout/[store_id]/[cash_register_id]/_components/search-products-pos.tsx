@@ -49,6 +49,9 @@ interface Product {
   on_hand: number;
   expiration_date: string;
   has_expiration: boolean;
+  secondary_price: number | null;
+  tertiary_price: number | null;
+  image_url: string | null;
 }
 
 export default function SearchProductos({
@@ -379,6 +382,9 @@ export default function SearchProductos({
                         stock: product.on_hand,
                         expiration_date: product.expiration_date,
                         has_expiration: product.has_expiration,
+                        image_url: product.image_url,
+                        secondary_price: product.secondary_price,
+                        tertiary_price: product.tertiary_price,
                       }}
                       cashRegisterId={cashRegisterId}
                       requirePin={currentEmployee.requieres_pin_cash_register}

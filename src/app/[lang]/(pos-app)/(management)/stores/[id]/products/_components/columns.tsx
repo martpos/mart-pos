@@ -16,6 +16,7 @@ import {
   IconCircleCheck,
   IconCircleOff,
   IconPencil,
+  IconPhotoOff,
   IconTag,
 } from "@tabler/icons-react";
 import { ColumnDef } from "@tanstack/react-table";
@@ -29,6 +30,7 @@ import { RemoveStockDialog } from "./remove-stock-dialog";
 import { ToggleProductDialog } from "./toggle-product-dialog";
 import { ViewStockDialog } from "./view-stock-dialog";
 import { RemoveStockWithExpDialog } from "./remove-stock-with-exp-dialog";
+import Image from "next/image";
 
 export type Product = {
   id: string;
@@ -37,6 +39,7 @@ export type Product = {
   name: string;
   sku: string | null;
   barcode: string | null;
+  image_url: string | null;
 
   price: number;
   secondary_price: number | null;
@@ -53,6 +56,34 @@ export type Product = {
 
 export const columns: ColumnDef<Product>[] = [
   {
+    accessorKey: "image_url",
+    header: () => {
+      return "Image";
+    },
+    cell: ({ row }) => {
+      const imageUrl = row.original.image_url;
+      const name = row.original.name;
+
+      if (!imageUrl) {
+        return (
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted text-muted-foreground">
+            <IconPhotoOff className="h-4 w-4 stroke-1" />
+          </div>
+        );
+      }
+
+      return (
+        <Image
+          src={imageUrl}
+          alt={name}
+          className="h-10 w-10 rounded-md object-cover"
+          width={40}
+          height={40}
+        />
+      );
+    },
+  },
+  {
     accessorKey: "name",
     header: () => {
       const { t } = useTranslation("store-products");
@@ -60,7 +91,6 @@ export const columns: ColumnDef<Product>[] = [
     },
     cell: ({ row }) => (
       <span className="font-medium flex items-center gap-2">
-        <IconTag className="h-4 w-4 text-muted-foreground" />
         {row.original.name}
       </span>
     ),

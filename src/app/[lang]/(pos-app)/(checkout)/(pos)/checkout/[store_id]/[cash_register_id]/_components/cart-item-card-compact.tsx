@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IconMinus, IconPackage, IconPlus, IconX } from "@tabler/icons-react";
+import { IconMinus, IconPlus, IconTag, IconX } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { formatMoneyDisplay } from "@/lib/money";
@@ -17,6 +17,12 @@ interface CartItemCardCompactProps {
     tax: number;
     quantity: number;
     image?: string;
+    stock?: number;
+    expiration_date: string;
+    has_expiration: boolean;
+    secondary_price: number | null;
+    tertiary_price: number | null;
+    image_url: string | null;
   };
   cashRegisterId: string;
   storeCountry: string;
@@ -59,16 +65,16 @@ export function CartItemCardCompact({
     <div className="group flex items-center gap-2 p-2 border-b border-border/50 hover:bg-muted/50 transition-colors">
       {/* Product Image */}
       <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
-        {item.image ? (
+        {item.image_url ? (
           <Image
-            src={item.image || "/placeholder.svg"}
+            src={item.image_url || "/placeholder.svg"}
             alt={item.name}
             width={100}
             height={100}
             className="w-full h-full object-cover"
           />
         ) : (
-          <IconPackage className="w-5 h-5 text-muted-foreground" />
+          <IconTag className="w-5 h-5 text-muted-foreground" />
         )}
       </div>
 

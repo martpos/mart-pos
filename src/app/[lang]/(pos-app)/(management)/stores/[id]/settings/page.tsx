@@ -15,6 +15,7 @@ import Link from "next/link";
 import { HeaderSection } from "../components/header-section";
 import DesactiveStoreFormCard from "./_components/desactive-store-form-card";
 import StoreSettingsCard from "./_components/store-settings-card";
+import StoreLogoCard from "./_components/store-logo-card";
 
 export default async function PageSettingsStore({
   params,
@@ -71,6 +72,7 @@ export default async function PageSettingsStore({
         title={t("page.title")}
         description={t("page.description")}
       />
+      <StoreLogoCard store={singleStore} />
       <StoreSettingsCard store={singleStore} />
       <DesactiveStoreFormCard store={singleStore} />
     </div>

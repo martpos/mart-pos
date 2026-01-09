@@ -5,16 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   IconPlus,
-  IconPackage,
   IconHash,
   IconBarcode,
   IconPackages,
+  IconTag,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { AddStockModal } from "./add-stock-modal";
 import { useTranslation } from "react-i18next";
 import { formatMoneyDisplay } from "@/lib/money";
 import { CountryCode } from "@/lib/country-config";
+import Image from "next/image";
 
 interface Product {
   id: string;
@@ -27,6 +28,9 @@ interface Product {
   category?: string;
   expiration_date: string;
   has_expiration: boolean;
+  secondary_price: number | null;
+  tertiary_price: number | null;
+  image_url: string | null;
 }
 
 interface ProductCardProps {
@@ -88,9 +92,19 @@ export function ProductCard({
         {/* Header */}
         <div className="mb-4">
           <div className="flex items-start gap-3 mb-3">
-            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <IconPackage className="w-5 h-5 text-primary" />
-            </div>
+            {product.image_url ? (
+              <Image
+                height={48}
+                width={48}
+                src={product.image_url}
+                alt={product.image_url}
+                className="h-10 w-10 rounded-md border object-cover"
+              />
+            ) : (
+              <div className="flex items-center justify-center h-11 w-11 bg-muted rounded-md size-12">
+                <IconTag className="h-5 w-5 stroke-[1.5px] text-muted-foreground" />
+              </div>
+            )}
 
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-base leading-tight mb-1 line-clamp-2">
