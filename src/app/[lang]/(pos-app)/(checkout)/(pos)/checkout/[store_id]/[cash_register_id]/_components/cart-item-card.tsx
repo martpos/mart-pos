@@ -15,13 +15,18 @@ interface CartItemCardProps {
   item: {
     id: string;
     name: string;
-    category: string;
-    sku: string;
-    barcode: string;
+    category?: string;
+    sku?: string;
+    barcode?: string;
     price: number;
-    tax: number; // porcentaje (ej: 19)
+    tax: number;
     quantity: number;
-    image?: string;
+    stock?: number;
+    expiration_date: string;
+    has_expiration: boolean;
+    secondary_price: number | null;
+    tertiary_price: number | null;
+    image_url: string | null;
   };
   cashRegisterId: string;
   storeCountry: string;
@@ -51,9 +56,9 @@ export function CartItemCard({
       {/* IMAGE + TITLE + REMOVE */}
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-shrink-0 w-12 h-12 bg-muted rounded-md flex items-center justify-center overflow-hidden">
-          {item.image ? (
+          {item.image_url ? (
             <Image
-              src={item.image || "/placeholder.svg"}
+              src={item.image_url || "/placeholder.svg"}
               alt={item.name}
               width={100}
               height={100}
@@ -69,7 +74,7 @@ export function CartItemCard({
             {item.name}
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {item.category}
+            {item.sku || "No SKU"}
           </p>
         </div>
 

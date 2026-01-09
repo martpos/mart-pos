@@ -18,6 +18,10 @@ export interface CartItem {
   secondary_price: number | null;
   tertiary_price: number | null;
   image_url: string | null;
+  image?: string;
+  stock?: number;
+  expiration_date: string;
+  has_expiration: boolean;
 }
 
 interface CartState {
