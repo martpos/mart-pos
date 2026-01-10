@@ -77,7 +77,7 @@ export const basePlans: PlanBase[] = [
     employee_photo: true,
     product_image: true,
     employee_cards: true,
-    watermark_free_receipts: false,
+    watermark_free_receipts: true,
   },
 
   {
@@ -97,7 +97,7 @@ export const basePlans: PlanBase[] = [
     employee_photo: true,
     product_image: true,
     employee_cards: true,
-    watermark_free_receipts: false,
+    watermark_free_receipts: true,
   },
 
   {

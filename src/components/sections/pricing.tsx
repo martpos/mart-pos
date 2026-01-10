@@ -241,29 +241,23 @@ export default function PricingSection({
                 {/* Features booleanas */}
                 {plan.employee_photo && (
                   <li>
-                    <IconClock
-                      className={cn(
-                        "inline mr-2 h-4 w-4",
-                        plan.employee_photo
-                          ? "text-primary"
-                          : "text-muted-foreground"
-                      )}
-                    />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+
                     {t("pricing.features.employeePhoto")}
                   </li>
                 )}
 
                 {plan.product_image && (
                   <li>
-                    <IconClock
-                      className={cn(
-                        "inline mr-2 h-4 w-4",
-                        plan.product_image
-                          ? "text-primary"
-                          : "text-muted-foreground"
-                      )}
-                    />
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
                     {t("pricing.features.productImage")}
+                  </li>
+                )}
+
+                {plan.watermark_free_receipts && (
+                  <li>
+                    <IconCheck className="inline mr-2 h-4 w-4 text-primary" />
+                    {t("pricing.features.watermarkFreeReceipts")}
                   </li>
                 )}
 
@@ -278,20 +272,6 @@ export default function PricingSection({
                       )}
                     />
                     {t("pricing.features.employeeCards")}
-                  </li>
-                )}
-
-                {plan.watermark_free_receipts && (
-                  <li>
-                    <IconClock
-                      className={cn(
-                        "inline mr-2 h-4 w-4",
-                        plan.watermark_free_receipts
-                          ? "text-primary"
-                          : "text-muted-foreground"
-                      )}
-                    />
-                    {t("pricing.features.watermarkFreeReceipts")}
                   </li>
                 )}
               </ul>
