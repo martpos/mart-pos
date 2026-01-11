@@ -1,14 +1,13 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
 import { useRouter } from "next/navigation";
@@ -40,7 +39,6 @@ export function FirstProductModal({
     const lastProductTime = new Date(lastProductDate).getTime();
     const now = Date.now();
 
-    // Solo mostrar si es el primer producto y no se ha mostrado antes
     if (
       productsCompleted === 1 &&
       !firstProductShown &&
@@ -51,7 +49,7 @@ export function FirstProductModal({
     }
   }, [lastProductDate, productsCompleted, firstProductShown, setModalShown]);
 
-  // Navegar solo cuando el modal ya está cerrado
+  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
@@ -65,23 +63,21 @@ export function FirstProductModal({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-lg rounded-lg p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">
             Primer producto creado
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-center">
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-center">
             Ya tienes un producto listo. Agrega uno más para comenzar a vender
             en un escenario real.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={handleAction} asChild>
-            <Button>Ir al punto de venta</Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={handleAction}>Ir al punto de venta</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

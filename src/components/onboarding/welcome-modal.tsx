@@ -2,14 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { useCurrentLocale } from "next-i18n-router/client";
@@ -41,9 +40,7 @@ export function WelcomeModal({
   const setModalShown = useOnboardingStore((s) => s.setModalShown);
 
   const storeUrl = React.useMemo(() => {
-    if (storeId) {
-      return `/${lang}/stores/${storeId}/products?create=true`;
-    }
+    if (storeId) return `/${lang}/stores/${storeId}/products?create=true`;
     return `/${lang}/stores`;
   }, [storeId, lang]);
 
@@ -68,6 +65,7 @@ export function WelcomeModal({
     setModalShown,
   ]);
 
+  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
@@ -83,24 +81,22 @@ export function WelcomeModal({
   if (loading) return null;
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-lg rounded-lg p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">
             Bienvenido a MartPOS
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-center">
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-center">
             En pocos minutos podrás ver cómo MartPOS te ayuda a vender y
             controlar tu negocio. Empecemos agregando tu primer producto y
             realizando una venta.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={handleStart} asChild>
-            <Button>Agregar mi primer producto</Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={handleStart}>Agregar mi primer producto</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

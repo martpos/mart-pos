@@ -1,18 +1,17 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useState } from "react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
 import { useOnboardingStore } from "@/hooks/use-onboarding";
 
 interface SecondProductModalProps {
@@ -41,7 +40,6 @@ export function SecondProductModal({
     const lastProductTime = new Date(lastProductDate).getTime();
     const now = Date.now();
 
-    // Solo mostrar para el segundo producto y si no se ha mostrado antes
     if (
       productsCompleted === 2 &&
       !secondProductShown &&
@@ -52,7 +50,7 @@ export function SecondProductModal({
     }
   }, [lastProductDate, productsCompleted, secondProductShown, setModalShown]);
 
-  // Espera a que el modal se cierre antes de navegar
+  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
@@ -61,28 +59,26 @@ export function SecondProductModal({
   }, [open, pendingRoute, router]);
 
   const handleAction = () => {
-    setPendingRoute(checkoutUrl); // Guardamos la ruta pendiente
-    setOpen(false); // Cerramos primero el modal
+    setPendingRoute(checkoutUrl);
+    setOpen(false);
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-lg rounded-lg p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">
             Segundo producto agregado
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-center">
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-center">
             Tu tienda ya tiene productos. El siguiente paso es realizar tu
             primera venta.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={handleAction} asChild>
-            <Button>Realizar una venta</Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={handleAction}>Realizar una venta</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -2,14 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { useCurrentLocale } from "next-i18n-router/client";
@@ -28,6 +27,7 @@ export function ProgressCashClosedModal({
 }: ProgressCashClosedModalProps) {
   const [open, setOpen] = useState(false);
   const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+
   const storeId = useCheckoutStore((s) => s.storeId);
   const lang = useCurrentLocale(i18nConfig);
   const router = useRouter();
@@ -36,9 +36,7 @@ export function ProgressCashClosedModal({
   const setModalShown = useOnboardingStore((s) => s.setModalShown);
 
   const storeUrl = React.useMemo(() => {
-    if (storeId) {
-      return `/${lang}/stores/${storeId}`;
-    }
+    if (storeId) return `/${lang}/stores/${storeId}`;
     return `/${lang}/stores`;
   }, [storeId, lang]);
 
@@ -72,24 +70,22 @@ export function ProgressCashClosedModal({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-lg rounded-lg p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">
             Caja cerrada correctamente
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-center">
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-center">
             Acabas de cerrar la caja, tal como lo harías al final de un turno
             real. Desde aquí puedes revisar los resultados del día y seguir
             gestionando tu tienda en MartPOS.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={handleGoToStore} asChild>
-            <Button>Ir a la tienda</Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={handleGoToStore}>Ir a la tienda</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

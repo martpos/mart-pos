@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useOnboardingStore } from "@/hooks/use-onboarding";
@@ -45,7 +44,7 @@ export function ProgressSecondSaleModal({
     }
   }, [lastSaleDate, salesCompleted, secondSaleShown, setModalShown]);
 
-  // Esperar a que el modal cierre antes de navegar
+  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
@@ -59,24 +58,22 @@ export function ProgressSecondSaleModal({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-lg rounded-lg p-6">
+        <DialogHeader>
+          <DialogTitle className="text-center">
             Segunda venta realizada
-          </AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-center">
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-center">
             Ya estás usando MartPOS en un flujo real de ventas. Puedes seguir
             agregando productos o continuar vendiendo. Cuando lo desees, cierra
             la caja para ver el resultado de tu turno.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onClick={handleCloseCash} asChild>
-            <Button>Cerrar caja</Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={handleCloseCash}>Cerrar caja</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
