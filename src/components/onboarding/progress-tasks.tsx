@@ -118,27 +118,27 @@ export function ProgressTasks({
     >
       <Card className="w-64 bg-background">
         <CardHeader>
-          <CardTitle>¡Vas por buen camino!</CardTitle>
+          <CardTitle>Progreso de tu tienda</CardTitle>
           <CardDescription>
-            Completa estas tareas para que tu tienda esté lista y comiences a
-            vender de verdad
+            Sigue estos pasos para usar MartPOS en un flujo real de ventas desde
+            hoy.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           <TaskItem
-            label="Agregar productos"
+            label="Productos de tu tienda"
             completed={productsCompleted}
             total={productsTotal}
             url={productsUrl}
           />
           <TaskItem
-            label="Realizar ventas"
+            label="Registrar ventas"
             completed={salesCompleted}
             total={salesTotal}
             url={checkoutUrl}
           />
           <TaskItem
-            label="Cerrar tu caja"
+            label="Cierre de caja"
             completed={closedCashRegisterCompleted}
             total={closedCashRegisterTotal}
             url={checkoutUrl}

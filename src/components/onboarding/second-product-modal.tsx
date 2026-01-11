@@ -1,56 +1,39 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import i18nConfig from "@/i18n-config";
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { useOnboardingStore } from "@/hooks/use-onboarding";
 
-interface ProgressProductModalProps {
-  productsCompleted: number;
+interface SecondProductModalProps {
   lastProductDate: string;
+  productsCompleted: number;
 }
 
-export function ProgressProductModal({
-  productsCompleted,
+export function SecondProductModal({
   lastProductDate,
-}: ProgressProductModalProps) {
+  productsCompleted,
+}: SecondProductModalProps) {
   const [open, setOpen] = useState(false);
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+
   const router = useRouter();
   const lang = useCurrentLocale(i18nConfig);
 
-  const checkoutUrl = React.useMemo(() => {
-    return `/${lang}/checkout`;
-  }, [lang]);
+  const secondProductShown = useOnboardingStore((s) => s.secondProductShown);
+  const setModalShown = useOnboardingStore((s) => s.setModalShown);
 
-  const getTitle = () => {
-    if (productsCompleted === 1)
-      return "¡Felicidades por tu primer producto creado!";
-    if (productsCompleted === 2)
-      return "¡Genial! Has agregado tu segundo producto";
-    return "¡Continúa!";
-  };
-
-  const getDescription = () => {
-    if (productsCompleted === 1)
-      return "Has creado tu primer producto. Ahora puedes agregar otro para completar tu tienda.";
-    if (productsCompleted === 2)
-      return "Has agregado tu segundo producto. ¿Listo para hacer tu primera venta?";
-    return "Sigue completando tus tareas para configurar tu tienda.";
-  };
-
-  const getButtonLabel = () => {
-    if (productsCompleted === 1) return "Ir a realizar venta";
-    if (productsCompleted === 2) return "Ir a realizar venta";
-    return "Continuar";
-  };
+  const checkoutUrl = React.useMemo(() => `/${lang}/checkout`, [lang]);
 
   useEffect(() => {
     if (!lastProductDate) return;
@@ -58,33 +41,48 @@ export function ProgressProductModal({
     const lastProductTime = new Date(lastProductDate).getTime();
     const now = Date.now();
 
-    // Abrir modal solo si es primer o segundo producto creado y fue reciente
+    // Solo mostrar para el segundo producto y si no se ha mostrado antes
     if (
-      (productsCompleted === 1 || productsCompleted === 2) &&
+      productsCompleted === 2 &&
+      !secondProductShown &&
       now - lastProductTime <= 3000
     ) {
       setOpen(true);
+      setModalShown("secondProductShown", true);
     }
-  }, [lastProductDate, productsCompleted]);
+  }, [lastProductDate, productsCompleted, secondProductShown, setModalShown]);
+
+  // Espera a que el modal se cierre antes de navegar
+  useEffect(() => {
+    if (!open && pendingRoute) {
+      router.push(pendingRoute);
+      setPendingRoute(null);
+    }
+  }, [open, pendingRoute, router]);
 
   const handleAction = () => {
-    setOpen(false);
-    router.push(checkoutUrl);
+    setPendingRoute(checkoutUrl); // Guardamos la ruta pendiente
+    setOpen(false); // Cerramos primero el modal
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-lg   rounded-lg p-6">
-        <DialogHeader>
-          <DialogTitle className="text-center">{getTitle()}</DialogTitle>
-          <DialogDescription className="mt-2 text-center  ">
-            {getDescription()}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button onClick={handleAction}>{getButtonLabel()}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogContent className="sm:max-w-lg rounded-lg p-6">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-center">
+            Segundo producto agregado
+          </AlertDialogTitle>
+          <AlertDialogDescription className="mt-2 text-center">
+            Tu tienda ya tiene productos. El siguiente paso es realizar tu
+            primera venta.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogAction onClick={handleAction} asChild>
+            <Button>Realizar una venta</Button>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
