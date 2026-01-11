@@ -56,7 +56,6 @@ export function ProgressCashClosedModal({
     }
   }, [lastCashClosedDate, closedCashCompleted, cashClosedShown, setModalShown]);
 
-  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);

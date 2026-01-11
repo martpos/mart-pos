@@ -40,7 +40,6 @@ export function ProgressFirstSaleModal({
     }
   }, [lastSaleDate, firstSaleShown, setModalShown]);
 
-  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
@@ -51,7 +50,7 @@ export function ProgressFirstSaleModal({
   const handleAddProduct = () => {
     if (storeId) {
       setPendingRoute(`/stores/${storeId}/products?create=true`);
-      setOpen(false); // Cerramos el modal primero
+      setOpen(false);
     }
   };
 

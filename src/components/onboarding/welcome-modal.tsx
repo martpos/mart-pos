@@ -44,7 +44,6 @@ export function WelcomeModal({
     return `/${lang}/stores`;
   }, [storeId, lang]);
 
-  // Mostrar modal si es la primera vez y no hay progreso
   useEffect(() => {
     if (
       !loading &&
@@ -65,7 +64,6 @@ export function WelcomeModal({
     setModalShown,
   ]);
 
-  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);

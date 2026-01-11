@@ -49,7 +49,6 @@ export function FirstProductModal({
     }
   }, [lastProductDate, productsCompleted, firstProductShown, setModalShown]);
 
-  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);

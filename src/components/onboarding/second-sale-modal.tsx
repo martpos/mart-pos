@@ -44,7 +44,6 @@ export function ProgressSecondSaleModal({
     }
   }, [lastSaleDate, salesCompleted, secondSaleShown, setModalShown]);
 
-  // Navegar solo después de cerrar el modal
   useEffect(() => {
     if (!open && pendingRoute) {
       router.push(pendingRoute);
