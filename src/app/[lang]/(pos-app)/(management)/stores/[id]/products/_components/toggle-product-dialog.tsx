@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import type { Product } from "./columns";
 import { useTranslation } from "react-i18next";
+import { useRefreshStore } from "@/hooks/use-refresh";
 
 export function ToggleProductDialog({
   product,
@@ -28,6 +29,7 @@ export function ToggleProductDialog({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const isActive = product.status === "active";
+  const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
 
   async function handleToggle() {
     try {
@@ -43,6 +45,7 @@ export function ToggleProductDialog({
         return;
       }
 
+      triggerRefresh();
       router.refresh();
       onOpenChange(false);
     } catch (err) {

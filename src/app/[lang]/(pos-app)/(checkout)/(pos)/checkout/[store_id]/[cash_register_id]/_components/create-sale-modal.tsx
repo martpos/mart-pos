@@ -19,6 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useRefreshStore } from "@/hooks/use-refresh";
+import i18nConfig from "@/i18n-config";
+import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
+import { getError } from "@/lib/errors";
+import { formatMoneyDisplay } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import {
   IconCash,
@@ -26,18 +31,14 @@ import {
   IconFileText,
   IconPrinter,
 } from "@tabler/icons-react";
+import { useCurrentLocale } from "next-i18n-router/client";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useCartStore } from "../../../../../hooks/use-cart-checkout";
 import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
-import { useTranslation } from "react-i18next";
-import { getError } from "@/lib/errors";
-import { formatMoneyDisplay } from "@/lib/money";
-import { useCurrentLocale } from "next-i18n-router/client";
-import i18nConfig from "@/i18n-config";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 
 export function CreateSaleModal({
   open,
@@ -63,6 +64,7 @@ export function CreateSaleModal({
   const [receiptType, setReceiptType] = useState<"ticket" | "pdf">("ticket");
   const [, setSearchValue] = useQueryState("search");
   const lang = useCurrentLocale(i18nConfig);
+  const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
 
   const totalToPay = total(cashRegisterId);
 
@@ -108,6 +110,7 @@ export function CreateSaleModal({
       }
 
       toast.success(t("createSale.success.saleCreated"));
+      triggerRefresh();
 
       if (receiptType === "ticket") {
         printThermalTicket(data, lang || "en");

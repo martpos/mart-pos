@@ -43,7 +43,7 @@ import {
   IconMenu,
   IconX,
 } from "@tabler/icons-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -56,7 +56,8 @@ import {
 import Link from "next/link";
 import { closeCashSessionAction } from "../actions";
 import { useTranslation } from "react-i18next";
-import { getError } from "@/lib/errors"; // <<<<<< IMPORTANTE
+import { getError } from "@/lib/errors";
+import { useSearchParams } from "next/navigation";
 
 export function CloseCashDialog({
   sessionId,
@@ -71,12 +72,13 @@ export function CloseCashDialog({
 }) {
   const { t, i18n } = useTranslation("checkout", { keyPrefix: "closeCash" });
   const lang = i18n.language;
-
   const [isOpen, setIsOpen] = useState(false);
   const [isSalesOpen, setIsSalesOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [loadingSales, setLoadingSales] = useState(false);
   const [sales, setSales] = useState<any[]>([]);
+  const searchParams = useSearchParams();
+  const closedCashParam = searchParams.get("closedCash");
 
   const formSchema = z.object({
     closingCash: z
@@ -90,6 +92,12 @@ export function CloseCashDialog({
     resolver: zodResolver(formSchema),
     defaultValues: { closingCash: "", pin: requirePin ? "" : "0000" },
   });
+
+  useEffect(() => {
+    if (closedCashParam) {
+      setIsOpen(true);
+    }
+  }, [closedCashParam]);
 
   /* -------------------------------------------------------
      1. FETCH RECENT SALES (USA getError)

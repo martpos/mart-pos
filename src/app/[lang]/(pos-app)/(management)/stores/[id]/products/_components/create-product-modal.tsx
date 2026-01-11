@@ -21,13 +21,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useRefreshStore } from "@/hooks/use-refresh";
 import { POS_COUNTRY_CONFIG, POSCountryConfig } from "@/lib/country-config";
 import { formatMoneyDisplay } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { NumericFormat } from "react-number-format";
@@ -98,6 +99,9 @@ export default function ProductSheet({
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
+  const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
+  const searchParams = useSearchParams();
+  const isCreate = searchParams.get("create") === "true";
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -128,6 +132,12 @@ export default function ProductSheet({
       has_expiration: false,
     },
   });
+
+  useEffect(() => {
+    if (isCreate) {
+      setOpen(true);
+    }
+  }, [isCreate]);
 
   function parseMoneyInput(value: string): number | "" {
     if (value === "") return "";
@@ -253,6 +263,8 @@ export default function ProductSheet({
       removePrice2();
       form.reset();
       setOpen(false);
+      triggerRefresh();
+      router.push("?");
       router.refresh();
 
       toast.success(t("create.messages.success"));
