@@ -222,7 +222,6 @@ export default function ProductSheet({
         return;
       }
 
-      // 2️⃣ Subir imagen (si existe)
       if (imageFile) {
         const ext = imageFile.name.split(".").pop();
         const path = `${storeId}/${productId}/main.${ext}`;

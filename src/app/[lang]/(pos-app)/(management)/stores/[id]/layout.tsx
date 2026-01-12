@@ -22,6 +22,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { LayoutUI } from "./components/layout-ui";
 import { StoreDeactivatedCard } from "./components/store-deactivated-card";
+import { PersistLastStore } from "../../../_components/persist-last-store";
 
 export const metadata: Metadata = {
   title: "Gestión de Tienda",
@@ -53,6 +54,7 @@ export default async function StoreLayout({
   if (errorMessage.includes("STORE_INACTIVE_EMPLOYEE")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
+        <PersistLastStore storeId={""} />;
         <Empty>
           <EmptyHeader>
             <EmptyMedia
@@ -85,6 +87,7 @@ export default async function StoreLayout({
   if (errorMessage.includes("EMPLOYEE_DEACTIVATED")) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
+        <PersistLastStore storeId={""} />
         <Empty>
           <EmptyHeader>
             <EmptyMedia
@@ -139,6 +142,7 @@ export default async function StoreLayout({
 
     return (
       <div className="flex min-h-[80vh] items-center justify-center p-6">
+        <PersistLastStore storeId={""} />
         <Empty>
           <EmptyHeader>
             <EmptyMedia

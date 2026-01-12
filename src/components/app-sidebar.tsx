@@ -27,7 +27,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { useRefreshStore } from "@/hooks/use-refresh";
+import { useProgressStore } from "@/hooks/use-progress-store";
 import i18nConfig from "@/i18n-config";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -66,56 +66,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation("sidebar");
   const storeId = useCheckoutStore((s) => s.storeId);
   const registerId = useCheckoutStore((s) => s.cashRegisterId);
-  const [progress, setProgress] = React.useState<{
-    productsCompleted: number;
-    productsTotal: number;
-    salesCompleted: number;
-    salesTotal: number;
-    closedCashRegisterCompleted: number;
-    closedCashRegisterTotal: number;
-    lastSaleDate: string;
-    lastProductDate: string;
-    lastCashClosedDate: string;
-  }>({
-    productsCompleted: 0,
-    productsTotal: 5,
-    salesCompleted: 0,
-    salesTotal: 3,
-    closedCashRegisterCompleted: 0,
-    closedCashRegisterTotal: 1,
-    lastSaleDate: "",
-    lastProductDate: "",
-    lastCashClosedDate: "",
-  });
-
   const [plan, setPlan] = React.useState<string | null>(null);
   const [trialUsed, setTrialUsed] = React.useState<boolean>(false);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [activating, setActivating] = React.useState<boolean>(false);
-  const refreshKey = useRefreshStore((state) => state.refreshKey);
-
-  const fetchProgress = React.useCallback(async () => {
-    try {
-      const { data, error } = await supabase.rpc("get_user_progress");
-
-      if (error) throw error;
-      if (!data) return;
-
-      setProgress({
-        productsCompleted: data.products?.completed || 0,
-        productsTotal: 5,
-        salesCompleted: data.sales?.completed || 0,
-        salesTotal: 3,
-        closedCashRegisterCompleted: data.cash_register?.completed || 0,
-        closedCashRegisterTotal: 1,
-        lastSaleDate: data.sales?.last_completed_at,
-        lastProductDate: data.products?.last_created_at,
-        lastCashClosedDate: data.cash_register?.last_closed_at,
-      });
-    } catch (err: any) {
-      console.error("Error fetching progress:", err.message || err);
-    }
-  }, [supabase]);
+  const progress = useProgressStore();
 
   const fetchSubscription = React.useCallback(async () => {
     setLoading(true);
@@ -134,16 +89,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [supabase]);
 
   React.useEffect(() => {
-    console.log("first");
-  }, []);
-
-  React.useEffect(() => {
     fetchSubscription();
   }, [fetchSubscription]);
-
-  React.useEffect(() => {
-    fetchProgress();
-  }, [fetchProgress, refreshKey]);
 
   const handleActivateTrial = async () => {
     try {
