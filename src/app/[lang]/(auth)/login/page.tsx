@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
 import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
+import { useDeviceLogStore } from "@/hooks/use-device-log";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -51,9 +52,9 @@ export default function LoginPage() {
   const [user, setUser] = useState<any>(null);
   const [isBannerVisible, setIsBannerVisible] = useState(true);
   const { setRegisterId, setStoreId } = useCheckoutStore();
-
   const router = useRouter();
   const supabase = createClient();
+  const { trackDeviceLog } = useDeviceLogStore();
 
   useEffect(() => {
     async function checkUser() {
@@ -75,13 +76,22 @@ export default function LoginPage() {
     if (state.type === "success") {
       toast.success(state.title, { description: state.message });
     }
+    trackDeviceLog("login");
 
     setStoreId("");
     setRegisterId("");
     setLastCashRegisterId("");
     setLastStoreId("");
     router.push("/stores");
-  }, [state, router, hasSubmitted, isPending, setStoreId, setRegisterId]);
+  }, [
+    state,
+    router,
+    hasSubmitted,
+    isPending,
+    setStoreId,
+    setRegisterId,
+    trackDeviceLog,
+  ]);
 
   return (
     <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">

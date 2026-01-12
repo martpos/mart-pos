@@ -18,6 +18,7 @@ import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import { TourProvider } from "@/components/tour";
 import "../globals.css";
+import PageTracker from "@/providers/page-tracker";
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -158,7 +159,10 @@ export default async function RootLayout({
           >
             <StrictMode>
               <NuqsAdapter>
-                <TourProvider>{children}</TourProvider>
+                <TourProvider>
+                  <PageTracker />
+                  {children}
+                </TourProvider>
               </NuqsAdapter>
             </StrictMode>
             <Toaster richColors position="top-right" />

@@ -1,9 +1,8 @@
 "use client";
 
+import { getError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { getError } from "@/lib/errors";
-import { redirect } from "next/navigation";
 
 export async function printThermalTicket(saleId: string, locale: string) {
   const supabase = createClient();
@@ -30,37 +29,17 @@ export async function printThermalTicket(saleId: string, locale: string) {
   };
 
   try {
-    const res = await fetch("http://localhost:3300/print-sale", {
+    await fetch("http://localhost:3300/print-sale", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
 
-    const result = await res.json();
-
-    if (!result.ok) {
-      const err = getError(result.code, locale);
-      toast.warning(err.title, {
-        description: err.detail,
-        action: {
-          label: "Settings",
-          onClick: () => {
-            redirect("/settings");
-          },
-        },
-      });
-      return false;
-    }
-
     return true;
   } catch (err: any) {
-    const e = getError(
+    getError(
       err.message === "Failed to fetch" ? "FAILED_TO_FETCH" : "",
       locale
     );
-    toast.warning(e.title, {
-      description: e.detail,
-    });
-    return false;
   }
 }

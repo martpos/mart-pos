@@ -42,6 +42,7 @@ import {
 import { useCurrentLocale } from "next-i18n-router/client";
 import { useTranslation } from "react-i18next";
 import { useOnboardingStore } from "@/hooks/use-onboarding";
+import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 
 export function FormGetStarted({
   country,
@@ -59,6 +60,7 @@ export function FormGetStarted({
   const next = searchParams.get("callback");
   const lang = useCurrentLocale(i18nConfig);
   const { resetOnboarding } = useOnboardingStore();
+  const { completeStep } = useOnboardingStep("create_business");
 
   const formSchema = z.object({
     employee_name: z.string().min(2, t("form.employeeNameRequired")),
@@ -88,6 +90,8 @@ export function FormGetStarted({
       });
 
       if (error) throw error;
+
+      completeStep();
 
       toast.success(t("messages.success"));
 

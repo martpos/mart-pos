@@ -39,6 +39,8 @@ import { toast } from "sonner";
 import { useCartStore } from "../../../../../hooks/use-cart-checkout";
 import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
+import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
+import { useProgressStore } from "@/hooks/use-progress-store";
 
 export function CreateSaleModal({
   open,
@@ -65,6 +67,8 @@ export function CreateSaleModal({
   const [, setSearchValue] = useQueryState("search");
   const lang = useCurrentLocale(i18nConfig);
   const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
+  const { salesCompleted } = useProgressStore();
+  const { trackStep } = useOnboardingTracker();
 
   const totalToPay = total(cashRegisterId);
 
@@ -110,6 +114,9 @@ export function CreateSaleModal({
       }
 
       toast.success(t("createSale.success.saleCreated"));
+      if (salesCompleted === 0) {
+        trackStep("first_sale", "completed");
+      }
       triggerRefresh();
 
       if (receiptType === "ticket") {

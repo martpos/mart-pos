@@ -16,6 +16,8 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup, SingUpState } from "./actions";
 import { useTranslation } from "react-i18next";
+import { useDeviceLogStore } from "@/hooks/use-device-log";
+import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -35,6 +37,9 @@ export default function SignUpPage() {
   const navigation = useRouter();
   const supabase = createClient();
   const searchParams = useSearchParams();
+  const { trackDeviceLog } = useDeviceLogStore();
+  const { completeStep } = useOnboardingStep("signup");
+
   const plan = searchParams.get("plan");
 
   useEffect(() => {
@@ -56,15 +61,26 @@ export default function SignUpPage() {
     }
 
     if (state.type === "success") {
+      completeStep();
+      trackDeviceLog("login");
+
       toast.success(state.title, { description: state.message });
       navigation.push("/login");
       return;
     }
 
     if (state.type === "info") {
+      trackDeviceLog("signup");
       toast(state.title, { description: state.message });
     }
-  }, [hasSubmitted, isPending, state, navigation]);
+  }, [
+    hasSubmitted,
+    isPending,
+    state,
+    navigation,
+    trackDeviceLog,
+    completeStep,
+  ]);
 
   function maskEmail(email?: string | null) {
     if (!email) return "";

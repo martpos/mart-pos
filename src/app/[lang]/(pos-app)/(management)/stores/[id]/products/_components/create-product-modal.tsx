@@ -21,6 +21,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
+import { useProgressStore } from "@/hooks/use-progress-store";
 import { useRefreshStore } from "@/hooks/use-refresh";
 import { POS_COUNTRY_CONFIG, POSCountryConfig } from "@/lib/country-config";
 import { formatMoneyDisplay } from "@/lib/money";
@@ -102,6 +104,8 @@ export default function ProductSheet({
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
   const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
   const [isCreate, setIsCreate] = useQueryState("create");
+  const { productsCompleted } = useProgressStore();
+  const { trackStep } = useOnboardingTracker();
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -132,6 +136,13 @@ export default function ProductSheet({
       has_expiration: false,
     },
   });
+
+  useEffect(() => {
+    if (productsCompleted === 0) {
+      trackStep("add_first_product", "started");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (isCreate) {
@@ -222,19 +233,17 @@ export default function ProductSheet({
         return;
       }
 
+      // 2️⃣ Subir imagen si existe
       if (imageFile) {
         const ext = imageFile.name.split(".").pop();
         const path = `${storeId}/${productId}/main.${ext}`;
 
-        const { error: uploadError, data } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from("product-images")
           .upload(path, imageFile, {
             upsert: true,
             contentType: imageFile.type,
           });
-
-        console.log(uploadError);
-        console.log(data);
 
         if (uploadError) {
           toast.error("Producto creado, pero falló la imagen");
@@ -251,10 +260,13 @@ export default function ProductSheet({
             }
           );
 
-          if (imageError) {
+          if (imageError)
             toast.error("Imagen subida, pero no se pudo asociar al producto");
-          }
         }
+      }
+
+      if (productsCompleted === 0) {
+        trackStep("add_first_product", "completed");
       }
 
       setImageFile(null);
@@ -264,11 +276,12 @@ export default function ProductSheet({
 
       setOpen(false);
 
-      setTimeout(() => {
-        triggerRefresh();
-        setIsCreate(null);
-        router.refresh();
-      }, 0);
+      setIsCreate(null);
+      triggerRefresh();
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      router.refresh();
 
       toast.success(t("create.messages.success"));
     } catch (err: any) {

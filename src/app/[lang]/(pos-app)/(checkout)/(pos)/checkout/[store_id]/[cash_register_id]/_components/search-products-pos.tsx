@@ -36,6 +36,8 @@ import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProductCard } from "./product-card";
+import { useProgressStore } from "@/hooks/use-progress-store";
+import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
 
 interface Product {
   id: string;
@@ -81,6 +83,8 @@ export default function SearchProductos({
   const [searchValue, setSearchValue] = useQueryState("search");
   const [autoSearch, setAutoSearch] = useQueryState("auto-search");
   const { toggleSidebar } = useSidebar();
+  const { salesCompleted } = useProgressStore();
+  const { trackStep } = useOnboardingTracker();
 
   const { addItem, getItems } = useCartStore();
   const items = getItems(cashRegisterId);
@@ -179,6 +183,9 @@ export default function SearchProductos({
         quantity: 1,
         category: "None",
       });
+      if (salesCompleted === 0) {
+        trackStep("first_sale", "started");
+      }
       clearSearch();
     }
   }, [products, mode, autoAddEnabled, scanValue, addItem, cashRegisterId]);
@@ -205,6 +212,9 @@ export default function SearchProductos({
       quantity: 1,
       category: "None",
     });
+    if (salesCompleted === 0) {
+      trackStep("first_sale", "started");
+    }
   };
 
   return (

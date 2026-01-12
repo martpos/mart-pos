@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 
 import { toast } from "sonner";
 import { getError } from "@/lib/errors";
+import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 
 export default function OpenCashSession({
   cash_register_id,
@@ -37,6 +38,7 @@ export default function OpenCashSession({
   requirePin: boolean;
 }) {
   const supabase = createClient();
+  const { completeStep } = useOnboardingStep("open_pos");
   const router = useRouter();
   const { t, i18n } = useTranslation("checkout", {
     keyPrefix: "open-cash-session",
@@ -83,6 +85,8 @@ export default function OpenCashSession({
       setLoading(false);
       return;
     }
+
+    completeStep();
 
     router.refresh();
   }
