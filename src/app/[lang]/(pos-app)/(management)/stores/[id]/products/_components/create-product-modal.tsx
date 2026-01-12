@@ -295,7 +295,10 @@ export default function ProductSheet({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>{children}</SheetTrigger>
 
-        <SheetContent side="right" className="flex flex-col gap-0 p-0 h-screen">
+        <SheetContent
+          side="right"
+          className="flex flex-col gap-0 p-0 h-[100dvh]"
+        >
           <SheetHeader>
             <SheetTitle>{t("create.title")}</SheetTitle>
             <SheetDescription>{t("create.description")}</SheetDescription>
