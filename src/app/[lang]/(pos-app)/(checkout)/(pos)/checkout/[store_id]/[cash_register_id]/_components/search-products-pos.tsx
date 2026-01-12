@@ -208,8 +208,8 @@ export default function SearchProductos({
   };
 
   return (
-    <div className="py-5 w-full pb-0 overflow-scroll">
-      <div className="flex flex-col">
+    <div className="py-5 w-full pb-0 h-full overflow-scroll">
+      <div className="flex flex-col h-full">
         {/* HEADER */}
         <div className="flex px-7 items-center justify-between">
           <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
