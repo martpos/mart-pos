@@ -17,8 +17,6 @@ export const useCheckoutStore = create<CheckoutState>()(
     (set, get) => ({
       storeId: null,
       cashRegisterId: null,
-
-      // 👉 Si cambia la tienda, limpiamos la caja
       setStoreId: (id) => {
         const currentStoreId = get().storeId;
 

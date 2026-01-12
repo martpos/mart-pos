@@ -41,6 +41,7 @@ import {
 
 import { useCurrentLocale } from "next-i18n-router/client";
 import { useTranslation } from "react-i18next";
+import { useOnboardingStore } from "@/hooks/use-onboarding";
 
 export function FormGetStarted({
   country,
@@ -57,6 +58,7 @@ export function FormGetStarted({
   const searchParams = useSearchParams();
   const next = searchParams.get("callback");
   const lang = useCurrentLocale(i18nConfig);
+  const { resetOnboarding } = useOnboardingStore();
 
   const formSchema = z.object({
     employee_name: z.string().min(2, t("form.employeeNameRequired")),
@@ -74,6 +76,7 @@ export function FormGetStarted({
   async function handleCreate(values: z.infer<typeof formSchema>) {
     try {
       setSubmitting(true);
+      resetOnboarding();
 
       const { data, error } = await supabase.rpc("create_business", {
         p_employee_name: values.employee_name,

@@ -8,11 +8,11 @@ interface OnboardingState {
   firstSaleShown: boolean;
   secondSaleShown: boolean;
   cashClosedShown: boolean;
-
   setModalShown: (
-    modal: keyof Omit<OnboardingState, "setModalShown">,
+    modal: keyof Omit<OnboardingState, "setModalShown" | "resetOnboarding">,
     shown: boolean
   ) => void;
+  resetOnboarding: () => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()(
@@ -27,6 +27,16 @@ export const useOnboardingStore = create<OnboardingState>()(
 
       setModalShown: (modal, shown) =>
         set((state) => ({ ...state, [modal]: shown })),
+
+      resetOnboarding: () =>
+        set({
+          welcomeShown: false,
+          firstProductShown: false,
+          secondProductShown: false,
+          firstSaleShown: false,
+          secondSaleShown: false,
+          cashClosedShown: false,
+        }),
     }),
     { name: "onboarding-store" }
   )
