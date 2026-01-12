@@ -58,6 +58,7 @@ import { closeCashSessionAction } from "../actions";
 import { useTranslation } from "react-i18next";
 import { getError } from "@/lib/errors";
 import { useSearchParams } from "next/navigation";
+import { useRefreshStore } from "@/hooks/use-refresh";
 
 export function CloseCashDialog({
   sessionId,
@@ -79,6 +80,7 @@ export function CloseCashDialog({
   const [sales, setSales] = useState<any[]>([]);
   const searchParams = useSearchParams();
   const closedCashParam = searchParams.get("closedCash");
+  const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
 
   const formSchema = z.object({
     closingCash: z
@@ -99,9 +101,6 @@ export function CloseCashDialog({
     }
   }, [closedCashParam]);
 
-  /* -------------------------------------------------------
-     1. FETCH RECENT SALES (USA getError)
-  ------------------------------------------------------- */
   async function fetchRecentSales() {
     try {
       setLoadingSales(true);
@@ -127,9 +126,6 @@ export function CloseCashDialog({
     }
   }
 
-  /* -------------------------------------------------------
-     2. CLOSE CASH SESSION (USA getError)
-  ------------------------------------------------------- */
   const handleCloseCash = (values: z.infer<typeof formSchema>) => {
     startTransition(async () => {
       try {
@@ -142,6 +138,7 @@ export function CloseCashDialog({
         toast.success(t("success"));
         setIsOpen(false);
         form.reset();
+        triggerRefresh();
       } catch (error: any) {
         const err = getError(error.message, lang);
         toast.error(err.title, { description: err.detail });
@@ -151,7 +148,6 @@ export function CloseCashDialog({
 
   return (
     <>
-      {/* --- BUTTON GROUP --- */}
       <ButtonGroup aria-label="Button group">
         <Button
           size="sm"
@@ -171,7 +167,6 @@ export function CloseCashDialog({
         </Button>
       </ButtonGroup>
 
-      {/* --- CLOSE CASH DIALOG --- */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -187,7 +182,6 @@ export function CloseCashDialog({
               onSubmit={form.handleSubmit(handleCloseCash)}
               className="space-y-4 mt-3"
             >
-              {/* FINAL CASH */}
               <FormField
                 control={form.control}
                 name="closingCash"
@@ -207,7 +201,6 @@ export function CloseCashDialog({
                 )}
               />
 
-              {/* PIN FIELD */}
               {requirePin && (
                 <FormField
                   control={form.control}
@@ -245,7 +238,6 @@ export function CloseCashDialog({
                 />
               )}
 
-              {/* FOOTER BUTTONS */}
               <DialogFooter className="pt-2">
                 <Button
                   variant="outline"
@@ -269,9 +261,6 @@ export function CloseCashDialog({
         </DialogContent>
       </Dialog>
 
-      {/* ----------------------------------------------------
-          RECENT SALES DIALOG 
-      ---------------------------------------------------- */}
       <Dialog open={isSalesOpen} onOpenChange={setIsSalesOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>

@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
 import initTranslations from "@/i18n";
+import { ProgressProvider } from "@/providers/business-progress-provider";
 
 export default async function LayoutCheckout({
   children,
@@ -27,12 +28,13 @@ export default async function LayoutCheckout({
       }
       defaultOpen={defaultOpen}
     >
-      <AppSidebar variant="sidebar" collapsible="icon" />
-
-      <ContainerWidth>
-        <SiteHeader>{t("layout.header")}</SiteHeader>
-        {children}
-      </ContainerWidth>
+      <ProgressProvider>
+        <AppSidebar variant="sidebar" collapsible="icon" />
+        <ContainerWidth>
+          <SiteHeader>{t("layout.header")}</SiteHeader>
+          {children}
+        </ContainerWidth>
+      </ProgressProvider>
     </SidebarProvider>
   );
 }
