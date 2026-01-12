@@ -27,7 +27,8 @@ import { formatMoneyDisplay } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -100,8 +101,7 @@ export default function ProductSheet({
   const [rawImage, setRawImage] = useState<string | null>(null);
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
   const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
-  const searchParams = useSearchParams();
-  const isCreate = searchParams.get("create") === "true";
+  const [isCreate, setIsCreate] = useQueryState("create");
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -261,10 +261,14 @@ export default function ProductSheet({
       setImagePreview(null);
       removePrice2();
       form.reset();
+
       setOpen(false);
-      triggerRefresh();
-      router.push("?");
-      router.refresh();
+
+      setTimeout(() => {
+        triggerRefresh();
+        setIsCreate(null);
+        router.refresh();
+      }, 0);
 
       toast.success(t("create.messages.success"));
     } catch (err: any) {

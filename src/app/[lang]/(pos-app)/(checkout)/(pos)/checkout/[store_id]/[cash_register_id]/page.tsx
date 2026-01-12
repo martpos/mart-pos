@@ -167,7 +167,7 @@ export default async function PagePOS({
         }
         open={false}
       >
-        <SidebarInset className="h-screen w-full">
+        <SidebarInset className="h-[100dvh] w-full">
           <HeaderPOS
             cashRegister={cash_register}
             currentEmployee={employee}

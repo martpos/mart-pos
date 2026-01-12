@@ -33,7 +33,7 @@ import {
   IconBoltFilled,
 } from "@tabler/icons-react";
 import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProductCard } from "./product-card";
 
@@ -114,6 +114,22 @@ export default function SearchProductos({
     },
     [storeId, mode, scanValue, searchValue, supabase]
   );
+
+  const [animateCount, setAnimateCount] = useState(false);
+  const prevTotalRef = useRef(
+    items.reduce((sum, item) => sum + item.quantity, 0)
+  );
+
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    if (totalItems > prevTotalRef.current) {
+      setAnimateCount(true);
+      const timeout = setTimeout(() => setAnimateCount(false), 300);
+      return () => clearTimeout(timeout);
+    }
+    prevTotalRef.current = totalItems;
+  }, [totalItems]);
 
   useEffect(() => {
     if (autoSearch === "on") {
@@ -415,7 +431,6 @@ export default function SearchProductos({
               </div>
             )}
 
-          {/* SCANNING */}
           {!isLoading &&
             scanValue &&
             products.length === 0 &&
@@ -429,7 +444,6 @@ export default function SearchProductos({
               </div>
             )}
 
-          {/* LOADING */}
           {isLoading && (
             <div className="text-center text-muted-foreground py-8 flex items-center justify-center gap-2">
               <IconLoader className="animate-spin w-4" /> {t("loading")}
@@ -437,12 +451,17 @@ export default function SearchProductos({
           )}
         </div>
 
-        {/* FOOTER */}
         <div className="border-t border-border/80 h-14 flex items-center justify-center text-center">
           <div className="flex md:hidden items-center justify-between w-full px-5">
             <p className="text-sm text-muted-foreground">
               {t("mobileFooterProducts")} -{" "}
-              <span className="numeric">({items.length})</span>
+              <span
+                className={`numeric font-bold transition-transform duration-300 ${
+                  animateCount ? "scale-125 text-green-500" : ""
+                }`}
+              >
+                ({totalItems})
+              </span>
             </p>
             <Button onClick={toggleSidebar} variant={"secondary"} size={"icon"}>
               <IconShoppingCart />

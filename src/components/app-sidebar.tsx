@@ -48,13 +48,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ProgressCashClosedModal } from "./onboarding/cash-closed-modal";
-import { FirstProductModal } from "./onboarding/first-product-modal";
-import { ProgressFirstSaleModal } from "./onboarding/first-sale-modal";
 import { ProgressTasks } from "./onboarding/progress-tasks";
-import { SecondProductModal } from "./onboarding/second-product-modal";
-import { ProgressSecondSaleModal } from "./onboarding/second-sale-modal";
-import { WelcomeModal } from "./onboarding/welcome-modal";
 import { RainbowButton } from "./ui/rainbow-button";
 import { Separator } from "./ui/separator";
 
@@ -209,51 +203,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <React.Suspense fallback={null}>
           {!loading && (
             <>
-              {progress.productsCompleted === 0 &&
-                progress.salesCompleted === 0 &&
-                progress.closedCashRegisterCompleted === 0 && (
-                  <WelcomeModal
-                    productsCompleted={progress.productsCompleted}
-                    salesCompleted={progress.salesCompleted}
-                    closedCashCompleted={progress.closedCashRegisterCompleted}
-                    loading={loading}
-                  />
-                )}
-
-              {progress.productsCompleted === 1 && (
-                <FirstProductModal
-                  lastProductDate={progress.lastProductDate}
-                  productsCompleted={progress.productsCompleted}
-                />
-              )}
-
-              {progress.productsCompleted === 2 && (
-                <SecondProductModal
-                  lastProductDate={progress.lastProductDate}
-                  productsCompleted={progress.productsCompleted}
-                />
-              )}
-
-              {progress.salesCompleted === 1 && (
-                <ProgressFirstSaleModal
-                  lastSaleDate={progress.lastSaleDate}
-                  storeId={storeId!}
-                />
-              )}
-
-              {progress.salesCompleted === 2 && (
-                <ProgressSecondSaleModal
-                  salesCompleted={progress.salesCompleted}
-                  lastSaleDate={progress.lastSaleDate}
-                />
-              )}
-
-              {progress.closedCashRegisterCompleted === 1 && (
-                <ProgressCashClosedModal
-                  closedCashCompleted={progress.closedCashRegisterCompleted}
-                  lastCashClosedDate={progress.lastCashClosedDate}
-                />
-              )}
               {!allTasksCompleted && state !== "expanded" && (
                 <div className="relative w-full flex flex-col space-y-5 justify-center items-center">
                   <HoverCard open={undefined} onOpenChange={() => {}}>

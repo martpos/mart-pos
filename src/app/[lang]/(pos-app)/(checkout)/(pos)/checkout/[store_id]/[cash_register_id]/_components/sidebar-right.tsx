@@ -242,7 +242,9 @@ export function SidebarRight({
                 : t("productsLabelPlural")}
               :
             </span>
-            <span className="numeric">{items.length}</span>
+            <span className="numeric">
+              {items.reduce((sum, item) => sum + item.quantity, 0)}
+            </span>
           </div>
 
           <div className="flex justify-between">
