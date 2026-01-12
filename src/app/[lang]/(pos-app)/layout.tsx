@@ -1,4 +1,5 @@
 import { createServer } from "@/lib/supabase/server";
+import { ProgressProvider } from "@/providers/business-progress-provider";
 import { redirect } from "next/navigation";
 
 export default async function Layout({
@@ -21,5 +22,5 @@ export default async function Layout({
     return redirect(`/${lang}/get-started`);
   }
 
-  return children;
+  return <ProgressProvider>{children}</ProgressProvider>;
 }

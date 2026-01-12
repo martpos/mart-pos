@@ -2,9 +2,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ContainerWidth } from "@/components/container-width";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { cookies } from "next/headers";
 import initTranslations from "@/i18n";
-import { ProgressProvider } from "@/providers/business-progress-provider";
+import { cookies } from "next/headers";
 
 export default async function LayoutCheckout({
   children,
@@ -28,13 +27,11 @@ export default async function LayoutCheckout({
       }
       defaultOpen={defaultOpen}
     >
-      <ProgressProvider>
-        <AppSidebar variant="sidebar" collapsible="icon" />
-        <ContainerWidth>
-          <SiteHeader>{t("layout.header")}</SiteHeader>
-          {children}
-        </ContainerWidth>
-      </ProgressProvider>
+      <AppSidebar variant="sidebar" collapsible="icon" />
+      <ContainerWidth>
+        <SiteHeader>{t("layout.header")}</SiteHeader>
+        {children}
+      </ContainerWidth>
     </SidebarProvider>
   );
 }

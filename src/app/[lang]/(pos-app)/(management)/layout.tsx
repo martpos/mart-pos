@@ -2,7 +2,6 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { cookies } from "next/headers";
 import { ContainerWidth } from "./_components/container-width";
-import { ProgressProvider } from "@/providers/business-progress-provider";
 
 export default async function Layout({
   children,
@@ -22,10 +21,8 @@ export default async function Layout({
       }
       defaultOpen={defaultOpen}
     >
-      <ProgressProvider>
-        <AppSidebar variant="sidebar" collapsible="icon" />
-        <ContainerWidth>{children}</ContainerWidth>
-      </ProgressProvider>
+      <AppSidebar variant="sidebar" collapsible="icon" />
+      <ContainerWidth>{children}</ContainerWidth>
     </SidebarProvider>
   );
 }
