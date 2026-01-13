@@ -3,7 +3,7 @@ import { LanguageChanger } from "@/components/language-changer";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
-import { IconBuildingStore } from "@tabler/icons-react";
+// import { IconBuildingStore } from "@tabler/icons-react";
 import {
   IconGlobe,
   IconLogout2,
@@ -11,45 +11,20 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import { ButtonLogout } from "./_components/button-logout";
-import { CreateStoreDialog } from "./_components/create-store-dialog";
+// import { CreateStoreDialog } from "./_components/create-store-dialog";
 import initTranslations from "@/i18n";
 import { PrinterAgentCard } from "./_components/mpos-core-card";
-import { headers } from "next/headers";
-import { CountryCode, POS_COUNTRY_CONFIG } from "@/lib/country-config";
 
 export default async function SettingsPage({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }) {
-  const h = await headers();
-
-  const detectedCountry = (h.get("x-vercel-ip-country") ??
-    h.get("cf-ipcountry") ??
-    "US") as CountryCode;
-
-  const countryConfig =
-    POS_COUNTRY_CONFIG[detectedCountry] ?? POS_COUNTRY_CONFIG.US;
-
   const { lang } = await params;
   const supabase = await createServer();
   const { t } = await initTranslations(lang, ["settings"]);
-
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
-
-  const { data: plan } = await supabase
-    .rpc("get_subscription", {
-      use_test_mode: process.env.SUPABASE_TEST_MODE || false,
-    })
-    .select("plan_name")
-    .single();
-
-  const { data: businessStatus } = await supabase.rpc(
-    "check_user_business_status"
-  );
-
-  const businessId = businessStatus?.business_id || null;
   const last_sign_in_at = user?.last_sign_in_at;
   const email_verified = user?.user_metadata.email_verified;
 
@@ -191,7 +166,7 @@ export default async function SettingsPage({
           </Card>
 
           {/* STORE SECTION */}
-          {plan?.plan_name !== "free" && (
+          {/* {plan?.plan_name !== "free" && (
             <Card>
               <CardContent>
                 <div className="flex items-center gap-3 mb-6">
@@ -223,7 +198,7 @@ export default async function SettingsPage({
                 </div>
               </CardContent>
             </Card>
-          )}
+          )} */}
 
           {/* SESSION SECTION */}
           <Card>

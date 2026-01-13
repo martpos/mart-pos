@@ -60,7 +60,7 @@ export function ProgressTasks({
     const isComplete = completed >= total;
 
     return (
-      <div className="w-full ml-2 bg-gray-200 rounded-full h-1 overflow-hidden">
+      <div className="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
         <div
           className={cn(
             "h-1 rounded-full transition-all duration-1000 ease-in-out",
@@ -120,8 +120,8 @@ export function ProgressTasks({
         <CardHeader>
           <CardTitle>Progreso de tu tienda</CardTitle>
           <CardDescription>
-            Sigue estos pasos para usar MartPOS en un flujo real de ventas desde
-            hoy.
+            Sigue estos pasos para usar Mart POS en un flujo real de ventas
+            desde hoy.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
