@@ -48,7 +48,7 @@ const PROD_IDS: StripeIds = {
   pro: {
     stripe_product_id: "prod_TDjzHHG49oRdRZ",
     stripe_price_id: "price_1SHIVyRr4w2Na2gnqtmH8nyF", // mensual $19.99
-    stripe_yearly_price_id: "price_1SNI6wRr4w2Na2gnbrKCrCFX", // anual $190.99
+    stripe_yearly_price_id: "price_1SpckuRr4w2Na2gnxSnl83Uu", // anual $190.99
   },
   enterprise: {
     stripe_product_id: "prod_TDk0uEwsxsBSAH",
@@ -73,7 +73,7 @@ const PROD_IDS: StripeIds = {
   pro_co: {
     stripe_product_id: "prod_Ta0nwduBGk9GMu",
     stripe_price_id: "price_1Scqm7Rr4w2Na2gnzFggWy0A", // mensual 77.000 COP
-    stripe_yearly_price_id: "price_1ScqlnRr4w2Na2gnlt8cHCV9", // anual 760.000 COP
+    stripe_yearly_price_id: "price_1SpcmlRr4w2Na2gnLnuIFaDr", // anual 760.000 COP
   },
   premium_co: {
     stripe_product_id: "prod_Ta0onMxBcXIjie",
