@@ -88,7 +88,7 @@ export function ProgressTasks({
     return (
       <div
         className={cn(
-          "cursor-pointer p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition flex flex-col gap-1"
+          "cursor-pointer p-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-700 transition flex flex-col gap-1"
         )}
         onClick={() => router.push(url)}
       >
@@ -116,7 +116,7 @@ export function ProgressTasks({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
     >
-      <Card className="w-64 bg-background">
+      <Card className="w-64 bg-background dark:bg-primary-foreground">
         <CardHeader>
           <CardTitle>Progreso de tu tienda</CardTitle>
           <CardDescription>

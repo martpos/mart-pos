@@ -10,7 +10,7 @@ const TEST_IDS: StripeIds = {
   pro: {
     stripe_product_id: "prod_TDvnV0t02voVXc",
     stripe_price_id: "price_1SHTvaRr4w2Na2gnzaV2RWyP",
-    stripe_yearly_price_id: "price_1SMCyIRr4w2Na2gnvIpska5w",
+    stripe_yearly_price_id: "price_1SpckuRr4w2Na2gnxSnl83Uu",
   },
   enterprise: {
     stripe_product_id: "prod_TDvnCuVM7vP3i3",
@@ -35,7 +35,7 @@ const TEST_IDS: StripeIds = {
   pro_co: {
     stripe_product_id: "prod_Ta16VOM5f3EYvx",
     stripe_price_id: "price_1Scr4vRr4w2Na2gngbPWRcho", // mensual 77.000 COP
-    stripe_yearly_price_id: "price_1Scr4gRr4w2Na2gnbWK2J1YK", // anual 760.000 COP
+    stripe_yearly_price_id: "price_1SpcmlRr4w2Na2gnLnuIFaDr", // anual 760.000 COP
   },
   premium_co: {
     stripe_product_id: "prod_Ta17OPP7lP9zdy",
