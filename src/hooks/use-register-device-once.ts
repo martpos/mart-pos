@@ -55,31 +55,24 @@ export function useRegisterDeviceOnce() {
 
       const { name: browser, version: browserVersion } = getBrowser(ua);
 
-      await supabase.rpc("insert_or_update_device_details", {
+      await supabase.rpc("insert_user_device_if_not_exists", {
         p_device_id: deviceId,
         p_device_type: deviceType,
-
         p_os: getOS(ua),
         p_os_version: null,
-
         p_browser: browser,
         p_browser_version: browserVersion,
-
         p_screen_width: window.screen.width,
         p_screen_height: window.screen.height,
         p_pixel_ratio: window.devicePixelRatio,
-
         p_cpu_cores: navigator.hardwareConcurrency ?? null,
         p_memory_gb: (navigator as any).deviceMemory ?? null,
-
         p_language: navigator.language,
         p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-
         p_dark_mode: window.matchMedia("(prefers-color-scheme: dark)").matches,
         p_touch_support: "ontouchstart" in window,
         p_cookies_enabled: navigator.cookieEnabled,
         p_online: navigator.onLine,
-
         p_connection_effective: connection?.effectiveType ?? null,
       });
 

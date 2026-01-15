@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
+import { getOrCreateDeviceId } from "@/lib/device-Id";
 
 interface DeviceLogStore {
   trackDeviceLog: (eventType: "signup" | "login" | "logout") => void;
@@ -16,6 +17,7 @@ export const useDeviceLogStore = create<DeviceLogStore>(() => ({
 
     try {
       const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+      const deviceId = getOrCreateDeviceId();
 
       let osName = "unknown";
       if (/Windows/i.test(navigator.userAgent)) osName = "Windows";
@@ -30,6 +32,7 @@ export const useDeviceLogStore = create<DeviceLogStore>(() => ({
         )?.[0] || "unknown";
 
       const { error, data } = await supabase.rpc("insert_user_device_log", {
+        p_device_id: deviceId,
         p_event_type: eventType,
         p_device_type: isMobile ? "mobile" : "desktop",
         p_os: osName,
