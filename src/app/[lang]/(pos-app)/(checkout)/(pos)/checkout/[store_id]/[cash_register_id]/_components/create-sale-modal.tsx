@@ -41,6 +41,7 @@ import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
 import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
 import { useProgressStore } from "@/hooks/use-progress-store";
+import { useUserActionLogStore } from "@/hooks/use-user-action-log-store";
 
 export function CreateSaleModal({
   open,
@@ -69,6 +70,7 @@ export function CreateSaleModal({
   const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
   const { salesCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
+  const { trackUserAction } = useUserActionLogStore();
 
   const totalToPay = total(cashRegisterId);
 
@@ -117,6 +119,8 @@ export function CreateSaleModal({
       if (salesCompleted === 0) {
         trackStep("first_sale", "completed");
       }
+      await trackUserAction("add_stock", { sale_id: data });
+
       triggerRefresh();
 
       if (receiptType === "ticket") {

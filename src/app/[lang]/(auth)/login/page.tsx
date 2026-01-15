@@ -24,6 +24,7 @@ import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
 import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
+import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -55,6 +56,7 @@ export default function LoginPage() {
   const router = useRouter();
   const supabase = createClient();
   const { trackDeviceLog } = useDeviceLogStore();
+  const { trackNetworkEvent } = useUserNetworkLogStore();
 
   useEffect(() => {
     async function checkUser() {
@@ -77,6 +79,7 @@ export default function LoginPage() {
       toast.success(state.title, { description: state.message });
     }
     trackDeviceLog("login");
+    trackNetworkEvent("login");
 
     setStoreId("");
     setRegisterId("");
@@ -91,6 +94,7 @@ export default function LoginPage() {
     setStoreId,
     setRegisterId,
     trackDeviceLog,
+    trackNetworkEvent,
   ]);
 
   return (

@@ -3,28 +3,19 @@
 import { createClient } from "@/lib/supabase/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { v4 as uuid } from "uuid";
+import { getOrCreateDeviceId } from "@/lib/device-Id";
+import { useRegisterDeviceOnce } from "@/hooks/use-register-device-once";
 
-export default function PageTracker() {
+export default function PageTracker({ userId }: { userId?: string | null }) {
   const pathname = usePathname();
   const supabaseRef = useRef(createClient());
-  const deviceIdRef = useRef<string | null>(null);
+
+  useRegisterDeviceOnce(userId ?? null);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      return;
-    }
+    if (process.env.NODE_ENV === "development") return;
 
-    const deviceIdKey = "martpos_device_id";
-
-    let deviceId = localStorage.getItem(deviceIdKey);
-    if (!deviceId) {
-      deviceId = uuid();
-      localStorage.setItem(deviceIdKey, deviceId);
-    }
-
-    deviceIdRef.current = deviceId;
-
+    const deviceId = getOrCreateDeviceId();
     const deviceType = /Mobi|Android/i.test(navigator.userAgent)
       ? "mobile"
       : "desktop";
@@ -38,7 +29,7 @@ export default function PageTracker() {
       });
 
       if (error) {
-        console.error("Page view log error:", error);
+        console.error("[PageTracker]", error);
       }
     };
 

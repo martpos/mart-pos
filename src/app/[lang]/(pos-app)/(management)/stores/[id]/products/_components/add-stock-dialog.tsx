@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { useUserActionLogStore } from "@/hooks/use-user-action-log-store";
 
 export function AddStockDialog({ product, open, onOpenChange }: any) {
   const { t } = useTranslation("store-products");
@@ -24,6 +25,7 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
   const [cost, setCost] = useState<number>(product.cost_price ?? 0);
   const [expirationDate, setExpirationDate] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const { trackUserAction } = useUserActionLogStore();
 
   const hasExpiration = product.has_expiration === true;
 
@@ -62,6 +64,8 @@ export function AddStockDialog({ product, open, onOpenChange }: any) {
       }
 
       toast.success(t("add_stock.toasts.success"));
+      await trackUserAction("add_stock", { product_id: product.id });
+
       router.refresh();
       onOpenChange(false);
     } catch (err: any) {

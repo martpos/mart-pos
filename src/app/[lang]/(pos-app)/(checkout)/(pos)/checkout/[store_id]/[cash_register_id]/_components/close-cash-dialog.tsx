@@ -59,6 +59,7 @@ import { useTranslation } from "react-i18next";
 import { getError } from "@/lib/errors";
 import { useSearchParams } from "next/navigation";
 import { useRefreshStore } from "@/hooks/use-refresh";
+import { useUserActionLogStore } from "@/hooks/use-user-action-log-store";
 
 export function CloseCashDialog({
   sessionId,
@@ -81,6 +82,7 @@ export function CloseCashDialog({
   const searchParams = useSearchParams();
   const closedCashParam = searchParams.get("closedCash");
   const triggerRefresh = useRefreshStore((state) => state.triggerRefresh);
+  const { trackUserAction } = useUserActionLogStore();
 
   const formSchema = z.object({
     closingCash: z
@@ -138,6 +140,8 @@ export function CloseCashDialog({
         toast.success(t("success"));
         setIsOpen(false);
         form.reset();
+        await trackUserAction("open_pos");
+
         triggerRefresh();
       } catch (error: any) {
         const err = getError(error.message, lang);

@@ -24,6 +24,7 @@ import {
 import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
 import { useProgressStore } from "@/hooks/use-progress-store";
 import { useRefreshStore } from "@/hooks/use-refresh";
+import { useUserActionLogStore } from "@/hooks/use-user-action-log-store";
 import { POS_COUNTRY_CONFIG, POSCountryConfig } from "@/lib/country-config";
 import { formatMoneyDisplay } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -106,6 +107,7 @@ export default function ProductSheet({
   const [isCreate, setIsCreate] = useQueryState("create");
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
+  const { trackUserAction } = useUserActionLogStore();
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -268,6 +270,8 @@ export default function ProductSheet({
       if (productsCompleted === 0) {
         trackStep("add_first_product", "completed");
       }
+
+      await trackUserAction("add_product", { product_id: productId });
 
       setImageFile(null);
       setImagePreview(null);

@@ -29,6 +29,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { getError } from "@/lib/errors";
 import { useOnboardingStep } from "@/hooks/use-onboarding-step";
+import { useUserActionLogStore } from "@/hooks/use-user-action-log-store";
 
 export default function OpenCashSession({
   cash_register_id,
@@ -43,6 +44,7 @@ export default function OpenCashSession({
   const { t, i18n } = useTranslation("checkout", {
     keyPrefix: "open-cash-session",
   });
+  const { trackUserAction } = useUserActionLogStore();
 
   const [loading, setLoading] = useState(false);
 
@@ -87,6 +89,7 @@ export default function OpenCashSession({
     }
 
     completeStep();
+    await trackUserAction("open_pos");
 
     router.refresh();
   }
