@@ -6,11 +6,11 @@ import { useEffect, useRef } from "react";
 import { getOrCreateDeviceId } from "@/lib/device-Id";
 import { useRegisterDeviceOnce } from "@/hooks/use-register-device-once";
 
-export default function PageTracker({ userId }: { userId?: string | null }) {
+export default function PageTracker() {
   const pathname = usePathname();
   const supabaseRef = useRef(createClient());
 
-  useRegisterDeviceOnce(userId ?? null);
+  useRegisterDeviceOnce();
 
   useEffect(() => {
     if (process.env.NODE_ENV === "development") return;

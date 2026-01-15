@@ -32,7 +32,7 @@ function getBrowser(userAgent: string): {
   return { name, version };
 }
 
-export function useRegisterDeviceOnce(userId?: string | null) {
+export function useRegisterDeviceOnce() {
   useEffect(() => {
     if (process.env.NODE_ENV === "development") return;
 
@@ -57,7 +57,6 @@ export function useRegisterDeviceOnce(userId?: string | null) {
 
       await supabase.rpc("insert_or_update_device_details", {
         p_device_id: deviceId,
-        p_user_id: userId ?? null,
         p_device_type: deviceType,
 
         p_os: getOS(ua),
@@ -90,5 +89,5 @@ export function useRegisterDeviceOnce(userId?: string | null) {
     registerDevice().catch((err) => {
       console.error("[Device Register]", err);
     });
-  }, [userId]);
+  }, []);
 }
