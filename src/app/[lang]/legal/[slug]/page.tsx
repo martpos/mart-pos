@@ -96,42 +96,6 @@ export default async function Blog({
         }}
       />
       <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 lg:px-8 space-y-4 my-12">
-        <Suspense
-          fallback={
-            <div className="mb-8 w-full h-64 bg-card animate-pulse rounded-lg"></div>
-          }
-        >
-          {post.metadata.image && (
-            <div className="mb-8">
-              <AspectRatio ratio={16 / 9} className="bg-muted rounded-lg">
-                <Image
-                  width={1920}
-                  height={1080}
-                  src={post.metadata.image}
-                  alt={post.metadata.title}
-                  className="w-full h-auto object-cover aspect-video rounded-lg border shadow-md"
-                />
-              </AspectRatio>
-            </div>
-          )}
-        </Suspense>
-        <div className="flex flex-col">
-          <h1 className="title font-medium text-3xl tracking-tighter">
-            {post.metadata.title}
-          </h1>
-        </div>
-        <div className="flex justify-between items-center text-sm">
-          <Suspense fallback={<p className="h-5" />}>
-            <div className="flex items-center space-x-2">
-              <time
-                dateTime={post.metadata.publishedAt}
-                className="text-sm text-neutral-500"
-              >
-                {formatDate(post.metadata.publishedAt)}
-              </time>
-            </div>
-          </Suspense>
-        </div>
         <Streamdown>{post.source}</Streamdown>
       </div>
       <CtaSection />
