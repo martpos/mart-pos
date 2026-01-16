@@ -2,10 +2,10 @@
   "hero": {
     "pill": { "text": "Presentamos Mart POS Colombia" },
     "titles": {
-      "line1": "Sistema POS para tiendas y",
+      "line1": "POS para tiendas y",
       "line2": "Supermercados en Colombia"
     },
-    "description": "El POS en Colombia con todo lo que tu tienda necesita para vender más fácil y rápido.",
+    "description": "Sistema POS en Colombia con todo lo que tu tienda necesita para vender más fácil y rápido.",
     "buttons": {
       "startTrial": "Comenzar gratis",
       "login": "Iniciar sesión"
