@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import { NumericFormat } from "react-number-format";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useErrorLogStore } from "@/hooks/use-error-log-store";
 
 type CurrencyFieldProps = {
   label: string;
@@ -108,6 +109,7 @@ export default function ProductSheet({
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
   const { trackUserAction } = useUserActionLogStore();
+  const { trackErrorLog } = useErrorLogStore();
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -232,10 +234,19 @@ export default function ProductSheet({
 
       if (error || !productId) {
         toast.error(error?.message ?? "Error creando producto");
+        trackErrorLog(
+          "product_create_error",
+          error?.message ?? "Error creando el producto",
+          "add_product",
+          "high",
+          error?.code,
+          {
+            values,
+          }
+        );
         return;
       }
 
-      // 2️⃣ Subir imagen si existe
       if (imageFile) {
         const ext = imageFile.name.split(".").pop();
         const path = `${storeId}/${productId}/main.${ext}`;
@@ -290,6 +301,17 @@ export default function ProductSheet({
       toast.success(t("create.messages.success"));
     } catch (err: any) {
       toast.error(`${t("create.messages.unexpected")}: ${err.message}`);
+
+      trackErrorLog(
+        "product_create_error",
+        err.message,
+        "add_product",
+        "high",
+        err.code ?? "null",
+        {
+          values,
+        }
+      );
     } finally {
       setLoading(false);
     }
