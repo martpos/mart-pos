@@ -21,7 +21,7 @@
       "error": "Hubo un error al unirte.",
       "invalid_email": "Por favor ingresa un correo válido"
     },
-    "footer_note": "Obtén 3 meses del plan Pro gratis. No se requiere tarjeta de crédito.",
+    "footer_note": "Empieza a vender hoy. Acceso completo al plan Pro por 30 días. Sin tarjeta de crédito.",
     "image_alt": "Vista previa del panel de Mart POS"
   },
 
@@ -178,7 +178,7 @@
 
   "cta": {
     "title": "Sé de los primeros en probar Mart POS",
-    "subtitle": "Comienza gratis por 3 meses",
+    "subtitle": "Comienza gratis por 30 dias",
     "description": "Sin tarjetas, sin instalaciones, sin complicaciones.",
     "buttons": {
       "startTrial": "Comenzar gratis",

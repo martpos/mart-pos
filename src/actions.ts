@@ -51,7 +51,7 @@ export async function createTrialSubscription() {
         p_provider: "stripe",
         p_provider_customer_id: customer.id,
         p_status: "incomplete",
-      }
+      },
     );
 
     if (rpcError) {
@@ -72,7 +72,7 @@ export async function createTrialSubscription() {
     throw new Error("El plan PRO no tiene price_id configurado.");
 
   const now = new Date();
-  now.setMonth(now.getMonth() + 3);
+  now.setDate(now.getDate() + 30);
 
   const trialEnd = Math.floor(now.getTime() / 1000);
 
@@ -98,10 +98,10 @@ export async function createTrialSubscription() {
         ? new Date(subscription.cancel_at * 1000).toISOString()
         : null,
       p_current_period_end: new Date(
-        item.current_period_end * 1000
+        item.current_period_end * 1000,
       ).toISOString(),
       p_current_period_start: new Date(
-        item.current_period_start * 1000
+        item.current_period_start * 1000,
       ).toISOString(),
       p_plan_id: PLAN_PRO_ID,
       p_provider: "stripe",
@@ -117,7 +117,7 @@ export async function createTrialSubscription() {
       p_trial_start: subscription.trial_start
         ? new Date(subscription.trial_start * 1000).toISOString()
         : null,
-    }
+    },
   );
 
   if (upsertError) {

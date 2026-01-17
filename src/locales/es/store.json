@@ -54,8 +54,8 @@
 
   "chart": {
     "title": {
-      "3m": "Ventas Totales (Últimos 3 Meses)",
-      "30d": "Ventas Totales (Últimos 3 meses)",
+      "3m": "Ventas Totales (Últimos 30 dias)",
+      "30d": "Ventas Totales (Últimos 30 dias)",
       "7d": "Ventas Totales (Últimos 7 Días)",
       "1d": "Ventas Totales (Últimas 24 Horas)",
       "1h": "Ventas Totales (Últimos 60 Minutos)"
@@ -65,8 +65,8 @@
     "empty": "No hay datos de ventas disponibles",
     "select_range": "Seleccionar rango de tiempo",
     "ranges": {
-      "3m": "Últimos 3 Meses",
-      "30d": "Últimos 3 meses",
+      "3m": "Últimos 30 dias",
+      "30d": "Últimos 30 dias",
       "7d": "Últimos 7 Días",
       "1d": "Últimas 24 Horas",
       "1h": "Últimos 60 Minutos"

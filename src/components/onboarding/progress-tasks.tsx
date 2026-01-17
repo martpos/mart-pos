@@ -64,7 +64,7 @@ export function ProgressTasks({
         <div
           className={cn(
             "h-1 rounded-full transition-all duration-1000 ease-in-out",
-            isComplete ? "bg-green-500" : "bg-blue-500"
+            isComplete ? "bg-green-500" : "bg-blue-500",
           )}
           style={{ width: `${percent}%` }}
         />
@@ -77,23 +77,30 @@ export function ProgressTasks({
     completed,
     total,
     url,
+    highlight = false,
   }: {
     label: string;
     completed: number;
     total: number;
     url: string;
+    highlight?: boolean;
   }) => {
     const isComplete = completed >= total;
 
     return (
       <div
         className={cn(
-          "cursor-pointer p-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-700 transition flex flex-col gap-1"
+          "cursor-pointer p-2 rounded transition flex flex-col gap-1",
+          highlight
+            ? "bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950"
+            : "hover:bg-neutral-100 dark:hover:bg-neutral-700",
         )}
         onClick={() => router.push(url)}
       >
         <div className="flex justify-between items-center">
-          <Label>{label}</Label>
+          <div className="flex flex-col gap-2">
+            <Label>{label}</Label>
+          </div>
           <div className="flex items-center gap-2">
             <Badge variant="secondary">
               {completed}/{total}
@@ -118,31 +125,35 @@ export function ProgressTasks({
     >
       <Card className="w-64 bg-background dark:bg-primary-foreground">
         <CardHeader>
-          <CardTitle>Progreso de tu tienda</CardTitle>
-          <CardDescription>
-            Sigue estos pasos para usar Mart POS en un flujo real de ventas
-            desde hoy.
-          </CardDescription>
+          <CardTitle>Activa tu tienda</CardTitle>
+          <CardDescription>Completa el checklist y vende hoy.</CardDescription>
         </CardHeader>
+
         <CardContent className="space-y-2">
           <TaskItem
-            label="Productos de tu tienda"
+            label="Agrega productos"
             completed={productsCompleted}
             total={productsTotal}
             url={productsUrl}
           />
+
           <TaskItem
-            label="Registrar ventas"
-            completed={salesCompleted}
-            total={salesTotal}
-            url={checkoutUrl}
-          />
-          <TaskItem
-            label="Cierre de caja"
+            label="Realiza un cierre de caja"
             completed={closedCashRegisterCompleted}
             total={closedCashRegisterTotal}
             url={checkoutUrl}
           />
+          <TaskItem
+            label="Registra tu primera venta"
+            completed={salesCompleted}
+            total={salesTotal}
+            url={checkoutUrl}
+            highlight
+          />
+
+          <p className="pt-2 text-xs text-muted-foreground">
+            Sigue estos pasos para empezar a usar tu tienda al máximo.
+          </p>
         </CardContent>
       </Card>
     </motion.div>

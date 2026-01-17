@@ -54,27 +54,27 @@
   },
   "pricing": {
     "title": "Planes y precios en Colombia | Mart POS",
-    "description": "Descubre los planes y precios de Mart POS en Colombia. Planes en pesos colombianos (COP), pagos mensuales o anuales y prueba gratuita de 3 meses sin tarjeta.",
+    "description": "Descubre los planes y precios de Mart POS en Colombia. Planes en pesos colombianos (COP), pagos mensuales o anuales y prueba gratuita de 30 dias sin tarjeta.",
     "ogTitle": "Planes y precios de Mart POS en Colombia",
-    "ogDescription": "Sistema POS para tiendas en Colombia con precios en COP. Planes mensuales y anuales con prueba gratuita de 3 meses.",
+    "ogDescription": "Sistema POS para tiendas en Colombia con precios en COP. Planes mensuales y anuales con prueba gratuita de 30 dias.",
     "twitterTitle": "Precios Mart POS Colombia",
-    "twitterDescription": "Planes de Mart POS en pesos colombianos. Prueba gratis 3 meses sin tarjeta y elige pago mensual o anual."
+    "twitterDescription": "Planes de Mart POS en pesos colombianos. Prueba gratis 30 dias sin tarjeta y elige pago mensual o anual."
   },
   "pricing_yearly": {
     "title": "Planes anuales en Colombia | Mart POS",
-    "description": "Planes anuales de Mart POS en Colombia con precios en pesos colombianos (COP). Ahorra pagando por año y prueba el sistema gratis por 3 meses sin tarjeta.",
+    "description": "Planes anuales de Mart POS en Colombia con precios en pesos colombianos (COP). Ahorra pagando por año y prueba el sistema gratis por 30 dias sin tarjeta.",
     "ogTitle": "Planes anuales Mart POS Colombia",
-    "ogDescription": "Sistema POS para tiendas en Colombia con planes anuales en COP. Ahorra pagando por año y comienza con una prueba gratuita de 3 meses.",
+    "ogDescription": "Sistema POS para tiendas en Colombia con planes anuales en COP. Ahorra pagando por año y comienza con una prueba gratuita de 30 dias.",
     "twitterTitle": "Planes anuales Mart POS Colombia",
-    "twitterDescription": "Planes anuales de Mart POS en pesos colombianos. Ahorra a largo plazo y prueba gratis por 3 meses sin tarjeta."
+    "twitterDescription": "Planes anuales de Mart POS en pesos colombianos. Ahorra a largo plazo y prueba gratis por 30 dias sin tarjeta."
   },
   "pricing_monthly": {
     "title": "Planes mensuales en Colombia | Mart POS",
-    "description": "Planes mensuales de Mart POS en Colombia con precios en pesos colombianos (COP). Paga mes a mes y prueba el sistema gratis por 3 meses sin tarjeta.",
+    "description": "Planes mensuales de Mart POS en Colombia con precios en pesos colombianos (COP). Paga mes a mes y prueba el sistema gratis por 30 dias sin tarjeta.",
     "ogTitle": "Planes mensuales Mart POS Colombia",
-    "ogDescription": "Sistema POS para tiendas en Colombia con planes mensuales en COP. Prueba gratuita de 3 meses y pago mes a mes.",
+    "ogDescription": "Sistema POS para tiendas en Colombia con planes mensuales en COP. Prueba gratuita de 30 dias y pago mes a mes.",
     "twitterTitle": "Planes mensuales Mart POS Colombia",
-    "twitterDescription": "Planes mensuales de Mart POS en pesos colombianos. Prueba gratis 3 meses sin tarjeta y paga mes a mes."
+    "twitterDescription": "Planes mensuales de Mart POS en pesos colombianos. Prueba gratis 30 dias sin tarjeta y paga mes a mes."
   },
   "pricing_compare": {
     "title": "Comparación de planes en Colombia | Mart POS",
