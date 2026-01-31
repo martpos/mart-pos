@@ -1,0 +1,19 @@
+"use client";
+
+import POSHeader from "@pos/components/pos-header";
+
+export function HeaderNavSubscriptions() {
+  return (
+    <div className="sticky top-0 z-30">
+      <POSHeader
+        buttons={[
+          {
+            title: "Go to sell",
+            icon: "IconShoppingCart",
+            isPrimary: true,
+          },
+        ]}
+      />
+    </div>
+  );
+}

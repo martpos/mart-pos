@@ -1,0 +1,173 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import { getDashboardSummary } from "@/pos/actions/get-dashboard-summary";
+import { useDashboard } from "@/pos/hooks/use-dashboard";
+import { useStore } from "@/pos/hooks/use-stores";
+import {
+  IconAlertCircle,
+  IconTrendingDown,
+  IconTrendingUp,
+} from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+
+export function SectionCards() {
+  const { activeStore, _hasHydrated, isLoaded, fetchStores } = useStore();
+  const { summaries, setSummary } = useDashboard();
+
+  const cachedData = activeStore?.id ? summaries[activeStore.id] : null;
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadStats() {
+      if (!_hasHydrated || !isLoaded || !activeStore?.id) return;
+      if (!cachedData) setIsLoading(true);
+
+      try {
+        const summary = await getDashboardSummary(activeStore.id);
+
+        if (
+          summary.error &&
+          summary.error.message === "ACCESS_DENIED_NOT_IN_STORE"
+        ) {
+          await fetchStores(true);
+          return;
+        }
+
+        setSummary(activeStore.id, summary.data);
+      } catch (err: any) {
+        if (err) {
+          await fetchStores();
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeStore?.id, _hasHydrated, isLoaded]);
+
+  if (!isLoaded || (isLoading && !cachedData) || !_hasHydrated) {
+    return <SectionCardsSkeleton />;
+  }
+
+  const data = cachedData;
+  if (!data) return <EmptyState />;
+
+  const stats = [
+    {
+      title: "Total Revenue",
+      value: `$${Number(data.total_sales.value).toLocaleString()}`,
+      change: `${data.total_sales.change_percent >= 0 ? "+" : ""}${data.total_sales.change_percent}%`,
+      isNegative: data.total_sales.change_percent < 0,
+      description: data.total_sales.trend,
+      subDescription: data.total_sales.description,
+    },
+    {
+      title: "Products Sold",
+      value: data.products_sold.value.toLocaleString(),
+      change: `${data.products_sold.change_percent >= 0 ? "+" : ""}${data.products_sold.change_percent}%`,
+      isNegative: data.products_sold.change_percent < 0,
+      description: data.products_sold.trend,
+      subDescription: data.products_sold.description,
+    },
+    {
+      title: "Best Seller",
+      value: data.best_selling_product.name || "N/A",
+      change: `${data.best_selling_product.quantity}%`,
+      isNegative: false,
+      description: data.best_selling_product.trend,
+      subDescription: data.best_selling_product.description,
+    },
+    {
+      title: "Total Profit",
+      value: `$${Number(data.total_profit.value).toLocaleString()}`,
+      change: `${data.total_profit.change_percent >= 0 ? "+" : ""}${data.total_profit.change_percent}%`,
+      isNegative: data.total_profit.change_percent < 0,
+      description: data.total_profit.trend,
+      subDescription: data.total_profit.description,
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      {stats.map((item) => {
+        const TrendIcon = item.isNegative ? IconTrendingDown : IconTrendingUp;
+        return (
+          <Card key={item.title + item.description}>
+            <CardHeader>
+              <CardDescription>{item.title}</CardDescription>
+              <CardTitle className="text-xl line-clamp-1 font-semibold tabular-nums @[250px]/card:text-3xl">
+                {item.value}
+              </CardTitle>
+              <CardAction>
+                <Badge
+                  variant="outline"
+                  className={cn({
+                    "text-red-500/80 border-red-500/30": item.isNegative,
+                    "text-emerald-600 border-emerald-500/30": !item.isNegative,
+                  })}
+                >
+                  <TrendIcon className="size-4" />
+                  {item.change}
+                </Badge>
+              </CardAction>
+            </CardHeader>
+            <CardFooter className="flex-col items-start gap-1.5 text-sm">
+              <div className="line-clamp-1 flex gap-2 font-medium">
+                {item.description}
+                <TrendIcon className="size-4 opacity-60" />
+              </div>
+              <div className="text-muted-foreground">{item.subDescription}</div>
+            </CardFooter>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+function SectionCardsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      {[...Array(4)].map((_, i) => (
+        <Card key={i} className="shadow-none">
+          <CardHeader>
+            <div className="flex justify-between items-center">
+              <Skeleton className="h-4 w-24 mb-2" />
+              <div className="mt-2">
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+            </div>
+            <Skeleton className="h-5 w-32" />
+          </CardHeader>
+          <CardFooter className="flex-col items-start gap-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-muted-foreground">
+      <IconAlertCircle className="mr-2 size-5" />
+      No se pudieron cargar las métricas.
+    </div>
+  );
+}

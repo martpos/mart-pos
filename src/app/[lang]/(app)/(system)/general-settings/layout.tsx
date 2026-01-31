@@ -1,0 +1,31 @@
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { ReactNode } from "react";
+import { Metadata } from "next";
+import { POSSidebar } from "@/pos/components/pos-sidebar";
+import { cookies } from "next/headers";
+
+export const metadata: Metadata = {
+  title: "Mart POS",
+};
+
+export default async function LayoutBusiness({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const cookieStore = await cookies();
+  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+  return (
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "350px",
+        } as React.CSSProperties
+      }
+      defaultOpen={defaultOpen}
+    >
+      <POSSidebar />
+      <SidebarInset>{children}</SidebarInset>
+    </SidebarProvider>
+  );
+}

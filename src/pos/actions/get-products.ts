@@ -1,0 +1,23 @@
+"use server";
+
+import { createServer } from "@/lib/supabase/server";
+
+export const getProductsAction = async (
+  store_id: string,
+  search: string = "",
+  status: string | null = null,
+  limit: number = 20,
+  offset: number = 0,
+) => {
+  const supabase = await createServer();
+
+  const { data, error } = await supabase.rpc("get_store_products", {
+    p_store_id: store_id,
+    p_search: search,
+    p_status: status,
+    p_limit: limit,
+    p_offset: offset,
+  });
+
+  return { error, data: data || [] };
+};
