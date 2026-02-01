@@ -39,21 +39,23 @@ import { z } from "zod";
 export default function ProductSheet({
   children,
   storeCountry,
+  isOpen,
+  onClose,
 }: {
   children: React.ReactNode;
   storeCountry: string;
+  isOpen: boolean;
+  onClose: () => void;
 }) {
   const { t } = useTranslation("store-products");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPrice2, setShowPrice2] = useState(false);
   const [showPrice3, setShowPrice3] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
-  const [isCreate, setIsCreate] = useQueryState("create");
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
@@ -94,12 +96,6 @@ export default function ProductSheet({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (isCreate) {
-      setOpen(true);
-    }
-  }, [isCreate]);
 
   function parseMoneyInput(value: string): number | "" {
     if (value === "") return "";
@@ -172,8 +168,7 @@ export default function ProductSheet({
       setImageFile(null);
       setImagePreview(null);
       form.reset();
-      setOpen(false);
-      setIsCreate(null);
+      onClose();
       toast.success(t("create.messages.success"));
     } else {
       toast.error(t("create.messages.unexpected"));
@@ -199,7 +194,7 @@ export default function ProductSheet({
           setRawImage(null);
         }}
       />
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={isOpen} onOpenChange={onClose}>
         <SheetTrigger asChild>{children}</SheetTrigger>
 
         <SheetContent

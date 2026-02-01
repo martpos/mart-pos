@@ -47,7 +47,7 @@ export function EditProductDialog({
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(
-    product.image_url ?? null
+    product.image_url ?? null,
   );
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
@@ -315,7 +315,7 @@ export function EditProductDialog({
                           field.onChange(
                             e.target.value === ""
                               ? null
-                              : Number(e.target.value)
+                              : Number(e.target.value),
                           )
                         }
                       />

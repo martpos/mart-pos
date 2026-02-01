@@ -34,6 +34,7 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { ProductDetailsSheet } from "./product-details-sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function ProductsList() {
   const {
@@ -54,6 +55,7 @@ export default function ProductsList() {
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const fetchProducts = useProductsStore((state) => state.fetchProducts);
+  const isMobile = useIsMobile();
 
   const paginatedProducts = useProductsStore(
     (state) => state.paginatedProducts,
@@ -320,6 +322,23 @@ export default function ProductsList() {
             );
           }}
           detailGroups={[
+            ...(isMobile
+              ? [
+                  {
+                    items: [
+                      {
+                        label: "Precio",
+                        render: (p: Product) => `$${p.price.toLocaleString()}`,
+                      },
+                      {
+                        label: "Stock",
+                        render: (p: Product) => p.on_hand.toString(),
+                      },
+                    ],
+                  },
+                ]
+              : []),
+
             {
               items: [
                 { label: "SKU", render: (p) => p.sku || "N/A" },
@@ -327,8 +346,15 @@ export default function ProductsList() {
                   label: "Categoría",
                   render: (p) => p.category_name || "Sin categoría",
                 },
+
+                {
+                  label: "Costo",
+                  render: (p) =>
+                    p.cost_price ? `$${p.cost_price.toLocaleString()}` : "-",
+                },
               ],
             },
+
             {
               items: [
                 {
@@ -337,9 +363,18 @@ export default function ProductsList() {
                     `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}`,
                 },
                 {
-                  label: "Costo",
+                  label: "Secondary Price",
                   render: (p) =>
-                    p.cost_price ? `$${p.cost_price.toLocaleString()}` : "-",
+                    p.secondary_price
+                      ? `$${p.secondary_price.toLocaleString()}`
+                      : "-",
+                },
+                {
+                  label: "Tertiary Price",
+                  render: (p) =>
+                    p.tertiary_price
+                      ? `$${p.tertiary_price.toLocaleString()}`
+                      : "-",
                 },
               ],
             },
@@ -352,6 +387,10 @@ export default function ProductsList() {
                 {
                   label: "Actualizado",
                   render: (p) => new Date(p.updated_at).toLocaleDateString(),
+                },
+                {
+                  label: "Status",
+                  render: (p) => p.status || "Sin categoría",
                 },
               ],
             },

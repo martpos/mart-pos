@@ -235,16 +235,13 @@ export default function GenericExpandableList<T>({
                     </div>
                   </div>
 
-                  {/* Panel expandible */}
                   {isExpanded && (
                     <div className="bg-muted/50 px-4 py-6 border-t animate-in fade-in slide-in-from-top-1">
                       <div
-                        className="grid grid-cols-1 gap-5"
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns:
-                            "repeat(auto-fit, minmax(200px, 1fr))",
-                        }}
+                        className={cn(
+                          "grid gap-6",
+                          "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+                        )}
                       >
                         {detailGroups.map((group, gIdx) => (
                           <Details

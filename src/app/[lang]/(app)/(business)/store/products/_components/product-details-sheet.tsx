@@ -3,7 +3,6 @@
 import { ImageCropModal } from "@/components/image-crop-modal";
 import { ImageUploader } from "@/components/image-uploader";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -21,21 +20,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
-import { useProgressStore } from "@/hooks/use-progress-store";
 import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 import { formatMoneyDisplay } from "@/lib/money";
 import { CurrencyField } from "@/pos/components/currency-field";
-import { useCreateProduct } from "@/pos/hooks/use-create-product";
 import { Product } from "@/pos/hooks/use-products";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { z } from "zod";
+import { useUpdateProduct } from "@/pos/hooks/use-update-product";
+import { toast } from "sonner";
 
 export function ProductDetailsSheet({
   children,
@@ -53,12 +49,14 @@ export function ProductDetailsSheet({
   const { t } = useTranslation("store-products");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [showPrice2, setShowPrice2] = useState(false);
   const [showPrice3, setShowPrice3] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
+  const { updateProduct, isUpdating } = useUpdateProduct();
+  const [loading, setLoading] = useState(false);
+  const [imageWasRemoved, setImageWasRemoved] = useState(false);
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -66,8 +64,8 @@ export function ProductDetailsSheet({
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
     price: z.union([z.number(), z.string()]),
-    price_2: z.union([z.number(), z.string()]).optional(),
-    price_3: z.union([z.number(), z.string()]).optional(),
+    price_2: z.union([z.number(), z.string()]).nullable(),
+    price_3: z.union([z.number(), z.string()]).nullable(),
     cost_price: z.union([z.number(), z.string()]).optional(),
     tax: z.union([z.number(), z.string()]).optional(),
     image: z.any().optional(),
@@ -80,10 +78,10 @@ export function ProductDetailsSheet({
     defaultValues: {
       name: "",
       price: 0,
-      price_2: undefined,
-      price_3: undefined,
-      sku: undefined,
-      barcode: undefined,
+      price_2: null,
+      price_3: null,
+      sku: "",
+      barcode: "",
       cost_price: 0,
       tax: 0,
       has_expiration: false,
@@ -139,51 +137,76 @@ export function ProductDetailsSheet({
   const price3 = toNumberOrNull(price3Raw);
 
   function removePrice2() {
-    form.setValue("price_2", "");
-    form.setValue("price_3", "");
+    form.setValue("price_2", null);
+    form.setValue("price_3", null);
     setShowPrice3(false);
     setShowPrice2(false);
   }
 
   function removePrice3() {
-    form.setValue("price_3", "");
+    form.setValue("price_3", null);
     setShowPrice3(false);
   }
 
   async function onSubmit(values: ProductFormValues) {
+    if (!product) return;
+
     setLoading(true);
-    console.log(values);
+
+    onClose();
+
+    const result = await updateProduct(
+      product.id,
+      values,
+      imageFile,
+      imageWasRemoved,
+    );
+
+    if (result.success) {
+      toast.success("Producto actualizado");
+    } else {
+      console.log(result.error);
+      toast.error(`Error: ${result.error}`);
+    }
+
+    form.reset();
     setLoading(false);
   }
 
   useEffect(() => {
     if (product && isOpen) {
-      const initialImageUrl = product.image_url || null; // Asegúrate de que este sea el nombre correcto en tu objeto product
+      const initialImageUrl = product.image_url || null;
 
       form.reset({
-        // ... tus otros campos
         image: initialImageUrl,
       });
 
-      // ¡ESTO ES LO QUE FALTA!
       setImagePreview(initialImageUrl);
     }
   }, [product, isOpen, form]);
 
   useEffect(() => {
+    console.log(product);
     if (product && isOpen) {
       form.reset({
         name: product.name,
         sku: product.sku || undefined,
         barcode: product.barcode || undefined,
         price: product.price,
-        price_2: product.secondary_price || undefined,
-        price_3: product.tertiary_price || undefined,
+        price_2: product.secondary_price,
+        price_3: product.tertiary_price,
         cost_price: product.cost_price || undefined,
         tax: product.tax,
         has_expiration: product.has_expiration,
         image: product.image_url,
       });
+    }
+
+    if (product?.secondary_price) {
+      setShowPrice2(true);
+    }
+    if (product?.tertiary_price) {
+      setShowPrice3(true);
     }
   }, [product, isOpen, form]);
 
@@ -239,12 +262,14 @@ export function ProductDetailsSheet({
                           onRemove={() => {
                             setImageFile(null);
                             setImagePreview(null);
+                            setImageWasRemoved(true);
                           }}
                           onFileSelect={(file) => {
                             if (!file) return;
                             const url = URL.createObjectURL(file);
                             setRawImage(url);
                             setCropOpen(true);
+                            setImageWasRemoved(false);
                           }}
                         />
                       </div>
@@ -332,7 +357,10 @@ export function ProductDetailsSheet({
                       type="button"
                       variant="outline"
                       className="w-full"
-                      onClick={() => setShowPrice2(true)}
+                      onClick={() => {
+                        setShowPrice2(true);
+                        form.setValue("price_2", 0);
+                      }}
                     >
                       + {t("create.fields.add_second_price")}
                     </Button>
@@ -372,7 +400,10 @@ export function ProductDetailsSheet({
                           type="button"
                           variant="ghost"
                           className="w-full"
-                          onClick={() => setShowPrice3(true)}
+                          onClick={() => {
+                            setShowPrice3(true);
+                            form.setValue("price_3", 0);
+                          }}
                         >
                           + {t("create.fields.add_third_price")}
                         </Button>
@@ -503,7 +534,12 @@ export function ProductDetailsSheet({
                 </section>
 
                 <div className="flex w-full justify-between gap-5">
-                  <Button type="button" variant="secondary" disabled={loading}>
+                  <Button
+                    onClick={onClose}
+                    type="button"
+                    variant="secondary"
+                    disabled={loading}
+                  >
                     Cerrar
                   </Button>
                   <Button type="submit" disabled={loading}>

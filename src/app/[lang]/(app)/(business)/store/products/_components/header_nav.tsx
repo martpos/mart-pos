@@ -2,15 +2,27 @@
 
 import POSNav from "@/pos/components/pos-nav";
 import POSHeader from "@pos/components/pos-header";
+import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
-import { useQueryState } from "nuqs";
+import ProductSheet from "./create-product-modal";
 
 export function HeaderNav() {
-  const [, setIsCreate] = useQueryState("create");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  const openCreateProduct = () => {
+    setIsCreateModalOpen(true);
+  };
 
   return (
     <div className="sticky top-0 z-30">
+      <ProductSheet
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        storeCountry="CO"
+      >
+        <span className="hidden" />
+      </ProductSheet>
       <POSHeader
         buttons={[
           {
@@ -18,7 +30,7 @@ export function HeaderNav() {
             icon: "IconPlus",
             isPrimary: true,
             separatorBefore: true,
-            onClick: () => setIsCreate("true"),
+            onClick: () => openCreateProduct(),
           },
           {
             title: "Ir a Vender",

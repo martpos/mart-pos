@@ -1,0 +1,159 @@
+"use server";
+
+import { createServer } from "@/lib/supabase/server";
+
+interface UpdateProductProps {
+  store_id: string;
+  image_file: File | null;
+  id: string;
+  name: string;
+  sku?: string;
+  price?: number;
+  secondary_price?: number;
+  tertiary_price?: number;
+  cost_price?: number;
+  barcode?: string;
+  tax?: number;
+}
+
+const defaultValues: UpdateProductProps = {
+  image_file: null,
+  store_id: "",
+  id: "",
+  name: "",
+  barcode: undefined,
+  cost_price: 0,
+  price: 0,
+  secondary_price: 0,
+  tertiary_price: 0,
+  sku: undefined,
+  tax: 0,
+};
+
+export const updateProductAction = async (
+  product: UpdateProductProps = defaultValues,
+) => {
+  const supabase = await createServer();
+
+  const { error: updateProductError, data: updateProductData } =
+    await supabase.rpc("edit_product", {
+      p_product_id: product.id,
+      p_name: product.name,
+      p_sku: product.sku || null,
+      p_price: product.price,
+      p_secondary_price: product.secondary_price,
+      p_tertiary_price: product.tertiary_price,
+      p_cost_price: product.cost_price,
+      p_tax: product.tax ?? 0,
+      p_barcode: product.barcode || null,
+    });
+
+  console.log(updateProductError, updateProductData);
+
+  if (updateProductError) {
+    return {
+      data: updateProductData,
+      error: updateProductError,
+    };
+  }
+
+  const imageFile = product.image_file;
+
+  if (imageFile) {
+    const ext = imageFile.name.split(".").pop();
+    const path = `${product.store_id}/${product.id}/main.${ext}`;
+
+    const { error: uploadImageError } = await supabase.storage
+      .from("product-images")
+      .upload(path, imageFile, {
+        upsert: true,
+        contentType: imageFile.type,
+      });
+
+    if (uploadImageError) {
+      return {
+        error: uploadImageError,
+        data: updateProductData,
+      };
+    }
+
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+
+    const bustedUrl = `${data.publicUrl}?v=${Date.now()}`;
+
+    const { error: ErrorSetImage } = await supabase.rpc("set_product_image", {
+      p_product_id: product.id,
+      p_image_url: bustedUrl,
+    });
+
+    if (ErrorSetImage) {
+      return {
+        error: ErrorSetImage,
+        data: updateProductData,
+      };
+    }
+
+    return {
+      data: updateProductData,
+      error: null,
+    };
+  }
+
+  return {
+    error: updateProductError,
+    data: updateProductData,
+  };
+};
+
+export const removeImageProductAction = async ({
+  image_url,
+  product_id,
+}: {
+  image_url: string | null;
+  product_id: string;
+}) => {
+  const supabase = await createServer();
+
+  if (!image_url) return;
+
+  try {
+    const path = image_url
+      .split("/storage/v1/object/public/product-images/")[1]
+      .split("?")[0];
+
+    const { error: deleteImageError, data: deleteImageData } =
+      await supabase.storage.from("product-images").remove([path]);
+
+    if (deleteImageError) {
+      return {
+        error: deleteImageError,
+        data: deleteImageData,
+      };
+    }
+
+    const { error: setImageError, data: setImageData } = await supabase.rpc(
+      "set_product_image",
+      {
+        p_product_id: product_id,
+        p_image_url: null,
+      },
+    );
+
+    if (setImageError) {
+      return {
+        error: setImageError,
+        data: setImageData,
+      };
+    }
+
+    return {
+      error: null,
+      data: setImageData,
+    };
+  } catch (error) {
+    return {
+      data: null,
+      error,
+    };
+  }
+};

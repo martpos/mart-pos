@@ -101,17 +101,24 @@ export const useProductsStore = create<ProductsState>()(
         get().searchProducts();
       },
 
-      updateProductAfterSync: (tempId, realProduct) => {
-        const { [tempId]: _, ...remainingErrors } = get().syncErrors;
-        const updatedAll = get().allProducts.map((p) =>
-          p.id === tempId ? realProduct : p,
-        );
+      updateProductAfterSync: (id, realProduct) => {
+        set((state) => {
+          const { [id]: _, ...remainingErrors } = state.syncErrors || {};
 
-        set({
-          allProducts: updatedAll,
-          syncErrors: remainingErrors,
+          const updatedAll = state.allProducts.map((p) =>
+            p.id === id ? { ...p, ...realProduct } : p,
+          );
+
+          const updatedPaginated = state.paginatedProducts.map((p) =>
+            p.id === id ? { ...p, ...realProduct } : p,
+          );
+
+          return {
+            allProducts: updatedAll,
+            paginatedProducts: updatedPaginated,
+            syncErrors: remainingErrors,
+          };
         });
-        get().searchProducts();
       },
 
       searchProducts: async () => {

@@ -144,7 +144,7 @@ export default async function RootLayout({
       <body
         className={cn(
           GeistSans.className,
-          "min-h-screen antialiased w-full mx-auto scroll-smooth"
+          "min-h-screen antialiased w-full mx-auto scroll-smooth",
         )}
       >
         <TranslationsProvider
@@ -165,7 +165,7 @@ export default async function RootLayout({
                 </TourProvider>
               </NuqsAdapter>
             </StrictMode>
-            <Toaster richColors position="top-right" />
+            <Toaster position="top-right" />
           </ThemeProvider>
         </TranslationsProvider>
       </body>

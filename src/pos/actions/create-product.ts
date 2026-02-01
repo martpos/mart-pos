@@ -51,10 +51,6 @@ export const createProductAction = async (
     },
   );
 
-  console.log(product);
-
-  console.log(newProductError);
-
   const newProduct = newProducts ? newProducts[0] : null;
 
   const productId = newProduct?.id;
