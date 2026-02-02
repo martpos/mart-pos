@@ -159,8 +159,7 @@ export default function ProductSheet({
 
   async function onSubmit(values: ProductFormValues) {
     setLoading(true);
-
-    console.log(values);
+    onClose();
 
     const result = await createProduct(values, imageFile);
 
@@ -168,7 +167,6 @@ export default function ProductSheet({
       setImageFile(null);
       setImagePreview(null);
       form.reset();
-      onClose();
       toast.success(t("create.messages.success"));
     } else {
       toast.error(t("create.messages.unexpected"));

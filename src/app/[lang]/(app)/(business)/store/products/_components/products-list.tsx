@@ -35,6 +35,9 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { ProductDetailsSheet } from "./product-details-sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
+import { ToggleStatusModal } from "./toggle-status-modal";
+import { AddStockSheet } from "./add-stock-modal";
 
 export default function ProductsList() {
   const {
@@ -52,20 +55,21 @@ export default function ProductsList() {
   } = useProductsStore();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [productToToggle, setProductToToggle] = useState<Product | null>(null);
+  const [productToAddStock, setProductToAddStock] = useState<Product | null>(
+    null,
+  );
+
+  const { toggleStatus, isPending } = useToggleProductStatus();
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const fetchProducts = useProductsStore((state) => state.fetchProducts);
   const isMobile = useIsMobile();
-
   const paginatedProducts = useProductsStore(
     (state) => state.paginatedProducts,
   );
-
   const { performSync } = useCreateProduct();
-
   const activeStoreId = useStore((state) => state.activeStore?.id);
-  const currentPage = Math.floor(offset / limit) + 1;
-  const totalPages = Math.ceil(totalCount / limit) || 1;
 
   const productsWithErrors = useMemo(() => {
     return allProducts.filter(
@@ -79,6 +83,40 @@ export default function ProductsList() {
     );
   }, [paginatedProducts, syncErrors]);
 
+  const currentPage = Math.floor(offset / limit) + 1;
+  const totalPages = Math.ceil(totalCount / limit) || 1;
+
+  const isNavigating =
+    isLoading &&
+    (paginatedProducts.length === 0 || lastParams?.page !== currentPage);
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
+
+  const openDetails = (product: Product) => {
+    setSelectedProduct(product);
+    setIsSheetOpen(true);
+  };
+
+  const calculateFinalPrice = (price: number, tax: number) =>
+    price + price * (tax / 100);
+
+  const handleToggleClick = (product: Product) => {
+    if (product.status === "active") {
+      setProductToToggle(product);
+    } else {
+      toggleStatus(product.id, product.status);
+    }
+  };
+
+  const confirmToggle = () => {
+    if (productToToggle) {
+      toggleStatus(productToToggle.id, productToToggle.status);
+      setProductToToggle(null);
+    }
+  };
+
   useEffect(() => {
     if (activeStoreId && _hasHydrated) {
       searchProducts();
@@ -86,14 +124,6 @@ export default function ProductsList() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStoreId, fetchProducts, _hasHydrated, offset, search, status]);
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-  };
-
-  const isNavigating =
-    isLoading &&
-    (paginatedProducts.length === 0 || lastParams?.page !== currentPage);
 
   if (!_hasHydrated || isNavigating) {
     return <GenericListSkeleton rows={limit} />;
@@ -143,16 +173,19 @@ export default function ProductsList() {
     );
   }
 
-  const openDetails = (product: Product) => {
-    setSelectedProduct(product);
-    setIsSheetOpen(true);
-  };
-
-  const calculateFinalPrice = (price: number, tax: number) =>
-    price + price * (tax / 100);
-
   return (
     <div className="flex flex-col gap-8">
+      <ToggleStatusModal
+        product={productToToggle}
+        onClose={() => setProductToToggle(null)}
+        onConfirm={confirmToggle}
+        isPending={isPending}
+      />
+      <AddStockSheet
+        product={productToAddStock}
+        isOpen={!!productToAddStock}
+        onClose={() => setProductToAddStock(null)}
+      />
       <ProductDetailsSheet
         storeCountry="CO"
         product={selectedProduct}
@@ -244,7 +277,7 @@ export default function ProductsList() {
               icon: () => (
                 <IconPackageImport className="size-4 text-blue-500" />
               ),
-              onClick: (p) => console.log("Aumentar stock de:", p.name),
+              onClick: (p) => setProductToAddStock(p),
             },
             {
               label: () => "Quitar Stock",
@@ -265,7 +298,7 @@ export default function ProductsList() {
                   )}
                 />
               ),
-              onClick: (p) => console.log("Cambiando estado de:", p.id),
+              onClick: (p) => handleToggleClick(p),
             },
           ]}
           mainInfo={{

@@ -157,3 +157,83 @@ export const removeImageProductAction = async ({
     };
   }
 };
+
+export const toggleProductStatus = async ({
+  is_active,
+  product_id,
+}: {
+  product_id: string;
+  is_active: boolean;
+}) => {
+  const supabase = await createServer();
+
+  const { error, data } = await supabase.rpc("toggle_product_status", {
+    p_product_id: product_id,
+    p_active: !is_active,
+  });
+
+  return {
+    error,
+    data,
+  };
+};
+
+interface AddStockProps {
+  product_id: string;
+  store_id: string;
+  qty: number;
+  cost: number;
+  has_expiration: boolean;
+  expiration_date?: string | null;
+}
+
+export const addStockAction = async ({
+  product_id,
+  store_id,
+  qty,
+  cost,
+  has_expiration,
+  expiration_date,
+}: AddStockProps) => {
+  const supabase = await createServer();
+
+  if (qty <= 0) {
+    return { error: { message: "La cantidad debe ser mayor a 0" } };
+  }
+
+  if (has_expiration && !expiration_date) {
+    return {
+      error: {
+        message: "La fecha de vencimiento es obligatoria para este producto",
+      },
+    };
+  }
+
+  try {
+    const { error, data } = has_expiration
+      ? await supabase.rpc("add_stock_with_expiration", {
+          p_store: store_id,
+          p_product: product_id,
+          p_qty: qty,
+          p_expiration_date: expiration_date,
+          p_cost: cost,
+        })
+      : await supabase.rpc("add_stock", {
+          p_store: store_id,
+          p_product: product_id,
+          p_qty: qty,
+          p_cost: cost,
+        });
+
+    if (error) {
+      return { error, data: null };
+    }
+
+    return { error: null, data };
+  } catch (err: any) {
+    return {
+      error: { message: err.message || "Error inesperado al agregar stock" },
+      data: null,
+    };
+  }
+};
