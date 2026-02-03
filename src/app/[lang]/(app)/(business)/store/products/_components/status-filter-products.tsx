@@ -12,7 +12,7 @@ import { useProductsStore } from "@/pos/hooks/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function StatusFilter() {
-  const { status, setStatus, fetchProducts } = useProductsStore();
+  const { status, setStatus } = useProductsStore();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -21,9 +21,7 @@ export function StatusFilter() {
 
   const handleChange = (value: string) => {
     setStatus(value);
-    fetchProducts(true);
   };
-
   if (!mounted) {
     return <Skeleton className="h-10 w-full rounded-md" />;
   }

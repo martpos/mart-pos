@@ -237,3 +237,75 @@ export const addStockAction = async ({
     };
   }
 };
+
+interface RemoveStockProductProps {
+  store_id: string;
+  product_id: string;
+  qty: number;
+  reason: string;
+  batch_id?: string;
+}
+
+export const removeStockProductAction = async ({
+  batch_id,
+  product_id,
+  store_id,
+  qty,
+  reason,
+}: RemoveStockProductProps) => {
+  const supabase = await createServer();
+  try {
+    const { data, error } = batch_id
+      ? await supabase.rpc("remove_stock_with_exp", {
+          p_store_id: store_id,
+          p_batch_id: batch_id,
+          p_qty: Number(qty),
+          p_reason: reason,
+        })
+      : await supabase.rpc("remove_stock", {
+          p_store: store_id,
+          p_product: product_id,
+          p_qty: qty,
+          p_reason: reason,
+        });
+
+    if (error) {
+      return { error, data: null };
+    }
+
+    return { error: null, data };
+  } catch (err: any) {
+    return {
+      error: { message: err.message || "Error inesperado al quitar stock" },
+      data: null,
+    };
+  }
+};
+
+export const getBatchesWithStockProduct = async ({
+  store_id,
+  product_id,
+}: {
+  store_id: string;
+  product_id?: string;
+}) => {
+  const supabase = await createServer();
+
+  try {
+    const { data, error } = await supabase.rpc("get_batches_with_stock", {
+      p_store_id: store_id,
+      p_product_id: product_id || null,
+    });
+
+    if (error) {
+      return { error, data: null };
+    }
+
+    return { error: null, data };
+  } catch (err: any) {
+    return {
+      error: { message: err.message || "Error inesperado" },
+      data: null,
+    };
+  }
+};

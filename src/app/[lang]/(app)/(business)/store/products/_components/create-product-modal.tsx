@@ -42,7 +42,7 @@ export default function ProductSheet({
   isOpen,
   onClose,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   storeCountry: string;
   isOpen: boolean;
   onClose: () => void;

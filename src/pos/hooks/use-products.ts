@@ -74,9 +74,19 @@ export const useProductsStore = create<ProductsState>()(
       lastParams: null,
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
-      setSearch: (search) => set({ search, offset: 0 }),
-      setStatus: (status) => set({ status, offset: 0 }),
-      setPage: (page) => set({ offset: (page - 1) * get().limit }),
+      setSearch: (search) => {
+        set({ search, offset: 0 });
+        get().searchProducts();
+      },
+      setStatus: (status) => {
+        set({ status, offset: 0 });
+        get().searchProducts();
+      },
+
+      setPage: (page) => {
+        set({ offset: (page - 1) * get().limit });
+        get().searchProducts();
+      },
 
       setSyncError: (tempId, error) =>
         set((state) => ({
@@ -122,8 +132,10 @@ export const useProductsStore = create<ProductsState>()(
       },
 
       searchProducts: async () => {
-        const { allProducts, search, status, limit, offset } = get();
+        const { allProducts, search, status, limit } = get();
         const activeStoreId = useStore.getState().activeStore?.id;
+
+        console.log(allProducts.length);
 
         const localResults = allProducts.filter((p) => {
           const matchesSearch =
@@ -138,7 +150,7 @@ export const useProductsStore = create<ProductsState>()(
         });
 
         set({
-          paginatedProducts: localResults.slice(offset, offset + limit),
+          paginatedProducts: localResults.slice(0, limit),
           totalCount:
             localResults.length > 0 ? localResults.length : get().totalCount,
         });
@@ -148,8 +160,15 @@ export const useProductsStore = create<ProductsState>()(
         const activeStoreId = useStore.getState().activeStore?.id;
         if (!activeStoreId) return;
 
-        const { lastStoreId, allProducts } = get();
-        const { offset, limit, search, status, lastParams } = get();
+        const {
+          lastStoreId,
+          allProducts,
+          offset,
+          limit,
+          search,
+          status,
+          lastParams,
+        } = get();
         const currentPage = Math.floor(offset / limit) + 1;
 
         const isNavigating =
@@ -158,7 +177,11 @@ export const useProductsStore = create<ProductsState>()(
           lastParams.search !== search ||
           lastParams.status !== status;
 
-        if (isNavigating) {
+        if (
+          isNavigating ||
+          lastStoreId !== activeStoreId ||
+          allProducts.length === 0
+        ) {
           set({ isLoading: true });
         }
 
@@ -168,14 +191,10 @@ export const useProductsStore = create<ProductsState>()(
             paginatedProducts: [],
             totalCount: 0,
             lastStoreId: activeStoreId,
-            isLoading: true,
           });
-        } else if (allProducts.length === 0) {
-          set({ isLoading: true });
         }
 
         try {
-          const { status, limit, offset, search } = get();
           const response = await getProductsAction(
             activeStoreId,
             search,
@@ -187,31 +206,37 @@ export const useProductsStore = create<ProductsState>()(
           if (response.error) throw response.error;
           const fetchedProducts: Product[] = response.data || [];
 
-          const tempProducts = get().allProducts.filter((p) =>
-            p.id.startsWith("temp-"),
-          );
-          const allProductsMap = new Map(tempProducts.map((p) => [p.id, p]));
-          fetchedProducts.forEach((p) => allProductsMap.set(p.id, p));
+          set((state) => {
+            const allProductsMap = new Map(
+              state.allProducts.map((p) => [p.id, p]),
+            );
 
-          const updatedAll = Array.from(allProductsMap.values())
-            .sort(
-              (a, b) =>
-                new Date(b.created_at).getTime() -
-                new Date(a.created_at).getTime(),
-            )
-            .slice(0, 1000);
+            fetchedProducts.forEach((p) => allProductsMap.set(p.id, p));
 
-          set({
-            allProducts: updatedAll,
-            paginatedProducts:
-              fetchedProducts.length > 0
-                ? fetchedProducts
-                : get().paginatedProducts,
-            totalCount: fetchedProducts[0]?.total_count || updatedAll.length,
-            isLoading: false,
-            lastFetched: Date.now(),
-            lastStoreId: activeStoreId,
-            lastParams: { page: currentPage, search, status },
+            state.allProducts
+              .filter((p) => p.id.startsWith("temp-"))
+              .forEach((p) => allProductsMap.set(p.id, p));
+
+            const updatedAll = Array.from(allProductsMap.values())
+              .sort(
+                (a, b) =>
+                  new Date(b.created_at).getTime() -
+                  new Date(a.created_at).getTime(),
+              )
+              .slice(0, 2000);
+
+            return {
+              allProducts: updatedAll,
+              paginatedProducts:
+                fetchedProducts.length > 0
+                  ? fetchedProducts
+                  : state.paginatedProducts,
+              totalCount: fetchedProducts[0]?.total_count || state.totalCount,
+              isLoading: false,
+              lastFetched: Date.now(),
+              lastStoreId: activeStoreId,
+              lastParams: { page: currentPage, search, status },
+            };
           });
         } catch (error) {
           console.error("Error fetching products:", error);

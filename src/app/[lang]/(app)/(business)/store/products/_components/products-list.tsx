@@ -38,6 +38,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
 import { ToggleStatusModal } from "./toggle-status-modal";
 import { AddStockSheet } from "./add-stock-modal";
+import { RemoveStockSheet } from "./remove-stock-sheet";
 
 export default function ProductsList() {
   const {
@@ -59,6 +60,8 @@ export default function ProductsList() {
   const [productToAddStock, setProductToAddStock] = useState<Product | null>(
     null,
   );
+  const [productToRemoveStock, setProductToRemoveStock] =
+    useState<Product | null>(null);
 
   const { toggleStatus, isPending } = useToggleProductStatus();
   const syncErrors = useProductsStore((s) => s.syncErrors);
@@ -181,6 +184,11 @@ export default function ProductsList() {
         onConfirm={confirmToggle}
         isPending={isPending}
       />
+      <RemoveStockSheet
+        product={productToRemoveStock}
+        isOpen={!!productToRemoveStock}
+        onClose={() => setProductToRemoveStock(null)}
+      />
       <AddStockSheet
         product={productToAddStock}
         isOpen={!!productToAddStock}
@@ -284,7 +292,7 @@ export default function ProductsList() {
               icon: () => (
                 <IconPackageExport className="size-4 text-orange-500" />
               ),
-              onClick: (p) => console.log("Disminuir stock de:", p.name),
+              onClick: (p) => setProductToRemoveStock(p), // <--- Cambia el console.log por esto
             },
             {
               label: (p) => (p.status === "active" ? "Desactivar" : "Activar"),

@@ -32,10 +32,10 @@ import {
   IconReceipt,
   IconSettings,
   IconShoppingCart,
-  IconSmartHome,
   IconTruck,
   IconUsers,
   IconUserSquare,
+  IconBuildingStore,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -108,7 +108,7 @@ const navMain: NavMain = [
 
   {
     title: "Stores",
-    icon: IconSmartHome,
+    icon: IconBuildingStore,
     url: "/store/dashboard",
     contextHeader: {
       type: "switch",
@@ -120,7 +120,7 @@ const navMain: NavMain = [
           id: "store_a",
           name: "Mi Negocio",
           plan: "Jefferson Lopez",
-          logo: IconSmartHome,
+          logo: IconBuildingStore,
         },
       ],
       actions: [

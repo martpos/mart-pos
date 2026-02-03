@@ -20,9 +20,7 @@ export function HeaderNav() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         storeCountry="CO"
-      >
-        <span className="hidden" />
-      </ProductSheet>
+      />
       <POSHeader
         buttons={[
           {
