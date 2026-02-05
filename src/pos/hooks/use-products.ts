@@ -44,7 +44,6 @@ interface ProductsState {
   offset: number;
   lastStoreId: string | null;
 
-  // Acciones
   setHasHydrated: (state: boolean) => void;
   setSearch: (search: string) => void;
   setStatus: (status: string) => void;
@@ -52,8 +51,6 @@ interface ProductsState {
   fetchProducts: (forceRefresh?: boolean) => Promise<void>;
   searchProducts: () => Promise<void>;
   clearCache: () => Promise<void>;
-
-  // Sincronización y CRUD
   addProduct: (product: Product) => void;
   removeProduct: (id: string) => void;
   setSyncError: (tempId: string, error: string | null) => void;
@@ -186,11 +183,30 @@ export const useProductsStore = create<ProductsState>()(
           const fetchedProducts: Product[] = response.data || [];
           const total = fetchedProducts[0]?.total_count || 0;
 
+          // ... dentro de fetchProducts, después del getProductsAction
+
           set((state) => {
-            // Unificar con productos temporales (temp-) que no se han subido
+            // 1. Mantener productos temporales
             const tempProducts = state.allProducts.filter((p) =>
               p.id.startsWith("temp-"),
             );
+
+            const fetchedIds = new Set(fetchedProducts.map((p) => p.id));
+            const otherProducts = state.allProducts.filter(
+              (p) => !fetchedIds.has(p.id) && !p.id.startsWith("temp-"),
+            );
+
+            const updatedAllProducts = [
+              ...tempProducts,
+              ...otherProducts,
+              ...fetchedProducts,
+            ]
+              .sort(
+                (a, b) =>
+                  new Date(b.created_at).getTime() -
+                  new Date(a.created_at).getTime(),
+              )
+              .slice(0, 2000);
 
             return {
               isLoading: false,
@@ -201,7 +217,7 @@ export const useProductsStore = create<ProductsState>()(
                 ...state.paginationCache,
                 [queryKey]: { data: fetchedProducts, total },
               },
-              allProducts: [...tempProducts, ...fetchedProducts].slice(0, 2000),
+              allProducts: updatedAllProducts,
             };
           });
         } catch (error) {

@@ -1,138 +1,201 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { updateSaleStatusSecureAction } from "@/pos/actions/get-sales-history";
 import GenericExpandableList from "@/pos/components/expandable-list";
-import { IconCreditCard, IconCash, IconUserCircle } from "@tabler/icons-react";
-
-// 1. Interface basada en tus campos
-interface PaymentRecord {
-  id: string;
-  date: Date;
-  employee: string;
-  paymentMethod: "Efectivo" | "Tarjeta";
-  subtotal: number;
-  discount: number;
-  tax: number;
-  total: number;
-  status: "Completado" | "Pendiente" | "Cancelado";
-}
-
-const paymentData: PaymentRecord[] = [
-  {
-    id: "PAY-101",
-    date: new Date("2024-03-25"),
-    employee: "Juan Pérez",
-    paymentMethod: "Tarjeta",
-    subtotal: 1200.0,
-    discount: 50.0,
-    tax: 184.0,
-    total: 1334.0,
-    status: "Completado",
-  },
-  {
-    id: "PAY-102",
-    date: new Date("2024-03-26"),
-    employee: "Maria García",
-    paymentMethod: "Efectivo",
-    subtotal: 800.0,
-    discount: 0,
-    tax: 128.0,
-    total: 928.0,
-    status: "Pendiente",
-  },
-];
+import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
+import PaginationTable from "@/pos/components/pagination-table";
+import {
+  useSalesFilters,
+  useSalesHistory,
+} from "@/pos/hooks/use-sales-history";
+import { useStore } from "@/pos/hooks/use-stores";
+import {
+  IconCash,
+  IconCreditCard,
+  IconRotateClockwise,
+  IconUserCircle,
+  IconX,
+} from "@tabler/icons-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function PaymentsPage() {
+  const [page, setPage] = useState(1);
+  const activeStore = useStore((state) => state.activeStore);
+  const { status, employee_id, sale_id } = useSalesFilters();
+
+  const { data, isLoading, isFetching, refetch } = useSalesHistory({
+    storeId: activeStore?.id || "",
+    status,
+    employee_id,
+    sale_id,
+    page,
+    limit: 20,
+  });
+
+  const handleUpdateStatus = async (
+    saleId: string,
+    cash_register_id: string,
+    newStatus: "returned" | "canceled",
+  ) => {
+    const promise = updateSaleStatusSecureAction({
+      store_id: activeStore?.id || "",
+      sale_id: saleId,
+      new_status: newStatus,
+      cash_register_id: cash_register_id,
+      pin: null,
+    });
+
+    toast.promise(promise, {
+      loading: "Actualizando estado...",
+      success: "Venta actualizada correctamente",
+      error: (err) => `Error: ${err}`,
+    });
+  };
+
+  if (isLoading && !data) return <GenericListSkeleton rows={10} />;
+
+  const sales = data || [];
+  const totalCount = sales[0]?.total_count || 0;
+  const totalPages = Math.ceil(totalCount / 20) || 1;
+
   return (
     <div className="p-4 flex h-full flex-col w-full gap-4">
-      <GenericExpandableList<PaymentRecord>
-        items={paymentData}
-        identifier={(item) => item.id}
-        mainInfo={{
-          title: (item) => item.employee,
-          subtitle: (item) => `ID: ${item.id}`,
-          mobileSubtitle: (item) => `Total: $${item.total.toLocaleString()}`,
-          showImageContainer: false,
-          fallbackIcon: (
-            <IconUserCircle className="size-5 text-muted-foreground" />
-          ),
-        }}
-        columns={[
-          {
-            label: "Método",
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                {item.paymentMethod === "Efectivo" ? (
-                  <IconCash className="size-4!" />
-                ) : (
-                  <IconCreditCard className="size-4!" />
-                )}
-                <span>{item.paymentMethod}</span>
-              </div>
+      <div
+        className={cn(
+          "transition-opacity duration-200",
+          isFetching ? "opacity-50 pointer-events-none" : "opacity-100",
+        )}
+      >
+        <GenericExpandableList
+          items={sales}
+          identifier={(item) => item.sale_id}
+          mainInfo={{
+            title: (item) => item.employee_name || "Cajero",
+            subtitle: (item) => `Venta: #${item.sale_id.slice(0, 8)}`,
+            mobileSubtitle: (item) => `Total: $${item.total.toLocaleString()}`,
+            showImageContainer: false,
+            fallbackIcon: (
+              <IconUserCircle className="size-5 text-muted-foreground" />
             ),
-          },
-          {
-            label: "Fecha",
-            render: (item) => item.date.toLocaleDateString(),
-          },
-          {
-            label: "Total Pago",
-            render: (item) => (
-              <span className="font-bold text-primary">
-                $
-                {item.total.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                })}
-              </span>
-            ),
-          },
-        ]}
-        detailGroups={[
-          {
-            items: [
-              {
-                label: "Subtotal",
-                render: (item) => `$${item.subtotal.toFixed(2)}`,
+          }}
+          actions={[
+            {
+              label: () => "Reembolsar Venta",
+              icon: () => <IconRotateClockwise className="size-4" />,
+              onClick: (item) => {
+                handleUpdateStatus(
+                  item.sale_id,
+                  item.cash_register_id,
+                  "returned",
+                );
+                refetch();
               },
-              {
-                label: "Descuento Aplicado",
-                render: (item) => (
-                  <span className={item.discount > 0 ? "text-red-500" : ""}>
-                    -${item.discount.toFixed(2)}
-                  </span>
-                ),
+            },
+            {
+              label: () => "Anular Venta",
+              icon: () => <IconX className="size-4" />,
+              onClick: (item) => {
+                handleUpdateStatus(
+                  item.sale_id,
+                  item.cash_register_id,
+                  "canceled",
+                );
+                refetch();
               },
-              {
-                label: "Impuestos (IVA)",
-                render: (item) => `$${item.tax.toFixed(2)}`,
-              },
-            ],
-          },
-          {
-            // Grupo 2: Detalles de Transacción
-            items: [
-              { label: "Empleado", render: (item) => item.employee },
-              { label: "Referencia de Pago", render: (item) => item.id },
-              { label: "Estado de Cuenta", render: (item) => item.status },
-            ],
-          },
-        ]}
-        statusBadge={(item) => {
-          const variants: Record<
-            string,
-            "default" | "outline" | "destructive"
-          > = {
-            Completado: "outline",
-            Pendiente: "default",
-            Cancelado: "destructive",
-          };
-          return (
-            <Badge variant={variants[item.status] || "default"}>
-              {item.status}
-            </Badge>
-          );
-        }}
-      />
+              variant: "destructive",
+            },
+          ]}
+          columns={[
+            {
+              label: "Método",
+              render: (item) => (
+                <div className="flex items-center gap-2">
+                  {item.payment_method === "cash" ? (
+                    <IconCash className="size-4 text-green-600" />
+                  ) : (
+                    <IconCreditCard className="size-4 text-blue-600" />
+                  )}
+                  <span className="capitalize">{item.payment_method}</span>
+                </div>
+              ),
+            },
+            {
+              label: "Fecha",
+              render: (item) =>
+                new Date(item.created_at).toLocaleString([], {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                }),
+            },
+            {
+              label: "Total",
+              render: (item) => (
+                <span className="font-bold text-primary">
+                  ${item.total.toLocaleString()}
+                </span>
+              ),
+            },
+          ]}
+          detailGroups={[
+            {
+              items: [
+                {
+                  label: "Subtotal",
+                  render: (item) => `$${item.subtotal.toLocaleString()}`,
+                },
+                {
+                  label: "Impuestos",
+                  render: (item) => `$${item.tax.toLocaleString()}`,
+                },
+                {
+                  label: "Descuento",
+                  render: (item) => (
+                    <span className={item.discount > 0 ? "text-red-500" : ""}>
+                      -${item.discount.toLocaleString()}
+                    </span>
+                  ),
+                },
+              ],
+            },
+            {
+              items: [
+                { label: "Caja", render: (item) => item.cash_register_name },
+                { label: "ID Transacción", render: (item) => item.sale_id },
+                {
+                  label: "Estado",
+                  render: (item) => item.status.toUpperCase(),
+                },
+              ],
+            },
+          ]}
+          statusBadge={(item) => {
+            const statusMap: Record<string, { label: string; variant: any }> = {
+              completed: { label: "Completado", variant: "outline" },
+              returned: { label: "Devuelto", variant: "default" },
+              canceled: { label: "Anulado", variant: "destructive" },
+            };
+            const config = statusMap[item.status] || {
+              label: item.status,
+              variant: "default",
+            };
+            return <Badge variant={config.variant}>{config.label}</Badge>;
+          }}
+        />
+      </div>
+
+      {totalPages > 1 && (
+        <div className="mt-auto py-4">
+          <PaginationTable
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            isLoading={isFetching}
+          />
+        </div>
+      )}
     </div>
   );
 }

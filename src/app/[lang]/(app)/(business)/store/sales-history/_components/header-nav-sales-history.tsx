@@ -1,29 +1,31 @@
 "use client";
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import POSNav from "@/pos/components/pos-nav";
 import POSHeader from "@pos/components/pos-header";
-import { IconSearch } from "@tabler/icons-react";
-import DatePickerRangeSalesHistory from "./date-picker-range";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useSalesFilters } from "@/pos/hooks/use-sales-history";
+import { IconFilter } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 
 export function HeaderNavSalesHistory() {
+  const router = useRouter();
+  const { status, setFilter } = useSalesFilters();
+
   return (
     <div className="sticky top-0 z-30">
       <POSHeader
         buttons={[
           {
-            title: "Create Product",
-            icon: "IconPlus",
-            isPrimary: true,
-            separatorBefore: true,
-          },
-          {
-            title: "Go to sell",
+            title: "Ir a vender",
             icon: "IconShoppingCart",
+            isPrimary: true,
+            onClick: () => router.push("/pos/sell"),
           },
         ]}
       />
@@ -31,52 +33,27 @@ export function HeaderNavSalesHistory() {
       <POSNav
         items={[
           {
-            id: "product-search",
+            id: "select-status",
             type: "slot",
             region: "left",
             order: 1,
-            grow: true,
+            grow: false,
             component: (
-              <InputGroup className="h-10">
-                <InputGroupInput placeholder="Search products..." />
-                <InputGroupAddon align="inline-end">
-                  <IconSearch className="size-4 opacity-60" />
-                </InputGroupAddon>
-              </InputGroup>
+              <Select
+                value={status}
+                onValueChange={(value) => setFilter("status", value)}
+              >
+                <SelectTrigger className="h-10! w-full">
+                  <SelectValue placeholder="Estado de venta" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las ventas</SelectItem>
+                  <SelectItem value="completed">Completadas</SelectItem>
+                  <SelectItem value="returned">Devoluciones</SelectItem>
+                  <SelectItem value="canceled">Anuladas</SelectItem>
+                </SelectContent>
+              </Select>
             ),
-          },
-          {
-            id: "product-search-type",
-            type: "select",
-            region: "left",
-            order: 2,
-            defaultValue: "default_search",
-            options: [
-              { value: "product_id", label: "Product ID" },
-              { value: "employee_id", label: "Employee ID" },
-              { value: "default_search", label: "Default Search" },
-            ],
-          },
-          {
-            id: "product-search",
-            type: "slot",
-            region: "left",
-            order: 3,
-            grow: true,
-            component: <DatePickerRangeSalesHistory />,
-          },
-          {
-            id: "filter-type",
-            type: "select",
-            region: "right",
-            order: 4,
-            defaultValue: "all",
-            options: [
-              { value: "all", label: "All" },
-              { value: "entry", label: "Entry" },
-              { value: "exit", label: "Exit" },
-              { value: "adjustment", label: "Adjustment" },
-            ],
           },
         ]}
       />

@@ -53,6 +53,8 @@ export default function ProductsList() {
     allProducts,
     paginatedProducts,
     fetchProducts,
+    lastStoreId,
+    setSearch,
   } = useProductsStore();
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -70,7 +72,6 @@ export default function ProductsList() {
   const { performSync } = useCreateProduct();
   const activeStoreId = useStore((state) => state.activeStore?.id);
 
-  // Filtros de UI
   const productsWithErrors = useMemo(() => {
     return allProducts.filter(
       (p) => p.id.startsWith("temp-") && syncErrors[p.id],
@@ -87,10 +88,21 @@ export default function ProductsList() {
   const totalPages = Math.ceil(totalCount / limit) || 1;
 
   useEffect(() => {
+    if (_hasHydrated && activeStoreId !== lastStoreId) {
+      setPage(1);
+      setSearch("");
+    }
+  }, [activeStoreId, _hasHydrated]);
+
+  useEffect(() => {
     if (activeStoreId && _hasHydrated) {
       searchProducts();
     }
   }, [activeStoreId, _hasHydrated, offset, search, status, searchProducts]);
+
+  useEffect(() => {
+    fetchProducts(true);
+  }, []);
 
   const openDetails = (product: Product) => {
     setSelectedProduct(product);

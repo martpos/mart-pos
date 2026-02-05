@@ -1,15 +1,33 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { PostgrestError } from "@supabase/supabase-js";
 import { cache } from "react";
+
+interface SaleItem {
+  id: string;
+  sale_id: string;
+  store_id: string;
+  cash_register_id: string;
+  cash_register_name: string;
+  created_at: string;
+  employee_name: string;
+  payment_method: string;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  status: string;
+  total_count: number;
+}
 
 interface GetSalesHistoryProps {
   store_id: string;
   startDate: string | null;
   endDate: string | null;
   status: string | null;
-  employee_id: string | null;
-  sale_id: string | null;
+  employee_id?: string | null;
+  sale_id?: string | null;
   limit: number;
   offset: number;
 }
@@ -22,7 +40,10 @@ export const getSalesHistoryAction = cache(
     sale_id,
     status,
     store_id,
-  }: GetSalesHistoryProps) => {
+  }: GetSalesHistoryProps): Promise<{
+    error: PostgrestError | null;
+    data: SaleItem[] | null;
+  }> => {
     const supabase = await createServer();
 
     const rpcParams = {
@@ -42,11 +63,9 @@ export const getSalesHistoryAction = cache(
         rpcParams,
       );
 
-      console.log("data", data);
-
       if (error) {
         console.error("RPC Error (get_sales_history):", error);
-        return { error: error.message, data: [] };
+        return { error: error, data: [] };
       }
 
       return {
@@ -55,7 +74,48 @@ export const getSalesHistoryAction = cache(
       };
     } catch (err) {
       console.error("Server Action Error:", err);
-      return { error: "Failed to fetch sales history", data: [] };
+      return { error: err as any, data: [] };
     }
   },
 );
+
+interface updateSaleStatusSecureProps {
+  store_id: string;
+  sale_id: string;
+  new_status: "returned" | "canceled";
+  cash_register_id: string;
+  pin: number | null;
+}
+
+export const updateSaleStatusSecureAction = async ({
+  cash_register_id,
+  new_status,
+  pin,
+  sale_id,
+  store_id,
+}: updateSaleStatusSecureProps) => {
+  const supabase = await createServer();
+
+  try {
+    const { error, data } = await supabase.rpc("update_sale_status_secure", {
+      p_store_id: store_id,
+      p_sale_id: sale_id,
+      p_new_status: new_status,
+      p_cash_register_id: cash_register_id,
+      p_pin: pin,
+    });
+
+    if (error) {
+      console.error("RPC Error (update_sale_status_secure):", error);
+      return { error: error.message, data: [] };
+    }
+
+    return {
+      error: null,
+      data: data || [],
+    };
+  } catch (err) {
+    console.error("Server Action Error:", err);
+    return { error: "Failed to fetch update_sale_status_secure", data: [] };
+  }
+};
