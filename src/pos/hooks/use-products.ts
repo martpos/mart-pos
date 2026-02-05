@@ -135,8 +135,6 @@ export const useProductsStore = create<ProductsState>()(
         const { allProducts, search, status, limit } = get();
         const activeStoreId = useStore.getState().activeStore?.id;
 
-        console.log(allProducts.length);
-
         const localResults = allProducts.filter((p) => {
           const matchesSearch =
             p.name.toLowerCase().includes(search.toLowerCase()) ||

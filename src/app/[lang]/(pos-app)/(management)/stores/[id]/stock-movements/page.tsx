@@ -39,6 +39,8 @@ export default async function StockPage({
     p_offset: offset,
   });
 
+  console.log(data);
+
   if (error) {
     return (
       <div className="p-6 text-center text-red-600">

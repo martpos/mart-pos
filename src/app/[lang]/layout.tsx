@@ -19,6 +19,7 @@ import { Toaster } from "sonner";
 import { TourProvider } from "@/components/tour";
 import "../globals.css";
 import PageTracker from "@/providers/page-tracker";
+import { QueryProvider } from "@/providers/query-provider";
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -161,7 +162,7 @@ export default async function RootLayout({
               <NuqsAdapter>
                 <TourProvider>
                   <PageTracker />
-                  {children}
+                  <QueryProvider>{children}</QueryProvider>
                 </TourProvider>
               </NuqsAdapter>
             </StrictMode>

@@ -1,62 +1,150 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import GenericExpandableList from "@/pos/components/expandable-list";
+import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
+import PaginationTable from "@/pos/components/pagination-table";
+import { useStore } from "@/pos/hooks/use-stores";
+import {
+  useStockFilters,
+  useStockMovements,
+} from "@/pos/hooks/use-stock-movements";
 import {
   IconPackage,
   IconTrendingUp,
   IconTrendingDown,
+  IconAdjustments,
+  IconSearchOff,
+  IconFilterOff,
+  IconHistoryOff,
+  IconPlus,
 } from "@tabler/icons-react";
 
-// 1. Definición de la Interface
-interface InventoryAdjustment {
-  id: string;
-  date: Date;
-  type: "addition" | "subtraction";
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitCost: number;
-  reason: string;
-  user: string;
-}
-
-// 2. Datos de ejemplo
-const inventoryData: InventoryAdjustment[] = [
-  {
-    id: "ADJ-001",
-    date: new Date("2024-03-20T10:30:00"),
-    type: "addition",
-    productId: "PROD-789",
-    productName: "Coca Cola 600ml",
-    quantity: 24,
-    unitCost: 1.25,
-    reason: "Entrada por devolución de proveedor",
-    user: "Carlos Admin",
-  },
-  {
-    id: "ADJ-002",
-    date: new Date("2024-03-21T14:15:00"),
-    type: "subtraction",
-    productId: "PROD-456",
-    productName: "Papas Fritas Natu",
-    quantity: 5,
-    unitCost: 0.85,
-    reason: "Producto vencido / Merma",
-    user: "Ana Supervisor",
-  },
-];
-
 export default function InventoryAdjustmentsPage() {
+  const [page, setPage] = useState(1);
+  const [mounted, setMounted] = useState(false);
+
+  const activeStoreId = useStore((state) => state.activeStore?.id);
+  const { type, search, setFilter } = useStockFilters();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [type, search]);
+
+  const { data, isLoading, isError, isFetching, isPlaceholderData } =
+    useStockMovements({
+      storeId: activeStoreId || "",
+      type: type,
+      page: page,
+      limit: 20,
+    });
+
+  if (!mounted || isLoading || !activeStoreId) {
+    return (
+      <div className="p-4 flex h-full flex-col w-full gap-4">
+        <GenericListSkeleton rows={10} />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-destructive">
+        <IconHistoryOff className="size-12 mb-2 opacity-20" />
+        <p>Error al cargar el historial de stock.</p>
+      </div>
+    );
+  }
+
+  const movements = data || [];
+  const totalCount = movements[0]?.total_count || 0;
+  const totalPages = Math.ceil(totalCount / 20) || 1;
+
+  // 3. El Empty solo se muestra cuando el servidor confirma que NO hay datos (isFetching false)
+  const showEmpty = movements.length === 0 && !isFetching && !isPlaceholderData;
+
+  if (showEmpty) {
+    const isSearching = search && search.trim() !== "";
+    const isFiltered = type !== "all";
+
+    return (
+      <div className="p-4 flex h-full flex-col w-full gap-4">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia>
+              {isSearching ? (
+                <IconSearchOff className="size-12 text-muted-foreground/50" />
+              ) : isFiltered ? (
+                <IconFilterOff className="size-12 text-muted-foreground/50" />
+              ) : (
+                <IconHistoryOff className="size-12 text-muted-foreground/50" />
+              )}
+            </EmptyMedia>
+            <EmptyTitle>
+              {isSearching
+                ? "Sin coincidencias"
+                : isFiltered
+                  ? `Sin movimientos tipo "${type}"`
+                  : "No hay actividad"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {isSearching
+                ? `No encontramos movimientos que coincidan con "${search}".`
+                : isFiltered
+                  ? `No se registraron movimientos de tipo ${type} en este periodo.`
+                  : "Esta tienda aún no tiene registros de entradas o salidas de inventario."}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            {isSearching || isFiltered ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFilter("type", "all");
+                  setFilter("search", "");
+                }}
+              >
+                Limpiar filtros
+              </Button>
+            ) : (
+              <Button variant="outline" className="gap-2">
+                <IconPlus className="size-4" /> Registrar primer ajuste
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
+      </div>
+    );
+  }
+
   return (
-    <div className="p-4 flex h-full flex-col w-full gap-4">
-      <GenericExpandableList<InventoryAdjustment>
-        items={inventoryData}
+    <div
+      className={cn(
+        "p-4 flex h-full flex-col w-full gap-4 transition-opacity duration-200",
+        isFetching ? "opacity-60 pointer-events-none" : "opacity-100",
+      )}
+    >
+      <GenericExpandableList
+        items={movements}
         identifier={(item) => item.id}
         mainInfo={{
-          title: (item) => item.productName,
-          subtitle: (item) => `ID: ${item.productId}`,
+          title: (item) => `Movimiento de Inventario`,
+          subtitle: (item) => `Producto ID: ${item.product_id.slice(0, 8)}...`,
           mobileSubtitle: (item) => item.reason,
           showImageContainer: false,
           fallbackIcon: (
@@ -69,68 +157,94 @@ export default function InventoryAdjustmentsPage() {
             render: (item) => (
               <div
                 className={cn(
-                  "font-bold",
-                  item.type === "addition" ? "text-green-600" : "text-red-600",
+                  ["in", "addition"].includes(item.type)
+                    ? "text-green-600"
+                    : "text-red-600",
                 )}
               >
-                {item.type === "addition" ? "+" : "-"}
+                {["in", "addition"].includes(item.type) ? "+" : "-"}
                 {item.quantity}
               </div>
             ),
           },
           {
-            label: "Costo Unit.",
-            render: (item) => `$${item.unitCost.toFixed(2)}`,
+            label: "Tipo",
+            render: (item) => (
+              <span className="text-sm text-muted-foreground capitalize">
+                {item.type}
+              </span>
+            ),
           },
           {
             label: "Fecha",
-            render: (item) => item.date.toLocaleDateString(),
+            render: (item) => new Date(item.created_at).toLocaleDateString(),
           },
         ]}
         detailGroups={[
           {
-            // Grupo 1: Información del Movimiento
-            items: [
-              { label: "Motivo del Ajuste", render: (item) => item.reason },
-              { label: "ID de Transacción", render: (item) => item.id },
-            ],
-          },
-          {
-            // Grupo 2: Análisis Financiero
             items: [
               {
-                label: "Total Impacto",
+                label: "Motivo del Ajuste",
+                render: (item) => item.reason || "Sin motivo",
+              },
+              {
+                label: "Referencia",
                 render: (item) =>
-                  `$${(item.quantity * item.unitCost).toFixed(2)}`,
+                  item.ref_table
+                    ? `${item.ref_table} (${item.ref_id?.slice(0, 8)})`
+                    : "N/A",
               },
-              { label: "Registrado por", render: (item) => item.user },
             ],
           },
           {
-            // Grupo 3: Auditoría
             items: [
               {
-                label: "Hora exacta",
-                render: (item) => item.date.toLocaleTimeString(),
+                label: "Registrado por",
+                render: (item) => item.created_by.slice(0, 8),
               },
-              { label: "SKU / Código", render: (item) => item.productId },
+              {
+                label: "Fecha y Hora",
+                render: (item) => new Date(item.created_at).toLocaleString(),
+              },
             ],
           },
         ]}
-        statusBadge={(item) => (
-          <Badge
-            variant={item.type === "addition" ? "default" : "destructive"}
-            className="capitalize"
-          >
-            {item.type === "addition" ? (
-              <IconTrendingUp className="size-3 mr-1" />
-            ) : (
-              <IconTrendingDown className="size-3 mr-1" />
-            )}
-            {item.type === "addition" ? "Entrada" : "Salida"}
-          </Badge>
-        )}
+        statusBadge={(item) => {
+          const isPositive = ["in", "addition"].includes(item.type);
+          const isAdjustment = item.type === "adjust";
+
+          return (
+            <Badge
+              variant={
+                isPositive
+                  ? "default"
+                  : isAdjustment
+                    ? "outline"
+                    : "destructive"
+              }
+              className="capitalize"
+            >
+              {isPositive ? (
+                <IconTrendingUp className="size-3 mr-1" />
+              ) : isAdjustment ? (
+                <IconAdjustments className="size-3 mr-1" />
+              ) : (
+                <IconTrendingDown className="size-3 mr-1" />
+              )}
+              {item.type}
+            </Badge>
+          );
+        }}
       />
+
+      <div className="mt-auto py-4">
+        <PaginationTable
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          isLoading={isFetching}
+        />
+      </div>
     </div>
   );
 }
