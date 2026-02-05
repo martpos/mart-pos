@@ -72,7 +72,7 @@ export default function GenericExpandableList<T>({
   columns,
   detailGroups,
   statusBadge,
-  actions = [],
+  actions = undefined,
   actionsLabel = "Acciones",
 }: GenericExpandableListProps<T>) {
   const [expandedId, setExpandedId] = useState<string | null>(
@@ -90,41 +90,43 @@ export default function GenericExpandableList<T>({
     setTimeout(() => setCopiedText(null), 2000);
   };
 
-  const ActionsDropdown = ({ item }: { item: T }) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 lg:h-10 lg:w-10"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <IconDots className="size-4!" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>{actionsLabel}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {actions.map((action, idx) => (
-          <DropdownMenuItem
-            key={idx}
-            onClick={(e) => {
-              e.stopPropagation();
-              action.onClick(item);
-            }}
-            className={cn(
-              "flex items-center gap-2 cursor-pointer h-8",
-              action.variant === "destructive" &&
-                "text-destructive focus:bg-destructive/10 focus:text-destructive",
-            )}
+  const ActionsDropdown = ({ item }: { item: T }) => {
+    return actions !== undefined ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 lg:h-10 lg:w-10"
+            onClick={(e) => e.stopPropagation()}
           >
-            {action.icon && <span>{action.icon(item)}</span>}
-            {action.label(item)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+            <IconDots className="size-4!" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuLabel>{actionsLabel}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {actions?.map((action, idx) => (
+            <DropdownMenuItem
+              key={idx}
+              onClick={(e) => {
+                e.stopPropagation();
+                action.onClick(item);
+              }}
+              className={cn(
+                "flex items-center gap-2 cursor-pointer h-8",
+                action.variant === "destructive" &&
+                  "text-destructive focus:bg-destructive/10 focus:text-destructive",
+              )}
+            >
+              {action.icon && <span>{action.icon(item)}</span>}
+              {action.label(item)}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+  };
 
   return (
     <TooltipProvider>
@@ -182,13 +184,13 @@ export default function GenericExpandableList<T>({
                         </div>
                       </div>
 
-                      {/* Botón Dots Mobile */}
-                      <div className="md:hidden flex items-center">
-                        <ActionsDropdown item={item} />
-                      </div>
+                      {actions && (
+                        <div className="md:hidden flex items-center">
+                          <ActionsDropdown item={item} />
+                        </div>
+                      )}
                     </div>
 
-                    {/* Columnas Dinámicas */}
                     {columns.map((col, idx) => {
                       const content = col.render(item);
                       const textToCopy =
@@ -257,24 +259,25 @@ export default function GenericExpandableList<T>({
                   )}
                 </div>
               </ContextMenuTrigger>
-
               {/* 3. Contenido del Context Menu (Clic derecho) */}
-              <ContextMenuContent className="w-48">
-                {actions.map((action, idx) => (
-                  <ContextMenuItem
-                    key={idx}
-                    onClick={() => action.onClick(item)}
-                    className={cn(
-                      "flex items-center gap-2 cursor-pointer h-8",
-                      action.variant === "destructive" &&
-                        "text-destructive focus:bg-destructive/10 focus:text-destructive",
-                    )}
-                  >
-                    {action.icon && <span>{action.icon(item)}</span>}
-                    {action.label(item)}
-                  </ContextMenuItem>
-                ))}
-              </ContextMenuContent>
+              {actions && (
+                <ContextMenuContent className="w-48">
+                  {actions.map((action, idx) => (
+                    <ContextMenuItem
+                      key={idx}
+                      onClick={() => action.onClick(item)}
+                      className={cn(
+                        "flex items-center gap-2 cursor-pointer h-8",
+                        action.variant === "destructive" &&
+                          "text-destructive focus:bg-destructive/10 focus:text-destructive",
+                      )}
+                    >
+                      {action.icon && <span>{action.icon(item)}</span>}
+                      {action.label(item)}
+                    </ContextMenuItem>
+                  ))}
+                </ContextMenuContent>
+              )}
             </ContextMenu>
           );
         })}
