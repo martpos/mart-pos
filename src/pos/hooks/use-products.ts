@@ -1,6 +1,6 @@
 "use client";
 
-import { del, get, set } from "idb-keyval";
+import { del, get, set as idbSet } from "idb-keyval";
 import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { getProductsAction } from "../actions/get-products";
@@ -32,6 +32,7 @@ export interface Product {
 interface ProductsState {
   paginatedProducts: Product[];
   allProducts: Product[];
+  paginationCache: Record<string, { data: Product[]; total: number }>;
   isLoading: boolean;
   syncErrors: Record<string, string | null>;
   lastFetched: number | null;
@@ -42,14 +43,17 @@ interface ProductsState {
   limit: number;
   offset: number;
   lastStoreId: string | null;
-  lastParams: { page: number; search: string; status: string } | null;
+
+  // Acciones
   setHasHydrated: (state: boolean) => void;
   setSearch: (search: string) => void;
   setStatus: (status: string) => void;
   setPage: (page: number) => void;
   fetchProducts: (forceRefresh?: boolean) => Promise<void>;
-  clearCache: () => Promise<void>;
   searchProducts: () => Promise<void>;
+  clearCache: () => Promise<void>;
+
+  // Sincronización y CRUD
   addProduct: (product: Product) => void;
   removeProduct: (id: string) => void;
   setSyncError: (tempId: string, error: string | null) => void;
@@ -61,6 +65,7 @@ export const useProductsStore = create<ProductsState>()(
     (set, get) => ({
       paginatedProducts: [],
       allProducts: [],
+      paginationCache: {},
       isLoading: false,
       syncErrors: {},
       lastFetched: null,
@@ -71,13 +76,14 @@ export const useProductsStore = create<ProductsState>()(
       limit: 20,
       offset: 0,
       lastStoreId: null,
-      lastParams: null,
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
+
       setSearch: (search) => {
         set({ search, offset: 0 });
         get().searchProducts();
       },
+
       setStatus: (status) => {
         set({ status, offset: 0 });
         get().searchProducts();
@@ -88,109 +94,83 @@ export const useProductsStore = create<ProductsState>()(
         get().searchProducts();
       },
 
+      // Lógica de Sincronización
       setSyncError: (tempId, error) =>
         set((state) => ({
           syncErrors: { ...state.syncErrors, [tempId]: error },
         })),
 
       addProduct: (product) => {
-        const currentAll = get().allProducts;
-        set({
-          allProducts: [product, ...currentAll].slice(0, 1000),
-        });
-        get().searchProducts();
+        set((state) => ({
+          allProducts: [product, ...state.allProducts].slice(0, 2000),
+          // Forzamos actualización visual inmediata
+          paginatedProducts: [product, ...state.paginatedProducts],
+        }));
       },
 
       removeProduct: (id) => {
-        const updatedAll = get().allProducts.filter((p) => p.id !== id);
-        const { [id]: _, ...remainingErrors } = get().syncErrors;
-        set({
-          allProducts: updatedAll,
-          syncErrors: remainingErrors,
-        });
-        get().searchProducts();
-      },
-
-      updateProductAfterSync: (id, realProduct) => {
         set((state) => {
-          const { [id]: _, ...remainingErrors } = state.syncErrors || {};
-
-          const updatedAll = state.allProducts.map((p) =>
-            p.id === id ? { ...p, ...realProduct } : p,
-          );
-
-          const updatedPaginated = state.paginatedProducts.map((p) =>
-            p.id === id ? { ...p, ...realProduct } : p,
-          );
-
+          const { [id]: _, ...remainingErrors } = state.syncErrors;
           return {
-            allProducts: updatedAll,
-            paginatedProducts: updatedPaginated,
+            allProducts: state.allProducts.filter((p) => p.id !== id),
+            paginatedProducts: state.paginatedProducts.filter(
+              (p) => p.id !== id,
+            ),
             syncErrors: remainingErrors,
           };
         });
       },
 
-      searchProducts: async () => {
-        const { allProducts, search, status, limit } = get();
-        const activeStoreId = useStore.getState().activeStore?.id;
+      updateProductAfterSync: (tempId, realProduct) => {
+        set((state) => {
+          const { [tempId]: _, ...remainingErrors } = state.syncErrors;
+          const updateFn = (p: Product) => (p.id === tempId ? realProduct : p);
 
-        const localResults = allProducts.filter((p) => {
-          const matchesSearch =
-            p.name.toLowerCase().includes(search.toLowerCase()) ||
-            p.barcode?.includes(search) ||
-            p.sku?.toLowerCase().includes(search.toLowerCase());
-
-          const matchesStatus = status === "all" || p.status === status;
-          const matchesStore = p.store_id === activeStoreId;
-
-          return matchesSearch && matchesStatus && matchesStore;
-        });
-
-        set({
-          paginatedProducts: localResults.slice(0, limit),
-          totalCount:
-            localResults.length > 0 ? localResults.length : get().totalCount,
+          return {
+            allProducts: state.allProducts.map(updateFn),
+            paginatedProducts: state.paginatedProducts.map(updateFn),
+            syncErrors: remainingErrors,
+            // Limpiamos caché de paginación para forzar refresco del servidor
+            paginationCache: {},
+          };
         });
       },
 
-      fetchProducts: async () => {
+      // Lógica Principal de Carga (Stale-While-Revalidate)
+      searchProducts: async () => {
+        await get().fetchProducts();
+      },
+
+      fetchProducts: async (forceRefresh = false) => {
         const activeStoreId = useStore.getState().activeStore?.id;
         if (!activeStoreId) return;
 
-        const {
-          lastStoreId,
-          allProducts,
-          offset,
-          limit,
-          search,
-          status,
-          lastParams,
-        } = get();
-        const currentPage = Math.floor(offset / limit) + 1;
-
-        const isNavigating =
-          !lastParams ||
-          lastParams.page !== currentPage ||
-          lastParams.search !== search ||
-          lastParams.status !== status;
-
-        if (
-          isNavigating ||
-          lastStoreId !== activeStoreId ||
-          allProducts.length === 0
-        ) {
-          set({ isLoading: true });
-        }
+        const { search, status, limit, offset, paginationCache, lastStoreId } =
+          get();
+        const page = Math.floor(offset / limit) + 1;
+        const queryKey = `${activeStoreId}-${status}-${search}-${page}`;
 
         if (lastStoreId !== activeStoreId) {
           set({
             allProducts: [],
             paginatedProducts: [],
-            totalCount: 0,
+            paginationCache: {},
             lastStoreId: activeStoreId,
+            offset: 0,
           });
         }
+
+        const cached = paginationCache[queryKey];
+        if (cached && !forceRefresh) {
+          set({
+            paginatedProducts: cached.data,
+            totalCount: cached.total,
+            isLoading: false,
+          });
+          return;
+        }
+
+        set({ isLoading: true });
 
         try {
           const response = await getProductsAction(
@@ -202,42 +182,30 @@ export const useProductsStore = create<ProductsState>()(
           );
 
           if (response.error) throw response.error;
+
           const fetchedProducts: Product[] = response.data || [];
+          const total = fetchedProducts[0]?.total_count || 0;
 
           set((state) => {
-            const allProductsMap = new Map(
-              state.allProducts.map((p) => [p.id, p]),
+            // Unificar con productos temporales (temp-) que no se han subido
+            const tempProducts = state.allProducts.filter((p) =>
+              p.id.startsWith("temp-"),
             );
 
-            fetchedProducts.forEach((p) => allProductsMap.set(p.id, p));
-
-            state.allProducts
-              .filter((p) => p.id.startsWith("temp-"))
-              .forEach((p) => allProductsMap.set(p.id, p));
-
-            const updatedAll = Array.from(allProductsMap.values())
-              .sort(
-                (a, b) =>
-                  new Date(b.created_at).getTime() -
-                  new Date(a.created_at).getTime(),
-              )
-              .slice(0, 2000);
-
             return {
-              allProducts: updatedAll,
-              paginatedProducts:
-                fetchedProducts.length > 0
-                  ? fetchedProducts
-                  : state.paginatedProducts,
-              totalCount: fetchedProducts[0]?.total_count || state.totalCount,
               isLoading: false,
+              paginatedProducts: fetchedProducts,
+              totalCount: total,
               lastFetched: Date.now(),
-              lastStoreId: activeStoreId,
-              lastParams: { page: currentPage, search, status },
+              paginationCache: {
+                ...state.paginationCache,
+                [queryKey]: { data: fetchedProducts, total },
+              },
+              allProducts: [...tempProducts, ...fetchedProducts].slice(0, 2000),
             };
           });
         } catch (error) {
-          console.error("Error fetching products:", error);
+          console.error("Fetch Products Error:", error);
           set({ isLoading: false });
         }
       },
@@ -247,6 +215,7 @@ export const useProductsStore = create<ProductsState>()(
           allProducts: [],
           paginatedProducts: [],
           totalCount: 0,
+          paginationCache: {},
           syncErrors: {},
         });
         await del("products-database");
@@ -254,19 +223,16 @@ export const useProductsStore = create<ProductsState>()(
     }),
     {
       name: "products-database",
-      version: 1,
       storage: {
         getItem: async (name) =>
           (await get<StorageValue<ProductsState>>(name)) || null,
-        setItem: async (name, value) => await set(name, value),
+        setItem: async (name, value) => await idbSet(name, value),
         removeItem: async (name) => await del(name),
       },
       partialize: (state: ProductsState) => ({
         allProducts: state.allProducts,
         syncErrors: state.syncErrors,
         lastStoreId: state.lastStoreId,
-        search: state.search,
-        status: state.status,
       }),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     },

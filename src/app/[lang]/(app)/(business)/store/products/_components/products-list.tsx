@@ -20,7 +20,6 @@ import { useCreateProduct } from "@/pos/hooks/use-create-product";
 import {
   IconCloudUpload,
   IconEdit,
-  IconEye,
   IconFilterOff,
   IconPackageExport,
   IconPackageImport,
@@ -52,8 +51,10 @@ export default function ProductsList() {
     status,
     searchProducts,
     allProducts,
-    lastParams,
+    paginatedProducts,
+    fetchProducts,
   } = useProductsStore();
+
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [productToToggle, setProductToToggle] = useState<Product | null>(null);
@@ -66,14 +67,10 @@ export default function ProductsList() {
   const { toggleStatus, isPending } = useToggleProductStatus();
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
-  const fetchProducts = useProductsStore((state) => state.fetchProducts);
-  const isMobile = useIsMobile();
-  const paginatedProducts = useProductsStore(
-    (state) => state.paginatedProducts,
-  );
   const { performSync } = useCreateProduct();
   const activeStoreId = useStore((state) => state.activeStore?.id);
 
+  // Filtros de UI
   const productsWithErrors = useMemo(() => {
     return allProducts.filter(
       (p) => p.id.startsWith("temp-") && syncErrors[p.id],
@@ -89,13 +86,11 @@ export default function ProductsList() {
   const currentPage = Math.floor(offset / limit) + 1;
   const totalPages = Math.ceil(totalCount / limit) || 1;
 
-  const isNavigating =
-    isLoading &&
-    (paginatedProducts.length === 0 || lastParams?.page !== currentPage);
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-  };
+  useEffect(() => {
+    if (activeStoreId && _hasHydrated) {
+      searchProducts();
+    }
+  }, [activeStoreId, _hasHydrated, offset, search, status, searchProducts]);
 
   const openDetails = (product: Product) => {
     setSelectedProduct(product);
@@ -105,34 +100,16 @@ export default function ProductsList() {
   const calculateFinalPrice = (price: number, tax: number) =>
     price + price * (tax / 100);
 
-  const handleToggleClick = (product: Product) => {
-    if (product.status === "active") {
-      setProductToToggle(product);
-    } else {
-      toggleStatus(product.id, product.status);
-    }
-  };
+  const showSkeleton =
+    !_hasHydrated || (isLoading && paginatedProducts.length === 0);
 
-  const confirmToggle = () => {
-    if (productToToggle) {
-      toggleStatus(productToToggle.id, productToToggle.status);
-      setProductToToggle(null);
-    }
-  };
-
-  useEffect(() => {
-    if (activeStoreId && _hasHydrated) {
-      searchProducts();
-      fetchProducts();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStoreId, fetchProducts, _hasHydrated, offset, search, status]);
-
-  if (!_hasHydrated || isNavigating) {
+  if (showSkeleton) {
     return <GenericListSkeleton rows={limit} />;
   }
 
-  if (paginatedProducts.length === 0) {
+  const showEmpty = paginatedProducts.length === 0 && !isLoading;
+
+  if (showEmpty) {
     const isFiltered = status !== "all";
     const isSearching = search.trim() !== "";
 
@@ -177,11 +154,21 @@ export default function ProductsList() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div
+      className={cn(
+        "flex flex-col gap-8 transition-opacity duration-300",
+        isLoading ? "opacity-60 pointer-events-none" : "opacity-100",
+      )}
+    >
+      {/* Modales y Sheets */}
       <ToggleStatusModal
         product={productToToggle}
         onClose={() => setProductToToggle(null)}
-        onConfirm={confirmToggle}
+        onConfirm={() => {
+          if (productToToggle)
+            toggleStatus(productToToggle.id, productToToggle.status);
+          setProductToToggle(null);
+        }}
         isPending={isPending}
       />
       <RemoveStockSheet
@@ -202,6 +189,8 @@ export default function ProductsList() {
       >
         <span className="hidden" />
       </ProductDetailsSheet>
+
+      {/* Sección de Errores de Sincronización */}
       {productsWithErrors.length > 0 && (
         <div className="flex flex-col gap-3 p-4 border-2 border-destructive/20 rounded-xl bg-destructive/5">
           <div className="flex items-center gap-2 px-1">
@@ -213,70 +202,49 @@ export default function ProductsList() {
               {productsWithErrors.length} pendiente(s)
             </Badge>
           </div>
-
           <GenericExpandableList
+            columns={[]}
+            statusBadge={() => {
+              return <div></div>;
+            }}
+            detailGroups={[]}
             items={productsWithErrors}
             identifier={(p) => p.id}
-            actionsLabel="Opciones de Error"
+            mainInfo={{
+              title: (p) => p.name,
+              subtitle: (p) => syncErrors[p.id] || "Error de red",
+              image: (p) => p.image_url,
+              fallbackIcon: <IconTag className="size-5 text-destructive/40" />,
+              mobileSubtitle(item) {
+                return "";
+              },
+            }}
             actions={[
               {
-                label: () => "Reintentar ahora",
-                icon: () => <IconRefresh className="size-4 text-blue-500" />,
+                label: () => "Reintentar",
+                icon: () => <IconRefresh className="size-4" />,
                 onClick: (p) => performSync(p.id, p.pendingPayload, null),
               },
               {
                 label: () => "Descartar",
-                icon: () => (
-                  <IconPackageOff className="size-4 text-destructive" />
-                ),
+                icon: () => <IconPackageOff className="size-4" />,
                 onClick: (p) => removeProduct(p.id),
                 variant: "destructive",
-              },
-            ]}
-            mainInfo={{
-              title: (p) => p.name,
-              subtitle: (p) => syncErrors[p.id] || "Error de red",
-              mobileSubtitle: () => "Error al crear",
-              image: (p) => p.image_url,
-              fallbackIcon: <IconTag className="size-5 text-destructive/40" />,
-            }}
-            columns={[
-              {
-                label: "Precio",
-                render: (p) => `$${(p.price || 0).toLocaleString()}`,
-              },
-              {
-                label: "Acción",
-                render: () => (
-                  <span className="text-destructive font-bold text-[10px]">
-                    REINTENTO REQUERIDO
-                  </span>
-                ),
-              },
-            ]}
-            statusBadge={() => <Badge variant="destructive">Error</Badge>}
-            detailGroups={[
-              {
-                items: [
-                  {
-                    label: "¿Que ocurrio?",
-                    render: (p) => syncErrors[p.id] || "Error de red",
-                  },
-                ],
               },
             ]}
           />
         </div>
       )}
 
+      {/* Lista Principal */}
       <div className="flex flex-col gap-4">
         <GenericExpandableList
           items={successfulProducts}
           identifier={(p) => p.id}
-          actionsLabel="Opciones de Producto"
+          actionsLabel="Opciones"
           actions={[
             {
-              label: () => "Editar producto",
+              label: () => "Editar",
               icon: () => <IconEdit className="size-4" />,
               onClick: (p) => openDetails(p),
             },
@@ -292,7 +260,7 @@ export default function ProductsList() {
               icon: () => (
                 <IconPackageExport className="size-4 text-orange-500" />
               ),
-              onClick: (p) => setProductToRemoveStock(p), // <--- Cambia el console.log por esto
+              onClick: (p) => setProductToRemoveStock(p),
             },
             {
               label: (p) => (p.status === "active" ? "Desactivar" : "Activar"),
@@ -306,12 +274,15 @@ export default function ProductsList() {
                   )}
                 />
               ),
-              onClick: (p) => handleToggleClick(p),
+              onClick: (p) =>
+                p.status === "active"
+                  ? setProductToToggle(p)
+                  : toggleStatus(p.id, p.status),
             },
           ]}
           mainInfo={{
             title: (p) => p.name,
-            subtitle: (p) => p.barcode || "Sin código de barras",
+            subtitle: (p) => p.barcode || "Sin código",
             mobileSubtitle: (p) => `$${(p.price || 0).toLocaleString()}`,
             image: (p) => p.image_url,
             fallbackIcon: (
@@ -325,61 +296,41 @@ export default function ProductsList() {
             },
             {
               label: "Stock",
-              render: (p) => {
-                const isNegative = p.on_hand < 0;
-                const isLow = p.on_hand >= 0 && p.on_hand <= 5;
-                return (
-                  <span
-                    className={cn(
-                      "rounded-full text-sm!",
-                      isNegative && "text-red-700 dark:text-red-400",
-                      isLow && "text-orange-700 dark:text-orange-300",
-                      !isNegative && !isLow && "text-primary",
-                    )}
-                  >
-                    {p.on_hand}
-                  </span>
-                );
-              },
+              render: (p) => (
+                <span
+                  className={cn(
+                    "font-medium",
+                    p.on_hand < 0
+                      ? "text-red-600"
+                      : p.on_hand <= 5
+                        ? "text-orange-600"
+                        : "text-primary",
+                  )}
+                >
+                  {p.on_hand}
+                </span>
+              ),
             },
           ]}
-          statusBadge={(p) => {
-            if (p.id.startsWith("temp-")) {
-              return (
-                <Badge
-                  variant="outline"
-                  className="animate-pulse border-orange-500 text-orange-500 gap-1"
-                >
-                  <IconCloudUpload className="size-3" /> Sincronizando...
-                </Badge>
-              );
-            }
-            return (
-              <Badge
-                variant={p.status === "active" ? "secondary" : "destructive"}
-              >
-                {p.status === "active" ? "Activo" : "Inactivo"}
-              </Badge>
-            );
-          }}
+          statusBadge={(p) => (
+            <Badge
+              variant={
+                p.id.startsWith("temp-")
+                  ? "outline"
+                  : p.status === "active"
+                    ? "secondary"
+                    : "destructive"
+              }
+              className={p.id.startsWith("temp-") ? "animate-pulse" : ""}
+            >
+              {p.id.startsWith("temp-")
+                ? "Sincronizando..."
+                : p.status === "active"
+                  ? "Activo"
+                  : "Inactivo"}
+            </Badge>
+          )}
           detailGroups={[
-            ...(isMobile
-              ? [
-                  {
-                    items: [
-                      {
-                        label: "Precio",
-                        render: (p: Product) => `$${p.price.toLocaleString()}`,
-                      },
-                      {
-                        label: "Stock",
-                        render: (p: Product) => p.on_hand.toString(),
-                      },
-                    ],
-                  },
-                ]
-              : []),
-
             {
               items: [
                 { label: "SKU", render: (p) => p.sku || "N/A" },
@@ -387,7 +338,6 @@ export default function ProductsList() {
                   label: "Categoría",
                   render: (p) => p.category_name || "Sin categoría",
                 },
-
                 {
                   label: "Costo",
                   render: (p) =>
@@ -395,43 +345,16 @@ export default function ProductsList() {
                 },
               ],
             },
-
             {
               items: [
                 {
-                  label: "Precio Final",
+                  label: "Precio Final (+Tax)",
                   render: (p) =>
                     `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}`,
                 },
                 {
-                  label: "Secondary Price",
-                  render: (p) =>
-                    p.secondary_price
-                      ? `$${p.secondary_price.toLocaleString()}`
-                      : "-",
-                },
-                {
-                  label: "Tertiary Price",
-                  render: (p) =>
-                    p.tertiary_price
-                      ? `$${p.tertiary_price.toLocaleString()}`
-                      : "-",
-                },
-              ],
-            },
-            {
-              items: [
-                {
-                  label: "Creado",
-                  render: (p) => new Date(p.created_at).toLocaleDateString(),
-                },
-                {
                   label: "Actualizado",
                   render: (p) => new Date(p.updated_at).toLocaleDateString(),
-                },
-                {
-                  label: "Status",
-                  render: (p) => p.status || "Sin categoría",
                 },
               ],
             },
@@ -444,7 +367,7 @@ export default function ProductsList() {
           <PaginationTable
             currentPage={currentPage}
             totalPages={totalPages}
-            onPageChange={handlePageChange}
+            onPageChange={(p) => setPage(p)}
             isLoading={isLoading}
           />
         </div>
