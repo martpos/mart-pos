@@ -1,0 +1,120 @@
+"use client";
+
+import { useProductsStore, Product } from "@/pos/hooks/use-products";
+import { useStore } from "@/pos/hooks/use-stores";
+import { searchProductsPOSAction } from "../actions/search-products-pos";
+
+export function useProductSearch() {
+  const { allProducts, upsertProduct } = useProductsStore();
+  const { activeStore } = useStore();
+
+  const toProduct = (remote: any): Product => ({
+    id: remote.id,
+    store_id: activeStore?.id ?? "",
+    name: remote.name ?? "",
+    sku: remote.sku ?? null,
+    barcode: remote.barcode ?? null,
+    image_url: remote.image_url ?? "",
+    price: remote.price ?? 0,
+    secondary_price: remote.secondary_price ?? null,
+    tertiary_price: remote.tertiary_price ?? null,
+    cost_price: remote.cost_price ?? null,
+    tax: remote.tax ?? 0,
+    status: remote.status ?? "active",
+    category_id: remote.category_id ?? null,
+    category_name: remote.category_name ?? null,
+    on_hand: remote.on_hand ?? 0,
+    has_expiration: remote.has_expiration ?? false,
+    created_at: remote.created_at ?? new Date().toISOString(),
+    updated_at: remote.updated_at ?? new Date().toISOString(),
+    total_count: remote.total_count ?? 0,
+  });
+
+  const scanProduct = async (value: string) => {
+    if (!activeStore?.id || !value) return null;
+
+    // 1. BUSQUEDA LOCAL (Inmediata)
+    const term = value.toLowerCase();
+    const localMatch = allProducts.find((p) => {
+      return p.barcode === value || p.sku === value;
+    });
+
+    // 2. BUSQUEDA / ACTUALIZACIÓN EN SEGUNDO PLANO
+    // No usamos 'await' aquí para no bloquear la UI si ya tenemos localMatch
+    const backgroundSync = async () => {
+      try {
+        const { data, error } = await searchProductsPOSAction(
+          activeStore.id,
+          "scan",
+          value,
+        );
+
+        if (error) return null;
+
+        if (data && data.length > 0) {
+          const remoteProduct = toProduct(data[0]);
+          upsertProduct(remoteProduct);
+          return remoteProduct;
+        }
+      } catch (err) {
+        console.error("Error en sincronización de producto:", err);
+      }
+      return null;
+    };
+
+    // Si lo tenemos localmente, lo devolvemos ya, pero disparamos el sync
+    if (localMatch) {
+      backgroundSync();
+      return localMatch;
+    }
+
+    // Si no está local, esperamos la respuesta del servidor
+    return await backgroundSync();
+  };
+
+  const searchProducts = async (
+    value: string,
+    onUpdate?: (results: Product[]) => void,
+  ) => {
+    if (!activeStore?.id || !value) return [];
+
+    const term = value.toLowerCase();
+    const localResults = allProducts.filter((p) => {
+      return (
+        p.name.toLowerCase().includes(term) ||
+        p.barcode?.includes(term) ||
+        p.sku?.includes(term)
+      );
+    });
+
+    const backgroundSync = async () => {
+      try {
+        const { data, error } = await searchProductsPOSAction(
+          activeStore.id,
+          "search",
+          value,
+        );
+
+        if (error) return [];
+
+        const remoteResults = (data || []).map(toProduct);
+        remoteResults.forEach(upsertProduct);
+        return remoteResults;
+      } catch (err) {
+        console.error("Error en sincronización de productos:", err);
+        return [];
+      }
+    };
+
+    if (localResults.length > 0) {
+      backgroundSync().then((remote) => {
+        if (remote.length > 0) onUpdate?.(remote);
+      });
+      return localResults;
+    }
+
+    return await backgroundSync();
+  };
+
+  return { searchProducts, scanProduct };
+}

@@ -43,7 +43,7 @@ export default async function PageCheckoutSelectCashRegister({
 
   const { data, error } = await supabase.rpc(
     "get_store_cash_registers_context",
-    { p_store_id: store_id }
+    { p_store_id: store_id },
   );
 
   if (error) {

@@ -25,7 +25,7 @@ import {
 import clsx from "clsx";
 import { IconCreditCard } from "@tabler/icons-react";
 import * as React from "react";
-import { useCartStore } from "../../../../../hooks/use-cart-checkout";
+import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { useClientReady } from "../../../../../hooks/useClientReady";
 import { CartItemCard } from "./cart-item-card";
 import { CartItemCardCompact } from "./cart-item-card-compact";

@@ -19,12 +19,11 @@ export function HeaderNavStock() {
       <POSHeader
         buttons={[
           {
-            title: "Create Product",
-            icon: "IconPlus",
+            title: "Ir a Vender",
+            icon: "IconShoppingCart",
+            href: "/sell",
             isPrimary: true,
-            separatorBefore: true,
           },
-          { title: "Go to sell", icon: "IconShoppingCart" },
         ]}
       />
 

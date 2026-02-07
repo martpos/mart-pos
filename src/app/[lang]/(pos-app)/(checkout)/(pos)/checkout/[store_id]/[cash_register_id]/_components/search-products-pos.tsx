@@ -1,6 +1,6 @@
 "use client";
 
-import { useCartStore } from "@/app/[lang]/(pos-app)/(checkout)/hooks/use-cart-checkout";
+import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,6 +106,8 @@ export default function SearchProductos({
         p_mode: mode,
       });
 
+      console.log(data);
+
       if (error) {
         console.log("❌ Error al buscar productos:", error);
         setProducts([]);
@@ -116,12 +118,12 @@ export default function SearchProductos({
       setIsLoading(false);
       setHasSearched(true);
     },
-    [storeId, mode, scanValue, searchValue, supabase]
+    [storeId, mode, scanValue, searchValue, supabase],
   );
 
   const [animateCount, setAnimateCount] = useState(false);
   const prevTotalRef = useRef(
-    items.reduce((sum, item) => sum + item.quantity, 0)
+    items.reduce((sum, item) => sum + item.quantity, 0),
   );
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);

@@ -52,6 +52,7 @@ interface ProductsState {
   searchProducts: () => Promise<void>;
   clearCache: () => Promise<void>;
   addProduct: (product: Product) => void;
+  upsertProduct: (product: Product) => void;
   removeProduct: (id: string) => void;
   setSyncError: (tempId: string, error: string | null) => void;
   updateProductAfterSync: (tempId: string, realProduct: Product) => void;
@@ -103,6 +104,28 @@ export const useProductsStore = create<ProductsState>()(
           // Forzamos actualización visual inmediata
           paginatedProducts: [product, ...state.paginatedProducts],
         }));
+      },
+
+      upsertProduct: (product) => {
+        set((state) => {
+          const existsInAll = state.allProducts.some((p) => p.id === product.id);
+          const existsInPage = state.paginatedProducts.some(
+            (p) => p.id === product.id,
+          );
+
+          return {
+            allProducts: existsInAll
+              ? state.allProducts.map((p) =>
+                  p.id === product.id ? { ...p, ...product } : p,
+                )
+              : [product, ...state.allProducts].slice(0, 2000),
+            paginatedProducts: existsInPage
+              ? state.paginatedProducts.map((p) =>
+                  p.id === product.id ? { ...p, ...product } : p,
+                )
+              : state.paginatedProducts,
+          };
+        });
       },
 
       removeProduct: (id) => {

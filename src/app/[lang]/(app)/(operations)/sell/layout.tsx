@@ -1,14 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,61 +13,207 @@ import {
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCurrentLocale } from "next-i18n-router/client";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+
+// Icons & Utils
 import i18nConfig from "@/i18n-config";
 import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
 import {
   IconBarcode,
+  IconBuildingStore,
   IconCashRegister,
   IconChevronLeft,
   IconSearch,
-  IconSelector,
   IconSlash,
   IconSmartHome,
   IconX,
 } from "@tabler/icons-react";
-import { useCurrentLocale } from "next-i18n-router/client";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+
+// Hooks & Stores
+import { useCartStore } from "@/pos/hooks/use-cart-checkout";
+import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
+import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
+import { CloseCashSessionModal } from "./_components/close-cash-session-modal";
+import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
+import { useProductSearch } from "@/pos/hooks/use-product-search";
+import { Product, useProductsStore } from "@/pos/hooks/use-products";
+import { useStore } from "@/pos/hooks/use-stores";
 import { SidebarRight } from "./_components/pos-sidebar-right";
 
-const dataDropdown = {
-  name: "Mi Negocio",
-  cash_register: "Caja Principal",
-  items: [
-    { name: "Cash Register 1", id: "register_1" },
-    { name: "Cash Register 2", id: "register_2" },
-  ],
-};
-
 export default function Layout({ children }: { children?: React.ReactNode }) {
-  const [activeRegister, setActiveRegister] = useState(dataDropdown.items[0]);
-  const [openModal, setOpenModal] = useState(false);
-  const { push } = useRouter();
+  // Local State
+  const [openCloseCash, setOpenCloseCash] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const [scanValue, setScanValue] = useState("");
+  const [searchMode, setSearchMode] = useState<"search" | "scan">("search");
+  const lastScannedRef = useRef<string>("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
+  const [hasMounted, setHasMounted] = useState(false);
+
   const lang = useCurrentLocale(i18nConfig);
+
+  // Store Hooks
+  const { activeStore, stores, setActiveStore, _hasHydrated } = useStore();
+  const { selectedRegister, setRegister } = useCashRegisterStore();
+  const { addItem } = useCartStore();
+  const { searchProducts, scanProduct } = useProductSearch();
+  const { allProducts } = useProductsStore();
+  const {
+    status: cashSessionStatus,
+    sessionId,
+    refresh: refreshCashSession,
+    isLoading: cashSessionLoading,
+  } = usePOSCashSession(activeStore?.id, selectedRegister?.id);
+
+  const { data: registers, isLoading: loadingRegisters } = useCashRegisters(
+    activeStore?.id,
+  );
+
+  const isLoadingLayout = !_hasHydrated || !activeStore;
+  const sessionCache = useCashRegisterStore((state) => {
+    if (!activeStore || !selectedRegister) return null;
+    return (
+      state.sessionsByKey[`${activeStore.id}:${selectedRegister.id}`] ?? null
+    );
+  });
+  const cachedOpen =
+    sessionCache?.status === "open" && !!sessionCache.sessionId;
+  const cachedClosed = sessionCache?.status === "closed";
+  const isSessionOpen = cachedOpen || cashSessionStatus === "open";
+  const badgeState = cachedOpen
+    ? "open"
+    : cachedClosed
+      ? "closed"
+      : cashSessionLoading || cashSessionStatus === "unknown"
+        ? "verifying"
+        : cashSessionStatus;
+
+  // Estado de session se maneja en useCashRegisterStore dentro del hook de cash session.
+
+  const {
+    isSearching,
+    setSearchQuery,
+    setIsSearching,
+    setSearchResults,
+    setSearchMode: setSearchModeStore,
+  } = usePOSSearchStore();
+
+  useEffect(() => {
+    setSearchModeStore(searchMode);
+  }, [searchMode, setSearchModeStore]);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const toCartItem = (product: Product) => ({
+    id: product.id,
+    name: product.name,
+    sku: product.sku ?? "",
+    price: product.price,
+    tax: product.tax,
+    barcode: product.barcode ?? "",
+    category: product.category_name ?? "",
+    quantity: 1,
+    on_hand: product.on_hand,
+    secondary_price: product.secondary_price ?? null,
+    tertiary_price: product.tertiary_price ?? null,
+    image_url: product.image_url ?? null,
+    expiration_date: "",
+    has_expiration: product.has_expiration ?? false,
+  });
+
+  const handleSearch = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const value = searchValue.trim();
+    if (!value || !selectedRegister || !isSessionOpen) return;
+
+    setIsSearching(true);
+    setSearchQuery(value);
+    try {
+      const localResults = await searchProducts(value, setSearchResults);
+      setSearchResults(localResults);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleScan = async (value: string) => {
+    if (!value || !selectedRegister || !isSessionOpen) return;
+    if (lastScannedRef.current === value) {
+      setScanValue("");
+      lastScannedRef.current = "";
+      return;
+    }
+    lastScannedRef.current = value;
+
+    setIsSearching(true);
+    try {
+      const product = await scanProduct(value);
+      if (product) {
+        addItem(selectedRegister.id, toCartItem(product));
+        setSearchResults([]);
+        setSearchQuery("");
+        setSearchValue("");
+        setScanValue("");
+        lastScannedRef.current = "";
+        setHighlightItemId(product.id);
+        window.setTimeout(() => setHighlightItemId(null), 700);
+        inputRef.current?.focus();
+      } else {
+        setSearchQuery(value);
+        setSearchResults([]);
+        toast.error("Producto no encontrado");
+        setScanValue("");
+        lastScannedRef.current = "";
+        inputRef.current?.focus();
+      }
+    } finally {
+      setIsSearching(false);
+      inputRef.current?.focus();
+    }
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchValue("");
+    setScanValue("");
+    lastScannedRef.current = "";
+    inputRef.current?.focus();
+  };
 
   return (
     <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "450px",
-        } as React.CSSProperties
-      }
+      style={{ "--sidebar-width": "450px" } as React.CSSProperties}
       open={false}
     >
       <SidebarInset className="flex flex-col h-[100vh] overflow-hidden">
         <div className="sticky top-0 z-30 bg-background">
+          {/* TOP BAR: Stores & Employee */}
           <div className="h-14 gap-1 flex justify-between items-center p-3">
-            <div className="flex items-center gap-[2px] border-b border-transparent">
-              <div className="flex max-md:gap-1!">
+            <div className="flex items-center gap-[2px]">
+              <div className="flex">
                 <Image
-                  src={"/logo-light.svg"}
+                  src="/logo-light.svg"
                   alt="Logo"
                   width={33}
                   height={33}
@@ -84,153 +223,305 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               <span>
                 <IconSlash className="size-5! text-muted-foreground/20" />
               </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    size="lg"
-                    variant="ghost"
-                    className="w-fit  p-1! flex items-center gap-3 text-left"
-                  >
-                    {/* Icon */}
-                    <div
-                      className={cn(
-                        "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
-                        bgGradient[dataDropdown.name[0].toLowerCase()] ??
-                          bgGradient.default,
+
+              {hasMounted ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="lg"
+                      variant="ghost"
+                      className="w-fit p-1! flex items-center gap-3 text-left"
+                      disabled={isLoadingLayout}
+                    >
+                      {isLoadingLayout ? (
+                        <Skeleton className="size-8 rounded-md" />
+                      ) : (
+                        <div
+                          className={cn(
+                            "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0 overflow-hidden",
+                            !activeStore?.logo_url &&
+                              (bgGradient[
+                                activeStore?.name?.[0].toLowerCase()
+                              ] ??
+                                bgGradient.default),
+                          )}
+                        >
+                          {activeStore?.logo_url ? (
+                            <Image
+                              src={activeStore.logo_url}
+                              alt="Logo"
+                              width={32}
+                              height={32}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <IconSmartHome className="size-3! fill-white text-white" />
+                          )}
+                        </div>
                       )}
-                    >
-                      <IconSmartHome className="size-3! fill-white text-white" />
-                    </div>
-
-                    {/* Text */}
-                    <div className="flex-1 leading-tight">
-                      <div className="text-sm font-medium truncate">
-                        {dataDropdown.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground truncate">
-                        {activeRegister.name}
-                      </div>
-                    </div>
-
-                    <IconSelector className="size-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                  className="min-w-56 rounded-lg"
-                  align="start"
-                  side={"right"}
-                  alignOffset={10}
-                  sideOffset={10}
-                >
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Cash registers
-                  </DropdownMenuLabel>
-
-                  {dataDropdown.items.map((item) => (
-                    <DropdownMenuItem
-                      key={item.id}
-                      className="gap-2 p-2"
-                      onClick={() => setActiveRegister(item)}
-                    >
-                      <div
-                        className={cn(
-                          "flex size-6 items-center justify-center rounded-md bg-muted",
+                      <div className="flex-1 min-w-[100px]">
+                        {isLoadingLayout ? (
+                          <div className="space-y-1">
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-2 w-16" />
+                          </div>
+                        ) : (
+                          <>
+                            <div className="text-sm truncate max-w-[120px]">
+                              {activeStore?.name}
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate">
+                              {selectedRegister?.name ?? "Sin caja"}
+                            </div>
+                          </>
                         )}
-                      >
-                        <IconCashRegister className="size-4!" />
                       </div>
-                      {item.name}
-                    </DropdownMenuItem>
-                  ))}
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem className="gap-2 p-2 text-muted-foreground">
-                    Manage registers
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-64 rounded-lg"
+                    align="start"
+                    sideOffset={10}
+                  >
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                      Cajas
+                    </DropdownMenuLabel>
+                    {loadingRegisters ? (
+                      <div className="p-2 space-y-2">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                      </div>
+                    ) : (
+                      registers?.map((reg) => (
+                        <DropdownMenuItem
+                          key={reg.id}
+                          className="gap-2 p-2 cursor-pointer"
+                          onClick={() => {
+                            setRegister({ id: reg.id, name: reg.name });
+                            setTimeout(() => refreshCashSession(), 0);
+                          }}
+                        >
+                          <IconCashRegister
+                            className={cn(
+                              "size-4!",
+                              selectedRegister?.id === reg.id
+                                ? "text-primary"
+                                : "text-muted-foreground",
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              selectedRegister?.id === reg.id
+                                ? "text-primary"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {reg.name}
+                          </span>
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="w-fit p-1! flex items-center gap-3 text-left"
+                  disabled
+                >
+                  <Skeleton className="size-8 rounded-md" />
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-2 w-16" />
+                  </div>
+                </Button>
+              )}
             </div>
-            <Button
-              size="lg"
-              variant="ghost"
-              className="w-fit p-1 h-10! flex text-left gap-2"
-              onClick={() => setOpenModal(true)}
-            >
-              <div className="flex-1 text-right leading-tight">
-                <div className="text-sm text-right font-medium">
-                  Cerrar caja
+
+            {cachedOpen && (
+              <Button
+                size="lg"
+                variant="ghost"
+                className="w-fit p-1 h-10! flex text-left gap-2"
+                onClick={() => setOpenCloseCash(true)}
+                disabled={cashSessionLoading}
+              >
+                <div className="flex-1 text-right max-md:hidden">
+                  <div className="text-sm font-medium">Cerrar caja</div>
+                  <div className="text-xs text-muted-foreground">
+                    {activeStore?.name_employee} • {activeStore?.employee_role}
+                  </div>
                 </div>
-                <div className="text-xs text-right text-muted-foreground">
-                  Jefferson · Cajero
+                <div className="flex w-9 h-9 items-center justify-center">
+                  <IconX className="size-4" />
                 </div>
-              </div>
-              <div className="flex w-9 h-9 border items-center justify-center rounded-md bg-muted shrink-0">
-                <IconX className="size-4 text-muted-foreground" />
-              </div>
-            </Button>
+              </Button>
+            )}
           </div>
+
+          {/* SEARCH BAR: Input for Barcode/Text */}
           <div className="h-[72px] gap-4 flex justify-between border-b items-center pt-1 p-4">
-            <InputGroup>
-              <InputGroupInput placeholder="Buscar un producto..." />
-              <InputGroupAddon>
-                <IconSearch />
-              </InputGroupAddon>
-            </InputGroup>
-            <Tabs defaultValue="preview">
+            <form
+              onSubmit={(e) => {
+                if (searchMode === "search") handleSearch(e);
+                else e.preventDefault();
+              }}
+              className="flex-1"
+            >
+              <InputGroup className="h-10!">
+                <InputGroupInput
+                  className="h-10!"
+                  ref={inputRef}
+                  autoFocus
+                  value={searchMode === "scan" ? scanValue : searchValue}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (searchMode === "scan") {
+                      setScanValue(next);
+                      if (!next.trim()) {
+                        clearSearch();
+                        return;
+                      }
+                      if (/^\d+$/.test(next) && next.trim().length >= 8) {
+                        handleScan(next.trim());
+                      }
+                      return;
+                    }
+
+                    setSearchValue(next);
+                    if (!next.trim()) {
+                      clearSearch();
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      searchMode === "search" &&
+                      searchValue.trim()
+                    ) {
+                      handleSearch(e);
+                    }
+                  }}
+                  placeholder={
+                    searchMode === "search"
+                      ? "Buscar por nombre, SKU o código..."
+                      : "Escanear código..."
+                  }
+                  disabled={isSearching}
+                />
+
+                <InputGroupAddon
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setSearchMode((prev) =>
+                      prev === "search" ? "scan" : "search",
+                    );
+                    window.setTimeout(() => inputRef.current?.focus(), 0);
+                  }}
+                >
+                  {searchMode === "search" ? (
+                    <IconSearch className="size-4" />
+                  ) : (
+                    <IconBarcode className="size-4" />
+                  )}
+                </InputGroupAddon>
+
+                {searchMode === "search" && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      onClick={() => searchValue.trim() && handleSearch()}
+                    >
+                      Buscar
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+
+                {searchMode === "scan" && scanValue.trim() && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton onClick={clearSearch}>
+                      Limpiar
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
+            </form>
+            <Tabs
+              value={searchMode}
+              onValueChange={(value) => {
+                setSearchMode(value as "search" | "scan");
+                window.setTimeout(() => inputRef.current?.focus(), 0);
+              }}
+            >
               <TabsList className="h-10">
-                <TabsTrigger value="preview">
-                  <IconSearch />
+                <TabsTrigger value="search">
+                  <IconSearch className="size-4" />
                 </TabsTrigger>
-                <TabsTrigger value="code">
-                  <IconBarcode />
+                <TabsTrigger value="scan">
+                  <IconBarcode className="size-4" />
                 </TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
         </div>
-        {children}
-        <div className="h-16 flex items-center border-t px-4">
-          <Button asChild size="lg" variant="ghost" className="px-2!">
+
+        {/* MAIN CONTENT */}
+        <div className="flex-1 overflow-y-auto bg-muted/5">{children}</div>
+
+        {/* FOOTER */}
+        <div className="h-16 flex items-center justify-between border-t px-4 bg-background">
+          <Button asChild size="sm" variant="ghost" className="gap-2">
             <Link href={`/${lang}/store/dashboard`}>
-              <IconChevronLeft />
-              Volver a la tienda
+              <IconChevronLeft className="size-4" />
+              Volver al Panel
             </Link>
           </Button>
-
-          <div />
+          <div className="flex items-center gap-2">
+            <Badge
+              className={cn(
+                "cursor-default",
+                badgeState === "verifying" && "bg-muted text-muted-foreground",
+                badgeState === "open" && "bg-emerald-500/10 text-emerald-700",
+                badgeState === "closed" && "bg-amber-500/10 text-amber-700",
+              )}
+            >
+              {badgeState === "verifying"
+                ? "Verificando sesion"
+                : badgeState === "open"
+                  ? "Caja abierta"
+                  : "Caja cerrada"}
+            </Badge>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 cursor-pointer">
+                  Disponible
+                </Badge>
+              </PopoverTrigger>
+              <PopoverContent className="text-sm">
+                No te preocupes, puedes realizar ventas. Tienes{" "}
+                <span className="font-medium">
+                  {allProducts.length.toLocaleString()}
+                </span>{" "}
+                productos disponibles en modo local.
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
       </SidebarInset>
 
-      <SidebarRight />
-      <Dialog open={openModal} onOpenChange={setOpenModal}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Cerrar caja</DialogTitle>
-            <DialogDescription>
-              ¿Estás seguro de que deseas cerrar la caja? Esta acción no se
-              puede deshacer.
-            </DialogDescription>
-          </DialogHeader>
+      <SidebarRight highlightId={highlightItemId} sessionId={sessionId} />
 
-          <DialogFooter className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setOpenModal(false)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                console.log("Caja cerrada!");
-                push(`/${lang}/store/dashboard`);
-                setOpenModal(false);
-              }}
-            >
-              Confirmar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {activeStore && selectedRegister && (
+        <CloseCashSessionModal
+          open={openCloseCash}
+          onOpenChange={setOpenCloseCash}
+          storeId={activeStore.id}
+          cashRegisterId={selectedRegister.id}
+          sessionId={sessionId ?? null}
+          requirePin={!!activeStore.requieres_pin_cash_register}
+          onClosed={refreshCashSession}
+        />
+      )}
     </SidebarProvider>
   );
 }

@@ -12,6 +12,9 @@ export interface StoreData {
   is_active: boolean;
   is_owner: boolean;
   name_employee: string;
+  employee_id: string;
+  employee_role: "owner" | "admin" | "cashier";
+  requieres_pin_cash_register: boolean;
 }
 
 interface StoreState {
@@ -39,7 +42,7 @@ export const useStore = create<StoreState>()(
         if (get().isLoaded && !forceRefresh) return;
 
         try {
-          const fetchedStores  = await getStoresAction();
+          const fetchedStores = await getStoresAction();
           get().setStores(fetchedStores.data as StoreData[]);
         } catch (error) {
           console.error("Error fetching stores in store:", error);

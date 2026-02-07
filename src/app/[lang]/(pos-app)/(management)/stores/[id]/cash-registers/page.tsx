@@ -31,7 +31,7 @@ export default async function CashRegistersPage({
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
-    { p_store_id: storeId }
+    { p_store_id: storeId },
   );
 
   if (storeError) {
@@ -66,7 +66,7 @@ export default async function CashRegistersPage({
 
   const { data: cashRegisters, error } = await supabase.rpc(
     "get_store_cash_registers",
-    { p_store_id: storeId }
+    { p_store_id: storeId },
   );
 
   if (error) {

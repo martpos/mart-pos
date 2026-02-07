@@ -110,6 +110,7 @@ export function SidebarContextHeader({ config }: any) {
           align="start"
           side={isMobile ? "bottom" : "right"}
           sideOffset={10}
+          alignOffset={10}
         >
           <DropdownMenuLabel className="text-xs text-muted-foreground">
             My Stores
@@ -148,7 +149,7 @@ export function SidebarContextHeader({ config }: any) {
             </DropdownMenuItem>
           ))}
 
-          {config.actions?.length > 0 && (
+          {/* {config.actions?.length > 0 && (
             <>
               <DropdownMenuSeparator />
               {config.actions.map((action: any, i: number) => (
@@ -161,7 +162,7 @@ export function SidebarContextHeader({ config }: any) {
                 </DropdownMenuItem>
               ))}
             </>
-          )}
+          )} */}
         </DropdownMenuContent>
       </DropdownMenu>
     );

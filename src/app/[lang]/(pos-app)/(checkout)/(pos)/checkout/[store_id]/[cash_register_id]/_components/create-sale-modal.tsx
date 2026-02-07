@@ -36,7 +36,7 @@ import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { useCartStore } from "../../../../../hooks/use-cart-checkout";
+import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { generateInvoicePDF } from "../../../../../libs/generate-invoice-pdf";
 import { printThermalTicket } from "../../../../../libs/print-ticket";
 import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
@@ -60,7 +60,7 @@ export function CreateSaleModal({
 }) {
   const { t } = useTranslation("checkout");
   const supabase = createClient();
-  const { items, total, clearCart } = useCartStore();
+  const { getItems, total, clearCart } = useCartStore();
   const [loading, setLoading] = useState(false);
   const [method, setMethod] = useState<"cash" | "card">("cash");
   const [received, setReceived] = useState<number | "">("");
@@ -91,7 +91,7 @@ export function CreateSaleModal({
 
       setLoading(true);
 
-      const cartItems = items[cashRegisterId]?.map((item) => ({
+      const cartItems = getItems(cashRegisterId).map((item) => ({
         product_id: item.id,
         qty: item.quantity,
         unit_price: item.price,

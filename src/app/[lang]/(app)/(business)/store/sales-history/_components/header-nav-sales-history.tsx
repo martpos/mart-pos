@@ -1,7 +1,5 @@
 "use client";
 
-import POSNav from "@/pos/components/pos-nav";
-import POSHeader from "@pos/components/pos-header";
 import {
   Select,
   SelectContent,
@@ -9,12 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import POSNav from "@/pos/components/pos-nav";
 import { useSalesFilters } from "@/pos/hooks/use-sales-history";
-import { IconFilter } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
+import POSHeader from "@pos/components/pos-header";
 
 export function HeaderNavSalesHistory() {
-  const router = useRouter();
   const { status, setFilter } = useSalesFilters();
 
   return (
@@ -22,10 +19,10 @@ export function HeaderNavSalesHistory() {
       <POSHeader
         buttons={[
           {
-            title: "Ir a vender",
+            title: "Ir a Vender",
             icon: "IconShoppingCart",
+            href: "/sell",
             isPrimary: true,
-            onClick: () => router.push("/pos/sell"),
           },
         ]}
       />
