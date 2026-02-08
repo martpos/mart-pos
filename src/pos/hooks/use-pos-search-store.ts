@@ -1,5 +1,6 @@
 // @/pos/hooks/use-pos-search-store.ts
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
 interface POSSearchState {
   searchQuery: string;
@@ -13,29 +14,52 @@ interface POSSearchState {
   updateSearchProduct: (productId: string, patch: Record<string, any>) => void;
 }
 
-export const usePOSSearchStore = create<POSSearchState>((set) => ({
-  searchQuery: "",
-  searchResults: [],
-  isSearching: false,
-  searchMode: "search",
-  setSearchQuery: (query) => set({ searchQuery: query }),
-  setSearchResults: (results) => {
-    const unique = Array.from(new Map(results.map((p) => [p.id, p])).values());
-    unique.sort((a, b) => {
-      const nameA = (a.name ?? "").toLowerCase();
-      const nameB = (b.name ?? "").toLowerCase();
-      if (nameA < nameB) return -1;
-      if (nameA > nameB) return 1;
-      return String(a.id).localeCompare(String(b.id));
-    });
-    set({ searchResults: unique });
-  },
-  setIsSearching: (loading) => set({ isSearching: loading }),
-  setSearchMode: (mode) => set({ searchMode: mode }),
-  updateSearchProduct: (productId, patch) =>
-    set((state) => ({
-      searchResults: state.searchResults.map((p) =>
-        p.id === productId ? { ...p, ...patch } : p,
-      ),
-    })),
-}));
+const safeStorage = createJSONStorage(() =>
+  typeof window !== "undefined"
+    ? localStorage
+    : {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {},
+      },
+);
+
+export const usePOSSearchStore = create<POSSearchState>()(
+  persist(
+    (set) => ({
+      searchQuery: "",
+      searchResults: [],
+      isSearching: false,
+      searchMode: "search",
+      setSearchQuery: (query) => set({ searchQuery: query }),
+      setSearchResults: (results) => {
+        const unique = Array.from(
+          new Map(results.map((p) => [p.id, p])).values(),
+        );
+        unique.sort((a, b) => {
+          const nameA = (a.name ?? "").toLowerCase();
+          const nameB = (b.name ?? "").toLowerCase();
+          if (nameA < nameB) return -1;
+          if (nameA > nameB) return 1;
+          return String(a.id).localeCompare(String(b.id));
+        });
+        set({ searchResults: unique });
+      },
+      setIsSearching: (loading) => set({ isSearching: loading }),
+      setSearchMode: (mode) => set({ searchMode: mode }),
+      updateSearchProduct: (productId, patch) =>
+        set((state) => ({
+          searchResults: state.searchResults.map((p) =>
+            p.id === productId ? { ...p, ...patch } : p,
+          ),
+        })),
+    }),
+    {
+      name: "pos-search-store",
+      storage: safeStorage,
+      partialize: (state) => ({
+        searchMode: state.searchMode,
+      }),
+    },
+  ),
+);

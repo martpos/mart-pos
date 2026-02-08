@@ -10,13 +10,6 @@ import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { OpenCashSessionModal } from "./_components/open-cash-session-modal";
 import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export default function POSPage() {
@@ -69,19 +62,20 @@ export default function POSPage() {
   if (isClosed && selectedRegister) {
     return (
       <div className="flex items-center justify-center h-full p-6">
-        <Card className="w-full max-w-lg">
-          <CardHeader>
-            <CardTitle>Caja cerrada</CardTitle>
-            <CardDescription>
-              Debes abrir la caja registradora para comenzar a vender.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="w-full max-w-lg rounded-xl border border-dashed bg-muted/10 p-6">
+          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            Estado de caja
+          </div>
+          <div className="mt-1 text-lg font-semibold">Caja cerrada</div>
+          <div className="mt-2 text-sm text-muted-foreground">
+            Debes abrir la caja registradora para comenzar a vender.
+          </div>
+          <div className="mt-4">
             <Button className="w-full" onClick={() => setOpenCashModal(true)}>
               Abrir caja
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
         {selectedRegister && activeStore && (
           <OpenCashSessionModal
             open={openCashModal}
@@ -98,18 +92,22 @@ export default function POSPage() {
 
   if (!searchQuery.trim() && !isSearching) {
     return (
-      <div className="p-10 text-center text-sm text-muted-foreground">
-        {searchMode === "scan"
-          ? "Escanea un código de barras para agregar."
-          : "Realiza una búsqueda y presiona Enter."}
+      <div className="p-10 text-center">
+        <div className="mx-auto max-w-md p-6 text-sm text-muted-foreground">
+          {searchMode === "scan"
+            ? "Escanea un código de barras para agregar."
+            : "Realiza una búsqueda y presiona Enter."}
+        </div>
       </div>
     );
   }
 
   if (!isSearching && uniqueResults.length === 0) {
     return (
-      <div className="p-10 text-center text-sm text-muted-foreground">
-        No se encontraron resultados para {searchQuery}
+      <div className="p-10 text-center">
+        <div className="mx-auto max-w-md p-6 text-sm text-muted-foreground">
+          No se encontraron resultados para {searchQuery}
+        </div>
       </div>
     );
   }
@@ -119,7 +117,7 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="p-4 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {uniqueResults.map((product) => (
           <ProductCardSearch
             key={product.id}

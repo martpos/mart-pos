@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useProductsStore, Product } from "./use-products";
-import { addStockAction } from "../actions/update-product";
 import { toast } from "sonner";
+import { usePOSStockSync } from "./use-pos-stock-sync";
 
 export function useProductStock() {
   const [isPending, setIsPending] = useState(false);
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
+  const addPending = usePOSStockSync((state) => state.addPending);
+  const syncPending = usePOSStockSync((state) => state.syncPending);
 
   const addStock = async ({
     productId,
@@ -43,24 +45,23 @@ export function useProductStock() {
     updateProductSync(productId, optimisticProduct);
 
     try {
-      const result = await addStockAction({
-        product_id: productId,
-        store_id: originalProduct.store_id,
+      const pendingId = addPending({
+        productId,
+        storeId: originalProduct.store_id,
         qty,
         cost,
-        has_expiration: !!expirationDate,
-        expiration_date: expirationDate,
+        expirationDate,
       });
 
-      if (result.error) throw result.error;
+      // Sync in background without blocking the sale flow
+      syncPending(productId);
 
-      toast.success(`Stock actualizado: +${qty} unidades`);
-      return { success: true };
+      toast.success(`Stock en cola: +${qty} unidades`);
+      return { success: true, pendingId };
     } catch (error: any) {
-      // 4. Revertir en caso de error
-      updateProductSync(productId, originalProduct);
       toast.error(
-        "Error al actualizar stock: " + (error.message || "Error desconocido"),
+        "No se pudo encolar el stock: " +
+          (error.message || "Error desconocido"),
       );
       return { success: false, error };
     } finally {

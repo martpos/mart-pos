@@ -105,6 +105,11 @@ export const updateSaleStatusSecureAction = async ({
       p_pin: pin,
     });
 
+    console.log(cash_register_id);
+    console.log(sale_id);
+
+    console.log(pin);
+
     if (error) {
       console.error("RPC Error (update_sale_status_secure):", error);
       return { error: error.message, data: [] };

@@ -9,16 +9,23 @@ import { getPOSContextAction } from "@/pos/actions/get-pos-context";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useStore } from "@/pos/hooks/use-stores";
 
-export type SaleStatus = "pending" | "synced" | "failed";
+export type SaleStatus = "pending" | "syncing" | "synced" | "failed";
 
 export interface LocalSale {
   id: string;
   storeId: string;
   cashRegisterId: string;
   sessionId: string | null;
+  invoiceId: number;
+  employeeId: string | null;
+  employeeName: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
   items: CreateSaleItem[];
+  moneyReceived: number | null;
+  changeAmount: number;
+  isOffline: boolean;
+  saleDate: string | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -33,7 +40,7 @@ interface POSSalesState {
   salesByKey: Record<string, LocalSale[]>;
   addSale: (sale: LocalSale) => void;
   updateSale: (saleId: string, patch: Partial<LocalSale>) => void;
-  getSales: (cashRegisterId: string) => LocalSale[];
+  getSales: (cashRegisterId: string, sessionId?: string | null) => LocalSale[];
   syncSale: (saleId: string) => Promise<void>;
   syncPending: (cashRegisterId: string) => Promise<void>;
   clearAll: () => Promise<void>;
@@ -72,9 +79,11 @@ export const usePOSSales = create<POSSalesState>()(
           return { salesByKey: next };
         }),
 
-      getSales: (cashRegisterId) => {
+      getSales: (cashRegisterId, sessionId) => {
         const key = resolveSalesKey(cashRegisterId);
-        return get().salesByKey[key] || [];
+        const list = get().salesByKey[key] || [];
+        if (!sessionId) return list;
+        return list.filter((sale) => sale.sessionId === sessionId);
       },
 
       syncSale: async (saleId) => {
@@ -87,8 +96,10 @@ export const usePOSSales = create<POSSalesState>()(
         });
 
         if (!target) return;
+        if (target.status === "synced" || target.status === "syncing") return;
 
         try {
+          updateSale(target.id, { status: "syncing", error: null });
           if (typeof navigator !== "undefined" && !navigator.onLine) {
             updateSale(target.id, { status: "pending" });
             return;
@@ -129,6 +140,11 @@ export const usePOSSales = create<POSSalesState>()(
             items: target.items,
             method: target.method,
             amount: target.total,
+            invoiceId: target.invoiceId,
+            moneyReceived: target.moneyReceived,
+            saleDate: target.saleDate,
+            isOffline: target.isOffline,
+            changeAmount: target.changeAmount,
           });
 
           if (error) throw error;
@@ -181,9 +197,16 @@ export function buildLocalSale(input: {
   storeId: string;
   cashRegisterId: string;
   sessionId: string | null;
+  invoiceId: number;
+  employeeId: string | null;
+  employeeName: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
   items: CreateSaleItem[];
+  moneyReceived: number | null;
+  changeAmount: number;
+  isOffline: boolean;
+  saleDate: string | null;
 }) {
   const subtotal = input.items.reduce(
     (acc, item) => acc + item.unit_price * item.qty,
@@ -197,9 +220,16 @@ export function buildLocalSale(input: {
     storeId: input.storeId,
     cashRegisterId: input.cashRegisterId,
     sessionId: input.sessionId,
+    invoiceId: input.invoiceId,
+    employeeId: input.employeeId,
+    employeeName: input.employeeName,
     method: input.method,
     receiptType: input.receiptType,
     items: input.items,
+    moneyReceived: input.moneyReceived,
+    changeAmount: input.changeAmount,
+    isOffline: input.isOffline,
+    saleDate: input.saleDate,
     subtotal,
     tax,
     total,

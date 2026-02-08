@@ -18,12 +18,22 @@ export async function createSalePOSAction({
   items,
   method,
   amount,
+  invoiceId,
+  moneyReceived,
+  saleDate,
+  isOffline,
+  changeAmount,
 }: {
   storeId: string;
   sessionId: string | null;
   items: CreateSaleItem[];
   method: "cash" | "card";
   amount: number;
+  invoiceId: number;
+  moneyReceived: number | null;
+  saleDate: string | null;
+  isOffline: boolean;
+  changeAmount: number;
 }): Promise<{ data: any; error: PostgrestError | null }> {
   const supabase = await createServer();
 
@@ -34,6 +44,11 @@ export async function createSalePOSAction({
       p_items: items,
       p_method: method,
       p_amount: amount,
+      p_invoice_id: invoiceId,
+      p_money_received: moneyReceived,
+      p_sale_date: saleDate,
+      p_is_offline: isOffline,
+      p_change_amount: changeAmount,
     });
 
     console.log(error);

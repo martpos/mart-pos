@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/popover";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,7 +61,6 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const [openCloseCash, setOpenCloseCash] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [scanValue, setScanValue] = useState("");
-  const [searchMode, setSearchMode] = useState<"search" | "scan">("search");
   const lastScannedRef = useRef<string>("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
@@ -71,7 +69,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const lang = useCurrentLocale(i18nConfig);
 
   // Store Hooks
-  const { activeStore, stores, setActiveStore, _hasHydrated } = useStore();
+  const { activeStore, _hasHydrated } = useStore();
   const { selectedRegister, setRegister } = useCashRegisterStore();
   const { addItem } = useCartStore();
   const { searchProducts, scanProduct } = useProductSearch();
@@ -87,7 +85,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     activeStore?.id,
   );
 
-  const isLoadingLayout = !_hasHydrated || !activeStore;
+  const searchStoreHydrated = usePOSSearchStore.persist.hasHydrated();
+  const isLoadingLayout = !_hasHydrated || !searchStoreHydrated || !activeStore;
   const sessionCache = useCashRegisterStore((state) => {
     if (!activeStore || !selectedRegister) return null;
     return (
@@ -110,15 +109,12 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
 
   const {
     isSearching,
+    searchMode,
     setSearchQuery,
     setIsSearching,
     setSearchResults,
     setSearchMode: setSearchModeStore,
   } = usePOSSearchStore();
-
-  useEffect(() => {
-    setSearchModeStore(searchMode);
-  }, [searchMode, setSearchModeStore]);
 
   useEffect(() => {
     setHasMounted(true);
@@ -369,9 +365,9 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               }}
               className="flex-1"
             >
-              <InputGroup className="h-10!">
+              <InputGroup className="h-10! bg-secondary has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-0 shadow-none">
                 <InputGroupInput
-                  className="h-10!"
+                  className="h-10! focus:ring-0!"
                   ref={inputRef}
                   autoFocus
                   value={searchMode === "scan" ? scanValue : searchValue}
@@ -408,14 +404,18 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                       ? "Buscar por nombre, SKU o código..."
                       : "Escanear código..."
                   }
-                  disabled={isSearching}
+                  disabled={isSearching || !cachedOpen}
                 />
 
                 <InputGroupAddon
-                  className="cursor-pointer"
+                  className={cn(
+                    "cursor-pointer",
+                    !cachedOpen && "opacity-50",
+                  )}
                   onClick={() => {
-                    setSearchMode((prev) =>
-                      prev === "search" ? "scan" : "search",
+                    if (!cachedOpen) return;
+                    setSearchModeStore(
+                      searchMode === "search" ? "scan" : "search",
                     );
                     window.setTimeout(() => inputRef.current?.focus(), 0);
                   }}
@@ -431,6 +431,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       onClick={() => searchValue.trim() && handleSearch()}
+                      disabled={!cachedOpen}
                     >
                       Buscar
                     </InputGroupButton>
@@ -439,29 +440,16 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
 
                 {searchMode === "scan" && scanValue.trim() && (
                   <InputGroupAddon align="inline-end">
-                    <InputGroupButton onClick={clearSearch}>
+                    <InputGroupButton
+                      onClick={clearSearch}
+                      disabled={!cachedOpen}
+                    >
                       Limpiar
                     </InputGroupButton>
                   </InputGroupAddon>
                 )}
               </InputGroup>
             </form>
-            <Tabs
-              value={searchMode}
-              onValueChange={(value) => {
-                setSearchMode(value as "search" | "scan");
-                window.setTimeout(() => inputRef.current?.focus(), 0);
-              }}
-            >
-              <TabsList className="h-10">
-                <TabsTrigger value="search">
-                  <IconSearch className="size-4" />
-                </TabsTrigger>
-                <TabsTrigger value="scan">
-                  <IconBarcode className="size-4" />
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
           </div>
         </div>
 
@@ -469,14 +457,19 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         <div className="flex-1 overflow-y-auto bg-muted/5">{children}</div>
 
         {/* FOOTER */}
-        <div className="h-16 flex items-center justify-between border-t px-4 bg-background">
-          <Button asChild size="sm" variant="ghost" className="gap-2">
+        <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">
+          <Button
+            asChild
+            size="lg"
+            variant="ghost"
+            className="gap-2 text-muted-foreground"
+          >
             <Link href={`/${lang}/store/dashboard`}>
               <IconChevronLeft className="size-4" />
               Volver al Panel
             </Link>
           </Button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-md border-border/60 bg-muted/10 px-2 py-1">
             <Badge
               className={cn(
                 "cursor-default",
@@ -491,25 +484,45 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                   ? "Caja abierta"
                   : "Caja cerrada"}
             </Badge>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 cursor-pointer">
-                  Disponible
-                </Badge>
-              </PopoverTrigger>
-              <PopoverContent className="text-sm">
-                No te preocupes, puedes realizar ventas. Tienes{" "}
-                <span className="font-medium">
-                  {allProducts.length.toLocaleString()}
-                </span>{" "}
-                productos disponibles en modo local.
-              </PopoverContent>
-            </Popover>
+            {hasMounted ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 cursor-pointer">
+                    Disponible
+                  </Badge>
+                </PopoverTrigger>
+                <PopoverContent className="text-sm">
+                  Estás en modo seguro: puedes vender con o sin internet. Tus
+                  ventas se guardan localmente y se sincronizan apenas vuelva la
+                  conexión. Hay{" "}
+                  <span className="font-medium">
+                    {allProducts.length.toLocaleString()}
+                  </span>{" "}
+                  productos disponibles en modo local.
+                </PopoverContent>
+              </Popover>
+            ) : (
+              <Badge className="bg-emerald-500/10 text-emerald-700">
+                Disponible
+              </Badge>
+            )}
           </div>
         </div>
       </SidebarInset>
 
-      <SidebarRight highlightId={highlightItemId} sessionId={sessionId} />
+      <SidebarRight
+        highlightId={highlightItemId}
+        sessionId={sessionId}
+        canViewHistory={cachedOpen}
+        canSell={cachedOpen}
+        onSaleComplete={() => {
+          setSearchValue("");
+          setScanValue("");
+          setIsSearching(false);
+          setSearchQuery("");
+          setSearchResults([]);
+        }}
+      />
 
       {activeStore && selectedRegister && (
         <CloseCashSessionModal

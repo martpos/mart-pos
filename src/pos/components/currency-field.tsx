@@ -15,6 +15,7 @@ type CurrencyFieldProps = {
   value: number | null;
   config: POSCountryConfig;
   onChange: (v: number | null) => void;
+  hasForm?: boolean;
 };
 
 export function CurrencyField({
@@ -22,8 +23,9 @@ export function CurrencyField({
   value,
   config,
   onChange,
+  hasForm = true,
 }: CurrencyFieldProps) {
-  return (
+  return hasForm ? (
     <FormItem>
       <FormLabel>{label}</FormLabel>
       <FormControl>
@@ -50,5 +52,26 @@ export function CurrencyField({
       </FormControl>
       <FormMessage />
     </FormItem>
+  ) : (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+        {config.symbol}
+      </span>
+
+      <NumericFormat
+        value={value ?? ""}
+        thousandSeparator={config.thousandSeparator}
+        decimalSeparator={config.decimalSeparator}
+        decimalScale={config.decimals}
+        allowNegative={false}
+        fixedDecimalScale={false}
+        customInput={Input}
+        className="pl-7"
+        placeholder="0"
+        onValueChange={(values) => {
+          onChange(values.floatValue ?? null);
+        }}
+      />
+    </div>
   );
 }

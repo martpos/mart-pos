@@ -79,6 +79,11 @@ export function CreateSaleModal({
       ? Number(received) - totalToPay
       : 0;
 
+  const generateInvoiceId = () => {
+    const rand = Math.floor(Math.random() * 100);
+    return Math.floor(Date.now() * 100 + rand);
+  };
+
   const handleConfirmSale = async () => {
     try {
       if (
@@ -88,6 +93,11 @@ export function CreateSaleModal({
         toast.error(t("createSale.errors.insufficientAmount"));
         return;
       }
+
+      const invoiceId = generateInvoiceId();
+      const moneyReceived =
+        method === "cash" && received !== "" ? Number(received) : totalToPay;
+      const saleDate = new Date().toISOString();
 
       setLoading(true);
 
@@ -106,6 +116,9 @@ export function CreateSaleModal({
         p_items: cartItems,
         p_method: method,
         p_amount: totalToPay,
+        p_invoice_id: invoiceId,
+        p_money_received: moneyReceived,
+        p_sale_date: saleDate,
       });
 
       if (error) {

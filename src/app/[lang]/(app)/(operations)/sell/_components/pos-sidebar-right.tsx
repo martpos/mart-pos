@@ -1,6 +1,7 @@
 "use client";
 import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Sidebar,
   SidebarContent,
@@ -15,8 +16,10 @@ import {
   IconTag,
   IconTrash,
   IconPencil,
-  IconFileText,
-  IconRefresh,
+  IconCash,
+  IconCreditCard,
+  IconPrinter,
+  IconFileTypePdf,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import {
@@ -26,26 +29,60 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { useEffect, useState } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { useEffect, useId, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@/pos/hooks/use-pos-sales";
 import { useStore } from "@/pos/hooks/use-stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 import { downloadSalePdf } from "@/pos/lib/sale-pdf";
 import { toast } from "sonner";
+import { printThermalTicket } from "@/app/[lang]/(pos-app)/(checkout)/libs/print-ticket";
+import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { usePOSSalesHistory } from "@/pos/hooks/use-pos-sales-history";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { updateSaleStatusSecureAction } from "@/pos/actions/get-sales-history";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { CurrencyField } from "@/pos/components/currency-field";
+import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function SidebarRight({
   highlightId,
   sessionId,
+  canViewHistory,
+  onSaleComplete,
+  canSell,
 }: {
   highlightId?: string | null;
   sessionId?: string | null;
+  canViewHistory?: boolean;
+  canSell?: boolean;
+  onSaleComplete?: () => void;
 }) {
+  const paymentId = useId();
+  const receiptId = useId();
   const { selectedRegister } = useCashRegisterStore();
   const {
     getItems,
@@ -58,7 +95,7 @@ export function SidebarRight({
     clearCart,
   } = useCartStore();
   const { activeStore } = useStore();
-  const { addSale, getSales, syncSale, syncPending } = usePOSSales();
+  const { addSale, syncSale, syncPending } = usePOSSales();
   const { getSession } = useCashRegisterStore();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editQty, setEditQty] = useState("1");
@@ -66,9 +103,53 @@ export function SidebarRight({
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
   const [inlineQty, setInlineQty] = useState("1");
   const [openSaleModal, setOpenSaleModal] = useState(false);
-  const [method, setMethod] = useState<"cash" | "card">("cash");
-  const [received, setReceived] = useState<number | "">("");
-  const [receiptType, setReceiptType] = useState<"ticket" | "pdf">("ticket");
+  const [openSaleSummary, setOpenSaleSummary] = useState(false);
+  const [summaryCountdown, setSummaryCountdown] = useState(15);
+  const [saleSummary, setSaleSummary] = useState<{
+    total: number;
+    change: number;
+    method: "cash" | "card";
+    items: number;
+    invoiceId: number;
+    moneyReceived: number;
+    receiptType: "ticket" | "pdf";
+  } | null>(null);
+
+  useEffect(() => {
+    if (!openSaleSummary) return;
+    const id = window.setInterval(() => {
+      setSummaryCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          setOpenSaleSummary(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [openSaleSummary]);
+  const { method, receiptType, setMethod, setReceiptType } =
+    usePOSSalePreferences();
+  const [received, setReceived] = useState<number | null>(null);
+  const [openHistory, setOpenHistory] = useState(false);
+  const [invoiceFilter, setInvoiceFilter] = useState("");
+  const [openDetails, setOpenDetails] = useState(false);
+  const [detailsSale, setDetailsSale] = useState<any | null>(null);
+  const [statusAction, setStatusAction] = useState<
+    "canceled" | "returned" | null
+  >(null);
+  const [pinValue, setPinValue] = useState("");
+  const {
+    sales: mergedSales,
+    isLoading: loadingRemote,
+    refetch: refetchSales,
+  } = usePOSSalesHistory({
+    cashRegisterId: selectedRegister?.id ?? null,
+    cashSessionId: sessionId ?? null,
+    invoiceFilter,
+    enabled: openHistory,
+  });
 
   const MAX_QTY = 999;
   const isQtyInvalid = (value: string) => {
@@ -83,14 +164,14 @@ export function SidebarRight({
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const recentSales = selectedRegister ? getSales(selectedRegister.id) : [];
   const storeCountry = (activeStore as any)?.country ?? "US";
-  const currencySymbol =
-    POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
+  const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
+  const lang = useCurrentLocale(i18nConfig);
   const resolvedSessionId =
     activeStore && selectedRegister
-      ? getSession(activeStore.id, selectedRegister.id)?.sessionId ?? sessionId
-      : sessionId ?? null;
+      ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
+        sessionId)
+      : (sessionId ?? null);
 
   useEffect(() => {
     if (selectedRegister) {
@@ -98,7 +179,7 @@ export function SidebarRight({
     }
   }, [selectedRegister, syncPending]);
 
-  const openEditModal = (item: typeof cartItems[number]) => {
+  const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
     setEditQty(String(item.quantity));
     setEditPrice(String(item.price));
@@ -121,16 +202,30 @@ export function SidebarRight({
     setEditingItemId(null);
   };
 
+  const generateInvoiceId = () => {
+    const rand = Math.floor(Math.random() * 100);
+    return Math.floor(Date.now() * 100 + rand);
+  };
+
   const handleConfirmSale = async () => {
     if (!selectedRegister || cartItems.length === 0 || !activeStore) return;
     if (!resolvedSessionId) {
       toast.error("Debes abrir la caja para cobrar");
       return;
     }
-    if (method === "cash" && received !== "" && Number(received) < totalValue) {
+    if (method === "cash" && received !== null && received < totalValue) {
       toast.error("Monto insuficiente");
       return;
     }
+
+    const moneyReceived =
+      method === "cash" && received !== null ? received : totalValue;
+    const changeAmount =
+      method === "cash" ? Math.max(0, moneyReceived - totalValue) : 0;
+    const isOffline =
+      typeof navigator !== "undefined" ? !navigator.onLine : false;
+    const saleDate = new Date().toISOString();
+    const invoiceId = generateInvoiceId();
 
     const items = cartItems.map((item) => ({
       product_id: item.id,
@@ -145,18 +240,86 @@ export function SidebarRight({
       storeId: activeStore.id,
       cashRegisterId: selectedRegister.id,
       sessionId: resolvedSessionId,
+      invoiceId,
+      employeeId: activeStore.employee_id ?? null,
+      employeeName: activeStore.name_employee ?? null,
       method,
       receiptType,
       items,
+      moneyReceived,
+      changeAmount,
+      isOffline,
+      saleDate,
     });
 
     addSale(sale);
+    setSaleSummary({
+      total: totalValue,
+      change: changeAmount,
+      method,
+      items: totalItems,
+      invoiceId,
+      moneyReceived,
+      receiptType,
+    });
+    setSummaryCountdown(15);
+    setOpenSaleSummary(true);
     clearCart(selectedRegister.id);
     setOpenSaleModal(false);
-    setReceived("");
+    setReceived(null);
+    toast.success("Venta realizada");
 
     // Sync in background
     syncSale(sale.id);
+    syncPending(selectedRegister.id);
+    onSaleComplete?.();
+  };
+
+  const fetchRemoteSales = async () => {
+    await refetchSales();
+  };
+
+  const openSaleDetails = (sale: any) => {
+    setDetailsSale(sale);
+    setOpenDetails(true);
+    setOpenHistory(false);
+  };
+
+  const handleUpdateStatus = async () => {
+    if (!detailsSale || !activeStore || !selectedRegister || !statusAction) {
+      return;
+    }
+    const requirePin = !!activeStore.requieres_pin_cash_register;
+    const pin = requirePin ? Number(pinValue) : null;
+    if (requirePin && (!pinValue || pinValue.length < 4)) {
+      toast.error("PIN requerido");
+      return;
+    }
+
+    // Optimistic: reflect status immediately
+    if (detailsSale.source === "local") {
+      detailsSale.status = statusAction;
+      setDetailsSale({ ...detailsSale });
+    }
+
+    const { error } = await updateSaleStatusSecureAction({
+      store_id: activeStore.id,
+      sale_id: detailsSale.saleId,
+      new_status: statusAction,
+      cash_register_id: selectedRegister.id,
+      pin,
+    });
+
+    if (error) {
+      toast.error(error);
+      await refetchSales();
+      return;
+    }
+
+    toast.success("Estado actualizado");
+    setStatusAction(null);
+    setPinValue("");
+    await refetchSales();
   };
 
   return (
@@ -169,248 +332,163 @@ export function SidebarRight({
           <h2 className="text-lg font-semibold">Venta</h2>
 
           <div className="flex">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  size="icon-lg"
-                  className="text-muted-foreground"
-                  variant="secondary"
-                >
-                  <IconHistory />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="text-sm font-medium">Ventas recientes</div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() =>
-                      selectedRegister && syncPending(selectedRegister.id)
-                    }
-                  >
-                    <IconRefresh className="h-4 w-4" />
-                  </Button>
-                </div>
-                <div className="space-y-2 max-h-64 overflow-auto">
-                  {recentSales.length === 0 && (
-                    <div className="text-xs text-muted-foreground">
-                      No hay ventas aún.
-                    </div>
-                  )}
-                  {recentSales.map((sale) => (
-                    <div
-                      key={sale.id}
-                      className="flex items-center justify-between border rounded-md px-2 py-1.5"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium truncate">
-                          {new Date(sale.createdAt).toLocaleString()}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground">
-                          {currencySymbol}
-                          {sale.total.toLocaleString()}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            "text-[10px] px-2 py-0.5 rounded-full",
-                            sale.status === "synced" &&
-                              "bg-emerald-500/10 text-emerald-700",
-                            sale.status === "pending" &&
-                              "bg-amber-500/10 text-amber-700",
-                            sale.status === "failed" &&
-                              "bg-red-500/10 text-red-700",
-                          )}
-                        >
-                          {sale.status === "synced"
-                            ? "Sincronizada"
-                            : sale.status === "pending"
-                              ? "Pendiente"
-                              : "Fallida"}
-                        </span>
-                        {sale.status === "failed" && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => syncSale(sale.id)}
-                          >
-                            <IconRefresh className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {sale.status === "synced" &&
-                          sale.receiptType === "pdf" && (
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() =>
-                                downloadSalePdf({
-                                  saleId: sale.remoteSaleId || sale.id,
-                                  storeName: activeStore?.name || "Venta",
-                                  createdAt: sale.createdAt,
-                                  method: sale.method,
-                                  items: sale.items.map((i) => ({
-                                    name: i.name,
-                                    qty: i.qty,
-                                    price: i.unit_price,
-                                    total: i.unit_price * i.qty,
-                                  })),
-                                  subtotal: sale.subtotal,
-                                  tax: sale.tax,
-                                  total: sale.total,
-                                  currencySymbol,
-                                })
-                              }
-                            >
-                              <IconFileText className="h-4 w-4" />
-                            </Button>
-                          )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </PopoverContent>
-            </Popover>
+            {canViewHistory && (
+              <Button
+                size="icon-lg"
+                className="text-muted-foreground"
+                variant="ghost"
+                onClick={() => {
+                  setOpenHistory(true);
+                  fetchRemoteSales();
+                }}
+              >
+                <IconHistory />
+              </Button>
+            )}
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent className="flex-1 overflow-auto">
         <div className="divide-y">
-          {cartItems.map((item) => (
-            <div
-              key={item.id}
-              className={cn(
-                "flex h-16 items-center gap-3 p-4 transition-colors",
-                highlightId === item.id &&
-                  "bg-primary/10 ring-2 ring-primary/40 animate-pulse",
-              )}
-            >
-              <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                {item.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.image_url}
-                    alt={item.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <IconTag className="h-6 w-6 text-muted-foreground" />
+          {cartItems.length === 0 ? (
+            <div className="p-6 text-center text-sm text-muted-foreground">
+              Agrega un producto para iniciar una venta
+            </div>
+          ) : (
+            cartItems.map((item) => (
+              <div
+                key={item.id}
+                className={cn(
+                  "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
+                  highlightId === item.id && "bg-muted",
                 )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{item.name}</p>
-                <div className="flex items-center gap-2">
-                  <p className="text-xs text-muted-foreground">
-                    $
-                    {item.price.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </p>
-                  {overstocked(item) && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                      Sobre stock
-                    </span>
+              >
+                <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                  {item.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.image_url}
+                      alt={item.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <IconTag className="h-6 w-6 text-muted-foreground" />
                   )}
                 </div>
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 bg-transparent"
-                  onClick={() =>
-                    updateQuantity(
-                      selectedRegister?.id ?? "",
-                      item.id,
-                      item.quantity - 1,
-                    )
-                  }
-                >
-                  <IconMinus className="h-3 w-3" />
-                </Button>
-                <div className="w-12">
-                  {inlineEditId === item.id ? (
-                    <Input
-                      className={cn(
-                        "h-7 w-12 text-center text-sm px-1 tabular-nums",
-                        isQtyInvalid(inlineQty) && "border-destructive",
-                      )}
-                      type="number"
-                      min="1"
-                      max={MAX_QTY}
-                      value={inlineQty}
-                      autoFocus
-                      onChange={(e) => setInlineQty(e.target.value)}
-                      onBlur={() => {
-                        const qty = Number(inlineQty);
-                        if (!isQtyInvalid(inlineQty))
-                          applyQuantity(item.id, qty);
-                        setInlineEditId(null);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{item.name}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      $
+                      {item.price.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </p>
+                    {overstocked(item) && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                        Sobre stock
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-7 w-7 bg-transparent"
+                    onClick={() =>
+                      updateQuantity(
+                        selectedRegister?.id ?? "",
+                        item.id,
+                        item.quantity - 1,
+                      )
+                    }
+                  >
+                    <IconMinus className="h-3 w-3" />
+                  </Button>
+                  <div className="w-12">
+                    {inlineEditId === item.id ? (
+                      <Input
+                        className={cn(
+                          "h-7 w-12 text-center text-sm px-1 tabular-nums",
+                          isQtyInvalid(inlineQty) && "border-destructive",
+                        )}
+                        type="number"
+                        min="1"
+                        max={MAX_QTY}
+                        value={inlineQty}
+                        autoFocus
+                        onChange={(e) => setInlineQty(e.target.value)}
+                        onBlur={() => {
                           const qty = Number(inlineQty);
                           if (!isQtyInvalid(inlineQty))
                             applyQuantity(item.id, qty);
                           setInlineEditId(null);
-                        }
-                        if (e.key === "Escape") {
-                          setInlineEditId(null);
-                        }
-                      }}
-                    />
-                  ) : (
-                    <span
-                      className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
-                      onDoubleClick={() => {
-                        setInlineEditId(item.id);
-                        setInlineQty(String(item.quantity));
-                      }}
-                    >
-                      {item.quantity}
-                    </span>
-                  )}
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            const qty = Number(inlineQty);
+                            if (!isQtyInvalid(inlineQty))
+                              applyQuantity(item.id, qty);
+                            setInlineEditId(null);
+                          }
+                          if (e.key === "Escape") {
+                            setInlineEditId(null);
+                          }
+                        }}
+                      />
+                    ) : (
+                      <span
+                        className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
+                        onDoubleClick={() => {
+                          setInlineEditId(item.id);
+                          setInlineQty(String(item.quantity));
+                        }}
+                      >
+                        {item.quantity}
+                      </span>
+                    )}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-7 w-7 bg-transparent"
+                    onClick={() =>
+                      updateQuantity(
+                        selectedRegister?.id ?? "",
+                        item.id,
+                        item.quantity + 1,
+                      )
+                    }
+                  >
+                    <IconPlus className="h-3 w-3" />
+                  </Button>
                 </div>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
-                  className="h-7 w-7 bg-transparent"
+                  className="h-7 w-7 text-muted-foreground"
+                  onClick={() => openEditModal(item)}
+                >
+                  <IconPencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-destructive"
                   onClick={() =>
-                    updateQuantity(
-                      selectedRegister?.id ?? "",
-                      item.id,
-                      item.quantity + 1,
-                    )
+                    removeItem(selectedRegister?.id ?? "", item.id)
                   }
                 >
-                <IconPlus className="h-3 w-3" />
-              </Button>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-muted-foreground"
-              onClick={() => openEditModal(item)}
-            >
-              <IconPencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-destructive"
-              onClick={() =>
-                  removeItem(selectedRegister?.id ?? "", item.id)
-                }
-              >
-                <IconTrash className="h-4 w-4" />
-              </Button>
-          </div>
-        ))}
-      </div>
-    </SidebarContent>
+                  <IconTrash className="h-4 w-4" />
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
+      </SidebarContent>
       <SidebarFooter className="p-4 space-y-2 border-t">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -464,10 +542,544 @@ export function SidebarRight({
           size="lg"
           className="w-full bg-blue-700 text-white hover:bg-blue-700/80"
           onClick={() => setOpenSaleModal(true)}
+          disabled={!canSell}
         >
           Cobrar
         </Button>
       </SidebarFooter>
+
+      <Dialog open={openHistory} onOpenChange={setOpenHistory}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Ventas recientes</DialogTitle>
+          </DialogHeader>
+
+          <div className="flex flex-wrap gap-2">
+            <Input
+              className="min-w-[220px] flex-1"
+              placeholder="Buscar por Invoice ID"
+              value={invoiceFilter}
+              onChange={(e) => setInvoiceFilter(e.target.value)}
+            />
+            <Button onClick={fetchRemoteSales}>Buscar</Button>
+          </div>
+          <div className="max-h-[52vh] overflow-auto space-y-3 pb-4 min-h-[52vh]">
+            {loadingRemote ? (
+              <div className="space-y-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="rounded-lg border border-dashed bg-muted/10 p-3 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-2">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-3 w-32" />
+                      </div>
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <Skeleton className="h-4 w-40" />
+                    <div className="border-t border-dashed pt-3">
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-24" />
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : mergedSales.length === 0 ? (
+              <div className="text-xs text-muted-foreground">
+                No hay ventas.
+              </div>
+            ) : (
+              mergedSales.map((sale) => (
+                <div
+                  key={sale.key}
+                  className="rounded-lg border border-dashed bg-muted/10 p-3 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                        Factura
+                      </div>
+                      <div className="text-base font-semibold font-mono">
+                        #{sale.invoiceId ?? "—"}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {new Date(sale.saleDate).toLocaleString()}
+                      </div>
+                    </div>
+                    <Badge
+                      className={cn(
+                        "text-[10px]",
+                        (sale.status === "synced" ||
+                          sale.status === "completed") &&
+                          "bg-emerald-500/10 text-emerald-700",
+                        sale.status === "pending" &&
+                          "bg-amber-500/10 text-amber-700",
+                        sale.status === "syncing" &&
+                          "bg-sky-500/10 text-sky-700",
+                        sale.status === "failed" &&
+                          "bg-red-500/10 text-red-700",
+                        sale.status === "canceled" &&
+                          "bg-red-500/10 text-red-700",
+                        sale.status === "returned" &&
+                          "bg-blue-500/10 text-blue-700",
+                      )}
+                    >
+                      {sale.status === "synced"
+                        ? "Sincronizada"
+                        : sale.status === "completed"
+                          ? "Completada"
+                          : sale.status === "pending"
+                            ? "Pendiente"
+                            : sale.status === "syncing"
+                              ? "Sincronizando"
+                              : sale.status === "failed"
+                                ? "Fallida"
+                                : sale.status === "canceled"
+                                  ? "Cancelada"
+                                  : sale.status === "returned"
+                                    ? "Devuelta"
+                                    : sale.status}
+                    </Badge>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="text-sm">
+                      <div className="text-xs text-muted-foreground">Total</div>
+                      <div className="font-semibold">
+                        {currencySymbol}
+                        {sale.total.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="text-sm">
+                      <div className="text-xs text-muted-foreground">
+                        Recibido
+                      </div>
+                      <div className="font-semibold">
+                        {currencySymbol}
+                        {(sale.moneyReceived ?? 0).toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {sale.employeeName && (
+                    <div className="text-xs text-muted-foreground">
+                      Cajero: {sale.employeeName}
+                    </div>
+                  )}
+
+                  {sale.status === "failed" && sale.error && (
+                    <div className="text-xs text-red-600">
+                      Error: {sale.error}
+                    </div>
+                  )}
+
+                  {(sale.isOffline || sale.changeAmount != null) && (
+                    <div className="text-xs text-muted-foreground flex flex-wrap gap-2">
+                      {sale.isOffline && (
+                        <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-700">
+                          Offline
+                        </span>
+                      )}
+                      {(sale.changeAmount ?? 0) > 0 && (
+                        <span>
+                          Cambio: {currencySymbol}
+                          {(sale.changeAmount ?? 0).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="border-t border-dashed pt-3" />
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openSaleDetails(sale)}
+                    >
+                      Ver detalles
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        downloadSalePdf({
+                          saleId: sale.saleId,
+                          invoiceId: sale.invoiceId ?? null,
+                          format:
+                            sale.receiptType === "ticket" ? "ticket" : "a4",
+                          storeName: activeStore?.name || "Venta",
+                          createdAt: sale.saleDate,
+                          method: sale.method ?? "cash",
+                          items: (sale.items || []).map((i) => ({
+                            name: i.name,
+                            qty: i.qty,
+                            price: i.unit_price,
+                            total: i.unit_price * i.qty,
+                          })),
+                          subtotal: sale.subtotal || 0,
+                          tax: sale.tax || 0,
+                          total: sale.total,
+                          currencySymbol,
+                        })
+                      }
+                      disabled={
+                        sale.status !== "synced" && sale.status !== "completed"
+                      }
+                    >
+                      PDF
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        printThermalTicket(sale.saleId, lang || "es")
+                      }
+                      disabled={
+                        sale.status !== "synced" && sale.status !== "completed"
+                      }
+                    >
+                      Ticket
+                    </Button>
+                    {(sale.status === "pending" ||
+                      sale.status === "failed") && (
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          sale.source === "local" && syncSale(sale.saleId)
+                        }
+                      >
+                        Reintentar
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {mergedSales.some(
+            (sale) => sale.status === "pending" || sale.status === "failed",
+          ) && (
+            <div className="mt-2">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() =>
+                  selectedRegister && syncPending(selectedRegister.id)
+                }
+              >
+                Reintentar pendientes
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Sheet open={openDetails} onOpenChange={setOpenDetails}>
+        <SheetContent className="sm:max-w-lg gap-0! overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Detalle de venta</SheetTitle>
+          </SheetHeader>
+
+          {detailsSale && (
+            <div className="space-y-5 px-4">
+              <div className="rounded-xl border border-dashed bg-muted/10 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      Factura
+                    </div>
+                    <div className="text-lg font-semibold">
+                      #{detailsSale.invoiceId ?? "—"}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {detailsSale
+                        ? new Date(detailsSale.saleDate).toLocaleString()
+                        : ""}
+                    </div>
+                  </div>
+                  <Badge
+                    className={cn(
+                      "text-[10px]",
+                      (detailsSale.status === "synced" ||
+                        detailsSale.status === "completed") &&
+                        "bg-emerald-500/10 text-emerald-700",
+                      detailsSale.status === "pending" &&
+                        "bg-amber-500/10 text-amber-700",
+                      detailsSale.status === "syncing" &&
+                        "bg-sky-500/10 text-sky-700",
+                      detailsSale.status === "failed" &&
+                        "bg-red-500/10 text-red-700",
+                      detailsSale.status === "canceled" &&
+                        "bg-red-500/10 text-red-700",
+                      detailsSale.status === "returned" &&
+                        "bg-blue-500/10 text-blue-700",
+                    )}
+                  >
+                    {detailsSale.status === "synced"
+                      ? "Sincronizada"
+                      : detailsSale.status === "completed"
+                        ? "Completada"
+                        : detailsSale.status === "pending"
+                          ? "Pendiente"
+                          : detailsSale.status === "syncing"
+                            ? "Sincronizando"
+                            : detailsSale.status === "failed"
+                              ? "Fallida"
+                              : detailsSale.status === "canceled"
+                                ? "Cancelada"
+                                : detailsSale.status === "returned"
+                                  ? "Devuelta"
+                                  : detailsSale.status}
+                  </Badge>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Total</div>
+                    <div className="text-lg font-semibold">
+                      {currencySymbol}
+                      {detailsSale.total.toLocaleString()}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      Recibido
+                    </div>
+                    <div className="text-lg font-semibold">
+                      {currencySymbol}
+                      {(detailsSale.moneyReceived ?? 0).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 text-xs text-muted-foreground">
+                  {detailsSale.employeeName
+                    ? `Cajero: ${detailsSale.employeeName}`
+                    : "Cajero: —"}
+                </div>
+              </div>
+
+              {detailsSale.items && detailsSale.items.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Items</div>
+                  <div className="space-y-2">
+                    {detailsSale.items.map((i: any, idx: number) => (
+                      <div
+                        key={`${i.name}-${idx}`}
+                        className="flex items-start justify-between gap-3 text-sm border-b border-dashed pb-2 last:border-b-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate">{i.name}</div>
+                          <div className="text-[11px] text-muted-foreground">
+                            {i.qty} x {currencySymbol}
+                            {i.unit_price.toLocaleString()}
+                          </div>
+                        </div>
+                        <span className="font-medium">
+                          {currencySymbol}
+                          {(i.total ?? i.unit_price * i.qty).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-lg border border-dashed bg-muted/5 p-3 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-medium">
+                    {currencySymbol}
+                    {(detailsSale.subtotal ?? 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Impuesto</span>
+                  <span className="font-medium">
+                    {currencySymbol}
+                    {(detailsSale.tax ?? 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="border-t border-dashed" />
+                <div className="flex justify-between text-base font-semibold">
+                  <span>Total</span>
+                  <span>
+                    {currencySymbol}
+                    {detailsSale.total.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+                <div>
+                  Método de pago:{" "}
+                  <span className="text-foreground">
+                    {(detailsSale.method ?? "cash") === "card"
+                      ? "Tarjeta"
+                      : "Efectivo"}
+                  </span>
+                </div>
+                <div>
+                  Recibo:{" "}
+                  <span className="text-foreground">
+                    {detailsSale.receiptType === "pdf" ? "PDF" : "Ticket"}
+                  </span>
+                </div>
+                {(detailsSale.method ?? "cash") === "cash" && (
+                  <div className="sm:col-span-2">
+                    Cambio:{" "}
+                    <span className="text-foreground">
+                      {currencySymbol}
+                      {(detailsSale.changeAmount ?? 0).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    downloadSalePdf({
+                      saleId: detailsSale.saleId,
+                      invoiceId: detailsSale.invoiceId ?? null,
+                      format:
+                        detailsSale.receiptType === "ticket" ? "ticket" : "a4",
+                      storeName: activeStore?.name || "Venta",
+                      createdAt: detailsSale.saleDate,
+                      method: detailsSale.method ?? "cash",
+                      items: (detailsSale.items || []).map((i: any) => ({
+                        name: i.name,
+                        qty: i.qty,
+                        price: i.unit_price,
+                        total: i.unit_price * i.qty,
+                      })),
+                      subtotal: detailsSale.subtotal || 0,
+                      tax: detailsSale.tax || 0,
+                      total: detailsSale.total,
+                      currencySymbol,
+                    })
+                  }
+                >
+                  PDF
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    printThermalTicket(detailsSale.saleId, lang || "es")
+                  }
+                >
+                  Ticket
+                </Button>
+                {detailsSale.status !== "synced" &&
+                  detailsSale.status !== "canceled" &&
+                  detailsSale.status !== "returned" && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setStatusAction("canceled")}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setStatusAction("returned")}
+                      >
+                        Devolver
+                      </Button>
+                    </>
+                  )}
+              </div>
+            </div>
+          )}
+
+          <SheetFooter className="pt-4">
+            <Button variant="outline" onClick={() => setOpenDetails(false)}>
+              Cerrar
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+
+      <Dialog
+        open={!!statusAction}
+        onOpenChange={(open) => {
+          if (!open) {
+            setStatusAction(null);
+            setPinValue("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {statusAction === "canceled"
+                ? "Cancelar factura"
+                : "Marcar como devuelta"}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="text-sm text-muted-foreground">
+              {statusAction === "canceled"
+                ? "Esta acción cancelará la factura y no podrá revertirse."
+                : "Esta acción marcará la factura como devuelta."}
+            </div>
+
+            {!!activeStore?.requieres_pin_cash_register ? (
+              <div className="space-y-2">
+                <div className="text-sm font-medium">PIN de autorización</div>
+                <InputOTP maxLength={4} value={pinValue} onChange={setPinValue}>
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+            ) : (
+              <div className="text-xs text-muted-foreground">
+                No se requiere PIN para esta acción.
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="pt-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setStatusAction(null);
+                setPinValue("");
+              }}
+            >
+              Volver
+            </Button>
+            <Button
+              onClick={handleUpdateStatus}
+              className="bg-destructive text-destructive-foreground"
+            >
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={openSaleModal} onOpenChange={setOpenSaleModal}>
         <DialogContent className="max-w-md">
@@ -476,65 +1088,156 @@ export function SidebarRight({
           </DialogHeader>
 
           <div className="space-y-4">
-            <div className="flex justify-between items-center py-2 px-3 bg-muted/30 rounded-lg border">
-              <span className="text-sm text-muted-foreground">Total</span>
-              <strong className="text-lg font-semibold">
-                {currencySymbol}
-                {totalValue.toLocaleString()}
-              </strong>
+            <div className="rounded-lg border border-dashed bg-muted/10 p-3">
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                Resumen
+              </div>
+              <div className="mt-2 flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Total</span>
+                <strong className="text-lg font-semibold">
+                  {currencySymbol}
+                  {totalValue.toLocaleString()}
+                </strong>
+              </div>
+              {method === "cash" && (
+                <div className="mt-2 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Cambio</span>
+                  <span className="font-medium">
+                    {currencySymbol}
+                    {Math.max(0, (received ?? 0) - totalValue).toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant={method === "cash" ? "default" : "outline"}
-                onClick={() => setMethod("cash")}
-                className="flex-1"
+            <div className="space-y-2">
+              <Select
+                value={receiptType}
+                onValueChange={(value) =>
+                  setReceiptType(value as "ticket" | "pdf")
+                }
               >
-                Efectivo
-              </Button>
-              <Button
-                type="button"
-                variant={method === "card" ? "default" : "outline"}
-                onClick={() => setMethod("card")}
-                className="flex-1"
+                <SelectTrigger
+                  id={receiptId}
+                  className="[&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span_svg]:shrink-0 [&>span_svg]:text-muted-foreground/80"
+                >
+                  <SelectValue placeholder="Formato de recibo" />
+                </SelectTrigger>
+                <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span>svg]:text-muted-foreground/80 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
+                  <SelectItem value="ticket">
+                    <IconPrinter aria-hidden="true" size={16} />
+                    <span className="truncate">Ticket</span>
+                  </SelectItem>
+                  <SelectItem value="pdf">
+                    <IconFileTypePdf aria-hidden="true" size={16} />
+                    <span className="truncate">PDF</span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-sm text-muted-foreground">
+                Método de pago
+              </div>
+              <RadioGroup
+                className="grid grid-cols-2 gap-2"
+                value={method}
+                onValueChange={(value) => setMethod(value as "cash" | "card")}
               >
-                Tarjeta
-              </Button>
+                <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 py-3 text-center outline-none transition-[color,box-shadow] has-data-[state=checked]:border-primary/50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+                  <RadioGroupItem
+                    className="sr-only"
+                    id={`${paymentId}-cash`}
+                    value="cash"
+                  />
+                  <IconCash
+                    aria-hidden="true"
+                    className="opacity-60"
+                    size={18}
+                  />
+                  <label
+                    className="cursor-pointer text-foreground text-xs leading-none after:absolute after:inset-0"
+                    htmlFor={`${paymentId}-cash`}
+                  >
+                    Efectivo
+                  </label>
+                </div>
+                <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 py-3 text-center outline-none transition-[color,box-shadow] has-data-[state=checked]:border-primary/50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+                  <RadioGroupItem
+                    className="sr-only"
+                    id={`${paymentId}-card`}
+                    value="card"
+                  />
+                  <IconCreditCard
+                    aria-hidden="true"
+                    className="opacity-60"
+                    size={18}
+                  />
+                  <label
+                    className="cursor-pointer text-foreground text-xs leading-none after:absolute after:inset-0"
+                    htmlFor={`${paymentId}-card`}
+                  >
+                    Tarjeta
+                  </label>
+                </div>
+              </RadioGroup>
             </div>
 
             {method === "cash" && (
-              <Input
-                type="number"
-                placeholder="Monto recibido"
-                value={received}
-                onChange={(e) =>
-                  setReceived(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                min={0}
-              />
+              <div className="space-y-2">
+                <div className="text-sm text-muted-foreground">
+                  Monto recibido
+                </div>
+                <CurrencyField
+                  label="Monto recibido"
+                  value={received}
+                  config={POS_COUNTRY_CONFIG[storeCountry]}
+                  onChange={setReceived}
+                  hasForm={false}
+                />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {totalValue > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setReceived(totalValue)}
+                    >
+                      Exacto
+                    </Button>
+                  )}
+                  {[
+                    Math.ceil(totalValue),
+                    Math.ceil(totalValue / 5) * 5,
+                    Math.ceil(totalValue / 10) * 10,
+                    Math.ceil(totalValue / 20) * 20,
+                    Math.ceil(totalValue / 50) * 50,
+                    Math.ceil(totalValue / 100) * 100,
+                  ]
+                    .filter((v, i, arr) => v > 0 && arr.indexOf(v) === i)
+                    .slice(0, 3)
+                    .map((suggested) => (
+                      <Button
+                        key={suggested}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="justify-center"
+                        onClick={() => setReceived(suggested)}
+                      >
+                        {currencySymbol}
+                        {suggested.toLocaleString()}
+                      </Button>
+                    ))}
+                </div>
+                <div className="min-h-[16px] text-xs text-muted-foreground">
+                  {received !== null && received < totalValue
+                    ? "Monto insuficiente"
+                    : "\u00A0"}
+                </div>
+              </div>
             )}
-
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant={receiptType === "ticket" ? "default" : "outline"}
-                onClick={() => setReceiptType("ticket")}
-                className="flex-1"
-              >
-                Ticket
-              </Button>
-              <Button
-                type="button"
-                variant={receiptType === "pdf" ? "default" : "outline"}
-                onClick={() => setReceiptType("pdf")}
-                className="flex-1"
-              >
-                PDF
-              </Button>
-            </div>
           </div>
 
           <DialogFooter className="pt-4">
@@ -543,12 +1246,94 @@ export function SidebarRight({
             </Button>
             <Button
               onClick={handleConfirmSale}
-              disabled={!selectedRegister || cartItems.length === 0}
+              disabled={
+                !selectedRegister ||
+                cartItems.length === 0 ||
+                (method === "cash" &&
+                  received !== null &&
+                  received < totalValue)
+              }
               className="bg-green-600 hover:bg-green-700"
             >
               Confirmar venta
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={openSaleSummary} onOpenChange={setOpenSaleSummary}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Venta completada</DialogTitle>
+          </DialogHeader>
+          {saleSummary && (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-dashed bg-muted/10 p-4">
+                <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  Resumen
+                </div>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <div className="text-xs text-muted-foreground">Total</div>
+                    <div className="text-xl font-semibold text-emerald-700">
+                      {currencySymbol}
+                      {saleSummary.total.toLocaleString()}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      Recibido
+                    </div>
+                    <div className="text-base font-medium">
+                      {currencySymbol}
+                      {saleSummary.moneyReceived.toLocaleString()}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Cambio</div>
+                    <div className="text-base font-semibold text-emerald-700">
+                      {currencySymbol}
+                      {saleSummary.change.toLocaleString()}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Método</div>
+                    <div className="text-base font-medium">
+                      {saleSummary.method === "cash" ? "Efectivo" : "Tarjeta"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Recibo</div>
+                    <div className="text-base font-medium">
+                      {saleSummary.receiptType === "ticket" ? "Ticket" : "PDF"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Items</div>
+                    <div className="text-base font-medium">
+                      {saleSummary.items.toLocaleString()}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Factura</div>
+                    <div className="text-base font-mono">
+                      #{saleSummary.invoiceId}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Se cerrará en {summaryCountdown}s</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setOpenSaleSummary(false)}
+                >
+                  Cerrar ahora
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -609,10 +1394,7 @@ export function SidebarRight({
           </div>
 
           <DialogFooter className="pt-4">
-            <Button
-              variant="outline"
-              onClick={() => setEditingItemId(null)}
-            >
+            <Button variant="outline" onClick={() => setEditingItemId(null)}>
               Cancelar
             </Button>
             <Button onClick={saveEdit}>Guardar</Button>

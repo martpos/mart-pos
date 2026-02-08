@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPOSContextAction } from "@/pos/actions/get-pos-context";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { shallow } from "zustand/shallow";
 
 type SessionState = "unknown" | "open" | "closed" | "error";
 
@@ -11,6 +12,13 @@ export function usePOSCashSession(
   cashRegisterId: string | undefined,
 ) {
   const { getSession } = useCashRegisterStore();
+  const sessionEntry = useCashRegisterStore(
+    (state) =>
+      storeId && cashRegisterId
+        ? state.sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null
+        : null,
+    shallow,
+  );
   const initial = (() => {
     if (!storeId || !cashRegisterId) {
       return { status: "unknown" as SessionState, sessionId: null };
@@ -69,7 +77,7 @@ export function usePOSCashSession(
 
   useEffect(() => {
     if (!storeId || !cashRegisterId) return;
-    const cached = getSession(storeId, cashRegisterId);
+    const cached = sessionEntry ?? getSession(storeId, cashRegisterId);
     if (cached?.status === "open" || cached?.sessionId) {
       setStatus("open");
       setSessionId(cached?.sessionId ?? null);
@@ -80,8 +88,12 @@ export function usePOSCashSession(
       setStatus("unknown");
       setSessionId(null);
     }
+  }, [storeId, cashRegisterId, getSession, sessionEntry]);
+
+  useEffect(() => {
+    if (!storeId || !cashRegisterId) return;
     refresh();
-  }, [refresh, storeId, cashRegisterId, getSession]);
+  }, [refresh, storeId, cashRegisterId]);
 
   return { status, sessionId, refresh, isLoading };
 }
