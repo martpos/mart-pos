@@ -184,7 +184,7 @@ export function ProductCardSearch({
                   src={product.image_url}
                   alt={product.name}
                   fill
-                  className="object-cover transition-all overflow-hidden rounded-xl dark:opacity-60 group-hover:opacity-90 opacity-90"
+                  className="object-cover transition-all overflow-hidden rounded-xl dark:opacity-60! group-hover:opacity-90! opacity-90"
                 />
               </>
             ) : (
@@ -198,7 +198,7 @@ export function ProductCardSearch({
                 {isNegativeStock && (
                   <Badge
                     variant="destructive"
-                    className="bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5"
+                    className="bg-destructive text-[10px] px-2 py-0.5"
                   >
                     Stock negativo ({currentStock.toLocaleString()})
                   </Badge>
@@ -206,7 +206,7 @@ export function ProductCardSearch({
                 {!isNegativeStock && isOutOfStock && (
                   <Badge
                     variant="destructive"
-                    className="bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5"
+                    className="bg-destructive text-[10px] px-2 py-0.5"
                   >
                     {t("labels.outOfStock")}
                   </Badge>
@@ -222,9 +222,9 @@ export function ProductCardSearch({
 
             <div className="absolute inset-x-0 bottom-0">
               {product.image_url ? (
-                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card dark:via-card/40 to-transparent" />
+                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card  dark:via-card/40 to-transparent" />
               ) : (
-                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card dark:via-card/40 to-transparent" />
+                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card dark:via-card/40 group-hover:via-card/60 to-transparent" />
               )}
               <div className="relative h-28 md:h-32 flex flex-col justify-end p-3 text-left text-foreground">
                 <h3 className="text-sm font-medium leading-tight line-clamp-2">

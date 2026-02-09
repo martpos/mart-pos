@@ -28,6 +28,7 @@ export interface CartItem {
 
 interface CartState {
   items: Record<string, CartItem[]>;
+  lastSnapshotByKey: Record<string, CartItem[] | null>;
   addItem: (
     cashRegisterId: string,
     item: CartItem,
@@ -42,6 +43,9 @@ interface CartState {
   ) => void;
   updatePrice: (cashRegisterId: string, id: string, price: number) => void;
   clearCart: (cashRegisterId: string) => void;
+  undoLastAction: (cashRegisterId: string) => void;
+  canUndo: (cashRegisterId: string) => boolean;
+  resetUndo: (cashRegisterId: string) => void;
   getItems: (cashRegisterId: string) => CartItem[];
   subtotal: (cashRegisterId: string) => number;
   tax: (cashRegisterId: string) => number;
@@ -75,6 +79,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: {},
+      lastSnapshotByKey: {},
 
       getItems: (cashRegisterId) => {
         const key = resolveCartKey(cashRegisterId);
@@ -148,6 +153,10 @@ export const useCartStore = create<CartState>()(
             ...all,
             [key]: updatedCart,
           },
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: cart.map((i) => ({ ...i })),
+          },
         });
       },
 
@@ -158,6 +167,10 @@ export const useCartStore = create<CartState>()(
           items: {
             ...all,
             [key]: cart.filter((i) => i.id !== id),
+          },
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: cart.map((i) => ({ ...i })),
           },
         });
       },
@@ -200,6 +213,10 @@ export const useCartStore = create<CartState>()(
             ...all,
             [key]: updated,
           },
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: cart.map((i) => ({ ...i })),
+          },
         });
       },
 
@@ -214,6 +231,10 @@ export const useCartStore = create<CartState>()(
               i.id === id ? { ...i, price, last_updated: now } : i,
             ),
           },
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: cart.map((i) => ({ ...i })),
+          },
         });
       },
 
@@ -225,7 +246,44 @@ export const useCartStore = create<CartState>()(
             ([k]) => k !== key && k !== cashRegisterId,
           ),
         );
-        set({ items: newItems });
+        const { cart } = getCartForKey(get().items, key);
+        set({
+          items: newItems,
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: cart.map((i) => ({ ...i })),
+          },
+        });
+      },
+      undoLastAction: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        const snapshot = get().lastSnapshotByKey[key];
+        if (!snapshot) return;
+        const { all } = getCartForKey(get().items, key);
+        set({
+          items: {
+            ...all,
+            [key]: snapshot,
+          },
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: null,
+          },
+        });
+      },
+      canUndo: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        const snapshot = get().lastSnapshotByKey[key];
+        return snapshot !== undefined && snapshot !== null;
+      },
+      resetUndo: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        set({
+          lastSnapshotByKey: {
+            ...get().lastSnapshotByKey,
+            [key]: null,
+          },
+        });
       },
 
       subtotal: (cashRegisterId) =>

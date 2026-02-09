@@ -205,7 +205,17 @@ export const useProductsStore = create<ProductsState>()(
 
           if (response.error) throw response.error;
 
-          const fetchedProducts: Product[] = response.data || [];
+          const fetchedProducts: Product[] = (response.data || []).map(
+            (p: any) => ({
+              ...p,
+              sku:
+                p.sku !== null && p.sku !== undefined ? String(p.sku) : null,
+              barcode:
+                p.barcode !== null && p.barcode !== undefined
+                  ? String(p.barcode)
+                  : null,
+            }),
+          );
           const total = fetchedProducts[0]?.total_count || 0;
 
           // ... dentro de fetchProducts, después del getProductsAction

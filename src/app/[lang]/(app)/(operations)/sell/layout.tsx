@@ -56,6 +56,7 @@ import { Product, useProductsStore } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
 import { SidebarRight } from "./_components/pos-sidebar-right";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { usePOSSales } from "@/pos/hooks/use-pos-sales";
 
 export default function Layout({ children }: { children?: React.ReactNode }) {
   // Local State
@@ -78,6 +79,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts, totalCount } = useProductsStore();
   const { isOnline } = useOnlineStatus();
+  const { getSales } = usePOSSales();
   const {
     status: cashSessionStatus,
     sessionId,
@@ -108,6 +110,12 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       : cashSessionLoading || cashSessionStatus === "unknown"
         ? "verifying"
         : cashSessionStatus;
+  const salesList = selectedRegister
+    ? getSales(selectedRegister.id, sessionId ?? undefined)
+    : [];
+  const pendingSalesCount = salesList.filter(
+    (sale) => sale.status === "pending" || sale.status === "failed",
+  ).length;
 
   // Estado de session se maneja en useCashRegisterStore dentro del hook de cash session.
 
@@ -209,7 +217,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         setSearchValue("");
         clearScanTimeoutRef.current = window.setTimeout(() => {
           setScanValue("");
-        }, 300);
+        }, 100);
         lastScannedRef.current = "";
         setHighlightItemId(product.id);
         window.setTimeout(() => setHighlightItemId(null), 700);
@@ -440,12 +448,12 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                   onChange={(e) => {
                     const next = e.target.value;
                     if (searchMode === "scan") {
-                      setScanValue(next);
+                      setScanValue(next.trim());
                       if (!next.trim()) {
                         clearSearch();
                         return;
                       }
-                      if (/^\d+$/.test(next) && next.trim().length >= 8) {
+                      if (/^\d+$/.test(next) && next.trim().length >= 5) {
                         handleScan(next.trim());
                       }
                       return;
@@ -571,6 +579,14 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                         Búsqueda, escaneo y cobro disponibles. Catálogo local
                         listo.
                       </div>
+                      {pendingSalesCount > 0 && (
+                        <div className="mt-2 text-xs text-amber-700">
+                          Pendientes por sincronizar:{" "}
+                          <span className="font-medium">
+                            {pendingSalesCount.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
                       <div className="mt-3 text-xs text-muted-foreground">
                         Productos Sincronizados:{" "}
                         <span className="font-medium text-foreground">
@@ -596,6 +612,14 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                         Puedes seguir vendiendo. Todo se guarda localmente y se
                         sincroniza al volver internet.
                       </div>
+                      {pendingSalesCount > 0 && (
+                        <div className="mt-2 text-xs text-amber-700">
+                          Pendientes por sincronizar:{" "}
+                          <span className="font-medium">
+                            {pendingSalesCount.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
                       <div className="mt-3 text-xs text-muted-foreground">
                         Sincronizados:{" "}
                         <span className="font-medium text-foreground">

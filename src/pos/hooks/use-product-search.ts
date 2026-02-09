@@ -12,8 +12,14 @@ export function useProductSearch() {
     id: remote.id,
     store_id: activeStore?.id ?? "",
     name: remote.name ?? "",
-    sku: remote.sku ?? null,
-    barcode: remote.barcode ?? null,
+    sku:
+      remote.sku !== null && remote.sku !== undefined
+        ? String(remote.sku)
+        : null,
+    barcode:
+      remote.barcode !== null && remote.barcode !== undefined
+        ? String(remote.barcode)
+        : null,
     image_url: remote.image_url ?? "",
     price: remote.price ?? 0,
     secondary_price: remote.secondary_price ?? null,
@@ -78,9 +84,11 @@ export function useProductSearch() {
   ): Product[] => {
     if (!activeStore?.id || !value) return [];
 
-    const localMatches = allProducts.filter(
-      (p) => p.barcode === value || p.sku === value,
-    );
+    const localMatches = allProducts.filter((p) => {
+      const barcode = p.barcode != null ? String(p.barcode).trim() : "";
+      const sku = p.sku != null ? String(p.sku) : "";
+      return barcode.trim() === value || sku.trim() === value;
+    });
 
     const backgroundSync = async () => {
       try {

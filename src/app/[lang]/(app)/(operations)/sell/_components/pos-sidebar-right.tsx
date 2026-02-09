@@ -20,6 +20,7 @@ import {
   IconCreditCard,
   IconPrinter,
   IconFileTypePdf,
+  IconArrowBackUp,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import {
@@ -94,6 +95,9 @@ export function SidebarRight({
     tax,
     total,
     clearCart,
+    undoLastAction,
+    canUndo,
+    resetUndo,
   } = useCartStore();
   const { activeStore } = useStore();
   const { addSale, syncSale, syncPending } = usePOSSales();
@@ -180,12 +184,25 @@ export function SidebarRight({
       ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
         sessionId)
       : (sessionId ?? null);
+  const canUndoAction = selectedRegister ? canUndo(selectedRegister.id) : false;
 
   useEffect(() => {
     if (selectedRegister) {
       syncPending(selectedRegister.id);
     }
   }, [selectedRegister, syncPending]);
+
+  useEffect(() => {
+    if (!selectedRegister) return;
+    if (!canSell) {
+      resetUndo(selectedRegister.id);
+    }
+  }, [canSell, resetUndo, selectedRegister]);
+
+  useEffect(() => {
+    if (!selectedRegister) return;
+    resetUndo(selectedRegister.id);
+  }, [resetUndo, selectedRegister]);
 
   const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
@@ -275,6 +292,7 @@ export function SidebarRight({
     clearCart(selectedRegister.id);
     setOpenSaleModal(false);
     setReceived(null);
+    resetUndo(selectedRegister.id);
     toast.success("Venta realizada");
 
     // Sync in background
@@ -340,6 +358,20 @@ export function SidebarRight({
           <h2 className="text-lg font-semibold">Venta</h2>
 
           <div className="flex">
+            {canSell && (
+              <Button
+                size="icon-lg"
+                className="text-muted-foreground"
+                variant="ghost"
+                disabled={!canUndoAction}
+                onClick={() => {
+                  if (!selectedRegister) return;
+                  undoLastAction(selectedRegister.id);
+                }}
+              >
+                <IconArrowBackUp className="h-4 w-4" />
+              </Button>
+            )}
             {canViewHistory && (
               <Button
                 size="icon-lg"
