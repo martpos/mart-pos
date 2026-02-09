@@ -67,6 +67,7 @@ import {
 import { CurrencyField } from "@/pos/components/currency-field";
 import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 
 export function SidebarRight({
   highlightId,
@@ -364,8 +365,12 @@ export function SidebarRight({
             </div>
           ) : (
             sortedCartItems.map((item) => (
-              <div
-                key={item.id}
+              <motion.div
+                key={`${item.id}-${item.last_updated ?? ""}`}
+                layout
+                initial={{ opacity: 0.6, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
                 className={cn(
                   "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
                   highlightId === item.id && "bg-muted",
@@ -491,7 +496,7 @@ export function SidebarRight({
                 >
                   <IconTrash className="h-4 w-4" />
                 </Button>
-              </div>
+              </motion.div>
             ))
           )}
         </div>

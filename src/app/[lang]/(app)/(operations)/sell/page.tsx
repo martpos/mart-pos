@@ -118,7 +118,10 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="p-4 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div
+        className="p-4 pt-5 grid max-[430px]:grid-cols-1 max-[650px]:grid-cols-2 max-[768px]:grid-cols-3 min-[900px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
+  gap-5"
+      >
         {uniqueResults.map((product) => (
           <ProductCardSearch
             key={product.id}

@@ -108,7 +108,9 @@ export const useProductsStore = create<ProductsState>()(
 
       upsertProduct: (product) => {
         set((state) => {
-          const existsInAll = state.allProducts.some((p) => p.id === product.id);
+          const existsInAll = state.allProducts.some(
+            (p) => p.id === product.id,
+          );
           const existsInPage = state.paginatedProducts.some(
             (p) => p.id === product.id,
           );
@@ -271,6 +273,7 @@ export const useProductsStore = create<ProductsState>()(
       partialize: (state: ProductsState) => ({
         allProducts: state.allProducts,
         syncErrors: state.syncErrors,
+        totalCount: state.totalCount,
         lastStoreId: state.lastStoreId,
       }),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),

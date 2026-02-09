@@ -167,7 +167,7 @@ export function ProductCardSearch({
         }
       }}
     >
-      <div className="px-2 pt-2 pb-1 flex flex-col gap-4 flex-1">
+      <div className="px-2 pt-2 pb-1 flex flex-col gap-0 flex-1">
         <div className="flex flex-col items-center text-center gap-3">
           <div
             className={cn(
@@ -184,7 +184,7 @@ export function ProductCardSearch({
                   src={product.image_url}
                   alt={product.name}
                   fill
-                  className="object-cover overflow-hidden rounded-xl opacity-80"
+                  className="object-cover transition-all overflow-hidden rounded-xl dark:opacity-60 group-hover:opacity-90 opacity-90"
                 />
               </>
             ) : (
@@ -222,11 +222,11 @@ export function ProductCardSearch({
 
             <div className="absolute inset-x-0 bottom-0">
               {product.image_url ? (
-                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-secondary via-secondary/80 via-card/40 to-transparent" />
+                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card dark:via-card/40 to-transparent" />
               ) : (
-                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-background/90 via-background/50 to-transparent" />
+                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-gradient-to-t from-card dark:via-card/80 via-card dark:via-card/40 to-transparent" />
               )}
-              <div className="relative h-38 flex flex-col justify-end p-3 text-left text-foreground">
+              <div className="relative h-28 md:h-32 flex flex-col justify-end p-3 text-left text-foreground">
                 <h3 className="text-sm font-medium leading-tight line-clamp-2">
                   {product.name}
                 </h3>
@@ -281,7 +281,7 @@ export function ProductCardSearch({
           </div>
         </div>
 
-        <div className="mt-auto space-y-3">
+        <div className="space-y-3 px-2">
           <div className="flex items-end justify-between gap-3">
             <div>
               <div className="text-md font-bold leading-none tracking-tight">

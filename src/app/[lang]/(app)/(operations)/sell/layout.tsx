@@ -55,6 +55,7 @@ import { useProductSearch } from "@/pos/hooks/use-product-search";
 import { Product, useProductsStore } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
 import { SidebarRight } from "./_components/pos-sidebar-right";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 export default function Layout({ children }: { children?: React.ReactNode }) {
   // Local State
@@ -75,7 +76,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const { selectedRegister, setRegister } = useCashRegisterStore();
   const { addItem } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
-  const { allProducts } = useProductsStore();
+  const { allProducts, totalCount } = useProductsStore();
+  const { isOnline } = useOnlineStatus();
   const {
     status: cashSessionStatus,
     sessionId,
@@ -170,7 +172,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     }
   };
 
-  const handleScan = async (value: string) => {
+  const handleScan = (value: string) => {
     if (!value || !selectedRegister || !isSessionOpen) return;
     if (lastScannedRef.current === value) {
       setScanValue("");
@@ -185,8 +187,9 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     }
 
     setIsSearching(true);
-    try {
-      const results = await scanProducts(value, setSearchResults);
+
+    const handleScanResults = (results: Product[], fromRemote: boolean) => {
+      if (lastScannedRef.current !== value) return;
       const uniqueResults = Array.from(
         new Map(results.map((p) => [p.id, p])).values(),
       );
@@ -211,6 +214,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         setHighlightItemId(product.id);
         window.setTimeout(() => setHighlightItemId(null), 700);
         pendingFocusRef.current = true;
+        setIsSearching(false);
         return;
       }
 
@@ -221,21 +225,33 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         setScanValue(value);
         lastScannedRef.current = "";
         pendingFocusRef.current = true;
+        setIsSearching(false);
         return;
       }
 
+      if (fromRemote) {
+        setSearchQuery(value);
+        setSearchResults([]);
+        toast.error("Producto no encontrado");
+        clearScanTimeoutRef.current = window.setTimeout(() => {
+          setScanValue("");
+        }, 300);
+        lastScannedRef.current = "";
+        pendingFocusRef.current = true;
+        setIsSearching(false);
+      }
+    };
+
+    const localResults = scanProducts(value, (remoteResults) => {
+      handleScanResults(remoteResults, true);
+    });
+    handleScanResults(localResults, false);
+    if (localResults.length === 0) {
       setSearchQuery(value);
       setSearchResults([]);
-      toast.error("Producto no encontrado");
-      clearScanTimeoutRef.current = window.setTimeout(() => {
-        setScanValue("");
-      }, 300);
-      lastScannedRef.current = "";
-      pendingFocusRef.current = true;
-    } finally {
-      setIsSearching(false);
-      pendingFocusRef.current = true;
     }
+    setIsSearching(false);
+    pendingFocusRef.current = true;
   };
 
   const clearSearch = () => {
@@ -534,23 +550,80 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
             {hasMounted ? (
               <Popover>
                 <PopoverTrigger asChild>
-                  <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 cursor-pointer">
-                    Disponible
+                  <Badge
+                    className={cn(
+                      "cursor-pointer",
+                      isOnline
+                        ? "bg-sky-500/10 text-sky-700 hover:bg-sky-500/20"
+                        : "bg-orange-500/10 text-orange-700 hover:bg-orange-500/20",
+                    )}
+                  >
+                    {isOnline ? "Ventas activas" : "Ventas sin conexión"}
                   </Badge>
                 </PopoverTrigger>
-                <PopoverContent className="text-sm">
-                  Estás en modo seguro: puedes vender con o sin internet. Tus
-                  ventas se guardan localmente y se sincronizan apenas vuelva la
-                  conexión. Hay{" "}
-                  <span className="font-medium">
-                    {allProducts.length.toLocaleString()}
-                  </span>{" "}
-                  productos disponibles en modo local.
+                <PopoverContent align="end" className="w-80 p-3 text-sm">
+                  {isOnline ? (
+                    <>
+                      <div className="mt-1 text-sm font-medium">
+                        Ventas activas
+                      </div>
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        Búsqueda, escaneo y cobro disponibles. Catálogo local
+                        listo.
+                      </div>
+                      <div className="mt-3 text-xs text-muted-foreground">
+                        Productos Sincronizados:{" "}
+                        <span className="font-medium text-foreground">
+                          {allProducts.length.toLocaleString()}
+                        </span>
+                        {totalCount > 0 && (
+                          <>
+                            {" "}
+                            /{" "}
+                            <span className="font-medium text-foreground">
+                              {totalCount.toLocaleString()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="mt-1 text-sm font-medium">
+                        Ventas sin conexión
+                      </div>
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        Puedes seguir vendiendo. Todo se guarda localmente y se
+                        sincroniza al volver internet.
+                      </div>
+                      <div className="mt-3 text-xs text-muted-foreground">
+                        Sincronizados:{" "}
+                        <span className="font-medium text-foreground">
+                          {allProducts.length.toLocaleString()}
+                        </span>
+                        {totalCount > 0 && (
+                          <>
+                            {" "}
+                            /{" "}
+                            <span className="font-medium text-foreground">
+                              {totalCount.toLocaleString()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </PopoverContent>
               </Popover>
             ) : (
-              <Badge className="bg-emerald-500/10 text-emerald-700">
-                Disponible
+              <Badge
+                className={cn(
+                  isOnline
+                    ? "bg-sky-500/10 text-sky-700"
+                    : "bg-orange-500/10 text-orange-700",
+                )}
+              >
+                {isOnline ? "Ventas activas" : "Ventas sin conexión"}
               </Badge>
             )}
           </div>

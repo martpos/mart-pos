@@ -72,10 +72,10 @@ export function useProductSearch() {
     return await backgroundSync();
   };
 
-  const scanProducts = async (
+  const scanProducts = (
     value: string,
     onUpdate?: (results: Product[]) => void,
-  ) => {
+  ): Product[] => {
     if (!activeStore?.id || !value) return [];
 
     const localMatches = allProducts.filter(
@@ -86,29 +86,28 @@ export function useProductSearch() {
       try {
         const { data, error } = await searchProductsPOSAction(
           activeStore.id,
-          "scan",
+          "search",
           value,
         );
 
         if (error) return [];
 
         const remoteResults = (data || []).map(toProduct);
+        const exactMatches = remoteResults.filter(
+          (p) => p.barcode === value || p.sku === value,
+        );
         remoteResults.forEach(upsertProduct);
-        return remoteResults;
+        onUpdate?.(exactMatches);
+        return exactMatches;
       } catch (err) {
         console.error("Error en sincronización de producto:", err);
+        onUpdate?.([]);
         return [];
       }
     };
 
-    if (localMatches.length > 0) {
-      backgroundSync().then((remote) => {
-        if (remote.length > 0) onUpdate?.(remote);
-      });
-      return localMatches;
-    }
-
-    return await backgroundSync();
+    backgroundSync();
+    return localMatches;
   };
 
   const searchProducts = async (
