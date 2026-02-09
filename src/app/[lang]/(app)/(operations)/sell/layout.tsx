@@ -65,6 +65,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
+  const pendingFocusRef = useRef(false);
+  const clearScanTimeoutRef = useRef<number | null>(null);
 
   const lang = useCurrentLocale(i18nConfig);
 
@@ -72,7 +74,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const { activeStore, _hasHydrated } = useStore();
   const { selectedRegister, setRegister } = useCashRegisterStore();
   const { addItem } = useCartStore();
-  const { searchProducts, scanProduct } = useProductSearch();
+  const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts } = useProductsStore();
   const {
     status: cashSessionStatus,
@@ -120,6 +122,21 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     setHasMounted(true);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (clearScanTimeoutRef.current) {
+        window.clearTimeout(clearScanTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingFocusRef.current) return;
+    if (isSearching || !cachedOpen || searchMode !== "scan") return;
+    pendingFocusRef.current = false;
+    window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [isSearching, cachedOpen, searchMode]);
+
   const toCartItem = (product: Product) => ({
     id: product.id,
     name: product.name,
@@ -135,6 +152,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     image_url: product.image_url ?? null,
     expiration_date: "",
     has_expiration: product.has_expiration ?? false,
+    last_updated: new Date().toISOString(),
   });
 
   const handleSearch = async (e?: React.FormEvent) => {
@@ -161,30 +179,62 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     }
     lastScannedRef.current = value;
 
+    if (clearScanTimeoutRef.current) {
+      window.clearTimeout(clearScanTimeoutRef.current);
+      clearScanTimeoutRef.current = null;
+    }
+
     setIsSearching(true);
     try {
-      const product = await scanProduct(value);
-      if (product) {
+      const results = await scanProducts(value, setSearchResults);
+      const uniqueResults = Array.from(
+        new Map(results.map((p) => [p.id, p])).values(),
+      );
+      const sortedResults = uniqueResults.slice().sort((a, b) => {
+        const aStock = a.on_hand ?? 0;
+        const bStock = b.on_hand ?? 0;
+        if (aStock !== bStock) return bStock - aStock;
+
+        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      });
+
+      if (sortedResults.length === 1) {
+        const product = sortedResults[0];
         addItem(selectedRegister.id, toCartItem(product));
         setSearchResults([]);
         setSearchQuery("");
         setSearchValue("");
-        setScanValue("");
+        clearScanTimeoutRef.current = window.setTimeout(() => {
+          setScanValue("");
+        }, 300);
         lastScannedRef.current = "";
         setHighlightItemId(product.id);
         window.setTimeout(() => setHighlightItemId(null), 700);
-        inputRef.current?.focus();
-      } else {
-        setSearchQuery(value);
-        setSearchResults([]);
-        toast.error("Producto no encontrado");
-        setScanValue("");
-        lastScannedRef.current = "";
-        inputRef.current?.focus();
+        pendingFocusRef.current = true;
+        return;
       }
+
+      if (sortedResults.length > 1) {
+        setSearchResults(sortedResults);
+        setSearchQuery(value);
+        setSearchValue("");
+        setScanValue(value);
+        lastScannedRef.current = "";
+        pendingFocusRef.current = true;
+        return;
+      }
+
+      setSearchQuery(value);
+      setSearchResults([]);
+      toast.error("Producto no encontrado");
+      clearScanTimeoutRef.current = window.setTimeout(() => {
+        setScanValue("");
+      }, 300);
+      lastScannedRef.current = "";
+      pendingFocusRef.current = true;
     } finally {
       setIsSearching(false);
-      inputRef.current?.focus();
+      pendingFocusRef.current = true;
     }
   };
 
@@ -194,7 +244,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     setSearchValue("");
     setScanValue("");
     lastScannedRef.current = "";
-    inputRef.current?.focus();
+    pendingFocusRef.current = true;
   };
 
   return (
@@ -365,7 +415,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               }}
               className="flex-1"
             >
-              <InputGroup className="h-10! bg-secondary has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-0 shadow-none">
+              <InputGroup className="h-10! bg-card has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-0 shadow-none">
                 <InputGroupInput
                   className="h-10! focus:ring-0!"
                   ref={inputRef}
@@ -408,10 +458,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                 />
 
                 <InputGroupAddon
-                  className={cn(
-                    "cursor-pointer",
-                    !cachedOpen && "opacity-50",
-                  )}
+                  className={cn("cursor-pointer", !cachedOpen && "opacity-50")}
                   onClick={() => {
                     if (!cachedOpen) return;
                     setSearchModeStore(
@@ -454,7 +501,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         </div>
 
         {/* MAIN CONTENT */}
-        <div className="flex-1 overflow-y-auto bg-muted/5">{children}</div>
+        <div className="flex-1 overflow-y-auto">{children}</div>
 
         {/* FOOTER */}
         <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">

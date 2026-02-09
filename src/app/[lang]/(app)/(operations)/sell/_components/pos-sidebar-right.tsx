@@ -160,6 +160,13 @@ export function SidebarRight({
     item.quantity > item.on_hand;
 
   const cartItems = selectedRegister ? getItems(selectedRegister.id) : [];
+  const sortedCartItems = cartItems
+    .slice()
+    .sort(
+      (a, b) =>
+        (Date.parse(b.last_updated ?? "") || 0) -
+        (Date.parse(a.last_updated ?? "") || 0),
+    );
   const subtotalValue = selectedRegister ? subtotal(selectedRegister.id) : 0;
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
@@ -350,13 +357,13 @@ export function SidebarRight({
       </SidebarHeader>
 
       <SidebarContent className="flex-1 overflow-auto">
-        <div className="divide-y">
+        <div className="divide-y divide-border/50">
           {cartItems.length === 0 ? (
             <div className="p-6 text-center text-sm text-muted-foreground">
               Agrega un producto para iniciar una venta
             </div>
           ) : (
-            cartItems.map((item) => (
+            sortedCartItems.map((item) => (
               <div
                 key={item.id}
                 className={cn(
@@ -373,7 +380,7 @@ export function SidebarRight({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <IconTag className="h-6 w-6 text-muted-foreground" />
+                    <IconTag className="h-6 w-6 text-muted-foreground/20" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -395,9 +402,9 @@ export function SidebarRight({
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="icon"
-                    className="h-7 w-7 bg-transparent"
+                    className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
                     onClick={() =>
                       updateQuantity(
                         selectedRegister?.id ?? "",
@@ -406,7 +413,7 @@ export function SidebarRight({
                       )
                     }
                   >
-                    <IconMinus className="h-3 w-3" />
+                    <IconMinus className="size-3!" />
                   </Button>
                   <div className="w-12">
                     {inlineEditId === item.id ? (
@@ -452,9 +459,9 @@ export function SidebarRight({
                     )}
                   </div>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="icon"
-                    className="h-7 w-7 bg-transparent"
+                    className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
                     onClick={() =>
                       updateQuantity(
                         selectedRegister?.id ?? "",
@@ -463,13 +470,13 @@ export function SidebarRight({
                       )
                     }
                   >
-                    <IconPlus className="h-3 w-3" />
+                    <IconPlus className="size-3!" />
                   </Button>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground"
+                  className="h-7 shadow-none w-7 text-muted-foreground"
                   onClick={() => openEditModal(item)}
                 >
                   <IconPencil className="h-4 w-4" />
@@ -477,7 +484,7 @@ export function SidebarRight({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-destructive"
+                  className="h-7 w-7 shadow-none text-destructive"
                   onClick={() =>
                     removeItem(selectedRegister?.id ?? "", item.id)
                   }

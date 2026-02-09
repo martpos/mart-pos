@@ -45,6 +45,7 @@ export default function POSPage() {
     image_url: product.image_url ?? null,
     expiration_date: "",
     has_expiration: product.has_expiration ?? false,
+    last_updated: new Date().toISOString(),
   });
 
   const handleAdd = (product: Product, selectedPrice: number) => {
@@ -95,7 +96,7 @@ export default function POSPage() {
       <div className="p-10 text-center">
         <div className="mx-auto max-w-md p-6 text-sm text-muted-foreground">
           {searchMode === "scan"
-            ? "Escanea un código de barras para agregar."
+            ? "Escanea un código de barras para agregarlo al carrito."
             : "Realiza una búsqueda y presiona Enter."}
         </div>
       </div>
@@ -117,7 +118,7 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="p-4 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="p-4 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {uniqueResults.map((product) => (
           <ProductCardSearch
             key={product.id}

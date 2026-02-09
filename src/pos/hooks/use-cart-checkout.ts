@@ -23,6 +23,7 @@ export interface CartItem {
   stock?: number;
   expiration_date: string;
   has_expiration: boolean;
+  last_updated?: string;
 }
 
 interface CartState {
@@ -82,6 +83,7 @@ export const useCartStore = create<CartState>()(
 
       addItem: (cashRegisterId, item, opts) => {
         const lang = getLang();
+        const now = new Date().toISOString();
 
         const key = resolveCartKey(cashRegisterId);
         const { all, cart } = getCartForKey(get().items, key);
@@ -95,6 +97,7 @@ export const useCartStore = create<CartState>()(
             price: item.price,
             tax: item.tax,
             on_hand: item.on_hand,
+            last_updated: now,
           };
 
           const newQty = existing.quantity + item.quantity;
@@ -137,7 +140,7 @@ export const useCartStore = create<CartState>()(
             return;
           }
 
-          updatedCart = [...cart, item];
+          updatedCart = [...cart, { ...item, last_updated: now }];
         }
 
         set({
@@ -161,6 +164,7 @@ export const useCartStore = create<CartState>()(
 
       updateQuantity: (cashRegisterId, id, quantity, opts) => {
         const lang = getLang();
+        const now = new Date().toISOString();
         const key = resolveCartKey(cashRegisterId);
         const { all, cart } = getCartForKey(get().items, key);
         const item = cart.find((i) => i.id === id);
@@ -187,7 +191,9 @@ export const useCartStore = create<CartState>()(
         const updated =
           quantity <= 0
             ? cart.filter((i) => i.id !== id)
-            : cart.map((i) => (i.id === id ? { ...i, quantity } : i));
+            : cart.map((i) =>
+                i.id === id ? { ...i, quantity, last_updated: now } : i,
+              );
 
         set({
           items: {
@@ -198,13 +204,14 @@ export const useCartStore = create<CartState>()(
       },
 
       updatePrice: (cashRegisterId, id, price) => {
+        const now = new Date().toISOString();
         const key = resolveCartKey(cashRegisterId);
         const { all, cart } = getCartForKey(get().items, key);
         set({
           items: {
             ...all,
             [key]: cart.map((i) =>
-              i.id === id ? { ...i, price } : i,
+              i.id === id ? { ...i, price, last_updated: now } : i,
             ),
           },
         });

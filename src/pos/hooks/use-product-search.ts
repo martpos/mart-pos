@@ -72,6 +72,45 @@ export function useProductSearch() {
     return await backgroundSync();
   };
 
+  const scanProducts = async (
+    value: string,
+    onUpdate?: (results: Product[]) => void,
+  ) => {
+    if (!activeStore?.id || !value) return [];
+
+    const localMatches = allProducts.filter(
+      (p) => p.barcode === value || p.sku === value,
+    );
+
+    const backgroundSync = async () => {
+      try {
+        const { data, error } = await searchProductsPOSAction(
+          activeStore.id,
+          "scan",
+          value,
+        );
+
+        if (error) return [];
+
+        const remoteResults = (data || []).map(toProduct);
+        remoteResults.forEach(upsertProduct);
+        return remoteResults;
+      } catch (err) {
+        console.error("Error en sincronización de producto:", err);
+        return [];
+      }
+    };
+
+    if (localMatches.length > 0) {
+      backgroundSync().then((remote) => {
+        if (remote.length > 0) onUpdate?.(remote);
+      });
+      return localMatches;
+    }
+
+    return await backgroundSync();
+  };
+
   const searchProducts = async (
     value: string,
     onUpdate?: (results: Product[]) => void,
@@ -116,5 +155,5 @@ export function useProductSearch() {
     return await backgroundSync();
   };
 
-  return { searchProducts, scanProduct };
+  return { searchProducts, scanProduct, scanProducts };
 }
