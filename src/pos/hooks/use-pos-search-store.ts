@@ -6,10 +6,12 @@ interface POSSearchState {
   searchQuery: string;
   searchResults: any[];
   isSearching: boolean;
+  isRemotePending: boolean;
   searchMode: "search" | "scan";
   setSearchQuery: (query: string) => void;
   setSearchResults: (results: any[]) => void;
   setIsSearching: (loading: boolean) => void;
+  setIsRemotePending: (pending: boolean) => void;
   setSearchMode: (mode: "search" | "scan") => void;
   updateSearchProduct: (productId: string, patch: Record<string, any>) => void;
 }
@@ -30,6 +32,7 @@ export const usePOSSearchStore = create<POSSearchState>()(
       searchQuery: "",
       searchResults: [],
       isSearching: false,
+      isRemotePending: false,
       searchMode: "search",
       setSearchQuery: (query) => set({ searchQuery: query }),
       setSearchResults: (results) => {
@@ -46,6 +49,7 @@ export const usePOSSearchStore = create<POSSearchState>()(
         set({ searchResults: unique });
       },
       setIsSearching: (loading) => set({ isSearching: loading }),
+      setIsRemotePending: (pending) => set({ isRemotePending: pending }),
       setSearchMode: (mode) => set({ searchMode: mode }),
       updateSearchProduct: (productId, patch) =>
         set((state) => ({

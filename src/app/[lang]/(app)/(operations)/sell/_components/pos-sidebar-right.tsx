@@ -389,10 +389,10 @@ export function SidebarRight({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 overflow-auto">
-        <div className="divide-y divide-border/50">
+      <SidebarContent className="flex-1 h-full overflow-auto">
+        <div className="divide-y h-full divide-border/50">
           {cartItems.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">
+            <div className="p-6 flex-1 flex items-center justify-center h-full text-center text-sm text-muted-foreground">
               Agrega un producto para iniciar una venta
             </div>
           ) : (

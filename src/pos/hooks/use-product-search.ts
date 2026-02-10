@@ -118,10 +118,10 @@ export function useProductSearch() {
     return localMatches;
   };
 
-  const searchProducts = async (
+  const searchProducts = (
     value: string,
     onUpdate?: (results: Product[]) => void,
-  ) => {
+  ): Product[] => {
     if (!activeStore?.id || !value) return [];
 
     const term = value.toLowerCase();
@@ -145,21 +145,17 @@ export function useProductSearch() {
 
         const remoteResults = (data || []).map(toProduct);
         remoteResults.forEach(upsertProduct);
+        onUpdate?.(remoteResults);
         return remoteResults;
       } catch (err) {
         console.error("Error en sincronización de productos:", err);
+        onUpdate?.([]);
         return [];
       }
     };
 
-    if (localResults.length > 0) {
-      backgroundSync().then((remote) => {
-        if (remote.length > 0) onUpdate?.(remote);
-      });
-      return localResults;
-    }
-
-    return await backgroundSync();
+    backgroundSync();
+    return localResults;
   };
 
   return { searchProducts, scanProduct, scanProducts };

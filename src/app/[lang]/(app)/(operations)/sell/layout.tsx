@@ -7,7 +7,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -35,7 +34,6 @@ import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
 import {
   IconBarcode,
-  IconBuildingStore,
   IconCashRegister,
   IconChevronLeft,
   IconSearch,
@@ -45,18 +43,18 @@ import {
 } from "@tabler/icons-react";
 
 // Hooks & Stores
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
 import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
-import { CloseCashSessionModal } from "./_components/close-cash-session-modal";
+import { usePOSSales } from "@/pos/hooks/use-pos-sales";
 import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
 import { useProductSearch } from "@/pos/hooks/use-product-search";
 import { Product, useProductsStore } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
+import { CloseCashSessionModal } from "./_components/close-cash-session-modal";
 import { SidebarRight } from "./_components/pos-sidebar-right";
-import { useOnlineStatus } from "@/hooks/use-online-status";
-import { usePOSSales } from "@/pos/hooks/use-pos-sales";
 
 export default function Layout({ children }: { children?: React.ReactNode }) {
   // Local State
@@ -125,6 +123,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     setSearchQuery,
     setIsSearching,
     setSearchResults,
+    setIsRemotePending,
     setSearchMode: setSearchModeStore,
   } = usePOSSearchStore();
 
@@ -165,19 +164,20 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     last_updated: new Date().toISOString(),
   });
 
-  const handleSearch = async (e?: React.FormEvent) => {
+  const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const value = searchValue.trim();
     if (!value || !selectedRegister || !isSessionOpen) return;
 
     setIsSearching(true);
     setSearchQuery(value);
-    try {
-      const localResults = await searchProducts(value, setSearchResults);
-      setSearchResults(localResults);
-    } finally {
-      setIsSearching(false);
-    }
+    const localResults = searchProducts(value, (remoteResults) => {
+      setIsRemotePending(false);
+      setSearchResults(remoteResults);
+    });
+    setSearchResults(localResults);
+    setIsRemotePending(localResults.length === 0);
+    setIsSearching(false);
   };
 
   const handleScan = (value: string) => {
@@ -251,12 +251,14 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     };
 
     const localResults = scanProducts(value, (remoteResults) => {
+      setIsRemotePending(false);
       handleScanResults(remoteResults, true);
     });
     handleScanResults(localResults, false);
     if (localResults.length === 0) {
       setSearchQuery(value);
       setSearchResults([]);
+      setIsRemotePending(true);
     }
     setIsSearching(false);
     pendingFocusRef.current = true;
@@ -448,13 +450,15 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                   onChange={(e) => {
                     const next = e.target.value;
                     if (searchMode === "scan") {
-                      setScanValue(next.trim());
-                      if (!next.trim()) {
+                      const cleaned = next.replace(/^\s+|\s+$/g, "");
+                      setScanValue(cleaned);
+                      if (!cleaned) {
                         clearSearch();
                         return;
                       }
-                      if (/^\d+$/.test(next) && next.trim().length >= 5) {
-                        handleScan(next.trim());
+                      const digitsOnly = cleaned.replace(/\D/g, "");
+                      if (digitsOnly.length >= 5) {
+                        handleScan(digitsOnly);
                       }
                       return;
                     }
@@ -524,10 +528,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
           </div>
         </div>
 
-        {/* MAIN CONTENT */}
         <div className="flex-1 overflow-y-auto">{children}</div>
 
-        {/* FOOTER */}
         <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">
           <Button
             asChild
