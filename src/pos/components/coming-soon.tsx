@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Loader2, Store } from "lucide-react";
+import { Bell, Check, Loader2, Store, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -40,30 +40,34 @@ export function ComingSoon({
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        {/* Header con icono animado */}
-        <div className="mb-6 text-center">
-          <h2 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
-            {title}
-          </h2>
-          <p className="text-sm text-balance leading-relaxed text-muted-foreground">
-            {description}
-          </p>
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+              {title}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+          </div>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href={storeUrl} aria-label="Volver">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
 
-        {/* Features con diseño mejorado */}
         {features.length > 0 && (
-          <div className="mb-8 rounded-xl border border-border bg-muted/30 p-4">
-            <p className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Lo que viene
-            </p>
-            <ul className="space-y-3">
+          <div className="mt-5 border-t border-border/60 pt-4">
+            <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Próximamente
+            </div>
+            <ul className="mt-3 space-y-2">
               {features.map((feature, index) => (
-                <li key={index} className="flex items-start gap-3">
+                <li key={index} className="flex items-start gap-2">
                   <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15">
                     <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   </div>
-
                   <span className="text-sm text-foreground">{feature}</span>
                 </li>
               ))}
@@ -71,10 +75,9 @@ export function ComingSoon({
           </div>
         )}
 
-        {/* Botones de acción */}
-        <div className="space-y-3">
+        <div className="mt-6 flex items-center gap-3">
           {status === "success" ? (
-            <div className="flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-500/15 py-3.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+            <div className="flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-500/15 py-2.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
               <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500">
                 <Check className="h-3 w-3 text-white" />
               </div>
@@ -84,25 +87,20 @@ export function ComingSoon({
             <Button
               onClick={handleNotify}
               disabled={status === "loading"}
-              className="h-11 w-full gap-2 bg-primary text-primary-foreground shadow-md hover:shadow-lg"
+              className="h-10 flex-1 gap-2"
             >
               {status === "loading" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Bell className="h-4 w-4" />
               )}
-              Notifícame cuando esté listo
+              Notifícame
             </Button>
           )}
-
-          <Button
-            variant="outline"
-            className="h-11 w-full gap-2 bg-transparent"
-            asChild
-          >
+          <Button variant="outline" className="h-10 gap-2" asChild>
             <Link href={storeUrl}>
               <Store className="h-4 w-4" />
-              Volver a la tienda
+              Volver
             </Link>
           </Button>
         </div>

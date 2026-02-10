@@ -1,136 +1,219 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { StoreLogoPicker } from "@/components/store-logo-picker";
+import { useStore } from "@/pos/hooks/use-stores";
+import { useStoreById } from "@/pos/hooks/use-store-by-id";
+import { useStoreSettingsActions } from "@/pos/hooks/use-store-settings-actions";
+import { toast } from "sonner";
 
 export default function Page() {
-  return (
-    <div>
-      <div className="w-full flex justify-center flex-col px-48 h-40 max-w-5xl">
-        <h1 className="text-2xl font-bold">Store Settings</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Manage your store settings and preferences.
-        </p>
-      </div>
-      <Separator className="my-8" />
-      <div className="flex items-center justify-center lg:px-48 p-4 pb-24">
-        <div className="w-full max-w-5xl space-y-12">
-          {/* STORE LOGO */}
-          <form>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-              <div>
-                <h2 className="font-semibold text-foreground">Store logo</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Upload your store logo.
-                </p>
-              </div>
+  const activeStore = useStore((state) => state.activeStore);
+  const updateActiveStore = useStore((state) => state.updateActiveStore);
+  const storeId = activeStore?.id;
+  const { data: singleStore, isLoading } = useStoreById(storeId);
+  const { editStore, updateLogo } = useStoreSettingsActions();
 
-              <div className="md:col-span-2 space-y-4">
-                <Field className="gap-2">
-                  <FieldLabel htmlFor="logo">Logo</FieldLabel>
-                  <Input id="logo" type="file" accept="image/*" />
-                  <FieldDescription>
-                    Recommended size: 512×512 PNG or JPG.
-                  </FieldDescription>
-                </Field>
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [savingLogo, setSavingLogo] = useState(false);
+  const [savingInfo, setSavingInfo] = useState(false);
 
-                <div className="flex justify-end">
-                  <Button type="submit">Save changes</Button>
-                </div>
-              </div>
-            </div>
-          </form>
-          <Separator />
+  useEffect(() => {
+    if (!singleStore) return;
+    setName(singleStore.name || "");
+    setPhone(singleStore.phone || "");
+    setAddress(singleStore.address || "");
+    setLogoPreview(singleStore.logo_url || null);
+    setRemoveLogo(false);
+  }, [singleStore]);
 
-          {/* STORE INFORMATION */}
-          <form>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-              <div>
-                <h2 className="font-semibold text-foreground">
-                  Store information
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Update your store’s basic information.
-                </p>
-              </div>
+  const hasInfoChanges = useMemo(() => {
+    if (!singleStore) return false;
+    return (
+      name.trim() !== (singleStore.name || "") ||
+      phone.trim() !== (singleStore.phone || "") ||
+      address.trim() !== (singleStore.address || "")
+    );
+  }, [singleStore, name, phone, address]);
 
-              <div className="md:col-span-2 space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                  {/* Store name */}
-                  <div className="col-span-full sm:col-span-3">
-                    <Field className="gap-2">
-                      <FieldLabel htmlFor="store-name">Store name</FieldLabel>
-                      <Input
-                        id="store-name"
-                        name="storeName"
-                        placeholder="MartPOS"
-                      />
-                    </Field>
-                  </div>
+  const hasLogoChanges = useMemo(() => {
+    if (!singleStore) return false;
+    if (removeLogo && singleStore.logo_url) return true;
+    if (pendingLogoFile) return true;
+    return false;
+  }, [singleStore, removeLogo, pendingLogoFile]);
 
-                  {/* Phone */}
-                  <div className="col-span-full sm:col-span-3">
-                    <Field className="gap-2">
-                      <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        placeholder="+1 555 123 4567"
-                      />
-                    </Field>
-                  </div>
+  const handleLogoConfirm = (file: File) => {
+    setPendingLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+    setRemoveLogo(false);
+  };
 
-                  {/* Address */}
-                  <div className="col-span-full">
-                    <Field className="gap-2">
-                      <FieldLabel htmlFor="address">Address</FieldLabel>
-                      <Input
-                        id="address"
-                        name="address"
-                        placeholder="123 Main Street"
-                      />
-                    </Field>
-                  </div>
+  const handleRemoveLogo = () => {
+    setPendingLogoFile(null);
+    setLogoPreview(null);
+    setRemoveLogo(true);
+  };
 
-                  {/* City */}
-                  <div className="col-span-full sm:col-span-3">
-                    <Field className="gap-2">
-                      <FieldLabel htmlFor="city">City</FieldLabel>
-                      <Input id="city" name="city" placeholder="Los Angeles" />
-                    </Field>
-                  </div>
-                </div>
+  const handleSaveLogo = async () => {
+    if (!storeId || !singleStore) return;
+    setSavingLogo(true);
 
-                <div className="flex justify-end">
-                  <Button type="submit">Save changes</Button>
-                </div>
-              </div>
-            </div>
-          </form>
+    const prevLogo = activeStore?.logo_url ?? singleStore.logo_url ?? null;
+    updateActiveStore({ logo_url: logoPreview || null });
 
-          <Separator />
+    const { error, data } = await updateLogo({
+      storeId,
+      file: pendingLogoFile,
+      remove: removeLogo,
+    });
 
-          {/* STORE STATUS */}
-          <form>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-              <div>
-                <h2 className="font-semibold text-foreground">Store status</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Temporarily disable your store.
-                </p>
-              </div>
+    setSavingLogo(false);
 
-              <div className="md:col-span-2 space-y-4">
-                <div className="flex justify-end">
-                  <Button type="submit" variant="destructive">
-                    Deactivate Store
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </form>
+    if (error) {
+      updateActiveStore({ logo_url: prevLogo || null });
+      toast.error(error.message || "No se pudo actualizar el logo");
+      return;
+    }
+
+    const finalUrl = data?.logoUrl ?? logoPreview ?? null;
+    updateActiveStore({ logo_url: finalUrl || null });
+    setPendingLogoFile(null);
+    setRemoveLogo(false);
+    if (finalUrl) setLogoPreview(finalUrl);
+    toast.success("Logo actualizado");
+  };
+
+  const handleSaveInfo = async () => {
+    if (!storeId || !singleStore) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      toast.error("El nombre es requerido");
+      return;
+    }
+
+    setSavingInfo(true);
+    const prev = {
+      name: singleStore.name,
+      phone: singleStore.phone,
+      address: singleStore.address,
+    };
+
+    updateActiveStore({ name: trimmedName, phone, address });
+
+    const { error } = await editStore({
+      storeId,
+      name: trimmedName,
+      address: address.trim(),
+      phone: phone.trim(),
+      logoUrl: singleStore.logo_url,
+    });
+
+    setSavingInfo(false);
+
+    if (error) {
+      updateActiveStore({
+        name: prev.name,
+        phone: prev.phone,
+        address: prev.address,
+      });
+      toast.error(error.message || "No se pudieron guardar los cambios");
+      return;
+    }
+
+    toast.success("Datos de la tienda actualizados");
+  };
+
+
+  if (!storeId) {
+    return (
+      <div className="p-6">
+        <div className="text-sm text-muted-foreground">
+          Selecciona una tienda para continuar.
         </div>
       </div>
+    );
+  }
+
+  if (isLoading || !singleStore) {
+    return (
+      <div className="p-6">
+        <div className="text-sm text-muted-foreground">Cargando...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      <div>
+        <h1 className="text-lg font-semibold">Configuración de la tienda</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Ajusta la identidad y los datos operativos de tu tienda.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Logo de la tienda</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Este logo se mostrará en facturas y en la interfaz de venta.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <StoreLogoPicker
+            previewUrl={logoPreview}
+            onConfirm={handleLogoConfirm}
+            onRemove={handleRemoveLogo}
+            disabled={savingLogo}
+          />
+
+          <div className="flex justify-end">
+            <Button
+              onClick={handleSaveLogo}
+              disabled={!hasLogoChanges || savingLogo}
+            >
+              {savingLogo ? "Guardando..." : "Guardar cambios"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Información de la tienda</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Mantén actualizados los datos que verán tus clientes y empleados.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground">Nombre</div>
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground">Teléfono</div>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground">Dirección</div>
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={handleSaveInfo} disabled={!hasInfoChanges || savingInfo}>
+              {savingInfo ? "Guardando..." : "Guardar cambios"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
     </div>
   );
 }

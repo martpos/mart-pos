@@ -12,6 +12,7 @@ export function useCashRegisters(storeId: string | undefined) {
       if (error) throw new Error(error.message);
       return data || [];
     },
+    placeholderData: (prev) => prev,
     enabled: !!storeId,
     staleTime: 1000 * 60 * 60,
   });

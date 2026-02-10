@@ -12,10 +12,12 @@ export function HeaderNavStoreSettings() {
             icon: "IconPlus",
             isPrimary: true,
             separatorBefore: true,
+            href: "/store/products",
           },
           {
             title: "Go to sell",
             icon: "IconShoppingCart",
+            href: "/sell",
           },
         ]}
       />

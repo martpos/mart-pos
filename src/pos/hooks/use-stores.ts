@@ -9,6 +9,8 @@ export interface StoreData {
   id: string;
   name: string;
   logo_url: string;
+  address?: string | null;
+  phone?: string | null;
   is_active: boolean;
   is_owner: boolean;
   name_employee: string;
@@ -24,6 +26,7 @@ interface StoreState {
   _hasHydrated: boolean;
   setStores: (stores: StoreData[]) => void;
   setActiveStore: (store: StoreData) => void;
+  updateActiveStore: (patch: Partial<StoreData>) => void;
   setHasHydrated: (state: boolean) => void;
   fetchStores: (forceRefresh?: boolean) => Promise<void>;
 }
@@ -71,6 +74,17 @@ export const useStore = create<StoreState>()(
       },
 
       setActiveStore: (store) => set({ activeStore: store }),
+      updateActiveStore: (patch) =>
+        set((state) => ({
+          activeStore: state.activeStore
+            ? { ...state.activeStore, ...patch }
+            : state.activeStore,
+          stores: state.activeStore
+            ? state.stores.map((s) =>
+                s.id === state.activeStore?.id ? { ...s, ...patch } : s,
+              )
+            : state.stores,
+        })),
     }),
     {
       name: "stores-database",

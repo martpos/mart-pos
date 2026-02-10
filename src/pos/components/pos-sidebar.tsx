@@ -509,7 +509,6 @@ export function POSSidebar({
           <SidebarContent className="px-0!">
             {activeItem.groups.map((group, i) => (
               <SidebarGroup className="px-0!" key={group.label + Math.random()}>
-                {i >= 1 && <Separator className="mb-4" />}{" "}
                 <SidebarGroupLabel className="flex uppercase text-muted-foreground items-center px-4! gap-1">
                   {group.label}
                 </SidebarGroupLabel>

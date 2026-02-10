@@ -14,6 +14,8 @@ type CashSessionStatus = "open" | "closed" | "unknown";
 interface CashRegisterSessionState {
   selectedRegister: SelectedCashRegister | null;
   sessionsByKey: Record<string, { status: CashSessionStatus; sessionId: string | null }>;
+  _hasHydrated: boolean;
+  setHasHydrated: (state: boolean) => void;
   setRegister: (register: SelectedCashRegister) => void;
   clearRegister: () => void;
   setSession: (
@@ -39,6 +41,9 @@ export const useCashRegisterStore = create<CashRegisterSessionState>()(
     (set, get) => ({
       selectedRegister: null,
       sessionsByKey: {},
+      _hasHydrated: false,
+
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
 
       setRegister: (register) => set({ selectedRegister: register }),
 
@@ -58,6 +63,7 @@ export const useCashRegisterStore = create<CashRegisterSessionState>()(
     {
       name: "cash-register-session",
       storage: createJSONStorage(() => idbStorage),
+      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     },
   ),
 );

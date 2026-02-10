@@ -2,66 +2,182 @@
 
 import { Badge } from "@/components/ui/badge";
 import GenericExpandableList from "@/pos/components/expandable-list";
-import { IconUserSquare } from "@tabler/icons-react";
-import React from "react";
+import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
+import {
+  IconUserSquare,
+  IconEdit,
+  IconUserCog,
+  IconPower,
+} from "@tabler/icons-react";
+import React, { useState } from "react";
+import { useEmployees } from "@/pos/hooks/use-employees";
+import { useStore } from "@/pos/hooks/use-stores";
+import { useEmployeeActions } from "@/pos/hooks/use-employee-actions";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
 
-// Tu interfaz de empleado
 export interface Employee {
   id: string;
-  name: string;
+  full_name: string;
   email: string;
-  phone: string;
   role: string;
-  active: boolean;
-  lastLogin: Date;
-  createdAt: Date;
-  avatar_url?: string;
+  phone_number: string;
+  second_phone_number?: string | null;
+  photo: string | null;
+  is_active: boolean;
+  requieres_pin_cash_register: boolean;
+  created_at: string;
 }
 
-const initialEmployees: Employee[] = [
-  {
-    id: "1",
-    name: "Juan Pérez",
-    email: "juan@tienda.com",
-    phone: "+1 415 555 1023",
-    role: "Admin",
-    active: true,
-    lastLogin: new Date(Date.now() - 1000 * 60 * 15),
-    createdAt: new Date("2024-01-10"),
-  },
-  {
-    id: "2",
-    name: "María López",
-    email: "maria@tienda.com",
-    phone: "+1 415 555 8841",
-    role: "Cashier",
-    active: true,
-    lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 5),
-    createdAt: new Date("2024-02-18"),
-  },
-  {
-    id: "3",
-    name: "Carlos Gómez",
-    email: "carlos@tienda.com",
-    phone: "+1 415 555 3312",
-    role: "Manager",
-    active: false,
-    lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7),
-    createdAt: new Date("2023-11-02"),
-  },
-];
-
 export default function EmployeesPage() {
+  const storeId = useStore((state) => state.activeStore?.id);
+  const { data: employees, isLoading } = useEmployees(storeId);
+  const { toggleStatus, updateData, updateRole } = useEmployeeActions();
+  const queryClient = useQueryClient();
+
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [roleEmployee, setRoleEmployee] = useState<Employee | null>(null);
+  const [toggleEmployee, setToggleEmployee] = useState<Employee | null>(null);
+  const [nameValue, setNameValue] = useState("");
+  const [phoneValue, setPhoneValue] = useState("");
+  const [secondPhoneValue, setSecondPhoneValue] = useState("");
+  const [requiresPin, setRequiresPin] = useState(false);
+  const [roleValue, setRoleValue] = useState("cashier");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const getEmployeesCache = () => {
+    if (!storeId) return [];
+    return (
+      (queryClient.getQueryData(["store-employees", storeId]) as Employee[]) ||
+      []
+    );
+  };
+
+  const setEmployeesCache = (next: Employee[]) => {
+    if (!storeId) return;
+    queryClient.setQueryData(["store-employees", storeId], next);
+  };
+
+  const refreshEmployees = () => {
+    if (!storeId) return;
+    queryClient.invalidateQueries({ queryKey: ["store-employees", storeId] });
+  };
+
+  const handleEditEmployee = async () => {
+    if (!editingEmployee) return;
+    const trimmedName = nameValue.trim();
+    if (!trimmedName) {
+      toast.error("El nombre es requerido");
+      return;
+    }
+    const prev = getEmployeesCache();
+    setEmployeesCache(
+      prev.map((e) =>
+        e.id === editingEmployee.id
+          ? {
+              ...e,
+              full_name: trimmedName,
+              phone_number: phoneValue,
+              second_phone_number: secondPhoneValue,
+              requieres_pin_cash_register: requiresPin,
+            }
+          : e,
+      ),
+    );
+    setIsSaving(true);
+    const { error } = await updateData({
+      employeeId: editingEmployee.id,
+      fullName: trimmedName,
+      phone: phoneValue,
+      secondPhone: secondPhoneValue,
+      requiresPin,
+    });
+    setIsSaving(false);
+    if (error) {
+      setEmployeesCache(prev);
+      toast.error(error.message || "No se pudo actualizar el empleado");
+      return;
+    }
+    toast.success("Empleado actualizado");
+    setEditingEmployee(null);
+    refreshEmployees();
+  };
+
+  const handleChangeRole = async () => {
+    if (!roleEmployee) return;
+    const prev = getEmployeesCache();
+    setEmployeesCache(
+      prev.map((e) =>
+        e.id === roleEmployee.id ? { ...e, role: roleValue } : e,
+      ),
+    );
+    setIsSaving(true);
+    const { error } = await updateRole(roleEmployee.id, roleValue);
+    setIsSaving(false);
+    if (error) {
+      setEmployeesCache(prev);
+      toast.error(error.message || "No se pudo actualizar el rol");
+      return;
+    }
+    toast.success("Rol actualizado");
+    setRoleEmployee(null);
+    refreshEmployees();
+  };
+
+  const handleToggleEmployee = async (emp: Employee) => {
+    const prev = getEmployeesCache();
+    setEmployeesCache(
+      prev.map((e) =>
+        e.id === emp.id ? { ...e, is_active: !e.is_active } : e,
+      ),
+    );
+    setIsSaving(true);
+    const { error } = await toggleStatus(emp.id);
+    setIsSaving(false);
+    if (error) {
+      setEmployeesCache(prev);
+      toast.error(error.message || "No se pudo actualizar el estado");
+      return;
+    }
+    toast.success(emp.is_active ? "Empleado desactivado" : "Empleado activado");
+    setToggleEmployee(null);
+    refreshEmployees();
+  };
+
+  if (isLoading || !employees) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={5} />
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
       <GenericExpandableList<Employee>
-        items={initialEmployees}
+        items={employees}
         identifier={(e) => e.id}
         mainInfo={{
-          title: (e) => e.name,
+          title: (e) => e.full_name,
           subtitle: (e) => e.email,
           mobileSubtitle: (e) => e.role,
-          image: (e) => e.avatar_url,
+          image: (e) => e.photo,
           showImageContainer: false,
           fallbackIcon: <IconUserSquare className="text-muted-foreground/50" />,
         }}
@@ -72,25 +188,56 @@ export default function EmployeesPage() {
           },
           {
             label: "Teléfono",
-            render: (e) => e.phone,
+            render: (e) => e.phone_number || "-",
           },
         ]}
         statusBadge={(e) => (
-          <Badge variant={e.active ? "default" : "secondary"}>
-            {e.active ? "Activo" : "Inactivo"}
+          <Badge variant={e.is_active ? "default" : "secondary"}>
+            {e.is_active ? "Activo" : "Inactivo"}
           </Badge>
         )}
+        actions={[
+          {
+            label: () => "Editar empleado",
+            icon: () => <IconEdit className="size-4" />,
+            onClick: (item) => {
+              setEditingEmployee(item);
+              setNameValue(item.full_name || "");
+              setPhoneValue(item.phone_number || "");
+              setSecondPhoneValue(item.second_phone_number || "");
+              setRequiresPin(!!item.requieres_pin_cash_register);
+            },
+          },
+          {
+            label: () => "Cambiar rol",
+            icon: () => <IconUserCog className="size-4" />,
+            onClick: (item) => {
+              setRoleEmployee(item);
+              setRoleValue(item.role);
+            },
+            hidden: (item) => item.role === "owner",
+          },
+          {
+            label: (item) => (item.is_active ? "Desactivar" : "Activar"),
+            icon: () => <IconPower className="size-4" />,
+            variant: (item) => (item.is_active ? "destructive" : "default"),
+            onClick: (item) => {
+              if (item.is_active) {
+                setToggleEmployee(item);
+              } else {
+                handleToggleEmployee(item);
+              }
+            },
+            hidden: (item) => item.role === "owner",
+          },
+        ]}
         detailGroups={[
           {
             items: [
               { label: "Email", render: (e) => e.email },
               {
                 label: "Acceso",
-                render: (e) =>
-                  e.lastLogin.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
+                render: () => "-",
               },
             ],
           },
@@ -98,11 +245,11 @@ export default function EmployeesPage() {
             items: [
               {
                 label: "Segundo Tel.",
-                render: () => "-",
+                render: (e) => e.second_phone_number || "-",
               },
               {
                 label: "Requiere PIN",
-                render: () => "Si",
+                render: (e) => (e.requieres_pin_cash_register ? "Si" : "No"),
               },
             ],
           },
@@ -110,16 +257,137 @@ export default function EmployeesPage() {
             items: [
               {
                 label: "Última Conexión",
-                render: (e) => e.lastLogin.toDateString(),
+                render: () => "-",
               },
               {
                 label: "Fecha Ingreso",
-                render: (e) => e.createdAt.toLocaleDateString(),
+                render: (e) => new Date(e.created_at).toLocaleDateString(),
               },
             ],
           },
         ]}
       />
+
+      <Dialog
+        open={!!editingEmployee}
+        onOpenChange={(open) => !open && setEditingEmployee(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar empleado</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="text-sm text-muted-foreground">
+                Nombre completo
+              </div>
+              <Input
+                value={nameValue}
+                onChange={(e) => setNameValue(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <div className="text-sm text-muted-foreground">Teléfono</div>
+              <Input
+                value={phoneValue}
+                onChange={(e) => setPhoneValue(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <div className="text-sm text-muted-foreground">
+                Segundo teléfono
+              </div>
+              <Input
+                value={secondPhoneValue}
+                onChange={(e) => setSecondPhoneValue(e.target.value)}
+              />
+            </div>
+            {editingEmployee?.role !== "owner" && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={requiresPin}
+                  onCheckedChange={(v) => setRequiresPin(!!v)}
+                />
+                <span className="text-sm text-muted-foreground">
+                  Requiere PIN para caja
+                </span>
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setEditingEmployee(null)}
+              >
+                Cancelar
+              </Button>
+              <Button onClick={handleEditEmployee} disabled={isSaving}>
+                {isSaving ? "Guardando..." : "Guardar"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!roleEmployee}
+        onOpenChange={(open) => !open && setRoleEmployee(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cambiar rol</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="text-sm text-muted-foreground">Rol</div>
+              <Select value={roleValue} onValueChange={setRoleValue}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecciona un rol" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="cashier">Cashier</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setRoleEmployee(null)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleChangeRole} disabled={isSaving}>
+                {isSaving ? "Guardando..." : "Guardar"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!toggleEmployee}
+        onOpenChange={(open) => !open && setToggleEmployee(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Desactivar empleado</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm text-muted-foreground">
+            <p>¿Estás seguro de desactivar a {toggleEmployee?.full_name}?</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setToggleEmployee(null)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() =>
+                  toggleEmployee && handleToggleEmployee(toggleEmployee)
+                }
+                disabled={isSaving}
+              >
+                {isSaving ? "Desactivando..." : "Desactivar"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

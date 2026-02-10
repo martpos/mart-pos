@@ -30,7 +30,7 @@ export default async function EmployeesPage({
 
   const { data: singleStore, error: storeError } = await supabase.rpc(
     "get_store_by_id",
-    { p_store_id: storeId }
+    { p_store_id: storeId },
   );
 
   if (storeError) {
@@ -64,8 +64,10 @@ export default async function EmployeesPage({
   // Employees
   const { data: empData, error: empError } = await supabase.rpc(
     "get_store_employees",
-    { p_store_id: storeId }
+    { p_store_id: storeId },
   );
+
+  console.log(empData);
 
   if (empError) {
     return (
