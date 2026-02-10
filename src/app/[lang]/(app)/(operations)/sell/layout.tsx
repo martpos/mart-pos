@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -36,14 +37,24 @@ import {
   IconBarcode,
   IconCashRegister,
   IconChevronLeft,
+  IconDots,
   IconSearch,
   IconSlash,
   IconSmartHome,
   IconX,
+  IconKeyboard,
 } from "@tabler/icons-react";
 
 // Hooks & Stores
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
@@ -67,13 +78,17 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const [hasMounted, setHasMounted] = useState(false);
   const pendingFocusRef = useRef(false);
   const clearScanTimeoutRef = useRef<number | null>(null);
+  const [openShortcuts, setOpenShortcuts] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  const [openFooterMenu, setOpenFooterMenu] = useState(false);
+  const router = useRouter();
 
   const lang = useCurrentLocale(i18nConfig);
 
   // Store Hooks
   const { activeStore, _hasHydrated } = useStore();
   const { selectedRegister, setRegister } = useCashRegisterStore();
-  const { addItem } = useCartStore();
+  const { addItem, undoLastAction, canUndo } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts, totalCount } = useProductsStore();
   const { isOnline } = useOnlineStatus();
@@ -132,6 +147,11 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform));
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (clearScanTimeoutRef.current) {
         window.clearTimeout(clearScanTimeoutRef.current);
@@ -145,6 +165,53 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     pendingFocusRef.current = false;
     window.requestAnimationFrame(() => inputRef.current?.focus());
   }, [isSearching, cachedOpen, searchMode]);
+
+  useKeyboardShortcuts([
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setSearchModeStore("scan");
+        inputRef.current?.focus();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        setSearchModeStore("search");
+        inputRef.current?.focus();
+      }
+    },
+    (event, isEditable) => {
+      if (event.key === "Escape" && !isEditable) {
+        clearSearch();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "z") {
+        if (!cachedOpen || !selectedRegister) return;
+        if (!canUndo(selectedRegister.id)) return;
+        event.preventDefault();
+        undoLastAction(selectedRegister.id);
+      }
+    },
+    (event, isEditable) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key === "/") {
+        event.preventDefault();
+        if (!isEditable) setOpenShortcuts(true);
+      }
+    },
+  ]);
 
   const toCartItem = (product: Product) => ({
     id: product.id,
@@ -166,7 +233,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
 
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const value = searchValue.trim();
+    const value = searchValue.replace(/^\s+|\s+$/g, "");
     if (!value || !selectedRegister || !isSessionOpen) return;
 
     setIsSearching(true);
@@ -271,6 +338,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     setScanValue("");
     lastScannedRef.current = "";
     pendingFocusRef.current = true;
+    setIsRemotePending(false);
   };
 
   return (
@@ -531,17 +599,40 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         <div className="flex-1 overflow-y-auto">{children}</div>
 
         <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">
-          <Button
-            asChild
-            size="lg"
-            variant="ghost"
-            className="gap-2 text-muted-foreground"
-          >
-            <Link href={`/${lang}/store/dashboard`}>
-              <IconChevronLeft className="size-4" />
-              Volver al Panel
-            </Link>
-          </Button>
+          <DropdownMenu open={openFooterMenu} onOpenChange={setOpenFooterMenu}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon-lg"
+                variant="ghost"
+                className="text-muted-foreground"
+                aria-label="Opciones"
+              >
+                <IconDots className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setOpenFooterMenu(false);
+                  router.push(`/${lang}/store/dashboard`);
+                }}
+              >
+                <IconChevronLeft className="size-4 mr-2" />
+                Volver al Panel
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setOpenFooterMenu(false);
+                  setOpenShortcuts(true);
+                }}
+              >
+                <IconKeyboard className="size-4 mr-2" />
+                Atajos de teclado
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <div className="flex items-center gap-2 rounded-md border-border/60 bg-muted/10 px-2 py-1">
             <Badge
               className={cn(
@@ -654,6 +745,80 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
             )}
           </div>
         </div>
+
+        <Dialog open={openShortcuts} onOpenChange={setOpenShortcuts}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Atajos de teclado</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span>Enfocar búsqueda</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>F</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Modo scan</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>B</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Modo búsqueda</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>S</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Limpiar búsqueda</span>
+                <KbdGroup>
+                  <Kbd>Esc</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Deshacer última acción</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>Z</Kbd>
+                </KbdGroup>
+              </div>
+              {cachedOpen && (
+                <div className="flex items-center justify-between">
+                  <span>Abrir historial</span>
+                  <KbdGroup>
+                    <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                    <span>+</span>
+                    <Kbd>H</Kbd>
+                  </KbdGroup>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span>Ver atajos</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>/</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Cobrar</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>Enter</Kbd>
+                </KbdGroup>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </SidebarInset>
 
       <SidebarRight

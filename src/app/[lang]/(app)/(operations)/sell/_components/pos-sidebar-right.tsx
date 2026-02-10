@@ -69,6 +69,8 @@ import { CurrencyField } from "@/pos/components/currency-field";
 import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 export function SidebarRight({
   highlightId,
@@ -109,6 +111,7 @@ export function SidebarRight({
   const [inlineQty, setInlineQty] = useState("1");
   const [openSaleModal, setOpenSaleModal] = useState(false);
   const [openSaleSummary, setOpenSaleSummary] = useState(false);
+  const [isMac, setIsMac] = useState(false);
   const [summaryCountdown, setSummaryCountdown] = useState(15);
   const [saleSummary, setSaleSummary] = useState<{
     total: number;
@@ -191,6 +194,28 @@ export function SidebarRight({
       syncPending(selectedRegister.id);
     }
   }, [selectedRegister, syncPending]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform));
+  }, []);
+
+  useKeyboardShortcuts([
+    (event, isEditable) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "h" && canViewHistory) {
+        event.preventDefault();
+        if (!isEditable) setOpenHistory(true);
+      }
+    },
+    (event, isEditable) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key === "Enter" && canSell) {
+        event.preventDefault();
+        if (!isEditable) setOpenSaleModal(true);
+      }
+    },
+  ]);
 
   useEffect(() => {
     if (!selectedRegister) return;
