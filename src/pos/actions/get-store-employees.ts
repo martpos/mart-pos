@@ -14,6 +14,8 @@ export const getStoreEmployeesAction = cache(
       const { data, error } = await supabase.rpc("get_store_employees", {
         p_store_id: storeId,
       });
+
+      console.log(data);
       return { error, data: data || [] };
     } catch (error: any) {
       return { error, data: null };

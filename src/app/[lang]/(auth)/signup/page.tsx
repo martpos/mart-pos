@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { IconUserFilled } from "@tabler/icons-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, useParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { signup, SingUpState } from "./actions";
@@ -38,11 +38,16 @@ export default function SignUpPage() {
   const navigation = useRouter();
   const supabase = createClient();
   const searchParams = useSearchParams();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string | undefined) || "es";
   const { trackDeviceLog } = useDeviceLogStore();
   const { completeStep } = useOnboardingStep("signup");
   const { trackNetworkEvent } = useUserNetworkLogStore();
 
   const plan = searchParams.get("plan");
+  const nextPath = searchParams.get("next");
 
   useEffect(() => {
     async function checkUser() {
@@ -68,7 +73,12 @@ export default function SignUpPage() {
       trackNetworkEvent("signup");
 
       toast.success(state.title, { description: state.message });
-      navigation.push("/login");
+      if (state.data.session) {
+        navigation.push(`/${lang}/setup`);
+        return;
+      }
+      const nextQuery = nextPath ? `?next=${encodeURIComponent(nextPath)}` : "";
+      navigation.push(`/${lang}/login${nextQuery}`);
       return;
     }
 
@@ -116,6 +126,7 @@ export default function SignUpPage() {
               action={(fd) => {
                 setHasSubmitted(true);
                 if (plan) fd.set("plan", plan);
+                fd.set("lang", lang);
                 formAction(fd);
               }}
               className={cn("flex flex-col gap-6")}

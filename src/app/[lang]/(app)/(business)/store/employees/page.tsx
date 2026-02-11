@@ -14,6 +14,9 @@ import { useEmployees } from "@/pos/hooks/use-employees";
 import { useStore } from "@/pos/hooks/use-stores";
 import { useEmployeeActions } from "@/pos/hooks/use-employee-actions";
 import { useQueryClient } from "@tanstack/react-query";
+import { CreateEmployeeModal } from "./_components/create-employee-modal";
+import { useResendEmployeeInvitation } from "@/pos/hooks/use-resend-employee-invitation";
+import { useParams } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +37,7 @@ import { toast } from "sonner";
 
 export interface Employee {
   id: string;
+  internal_id?: string | null;
   full_name: string;
   email: string;
   role: string;
@@ -41,6 +45,9 @@ export interface Employee {
   second_phone_number?: string | null;
   photo: string | null;
   is_active: boolean;
+  is_fired?: boolean;
+  invitation_status?: "pending" | "accepted" | string | null;
+  pin_hash?: string | null;
   requieres_pin_cash_register: boolean;
   created_at: string;
 }
@@ -49,6 +56,9 @@ export default function EmployeesPage() {
   const storeId = useStore((state) => state.activeStore?.id);
   const { data: employees, isLoading } = useEmployees(storeId);
   const { toggleStatus, updateData, updateRole } = useEmployeeActions();
+  const resendInvitation = useResendEmployeeInvitation();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang) ? params?.lang[0] : (params?.lang as string) || "es";
   const queryClient = useQueryClient();
 
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
@@ -160,6 +170,23 @@ export default function EmployeesPage() {
     refreshEmployees();
   };
 
+  const handleResendInvitation = async (emp: Employee) => {
+    try {
+      await resendInvitation.mutateAsync({
+        employeeId: emp.id,
+        email: emp.email,
+        lang,
+      });
+      toast.success("Invitación reenviada", {
+        description: `Se envió un nuevo enlace a ${emp.email}`,
+      });
+    } catch (error: any) {
+      toast.error("No se pudo reenviar", {
+        description: error?.message || "Intenta nuevamente.",
+      });
+    }
+  };
+
   if (isLoading || !employees) {
     return (
       <div className="p-4">
@@ -170,6 +197,20 @@ export default function EmployeesPage() {
 
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
+      {storeId && (
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium">Equipo operativo</div>
+            <div className="text-xs text-muted-foreground">
+              Gestiona permisos, estados y accesos del personal.
+            </div>
+          </div>
+          <CreateEmployeeModal storeId={storeId}>
+            <Button size="sm">Nuevo empleado</Button>
+          </CreateEmployeeModal>
+        </div>
+      )}
+
       <GenericExpandableList<Employee>
         items={employees}
         identifier={(e) => e.id}
@@ -192,8 +233,22 @@ export default function EmployeesPage() {
           },
         ]}
         statusBadge={(e) => (
-          <Badge variant={e.is_active ? "default" : "secondary"}>
-            {e.is_active ? "Activo" : "Inactivo"}
+          <Badge
+            variant={
+              e.invitation_status === "pending"
+                ? "secondary"
+                : e.is_active
+                  ? "default"
+                  : "secondary"
+            }
+          >
+            {e.invitation_status === "pending"
+              ? "Pendiente"
+              : e.is_fired
+                ? "Despedido"
+                : e.is_active
+                  ? "Activo"
+                  : "Inactivo"}
           </Badge>
         )}
         actions={[
@@ -207,6 +262,14 @@ export default function EmployeesPage() {
               setSecondPhoneValue(item.second_phone_number || "");
               setRequiresPin(!!item.requieres_pin_cash_register);
             },
+          },
+          {
+            label: () => "Reenviar invitación",
+            icon: () => <IconUserCog className="size-4" />,
+            onClick: (item) => {
+              handleResendInvitation(item);
+            },
+            hidden: (item) => item.invitation_status !== "pending",
           },
           {
             label: () => "Cambiar rol",
@@ -237,12 +300,19 @@ export default function EmployeesPage() {
               { label: "Email", render: (e) => e.email },
               {
                 label: "Acceso",
-                render: () => "-",
+                render: (e) =>
+                  e.invitation_status === "pending"
+                    ? "Pendiente de activación"
+                    : "Activo",
               },
             ],
           },
           {
             items: [
+              {
+                label: "Estado laboral",
+                render: (e) => (e.is_fired ? "Despedido" : "Vigente"),
+              },
               {
                 label: "Segundo Tel.",
                 render: (e) => e.second_phone_number || "-",
@@ -255,6 +325,14 @@ export default function EmployeesPage() {
           },
           {
             items: [
+              {
+                label: "ID interno",
+                render: (e) => e.internal_id || "-",
+              },
+              {
+                label: "PIN asignado",
+                render: (e) => (e.pin_hash ? "Si" : "No"),
+              },
               {
                 label: "Última Conexión",
                 render: () => "-",

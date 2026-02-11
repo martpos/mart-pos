@@ -14,6 +14,8 @@ export default async function Layout({
 
   const { data, error } = await supabase.rpc("check_user_business_status");
 
+  console.log(data);
+
   if (error) {
     return <div>{error.message}</div>;
   }

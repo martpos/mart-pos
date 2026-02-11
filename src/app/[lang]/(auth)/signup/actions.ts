@@ -5,6 +5,7 @@ import { getAuthErrorUI } from "@/lib/auth-errors";
 import { createServer } from "@/lib/supabase/server";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import zod, { z, ZodError } from "zod";
+import { getSiteConfig } from "@/lib/get-site-config";
 
 export type SingUpState = {
   data: {
@@ -34,7 +35,7 @@ const schema = zod.object({
 
 export async function signup(
   _prevState: SingUpState,
-  formData: FormData
+  formData: FormData,
 ): Promise<SingUpState> {
   try {
     const supabase = await createServer();
@@ -42,35 +43,23 @@ export async function signup(
     const email = (formData.get("email") as string) || "";
     const password = (formData.get("password") as string) || "";
     const plan = (formData.get("plan") as string) || "free";
+    const lang = (formData.get("lang") as string) || "es";
 
     schema.parse({
       email,
       password,
     });
 
-    const premiumPlans = [
-      "entrepreneur",
-      "enterprise",
-      "pro",
-      "trial",
-      "entrepreneur-yearly",
-      "enterprise-yearly",
-      "pro-yearly",
-    ];
-    const isPremium = premiumPlans.includes(plan);
-    const params = new URLSearchParams({
-      plan,
-    });
-
-    const nextPath = `${isPremium ? "/billing" : "/stores"}${
-      isPremium ? `?${params.toString()}` : ""
-    }`;
+    const nextPath = `/${lang}/setup`;
+    const siteConfig = getSiteConfig(lang);
 
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `https://martpos.app/get-started?callback=${nextPath}`,
+        emailRedirectTo: `${siteConfig.url}/${lang}/auth/confirm?next=${encodeURIComponent(
+          nextPath,
+        )}`,
       },
     });
 

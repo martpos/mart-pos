@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { IconUser } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { login, LoginState } from "./actions";
@@ -57,6 +57,8 @@ export default function LoginPage() {
   const supabase = createClient();
   const { trackDeviceLog } = useDeviceLogStore();
   const { trackNetworkEvent } = useUserNetworkLogStore();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next");
 
   useEffect(() => {
     async function checkUser() {
@@ -85,6 +87,10 @@ export default function LoginPage() {
     setRegisterId("");
     setLastCashRegisterId("");
     setLastStoreId("");
+    if (nextPath) {
+      router.push(nextPath);
+      return;
+    }
     router.push("/stores");
   }, [
     state,
