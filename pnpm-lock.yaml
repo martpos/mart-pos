@@ -19,6 +19,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.2.7)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+      '@custom-react-hooks/use-key-press':
+        specifier: ^1.5.1
+        version: 1.5.1(react@19.2.1)
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -546,6 +549,11 @@ packages:
 
   '@corex/deepmerge@4.0.43':
     resolution: {integrity: sha512-N8uEMrMPL0cu/bdboEWpQYb/0i2K5Qn8eCsxzOmxSggJbbQte7ljMRoXm917AbntqTGOzdTu+vP3KOOzoC70HQ==}
+
+  '@custom-react-hooks/use-key-press@1.5.1':
+    resolution: {integrity: sha512-WICfqHoKDYSBD1m9+27PkJQIUJWNO+IsDNJ9/GZE8vaYlSzZwrA6+KlMfarV2U37cSmP3sAAPVtrm5qQBKWuWw==}
+    peerDependencies:
+      react: '>=16'
 
   '@date-fns/tz@1.4.1':
     resolution: {integrity: sha512-P5LUNhtbj6YfI3iJjw5EL9eUAG6OitD0W3fWQcpQjDRc/QIsL0tRNuO1PcDvPccWL1fSTXXdE1ds+l95DV/OFA==}
@@ -5955,6 +5963,10 @@ snapshots:
   '@chevrotain/utils@11.0.3': {}
 
   '@corex/deepmerge@4.0.43': {}
+
+  '@custom-react-hooks/use-key-press@1.5.1(react@19.2.1)':
+    dependencies:
+      react: 19.2.1
 
   '@date-fns/tz@1.4.1': {}
 

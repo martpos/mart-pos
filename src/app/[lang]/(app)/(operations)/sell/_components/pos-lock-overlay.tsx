@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { IconBackspace, IconTrash } from "@tabler/icons-react";
@@ -16,9 +16,12 @@ export function POSLockOverlay({
   const { unlockWithPin } = usePOSSession();
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const controls = useAnimationControls();
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const canSubmit = useMemo(() => pin.length === 6, [pin.length]);
+  const shouldShow = !currentEmployee;
 
   const animateError = async (clearPin = false) => {
     if (clearPin) {
@@ -51,30 +54,151 @@ export function POSLockOverlay({
   };
 
   useEffect(() => {
+    setPin("");
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(pointer: fine) and (hover: hover)");
+    const updateDesktop = () => setIsDesktop(mediaQuery.matches);
+    updateDesktop();
+
+    mediaQuery.addEventListener("change", updateDesktop);
+    return () => mediaQuery.removeEventListener("change", updateDesktop);
+  }, []);
+
+  useEffect(() => {
     if (pin.length !== 6 || isSubmitting) return;
     handleUnlock();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin, isSubmitting]);
 
-  const shouldShow = !currentEmployee;
+  useEffect(() => {
+    if (!shouldShow || !isDesktop) return;
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [shouldShow, isDesktop]);
+
+  useEffect(() => {
+    if (!shouldShow || !isDesktop) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isSubmitting) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const digit = event.key.match(/^\d$/)?.[0] ?? null;
+      if (digit) {
+        event.preventDefault();
+        setPin((prev) => (prev.length < 6 ? prev + digit : prev));
+        inputRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        setPin((prev) => prev.slice(0, -1));
+        inputRef.current?.focus();
+        return;
+      }
+
+      const isDeleteKey =
+        event.key === "Delete" ||
+        event.key === "Del" ||
+        event.key === "Clear" ||
+        event.code === "Delete";
+
+      if (isDeleteKey || event.key === "Escape") {
+        event.preventDefault();
+        setPin("");
+        inputRef.current?.focus();
+        return;
+      }
+
+      if (event.key.length === 1) {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [shouldShow, isDesktop, isSubmitting]);
+
+  useEffect(() => {
+    if (!shouldShow) return;
+    setPin("");
+    setIsSubmitting(false);
+  }, [shouldShow]);
+
+  const handleInputValue = (value: string) => {
+    if (!shouldShow || isSubmitting) return;
+    const sanitized = value.replace(/\D/g, "").slice(0, 6);
+    setPin(sanitized);
+  };
 
   return (
     <AnimatePresence initial={false}>
       {shouldShow && (
         <motion.div
-          className="fixed inset-0 select-none z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md"
+          className="fixed inset-0 select-none z-[120] flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          onMouseDown={() => {
+            if (isDesktop) inputRef.current?.focus();
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
         >
           <motion.div
+            onMouseDownCapture={() => {
+              if (isDesktop) inputRef.current?.focus();
+            }}
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.24, ease: "easeOut" }}
-            className="w-full max-w-sm rounded-2xl border border-border/50 bg-card p-6 shadow-lg"
+            className="w-full max-w-sm rounded-md border border-border/50 bg-card p-6"
           >
+            {isDesktop && (
+              <input
+                ref={inputRef}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                value={pin}
+                onChange={(event) => handleInputValue(event.target.value)}
+                onKeyDown={(event) => {
+                  const isDeleteKey =
+                    event.key === "Delete" ||
+                    event.key === "Del" ||
+                    event.key === "Clear" ||
+                    event.code === "Delete";
+
+                  if (event.key === "Escape" || isDeleteKey) {
+                    event.preventDefault();
+                    setPin("");
+                    return;
+                  }
+
+                  if (
+                    event.key.length === 1 &&
+                    !/^\d$/.test(event.key) &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.altKey
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+                className="sr-only"
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+            )}
+
             <motion.div animate={controls}>
               <div className="space-y-2 text-center">
                 <div className="text-md font-semibold tracking-tight">
@@ -104,41 +228,50 @@ export function POSLockOverlay({
                   })}
                 </div>
               </div>
+
               <div className="mt-6 grid grid-cols-3 gap-3">
                 {KEYS.slice(0, 9).map((key) => (
                   <button
                     key={key}
                     type="button"
-                    onClick={() =>
-                      setPin((prev) => (prev.length < 6 ? prev + key : prev))
-                    }
-                    className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 hover:bg-muted active:scale-110"
+                    onClick={() => {
+                      setPin((prev) => (prev.length < 6 ? prev + key : prev));
+                      if (isDesktop) inputRef.current?.focus();
+                    }}
+                    className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 bg-background hover:bg-muted cursor-pointer active:scale-110"
                   >
                     {key}
                   </button>
                 ))}
                 <button
                   type="button"
-                  onClick={() => setPin("")}
+                  onClick={() => {
+                    setPin("");
+                    if (isDesktop) inputRef.current?.focus();
+                  }}
                   aria-label="Limpiar PIN"
-                  className="h-12 rounded-md border border-border/60 text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
+                  className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
                 >
                   <IconTrash className="mx-auto size-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setPin((prev) => (prev.length < 6 ? prev + KEYS[9] : prev))
-                  }
-                  className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 hover:bg-muted active:scale-110"
+                  onClick={() => {
+                    setPin((prev) => (prev.length < 6 ? prev + KEYS[9] : prev));
+                    if (isDesktop) inputRef.current?.focus();
+                  }}
+                  className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 bg-background hover:bg-muted cursor-pointer active:scale-110"
                 >
                   0
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPin((prev) => prev.slice(0, -1))}
+                  onClick={() => {
+                    setPin((prev) => prev.slice(0, -1));
+                    if (isDesktop) inputRef.current?.focus();
+                  }}
                   aria-label="Borrar último dígito"
-                  className="h-12 rounded-md border border-border/60 text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
+                  className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
                 >
                   <IconBackspace className="mx-auto size-4" />
                 </button>
