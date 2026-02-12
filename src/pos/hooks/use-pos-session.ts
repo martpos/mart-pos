@@ -286,14 +286,14 @@ export function usePOSSession() {
     };
   }, [syncEmployee]);
 
-  const clearEmployee = useCallback(() => {
+  const clearEmployee = useCallback(async () => {
     setEmployee(null);
     setLocked(true);
-    clearPosEmployeeSessionAction();
+    await clearPosEmployeeSessionAction();
   }, [setEmployee, setLocked]);
 
   const { getRemainingTime } = useIdleTimer({
-    timeout: 60000,
+    timeout: 600000,
     events: ["mousemove", "keydown", "touchstart", "mousedown"],
     onIdle: () => {
       const store = usePOSSessionStore.getState();

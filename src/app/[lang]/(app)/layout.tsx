@@ -4,7 +4,6 @@ import { getPosEmployeeSessionAction } from "@/pos/actions/get-pos-employee-sess
 import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
 import { checkUserBusinessStatusAction } from "@/pos/actions/check-user-business-status";
 import { redirect } from "next/navigation";
-import { cookies, headers } from "next/headers";
 import { getPosFocusModeAction } from "./_actions/focus-mode";
 
 export const metadata: Metadata = {
@@ -13,11 +12,12 @@ export const metadata: Metadata = {
 
 export default async function Layout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }) {
-  const cookieStore = await cookies();
-  const lang = cookieStore.get("NEXT_LOCALE")?.value || "es";
+  const { lang } = await params;
   const { data: status } = await checkUserBusinessStatusAction();
   if (!status?.has_business || !status?.has_employee) {
     redirect(`/${lang}/setup`);
@@ -25,18 +25,6 @@ export default async function Layout({
   const { data: currentEmployee } = await getPosEmployeeSessionAction();
   const { data: activeStore } = await getActiveStoreSessionAction();
   const { enabled: isFocusModeEnabled } = await getPosFocusModeAction();
-  const pathname = (await headers()).get("x-pathname") ?? "";
-  const sellPath = `/${lang}/sell`;
-
-  if (
-    isFocusModeEnabled &&
-    currentEmployee?.role === "cashier" &&
-    pathname &&
-    pathname !== sellPath &&
-    !pathname.startsWith(`${sellPath}/`)
-  ) {
-    redirect(sellPath);
-  }
 
   return (
     <AppLayoutClient

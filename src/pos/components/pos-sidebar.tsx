@@ -17,13 +17,18 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import type { StoreData } from "@/pos/hooks/use-stores";
 import {
   IconBrain,
   IconBug,
+  IconBuildingStore,
   IconBuildingWarehouse,
   IconCashRegister,
   IconChartLine,
   IconCreditCard,
+  IconDialpad,
   IconInvoice,
   IconLayoutDashboard,
   IconPackage,
@@ -35,7 +40,6 @@ import {
   IconTruck,
   IconUsers,
   IconUserSquare,
-  IconBuildingStore,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,10 +47,7 @@ import { useParams, usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import * as React from "react";
 import { CommandMenu } from "./command-menu";
-import { POSNavUser } from "./pos-nav-user";
 import { SidebarContextHeader } from "./sidebar-context-header";
-import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
-import type { StoreData } from "@/pos/hooks/use-stores";
 
 export type NavIcon = ComponentType<any>;
 
@@ -349,6 +350,7 @@ export function POSSidebar({
   activeStore,
   ...props
 }: Props) {
+  const { clearEmployee } = usePOSSession();
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const { setOpen, open } = useSidebar();
@@ -536,13 +538,19 @@ export function POSSidebar({
           <div className="flex items-center justify-center">
             <Separator className="w-8! text-center" />
           </div>
-          <POSNavUser
-            user={{
-              name: "shadcn",
-              email: "m@example.com",
-              avatar: "/avatars/shadcn.jpg",
-            }}
-          />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                size="lg"
+                tooltip={{ children: "Cambiar empleado", hidden: false }}
+                className="flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 group-data-[collapsible=icon]:size-10!"
+                onClick={clearEmployee}
+              >
+                <IconDialpad className="size-4" />
+                <span className="md:hidden">Cambiar empleado</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
 

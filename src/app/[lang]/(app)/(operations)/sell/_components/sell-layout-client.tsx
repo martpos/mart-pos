@@ -39,6 +39,7 @@ import {
   IconBarcode,
   IconCashRegister,
   IconChevronLeft,
+  IconDialpad,
   IconDots,
   IconMaximize,
   IconMinimize,
@@ -49,7 +50,6 @@ import {
   IconSmartHome,
   IconX,
   IconKeyboard,
-  IconUserCircle,
 } from "@tabler/icons-react";
 
 // Hooks & Stores
@@ -112,8 +112,11 @@ export default function SellLayoutClient({
   const lang = useCurrentLocale(i18nConfig);
 
   // Store Hooks
-  const { activeStore: storeActive, _hasHydrated, setActiveStoreLocal } =
-    useStore();
+  const {
+    activeStore: storeActive,
+    _hasHydrated,
+    setActiveStoreLocal,
+  } = useStore();
   const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
   const isCashier = displayEmployee?.role === "cashier";
   const focusMode = useFocusMode();
@@ -692,23 +695,60 @@ export default function SellLayoutClient({
 
         <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">
           <div className="flex items-center gap-2">
+            <DropdownMenu
+              modal={false}
+              open={openFooterMenu}
+              onOpenChange={setOpenFooterMenu}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="icon-lg"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  aria-label="Opciones"
+                >
+                  <IconDots className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    setOpenFooterMenu(false);
+                    setOpenShortcuts(true);
+                  }}
+                >
+                  <IconKeyboard className="size-4 mr-2" />
+                  Atajos de teclado
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    setOpenFooterMenu(false);
+                    router.push(`/${lang}/store/dashboard`);
+                  }}
+                >
+                  <IconChevronLeft className="size-4 mr-2" />
+                  Volver al Panel
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               size="icon-lg"
               variant="ghost"
               className="text-muted-foreground"
-              aria-label={
-                isFullscreen
-                  ? "Salir de pantalla completa"
-                  : "Entrar a pantalla completa"
-              }
-              onClick={toggleFullscreen}
+              aria-label="Cambiar empleado"
+              onClick={() => {
+                clearEmployee();
+                router.refresh();
+              }}
             >
-              {isFullscreen ? (
-                <IconMinimize className="size-4" />
-              ) : (
-                <IconMaximize className="size-4" />
-              )}
+              <IconDialpad className="size-4" />
             </Button>
+
+            <div className="mx-1 h-6 w-px bg-border/60" />
+
             {displayEmployee &&
               (isCashier ? (
                 <Button
@@ -750,51 +790,19 @@ export default function SellLayoutClient({
               size="icon-lg"
               variant="ghost"
               className="text-muted-foreground"
-              aria-label="Cambiar empleado"
-              onClick={() => {
-                clearEmployee();
-                setOpenFooterMenu(false);
-              }}
+              aria-label={
+                isFullscreen
+                  ? "Salir de pantalla completa"
+                  : "Entrar a pantalla completa"
+              }
+              onClick={toggleFullscreen}
             >
-              <IconUserCircle className="size-4" />
+              {isFullscreen ? (
+                <IconMinimize className="size-4" />
+              ) : (
+                <IconMaximize className="size-4" />
+              )}
             </Button>
-            <DropdownMenu
-              open={openFooterMenu}
-              onOpenChange={setOpenFooterMenu}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  size="icon-lg"
-                  variant="ghost"
-                  className="text-muted-foreground"
-                  aria-label="Opciones"
-                >
-                  <IconDots className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    setOpenFooterMenu(false);
-                    router.push(`/${lang}/store/dashboard`);
-                  }}
-                >
-                  <IconChevronLeft className="size-4 mr-2" />
-                  Volver al Panel
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    setOpenFooterMenu(false);
-                    setOpenShortcuts(true);
-                  }}
-                >
-                  <IconKeyboard className="size-4 mr-2" />
-                  Atajos de teclado
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
           </div>
           <div className="flex items-center gap-2 rounded-md border-border/60 bg-muted/10 px-2 py-1">
             <Badge

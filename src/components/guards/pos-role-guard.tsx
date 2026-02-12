@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useFocusMode } from "@/providers/focus-mode-provider";
@@ -21,17 +21,25 @@ export function POSRoleGuard({
 
   const session = usePOSSession();
   const focusMode = useFocusMode();
-  const employee = currentEmployee ?? session.currentEmployee;
+  const employee = session.currentEmployee ?? currentEmployee;
+  const lastRedirectPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!employee) return;
     const sellPath = `/${lang}/sell`;
+    const redirectToSell = () => {
+      if (lastRedirectPathRef.current === pathname) return;
+      lastRedirectPathRef.current = pathname;
+      router.replace(sellPath);
+    };
 
     if (employee.role === "cashier" && focusMode.enabled) {
       const isSellRoute =
         pathname === sellPath || pathname.startsWith(`${sellPath}/`);
       if (!isSellRoute) {
-        router.replace(sellPath);
+        redirectToSell();
+      } else {
+        lastRedirectPathRef.current = null;
       }
       return;
     }
@@ -45,9 +53,14 @@ export function POSRoleGuard({
       ];
       const isAllowed = allowed.some((path) => pathname.startsWith(path));
       if (!isAllowed) {
-        router.replace(sellPath);
+        redirectToSell();
+      } else {
+        lastRedirectPathRef.current = null;
       }
+      return;
     }
+
+    lastRedirectPathRef.current = null;
   }, [employee, pathname, router, lang, focusMode.enabled]);
 
   return <>{children}</>;
