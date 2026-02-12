@@ -68,7 +68,7 @@ export default function Page() {
     setSavingLogo(true);
 
     const prevLogo = activeStore?.logo_url ?? singleStore.logo_url ?? null;
-    updateActiveStore({ logo_url: logoPreview || null });
+    updateActiveStore({ logo_url: logoPreview || undefined });
 
     const { error, data } = await updateLogo({
       storeId,
@@ -79,13 +79,13 @@ export default function Page() {
     setSavingLogo(false);
 
     if (error) {
-      updateActiveStore({ logo_url: prevLogo || null });
+      updateActiveStore({ logo_url: prevLogo || undefined });
       toast.error(error.message || "No se pudo actualizar el logo");
       return;
     }
 
     const finalUrl = data?.logoUrl ?? logoPreview ?? null;
-    updateActiveStore({ logo_url: finalUrl || null });
+    updateActiveStore({ logo_url: finalUrl || undefined });
     setPendingLogoFile(null);
     setRemoveLogo(false);
     if (finalUrl) setLogoPreview(finalUrl);
@@ -131,7 +131,6 @@ export default function Page() {
 
     toast.success("Datos de la tienda actualizados");
   };
-
 
   if (!storeId) {
     return (
@@ -204,16 +203,21 @@ export default function Page() {
           </div>
           <div className="space-y-2">
             <div className="text-sm text-muted-foreground">Dirección</div>
-            <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
           </div>
           <div className="flex justify-end">
-            <Button onClick={handleSaveInfo} disabled={!hasInfoChanges || savingInfo}>
+            <Button
+              onClick={handleSaveInfo}
+              disabled={!hasInfoChanges || savingInfo}
+            >
               {savingInfo ? "Guardando..." : "Guardar cambios"}
             </Button>
           </div>
         </CardContent>
       </Card>
-
     </div>
   );
 }

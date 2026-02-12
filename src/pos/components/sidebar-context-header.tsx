@@ -1,43 +1,30 @@
 "use client";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useSidebar } from "@/components/ui/sidebar";
 import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
-import { IconSelector, IconSmartHome } from "@tabler/icons-react";
-import { useEffect } from "react";
-import { useStore } from "../hooks/use-stores";
+import { IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import type { StoreData } from "@/pos/hooks/use-stores";
+import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
 
-export function SidebarContextHeader({ config }: any) {
+interface SidebarContextHeaderProps {
+  config: any;
+  activeStore?: StoreData | null;
+  currentEmployee?: POSSessionEmployee | null;
+}
+
+export function SidebarContextHeader({
+  config,
+  activeStore,
+  currentEmployee,
+}: SidebarContextHeaderProps) {
   const { isMobile } = useSidebar();
-  const {
-    stores,
-    activeStore,
-    setActiveStore,
-    isLoaded,
-    fetchStores,
-    _hasHydrated,
-  } = useStore();
-
-  useEffect(() => {
-    if (isLoaded) return;
-    if (_hasHydrated && config.type === "switch") {
-      fetchStores();
-    }
-  }, [_hasHydrated, config.type, fetchStores, isLoaded]);
 
   if (!config) return null;
-  if (!_hasHydrated) {
+  if (config.type === "switch" && !activeStore) {
     return (
       <div className="h-14 w-full px-4 flex items-center gap-3">
         <Skeleton className="size-8 rounded-md shrink-0" />
@@ -64,20 +51,20 @@ export function SidebarContextHeader({ config }: any) {
   }
 
   if (config.type === "switch") {
-    const current = activeStore || stores[0];
-
     return (
       <Button variant={"ghost"} size={"lg"} asChild>
         <div className="w-full h-full px-4 flex justify-center items-center gap-3 cursor-pointer hover:bg-sidebar-accent/50 transition-colors">
           <div
             className={cn(
               "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
-              current ? bgGradient[current.name[0].toLowerCase()] : "bg-muted",
+              activeStore
+                ? bgGradient[activeStore.name[0].toLowerCase()]
+                : "bg-muted",
             )}
           >
-            {current?.logo_url ? (
+            {activeStore?.logo_url ? (
               <Image
-                src={current.logo_url}
+                src={activeStore.logo_url}
                 alt="Logo Store"
                 width={12}
                 height={12}
@@ -92,10 +79,10 @@ export function SidebarContextHeader({ config }: any) {
 
           <div className="flex-1 w-full leading-tight text-left">
             <div className="text-sm font-medium truncate">
-              {current?.name || "Selecciona tu negocio"}
+              {activeStore?.name || "Selecciona tu negocio"}
             </div>
             <div className="text-xs text-muted-foreground truncate">
-              {current?.name_employee || "Empleado"}
+              {currentEmployee?.full_name || "Empleado"}
             </div>
           </div>
         </div>

@@ -1,0 +1,54 @@
+"use client";
+
+import { useEffect } from "react";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { useFocusMode } from "@/providers/focus-mode-provider";
+
+export function POSRoleGuard({
+  children,
+  currentEmployee,
+}: {
+  children: React.ReactNode;
+  currentEmployee?: { role?: string } | null;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string | undefined) || "es";
+
+  const session = usePOSSession();
+  const focusMode = useFocusMode();
+  const employee = currentEmployee ?? session.currentEmployee;
+
+  useEffect(() => {
+    if (!employee) return;
+    const sellPath = `/${lang}/sell`;
+
+    if (employee.role === "cashier" && focusMode.enabled) {
+      const isSellRoute =
+        pathname === sellPath || pathname.startsWith(`${sellPath}/`);
+      if (!isSellRoute) {
+        router.replace(sellPath);
+      }
+      return;
+    }
+
+    if (employee.role !== "owner") {
+      const allowed = [
+        sellPath,
+        `/${lang}/store/cash-registers`,
+        `/${lang}/store/employees`,
+        `/${lang}/store/products`,
+      ];
+      const isAllowed = allowed.some((path) => pathname.startsWith(path));
+      if (!isAllowed) {
+        router.replace(sellPath);
+      }
+    }
+  }, [employee, pathname, router, lang, focusMode.enabled]);
+
+  return <>{children}</>;
+}

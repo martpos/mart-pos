@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPOSContextAction } from "@/pos/actions/get-pos-context";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { shallow } from "zustand/shallow";
+import { useShallow } from "zustand/shallow";
 
 type SessionState = "unknown" | "open" | "closed" | "error";
 
@@ -13,11 +13,11 @@ export function usePOSCashSession(
 ) {
   const { getSession } = useCashRegisterStore();
   const sessionEntry = useCashRegisterStore(
-    (state) =>
+    useShallow((state) =>
       storeId && cashRegisterId
-        ? state.sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null
+        ? (state.sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null)
         : null,
-    shallow,
+    ),
   );
   const initial = (() => {
     if (!storeId || !cashRegisterId) {
@@ -25,7 +25,10 @@ export function usePOSCashSession(
     }
     const cached = getSession(storeId, cashRegisterId);
     if (cached?.status === "open" || cached?.sessionId) {
-      return { status: "open" as SessionState, sessionId: cached?.sessionId ?? null };
+      return {
+        status: "open" as SessionState,
+        sessionId: cached?.sessionId ?? null,
+      };
     }
     if (cached?.status === "closed") {
       return { status: "closed" as SessionState, sessionId: null };

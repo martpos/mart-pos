@@ -45,6 +45,8 @@ import * as React from "react";
 import { CommandMenu } from "./command-menu";
 import { POSNavUser } from "./pos-nav-user";
 import { SidebarContextHeader } from "./sidebar-context-header";
+import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
+import type { StoreData } from "@/pos/hooks/use-stores";
 
 export type NavIcon = ComponentType<any>;
 
@@ -337,18 +339,68 @@ export const navSecondary: NavMain = [
 
 interface Props extends React.ComponentProps<typeof Sidebar> {
   action_header_type?: "button" | "command";
+  currentEmployee?: POSSessionEmployee | null;
+  activeStore?: StoreData | null;
 }
 
 export function POSSidebar({
   action_header_type = "command",
+  currentEmployee,
+  activeStore,
   ...props
 }: Props) {
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const { setOpen, open } = useSidebar();
+  const isOwner = currentEmployee?.role === "owner";
+  const activeStoreId = activeStore?.id;
+
+  const filteredNavMain = React.useMemo(() => {
+    if (isOwner) return navMain;
+    return navMain
+      .map((item) => {
+        if (item.url === "/sell") return item;
+        if (item.url !== "/store/dashboard") return null;
+
+        const nextGroups = item.groups
+          ?.map((group) => {
+            if (group.label === "Inventory & Sales") {
+              return {
+                ...group,
+                items: group.items.filter((sub) =>
+                  ["/store/products", "/store/cash-registers"].includes(
+                    sub.url,
+                  ),
+                ),
+              };
+            }
+            if (group.label === "People") {
+              return {
+                ...group,
+                items: group.items.filter((sub) =>
+                  ["/store/employees"].includes(sub.url),
+                ),
+              };
+            }
+            return null;
+          })
+          .filter(Boolean) as NavGroup[] | undefined;
+
+        return {
+          ...item,
+          groups: nextGroups?.filter((group) => group.items.length > 0),
+        } as NavMainItem;
+      })
+      .filter(Boolean) as NavMain;
+  }, [isOwner]);
+
+  const filteredNavSecondary = React.useMemo(() => {
+    if (isOwner) return navSecondary;
+    return [];
+  }, [isOwner]);
 
   const [activeItem, setActiveItem] = React.useState(() => {
-    const found = navMain.find((item) => {
+    const found = filteredNavMain.find((item) => {
       const basePath = `/${lang}` + (item.url || "");
       if (pathname.startsWith(basePath)) return true;
       if (item.groups) {
@@ -359,7 +411,7 @@ export function POSSidebar({
 
       return false;
     });
-    return found || navMain[0];
+    return found || filteredNavMain[0];
   });
 
   React.useEffect(() => {
@@ -372,7 +424,7 @@ export function POSSidebar({
   }, [activeItem]);
 
   React.useEffect(() => {
-    const found = navMain.find((item) => {
+    const found = filteredNavMain.find((item) => {
       const basePath = `/${lang}` + (item.url || "");
       if (pathname.startsWith(basePath)) return true;
       if (item.groups) {
@@ -383,8 +435,8 @@ export function POSSidebar({
       return false;
     });
 
-    setActiveItem(found || navMain[0]);
-  }, [pathname, lang]);
+    setActiveItem(found || filteredNavMain[0]);
+  }, [pathname, lang, filteredNavMain, activeStoreId]);
 
   return (
     <Sidebar
@@ -421,8 +473,8 @@ export function POSSidebar({
           <SidebarGroup>
             <SidebarGroupContent className="px-1.5 flex items-center md:px-0">
               <SidebarMenu>
-                {navMain.map((item) => (
-                  <SidebarMenuItem key={item.title + Math.random()}>
+                {filteredNavMain.map((item) => (
+                  <SidebarMenuItem key={item.url ?? item.title}>
                     <SidebarMenuButton
                       tooltip={{ children: item.title, hidden: false }}
                       size="lg"
@@ -456,7 +508,7 @@ export function POSSidebar({
 
         <SidebarFooter className="flex flex-col gap-2 px-2">
           <SidebarMenu>
-            {navSecondary.map((item) => (
+            {filteredNavSecondary.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   tooltip={{ children: item.title, hidden: false }}
@@ -497,7 +549,11 @@ export function POSSidebar({
       {open && activeItem?.groups && (
         <Sidebar collapsible="none" className="hidden w-full md:flex">
           <SidebarHeader className="border-b h-14 p-0! flex items-center justify-center">
-            <SidebarContextHeader config={activeItem.contextHeader} />
+            <SidebarContextHeader
+              config={activeItem.contextHeader}
+              activeStore={activeStore}
+              currentEmployee={currentEmployee}
+            />
           </SidebarHeader>
           <SidebarHeader className="h-14! p-4 py-6 flex items-center justify-center">
             {action_header_type === "button" && (
@@ -507,8 +563,8 @@ export function POSSidebar({
           </SidebarHeader>
 
           <SidebarContent className="px-0!">
-            {activeItem.groups.map((group, i) => (
-              <SidebarGroup className="px-0!" key={group.label + Math.random()}>
+            {activeItem.groups.map((group) => (
+              <SidebarGroup className="px-0!" key={group.label}>
                 <SidebarGroupLabel className="flex uppercase text-muted-foreground items-center px-4! gap-1">
                   {group.label}
                 </SidebarGroupLabel>
@@ -516,7 +572,7 @@ export function POSSidebar({
                   <SidebarMenu>
                     {group.items.map((item) => {
                       return (
-                        <SidebarMenuItem key={item.title + Math.random()}>
+                        <SidebarMenuItem key={item.url}>
                           <SidebarMenuButton
                             isActive={activeItem?.title === item.title}
                             size="lg"

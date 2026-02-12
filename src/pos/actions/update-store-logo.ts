@@ -7,7 +7,10 @@ export const updateStoreLogoAction = async (params: {
   storeId: string;
   file: File | null;
   remove?: boolean;
-}): Promise<{ error: PostgrestError | null; data: { logoUrl: string | null } }> => {
+}): Promise<{
+  error: PostgrestError | null;
+  data: { logoUrl: string | null };
+}> => {
   const supabase = await createServer();
 
   try {
@@ -37,7 +40,7 @@ export const updateStoreLogoAction = async (params: {
       });
 
     if (uploadError) {
-      return { error: uploadError, data: { logoUrl: null } };
+      return { error: uploadError as any, data: { logoUrl: null } };
     }
 
     const { data } = supabase.storage.from("store-logo").getPublicUrl(path);

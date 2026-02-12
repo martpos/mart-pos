@@ -19,7 +19,10 @@ interface PosSessionState {
   ) => void;
   clearSession: (storeId: string, cashRegisterId: string) => void;
   getSession: (storeId: string, cashRegisterId: string) => string | null;
-  getStatus: (storeId: string, cashRegisterId: string) => "open" | "closed" | null;
+  getStatus: (
+    storeId: string,
+    cashRegisterId: string,
+  ) => "open" | "closed" | null;
 }
 
 function makeKey(storeId: string, cashRegisterId: string) {
@@ -70,7 +73,7 @@ export const usePOSSessionStore = create<PosSessionState>()(
         setItem: async (name, value) => await idbSet(name, value),
         removeItem: async (name) => await del(name),
       },
-      partialize: (state) => ({
+      partialize: (state: PosSessionState) => ({
         sessionsByKey: state.sessionsByKey,
         statusByKey: state.statusByKey,
       }),

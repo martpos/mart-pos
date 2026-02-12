@@ -19,6 +19,7 @@ import {
 import { openCashSessionAction } from "@/pos/actions/open-cash-session";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export function OpenCashSessionModal({
   open,
@@ -39,6 +40,7 @@ export function OpenCashSessionModal({
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const { setSession } = useCashRegisterStore();
+  const { currentEmployee } = usePOSSession();
 
   const handleSubmit = async () => {
     const value = Number(openingCash);
@@ -93,7 +95,7 @@ export function OpenCashSessionModal({
             onChange={(e) => setOpeningCash(e.target.value)}
           />
 
-          {requirePin && (
+          {currentEmployee?.requieres_pin_cash_register && (
             <div>
               <div className="text-sm text-muted-foreground mb-2">PIN</div>
               <InputOTP

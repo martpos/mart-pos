@@ -39,11 +39,16 @@ export async function resendEmployeeInvitationAction(
         .maybeSingle();
 
       if (error || !data) {
-        return { error: error || ({ message: "INVITATION_NOT_FOUND" } as PostgrestError) };
+        return {
+          error:
+            error || ({ message: "INVITATION_NOT_FOUND" } as PostgrestError),
+        };
       }
 
       if (data.invitation_status !== "pending") {
-        return { error: ({ message: "INVITATION_NOT_PENDING" } as PostgrestError) };
+        return {
+          error: { message: "INVITATION_NOT_PENDING" } as PostgrestError,
+        };
       }
 
       employeeId = data.id;
@@ -58,11 +63,16 @@ export async function resendEmployeeInvitationAction(
         .maybeSingle();
 
       if (error || !data) {
-        return { error: error || ({ message: "INVITATION_NOT_FOUND" } as PostgrestError) };
+        return {
+          error:
+            error || ({ message: "INVITATION_NOT_FOUND" } as PostgrestError),
+        };
       }
 
       if (data.invitation_status !== "pending") {
-        return { error: ({ message: "INVITATION_NOT_PENDING" } as PostgrestError) };
+        return {
+          error: { message: "INVITATION_NOT_PENDING" } as PostgrestError,
+        };
       }
 
       email = data.email;
@@ -72,7 +82,7 @@ export async function resendEmployeeInvitationAction(
     const redirectTo = `${siteConfig.url}/${args.lang}/auth/callback?next=/${args.lang}/accept-invitation/${employeeId}`;
 
     const { error: inviteError } = await service.auth.admin.inviteUserByEmail(
-      email,
+      email ?? "",
       { redirectTo },
     );
 
@@ -81,17 +91,19 @@ export async function resendEmployeeInvitationAction(
         const { data: linkData, error: linkError } =
           await service.auth.admin.generateLink({
             type: "magiclink",
-            email,
+            email: email ?? "",
             options: { redirectTo },
           });
 
         if (linkError) {
-          return { error: linkError as PostgrestError };
+          return { error: linkError as any };
         }
 
         if (!resend) {
           return {
-            error: { message: "EMAIL_PROVIDER_NOT_CONFIGURED" } as PostgrestError,
+            error: {
+              message: "EMAIL_PROVIDER_NOT_CONFIGURED",
+            } as PostgrestError,
           };
         }
 
@@ -104,7 +116,7 @@ export async function resendEmployeeInvitationAction(
 
         await resend.emails.send({
           from: "Mart POS <noreply@martpos.app>",
-          to: email,
+          to: email ?? "",
           subject: "Acceso a tu cuenta en Mart POS",
           html: `
             <h2>Accede a tu cuenta</h2>
@@ -115,7 +127,7 @@ export async function resendEmployeeInvitationAction(
 
         return { error: null };
       }
-      return { error: inviteError as PostgrestError };
+      return { error: inviteError as any };
     }
 
     return { error: null };

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense, useActionState, useEffect, useState } from "react";
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,6 @@ import { IconUser } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { login, LoginState } from "./actions";
 import { useTranslation } from "react-i18next";
@@ -46,7 +46,7 @@ const initialState: LoginState = {
   type: "info",
 };
 
-export default function LoginPage() {
+function LoginInner() {
   const { t } = useTranslation("login");
   const [state, formAction, isPending] = useActionState(login, initialState);
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -281,5 +281,33 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+          <div className="flex w-full max-w-sm flex-col gap-6 mt-16">
+            <Link
+              href="/"
+              className="flex items-center self-center gap-2 font-medium"
+            >
+              <Icons.logo className="w-auto h-[35px]" />
+              <Icons.logotipo className="w-auto h-[20px]" />
+            </Link>
+            <Card className="shadow-none transition-all duration-200">
+              <CardHeader className="text-center">
+                <CardTitle className="text-xl">Iniciar sesión</CardTitle>
+                <CardDescription>Validando acceso…</CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      }
+    >
+      <LoginInner />
+    </Suspense>
   );
 }

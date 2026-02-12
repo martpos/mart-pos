@@ -22,7 +22,9 @@ export interface PendingStockUpdate {
 
 interface POSStockSyncState {
   pending: PendingStockUpdate[];
-  addPending: (input: Omit<PendingStockUpdate, "id" | "status" | "createdAt">) => string;
+  addPending: (
+    input: Omit<PendingStockUpdate, "id" | "status" | "createdAt">,
+  ) => string;
   updatePending: (id: string, patch: Partial<PendingStockUpdate>) => void;
   removePending: (id: string) => void;
   syncPending: (productId?: string) => Promise<void>;
@@ -111,7 +113,7 @@ export const usePOSStockSync = create<POSStockSyncState>()(
         setItem: async (name, value) => await idbSet(name, value),
         removeItem: async (name) => await del(name),
       },
-      partialize: (state) => ({
+      partialize: (state: POSStockSyncState) => ({
         pending: state.pending,
       }),
     },

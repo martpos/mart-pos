@@ -19,6 +19,7 @@ import {
 import { closeCashSessionPOSAction } from "@/pos/actions/close-cash-session";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export function CloseCashSessionModal({
   open,
@@ -41,6 +42,7 @@ export function CloseCashSessionModal({
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const { setSession } = useCashRegisterStore();
+  const { currentEmployee } = usePOSSession();
 
   const handleSubmit = async () => {
     if (!sessionId) {
@@ -99,7 +101,7 @@ export function CloseCashSessionModal({
             onChange={(e) => setClosingCash(e.target.value)}
           />
 
-          {requirePin && (
+          {currentEmployee?.requieres_pin_cash_register && (
             <div>
               <div className="text-sm text-muted-foreground mb-2">PIN</div>
               <InputOTP maxLength={4} value={pin} onChange={setPin}>

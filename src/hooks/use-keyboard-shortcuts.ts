@@ -11,7 +11,7 @@ export function useKeyboardShortcuts(handlers: ShortcutHandler[]) {
         target?.tagName === "TEXTAREA" ||
         target?.isContentEditable;
 
-      handlers.forEach((handler) => handler(event, isEditable));
+      handlers.forEach((handler) => handler(event, isEditable!));
     };
 
     window.addEventListener("keydown", handleKeyDown);

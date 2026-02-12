@@ -1,0 +1,1014 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentLocale } from "next-i18n-router/client";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+
+// Icons & Utils
+import { setPosFocusModeAction } from "@/app/[lang]/(app)/_actions/focus-mode";
+import i18nConfig from "@/i18n-config";
+import { bgGradient } from "@/lib/bg-gradient";
+import { cn } from "@/lib/utils";
+import { useFocusMode } from "@/providers/focus-mode-provider";
+import {
+  IconBarcode,
+  IconCashRegister,
+  IconChevronLeft,
+  IconDots,
+  IconMaximize,
+  IconMinimize,
+  IconLock,
+  IconLockOpen,
+  IconSearch,
+  IconSlash,
+  IconSmartHome,
+  IconX,
+  IconKeyboard,
+  IconUserCircle,
+} from "@tabler/icons-react";
+
+// Hooks & Stores
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useCartStore } from "@/pos/hooks/use-cart-checkout";
+import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
+import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
+import { usePOSSales } from "@/pos/hooks/use-pos-sales";
+import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
+import { useProductSearch } from "@/pos/hooks/use-product-search";
+import { Product, useProductsStore } from "@/pos/hooks/use-products";
+import { useStore, type StoreData } from "@/pos/hooks/use-stores";
+import {
+  usePOSSession,
+  type POSSessionEmployee,
+} from "@/pos/hooks/use-pos-session";
+import { CloseCashSessionModal } from "./close-cash-session-modal";
+import { SidebarRight } from "./pos-sidebar-right";
+
+export default function SellLayoutClient({
+  children,
+  currentEmployee,
+  activeStore,
+}: {
+  children?: React.ReactNode;
+  currentEmployee?: POSSessionEmployee | null;
+  activeStore?: StoreData | null;
+}) {
+  // Local State
+  const [openCloseCash, setOpenCloseCash] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const [scanValue, setScanValue] = useState("");
+  const lastScannedRef = useRef<string>("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
+  const [hasMounted, setHasMounted] = useState(false);
+  const pendingFocusRef = useRef(false);
+  const clearScanTimeoutRef = useRef<number | null>(null);
+  const {
+    clearEmployee,
+    currentEmployee: sessionEmployee,
+    hydrateEmployee,
+  } = usePOSSession();
+  const [openShortcuts, setOpenShortcuts] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  const [openFooterMenu, setOpenFooterMenu] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isTogglingFocusMode, startFocusModeTransition] = useTransition();
+  const router = useRouter();
+
+  const lang = useCurrentLocale(i18nConfig);
+
+  // Store Hooks
+  const { activeStore: storeActive, _hasHydrated, setActiveStoreLocal } =
+    useStore();
+  const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
+  const isCashier = displayEmployee?.role === "cashier";
+  const focusMode = useFocusMode();
+  const { selectedRegister, setRegister } = useCashRegisterStore();
+  const { addItem, undoLastAction, canUndo } = useCartStore();
+  const { searchProducts, scanProducts } = useProductSearch();
+  const { allProducts, totalCount } = useProductsStore();
+  const { isOnline } = useOnlineStatus();
+  const { getSales } = usePOSSales();
+  const {
+    status: cashSessionStatus,
+    sessionId,
+    refresh: refreshCashSession,
+    isLoading: cashSessionLoading,
+  } = usePOSCashSession(storeActive?.id, selectedRegister?.id);
+
+  const { data: registers, isLoading: loadingRegisters } = useCashRegisters(
+    storeActive?.id,
+  );
+
+  useEffect(() => {
+    if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
+      setActiveStoreLocal(activeStore);
+    }
+  }, [activeStore, storeActive, setActiveStoreLocal]);
+
+  useEffect(() => {
+    if (!sessionEmployee && currentEmployee) {
+      hydrateEmployee({
+        id: currentEmployee.id,
+        store_id: currentEmployee.store_id,
+        full_name: currentEmployee.full_name,
+        role: currentEmployee.role,
+        pin_hash: currentEmployee.pin_hash,
+        is_active: true,
+        is_fired: false,
+        requieres_pin_cash_register:
+          !!currentEmployee.requieres_pin_cash_register,
+      });
+    }
+  }, [sessionEmployee, currentEmployee, hydrateEmployee]);
+
+  const searchStoreHydrated = usePOSSearchStore.persist.hasHydrated();
+  const isLoadingLayout = !_hasHydrated || !searchStoreHydrated || !storeActive;
+  const sessionCache = useCashRegisterStore((state) => {
+    if (!storeActive || !selectedRegister) return null;
+    return (
+      state.sessionsByKey[`${storeActive.id}:${selectedRegister.id}`] ?? null
+    );
+  });
+  const cachedOpen =
+    sessionCache?.status === "open" && !!sessionCache.sessionId;
+  const cachedClosed = sessionCache?.status === "closed";
+  const isSessionOpen = cachedOpen || cashSessionStatus === "open";
+  const badgeState = cachedOpen
+    ? "open"
+    : cachedClosed
+      ? "closed"
+      : cashSessionLoading || cashSessionStatus === "unknown"
+        ? "verifying"
+        : cashSessionStatus;
+  const salesList = selectedRegister
+    ? getSales(selectedRegister.id, sessionId ?? undefined)
+    : [];
+  const pendingSalesCount = salesList.filter(
+    (sale) => sale.status === "pending" || sale.status === "failed",
+  ).length;
+
+  // Estado de session se maneja en useCashRegisterStore dentro del hook de cash session.
+
+  const {
+    isSearching,
+    searchMode,
+    setSearchQuery,
+    setIsSearching,
+    setSearchResults,
+    setIsRemotePending,
+    setSearchMode: setSearchModeStore,
+  } = usePOSSearchStore();
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform));
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    onFullscreenChange();
+
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (clearScanTimeoutRef.current) {
+        window.clearTimeout(clearScanTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingFocusRef.current) return;
+    if (isSearching || !cachedOpen || searchMode !== "scan") return;
+    pendingFocusRef.current = false;
+    window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [isSearching, cachedOpen, searchMode]);
+
+  useKeyboardShortcuts([
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setSearchModeStore("scan");
+        inputRef.current?.focus();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        setSearchModeStore("search");
+        inputRef.current?.focus();
+      }
+    },
+    (event, isEditable) => {
+      if (event.key === "Escape" && !isEditable) {
+        clearSearch();
+      }
+    },
+    (event) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key.toLowerCase() === "z") {
+        if (!cachedOpen || !selectedRegister) return;
+        if (!canUndo(selectedRegister.id)) return;
+        event.preventDefault();
+        undoLastAction(selectedRegister.id);
+      }
+    },
+    (event, isEditable) => {
+      const isMeta = event.metaKey || event.ctrlKey;
+      if (isMeta && event.key === "/") {
+        event.preventDefault();
+        if (!isEditable) setOpenShortcuts(true);
+      }
+    },
+  ]);
+
+  const toCartItem = (product: Product) => ({
+    id: product.id,
+    name: product.name,
+    sku: product.sku ?? "",
+    price: product.price,
+    tax: product.tax,
+    barcode: product.barcode ?? "",
+    category: product.category_name ?? "",
+    quantity: 1,
+    on_hand: product.on_hand,
+    secondary_price: product.secondary_price ?? null,
+    tertiary_price: product.tertiary_price ?? null,
+    image_url: product.image_url ?? null,
+    expiration_date: "",
+    has_expiration: product.has_expiration ?? false,
+    last_updated: new Date().toISOString(),
+  });
+
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const value = searchValue.replace(/^\s+|\s+$/g, "");
+    if (!value || !selectedRegister || !isSessionOpen) return;
+
+    setIsSearching(true);
+    setSearchQuery(value);
+    const localResults = searchProducts(value, (remoteResults) => {
+      setIsRemotePending(false);
+      setSearchResults(remoteResults);
+    });
+    setSearchResults(localResults);
+    setIsRemotePending(localResults.length === 0);
+    setIsSearching(false);
+  };
+
+  const handleScan = (value: string) => {
+    if (!value || !selectedRegister || !isSessionOpen) return;
+    if (lastScannedRef.current === value) {
+      setScanValue("");
+      lastScannedRef.current = "";
+      return;
+    }
+    lastScannedRef.current = value;
+
+    if (clearScanTimeoutRef.current) {
+      window.clearTimeout(clearScanTimeoutRef.current);
+      clearScanTimeoutRef.current = null;
+    }
+
+    setIsSearching(true);
+
+    const handleScanResults = (results: Product[], fromRemote: boolean) => {
+      if (lastScannedRef.current !== value) return;
+      const uniqueResults = Array.from(
+        new Map(results.map((p) => [p.id, p])).values(),
+      );
+      const sortedResults = uniqueResults.slice().sort((a, b) => {
+        const aStock = a.on_hand ?? 0;
+        const bStock = b.on_hand ?? 0;
+        if (aStock !== bStock) return bStock - aStock;
+
+        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      });
+
+      if (sortedResults.length === 1) {
+        const product = sortedResults[0];
+        addItem(selectedRegister.id, toCartItem(product));
+        setSearchResults([]);
+        setSearchQuery("");
+        setSearchValue("");
+        clearScanTimeoutRef.current = window.setTimeout(() => {
+          setScanValue("");
+        }, 100);
+        lastScannedRef.current = "";
+        setHighlightItemId(product.id);
+        window.setTimeout(() => setHighlightItemId(null), 700);
+        pendingFocusRef.current = true;
+        setIsSearching(false);
+        return;
+      }
+
+      if (sortedResults.length > 1) {
+        setSearchResults(sortedResults);
+        setSearchQuery(value);
+        setSearchValue("");
+        setScanValue(value);
+        lastScannedRef.current = "";
+        pendingFocusRef.current = true;
+        setIsSearching(false);
+        return;
+      }
+
+      if (fromRemote) {
+        setSearchQuery(value);
+        setSearchResults([]);
+        toast.error("Producto no encontrado");
+        clearScanTimeoutRef.current = window.setTimeout(() => {
+          setScanValue("");
+        }, 300);
+        lastScannedRef.current = "";
+        pendingFocusRef.current = true;
+        setIsSearching(false);
+      }
+    };
+
+    const localResults = scanProducts(value, (remoteResults) => {
+      setIsRemotePending(false);
+      handleScanResults(remoteResults, true);
+    });
+    handleScanResults(localResults, false);
+    if (localResults.length === 0) {
+      setSearchQuery(value);
+      setSearchResults([]);
+      setIsRemotePending(true);
+    }
+    setIsSearching(false);
+    pendingFocusRef.current = true;
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchValue("");
+    setScanValue("");
+    lastScannedRef.current = "";
+    pendingFocusRef.current = true;
+    setIsRemotePending(false);
+  };
+
+  const toggleFocusMode = () => {
+    if (!displayEmployee || isCashier) return;
+    const nextMode = !focusMode.enabled;
+
+    startFocusModeTransition(async () => {
+      await setPosFocusModeAction(nextMode);
+      toast.success(
+        nextMode ? "Modo inmersivo activado" : "Modo inmersivo desactivado",
+      );
+      router.refresh();
+    });
+  };
+
+  const toggleFullscreen = async () => {
+    if (typeof document === "undefined") return;
+
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        return;
+      }
+      await document.documentElement.requestFullscreen();
+    } catch {
+      toast.error("No se pudo cambiar a pantalla completa");
+    }
+  };
+
+  return (
+    <SidebarProvider
+      style={{ "--sidebar-width": "450px" } as React.CSSProperties}
+      open={false}
+    >
+      <SidebarInset className="flex flex-col h-[100vh] overflow-hidden">
+        <div className="sticky top-0 z-30 bg-background">
+          {/* TOP BAR: Stores & Employee */}
+          <div className="h-14 gap-1 flex justify-between items-center p-3">
+            <div className="flex items-center gap-[2px]">
+              <div className="flex">
+                <Image
+                  src="/logo-light.svg"
+                  alt="Logo"
+                  width={33}
+                  height={33}
+                  className="invert dark:invert-0"
+                />
+              </div>
+              <span>
+                <IconSlash className="size-5! text-muted-foreground/20" />
+              </span>
+
+              {hasMounted ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="lg"
+                      variant="ghost"
+                      className="w-fit p-1! flex items-center gap-3 text-left"
+                      disabled={isLoadingLayout}
+                    >
+                      {isLoadingLayout ? (
+                        <Skeleton className="size-8 rounded-md" />
+                      ) : (
+                        <div
+                          className={cn(
+                            "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0 overflow-hidden",
+                            !storeActive?.logo_url &&
+                              (bgGradient[
+                                storeActive?.name?.[0].toLowerCase()
+                              ] ??
+                                bgGradient.default),
+                          )}
+                        >
+                          {storeActive?.logo_url ? (
+                            <Image
+                              src={storeActive.logo_url}
+                              alt="Logo"
+                              width={32}
+                              height={32}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <IconSmartHome className="size-3! fill-white text-white" />
+                          )}
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-[100px]">
+                        {isLoadingLayout ? (
+                          <div className="space-y-1">
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-2 w-16" />
+                          </div>
+                        ) : (
+                          <>
+                            <div className="text-sm truncate max-w-[120px]">
+                              {storeActive?.name}
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate">
+                              {selectedRegister?.name ?? "Sin caja"}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-64 rounded-lg"
+                    align="start"
+                    sideOffset={10}
+                  >
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                      Cajas
+                    </DropdownMenuLabel>
+                    {loadingRegisters ? (
+                      <div className="p-2 space-y-2">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                      </div>
+                    ) : (
+                      registers?.map((reg) => (
+                        <DropdownMenuItem
+                          key={reg.id}
+                          className="gap-2 p-2 cursor-pointer"
+                          onClick={() => {
+                            setRegister({ id: reg.id, name: reg.name });
+                            setTimeout(() => refreshCashSession(), 0);
+                          }}
+                        >
+                          <IconCashRegister
+                            className={cn(
+                              "size-4!",
+                              selectedRegister?.id === reg.id
+                                ? "text-primary"
+                                : "text-muted-foreground",
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              selectedRegister?.id === reg.id
+                                ? "text-primary"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {reg.name}
+                          </span>
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="w-fit p-1! flex items-center gap-3 text-left"
+                  disabled
+                >
+                  <Skeleton className="size-8 rounded-md" />
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-2 w-16" />
+                  </div>
+                </Button>
+              )}
+            </div>
+
+            {cachedOpen && (
+              <Button
+                size="lg"
+                variant="ghost"
+                className="w-fit p-1 h-10! flex text-left gap-2"
+                onClick={() => setOpenCloseCash(true)}
+                disabled={cashSessionLoading}
+              >
+                <div className="flex-1 text-right max-md:hidden">
+                  <div className="text-sm font-medium">Cerrar caja</div>
+                  <div className="text-xs text-muted-foreground">
+                    {displayEmployee?.full_name} • {displayEmployee?.role}
+                  </div>
+                </div>
+                <div className="flex w-9 h-9 items-center justify-center">
+                  <IconX className="size-4" />
+                </div>
+              </Button>
+            )}
+          </div>
+
+          {/* SEARCH BAR: Input for Barcode/Text */}
+          <div className="h-[72px] gap-4 flex justify-between border-b items-center pt-1 p-4">
+            <form
+              onSubmit={(e) => {
+                if (searchMode === "search") handleSearch(e);
+                else e.preventDefault();
+              }}
+              className="flex-1"
+            >
+              <InputGroup className="h-10! bg-card has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-0 shadow-none">
+                <InputGroupInput
+                  className="h-10! focus:ring-0!"
+                  ref={inputRef}
+                  autoFocus
+                  value={searchMode === "scan" ? scanValue : searchValue}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (searchMode === "scan") {
+                      const cleaned = next.replace(/^\s+|\s+$/g, "");
+                      setScanValue(cleaned);
+                      if (!cleaned) {
+                        clearSearch();
+                        return;
+                      }
+                      const digitsOnly = cleaned.replace(/\D/g, "");
+                      if (digitsOnly.length >= 5) {
+                        handleScan(digitsOnly);
+                      }
+                      return;
+                    }
+
+                    setSearchValue(next);
+                    if (!next.trim()) {
+                      clearSearch();
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      searchMode === "search" &&
+                      searchValue.trim()
+                    ) {
+                      handleSearch(e);
+                    }
+                  }}
+                  placeholder={
+                    searchMode === "search"
+                      ? "Buscar por nombre, SKU o código..."
+                      : "Escanear código..."
+                  }
+                  disabled={isSearching || !cachedOpen}
+                />
+
+                <InputGroupAddon
+                  className={cn("cursor-pointer", !cachedOpen && "opacity-50")}
+                  onClick={() => {
+                    if (!cachedOpen) return;
+                    setSearchModeStore(
+                      searchMode === "search" ? "scan" : "search",
+                    );
+                    window.setTimeout(() => inputRef.current?.focus(), 0);
+                  }}
+                >
+                  {searchMode === "search" ? (
+                    <IconSearch className="size-4" />
+                  ) : (
+                    <IconBarcode className="size-4" />
+                  )}
+                </InputGroupAddon>
+
+                {searchMode === "search" && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      onClick={() => searchValue.trim() && handleSearch()}
+                      disabled={!cachedOpen}
+                    >
+                      Buscar
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+
+                {searchMode === "scan" && scanValue.trim() && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      onClick={clearSearch}
+                      disabled={!cachedOpen}
+                    >
+                      Limpiar
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
+            </form>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">{children}</div>
+
+        <div className="h-16 flex items-center justify-between border-t border-border/50 px-4 bg-background">
+          <div className="flex items-center gap-2">
+            <Button
+              size="icon-lg"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={
+                isFullscreen
+                  ? "Salir de pantalla completa"
+                  : "Entrar a pantalla completa"
+              }
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? (
+                <IconMinimize className="size-4" />
+              ) : (
+                <IconMaximize className="size-4" />
+              )}
+            </Button>
+            {displayEmployee &&
+              (isCashier ? (
+                <Button
+                  size="icon-lg"
+                  variant="ghost"
+                  className={cn(
+                    "text-muted-foreground",
+                    focusMode.enabled && "text-foreground",
+                  )}
+                  aria-label="Modo inmersivo activo para cajero"
+                  disabled
+                >
+                  {focusMode.enabled ? (
+                    <IconLock className="size-4" />
+                  ) : (
+                    <IconLockOpen className="size-4" />
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  size="icon-lg"
+                  variant={focusMode.enabled ? "secondary" : "ghost"}
+                  className={cn(
+                    "text-muted-foreground",
+                    focusMode.enabled && "text-foreground",
+                  )}
+                  aria-label="Activar modo inmersivo"
+                  onClick={toggleFocusMode}
+                  disabled={isTogglingFocusMode}
+                >
+                  {focusMode.enabled ? (
+                    <IconLock className="size-4" />
+                  ) : (
+                    <IconLockOpen className="size-4" />
+                  )}
+                </Button>
+              ))}
+            <Button
+              size="icon-lg"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label="Cambiar empleado"
+              onClick={() => {
+                clearEmployee();
+                setOpenFooterMenu(false);
+              }}
+            >
+              <IconUserCircle className="size-4" />
+            </Button>
+            <DropdownMenu
+              open={openFooterMenu}
+              onOpenChange={setOpenFooterMenu}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="icon-lg"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  aria-label="Opciones"
+                >
+                  <IconDots className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    setOpenFooterMenu(false);
+                    router.push(`/${lang}/store/dashboard`);
+                  }}
+                >
+                  <IconChevronLeft className="size-4 mr-2" />
+                  Volver al Panel
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    setOpenFooterMenu(false);
+                    setOpenShortcuts(true);
+                  }}
+                >
+                  <IconKeyboard className="size-4 mr-2" />
+                  Atajos de teclado
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div className="flex items-center gap-2 rounded-md border-border/60 bg-muted/10 px-2 py-1">
+            <Badge
+              className={cn(
+                "cursor-default",
+                badgeState === "verifying" && "bg-muted text-muted-foreground",
+                badgeState === "open" && "bg-emerald-500/10 text-emerald-700",
+                badgeState === "closed" && "bg-amber-500/10 text-amber-700",
+              )}
+            >
+              {badgeState === "verifying"
+                ? "Verificando sesion"
+                : badgeState === "open"
+                  ? "Caja abierta"
+                  : "Caja cerrada"}
+            </Badge>
+            {hasMounted ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Badge
+                    className={cn(
+                      "cursor-pointer",
+                      isOnline
+                        ? "bg-sky-500/10 text-sky-700 hover:bg-sky-500/20"
+                        : "bg-orange-500/10 text-orange-700 hover:bg-orange-500/20",
+                    )}
+                  >
+                    {isOnline ? "Ventas activas" : "Ventas sin conexión"}
+                  </Badge>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80 p-3 text-sm">
+                  {isOnline ? (
+                    <>
+                      <div className="mt-1 text-sm font-medium">
+                        Ventas activas
+                      </div>
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        Búsqueda, escaneo y cobro disponibles. Catálogo local
+                        listo.
+                      </div>
+                      {pendingSalesCount > 0 && (
+                        <div className="mt-2 text-xs text-amber-700">
+                          Pendientes por sincronizar:{" "}
+                          <span className="font-medium">
+                            {pendingSalesCount.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      <div className="mt-3 text-xs text-muted-foreground">
+                        Productos Sincronizados:{" "}
+                        <span className="font-medium text-foreground">
+                          {allProducts.length.toLocaleString()}
+                        </span>
+                        {totalCount > 0 && (
+                          <>
+                            {" "}
+                            /{" "}
+                            <span className="font-medium text-foreground">
+                              {totalCount.toLocaleString()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="mt-1 text-sm font-medium">
+                        Ventas sin conexión
+                      </div>
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        Puedes seguir vendiendo. Todo se guarda localmente y se
+                        sincroniza al volver internet.
+                      </div>
+                      {pendingSalesCount > 0 && (
+                        <div className="mt-2 text-xs text-amber-700">
+                          Pendientes por sincronizar:{" "}
+                          <span className="font-medium">
+                            {pendingSalesCount.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      <div className="mt-3 text-xs text-muted-foreground">
+                        Sincronizados:{" "}
+                        <span className="font-medium text-foreground">
+                          {allProducts.length.toLocaleString()}
+                        </span>
+                        {totalCount > 0 && (
+                          <>
+                            {" "}
+                            /{" "}
+                            <span className="font-medium text-foreground">
+                              {totalCount.toLocaleString()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </PopoverContent>
+              </Popover>
+            ) : (
+              <Badge
+                className={cn(
+                  isOnline
+                    ? "bg-sky-500/10 text-sky-700"
+                    : "bg-orange-500/10 text-orange-700",
+                )}
+              >
+                {isOnline ? "Ventas activas" : "Ventas sin conexión"}
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        <Dialog open={openShortcuts} onOpenChange={setOpenShortcuts}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Atajos de teclado</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span>Enfocar búsqueda</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>F</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Modo scan</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>B</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Modo búsqueda</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>S</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Limpiar búsqueda</span>
+                <KbdGroup>
+                  <Kbd>Esc</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Deshacer última acción</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>Z</Kbd>
+                </KbdGroup>
+              </div>
+              {cachedOpen && (
+                <div className="flex items-center justify-between">
+                  <span>Abrir historial</span>
+                  <KbdGroup>
+                    <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                    <span>+</span>
+                    <Kbd>H</Kbd>
+                  </KbdGroup>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span>Ver atajos</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>/</Kbd>
+                </KbdGroup>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Cobrar</span>
+                <KbdGroup>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+                  <span>+</span>
+                  <Kbd>Enter</Kbd>
+                </KbdGroup>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </SidebarInset>
+
+      <SidebarRight
+        highlightId={highlightItemId}
+        sessionId={sessionId}
+        canViewHistory={cachedOpen}
+        canSell={cachedOpen}
+        onSaleComplete={() => {
+          setSearchValue("");
+          setScanValue("");
+          setIsSearching(false);
+          setSearchQuery("");
+          setSearchResults([]);
+        }}
+      />
+
+      {storeActive && selectedRegister && (
+        <CloseCashSessionModal
+          open={openCloseCash}
+          onOpenChange={setOpenCloseCash}
+          storeId={storeActive.id}
+          cashRegisterId={selectedRegister.id}
+          sessionId={sessionId ?? null}
+          requirePin={!!storeActive.requieres_pin_cash_register}
+          onClosed={refreshCashSession}
+        />
+      )}
+    </SidebarProvider>
+  );
+}

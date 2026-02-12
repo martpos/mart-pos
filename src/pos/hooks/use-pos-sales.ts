@@ -4,7 +4,10 @@ import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { del, get, set as idbSet } from "idb-keyval";
 import { v4 as uuidv4 } from "uuid";
-import { createSalePOSAction, CreateSaleItem } from "@/pos/actions/create-sale-pos";
+import {
+  createSalePOSAction,
+  CreateSaleItem,
+} from "@/pos/actions/create-sale-pos";
 import { getPOSContextAction } from "@/pos/actions/get-pos-context";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useStore } from "@/pos/hooks/use-stores";
@@ -88,12 +91,10 @@ export const usePOSSales = create<POSSalesState>()(
 
       syncSale: async (saleId) => {
         const { updateSale } = get();
-        let target: LocalSale | null = null;
-
-        Object.values(get().salesByKey).forEach((list) => {
-          const found = list.find((s) => s.id === saleId);
-          if (found) target = found;
-        });
+        const target = Object.values(get().salesByKey).reduce<LocalSale | null>(
+          (acc, list) => acc ?? list.find((s) => s.id === saleId) ?? null,
+          null,
+        );
 
         if (!target) return;
         if (target.status === "synced" || target.status === "syncing") return;
@@ -186,7 +187,7 @@ export const usePOSSales = create<POSSalesState>()(
         setItem: async (name, value) => await idbSet(name, value),
         removeItem: async (name) => await del(name),
       },
-      partialize: (state) => ({
+      partialize: (state: POSSalesState) => ({
         salesByKey: state.salesByKey,
       }),
     },

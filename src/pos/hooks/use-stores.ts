@@ -4,6 +4,8 @@ import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
 import { getStoresAction } from "../actions/get-store";
+import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
+import { setActiveStoreSessionAction } from "@/pos/actions/set-active-store-session";
 
 export interface StoreData {
   id: string;
@@ -26,9 +28,11 @@ interface StoreState {
   _hasHydrated: boolean;
   setStores: (stores: StoreData[]) => void;
   setActiveStore: (store: StoreData) => void;
+  setActiveStoreLocal: (store: StoreData) => void;
   updateActiveStore: (patch: Partial<StoreData>) => void;
   setHasHydrated: (state: boolean) => void;
   fetchStores: (forceRefresh?: boolean) => Promise<void>;
+  hydrateFromCookie: () => Promise<boolean>;
 }
 
 export const useStore = create<StoreState>()(
@@ -41,12 +45,50 @@ export const useStore = create<StoreState>()(
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
 
+      hydrateFromCookie: async () => {
+        const { data: activeFromCookie } = await getActiveStoreSessionAction();
+        if (activeFromCookie?.id) {
+          set((state) => ({
+            activeStore: activeFromCookie as StoreData,
+            isLoaded: true,
+            stores: state.stores.length
+              ? state.stores
+              : [activeFromCookie as StoreData],
+          }));
+          return true;
+        }
+        return false;
+      },
+
       fetchStores: async (forceRefresh = false) => {
+        console.log("first");
         if (get().isLoaded && !forceRefresh) return;
+        console.log("2");
 
         try {
           const fetchedStores = await getStoresAction();
-          get().setStores(fetchedStores.data as StoreData[]);
+
+          const list = fetchedStores.data as StoreData[];
+          if (!list?.length) {
+            get().setStores([]);
+            return;
+          }
+
+          const { data: activeFromCookie } =
+            await getActiveStoreSessionAction();
+          if (activeFromCookie?.id) {
+            const preferred = list.find(
+              (store) => store.id === activeFromCookie.id,
+            );
+            set({
+              stores: list,
+              isLoaded: true,
+              activeStore: preferred ?? activeFromCookie,
+            });
+            return;
+          }
+
+          get().setStores(list);
         } catch (error) {
           console.error("Error fetching stores in store:", error);
           set({ isLoaded: true });
@@ -71,9 +113,52 @@ export const useStore = create<StoreState>()(
           isLoaded: true,
           activeStore: updatedActive,
         });
+
+        if (updatedActive) {
+          setActiveStoreSessionAction({
+            id: updatedActive.id,
+            name: updatedActive.name,
+            logo_url: updatedActive.logo_url,
+            address: updatedActive.address ?? null,
+            phone: updatedActive.phone ?? null,
+            is_active: updatedActive.is_active,
+            is_owner: updatedActive.is_owner,
+            name_employee: updatedActive.name_employee,
+            employee_id: updatedActive.employee_id,
+            employee_role: updatedActive.employee_role,
+            requieres_pin_cash_register:
+              updatedActive.requieres_pin_cash_register,
+          });
+        }
       },
 
-      setActiveStore: (store) => set({ activeStore: store }),
+      setActiveStore: (store) => {
+        const current = get().activeStore;
+        if (current?.id === store.id) return;
+        set({ activeStore: store });
+        setActiveStoreSessionAction({
+          id: store.id,
+          name: store.name,
+          logo_url: store.logo_url,
+          address: store.address ?? null,
+          phone: store.phone ?? null,
+          is_active: store.is_active,
+          is_owner: store.is_owner,
+          name_employee: store.name_employee,
+          employee_id: store.employee_id,
+          employee_role: store.employee_role,
+          requieres_pin_cash_register: store.requieres_pin_cash_register,
+        });
+      },
+      setActiveStoreLocal: (store) => {
+        const current = get().activeStore;
+        if (current?.id === store.id) return;
+        set((state) => ({
+          activeStore: store,
+          isLoaded: true,
+          stores: state.stores.length ? state.stores : [store],
+        }));
+      },
       updateActiveStore: (patch) =>
         set((state) => ({
           activeStore: state.activeStore

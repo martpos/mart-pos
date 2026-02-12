@@ -1,0 +1,348 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { useIdleTimer } from "react-idle-timer";
+import { create } from "zustand";
+import { useStore } from "@/pos/hooks/use-stores";
+import { get } from "idb-keyval";
+import { createPosEmployeeSessionAction } from "@/pos/actions/create-pos-employee-session";
+import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { getPosEmployeeSessionAction } from "@/pos/actions/get-pos-employee-session";
+import { useEmployees } from "@/pos/hooks/use-employees";
+
+export type POSSessionEmployee = {
+  id: string;
+  store_id: string;
+  full_name: string;
+  role: "owner" | "admin" | "cashier" | string;
+  pin_hash: string | null;
+  is_active: boolean;
+  is_fired: boolean;
+  requieres_pin_cash_register?: boolean;
+};
+
+interface POSSessionState {
+  currentEmployee: POSSessionEmployee | null;
+  isLocked: boolean;
+  lastActiveAt: number | null;
+  lastValidatedAt: number | null;
+  isReady: boolean;
+  _hasHydrated: boolean;
+  setEmployee: (employee: POSSessionEmployee | null) => void;
+  setLocked: (locked: boolean) => void;
+  touch: () => void;
+  setValidated: (ts: number) => void;
+  setReady: (ready: boolean) => void;
+  setHasHydrated: (value: boolean) => void;
+  reset: () => void;
+}
+
+const usePOSSessionStore = create<POSSessionState>((set) => ({
+  currentEmployee: null,
+  isLocked: true,
+  lastActiveAt: null,
+  lastValidatedAt: null,
+  isReady: false,
+  _hasHydrated: false,
+  setEmployee: (employee) => set({ currentEmployee: employee }),
+  setLocked: (locked) => set({ isLocked: locked }),
+  touch: () => set({ lastActiveAt: Date.now() }),
+  setValidated: (ts) => set({ lastValidatedAt: ts }),
+  setReady: (ready) => set({ isReady: ready }),
+  setHasHydrated: (value) => set({ _hasHydrated: value }),
+  reset: () =>
+    set({
+      currentEmployee: null,
+      isLocked: true,
+      lastActiveAt: null,
+      lastValidatedAt: null,
+      isReady: false,
+    }),
+}));
+
+async function hashPin(pin: string) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pin);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(digest));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function usePOSSession() {
+  const activeStore = useStore((s) => s.activeStore);
+  const { data: employees = [] } = useEmployees(activeStore?.id);
+  const {
+    currentEmployee,
+    isLocked,
+    lastActiveAt,
+    lastValidatedAt,
+    isReady,
+    _hasHydrated,
+    setEmployee,
+    setLocked,
+    touch,
+    setValidated,
+    setReady,
+    setHasHydrated,
+    reset,
+  } = usePOSSessionStore();
+
+  const syncingRef = useRef(false);
+  const idleLogRef = useRef<number | null>(null);
+  const syncEmployeeRef = useRef<((force?: boolean) => Promise<void>) | null>(
+    null,
+  );
+
+  const syncEmployee = useCallback(
+    async (force = false) => {
+      if (syncingRef.current) return;
+
+      const now = Date.now();
+      if (!force && lastValidatedAt && now - lastValidatedAt < 1000 * 60 * 5) {
+        return;
+      }
+
+      syncingRef.current = true;
+      try {
+        if (!currentEmployee) {
+          const { data } = await getPosEmployeeSessionAction();
+          if (data) {
+            setEmployee({
+              id: data.employee_id,
+              store_id: data.store_id,
+              full_name: data.full_name,
+              role: data.role,
+              pin_hash: data.pin_hash || null,
+              is_active: true,
+              is_fired: false,
+              requieres_pin_cash_register: !!data.requieres_pin_cash_register,
+            });
+            setValidated(Date.now());
+            return;
+          }
+        }
+
+        if (!currentEmployee) {
+          setValidated(Date.now());
+          return;
+        }
+
+        if (!employees.length) {
+          // No data yet; avoid forcing a lock/reset loop.
+          setValidated(Date.now());
+          return;
+        }
+
+        const found = employees.find((emp) => emp.id === currentEmployee.id);
+        if (!found) {
+          setValidated(Date.now());
+          return;
+        }
+
+        const nextEmployee: POSSessionEmployee = {
+          id: found.id,
+          store_id: activeStore?.id || currentEmployee.store_id,
+          full_name: found.full_name,
+          role: found.role,
+          pin_hash: found.pin_hash || null,
+          is_active: !!found.is_active,
+          is_fired: !!found.is_fired,
+          requieres_pin_cash_register: !!found.requieres_pin_cash_register,
+        };
+
+        if (!nextEmployee.is_active || nextEmployee.is_fired) {
+          setValidated(Date.now());
+          return;
+        }
+
+        if (
+          currentEmployee?.pin_hash &&
+          nextEmployee.pin_hash &&
+          currentEmployee.pin_hash !== nextEmployee.pin_hash
+        ) {
+          setEmployee(nextEmployee);
+          setValidated(Date.now());
+          return;
+        }
+
+        setEmployee(nextEmployee);
+        setValidated(Date.now());
+      } finally {
+        syncingRef.current = false;
+      }
+    },
+    [
+      activeStore?.id,
+      currentEmployee,
+      employees,
+      lastValidatedAt,
+      reset,
+      setEmployee,
+      setLocked,
+      setValidated,
+    ],
+  );
+
+  useEffect(() => {
+    if (!isReady) return;
+    if (!currentEmployee) {
+      setLocked(true);
+    }
+  }, [currentEmployee, isReady, setLocked]);
+
+  useEffect(() => {
+    syncEmployeeRef.current = syncEmployee;
+  }, [syncEmployee]);
+
+  const unlockWithPin = useCallback(
+    async (pin: string): Promise<{ ok: boolean; reason?: string }> => {
+      if (!activeStore?.id) return { ok: false, reason: "NO_STORE" };
+      const cleanedPin = pin.trim();
+      if (!cleanedPin) return { ok: false, reason: "PIN_EMPTY" };
+      const hashed = await hashPin(cleanedPin);
+
+      const cacheKey = `pos-employees:${activeStore.id}`;
+      const cached = await get<{ data: any[] }>(cacheKey);
+      const localEmployees = cached?.data ?? employees ?? [];
+
+      if (!localEmployees.length) {
+        return { ok: false, reason: "NO_LOCAL_EMPLOYEES" };
+      }
+
+      const hashedLower = hashed.toLowerCase();
+      const found = localEmployees.find((emp) => {
+        if (!emp?.pin_hash) return false;
+        if (!emp?.is_active || emp?.is_fired) return false;
+        return String(emp.pin_hash).toLowerCase() === hashedLower;
+      });
+
+      if (!found) return { ok: false, reason: "PIN_INVALID" };
+
+      const { data, error } = await createPosEmployeeSessionAction({
+        employee_id: found.id,
+        store_id: activeStore.id,
+        role: found.role,
+        full_name: found.full_name,
+        internal_id: found.internal_id ?? null,
+        pin_hash: found.pin_hash || null,
+        requieres_pin_cash_register: !!found.requieres_pin_cash_register,
+      });
+
+      if (error || !data) {
+        return { ok: false, reason: error || "SESSION_FAIL" };
+      }
+
+      const nextEmployee: POSSessionEmployee = {
+        id: data.employee_id,
+        store_id: data.store_id,
+        full_name: data.full_name,
+        role: data.role,
+        pin_hash: data.pin_hash || null,
+        is_active: true,
+        is_fired: false,
+        requieres_pin_cash_register: !!data.requieres_pin_cash_register,
+      };
+
+      setEmployee(nextEmployee);
+      setLocked(false);
+      touch();
+      return { ok: true };
+    },
+    [activeStore?.id, setEmployee, setLocked, touch],
+  );
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, [setHasHydrated]);
+
+  useEffect(() => {
+    if (!activeStore?.id) return;
+    let cancelled = false;
+    (async () => {
+      await syncEmployeeRef.current?.(true);
+      if (!cancelled) {
+        setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStore?.id, setReady]);
+
+  useEffect(() => {
+    const onFocus = () => syncEmployee(true);
+    window.addEventListener("focus", onFocus);
+
+    const interval = window.setInterval(
+      () => {
+        syncEmployee();
+      },
+      1000 * 60 * 5,
+    );
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(interval);
+    };
+  }, [syncEmployee]);
+
+  const clearEmployee = useCallback(() => {
+    setEmployee(null);
+    setLocked(true);
+    clearPosEmployeeSessionAction();
+  }, [setEmployee, setLocked]);
+
+  const { getRemainingTime } = useIdleTimer({
+    timeout: 60000,
+    events: ["mousemove", "keydown", "touchstart", "mousedown"],
+    onIdle: () => {
+      const store = usePOSSessionStore.getState();
+      if (!store.isLocked) {
+        console.log("[POS] idle timeout reached, locking");
+        clearEmployee();
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (isLocked) {
+      if (idleLogRef.current) {
+        window.clearInterval(idleLogRef.current);
+        idleLogRef.current = null;
+      }
+      return;
+    }
+    return () => {
+      if (idleLogRef.current) {
+        window.clearInterval(idleLogRef.current);
+        idleLogRef.current = null;
+      }
+    };
+  }, [getRemainingTime, isLocked]);
+
+  const lock = useCallback(() => {
+    setLocked(true);
+  }, [setLocked]);
+
+  const hydrateEmployee = useCallback(
+    (employee: POSSessionEmployee | null) => {
+      if (!employee) return;
+      setEmployee(employee);
+      setLocked(false);
+      touch();
+    },
+    [setEmployee, setLocked, touch],
+  );
+
+  return {
+    currentEmployee,
+    isLocked,
+    isReady,
+    hasHydrated: _hasHydrated,
+    lock,
+    clearEmployee,
+    unlockWithPin,
+    syncEmployee,
+    hydrateEmployee,
+  };
+}
