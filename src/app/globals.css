@@ -3,6 +3,10 @@
 @import "tailwindcss";
 @source "../node_modules/streamdown/dist/index.js";
 
+html {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 @theme inline {
   --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
   --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
@@ -126,7 +130,6 @@
 
   @supports (font-variation-settings: normal) {
     :root {
-      font-family: InterVariable, sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11", "salt";
     }
   }

@@ -143,10 +143,7 @@ export default async function RootLayout({
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
       <body
-        className={cn(
-          GeistSans.className,
-          "min-h-screen antialiased w-full mx-auto scroll-smooth",
-        )}
+        className={cn("min-h-screen antialiased w-full mx-auto scroll-smooth")}
       >
         <TranslationsProvider
           namespaces={namespaces}
