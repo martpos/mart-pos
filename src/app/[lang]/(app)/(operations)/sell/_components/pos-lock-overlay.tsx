@@ -59,7 +59,7 @@ export function POSLockOverlay({
   const shouldShow = !currentEmployee;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {shouldShow && (
         <motion.div
           className="fixed inset-0 select-none z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md"
