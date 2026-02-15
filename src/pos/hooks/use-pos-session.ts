@@ -5,10 +5,12 @@ import { useIdleTimer } from "react-idle-timer";
 import { create } from "zustand";
 import { useStore } from "@/pos/hooks/use-stores";
 import { get } from "idb-keyval";
-import { createPosEmployeeSessionAction } from "@/pos/actions/create-pos-employee-session";
-import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
-import { getPosEmployeeSessionAction } from "@/pos/actions/get-pos-employee-session";
 import { useEmployees } from "@/pos/hooks/use-employees";
+import {
+  clearEmployeeSession,
+  readEmployeeSession,
+  saveEmployeeSession,
+} from "@/pos/lib/employee-session-storage";
 
 export type POSSessionEmployee = {
   id: string;
@@ -84,7 +86,6 @@ export function usePOSSession() {
     setValidated,
     setReady,
     setHasHydrated,
-    reset,
   } = usePOSSessionStore();
 
   const syncingRef = useRef(false);
@@ -105,8 +106,14 @@ export function usePOSSession() {
       syncingRef.current = true;
       try {
         if (!currentEmployee) {
-          const { data } = await getPosEmployeeSessionAction();
+          const { data } = await readEmployeeSession();
           if (data) {
+            if (activeStore?.id && data.store_id !== activeStore.id) {
+              await clearEmployeeSession();
+              setValidated(Date.now());
+              return;
+            }
+
             setEmployee({
               id: data.employee_id,
               store_id: data.store_id,
@@ -176,9 +183,7 @@ export function usePOSSession() {
       currentEmployee,
       employees,
       lastValidatedAt,
-      reset,
       setEmployee,
-      setLocked,
       setValidated,
     ],
   );
@@ -203,14 +208,17 @@ export function usePOSSession() {
 
       const cacheKey = `pos-employees:${activeStore.id}`;
       const cached = await get<{ data: any[] }>(cacheKey);
-      const localEmployees = cached?.data ?? employees ?? [];
+      const memoryEmployees = Array.isArray(employees) ? employees : [];
+      const cachedEmployees = Array.isArray(cached?.data) ? cached.data : [];
+      const sourceEmployees =
+        memoryEmployees.length > 0 ? memoryEmployees : cachedEmployees;
 
-      if (!localEmployees.length) {
+      if (!sourceEmployees.length) {
         return { ok: false, reason: "NO_LOCAL_EMPLOYEES" };
       }
 
       const hashedLower = hashed.toLowerCase();
-      const found = localEmployees.find((emp) => {
+      const found = sourceEmployees.find((emp) => {
         if (!emp?.pin_hash) return false;
         if (!emp?.is_active || emp?.is_fired) return false;
         return String(emp.pin_hash).toLowerCase() === hashedLower;
@@ -218,7 +226,7 @@ export function usePOSSession() {
 
       if (!found) return { ok: false, reason: "PIN_INVALID" };
 
-      const { data, error } = await createPosEmployeeSessionAction({
+      const { data, error } = await saveEmployeeSession({
         employee_id: found.id,
         store_id: activeStore.id,
         role: found.role,
@@ -248,7 +256,7 @@ export function usePOSSession() {
       touch();
       return { ok: true };
     },
-    [activeStore?.id, setEmployee, setLocked, touch],
+    [activeStore?.id, employees, setEmployee, setLocked, touch],
   );
 
   useEffect(() => {
@@ -289,7 +297,7 @@ export function usePOSSession() {
   const clearEmployee = useCallback(async () => {
     setEmployee(null);
     setLocked(true);
-    await clearPosEmployeeSessionAction();
+    await clearEmployeeSession();
   }, [setEmployee, setLocked]);
 
   const { getRemainingTime } = useIdleTimer({

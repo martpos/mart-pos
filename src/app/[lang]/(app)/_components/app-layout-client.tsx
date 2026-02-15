@@ -8,7 +8,6 @@ import {
   type POSSessionEmployee,
 } from "@/pos/hooks/use-pos-session";
 import { useStore, type StoreData } from "@/pos/hooks/use-stores";
-import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
 import { StoresHydrator } from "@/pos/components/stores-hydrator";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
 
@@ -16,18 +15,15 @@ export default function AppLayoutClient({
   children,
   currentEmployee,
   activeStore,
-  isFocusModeEnabled,
 }: {
   children: React.ReactNode;
   currentEmployee?: POSSessionEmployee | null;
   activeStore?: StoreData | null;
-  isFocusModeEnabled: boolean;
 }) {
   const { hydrateEmployee } = usePOSSession();
   const { setActiveStoreLocal, activeStore: storeActive, _hasHydrated, isLoaded, fetchStores } =
     useStore();
   const didHydrateEmployee = useRef(false);
-  const didClearEmployee = useRef(false);
   const didFetchStores = useRef(false);
 
   useEffect(() => {
@@ -47,19 +43,12 @@ export default function AppLayoutClient({
   useEffect(() => {
     if (!currentEmployee) return;
     if (didHydrateEmployee.current) return;
-    if (activeStore && currentEmployee.store_id !== activeStore.id) {
-      if (!didClearEmployee.current) {
-        clearPosEmployeeSessionAction();
-        didClearEmployee.current = true;
-      }
-      return;
-    }
     hydrateEmployee(currentEmployee);
     didHydrateEmployee.current = true;
   }, [currentEmployee, activeStore, hydrateEmployee]);
 
   return (
-    <FocusModeProvider enabled={isFocusModeEnabled}>
+    <FocusModeProvider>
       <StoresHydrator />
       <POSRoleGuard currentEmployee={currentEmployee}>
         {children}

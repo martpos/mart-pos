@@ -24,10 +24,18 @@ export function POSRoleGuard({
   const focusMode = useFocusMode();
   const employee = session.currentEmployee ?? currentEmployee;
   const lastRedirectPathRef = useRef<string | null>(null);
+  const sellPath = `/${lang}/sell`;
+  const isSellRoute = pathname === sellPath || pathname.startsWith(`${sellPath}/`);
+  const isWaitingFocusHydration =
+    employee?.role === "cashier" && !focusMode.isHydrated;
+  const isCashierFocusLocked =
+    employee?.role === "cashier" && focusMode.isHydrated && focusMode.enabled;
+  const shouldBlockRender =
+    isWaitingFocusHydration || (isCashierFocusLocked && !isSellRoute);
 
   useEffect(() => {
+    if (isWaitingFocusHydration) return;
     if (!employee) return;
-    const sellPath = `/${lang}/sell`;
     const currentPath = pathname;
     const redirectToSell = () => {
       if (lastRedirectPathRef.current === currentPath) return;
@@ -36,8 +44,6 @@ export function POSRoleGuard({
     };
 
     if (employee.role === "cashier" && focusMode.enabled) {
-      const isSellRoute =
-        pathname === sellPath || pathname.startsWith(`${sellPath}/`);
       if (!isSellRoute) {
         redirectToSell();
       } else {
@@ -68,7 +74,18 @@ export function POSRoleGuard({
     }
 
     lastRedirectPathRef.current = null;
-  }, [employee, pathname, router, lang, focusMode.enabled]);
+  }, [
+    employee,
+    pathname,
+    router,
+    lang,
+    focusMode.enabled,
+    isWaitingFocusHydration,
+    isSellRoute,
+    sellPath,
+  ]);
+
+  if (shouldBlockRender) return null;
 
   return <>{children}</>;
 }

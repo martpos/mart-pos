@@ -13,7 +13,7 @@ export function POSLockOverlay({
 }: {
   currentEmployee?: { id?: string } | null;
 }) {
-  const { unlockWithPin } = usePOSSession();
+  const { unlockWithPin, currentEmployee: sessionEmployee } = usePOSSession();
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -21,7 +21,7 @@ export function POSLockOverlay({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const canSubmit = useMemo(() => pin.length === 6, [pin.length]);
-  const shouldShow = !currentEmployee;
+  const shouldShow = !(sessionEmployee ?? currentEmployee);
 
   const animateError = async (clearPin = false) => {
     if (clearPin) {

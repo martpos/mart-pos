@@ -1,15 +1,23 @@
-import { redirect } from "next/navigation";
-import { getPosEmployeeSessionAction } from "@/pos/actions/get-pos-employee-session";
+"use client";
+
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { getRolePanelRoute } from "@/lib/pos-role-access";
 
-interface Props {
-  params: Promise<{ lang: string }>;
-}
+export default function StorePage() {
+  const router = useRouter();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string | undefined) || "es";
+  const { currentEmployee, hasHydrated } = usePOSSession();
 
-export default async function StorePage({ params }: Props) {
-  const { lang } = await params;
-  const { data: currentEmployee } = await getPosEmployeeSessionAction();
-  const panelPath = getRolePanelRoute(currentEmployee?.role);
+  useEffect(() => {
+    if (!hasHydrated) return;
+    const panelPath = getRolePanelRoute(currentEmployee?.role);
+    router.replace(`/${lang}${panelPath}`);
+  }, [currentEmployee?.role, hasHydrated, lang, router]);
 
-  return redirect(`/${lang}${panelPath}`);
+  return null;
 }

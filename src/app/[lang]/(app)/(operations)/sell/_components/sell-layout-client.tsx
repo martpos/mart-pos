@@ -22,20 +22,23 @@ import {
 } from "@/components/ui/popover";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useCurrentLocale } from "next-i18n-router/client";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 // Icons & Utils
-import { setPosFocusModeAction } from "@/app/[lang]/(app)/_actions/focus-mode";
 import i18nConfig from "@/i18n-config";
 import { getRolePanelRoute } from "@/lib/pos-role-access";
 import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
-import { useFocusMode } from "@/providers/focus-mode-provider";
+import { useSellFocusMode } from "../_hooks/use-sell-focus-mode";
 import {
   IconBarcode,
   IconCashRegister,
@@ -107,7 +110,6 @@ export default function SellLayoutClient({
   const [isMac, setIsMac] = useState(false);
   const [openFooterMenu, setOpenFooterMenu] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isTogglingFocusMode, startFocusModeTransition] = useTransition();
   const router = useRouter();
 
   const lang = useCurrentLocale(i18nConfig);
@@ -121,7 +123,13 @@ export default function SellLayoutClient({
   const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
   const isCashier = displayEmployee?.role === "cashier";
   const panelRoute = getRolePanelRoute(displayEmployee?.role);
-  const focusMode = useFocusMode();
+  const canToggleFocusMode = Boolean(displayEmployee) && !isCashier;
+  const {
+    enabled: isFocusModeEnabled,
+    isTogglingFocusMode,
+    toggleFocusMode,
+  } = useSellFocusMode({ canToggle: canToggleFocusMode });
+  const isPanelNavigationLocked = isCashier && isFocusModeEnabled;
   const { selectedRegister, setRegister } = useCashRegisterStore();
   const { addItem, undoLastAction, canUndo } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
@@ -409,19 +417,6 @@ export default function SellLayoutClient({
     lastScannedRef.current = "";
     pendingFocusRef.current = true;
     setIsRemotePending(false);
-  };
-
-  const toggleFocusMode = () => {
-    if (!displayEmployee || isCashier) return;
-    const nextMode = !focusMode.enabled;
-
-    startFocusModeTransition(async () => {
-      await setPosFocusModeAction(nextMode);
-      toast.success(
-        nextMode ? "Modo inmersivo activado" : "Modo inmersivo desactivado",
-      );
-      router.refresh();
-    });
   };
 
   const toggleFullscreen = async () => {
@@ -723,16 +718,37 @@ export default function SellLayoutClient({
                   <IconKeyboard className="size-4 mr-2" />
                   Atajos de teclado
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    setOpenFooterMenu(false);
-                    router.push(`/${lang}${panelRoute}`);
-                  }}
-                >
-                  <IconChevronLeft className="size-4 mr-2" />
-                  Volver al Panel
-                </DropdownMenuItem>
+                {isPanelNavigationLocked ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="block">
+                        <DropdownMenuItem
+                          disabled
+                          onSelect={(event) => {
+                            event.preventDefault();
+                          }}
+                        >
+                          <IconChevronLeft className="size-4 mr-2" />
+                          Volver al Panel
+                        </DropdownMenuItem>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" sideOffset={8}>
+                      Desactiva el modo inmersivo para salir al panel
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <DropdownMenuItem
+                    onSelect={(event) => {
+                      event.preventDefault();
+                      setOpenFooterMenu(false);
+                      router.push(`/${lang}${panelRoute}`);
+                    }}
+                  >
+                    <IconChevronLeft className="size-4 mr-2" />
+                    Volver al Panel
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -758,12 +774,12 @@ export default function SellLayoutClient({
                   variant="ghost"
                   className={cn(
                     "text-muted-foreground",
-                    focusMode.enabled && "text-foreground",
+                    isFocusModeEnabled && "text-foreground",
                   )}
                   aria-label="Modo inmersivo activo para cajero"
                   disabled
                 >
-                  {focusMode.enabled ? (
+                  {isFocusModeEnabled ? (
                     <IconLock className="size-4" />
                   ) : (
                     <IconLockOpen className="size-4" />
@@ -772,16 +788,16 @@ export default function SellLayoutClient({
               ) : (
                 <Button
                   size="icon-lg"
-                  variant={focusMode.enabled ? "secondary" : "ghost"}
+                  variant={isFocusModeEnabled ? "secondary" : "ghost"}
                   className={cn(
                     "text-muted-foreground",
-                    focusMode.enabled && "text-foreground",
+                    isFocusModeEnabled && "text-foreground",
                   )}
                   aria-label="Activar modo inmersivo"
                   onClick={toggleFocusMode}
                   disabled={isTogglingFocusMode}
                 >
-                  {focusMode.enabled ? (
+                  {isFocusModeEnabled ? (
                     <IconLock className="size-4" />
                   ) : (
                     <IconLockOpen className="size-4" />
