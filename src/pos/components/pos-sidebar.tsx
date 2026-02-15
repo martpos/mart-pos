@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { getRolePanelRoute, getRoleRouteAccess } from "@/lib/pos-role-access";
 import { cn } from "@/lib/utils";
 import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
@@ -112,7 +113,7 @@ const navMain: NavMain = [
   {
     title: "Stores",
     icon: IconBuildingStore,
-    url: "/store/dashboard",
+    url: "/store",
     contextHeader: {
       type: "switch",
       label: "Stores",
@@ -344,43 +345,74 @@ interface Props extends React.ComponentProps<typeof Sidebar> {
   activeStore?: StoreData | null;
 }
 
+type EmployeeRole = "owner" | "admin" | "cashier" | "";
+
+function normalizeRole(role?: string | null): EmployeeRole {
+  const value = (role ?? "").toLowerCase().trim();
+  if (value === "owner" || value === "admin" || value === "cashier") {
+    return value;
+  }
+  return "";
+}
+
+function resolveLeastPrivilegeRole(
+  sessionRole?: string | null,
+  serverRole?: string | null,
+): EmployeeRole {
+  const rank: Record<EmployeeRole, number> = {
+    owner: 3,
+    admin: 2,
+    cashier: 1,
+    "": 0,
+  };
+
+  const session = normalizeRole(sessionRole);
+  const server = normalizeRole(serverRole);
+
+  if (!session) return server;
+  if (!server) return session;
+  return rank[session] <= rank[server] ? session : server;
+}
+
 export function POSSidebar({
   action_header_type = "command",
   currentEmployee,
   activeStore,
   ...props
 }: Props) {
-  const { clearEmployee } = usePOSSession();
+  const { clearEmployee, currentEmployee: sessionEmployee } = usePOSSession();
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const { setOpen, open } = useSidebar();
-  const isOwner = currentEmployee?.role === "owner";
+  const employeeRole = resolveLeastPrivilegeRole(
+    sessionEmployee?.role,
+    currentEmployee?.role,
+  );
+  const isOwner = employeeRole === "owner";
+  const panelRoute = getRolePanelRoute(employeeRole || "owner");
   const activeStoreId = activeStore?.id;
 
   const filteredNavMain = React.useMemo(() => {
     if (isOwner) return navMain;
+    const roleAccess = getRoleRouteAccess(employeeRole);
+    const allowedTopLevel = new Set(roleAccess.topLevel);
+    const allowedStoreUrls = new Set(roleAccess.storePaths);
+
     return navMain
       .map((item) => {
-        if (item.url === "/sell") return item;
-        if (item.url !== "/store/dashboard") return null;
+        if (!item.url || !allowedTopLevel.has(item.url)) return null;
+        if (item.url !== "/store") return item;
 
         const nextGroups = item.groups
           ?.map((group) => {
-            if (group.label === "Inventory & Sales") {
+            if (
+              group.label === "Inventory & Sales" ||
+              group.label === "People"
+            ) {
               return {
                 ...group,
                 items: group.items.filter((sub) =>
-                  ["/store/products", "/store/cash-registers"].includes(
-                    sub.url,
-                  ),
-                ),
-              };
-            }
-            if (group.label === "People") {
-              return {
-                ...group,
-                items: group.items.filter((sub) =>
-                  ["/store/employees"].includes(sub.url),
+                  allowedStoreUrls.has(sub.url),
                 ),
               };
             }
@@ -394,12 +426,17 @@ export function POSSidebar({
         } as NavMainItem;
       })
       .filter(Boolean) as NavMain;
-  }, [isOwner]);
+  }, [isOwner, employeeRole]);
 
   const filteredNavSecondary = React.useMemo(() => {
     if (isOwner) return navSecondary;
-    return [];
-  }, [isOwner]);
+    const roleAccess = getRoleRouteAccess(employeeRole);
+    const allowedSecondary = new Set(roleAccess.secondaryUrls);
+
+    return navSecondary.filter((item) =>
+      item.url ? allowedSecondary.has(item.url) : false,
+    );
+  }, [isOwner, employeeRole]);
 
   const [activeItem, setActiveItem] = React.useState(() => {
     const found = filteredNavMain.find((item) => {
@@ -417,7 +454,7 @@ export function POSSidebar({
   });
 
   React.useEffect(() => {
-    if (activeItem.groups) {
+    if (activeItem?.groups) {
       setOpen(true);
     } else {
       setOpen(false);
@@ -449,7 +486,7 @@ export function POSSidebar({
       <Sidebar
         collapsible="none"
         className={cn("w-[calc(var(--sidebar-width-icon)+1px)]! z-50!", {
-          "border-r": activeItem.groups,
+          "border-r": activeItem?.groups,
         })}
       >
         <SidebarHeader className="h-14 w-14! md:p-0! border-b p-0! flex! items-center justify-center">
@@ -492,7 +529,9 @@ export function POSSidebar({
                       )}
                       asChild
                     >
-                      <Link href={`/${lang}${item.url}`}>
+                      <Link
+                        href={`/${lang}${item.url === "/store" ? panelRoute : item.url}`}
+                      >
                         <item.icon
                           className={cn("stroke-[1.5px]", {
                             "text-primary": activeItem?.title === item.title,
@@ -567,7 +606,9 @@ export function POSSidebar({
             {action_header_type === "button" && (
               <Button className="w-full">Create Sale</Button>
             )}
-            {action_header_type === "command" && <CommandMenu />}
+            {action_header_type === "command" && (
+              <CommandMenu role={employeeRole || null} />
+            )}
           </SidebarHeader>
 
           <SidebarContent className="px-0!">

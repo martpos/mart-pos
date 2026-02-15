@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { getRoleRouteAccess } from "@/lib/pos-role-access";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useFocusMode } from "@/providers/focus-mode-provider";
 
@@ -27,9 +28,10 @@ export function POSRoleGuard({
   useEffect(() => {
     if (!employee) return;
     const sellPath = `/${lang}/sell`;
+    const currentPath = pathname;
     const redirectToSell = () => {
-      if (lastRedirectPathRef.current === pathname) return;
-      lastRedirectPathRef.current = pathname;
+      if (lastRedirectPathRef.current === currentPath) return;
+      lastRedirectPathRef.current = currentPath;
       router.replace(sellPath);
     };
 
@@ -45,13 +47,18 @@ export function POSRoleGuard({
     }
 
     if (employee.role !== "owner") {
-      const allowed = [
-        sellPath,
-        `/${lang}/store/cash-registers`,
-        `/${lang}/store/employees`,
-        `/${lang}/store/products`,
-      ];
-      const isAllowed = allowed.some((path) => pathname.startsWith(path));
+      const roleAccess = getRoleRouteAccess(employee.role);
+      const allowedTopLevelExact = new Set(
+        roleAccess.topLevel.map((path) => `/${lang}${path}`),
+      );
+      const allowedStorePrefixes = roleAccess.storePaths.map(
+        (path) => `/${lang}${path}`,
+      );
+      const isAllowedTopLevel = allowedTopLevelExact.has(currentPath);
+      const isAllowedStorePath = allowedStorePrefixes.some(
+        (path) => currentPath === path || currentPath.startsWith(`${path}/`),
+      );
+      const isAllowed = isAllowedTopLevel || isAllowedStorePath;
       if (!isAllowed) {
         redirectToSell();
       } else {

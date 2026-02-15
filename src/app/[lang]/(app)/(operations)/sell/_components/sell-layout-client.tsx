@@ -32,6 +32,7 @@ import { toast } from "sonner";
 // Icons & Utils
 import { setPosFocusModeAction } from "@/app/[lang]/(app)/_actions/focus-mode";
 import i18nConfig from "@/i18n-config";
+import { getRolePanelRoute } from "@/lib/pos-role-access";
 import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
 import { useFocusMode } from "@/providers/focus-mode-provider";
@@ -119,6 +120,7 @@ export default function SellLayoutClient({
   } = useStore();
   const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
   const isCashier = displayEmployee?.role === "cashier";
+  const panelRoute = getRolePanelRoute(displayEmployee?.role);
   const focusMode = useFocusMode();
   const { selectedRegister, setRegister } = useCashRegisterStore();
   const { addItem, undoLastAction, canUndo } = useCartStore();
@@ -725,7 +727,7 @@ export default function SellLayoutClient({
                   onSelect={(event) => {
                     event.preventDefault();
                     setOpenFooterMenu(false);
-                    router.push(`/${lang}/store/dashboard`);
+                    router.push(`/${lang}${panelRoute}`);
                   }}
                 >
                   <IconChevronLeft className="size-4 mr-2" />
