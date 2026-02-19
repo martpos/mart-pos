@@ -39,44 +39,53 @@ export async function POST(req: NextRequest) {
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;
         console.log("customer.subscription.created/updated");
-        console.log(sub);
-
         const userId = sub.metadata?.user_auth_id;
         if (!userId) break;
 
         const priceId = sub.items.data[0]?.price?.id;
-        const currentPeriodStart =
-          sub.items.data[0]?.current_period_start ?? null;
-        const currentPeriodEnd = sub.items.data[0]?.current_period_end ?? null;
+        const customerId =
+          typeof sub.customer === "string"
+            ? sub.customer
+            : (sub.customer?.id ?? null);
+        const currentPeriodStart = (sub as any).current_period_start ?? null;
+        const currentPeriodEnd = (sub as any).current_period_end ?? null;
 
-        await supabase.rpc("upsert_subscription_from_stripe", {
-          p_account_id: userId,
-          p_environment: env,
-          p_provider_customer_id: sub.customer,
-          p_provider_subscription_id: sub.id,
-          p_provider_price_id: priceId,
-          p_status: sub.status,
-          p_trial_start: sub.trial_start
-            ? new Date(sub.trial_start * 1000).toISOString()
-            : null,
-          p_trial_end: sub.trial_end
-            ? new Date(sub.trial_end * 1000).toISOString()
-            : null,
-          p_current_period_start: currentPeriodStart
-            ? new Date(currentPeriodStart * 1000).toISOString()
-            : null,
-          p_current_period_end: currentPeriodEnd
-            ? new Date(currentPeriodEnd * 1000).toISOString()
-            : null,
-          p_currency: sub.currency,
-          p_cancel_at_period_end: sub.cancel_at_period_end,
-          p_cancel_at: sub.cancel_at
-            ? new Date(sub.cancel_at * 1000).toISOString()
-            : null,
-          p_canceled_at: sub.canceled_at
-            ? new Date(sub.canceled_at * 1000).toISOString()
-            : null,
-        });
+        console.log(env);
+        console.log(priceId);
+
+        const { data: upsertData, error: upsertError } = await supabase.rpc(
+          "upsert_subscription_from_stripe",
+          {
+            p_account_id: userId,
+            p_environment: env,
+            p_provider_customer_id: customerId,
+            p_provider_subscription_id: sub.id,
+            p_provider_price_id: priceId,
+            p_status: sub.status,
+            p_trial_start: sub.trial_start
+              ? new Date(sub.trial_start * 1000).toISOString()
+              : null,
+            p_trial_end: sub.trial_end
+              ? new Date(sub.trial_end * 1000).toISOString()
+              : null,
+            p_current_period_start: currentPeriodStart
+              ? new Date(currentPeriodStart * 1000).toISOString()
+              : null,
+            p_current_period_end: currentPeriodEnd
+              ? new Date(currentPeriodEnd * 1000).toISOString()
+              : null,
+            p_currency: (sub as any).currency ?? null,
+            p_cancel_at_period_end: sub.cancel_at_period_end,
+            p_cancel_at: sub.cancel_at
+              ? new Date(sub.cancel_at * 1000).toISOString()
+              : null,
+            p_canceled_at: sub.canceled_at
+              ? new Date(sub.canceled_at * 1000).toISOString()
+              : null,
+          },
+        );
+
+        console.log(upsertError, upsertData);
 
         break;
       }

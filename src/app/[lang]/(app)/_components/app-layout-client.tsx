@@ -10,6 +10,7 @@ import {
 import { useStore, type StoreData } from "@/pos/hooks/use-stores";
 import { StoresHydrator } from "@/pos/components/stores-hydrator";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
+import { BillingUsageBootstrap } from "@/components/billing/billing-usage-bootstrap";
 
 export default function AppLayoutClient({
   children,
@@ -49,6 +50,7 @@ export default function AppLayoutClient({
 
   return (
     <FocusModeProvider>
+      <BillingUsageBootstrap />
       <StoresHydrator />
       <POSRoleGuard currentEmployee={currentEmployee}>
         {children}

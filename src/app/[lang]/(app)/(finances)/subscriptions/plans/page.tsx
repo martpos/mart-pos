@@ -1,64 +1,13 @@
-"use client";
+import { headers } from "next/headers";
+import { SubscriptionPlansContent } from "./_components/subscription-plans-content";
 
-import {
-  PlanProps,
-  PricingTableSix,
-} from "@/components/billingsdk/pricing-table-six";
+interface Props {
+  params: Promise<{ lang: string }>;
+}
 
-const plans: PlanProps[] = [
-  {
-    id: "basic",
-    title: "Starter",
-    description: "Best for individuals and small teams",
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    features: [
-      "Core tools with modest usage allowances",
-      "Getting-started guides to launch quickly",
-      "Fundamental analytics and reports",
-      "Standard email assistance",
-    ],
-  },
-  {
-    id: "premium",
-    title: "Growth",
-    description: "Built for expanding teams",
-    monthlyPrice: 50,
-    yearlyPrice: 500,
-    isFeatured: true,
-    features: [
-      "Advanced tools with priority updates",
-      "Onboarding guides to ramp fast",
-      "Live chat support access",
-      "Automation to streamline workflows",
-      "Premium tutorials and webinars access",
-    ],
-  },
-  {
-    id: "custom",
-    title: "Enterprise",
-    description: "Tailored for specialized requirements",
-    monthlyPrice: 99,
-    yearlyPrice: 990,
-    isCustom: true,
-    features: [
-      "Unlimited users, projects, and data",
-      "Resources that scale with your needs",
-      "24/7 priority support",
-      "White-label reports, dashboards, and UIs",
-      "Support for custom API integrations",
-      "Works with advanced or proprietary systems",
-    ],
-  },
-];
+export default async function SubscriptionsPlansPage({ params }: Props) {
+  const { lang } = await params;
+  const country = (await headers()).get("x-vercel-ip-country");
 
-export default function page() {
-  return (
-    <div>
-      <PricingTableSix
-        plans={plans}
-        onPlanSelect={(planId) => console.log("Selected plan:", planId)}
-      />
-    </div>
-  );
+  return <SubscriptionPlansContent country={country} lang={lang} />;
 }

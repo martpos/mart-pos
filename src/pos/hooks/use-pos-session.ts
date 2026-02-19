@@ -301,7 +301,7 @@ export function usePOSSession() {
   }, [setEmployee, setLocked]);
 
   const { getRemainingTime } = useIdleTimer({
-    timeout: 50000,
+    timeout: 600000,
     events: ["mousemove", "keydown", "touchstart", "mousedown"],
     onIdle: () => {
       const store = usePOSSessionStore.getState();

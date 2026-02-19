@@ -129,6 +129,8 @@ export async function createBusinessAction(
 
     const customer = await stripe.customers.create({
       email: user.email ?? undefined,
+      name: args.employeeName,
+      business_name: args.storeName,
       metadata: {
         user_auth_id: user.id,
         business_id: data.business_id,
