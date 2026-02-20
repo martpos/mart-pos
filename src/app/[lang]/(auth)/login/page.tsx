@@ -25,6 +25,9 @@ import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-re
 import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -73,25 +76,36 @@ function LoginInner() {
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
 
-    if (state.type === "error") {
-      toast.error(state.title, { description: state.message });
-    }
+    const run = async () => {
+      if (state.type === "error") {
+        toast.error(state.title, { description: state.message });
+        return;
+      }
 
-    if (state.type === "success") {
-      toast.success(state.title, { description: state.message });
-    }
-    trackDeviceLog("login");
-    trackNetworkEvent("login");
+      if (state.type === "success") {
+        toast.success(state.title, { description: state.message });
+      }
+      trackDeviceLog("login");
+      trackNetworkEvent("login");
 
-    setStoreId("");
-    setRegisterId("");
-    setLastCashRegisterId("");
-    setLastStoreId("");
-    if (nextPath) {
-      router.push(nextPath);
-      return;
-    }
-    router.push("/stores");
+      await clearClientPOSData();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+
+      setStoreId("");
+      setRegisterId("");
+      await Promise.allSettled([setLastCashRegisterId(""), setLastStoreId("")]);
+
+      if (nextPath) {
+        router.push(nextPath);
+        return;
+      }
+      router.push("/stores");
+    };
+
+    void run();
   }, [
     state,
     router,
@@ -140,6 +154,15 @@ function LoginInner() {
                     className="text-sm"
                     variant="ghost"
                     onClick={async () => {
+                      await clearClientPOSData();
+                      await Promise.allSettled([
+                        clearPosEmployeeSessionAction(),
+                        clearActiveStoreSessionAction(),
+                      ]);
+                      await Promise.allSettled([
+                        setLastCashRegisterId(""),
+                        setLastStoreId(""),
+                      ]);
                       await supabase.auth.signOut();
                       setUser(null);
                       toast(t("banner.signed_out"), {
@@ -190,6 +213,7 @@ function LoginInner() {
               <form
                 action={(fd) => {
                   setHasSubmitted(true);
+                  void clearClientPOSData();
                   formAction(fd);
                 }}
               >

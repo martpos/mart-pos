@@ -29,6 +29,11 @@ import { Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { maskEmail } from "@/lib/mask-email";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
+import { setLastCashRegisterId } from "@/app/[lang]/(pos-app)/_actions/set-last-cash-register";
+import { setLastStoreId } from "@/app/[lang]/(pos-app)/_actions/set-last-store";
 
 export function NavUser({
   user,
@@ -116,6 +121,13 @@ export function NavUser({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={async () => {
+                  await clearClientPOSData();
+                  await Promise.allSettled([
+                    clearPosEmployeeSessionAction(),
+                    clearActiveStoreSessionAction(),
+                    setLastCashRegisterId(""),
+                    setLastStoreId(""),
+                  ]);
                   await supabase.auth.signOut();
                   navigation.push("/login");
                 }}

@@ -19,6 +19,11 @@ import { useTranslation } from "react-i18next";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
+import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
+import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -62,30 +67,44 @@ export default function SignUpPage() {
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
 
-    if (state.type === "error") {
-      toast.error(state.title, { description: state.message });
-      return;
-    }
-
-    if (state.type === "success") {
-      completeStep();
-      trackDeviceLog("login");
-      trackNetworkEvent("signup");
-
-      toast.success(state.title, { description: state.message });
-      if (state.data.session) {
-        navigation.push(`/${lang}/setup`);
+    const run = async () => {
+      if (state.type === "error") {
+        toast.error(state.title, { description: state.message });
         return;
       }
-      const nextQuery = nextPath ? `?next=${encodeURIComponent(nextPath)}` : "";
-      navigation.push(`/${lang}/login${nextQuery}`);
-      return;
-    }
 
-    if (state.type === "info") {
-      trackDeviceLog("signup");
-      toast(state.title, { description: state.message });
-    }
+      if (state.type === "success") {
+        completeStep();
+        trackDeviceLog("login");
+        trackNetworkEvent("signup");
+
+        await clearClientPOSData();
+        await Promise.allSettled([
+          clearPosEmployeeSessionAction(),
+          clearActiveStoreSessionAction(),
+          setLastCashRegisterId(""),
+          setLastStoreId(""),
+        ]);
+
+        toast.success(state.title, { description: state.message });
+        if (state.data.session) {
+          navigation.push(`/${lang}/setup`);
+          return;
+        }
+        const nextQuery = nextPath
+          ? `?next=${encodeURIComponent(nextPath)}`
+          : "";
+        navigation.push(`/${lang}/login${nextQuery}`);
+        return;
+      }
+
+      if (state.type === "info") {
+        trackDeviceLog("signup");
+        toast(state.title, { description: state.message });
+      }
+    };
+
+    void run();
   }, [
     hasSubmitted,
     isPending,
@@ -127,6 +146,7 @@ export default function SignUpPage() {
                 setHasSubmitted(true);
                 if (plan) fd.set("plan", plan);
                 fd.set("lang", lang);
+                void clearClientPOSData();
                 formAction(fd);
               }}
               className={cn("flex flex-col gap-6")}
