@@ -13,7 +13,10 @@ export function POSLockOverlay({
 }: {
   currentEmployee?: { id?: string } | null;
 }) {
-  const { unlockWithPin, currentEmployee: sessionEmployee } = usePOSSession();
+  const {
+    unlockWithPin,
+    currentEmployee: sessionEmployee,
+  } = usePOSSession();
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);

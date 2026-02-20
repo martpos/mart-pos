@@ -70,9 +70,23 @@ async function hashPin(pin: string) {
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+let storeBootstrapPromise: Promise<void> | null = null;
+const EMPLOYEES_REFRESH_TTL_MS = 30 * 60 * 1000;
+const employeesRefreshAtByStore = new Map<string, number>();
+const employeesRefreshPromiseByStore = new Map<string, Promise<any[] | null>>();
+
 export function usePOSSession() {
   const activeStore = useStore((s) => s.activeStore);
-  const { data: employees = [] } = useEmployees(activeStore?.id);
+  const storesHydrated = useStore((s) => s._hasHydrated);
+  const storesLoaded = useStore((s) => s.isLoaded);
+  const hydrateStoreFromCookie = useStore((s) => s.hydrateFromCookie);
+  const fetchStores = useStore((s) => s.fetchStores);
+  const {
+    data: employees = [],
+    isLoading: isEmployeesLoading,
+    isFetching: isEmployeesFetching,
+    refetch: refetchEmployees,
+  } = useEmployees(activeStore?.id);
   const {
     currentEmployee,
     isLocked,
@@ -90,9 +104,55 @@ export function usePOSSession() {
 
   const syncingRef = useRef(false);
   const idleLogRef = useRef<number | null>(null);
+  const didBootstrapStoreRef = useRef(false);
   const syncEmployeeRef = useRef<((force?: boolean) => Promise<void>) | null>(
     null,
   );
+  const isMissingStore = !activeStore?.id;
+  const areEmployeesPending = !!activeStore?.id && (isEmployeesLoading || isEmployeesFetching);
+  const hasEmployeesLoaded = employees.length > 0;
+
+  const findEmployeeByPinHash = useCallback(
+    (list: any[], hashedLower: string) =>
+      list.find((emp) => {
+        if (!emp?.pin_hash) return false;
+        if (!emp?.is_active || emp?.is_fired) return false;
+        return String(emp.pin_hash).toLowerCase() === hashedLower;
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    if (didBootstrapStoreRef.current) return;
+    if (!storesHydrated || activeStore?.id) return;
+
+    let cancelled = false;
+    if (!storeBootstrapPromise) {
+      storeBootstrapPromise = (async () => {
+        const hasStore = await hydrateStoreFromCookie();
+        if (!hasStore && !storesLoaded) {
+          await fetchStores();
+        }
+      })().finally(() => {
+        storeBootstrapPromise = null;
+      });
+    }
+
+    void storeBootstrapPromise.then(() => {
+      if (cancelled) return;
+    });
+
+    didBootstrapStoreRef.current = true;
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeStore?.id,
+    fetchStores,
+    hydrateStoreFromCookie,
+    storesHydrated,
+    storesLoaded,
+  ]);
 
   const syncEmployee = useCallback(
     async (force = false) => {
@@ -206,23 +266,65 @@ export function usePOSSession() {
       if (!cleanedPin) return { ok: false, reason: "PIN_EMPTY" };
       const hashed = await hashPin(cleanedPin);
 
-      const cacheKey = `pos-employees:${activeStore.id}`;
-      const cached = await get<{ data: any[] }>(cacheKey);
+      const storeId = activeStore.id;
+      const cacheKey = `pos-employees:${storeId}`;
+      let cached = await get<{ data: any[] }>(cacheKey);
       const memoryEmployees = Array.isArray(employees) ? employees : [];
-      const cachedEmployees = Array.isArray(cached?.data) ? cached.data : [];
-      const sourceEmployees =
+      let cachedEmployees = Array.isArray(cached?.data) ? cached.data : [];
+      let sourceEmployees =
         memoryEmployees.length > 0 ? memoryEmployees : cachedEmployees;
+
+      const knownLastRefreshAt = employeesRefreshAtByStore.get(storeId) ?? null;
+      if (!knownLastRefreshAt && sourceEmployees.length > 0) {
+        employeesRefreshAtByStore.set(storeId, Date.now());
+      }
+
+      const currentLastRefreshAt = employeesRefreshAtByStore.get(storeId) ?? 0;
+      const mustRefreshBecauseEmpty = sourceEmployees.length === 0;
+      const shouldRefreshByTtl =
+        sourceEmployees.length > 0 &&
+        Date.now() - currentLastRefreshAt >= EMPLOYEES_REFRESH_TTL_MS;
+      const canRefreshOnline =
+        typeof navigator !== "undefined" ? navigator.onLine : true;
+
+      if ((mustRefreshBecauseEmpty || shouldRefreshByTtl) && canRefreshOnline) {
+        let refreshPromise = employeesRefreshPromiseByStore.get(storeId);
+
+        if (!refreshPromise) {
+          refreshPromise = (async () => {
+            try {
+              const { data } = await refetchEmployees();
+              const list = Array.isArray(data) ? data : null;
+              if (list && list.length > 0) {
+                employeesRefreshAtByStore.set(storeId, Date.now());
+              }
+              return list;
+            } catch {
+              return null;
+            } finally {
+              employeesRefreshPromiseByStore.delete(storeId);
+            }
+          })();
+          employeesRefreshPromiseByStore.set(storeId, refreshPromise);
+        }
+
+        const refreshedEmployees = await refreshPromise;
+        if (Array.isArray(refreshedEmployees) && refreshedEmployees.length > 0) {
+          sourceEmployees = refreshedEmployees;
+        } else if (mustRefreshBecauseEmpty) {
+          // Re-read cache after refetch attempt as optimistic fallback.
+          cached = await get<{ data: any[] }>(cacheKey);
+          cachedEmployees = Array.isArray(cached?.data) ? cached.data : [];
+          sourceEmployees = cachedEmployees;
+        }
+      }
 
       if (!sourceEmployees.length) {
         return { ok: false, reason: "NO_LOCAL_EMPLOYEES" };
       }
 
       const hashedLower = hashed.toLowerCase();
-      const found = sourceEmployees.find((emp) => {
-        if (!emp?.pin_hash) return false;
-        if (!emp?.is_active || emp?.is_fired) return false;
-        return String(emp.pin_hash).toLowerCase() === hashedLower;
-      });
+      const found = findEmployeeByPinHash(sourceEmployees, hashedLower);
 
       if (!found) return { ok: false, reason: "PIN_INVALID" };
 
@@ -256,7 +358,15 @@ export function usePOSSession() {
       touch();
       return { ok: true };
     },
-    [activeStore?.id, employees, setEmployee, setLocked, touch],
+    [
+      activeStore?.id,
+      employees,
+      findEmployeeByPinHash,
+      refetchEmployees,
+      setEmployee,
+      setLocked,
+      touch,
+    ],
   );
 
   useEffect(() => {
@@ -346,6 +456,9 @@ export function usePOSSession() {
     currentEmployee,
     isLocked,
     isReady,
+    isMissingStore,
+    areEmployeesPending,
+    hasEmployeesLoaded,
     hasHydrated: _hasHydrated,
     lock,
     clearEmployee,
