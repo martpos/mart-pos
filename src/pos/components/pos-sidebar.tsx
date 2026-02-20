@@ -2,7 +2,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +13,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "@/components/ui/sidebar";
 import { getRolePanelRoute, getRoleRouteAccess } from "@/lib/pos-role-access";
 import { cn } from "@/lib/utils";
@@ -28,6 +26,8 @@ import {
   IconBuildingWarehouse,
   IconCashRegister,
   IconChartLine,
+  IconChevronLeft,
+  IconChevronRight,
   IconCreditCard,
   IconDialpad,
   IconInvoice,
@@ -42,14 +42,14 @@ import {
   IconUsers,
   IconUserSquare,
 } from "@tabler/icons-react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import type { ComponentType } from "react";
 import * as React from "react";
 import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
-import { POSNavUser } from "./pos-nav-user";
 
 export type NavIcon = ComponentType<any>;
 
@@ -387,17 +387,16 @@ export function POSSidebar({
     requiresPinLock,
   } = usePOSSession();
   const pathname = usePathname();
+  const router = useRouter();
   const { lang }: { lang: string } = useParams();
-  const { setOpen, open } = useSidebar();
   const employeeRole = resolveLeastPrivilegeRole(
     sessionEmployee?.role,
     currentEmployee?.role,
   );
   const isOwner = employeeRole === "owner";
   const panelRoute = getRolePanelRoute(employeeRole || "owner");
-  const activeStoreId = activeStore?.id;
-
   const filteredNavMain = React.useMemo(() => {
+    if (!employeeRole) return navMain;
     if (isOwner) return navMain;
     const roleAccess = getRoleRouteAccess(employeeRole);
     const allowedTopLevel = new Set(roleAccess.topLevel);
@@ -434,6 +433,7 @@ export function POSSidebar({
   }, [isOwner, employeeRole]);
 
   const filteredNavSecondary = React.useMemo(() => {
+    if (!employeeRole) return navSecondary;
     if (isOwner) return navSecondary;
     const roleAccess = getRoleRouteAccess(employeeRole);
     const allowedSecondary = new Set(roleAccess.secondaryUrls);
@@ -443,233 +443,243 @@ export function POSSidebar({
     );
   }, [isOwner, employeeRole]);
 
-  const [activeItem, setActiveItem] = React.useState(() => {
-    const found = filteredNavMain.find((item) => {
-      const basePath = `/${lang}` + (item.url || "");
-      if (pathname.startsWith(basePath)) return true;
-      if (item.groups) {
-        return item.groups.some((group) =>
-          group.items.some((sub) => pathname.startsWith(`/${lang}` + sub.url)),
-        );
-      }
+  const findParentByPath = React.useCallback(
+    (path: string) =>
+      filteredNavMain.find((item) =>
+        item.groups?.some((group) =>
+          group.items.some((sub) => path.startsWith(`/${lang}${sub.url}`)),
+        ),
+      ) ?? null,
+    [filteredNavMain, lang],
+  );
 
-      return false;
-    });
-    return found || filteredNavMain[0];
-  });
+  const [detailItem, setDetailItem] = React.useState<NavMainItem | null>(() =>
+    findParentByPath(pathname),
+  );
 
-  React.useEffect(() => {
-    if (activeItem?.groups) {
-      setOpen(true);
-    } else {
-      setOpen(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeItem]);
-
-  React.useEffect(() => {
-    const found = filteredNavMain.find((item) => {
-      const basePath = `/${lang}` + (item.url || "");
-      if (pathname.startsWith(basePath)) return true;
-      if (item.groups) {
-        return item.groups.some((group) =>
-          group.items.some((sub) => pathname.startsWith(`/${lang}` + sub.url)),
-        );
-      }
-      return false;
-    });
-
-    setActiveItem(found || filteredNavMain[0]);
-  }, [pathname, lang, filteredNavMain, activeStoreId]);
+  React.useLayoutEffect(() => {
+    const parent = findParentByPath(pathname);
+    if (!parent) return;
+    setDetailItem(parent);
+  }, [findParentByPath, pathname]);
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="overflow-hidden z-50! *:data-[sidebar=sidebar]:flex-row"
-      {...props}
-    >
-      <Sidebar
-        collapsible="none"
-        className={cn("w-[calc(var(--sidebar-width-icon)+1px)]! z-50!", {
-          "border-r": activeItem?.groups,
-        })}
-      >
-        <SidebarHeader className="h-14 w-14! md:p-0! border-b p-0! flex! items-center justify-center">
-          <div className="flex max-md:gap-1!">
-            <Image
-              src={"/logo-light.svg"}
-              alt="Logo"
-              width={33}
-              height={33}
-              className="invert dark:invert-0"
-            />
-            <Image
-              src={"/mart-pos-logotipo-light.svg"}
-              alt="Logo"
-              width={101}
-              height={101}
-              className="invert md:hidden dark:invert-0"
-            />
-          </div>
-        </SidebarHeader>
+    <Sidebar collapsible="icon" className="z-50 gap-0" {...props}>
+      <SidebarHeader className="gap-2 space-y-0 mb-0 pb-0!">
+        <div className="flex items-center gap-2 py-1">
+          <Image
+            src={"/logo-light.svg"}
+            alt="Mart POS"
+            width={30}
+            height={30}
+            className="invert dark:invert-0 shrink-0"
+          />
+          <Image
+            src={"/mart-pos-logotipo-light.svg"}
+            alt="Mart POS"
+            width={40}
+            height={10}
+            className="invert dark:invert-0 h-auto w-28"
+          />
+        </div>
+        <CommandMenu role={employeeRole || null} />
+      </SidebarHeader>
 
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent className="px-1.5 flex items-center md:px-0">
-              <SidebarMenu>
-                {filteredNavMain.map((item) => (
-                  <SidebarMenuItem key={item.url ?? item.title}>
-                    <SidebarMenuButton
-                      tooltip={{ children: item.title, hidden: false }}
-                      size="lg"
-                      isActive={activeItem?.title === item.title}
-                      className={cn(
-                        "flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 px-2 group-data-[collapsible=icon]:size-10!",
-                        {
-                          "text-primary bg-input!":
-                            activeItem?.title === item.title,
-                          "hover:bg-sidebar-accent/30!":
-                            activeItem?.title !== item.title,
-                        },
-                      )}
-                      asChild
-                    >
-                      <Link
-                        href={`/${lang}${item.url === "/store" ? panelRoute : item.url}`}
-                      >
-                        <item.icon
-                          className={cn("stroke-[1.5px]", {
-                            "text-primary": activeItem?.title === item.title,
-                          })}
-                        />
-                        <span className="md:hidden">{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
+      <SidebarContent className="gap-0 pt-0!">
+        <AnimatePresence mode="wait" initial={false}>
+          {!detailItem ? (
+            <motion.div
+              key="root-nav"
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+            >
+              <SidebarGroup>
+                <SidebarMenu>
+                  {filteredNavMain.map((item) => {
+                    const itemUrl =
+                      item.url === "/store" ? panelRoute : (item.url ?? "#");
+                    const isTopActive = item.url
+                      ? pathname.startsWith(`/${lang}${item.url}`)
+                      : false;
+                    const hasGroups = Boolean(item.groups?.length);
 
-        <SidebarFooter className="flex flex-col gap-2 px-2">
-          <SidebarMenu>
-            {filteredNavSecondary.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  tooltip={{ children: item.title, hidden: false }}
-                  size="lg"
-                  asChild
-                  className={cn(
-                    "flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 group-data-[collapsible=icon]:size-10!",
-                    {
-                      "text-primary bg-input!":
-                        activeItem?.title === item.title,
-                    },
-                  )}
-                >
-                  <Link
-                    href={`/${lang}${item.url}`}
-                    className="flex items-center gap-2 px-2 text-muted-foreground hover:text-primary"
-                  >
-                    <item.icon />
-                    <span className="md:hidden">{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-          <div className="flex items-center justify-center">
-            <Separator className="w-8! text-center" />
-          </div>
-          {requiresPinLock && (
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  size="lg"
-                  tooltip={{ children: "Cambiar empleado", hidden: false }}
-                  className="flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 group-data-[collapsible=icon]:size-10!"
-                  onClick={clearEmployee}
-                >
-                  <IconDialpad className="size-4" />
-                  <span className="md:hidden">Cambiar empleado</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          )}
-          <POSNavUser
-            user={{
-              avatar: "",
-              email: "jeff",
-              name: "jefferson Lopez",
-            }}
-          ></POSNavUser>
-        </SidebarFooter>
-      </Sidebar>
-
-      {open && activeItem?.groups && (
-        <Sidebar collapsible="none" className="hidden w-full md:flex">
-          <SidebarHeader className="border-b h-14 p-0! flex items-center justify-center">
-            <SidebarContextHeader
-              config={activeItem.contextHeader}
-              activeStore={activeStore}
-              currentEmployee={currentEmployee}
-            />
-          </SidebarHeader>
-          <SidebarHeader className="h-14! p-4 py-6 flex items-center justify-center">
-            {action_header_type === "button" && (
-              <Button className="w-full">Create Sale</Button>
-            )}
-            {action_header_type === "command" && (
-              <CommandMenu role={employeeRole || null} />
-            )}
-          </SidebarHeader>
-
-          <SidebarContent className="px-0!">
-            {activeItem.groups.map((group) => (
-              <SidebarGroup className="px-0!" key={group.label}>
-                <SidebarGroupLabel className="flex uppercase text-muted-foreground items-center px-4! gap-1">
-                  {group.label}
-                </SidebarGroupLabel>
-                <SidebarGroupContent className="px-2">
-                  <SidebarMenu>
-                    {group.items.map((item) => {
+                    if (!hasGroups) {
                       return (
-                        <SidebarMenuItem key={item.url}>
+                        <SidebarMenuItem key={item.url ?? item.title}>
                           <SidebarMenuButton
-                            isActive={activeItem?.title === item.title}
+                            tooltip={item.title}
                             size="lg"
-                            className={cn(
-                              "flex px-2 text-muted-foreground  items-center gap-2",
-                              {
-                                "text-primary hover:text-primary! bg-input!":
-                                  pathname === `/${lang}${item.url}`,
-                                "hover:bg-sidebar-accent/30!":
-                                  pathname !== `/${lang}${item.url}`,
-                              },
-                            )}
                             asChild
+                            isActive={isTopActive}
+                            className={cn(
+                              "cursor-pointer",
+                              !isTopActive && "text-muted-foreground",
+                            )}
                           >
-                            <Link href={`/${lang}${item.url}`}>
-                              <div className="w-full flex gap-2">
-                                <item.icon className="size-5! stroke-[1.5px]" />
-                                {item.title}
-                              </div>
-                              {item.is_comming && (
-                                <Badge variant="secondary">Coming</Badge>
-                              )}
+                            <Link href={`/${lang}${itemUrl}`}>
+                              <item.icon
+                                className={cn(
+                                  !isTopActive && "text-muted-foreground",
+                                )}
+                              />
+                              <span>{item.title}</span>
                             </Link>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                       );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
+                    }
+
+                    return (
+                      <SidebarMenuItem key={item.url ?? item.title}>
+                        <SidebarMenuButton
+                          tooltip={item.title}
+                          size="lg"
+                          isActive={isTopActive}
+                          className={cn(
+                            "cursor-pointer",
+                            !isTopActive && "text-muted-foreground",
+                          )}
+                          onClick={() => {
+                            setDetailItem(item);
+                            const firstDetailUrl =
+                              item.groups?.[0]?.items?.[0]?.url;
+                            if (firstDetailUrl) {
+                              router.push(`/${lang}${firstDetailUrl}`);
+                            }
+                          }}
+                        >
+                          <item.icon
+                            className={cn(
+                              !isTopActive && "text-muted-foreground",
+                            )}
+                          />
+                          <span>{item.title}</span>
+                          <IconChevronRight className="ml-auto size-4" />
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
               </SidebarGroup>
-            ))}
-          </SidebarContent>
-        </Sidebar>
-      )}
+
+              {filteredNavSecondary.length > 0 && (
+                <SidebarGroup>
+                  <SidebarGroupLabel>Soporte</SidebarGroupLabel>
+                  <SidebarMenu>
+                    {filteredNavSecondary.map((item) => (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton
+                          tooltip={item.title}
+                          size="lg"
+                          asChild
+                          className="text-muted-foreground"
+                        >
+                          <Link href={`/${lang}${item.url}`}>
+                            <item.icon className="text-muted-foreground" />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`detail-${detailItem.url || detailItem.title}`}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+            >
+              <SidebarGroup>
+                <SidebarGroupContent className="pb-2">
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    className="w-full cursor-pointer relative justify-start gap-2 text-muted-foreground hover:text-foreground"
+                    onClick={() => setDetailItem(null)}
+                  >
+                    <IconChevronLeft className="size-4 absolute left-2" />
+                    <div className="w-full">{detailItem.title}</div>
+                  </Button>
+                </SidebarGroupContent>
+
+                <SidebarMenu>
+                  {(detailItem.groups || []).map((group, index) => (
+                    <React.Fragment key={group.label}>
+                      {index > 0 && (
+                        <SidebarMenuItem className="py-0!">
+                          <SidebarGroupLabel className="px-2 pt-2 h-fit text-[10px] uppercase text-muted-foreground">
+                            {group.label}
+                          </SidebarGroupLabel>
+                        </SidebarMenuItem>
+                      )}
+                      {group.items.map((sub) => {
+                        const isSubActive = pathname === `/${lang}${sub.url}`;
+                        return (
+                          <SidebarMenuItem key={sub.url}>
+                            <SidebarMenuButton
+                              asChild
+                              isActive={isSubActive}
+                              size="lg"
+                              className={cn(
+                                !isSubActive && "text-muted-foreground",
+                              )}
+                            >
+                              <Link href={`/${lang}${sub.url}`}>
+                                <sub.icon
+                                  className={cn(
+                                    "size-4",
+                                    !isSubActive && "text-muted-foreground",
+                                  )}
+                                />
+                                <span className="w-full font-normal">
+                                  {sub.title}
+                                </span>
+                                {sub.is_comming && (
+                                  <Badge variant="secondary">Coming</Badge>
+                                )}
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </React.Fragment>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </SidebarContent>
+
+      <SidebarFooter className="flex flex-col gap-2 px-2">
+        {requiresPinLock && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                size="lg"
+                tooltip="Cambiar empleado"
+                onClick={clearEmployee}
+              >
+                <IconDialpad className="size-4" />
+                <span>Cambiar empleado</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
+        <SidebarContextHeader
+          config={{
+            type: "switch",
+          }}
+          activeStore={activeStore}
+          currentEmployee={currentEmployee}
+        />
+      </SidebarFooter>
     </Sidebar>
   );
 }

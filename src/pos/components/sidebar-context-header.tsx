@@ -21,8 +21,6 @@ export function SidebarContextHeader({
   activeStore,
   currentEmployee,
 }: SidebarContextHeaderProps) {
-  const { isMobile } = useSidebar();
-
   if (!config) return null;
   if (config.type === "switch" && !activeStore) {
     return (
@@ -52,41 +50,39 @@ export function SidebarContextHeader({
 
   if (config.type === "switch") {
     return (
-      <Button variant={"ghost"} size={"lg"} asChild>
-        <div className="w-full h-full px-4 flex justify-center items-center gap-3 cursor-pointer hover:bg-sidebar-accent/50 transition-colors">
-          <div
-            className={cn(
-              "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
-              activeStore
-                ? bgGradient[activeStore.name[0].toLowerCase()]
-                : "bg-muted",
-            )}
-          >
-            {activeStore?.logo_url ? (
-              <Image
-                src={activeStore.logo_url}
-                alt="Logo Store"
-                width={12}
-                height={12}
-                className="size-full rounded-md object-cover"
-                quality={100}
-                priority
-              />
-            ) : (
-              <IconSmartHome className="size-3! fill-white text-white" />
-            )}
-          </div>
+      <div className="w-ful px-2 h-full flex justify-center items-center gap-3 cursor-pointer hover:bg-sidebar-accent/50 transition-colors">
+        <div
+          className={cn(
+            "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
+            activeStore
+              ? bgGradient[activeStore.name[0].toLowerCase()]
+              : "bg-muted",
+          )}
+        >
+          {activeStore?.logo_url ? (
+            <Image
+              src={activeStore.logo_url}
+              alt="Logo Store"
+              width={12}
+              height={12}
+              className="size-full rounded-md object-cover"
+              quality={100}
+              priority
+            />
+          ) : (
+            <IconSmartHome className="size-3! fill-white text-white" />
+          )}
+        </div>
 
-          <div className="flex-1 w-full leading-tight text-left">
-            <div className="text-sm font-medium truncate">
-              {activeStore?.name || "Selecciona tu negocio"}
-            </div>
-            <div className="text-xs text-muted-foreground truncate">
-              {currentEmployee?.full_name || "Empleado"}
-            </div>
+        <div className="flex-1 w-full leading-tight text-left">
+          <div className="text-sm font-medium truncate">
+            {activeStore?.name || "Selecciona tu negocio"}
+          </div>
+          <div className="text-xs text-muted-foreground truncate">
+            {currentEmployee?.full_name || "Empleado"}
           </div>
         </div>
-      </Button>
+      </div>
     );
   }
 

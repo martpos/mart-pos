@@ -68,11 +68,6 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
   return (
     <header className="bg-background w-full sticky top-0 z-20 h-14 flex items-center justify-between gap-2 border-b p-4">
       <div className="flex items-center gap-3">
-        <SidebarTrigger className="-ml-1" />
-        <Separator
-          orientation="vertical"
-          className="data-[orientation=vertical]:h-4"
-        />
         <Breadcrumb>
           <BreadcrumbList>
             {breadcrumbLinks.map((link, index) => (
