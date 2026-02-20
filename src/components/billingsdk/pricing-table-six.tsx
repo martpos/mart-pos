@@ -49,7 +49,11 @@ export interface PricingTableSixProps {
   onPlanSelect: (planId: string) => void;
 }
 
-const gradientFrom = ["from-blue-600/90", "from-neutral-300/40"];
+const gradientFrom = [
+  "from-neutral-300/40",
+  "from-blue-600/90",
+  "from-neutral-300/40",
+];
 
 const includeIconPool: LucideIcon[] = [
   LockKeyhole,

@@ -252,9 +252,7 @@ export function SubscriptionPlansContent({
   }, [tiers, subscriptionData?.tier.code]);
 
   const plans = useMemo<PlanProps[]>(() => {
-    return (tiers || [])
-      .filter((tier) => tier.code.toLowerCase() !== "starter")
-      .map((tier) => {
+    return (tiers || []).map((tier) => {
         const tierCode = tier.code.toLowerCase();
         const planCopy = PLAN_COPY[tierCode];
         const rawPrice = (tier.price || {}) as Record<string, unknown>;
