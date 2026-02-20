@@ -105,6 +105,7 @@ export default function SellLayoutClient({
     clearEmployee,
     currentEmployee: sessionEmployee,
     hydrateEmployee,
+    requiresPinLock,
   } = usePOSSession();
   const [openShortcuts, setOpenShortcuts] = useState(false);
   const [isMac, setIsMac] = useState(false);
@@ -752,58 +753,62 @@ export default function SellLayoutClient({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button
-              size="icon-lg"
-              variant="ghost"
-              className="text-muted-foreground"
-              aria-label="Cambiar empleado"
-              onClick={() => {
-                clearEmployee();
-                router.refresh();
-              }}
-            >
-              <IconDialpad className="size-4" />
-            </Button>
-
-            <div className="mx-1 h-6 w-px bg-border/60" />
-
-            {displayEmployee &&
-              (isCashier ? (
+            {requiresPinLock && (
+              <>
                 <Button
                   size="icon-lg"
                   variant="ghost"
-                  className={cn(
-                    "text-muted-foreground",
-                    isFocusModeEnabled && "text-foreground",
-                  )}
-                  aria-label="Modo inmersivo activo para cajero"
-                  disabled
+                  className="text-muted-foreground"
+                  aria-label="Cambiar empleado"
+                  onClick={() => {
+                    clearEmployee();
+                    router.refresh();
+                  }}
                 >
-                  {isFocusModeEnabled ? (
-                    <IconLock className="size-4" />
-                  ) : (
-                    <IconLockOpen className="size-4" />
-                  )}
+                  <IconDialpad className="size-4" />
                 </Button>
-              ) : (
-                <Button
-                  size="icon-lg"
-                  variant={isFocusModeEnabled ? "secondary" : "ghost"}
-                  className={cn(
-                    "text-muted-foreground",
-                    isFocusModeEnabled && "text-foreground",
-                  )}
-                  aria-label="Activar modo inmersivo"
-                  onClick={toggleFocusMode}
-                  disabled={isTogglingFocusMode}
-                >
-                  {isFocusModeEnabled ? (
-                    <IconLock className="size-4" />
+
+                <div className="mx-1 h-6 w-px bg-border/60" />
+
+                {displayEmployee &&
+                  (isCashier ? (
+                    <Button
+                      size="icon-lg"
+                      variant="ghost"
+                      className={cn(
+                        "text-muted-foreground",
+                        isFocusModeEnabled && "text-foreground",
+                      )}
+                      aria-label="Modo inmersivo activo para cajero"
+                      disabled
+                    >
+                      {isFocusModeEnabled ? (
+                        <IconLock className="size-4" />
+                      ) : (
+                        <IconLockOpen className="size-4" />
+                      )}
+                    </Button>
                   ) : (
-                    <IconLockOpen className="size-4" />
-                  )}
-                </Button>
-              ))}
+                    <Button
+                      size="icon-lg"
+                      variant={isFocusModeEnabled ? "secondary" : "ghost"}
+                      className={cn(
+                        "text-muted-foreground",
+                        isFocusModeEnabled && "text-foreground",
+                      )}
+                      aria-label="Activar modo inmersivo"
+                      onClick={toggleFocusMode}
+                      disabled={isTogglingFocusMode}
+                    >
+                      {isFocusModeEnabled ? (
+                        <IconLock className="size-4" />
+                      ) : (
+                        <IconLockOpen className="size-4" />
+                      )}
+                    </Button>
+                  ))}
+              </>
+            )}
             <Button
               size="icon-lg"
               variant="ghost"

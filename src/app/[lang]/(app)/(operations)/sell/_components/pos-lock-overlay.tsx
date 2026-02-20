@@ -16,6 +16,7 @@ export function POSLockOverlay({
   const {
     unlockWithPin,
     currentEmployee: sessionEmployee,
+    requiresPinLock,
   } = usePOSSession();
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,7 +25,7 @@ export function POSLockOverlay({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const canSubmit = useMemo(() => pin.length === 6, [pin.length]);
-  const shouldShow = !(sessionEmployee ?? currentEmployee);
+  const shouldShow = requiresPinLock && !(sessionEmployee ?? currentEmployee);
 
   const animateError = async (clearPin = false) => {
     if (clearPin) {

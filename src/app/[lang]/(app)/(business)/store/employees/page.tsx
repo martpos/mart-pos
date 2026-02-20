@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import GenericExpandableList from "@/pos/components/expandable-list";
 import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import {
@@ -8,6 +9,8 @@ import {
   IconEdit,
   IconUserCog,
   IconPower,
+  IconLock,
+  IconLockOpen,
 } from "@tabler/icons-react";
 import React, { useState } from "react";
 import { useEmployees } from "@/pos/hooks/use-employees";
@@ -195,6 +198,11 @@ export default function EmployeesPage() {
     );
   }
 
+  const activeEmployeesCount = employees.filter(
+    (employee) => employee.is_active && !employee.is_fired,
+  ).length;
+  const isPosLockEnabled = activeEmployeesCount > 1;
+
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
       {storeId && (
@@ -210,6 +218,34 @@ export default function EmployeesPage() {
           </CreateEmployeeModal>
         </div>
       )}
+
+      <Card className="border-border/70 bg-muted/20 shadow-none">
+        <CardContent className="p-4">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5">
+              {isPosLockEnabled ? (
+                <IconLock className="size-4 text-foreground" />
+              ) : (
+                <IconLockOpen className="size-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm font-medium">POS lock</div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Protege el acceso al POS pidiendo PIN para identificar quién usa
+                la caja.
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Se activa automáticamente cuando hay 2 o más empleados activos.
+                Con 1 empleado activo, se mantiene desactivado.
+              </p>
+              <Badge variant={isPosLockEnabled ? "default" : "secondary"}>
+                {isPosLockEnabled ? "Activo" : "Desactivado"}
+              </Badge>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <GenericExpandableList<Employee>
         items={employees}

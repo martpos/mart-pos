@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useIdleTimer } from "react-idle-timer";
 import { create } from "zustand";
 import { useStore } from "@/pos/hooks/use-stores";
@@ -111,6 +111,14 @@ export function usePOSSession() {
   const isMissingStore = !activeStore?.id;
   const areEmployeesPending = !!activeStore?.id && (isEmployeesLoading || isEmployeesFetching);
   const hasEmployeesLoaded = employees.length > 0;
+  const activeEmployees = useMemo(
+    () => employees.filter((emp) => !!emp?.is_active && !emp?.is_fired),
+    [employees],
+  );
+  const activeEmployeesCount = activeEmployees.length;
+  const singleActiveEmployee =
+    activeEmployeesCount === 1 ? activeEmployees[0] : null;
+  const requiresPinLock = activeEmployeesCount > 1;
 
   const findEmployeeByPinHash = useCallback(
     (list: any[], hashedLower: string) =>
@@ -250,10 +258,52 @@ export function usePOSSession() {
 
   useEffect(() => {
     if (!isReady) return;
+    if (!requiresPinLock) {
+      if (isLocked) {
+        setLocked(false);
+      }
+      return;
+    }
     if (!currentEmployee) {
       setLocked(true);
     }
-  }, [currentEmployee, isReady, setLocked]);
+  }, [currentEmployee, isLocked, isReady, requiresPinLock, setLocked]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    if (requiresPinLock) return;
+    if (!activeStore?.id) return;
+    if (!singleActiveEmployee) return;
+
+    const nextEmployee: POSSessionEmployee = {
+      id: singleActiveEmployee.id,
+      store_id: activeStore.id,
+      full_name: singleActiveEmployee.full_name,
+      role: singleActiveEmployee.role,
+      pin_hash: singleActiveEmployee.pin_hash || null,
+      is_active: !!singleActiveEmployee.is_active,
+      is_fired: !!singleActiveEmployee.is_fired,
+      requieres_pin_cash_register:
+        !!singleActiveEmployee.requieres_pin_cash_register,
+    };
+
+    const sameEmployee = currentEmployee?.id === nextEmployee.id;
+    if (!sameEmployee) {
+      setEmployee(nextEmployee);
+    }
+    if (isLocked) {
+      setLocked(false);
+    }
+  }, [
+    activeStore?.id,
+    currentEmployee?.id,
+    isLocked,
+    isReady,
+    requiresPinLock,
+    singleActiveEmployee,
+    setEmployee,
+    setLocked,
+  ]);
 
   useEffect(() => {
     syncEmployeeRef.current = syncEmployee;
@@ -405,17 +455,21 @@ export function usePOSSession() {
   }, [syncEmployee]);
 
   const clearEmployee = useCallback(async () => {
+    if (!requiresPinLock) {
+      setLocked(false);
+      return;
+    }
     setEmployee(null);
     setLocked(true);
     await clearEmployeeSession();
-  }, [setEmployee, setLocked]);
+  }, [requiresPinLock, setEmployee, setLocked]);
 
   const { getRemainingTime } = useIdleTimer({
     timeout: 600000,
     events: ["mousemove", "keydown", "touchstart", "mousedown"],
     onIdle: () => {
       const store = usePOSSessionStore.getState();
-      if (!store.isLocked) {
+      if (!store.isLocked && requiresPinLock) {
         console.log("[POS] idle timeout reached, locking");
         clearEmployee();
       }
@@ -439,8 +493,12 @@ export function usePOSSession() {
   }, [getRemainingTime, isLocked]);
 
   const lock = useCallback(() => {
+    if (!requiresPinLock) {
+      setLocked(false);
+      return;
+    }
     setLocked(true);
-  }, [setLocked]);
+  }, [requiresPinLock, setLocked]);
 
   const hydrateEmployee = useCallback(
     (employee: POSSessionEmployee | null) => {
@@ -459,6 +517,7 @@ export function usePOSSession() {
     isMissingStore,
     areEmployeesPending,
     hasEmployeesLoaded,
+    requiresPinLock,
     hasHydrated: _hasHydrated,
     lock,
     clearEmployee,

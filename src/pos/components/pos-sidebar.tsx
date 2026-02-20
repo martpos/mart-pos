@@ -49,6 +49,7 @@ import type { ComponentType } from "react";
 import * as React from "react";
 import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
+import { POSNavUser } from "./pos-nav-user";
 
 export type NavIcon = ComponentType<any>;
 
@@ -380,7 +381,11 @@ export function POSSidebar({
   activeStore,
   ...props
 }: Props) {
-  const { clearEmployee, currentEmployee: sessionEmployee } = usePOSSession();
+  const {
+    clearEmployee,
+    currentEmployee: sessionEmployee,
+    requiresPinLock,
+  } = usePOSSession();
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const { setOpen, open } = useSidebar();
@@ -577,19 +582,28 @@ export function POSSidebar({
           <div className="flex items-center justify-center">
             <Separator className="w-8! text-center" />
           </div>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                size="lg"
-                tooltip={{ children: "Cambiar empleado", hidden: false }}
-                className="flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 group-data-[collapsible=icon]:size-10!"
-                onClick={clearEmployee}
-              >
-                <IconDialpad className="size-4" />
-                <span className="md:hidden">Cambiar empleado</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          {requiresPinLock && (
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  size="lg"
+                  tooltip={{ children: "Cambiar empleado", hidden: false }}
+                  className="flex h-10! w-10! text-muted-foreground md:items-center md:justify-center max-md:px-2! gap-2 group-data-[collapsible=icon]:size-10!"
+                  onClick={clearEmployee}
+                >
+                  <IconDialpad className="size-4" />
+                  <span className="md:hidden">Cambiar empleado</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          )}
+          <POSNavUser
+            user={{
+              avatar: "",
+              email: "jeff",
+              name: "jefferson Lopez",
+            }}
+          ></POSNavUser>
         </SidebarFooter>
       </Sidebar>
 
@@ -626,7 +640,7 @@ export function POSSidebar({
                             isActive={activeItem?.title === item.title}
                             size="lg"
                             className={cn(
-                              "flex px-2 text-muted-foreground items-center gap-2",
+                              "flex px-2 text-muted-foreground  items-center gap-2",
                               {
                                 "text-primary hover:text-primary! bg-input!":
                                   pathname === `/${lang}${item.url}`,
@@ -637,8 +651,10 @@ export function POSSidebar({
                             asChild
                           >
                             <Link href={`/${lang}${item.url}`}>
-                              <item.icon className="size-5! stroke-[1.5px]" />
-                              {item.title}
+                              <div className="w-full flex gap-2">
+                                <item.icon className="size-5! stroke-[1.5px]" />
+                                {item.title}
+                              </div>
                               {item.is_comming && (
                                 <Badge variant="secondary">Coming</Badge>
                               )}
