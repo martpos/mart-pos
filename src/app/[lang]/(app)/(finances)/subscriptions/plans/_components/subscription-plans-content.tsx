@@ -253,59 +253,58 @@ export function SubscriptionPlansContent({
 
   const plans = useMemo<PlanProps[]>(() => {
     return (tiers || []).map((tier) => {
-        const tierCode = tier.code.toLowerCase();
-        const planCopy = PLAN_COPY[tierCode];
-        const rawPrice = (tier.price || {}) as Record<string, unknown>;
-        const listPrice = getNumeric(rawPrice.list);
-        const promoPrice = getNumeric(rawPrice.promo);
-        const currency =
-          typeof rawPrice.currency === "string" ? rawPrice.currency : "USD";
-        const promoPct = getNumeric(rawPrice.promo_pct);
-        const baseResolvedPrice =
-          getPriceValue(tier.price, true) ??
-          getPriceValue(tier.price, false) ??
-          0;
-        const resolvedListPrice = listPrice ?? baseResolvedPrice;
-        const resolvedFinalPrice = promoPrice ?? resolvedListPrice;
-        const monthlyPrice = resolvedListPrice;
-        const yearlyPrice = resolvedFinalPrice;
-        const entitlements = tier.entitlements || {};
-        const isEnterprise = tierCode === "enterprise";
-        const isCurrent = tier.code === subscriptionData?.tier.code;
-        const stripePriceId = tier.stripe?.price_id ?? null;
+      const tierCode = tier.code.toLowerCase();
+      const planCopy = PLAN_COPY[tierCode];
+      const rawPrice = (tier.price || {}) as Record<string, unknown>;
+      const listPrice = getNumeric(rawPrice.list);
+      const promoPrice = getNumeric(rawPrice.promo);
+      const currency =
+        typeof rawPrice.currency === "string" ? rawPrice.currency : "USD";
+      const promoPct = getNumeric(rawPrice.promo_pct);
+      const baseResolvedPrice =
+        getPriceValue(tier.price, true) ??
+        getPriceValue(tier.price, false) ??
+        0;
+      const resolvedListPrice = listPrice ?? baseResolvedPrice;
+      const resolvedFinalPrice = promoPrice ?? resolvedListPrice;
+      const monthlyPrice = resolvedListPrice;
+      const yearlyPrice = resolvedFinalPrice;
+      const entitlements = tier.entitlements || {};
+      const isEnterprise = tierCode === "enterprise";
+      const isCurrent = tier.code === subscriptionData?.tier.code;
+      const stripePriceId = tier.stripe?.price_id ?? null;
       const hasLockedPaidPlan =
         hasUnfinishedPaidSubscription && !isCurrent && !isEnterprise;
       const disabled =
         isEnterprise ||
-        (!stripePriceId ||
-          !employeeId ||
-          isCurrent ||
-          hasLockedPaidPlan ||
-          Boolean(processingPlanId));
+        !stripePriceId ||
+        !employeeId ||
+        isCurrent ||
+        hasLockedPaidPlan ||
+        Boolean(processingPlanId);
 
-        return {
-          id: tier.id,
-          title: formatTierName(tier.name || tier.code),
-          description: planCopy?.subtitle || tier.description || "",
-          monthlyPrice,
-          yearlyPrice,
-          formattedPrice: formatMoney(resolvedFinalPrice, currency),
-          formattedCompareAtPrice:
-            promoPrice !== null && resolvedListPrice > resolvedFinalPrice
-              ? formatMoney(resolvedListPrice, currency)
-              : undefined,
-          periodLabel: tier.billing_interval === "year" ? "año" : "mes",
-          includes: getIncludedItems(tierCode, entitlements),
-          capacity: getCapacityItems(entitlements),
-          isFeatured: tierCode === "business",
-          isCustom: isEnterprise,
-          isCurrent,
-          hideButton: false,
-          disabled,
-        buttonText:
-          isEnterprise
-            ? "Próximamente"
-            : processingPlanId === tier.id
+      return {
+        id: tier.id,
+        title: formatTierName(tier.name || tier.code),
+        description: planCopy?.subtitle || tier.description || "",
+        monthlyPrice,
+        yearlyPrice,
+        formattedPrice: formatMoney(resolvedFinalPrice, currency),
+        formattedCompareAtPrice:
+          promoPrice !== null && resolvedListPrice > resolvedFinalPrice
+            ? formatMoney(resolvedListPrice, currency)
+            : undefined,
+        periodLabel: tier.billing_interval === "year" ? "año" : "mes",
+        includes: getIncludedItems(tierCode, entitlements),
+        capacity: getCapacityItems(entitlements),
+        isFeatured: tierCode === "business",
+        isCustom: isEnterprise,
+        isCurrent,
+        hideButton: false,
+        disabled,
+        buttonText: isEnterprise
+          ? "Próximamente"
+          : processingPlanId === tier.id
             ? "Redirecting..."
             : isCurrent
               ? "Plan activo"
@@ -314,7 +313,7 @@ export function SubscriptionPlansContent({
                 : planCopy?.cta || "Elegir plan",
         contactHref: undefined,
       };
-      });
+    });
   }, [
     tiers,
     subscriptionData?.tier.code,
@@ -335,6 +334,8 @@ export function SubscriptionPlansContent({
       formData.append("priceId", action.priceId);
       formData.append("lang", lang);
       formData.append("employeeId", employeeId);
+      formData.append("couponCode", "PAMICAVI");
+      formData.append("allowPromotionCodes", "true");
       await createPlanCheckoutSession(formData);
     } finally {
       setProcessingPlanId(null);

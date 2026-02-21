@@ -4,46 +4,47 @@ import {
   InvoiceHistory,
   type InvoiceItem,
 } from "@/components/billingsdk/invoice-history";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { CurrentPlanCard } from "../_components/current-plan-card";
+import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { getStripeInvoicesAction } from "@/server-actions/billing-rpc";
 
 export default function InvoiceHistoryDemo() {
-  const invoices: InvoiceItem[] = [
-    {
-      id: "inv_001",
-      date: "2025-06-01",
-      amount: "$49.00",
-      status: "paid",
-      description: "Pro plan — May 2025",
-      invoiceUrl: "https://example.com/invoices/inv_001.pdf",
+  const employeeId = useUserBusinessStatus((state) => state.employee_id);
+  const isLoaded = useUserBusinessStatus((state) => state.isLoaded);
+  const hasHydrated = useUserBusinessStatus((state) => state._hasHydrated);
+  const fetchStatus = useUserBusinessStatus((state) => state.fetchStatus);
+
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
+
+  const enabled = hasHydrated && isLoaded && !!employeeId;
+
+  const { data, error } = useQuery({
+    queryKey: ["billing", "stripe-invoices", employeeId],
+    enabled,
+    queryFn: async () => {
+      const result = await getStripeInvoicesAction(employeeId!);
+      if (result.error) throw new Error(result.error);
+      return result.data;
     },
-    {
-      id: "inv_002",
-      date: "2025-05-01",
-      amount: "$49.00",
-      status: "paid",
-      description: "Pro plan — April 2025",
-      invoiceUrl: "https://example.com/invoices/inv_002.pdf",
-    },
-    {
-      id: "inv_003",
-      date: "2025-04-01",
-      amount: "$49.00",
-      status: "refunded",
-      description: "Pro plan — March 2025",
-    },
-    {
-      id: "inv_004",
-      date: "2025-03-01",
-      amount: "$49.00",
-      status: "open",
-      description: "Pro plan — February 2025",
-    },
-  ];
+    staleTime: 60 * 1000,
+  });
+
+  const invoices: InvoiceItem[] = data ?? [];
 
   return (
     <div className="p-4">
       <CurrentPlanCard />
-
+      {error ? (
+        <div className="text-sm text-red-600 mb-4">
+          {error instanceof Error
+            ? error.message
+            : "No se pudieron cargar las facturas"}
+        </div>
+      ) : null}
       <InvoiceHistory invoices={invoices} />
     </div>
   );

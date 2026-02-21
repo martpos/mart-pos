@@ -10,6 +10,9 @@ export async function createPlanCheckoutSession(formData: FormData) {
   const priceId = formData.get("priceId") as string | null;
   const lang = (formData.get("lang") as string | null) || "es";
   const employeeId = formData.get("employeeId") as string | null;
+  const couponCode = (formData.get("couponCode") as string | null)?.trim();
+  const allowPromotionCodes =
+    (formData.get("allowPromotionCodes") as string | null) !== "false";
 
   if (!priceId) {
     throw new Error("Missing priceId");
@@ -31,7 +34,7 @@ export async function createPlanCheckoutSession(formData: FormData) {
     await supabase.rpc("get_my_subscription", {
       p_employee_id: employeeId,
       p_environment: "test",
-      p_include_stripe_ids: true, // pon false si no necesitas price_id/product_id
+      p_include_stripe_ids: true,
     });
 
   if (subscriptionError) {
@@ -56,11 +59,33 @@ export async function createPlanCheckoutSession(formData: FormData) {
     business_id: subscriptionPayload?.business_id || null,
   };
 
+  let discounts: { coupon?: string; promotion_code?: string }[] | undefined =
+    undefined;
+
+  if (couponCode) {
+    if (couponCode.startsWith("coupon_")) {
+      discounts = [{ coupon: couponCode }];
+    } else {
+      const promoCodes = await stripe.promotionCodes.list({
+        code: couponCode,
+        active: true,
+        limit: 1,
+      });
+      const promotionCodeId = promoCodes.data[0]?.id;
+      if (!promotionCodeId) {
+        throw new Error("Invalid or inactive promo code");
+      }
+      discounts = [{ promotion_code: promotionCodeId }];
+    }
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer: customerId,
     payment_method_types: ["card"],
     line_items: [{ price: priceId, quantity: 1 }],
+    allow_promotion_codes: discounts ? undefined : allowPromotionCodes,
+    discounts,
     success_url: `${siteConfig.url}${successPath}`,
     cancel_url: `${siteConfig.url}${cancelPath}`,
     metadata: baseMetadata,

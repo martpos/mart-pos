@@ -82,3 +82,12 @@ export interface BillingTierRpcResult {
     price_id: string | null;
   } | null;
 }
+
+export interface BillingInvoiceItem {
+  id: string;
+  date: string;
+  amount: string;
+  status: "paid" | "refunded" | "open" | "void";
+  invoiceUrl?: string;
+  description?: string;
+}

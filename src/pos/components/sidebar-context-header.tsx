@@ -1,14 +1,15 @@
 "use client";
 
-import { useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
+import {
+  usePOSSession,
+  type POSSessionEmployee,
+} from "@/pos/hooks/use-pos-session";
+import type { StoreData } from "@/pos/hooks/use-stores";
 import { IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import type { StoreData } from "@/pos/hooks/use-stores";
-import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
 
 interface SidebarContextHeaderProps {
   config: any;
@@ -19,8 +20,8 @@ interface SidebarContextHeaderProps {
 export function SidebarContextHeader({
   config,
   activeStore,
-  currentEmployee,
 }: SidebarContextHeaderProps) {
+  const { currentEmployee } = usePOSSession();
   if (!config) return null;
   if (config.type === "switch" && !activeStore) {
     return (
