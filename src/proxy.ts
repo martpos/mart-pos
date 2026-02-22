@@ -13,6 +13,12 @@ const privateRoutes = [
   "stores",
   "get-started",
   "checkout",
+  "store",
+  "ai",
+  "subscriptions",
+  "sell",
+  "general-settings",
+  "setup",
 ];
 
 export async function proxy(request: NextRequest) {
@@ -33,7 +39,7 @@ export async function proxy(request: NextRequest) {
 
     return NextResponse.redirect(
       new URL(`${siteConfig.url}/not-found`, request.url),
-      307
+      307,
     );
   }
 
@@ -41,7 +47,7 @@ export async function proxy(request: NextRequest) {
 
   const regex = new RegExp(
     `^(/(${i18nConfig.locales.join("|")})/(${privateRoutes.join("|")}))/?.*?$`,
-    "i"
+    "i",
   );
   const isPrivate = regex.test(request.nextUrl.pathname);
 

@@ -3,10 +3,17 @@ import { SetupOnboarding } from "./_components/setup-onboarding";
 import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 
 export default async function SetupPage() {
-  const countryHeader = (await headers()).get("x-vercel-ip-country");
-  const fallbackCountry = countryHeader && POS_COUNTRY_CONFIG[countryHeader]
-    ? countryHeader
-    : "US";
+  const requestHeaders = await headers();
+  const countryHeader = requestHeaders.get("x-vercel-ip-country");
+  const cityHeader = requestHeaders.get("x-vercel-ip-city");
+  const fallbackCountry =
+    countryHeader && POS_COUNTRY_CONFIG[countryHeader] ? countryHeader : "US";
+  const detectedCity = cityHeader?.trim() || "San Francisco";
 
-  return <SetupOnboarding defaultCountry={fallbackCountry} />;
+  return (
+    <SetupOnboarding
+      defaultCountry={fallbackCountry}
+      detectedCity={detectedCity}
+    />
+  );
 }

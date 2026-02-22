@@ -1,6 +1,7 @@
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "tailwindcss";
+@import "flag-icons/css/flag-icons.min.css";
 @source "../node_modules/streamdown/dist/index.js";
 
 html {
