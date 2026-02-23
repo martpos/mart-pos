@@ -1,16 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  Building2,
   Check,
   ChevronsUpDown,
   Computer,
   Hammer,
-  Loader,
   Loader2,
   Pill,
   Scissors,
@@ -21,33 +16,13 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
-import { COUNTRY_CITIES } from "@/lib/country-cities";
-import { useCreateBusiness } from "@/pos/hooks/use-create-business";
 import { PageTitle, Text } from "@/components/typography";
-import { Label } from "@/components/ui/label";
-import { useSetupOnboardingStore } from "@/hooks/use-setup-onboarding-store";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -56,6 +31,31 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useSetupOnboardingStore } from "@/hooks/use-setup-onboarding-store";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { COUNTRY_CITIES } from "@/lib/country-cities";
+import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
+import { cn } from "@/lib/utils";
+import { useCreateBusiness } from "@/pos/hooks/use-create-business";
+import { createClient } from "@/lib/supabase/client";
 
 interface SetupOnboardingProps {
   defaultCountry: string;
@@ -144,12 +144,11 @@ const STEP_META = [
 
 const FINALIZE_STAGES = [
   "Creando tu tienda",
-  "Configurando tu entorno",
-  "Validando la información",
-  "Estás listo",
+  "Creando tu caja registradora",
+  "Validando tu información",
+  "Configurando tu POS",
 ];
 const FINALIZE_DEMO_MODE = false;
-
 const stepTransition = {
   duration: 0.32,
   ease: [0.25, 0.46, 0.45, 0.94] as const,
@@ -411,8 +410,10 @@ export function SetupOnboarding({
       toast.success("Tu tienda está lista", {
         description: "Estamos preparando tu acceso al POS.",
       });
+
+      await clearClientPOSData();
       resetDraft();
-      router.push(`/${lang}/store`);
+      router.push(`/${lang}/store/products`);
     } catch (error: any) {
       setIsFinalizing(false);
       setFinalizeStageIndex(0);
@@ -421,15 +422,8 @@ export function SetupOnboarding({
       });
     }
   }
-
   return (
     <div className="relative min-h-screen overflow-hidden bg-background px-4 py-6 sm:px-6">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 -top-10 h-64 w-64 -translate-x-1/2 rounded-full bg-zinc-500/22 blur-3xl dark:bg-zinc-400/14" />
-        <div className="absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-blue-500/18 blur-3xl dark:bg-blue-500/10" />
-        <div className="absolute -right-12 bottom-2 h-56 w-56 rounded-full bg-emerald-500/16 blur-3xl dark:bg-emerald-500/9" />
-      </div>
-
       <section className="relative mx-auto w-full max-w-2xl p-2 sm:p-4">
         <div className="mb-8 space-y-4">
           <div className="text-center">

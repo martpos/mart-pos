@@ -68,6 +68,10 @@ export default function SignUpPage() {
     if (!hasSubmitted || isPending) return;
 
     const run = async () => {
+      await clearClientPOSData();
+      await supabase.auth.signOut();
+      setUser(null);
+
       if (state.type === "error") {
         toast.error(state.title, { description: state.message });
         return;
@@ -78,7 +82,6 @@ export default function SignUpPage() {
         trackDeviceLog("login");
         trackNetworkEvent("signup");
 
-        await clearClientPOSData();
         await Promise.allSettled([
           clearPosEmployeeSessionAction(),
           clearActiveStoreSessionAction(),

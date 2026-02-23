@@ -11,18 +11,20 @@ export function StoresHydrator() {
     hydrateFromCookie,
     activeStore,
   } = useStore();
-  const didRun = useRef(false);
+  const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
-    if (didRun.current) return;
-    if (!_hasHydrated || isLoaded) return;
-    (async () => {
+    if (bootstrapPromiseRef.current) return;
+
+    bootstrapPromiseRef.current = (async () => {
       const ok = await hydrateFromCookie();
-      if (!ok && !activeStore) {
-        fetchStores();
+      if (!ok && !useStore.getState().activeStore) {
+        await fetchStores();
+        console.log("first");
       }
-    })();
-    didRun.current = true;
+    })().finally(() => {
+      bootstrapPromiseRef.current = null;
+    });
   }, [_hasHydrated, isLoaded, fetchStores, hydrateFromCookie, activeStore]);
 
   return null;

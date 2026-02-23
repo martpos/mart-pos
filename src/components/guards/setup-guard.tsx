@@ -28,7 +28,7 @@ export function SetupGuard({ children }: { children: React.ReactNode }) {
   if (!_hasHydrated || !isLoaded || (has_business && has_employee)) {
     return (
       <div className="min-h-[100vh] flex items-center justify-center text-sm text-muted-foreground">
-        Cargando
+        Cargando...
       </div>
     );
   }

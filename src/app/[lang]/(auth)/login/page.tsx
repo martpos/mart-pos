@@ -1,6 +1,5 @@
 "use client";
 
-import { Suspense, useActionState, useEffect, useState } from "react";
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,22 +11,22 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createClient } from "@/lib/supabase/client";
-import { IconUser } from "@tabler/icons-react";
-import { IconX } from "@tabler/icons-react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
-import { login, LoginState } from "./actions";
-import { useTranslation } from "react-i18next";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
-import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
-import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { createClient } from "@/lib/supabase/client";
 import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
+import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
+import { IconUser, IconX } from "@tabler/icons-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useActionState, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
+import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
+import { login, LoginState } from "./actions";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -57,11 +56,11 @@ function LoginInner() {
   const [isBannerVisible, setIsBannerVisible] = useState(true);
   const { setRegisterId, setStoreId } = useCheckoutStore();
   const router = useRouter();
-  const supabase = createClient();
   const { trackDeviceLog } = useDeviceLogStore();
   const { trackNetworkEvent } = useUserNetworkLogStore();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
+  const supabase = createClient();
 
   useEffect(() => {
     async function checkUser() {
@@ -77,6 +76,7 @@ function LoginInner() {
     if (!hasSubmitted || isPending) return;
 
     const run = async () => {
+      await clearClientPOSData();
       if (state.type === "error") {
         toast.error(state.title, { description: state.message });
         return;
@@ -88,7 +88,6 @@ function LoginInner() {
       trackDeviceLog("login");
       trackNetworkEvent("login");
 
-      await clearClientPOSData();
       await Promise.allSettled([
         clearPosEmployeeSessionAction(),
         clearActiveStoreSessionAction(),
@@ -102,7 +101,7 @@ function LoginInner() {
         router.push(nextPath);
         return;
       }
-      router.push("/stores");
+      router.push("/store");
     };
 
     void run();
@@ -213,7 +212,7 @@ function LoginInner() {
               <form
                 action={(fd) => {
                   setHasSubmitted(true);
-                  void clearClientPOSData();
+                  clearClientPOSData();
                   formAction(fd);
                 }}
               >

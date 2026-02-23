@@ -22,24 +22,14 @@ export default function AppLayoutClient({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
-  const { setActiveStoreLocal, activeStore: storeActive, _hasHydrated, isLoaded, fetchStores } =
-    useStore();
+  const { setActiveStoreLocal } = useStore();
   const didHydrateEmployee = useRef(false);
-  const didFetchStores = useRef(false);
 
   useEffect(() => {
     if (activeStore) {
       setActiveStoreLocal(activeStore);
     }
   }, [activeStore, setActiveStoreLocal]);
-
-  useEffect(() => {
-    if (didFetchStores.current) return;
-    if (!_hasHydrated || isLoaded) return;
-    if (storeActive) return;
-    fetchStores();
-    didFetchStores.current = true;
-  }, [_hasHydrated, isLoaded, storeActive, fetchStores]);
 
   useEffect(() => {
     if (!currentEmployee) return;
