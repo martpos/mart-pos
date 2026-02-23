@@ -22,8 +22,6 @@ import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
 import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
-import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
-import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -85,8 +83,6 @@ export default function SignUpPage() {
         await Promise.allSettled([
           clearPosEmployeeSessionAction(),
           clearActiveStoreSessionAction(),
-          setLastCashRegisterId(""),
-          setLastStoreId(""),
         ]);
 
         toast.success(state.title, { description: state.message });

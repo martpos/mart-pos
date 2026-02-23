@@ -16,7 +16,6 @@ import { notFound } from "next/navigation";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
-import { TourProvider } from "@/components/tour";
 import "../globals.css";
 import PageTracker from "@/providers/page-tracker";
 import { QueryProvider } from "@/providers/query-provider";
@@ -157,10 +156,8 @@ export default async function RootLayout({
           >
             <StrictMode>
               <NuqsAdapter>
-                <TourProvider>
-                  <PageTracker />
-                  <QueryProvider>{children}</QueryProvider>
-                </TourProvider>
+                <PageTracker />
+                <QueryProvider>{children}</QueryProvider>
               </NuqsAdapter>
             </StrictMode>
             <Toaster position="top-right" />

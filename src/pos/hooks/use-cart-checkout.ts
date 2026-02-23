@@ -1,6 +1,5 @@
 "use client";
 
-import { tCart } from "@/app/[lang]/(pos-app)/(checkout)/libs/cart-translation";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -108,11 +107,8 @@ export const useCartStore = create<CartState>()(
           const newQty = existing.quantity + item.quantity;
 
           if (newQty > updatedItem.on_hand && !opts?.allowOverstock) {
-            toast.warning(tCart(lang, "insufficientStock"), {
-              description: tCart(lang, "onlyAvailable", {
-                units: updatedItem.on_hand,
-                name: updatedItem.name,
-              }),
+            toast.warning("insufficientStock", {
+              description: "onlyAvailable",
               action: {
                 label: "Agregar de todos modos",
                 onClick: () =>
@@ -129,11 +125,8 @@ export const useCartStore = create<CartState>()(
           );
         } else {
           if (item.quantity > item.on_hand && !opts?.allowOverstock) {
-            toast.warning(tCart(lang, "insufficientStock"), {
-              description: tCart(lang, "onlyAvailable", {
-                units: item.on_hand,
-                name: item.name,
-              }),
+            toast.warning("insufficientStock", {
+              description: "onlyAvailable",
               action: {
                 label: "Agregar de todos modos",
                 onClick: () =>
@@ -185,11 +178,8 @@ export const useCartStore = create<CartState>()(
 
         const isIncreasing = quantity > item.quantity;
         if (isIncreasing && quantity > item.on_hand && !opts?.allowOverstock) {
-          toast.warning(tCart(lang, "insufficientStock"), {
-            description: tCart(lang, "onlyAvailable", {
-              units: item.on_hand,
-              name: item.name,
-            }),
+          toast.warning("insufficientStock", {
+            description: "onlyAvailable",
             action: {
               label: "Agregar de todos modos",
               onClick: () =>
@@ -287,20 +277,18 @@ export const useCartStore = create<CartState>()(
       },
 
       subtotal: (cashRegisterId) =>
-        (get().items[resolveCartKey(cashRegisterId)] ||
+        (
+          get().items[resolveCartKey(cashRegisterId)] ||
           get().items[cashRegisterId] ||
-          []).reduce(
-          (sum, i) => sum + i.price * i.quantity,
-          0,
-        ),
+          []
+        ).reduce((sum, i) => sum + i.price * i.quantity, 0),
 
       tax: (cashRegisterId) =>
-        (get().items[resolveCartKey(cashRegisterId)] ||
+        (
+          get().items[resolveCartKey(cashRegisterId)] ||
           get().items[cashRegisterId] ||
-          []).reduce(
-          (sum, i) => sum + i.price * i.quantity * (i.tax / 100),
-          0,
-        ),
+          []
+        ).reduce((sum, i) => sum + i.price * i.quantity * (i.tax / 100), 0),
 
       total: (cashRegisterId) =>
         get().subtotal(cashRegisterId) + get().tax(cashRegisterId),

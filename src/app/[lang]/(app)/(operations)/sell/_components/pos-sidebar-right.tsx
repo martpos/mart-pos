@@ -36,7 +36,6 @@ import { useStore } from "@/pos/hooks/use-stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 import { downloadSalePdf } from "@/pos/lib/sale-pdf";
 import { toast } from "sonner";
-import { printThermalTicket } from "@/app/[lang]/(pos-app)/(checkout)/libs/print-ticket";
 import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
 import Link from "next/link";
@@ -811,9 +810,6 @@ export function SidebarRight({
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() =>
-                        printThermalTicket(sale.saleId, lang || "es")
-                      }
                       disabled={
                         sale.status !== "synced" && sale.status !== "completed"
                       }
@@ -1045,13 +1041,7 @@ export function SidebarRight({
                 >
                   PDF
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    printThermalTicket(detailsSale.saleId, lang || "es")
-                  }
-                >
+                <Button size="sm" variant="outline">
                   Ticket
                 </Button>
                 {detailsSale.status !== "synced" &&

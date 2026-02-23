@@ -24,8 +24,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useActionState, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { setLastCashRegisterId } from "../../(pos-app)/_actions/set-last-cash-register";
-import { setLastStoreId } from "../../(pos-app)/_actions/set-last-store";
 import { login, LoginState } from "./actions";
 
 function maskEmail(email?: string | null) {
@@ -95,7 +93,6 @@ function LoginInner() {
 
       setStoreId("");
       setRegisterId("");
-      await Promise.allSettled([setLastCashRegisterId(""), setLastStoreId("")]);
 
       if (nextPath) {
         router.push(nextPath);
@@ -146,7 +143,7 @@ function LoginInner() {
                     variant="outline"
                     asChild
                   >
-                    <Link href={"/stores"}>{t("banner.go_to_pos")}</Link>
+                    <Link href={"/store"}>{t("banner.go_to_pos")}</Link>
                   </Button>
                   <Button
                     size="sm"
@@ -158,10 +155,7 @@ function LoginInner() {
                         clearPosEmployeeSessionAction(),
                         clearActiveStoreSessionAction(),
                       ]);
-                      await Promise.allSettled([
-                        setLastCashRegisterId(""),
-                        setLastStoreId(""),
-                      ]);
+
                       await supabase.auth.signOut();
                       setUser(null);
                       toast(t("banner.signed_out"), {
