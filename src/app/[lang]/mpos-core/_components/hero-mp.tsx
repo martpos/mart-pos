@@ -37,15 +37,15 @@ export function HeroMP({ lang }: { lang: string }) {
           text-4xl md:text-6xl"
           initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
           animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease }}
+          transition={{ duration: 1 }}
         >
           <motion.span
             className="inline-block bg-clip-text text-transparent 
-            bg-gradient-to-b from-neutral-900 to-neutral-500 
+            bg-linear-to-b from-neutral-900 to-neutral-500 
             dark:from-neutral-50 dark:to-neutral-400"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease }}
+            transition={{ duration: 0.8 }}
           >
             {t("title")}
           </motion.span>
@@ -57,7 +57,7 @@ export function HeroMP({ lang }: { lang: string }) {
           sm:leading-9"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.8, ease }}
+          transition={{ delay: 0.4, duration: 0.8 }}
         >
           {t("description")}
         </motion.p>
@@ -68,7 +68,7 @@ export function HeroMP({ lang }: { lang: string }) {
           gap-4 sm:gap-6 pt-2"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.8, ease }}
+          transition={{ delay: 0.6, duration: 0.8 }}
         >
           <Button size="lg" className="w-full sm:w-auto" asChild>
             <Link href="https://github.com/mart-pos/mpos-core/releases/download/mpos-core/MPOS.Core.Setup.1.1.1.exe">
@@ -83,7 +83,7 @@ export function HeroMP({ lang }: { lang: string }) {
         className="relative max-w-3xl flex w-full justify-center px-2 sm:px-6 md:px-12"
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.0, duration: 1.0, ease }}
+        transition={{ delay: 1.0, duration: 1.0 }}
       >
         <Image
           alt="MPOS-Core dashboard preview"
@@ -98,7 +98,7 @@ export function HeroMP({ lang }: { lang: string }) {
       {/* GRADIENT FADE */}
       <div
         className="pointer-events-none absolute inset-x-0 -bottom-12 
-      h-1/5 bg-gradient-to-t from-background via-background to-transparent"
+      h-1/5 bg-linear-to-t from-background via-background to-transparent"
       ></div>
     </section>
   );

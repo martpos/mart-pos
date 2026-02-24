@@ -44,7 +44,7 @@ export default function PricingSection({
 
   const [user, setUser] = useState<User | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionData | null>(
-    null
+    null,
   );
 
   const supabase = createClient();
@@ -58,12 +58,9 @@ export default function PricingSection({
       setUser(data.user);
 
       if (data.user) {
-        const { data: subData } = await supabase
-          .rpc("get_subscription", {
-            use_test_mode: process.env.SUPABASE_TEST_MODE || false,
-          })
-          .select("*")
-          .single();
+        const { data: subData } = await supabase.rpc("get_subscription", {
+          use_test_mode: process.env.SUPABASE_TEST_MODE || false,
+        });
 
         if (subData) {
           setSubscription({
@@ -87,7 +84,7 @@ export default function PricingSection({
       router.push(
         isMonthly
           ? `/signup?plan=${planParam}`
-          : `/signup?plan=${planParam}-yearly`
+          : `/signup?plan=${planParam}-yearly`,
       );
       return;
     }
@@ -100,7 +97,7 @@ export default function PricingSection({
     router.push(
       isMonthly
         ? `/billing?plan=${planParam}`
-        : `/billing?plan=${planParam}-yearly`
+        : `/billing?plan=${planParam}-yearly`,
     );
   };
 
@@ -159,7 +156,7 @@ export default function PricingSection({
               className={cn(
                 "relative rounded-2xl p-6 border bg-sidebar border-border flex flex-col text-center",
                 plan.name.replaceAll("_co", "") === "pro" &&
-                  "ring-1 ring-primary/80"
+                  "ring-1 ring-primary/80",
               )}
             >
               <p className="text-sm uppercase tracking-wide font-semibold text-muted-foreground">
@@ -170,7 +167,7 @@ export default function PricingSection({
                 <span
                   className={cn(
                     "font-bold tracking-tight",
-                    plan.name === "pro" ? "text-4xl" : "text-3xl"
+                    plan.name === "pro" ? "text-4xl" : "text-3xl",
                   )}
                 >
                   {formatPrice(price, currency)}
@@ -268,7 +265,7 @@ export default function PricingSection({
                         "inline mr-2 h-4 w-4",
                         plan.employee_cards
                           ? "text-primary"
-                          : "text-muted-foreground"
+                          : "text-muted-foreground",
                       )}
                     />
                     {t("pricing.features.employeeCards")}
@@ -285,7 +282,7 @@ export default function PricingSection({
                         ? "default"
                         : "outline",
                   }),
-                  "mt-auto w-full"
+                  "mt-auto w-full",
                 )}
               >
                 {getButtonText(plan.name)}

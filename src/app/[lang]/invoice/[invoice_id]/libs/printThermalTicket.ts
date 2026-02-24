@@ -1,10 +1,7 @@
 "use client";
 
 import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
 import JsBarcode from "jsbarcode";
-
-pdfMake.vfs = pdfFonts.vfs;
 
 // ------------------------------
 // Limpieza
@@ -247,6 +244,6 @@ export async function printThermalTicket({
   pdfMake
     .createPdf(docDefinition as any)
     .download(
-      `${t("invoice")}-${sale.id}-${new Date().toISOString().slice(0, 10)}.pdf`
+      `${t("invoice")}-${sale.id}-${new Date().toISOString().slice(0, 10)}.pdf`,
     );
 }

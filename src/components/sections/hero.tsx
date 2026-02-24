@@ -1,59 +1,32 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { IconArrowRight } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { AnimatedShinyText } from "../magicui/animated-shiny-text";
-import { LineShadowText } from "../magicui/line-shadow-text";
-
-const ease = [0.16, 1, 0.3, 1];
-
-function HeroPill() {
-  const { t } = useTranslation("landing", { keyPrefix: "hero" });
-
-  return (
-    <div className="z-10 flex items-center justify-center">
-      <div
-        className={cn(
-          "group rounded-full border border-black/5 bg-neutral-100 text-sm text-white transition-all ease-in hover:cursor-pointer hover:bg-neutral-200 dark:border-white/5 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-        )}
-      >
-        <AnimatedShinyText className="inline-flex items-center justify-center py-1 px-4 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          <Link href="/blog/introducing-mart-pos">{t("pill.text")}</Link>
-          <IconArrowRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-        </AnimatedShinyText>
-      </div>
-    </div>
-  );
-}
 
 function HeroTitles() {
   const { t } = useTranslation("landing", { keyPrefix: "hero" });
 
   return (
-    <div className="flex w-full max-w-[818px] justify-center items-center flex-col space-y-4 overflow-hidden">
+    <div className="flex w-full max-w-204.5 justify-center items-center flex-col space-y-4 overflow-hidden">
       <motion.h1
         className="text-4xl text-center font-semibold md:font-black leading-tight text-foreground  sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
-        transition={{ duration: 1, ease, staggerChildren: 0.2 }}
+        transition={{ duration: 1, staggerChildren: 0.2 }}
       >
         {[t("titles.line1"), t("titles.line2")].map((text, index) => {
           return (
             <motion.span
               key={index}
-              className="inline-block text-balance font-semibold md:font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-950 to-neutral-600 dark:from-neutral-50 dark:to-neutral-400 dark:bg-opacity-50"
+              className="inline-block text-balance font-semibold md:font-bold bg-clip-text text-transparent bg-linear-to-b from-neutral-950 to-neutral-600 dark:from-neutral-50 dark:to-neutral-400 dark:bg-opacity-50"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.8,
                 delay: index * 0.2,
-                ease,
               }}
             >
               {text}
@@ -65,7 +38,7 @@ function HeroTitles() {
         className="max-w-2xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.8, ease }}
+        transition={{ delay: 0.6, duration: 0.8 }}
       >
         {t("description")}
       </motion.p>
@@ -82,7 +55,7 @@ function HeroCTA() {
         className="mt-6 flex w-full sm:flex-row sm:space-x-4 sm:space-y-0"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 0.8, ease }}
+        transition={{ delay: 0.8, duration: 0.8 }}
       >
         <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full flex gap-4 justify-center items-center">
@@ -115,18 +88,18 @@ function HeroImage() {
       className="relative mx-auto flex w-full px-10 items-center justify-center"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.2, duration: 1, ease }}
+      transition={{ delay: 1.2, duration: 1 }}
     >
       <Image
         src="/pos/dark/pos.png"
-        className="hidden mt-16 dark:block border rounded-lg object-cover [object-position:0px_-1px]"
+        className="hidden mt-16 dark:block border rounded-lg object-cover object-[0px_-1px]"
         alt="mart pos illustration dark"
         width={1203}
         height={753}
       />
       <Image
         src="/pos/light/pos.png"
-        className="dark:hidden mt-16 border rounded-lg object-cover [object-position:0px_-1px]"
+        className="dark:hidden mt-16 border rounded-lg object-cover object-[0px_-1px]"
         alt="mart pos illustration light"
         width={1203}
         height={753}
@@ -144,7 +117,7 @@ export default function Hero2() {
           <HeroCTA />
         </div>
         <HeroImage />
-        <div className="pointer-events-none absolute inset-x-0 -bottom-12 h-1/5 bg-gradient-to-t from-background via-background to-transparent lg:h-1/5"></div>
+        <div className="pointer-events-none absolute inset-x-0 -bottom-12 h-1/5 bg-linear-to-t from-background via-background to-transparent lg:h-1/5"></div>
       </div>
     </section>
   );

@@ -89,11 +89,12 @@ export async function downloadSalePdf(data: SalePdfData) {
   // Header
   if (data.logoDataUrl) {
     try {
-      const logoBytes = await fetch(data.logoDataUrl).then((r) => r.arrayBuffer());
-      const logo =
-        data.logoDataUrl.includes("png")
-          ? await pdfDoc.embedPng(logoBytes)
-          : await pdfDoc.embedJpg(logoBytes);
+      const logoBytes = await fetch(data.logoDataUrl).then((r) =>
+        r.arrayBuffer(),
+      );
+      const logo = data.logoDataUrl.includes("png")
+        ? await pdfDoc.embedPng(logoBytes)
+        : await pdfDoc.embedJpg(logoBytes);
       const logoWidth = isTicket ? 60 : 90;
       const logoHeight = (logo.height / logo.width) * logoWidth;
       page.drawImage(logo, {
@@ -152,11 +153,7 @@ export async function downloadSalePdf(data: SalePdfData) {
   y -= 14;
 
   data.items.forEach((item) => {
-    const nameLines = wrapText(
-      item.name,
-      colPrice - colName - 8,
-      9.5,
-    );
+    const nameLines = wrapText(item.name, colPrice - colName - 8, 9.5);
     const blockHeight = Math.max(1, nameLines.length) * 12;
 
     drawText(String(item.qty), colQty, y, 9.5);
@@ -230,17 +227,10 @@ export async function downloadSalePdf(data: SalePdfData) {
     colorMuted,
   );
   y -= 12;
-  drawText(
-    "Conserve este comprobante",
-    margin,
-    y,
-    9,
-    false,
-    colorMuted,
-  );
+  drawText("Conserve este comprobante", margin, y, 9, false, colorMuted);
 
   const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([pdfBytes], { type: "application/pdf" });
+  const blob = new Blob([pdfBytes as any], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

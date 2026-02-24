@@ -874,7 +874,7 @@ export function SetupOnboarding({
                                 <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-lg bg-transparent">
                                   <Icon
                                     className={cn(
-                                      "h-4.5 w-4.5 transition-colors transition-opacity duration-300 ease-out",
+                                      "h-4.5 w-4.5 transition-all duration-300 ease-out",
                                       active
                                         ? cn(
                                             "opacity-100",
