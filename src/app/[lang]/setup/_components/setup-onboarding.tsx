@@ -732,7 +732,7 @@ export function SetupOnboarding({
                             </PopoverTrigger>
                             <PopoverContent
                               align="start"
-                              className="w-[var(--radix-popover-trigger-width)] p-0"
+                              className="w-(--radix-popover-trigger-width) p-0"
                             >
                               <Command shouldFilter={false}>
                                 <div className="relative">
@@ -881,7 +881,7 @@ export function SetupOnboarding({
                                             type.iconActiveColor,
                                           )
                                         : cn(
-                                            "opacity-45 group-hover:opacity-85 group-hover:!text-foreground/80",
+                                            "opacity-45 group-hover:opacity-85 group-hover:text-foreground/80!",
                                             type.iconColor,
                                           ),
                                     )}
@@ -1007,7 +1007,7 @@ export function SetupOnboarding({
                   exit="exit"
                   className="flex w-full max-w-2xl items-center justify-between"
                 >
-                  <div className="min-w-[104px]">
+                  <div className="min-w-26">
                     {step > 1 ? (
                       <Button
                         variant="secondary"
