@@ -134,6 +134,7 @@ export async function createBusinessAction(
       metadata: {
         user_auth_id: user.id,
         business_id: data.business_id,
+        lang: args.lang,
       },
     });
 
@@ -155,6 +156,7 @@ export async function createBusinessAction(
       metadata: {
         user_auth_id: user.id,
         business_id: data.business_id,
+        lang: args.lang,
       },
     });
 
