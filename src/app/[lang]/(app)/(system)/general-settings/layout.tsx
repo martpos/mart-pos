@@ -1,9 +1,9 @@
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { ReactNode } from "react";
-import { Metadata } from "next";
-import { POSSidebar } from "@/pos/components/pos-sidebar";
-import { cookies } from "next/headers";
+import { SidebarInset } from "@/components/ui/sidebar";
 import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
+import { POSSidebar } from "@/pos/components/pos-sidebar";
+import { SidebarProviderApp } from "@/providers/sidebar-provider";
+import { Metadata } from "next";
+import { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Mart POS",
@@ -14,21 +14,12 @@ export default async function LayoutBusiness({
 }: {
   children: ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
   const { data: activeStore } = await getActiveStoreSessionAction();
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "300px",
-        } as React.CSSProperties
-      }
-      defaultOpen={defaultOpen}
-    >
+    <SidebarProviderApp>
       <POSSidebar activeStore={activeStore} />
       <SidebarInset>{children}</SidebarInset>
-    </SidebarProvider>
+    </SidebarProviderApp>
   );
 }

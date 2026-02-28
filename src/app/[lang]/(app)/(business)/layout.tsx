@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 import { Metadata } from "next";
 import { POSSidebar } from "@/pos/components/pos-sidebar";
 import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
+import { SidebarProviderApp } from "@/providers/sidebar-provider";
 
 export const metadata: Metadata = {
   title: "Mart POS",
@@ -16,17 +17,9 @@ export default async function LayoutBusiness({
   const { data: activeStore } = await getActiveStoreSessionAction();
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "300px",
-        } as React.CSSProperties
-      }
-      defaultOpen={true}
-      open
-    >
+    <SidebarProviderApp>
       <POSSidebar activeStore={activeStore} />
       <SidebarInset>{children}</SidebarInset>
-    </SidebarProvider>
+    </SidebarProviderApp>
   );
 }
