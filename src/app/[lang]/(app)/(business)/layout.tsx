@@ -2,7 +2,6 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ReactNode } from "react";
 import { Metadata } from "next";
 import { POSSidebar } from "@/pos/components/pos-sidebar";
-import { cookies } from "next/headers";
 import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
 
 export const metadata: Metadata = {
@@ -14,8 +13,6 @@ export default async function LayoutBusiness({
 }: {
   children: ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
   const { data: activeStore } = await getActiveStoreSessionAction();
 
   return (
@@ -25,7 +22,8 @@ export default async function LayoutBusiness({
           "--sidebar-width": "300px",
         } as React.CSSProperties
       }
-      defaultOpen={defaultOpen}
+      defaultOpen={true}
+      open
     >
       <POSSidebar activeStore={activeStore} />
       <SidebarInset>{children}</SidebarInset>
