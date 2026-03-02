@@ -92,6 +92,7 @@ export default function ProductsList() {
       setPage(1);
       setSearch("");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStoreId, _hasHydrated]);
 
   useEffect(() => {
@@ -102,6 +103,7 @@ export default function ProductsList() {
 
   useEffect(() => {
     fetchProducts(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openDetails = (product: Product) => {
@@ -126,7 +128,7 @@ export default function ProductsList() {
     const isSearching = search.trim() !== "";
 
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 border-2 border-dashed rounded-lg bg-muted/10">
+      <div className="flex flex-col items-center justify-center min-h-100 p-8 border-2 border-dashed rounded-lg bg-muted/10">
         <Empty>
           <EmptyHeader>
             <EmptyMedia>

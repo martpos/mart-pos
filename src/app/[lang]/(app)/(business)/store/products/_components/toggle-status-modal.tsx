@@ -29,7 +29,7 @@ export function ToggleStatusModal({
 }: ToggleStatusModalProps) {
   return (
     <AlertDialog open={!!product} onOpenChange={onClose}>
-      <AlertDialogContent className="max-w-[400px]">
+      <AlertDialogContent className="max-w-100">
         <AlertDialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-destructive/10 rounded-full text-destructive">

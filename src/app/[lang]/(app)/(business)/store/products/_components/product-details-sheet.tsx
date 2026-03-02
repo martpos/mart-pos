@@ -234,7 +234,7 @@ export function ProductDetailsSheet({
 
         <SheetContent
           side="right"
-          className="flex flex-col gap-0 p-0 h-[100dvh] max-w-[500px]!"
+          className="flex flex-col gap-0 p-0 h-dvh max-w-125!"
         >
           <SheetHeader>
             <SheetTitle>Actualizar Producto</SheetTitle>
