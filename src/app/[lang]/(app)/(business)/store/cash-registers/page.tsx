@@ -18,7 +18,12 @@ import {
   IconLock,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,16 +33,21 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export default function RegistersPage() {
   const activeStoreId = useStore((state) => state.activeStore?.id);
 
-  const { data: registers, isLoading, isFetching } =
-    useCashRegisters(activeStoreId);
+  const {
+    data: registers,
+    isLoading,
+    isFetching,
+  } = useCashRegisters(activeStoreId);
 
   const { selectedRegister, setRegister, clearRegister, _hasHydrated } =
     useCashRegisterStore();
   const queryClient = useQueryClient();
+  const { currentEmployee } = usePOSSession();
   const { editName, changePin, toggleStatus } = useCashRegisterActions();
 
   const [editingRegister, setEditingRegister] = useState<any | null>(null);
@@ -54,7 +64,9 @@ export default function RegistersPage() {
 
   const refreshRegisters = () => {
     if (!activeStoreId) return;
-    queryClient.invalidateQueries({ queryKey: ["cash-registers", activeStoreId] });
+    queryClient.invalidateQueries({
+      queryKey: ["cash-registers", activeStoreId],
+    });
   };
 
   const getRegistersCache = () => {
@@ -72,6 +84,10 @@ export default function RegistersPage() {
 
   const handleEditName = async () => {
     if (!editingRegister) return;
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     const trimmedName = nameValue.trim();
     if (!trimmedName) {
       toast.error("El nombre es requerido");
@@ -84,7 +100,11 @@ export default function RegistersPage() {
       ),
     );
     setIsSaving(true);
-    const { error } = await editName(editingRegister.id, trimmedName);
+    const { error } = await editName(
+      editingRegister.id,
+      trimmedName,
+      currentEmployee.id,
+    );
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
@@ -109,11 +129,17 @@ export default function RegistersPage() {
     const prev = getRegistersCache();
     setRegistersCache(
       prev.map((r) =>
-        r.id === pinRegister.id ? { ...r, updated_at: new Date().toISOString() } : r,
+        r.id === pinRegister.id
+          ? { ...r, updated_at: new Date().toISOString() }
+          : r,
       ),
     );
     setIsSaving(true);
-    const { error } = await changePin(pinRegister.id, pinValue);
+    const { error } = await changePin(
+      pinRegister.id,
+      pinValue,
+      currentEmployee?.id!,
+    );
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
@@ -129,12 +155,14 @@ export default function RegistersPage() {
   const handleToggle = async (reg: any, nextActive: boolean) => {
     const prev = getRegistersCache();
     setRegistersCache(
-      prev.map((r) =>
-        r.id === reg.id ? { ...r, is_active: nextActive } : r,
-      ),
+      prev.map((r) => (r.id === reg.id ? { ...r, is_active: nextActive } : r)),
     );
     setIsSaving(true);
-    const { error } = await toggleStatus(reg.id, nextActive);
+    const { error } = await toggleStatus(
+      reg.id,
+      nextActive,
+      currentEmployee?.id!,
+    );
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
@@ -286,7 +314,10 @@ export default function RegistersPage() {
         </div>
       )}
 
-      <Dialog open={!!editingRegister} onOpenChange={(open) => !open && setEditingRegister(null)}>
+      <Dialog
+        open={!!editingRegister}
+        onOpenChange={(open) => !open && setEditingRegister(null)}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Editar caja registradora</DialogTitle>
@@ -301,7 +332,10 @@ export default function RegistersPage() {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditingRegister(null)}>
+              <Button
+                variant="outline"
+                onClick={() => setEditingRegister(null)}
+              >
                 Cancelar
               </Button>
               <Button onClick={handleEditName} disabled={isSaving}>
@@ -312,14 +346,19 @@ export default function RegistersPage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!pinRegister} onOpenChange={(open) => !open && setPinRegister(null)}>
+      <Dialog
+        open={!!pinRegister}
+        onOpenChange={(open) => !open && setPinRegister(null)}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Cambiar PIN</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Nuevo PIN (4 dígitos)</div>
+              <div className="text-sm text-muted-foreground">
+                Nuevo PIN (4 dígitos)
+              </div>
               <InputOTP maxLength={4} value={pinValue} onChange={setPinValue}>
                 <InputOTPGroup>
                   <InputOTPSlot index={0} />
@@ -341,14 +380,18 @@ export default function RegistersPage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!toggleRegister} onOpenChange={(open) => !open && setToggleRegister(null)}>
+      <Dialog
+        open={!!toggleRegister}
+        onOpenChange={(open) => !open && setToggleRegister(null)}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Desactivar caja</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
             <p>
-              ¿Estás seguro de desactivar la caja "{toggleRegister?.name}"?
+              ¿Estás seguro de desactivar la caja &rsquo;{toggleRegister?.name}
+              &rsquo;?
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setToggleRegister(null)}>
@@ -356,7 +399,9 @@ export default function RegistersPage() {
               </Button>
               <Button
                 variant="destructive"
-                onClick={() => toggleRegister && handleToggle(toggleRegister, false)}
+                onClick={() =>
+                  toggleRegister && handleToggle(toggleRegister, false)
+                }
                 disabled={isSaving}
               >
                 {isSaving ? "Desactivando..." : "Desactivar"}

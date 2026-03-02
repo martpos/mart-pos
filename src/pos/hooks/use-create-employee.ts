@@ -28,6 +28,7 @@ interface CreateEmployeeInput {
   role: "admin" | "cashier";
   pin: string;
   lang: string;
+  employee_id: string;
 }
 
 export function generateEmployeeInternalId() {
@@ -61,22 +62,25 @@ interface CreateEmployeePayload extends CreateEmployeeInput {
   internalId: string;
 }
 
-export function useCreateEmployee(storeId?: string) {
+export function useCreateEmployee() {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: async (input: CreateEmployeePayload) => {
       const pinHash = await hashPin(input.pin);
 
-      const { data, error, inviteError } = await createInvitationEmployeeAction({
-        storeId: input.storeId,
-        email: input.email.trim().toLowerCase(),
-        fullName: input.fullName.trim(),
-        role: input.role,
-        internalId: input.internalId,
-        pinHash,
-        lang: input.lang,
-      });
+      const { data, error, inviteError } = await createInvitationEmployeeAction(
+        {
+          storeId: input.storeId,
+          email: input.email.trim().toLowerCase(),
+          fullName: input.fullName.trim(),
+          role: input.role,
+          internalId: input.internalId,
+          pinHash,
+          lang: input.lang,
+          employee_id: input.employee_id,
+        },
+      );
 
       if (error) {
         throw error;

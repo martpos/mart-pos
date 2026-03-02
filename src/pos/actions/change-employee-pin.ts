@@ -1,0 +1,23 @@
+"use server";
+
+import { createServer } from "@/lib/supabase/server";
+import { PostgrestError } from "@supabase/supabase-js";
+
+export const changeEmployeePinAction = async (
+  employeeId: string,
+  newPin: string,
+  actorEmployeeId: string,
+): Promise<{ error: PostgrestError | null; data: any | null }> => {
+  const supabase = await createServer();
+
+  try {
+    const { data, error } = await supabase.rpc("change_employee_pin", {
+      p_employee_id: employeeId,
+      p_new_pin: newPin,
+      p_actor_employee_id: actorEmployeeId,
+    });
+    return { error, data };
+  } catch (error: any) {
+    return { error, data: null };
+  }
+};

@@ -6,9 +6,11 @@ import {
   updateProductAction,
   removeImageProductAction,
 } from "../actions/update-product";
+import { usePOSSession } from "./use-pos-session";
 
 export function useUpdateProduct() {
   const [isUpdating, setIsUpdating] = useState(false);
+  const { currentEmployee } = usePOSSession();
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
@@ -27,6 +29,9 @@ export function useUpdateProduct() {
         .allProducts.find((p) => p.id === productId);
       if (!originalProduct)
         return { success: false, error: "Producto no encontrado" };
+      if (!currentEmployee?.id) {
+        return { success: false, error: "Empleado actual no disponible" };
+      }
 
       // Lógica de URL temporal
       let tempImageUrl = imageWasRemoved ? "" : originalProduct.image_url;
@@ -73,6 +78,7 @@ export function useUpdateProduct() {
           id: productId,
           image_file: imageFile,
           store_id: originalProduct.store_id,
+          employee_id: currentEmployee.id,
           name: values.name,
           price: values.price,
           barcode: cleanBarcode,
@@ -104,7 +110,7 @@ export function useUpdateProduct() {
         setIsUpdating(false);
       }
     },
-    [updateProductSync],
+    [currentEmployee?.id, updateProductSync],
   );
 
   return { updateProduct, isUpdating };

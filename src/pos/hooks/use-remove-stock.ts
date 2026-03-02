@@ -7,9 +7,11 @@ import {
   getBatchesWithStockProduct,
 } from "../actions/update-product";
 import { toast } from "sonner";
+import { usePOSSession } from "./use-pos-session";
 
 export function useRemoveStock() {
   const [isPending, setIsPending] = useState(false);
+  const { currentEmployee } = usePOSSession();
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
@@ -38,6 +40,11 @@ export function useRemoveStock() {
       setIsPending(false);
       return { success: false };
     }
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      setIsPending(false);
+      return { success: false };
+    }
 
     // Actualización optimista en la UI
     const optimisticProduct: Product = {
@@ -55,6 +62,7 @@ export function useRemoveStock() {
         qty,
         reason,
         batch_id: batchId,
+        employee_id: currentEmployee.id,
       });
 
       if (result.error) throw result.error;
@@ -64,8 +72,18 @@ export function useRemoveStock() {
     } catch (error: any) {
       // Revertir si hay error
       updateProductSync(productId, originalProduct);
+      const errorMessage = error?.message || "Error desconocido";
+      const isAccessDenied =
+        String(errorMessage).includes("ACCESS_DENIED_EMPLOYEE_ROLE_STOCK_OUT") ||
+        String(errorMessage).includes("ACCESS_DENIED");
+
+      if (isAccessDenied) {
+        toast.error("No tienes permisos para quitar stock");
+        return { success: false, error };
+      }
+
       toast.error(
-        "Error al quitar stock: " + (error.message || "Error desconocido"),
+        "Error al quitar stock: " + errorMessage,
       );
       return { success: false, error };
     } finally {

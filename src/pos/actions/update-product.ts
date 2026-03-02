@@ -4,6 +4,7 @@ import { createServer } from "@/lib/supabase/server";
 
 interface UpdateProductProps {
   store_id: string;
+  employee_id: string;
   image_file: File | null;
   id: string;
   name: string;
@@ -19,6 +20,7 @@ interface UpdateProductProps {
 const defaultValues: UpdateProductProps = {
   image_file: null,
   store_id: "",
+  employee_id: "",
   id: "",
   name: "",
   barcode: undefined,
@@ -36,8 +38,9 @@ export const updateProductAction = async (
   const supabase = await createServer();
 
   const { error: updateProductError, data: updateProductData } =
-    await supabase.rpc("edit_product", {
+    await supabase.rpc("set_product_data", {
       p_product_id: product.id,
+      p_employee_id: product.employee_id,
       p_name: product.name,
       p_sku: product.sku || null,
       p_price: product.price,
@@ -161,15 +164,18 @@ export const removeImageProductAction = async ({
 export const toggleProductStatus = async ({
   is_active,
   product_id,
+  employee_id,
 }: {
   product_id: string;
   is_active: boolean;
+  employee_id: string;
 }) => {
   const supabase = await createServer();
 
-  const { error, data } = await supabase.rpc("toggle_product_status", {
+  const { error, data } = await supabase.rpc("set_product_active_status", {
     p_product_id: product_id,
     p_active: !is_active,
+    p_employee_id: employee_id,
   });
 
   return {
@@ -182,9 +188,10 @@ interface AddStockProps {
   product_id: string;
   store_id: string;
   qty: number;
-  cost: number;
+  cost: number | null;
   has_expiration: boolean;
   expiration_date?: string | null;
+  employee_id: string;
 }
 
 export const addStockAction = async ({
@@ -194,6 +201,7 @@ export const addStockAction = async ({
   cost,
   has_expiration,
   expiration_date,
+  employee_id,
 }: AddStockProps) => {
   const supabase = await createServer();
 
@@ -211,19 +219,23 @@ export const addStockAction = async ({
 
   try {
     const { error, data } = has_expiration
-      ? await supabase.rpc("add_stock_with_expiration", {
-          p_store: store_id,
-          p_product: product_id,
+      ? await supabase.rpc("create_product_stock_in_with_expiration", {
+          p_store_id: store_id,
+          p_product_id: product_id,
           p_qty: qty,
           p_expiration_date: expiration_date,
           p_cost: cost,
+          p_employee_id: employee_id,
         })
-      : await supabase.rpc("add_stock", {
-          p_store: store_id,
-          p_product: product_id,
+      : await supabase.rpc("create_product_stock_in", {
+          p_store_id: store_id,
+          p_product_id: product_id,
           p_qty: qty,
           p_cost: cost,
+          p_employee_id: employee_id,
         });
+
+    console.log(error, data);
 
     if (error) {
       return { error, data: null };
@@ -244,6 +256,7 @@ interface RemoveStockProductProps {
   qty: number;
   reason: string;
   batch_id?: string;
+  employee_id: string;
 }
 
 export const removeStockProductAction = async ({
@@ -252,21 +265,24 @@ export const removeStockProductAction = async ({
   store_id,
   qty,
   reason,
+  employee_id,
 }: RemoveStockProductProps) => {
   const supabase = await createServer();
   try {
     const { data, error } = batch_id
-      ? await supabase.rpc("remove_stock_with_exp", {
+      ? await supabase.rpc("create_product_stock_out_from_batch", {
           p_store_id: store_id,
           p_batch_id: batch_id,
           p_qty: Number(qty),
           p_reason: reason,
+          p_employee_id: employee_id,
         })
-      : await supabase.rpc("remove_stock", {
-          p_store: store_id,
-          p_product: product_id,
+      : await supabase.rpc("create_product_stock_out", {
+          p_store_id: store_id,
+          p_product_id: product_id,
           p_qty: qty,
           p_reason: reason,
+          p_employee_id: employee_id,
         });
 
     if (error) {

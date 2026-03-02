@@ -51,7 +51,7 @@ export function SidebarContextHeader({
 
   if (config.type === "switch") {
     return (
-      <div className="w-ful px-2 h-full flex justify-center items-center gap-3 cursor-pointer hover:bg-sidebar-accent/50 transition-colors">
+      <div className="w-ful px-2 h-full flex justify-center items-center gap-3 transition-colors">
         <div
           className={cn(
             "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
@@ -80,7 +80,7 @@ export function SidebarContextHeader({
             {activeStore?.name || "Selecciona tu negocio"}
           </div>
           <div className="text-xs text-muted-foreground truncate">
-            {currentEmployee?.full_name || "Empleado"}
+            {currentEmployee?.full_name || "Empleado"} ({currentEmployee?.role})
           </div>
         </div>
       </div>

@@ -8,7 +8,7 @@ export async function acceptEmployeeInvitationAction(
 ): Promise<{ data: any | null; error: PostgrestError | null }> {
   const supabase = await createServer();
   try {
-    const { data, error } = await supabase.rpc("accept_invitation", {
+    const { data, error } = await supabase.rpc("accept_employee_invitation", {
       p_employee_id: employeeId,
     });
 

@@ -1,36 +1,61 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { useCreateEmployee } from "@/pos/hooks/use-create-employee";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 interface CreateEmployeeModalProps {
   storeId: string;
   children: React.ReactNode;
 }
 
-export function CreateEmployeeModal({ storeId, children }: CreateEmployeeModalProps) {
+export function CreateEmployeeModal({
+  storeId,
+  children,
+}: CreateEmployeeModalProps) {
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "cashier">("cashier");
   const [userPin, setUserPin] = useState("");
   const [fixedMode, setFixedMode] = useState<"first" | "last">("first");
+  const { currentEmployee } = usePOSSession();
   const [fixedDigits, setFixedDigits] = useState("");
 
-  const { createEmployee, isPending } = useCreateEmployee(storeId);
+  const { createEmployee, isPending } = useCreateEmployee();
   const params = useParams();
-  const lang = Array.isArray(params?.lang) ? params?.lang[0] : (params?.lang as string) || "es";
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string) || "es";
 
   const displayPin = useMemo(() => {
     if (!fixedDigits) return userPin;
-    return fixedMode === "first" ? `${fixedDigits}${userPin}` : `${userPin}${fixedDigits}`;
+    return fixedMode === "first"
+      ? `${fixedDigits}${userPin}`
+      : `${userPin}${fixedDigits}`;
   }, [fixedDigits, fixedMode, userPin]);
 
   const fixedIndices = useMemo(() => {
@@ -38,10 +63,12 @@ export function CreateEmployeeModal({ storeId, children }: CreateEmployeeModalPr
   }, [fixedMode]);
 
   const isValid = useMemo(() => {
-    return fullName.trim().length >= 2 &&
+    return (
+      fullName.trim().length >= 2 &&
       /\S+@\S+\.\S+/.test(email) &&
       userPin.length === 4 &&
-      fixedDigits.length === 2;
+      fixedDigits.length === 2
+    );
   }, [fullName, email, userPin, fixedDigits]);
 
   const regenerateFixedDigits = () => {
@@ -76,6 +103,7 @@ export function CreateEmployeeModal({ storeId, children }: CreateEmployeeModalPr
         role,
         pin: displayPin,
         lang,
+        employee_id: currentEmployee?.id!,
       });
       if (result?.inviteError) {
         toast.warning("Empleado creado", {
@@ -128,7 +156,10 @@ export function CreateEmployeeModal({ storeId, children }: CreateEmployeeModalPr
 
           <div className="space-y-2">
             <div className="text-sm text-muted-foreground">Rol</div>
-            <Select value={role} onValueChange={(value) => setRole(value as "admin" | "cashier")}>
+            <Select
+              value={role}
+              onValueChange={(value) => setRole(value as "admin" | "cashier")}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Selecciona un rol" />
               </SelectTrigger>

@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useProductsStore } from "./use-products";
 import { toggleProductStatus } from "../actions/update-product";
 import { toast } from "sonner";
+import { usePOSSession } from "./use-pos-session";
 
 export function useToggleProductStatus() {
   const [isPending, setIsPending] = useState(false);
+  const { currentEmployee } = usePOSSession();
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
@@ -18,6 +20,10 @@ export function useToggleProductStatus() {
       .getState()
       .allProducts.find((p) => p.id === productId);
     if (!originalProduct) return;
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
 
     const isActive = currentStatus === "active";
     const newStatus = isActive ? "inactive" : "active";
@@ -28,6 +34,7 @@ export function useToggleProductStatus() {
       const { error } = await toggleProductStatus({
         product_id: productId,
         is_active: isActive,
+        employee_id: currentEmployee.id,
       });
 
       if (error) throw error;

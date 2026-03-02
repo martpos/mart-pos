@@ -26,6 +26,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useCreateCashRegister } from "@/pos/hooks/use-create-cash-register";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export function HeaderNavCashRegister() {
   const [openCreate, setOpenCreate] = useState(false);
@@ -35,6 +36,7 @@ export function HeaderNavCashRegister() {
   const storeId = useStore((state) => state.activeStore?.id);
   const queryClient = useQueryClient();
   const { createRegister } = useCreateCashRegister();
+  const { currentEmployee } = usePOSSession();
 
   const handleCreate = async () => {
     if (!storeId) return;
@@ -50,19 +52,27 @@ export function HeaderNavCashRegister() {
     const prev =
       (queryClient.getQueryData(["cash-registers", storeId]) as any[]) || [];
     const tempId = `temp-${Date.now()}`;
-    queryClient.setQueryData(["cash-registers", storeId], [
-      {
-        id: tempId,
-        store_id: storeId,
-        name: trimmedName,
-        is_active: true,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      ...prev,
-    ]);
+    queryClient.setQueryData(
+      ["cash-registers", storeId],
+      [
+        {
+          id: tempId,
+          store_id: storeId,
+          name: trimmedName,
+          is_active: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        ...prev,
+      ],
+    );
     setIsSaving(true);
-    const { error } = await createRegister(storeId, trimmedName, pin);
+    const { error } = await createRegister(
+      storeId,
+      trimmedName,
+      pin,
+      currentEmployee?.id!,
+    );
     setIsSaving(false);
     if (error) {
       queryClient.setQueryData(["cash-registers", storeId], prev);

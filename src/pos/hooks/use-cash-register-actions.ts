@@ -5,16 +5,36 @@ import { changeCashRegisterPinAction } from "@/pos/actions/change-cash-register-
 import { toggleCashRegisterStatusAction } from "@/pos/actions/toggle-cash-register-status";
 
 export function useCashRegisterActions() {
-  const editName = async (cashRegisterId: string, name: string) => {
-    return await editCashRegisterAction(cashRegisterId, name);
+  const editName = async (
+    cashRegisterId: string,
+    name: string,
+    employeeId: string,
+  ) => {
+    return await editCashRegisterAction(cashRegisterId, name, employeeId);
   };
 
-  const changePin = async (cashRegisterId: string, newPin: string) => {
-    return await changeCashRegisterPinAction(cashRegisterId, newPin);
+  const changePin = async (
+    cashRegisterId: string,
+    newPin: string,
+    employee_id: string,
+  ) => {
+    return await changeCashRegisterPinAction(
+      cashRegisterId,
+      newPin,
+      employee_id,
+    );
   };
 
-  const toggleStatus = async (cashRegisterId: string, active: boolean) => {
-    return await toggleCashRegisterStatusAction(cashRegisterId, active);
+  const toggleStatus = async (
+    cashRegisterId: string,
+    active: boolean,
+    employee_id: string,
+  ) => {
+    return await toggleCashRegisterStatusAction(
+      cashRegisterId,
+      active,
+      employee_id,
+    );
   };
 
   return { editName, changePin, toggleStatus };

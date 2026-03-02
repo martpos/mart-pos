@@ -11,6 +11,8 @@ import {
   IconPower,
   IconLock,
   IconLockOpen,
+  IconTrash,
+  IconKey,
 } from "@tabler/icons-react";
 import React, { useState } from "react";
 import { useEmployees } from "@/pos/hooks/use-employees";
@@ -20,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CreateEmployeeModal } from "./_components/create-employee-modal";
 import { useResendEmployeeInvitation } from "@/pos/hooks/use-resend-employee-invitation";
 import { useParams } from "next/navigation";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +39,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { toast } from "sonner";
 
 export interface Employee {
@@ -58,8 +66,15 @@ export interface Employee {
 export default function EmployeesPage() {
   const storeId = useStore((state) => state.activeStore?.id);
   const { data: employees, isLoading } = useEmployees(storeId);
-  const { toggleStatus, updateData, updateRole } = useEmployeeActions();
+  const {
+    toggleStatus,
+    updateData,
+    updateRole,
+    deletePendingInvitation,
+    changeEmployeePin,
+  } = useEmployeeActions();
   const resendInvitation = useResendEmployeeInvitation();
+  const { currentEmployee } = usePOSSession();
   const params = useParams();
   const lang = Array.isArray(params?.lang) ? params?.lang[0] : (params?.lang as string) || "es";
   const queryClient = useQueryClient();
@@ -67,12 +82,23 @@ export default function EmployeesPage() {
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [roleEmployee, setRoleEmployee] = useState<Employee | null>(null);
   const [toggleEmployee, setToggleEmployee] = useState<Employee | null>(null);
+  const [pendingDeletionEmployee, setPendingDeletionEmployee] =
+    useState<Employee | null>(null);
+  const [pinEmployee, setPinEmployee] = useState<Employee | null>(null);
   const [nameValue, setNameValue] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
   const [secondPhoneValue, setSecondPhoneValue] = useState("");
   const [requiresPin, setRequiresPin] = useState(false);
   const [roleValue, setRoleValue] = useState("cashier");
+  const [pinValue, setPinValue] = useState("");
+  const [fixedPinDigits, setFixedPinDigits] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  const regenerateFixedPinDigits = () => {
+    const a = Math.floor(Math.random() * 10);
+    const b = Math.floor(Math.random() * 10);
+    setFixedPinDigits(`${a}${b}`);
+  };
 
   const getEmployeesCache = () => {
     if (!storeId) return [];
@@ -94,6 +120,10 @@ export default function EmployeesPage() {
 
   const handleEditEmployee = async () => {
     if (!editingEmployee) return;
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     const trimmedName = nameValue.trim();
     if (!trimmedName) {
       toast.error("El nombre es requerido");
@@ -120,6 +150,7 @@ export default function EmployeesPage() {
       phone: phoneValue,
       secondPhone: secondPhoneValue,
       requiresPin,
+      actorEmployeeId: currentEmployee.id,
     });
     setIsSaving(false);
     if (error) {
@@ -134,6 +165,10 @@ export default function EmployeesPage() {
 
   const handleChangeRole = async () => {
     if (!roleEmployee) return;
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     const prev = getEmployeesCache();
     setEmployeesCache(
       prev.map((e) =>
@@ -141,7 +176,11 @@ export default function EmployeesPage() {
       ),
     );
     setIsSaving(true);
-    const { error } = await updateRole(roleEmployee.id, roleValue);
+    const { error } = await updateRole(
+      roleEmployee.id,
+      roleValue,
+      currentEmployee.id,
+    );
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
@@ -154,14 +193,19 @@ export default function EmployeesPage() {
   };
 
   const handleToggleEmployee = async (emp: Employee) => {
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     const prev = getEmployeesCache();
+    const nextActive = !emp.is_active;
     setEmployeesCache(
       prev.map((e) =>
-        e.id === emp.id ? { ...e, is_active: !e.is_active } : e,
+        e.id === emp.id ? { ...e, is_active: nextActive } : e,
       ),
     );
     setIsSaving(true);
-    const { error } = await toggleStatus(emp.id);
+    const { error } = await toggleStatus(emp.id, nextActive, currentEmployee.id);
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
@@ -190,6 +234,63 @@ export default function EmployeesPage() {
     }
   };
 
+  const handleDeletePendingInvitationEmployee = async (emp: Employee) => {
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
+
+    const prev = getEmployeesCache();
+    setEmployeesCache(prev.filter((e) => e.id !== emp.id));
+    setIsSaving(true);
+    const { error } = await deletePendingInvitation(emp.id, currentEmployee.id);
+    setIsSaving(false);
+    if (error) {
+      setEmployeesCache(prev);
+      toast.error(error.message || "No se pudo eliminar la invitación");
+      return;
+    }
+
+    toast.success("Invitación eliminada");
+    setPendingDeletionEmployee(null);
+    refreshEmployees();
+  };
+
+  const handleChangeEmployeePin = async () => {
+    if (!pinEmployee) return;
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
+    if (!/^\d{4}$/.test(pinValue)) {
+      toast.error("El PIN debe completar 6 dígitos");
+      return;
+    }
+    if (!/^\d{2}$/.test(fixedPinDigits)) {
+      toast.error("No se pudo generar el prefijo del PIN");
+      return;
+    }
+    const fullPin = `${fixedPinDigits}${pinValue}`;
+
+    setIsSaving(true);
+    const { error } = await changeEmployeePin(
+      pinEmployee.id,
+      fullPin,
+      currentEmployee.id,
+    );
+    setIsSaving(false);
+    if (error) {
+      toast.error(error.message || "No se pudo cambiar el PIN");
+      return;
+    }
+
+    toast.success("PIN actualizado");
+    setPinEmployee(null);
+    setPinValue("");
+    setFixedPinDigits("");
+    refreshEmployees();
+  };
+
   if (isLoading || !employees) {
     return (
       <div className="p-4">
@@ -202,6 +303,8 @@ export default function EmployeesPage() {
     (employee) => employee.is_active && !employee.is_fired,
   ).length;
   const isPosLockEnabled = activeEmployeesCount > 1;
+  const actorRole = String(currentEmployee?.role || "").toLowerCase();
+  const canManageEmployees = actorRole === "owner" || actorRole === "admin";
 
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
@@ -298,6 +401,7 @@ export default function EmployeesPage() {
               setSecondPhoneValue(item.second_phone_number || "");
               setRequiresPin(!!item.requieres_pin_cash_register);
             },
+            hidden: (item) => item.invitation_status === "pending",
           },
           {
             label: () => "Reenviar invitación",
@@ -308,13 +412,39 @@ export default function EmployeesPage() {
             hidden: (item) => item.invitation_status !== "pending",
           },
           {
+            label: () => "Eliminar invitación",
+            icon: () => <IconTrash className="size-4" />,
+            variant: () => "destructive",
+            onClick: (item) => {
+              setPendingDeletionEmployee(item);
+            },
+            hidden: (item) =>
+              item.invitation_status !== "pending" ||
+              !canManageEmployees,
+          },
+          {
             label: () => "Cambiar rol",
             icon: () => <IconUserCog className="size-4" />,
             onClick: (item) => {
               setRoleEmployee(item);
               setRoleValue(item.role);
             },
-            hidden: (item) => item.role === "owner",
+            hidden: (item) =>
+              item.role === "owner" || item.invitation_status === "pending",
+          },
+          {
+            label: () => "Cambiar PIN",
+            icon: () => <IconKey className="size-4" />,
+            onClick: (item) => {
+              setPinEmployee(item);
+              setPinValue("");
+              regenerateFixedPinDigits();
+            },
+            hidden: (item) =>
+              item.invitation_status !== "accepted" ||
+              !item.is_active ||
+              !!item.is_fired ||
+              !canManageEmployees,
           },
           {
             label: (item) => (item.is_active ? "Desactivar" : "Activar"),
@@ -327,7 +457,8 @@ export default function EmployeesPage() {
                 handleToggleEmployee(item);
               }
             },
-            hidden: (item) => item.role === "owner",
+            hidden: (item) =>
+              item.role === "owner" || item.invitation_status === "pending",
           },
         ]}
         detailGroups={[
@@ -497,6 +628,108 @@ export default function EmployeesPage() {
                 disabled={isSaving}
               >
                 {isSaving ? "Desactivando..." : "Desactivar"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!pinEmployee}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPinEmployee(null);
+            setPinValue("");
+            setFixedPinDigits("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cambiar PIN</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Nuevo PIN para {pinEmployee?.full_name}
+            </p>
+            <InputOTP
+              maxLength={6}
+              value={`${fixedPinDigits}${pinValue}`}
+              onChange={(value) => {
+                const cleaned = value.replace(/\D/g, "");
+                setPinValue(cleaned.slice(2, 6));
+              }}
+            >
+              <InputOTPGroup>
+                <InputOTPSlot
+                  index={0}
+                  className="bg-muted/60 text-muted-foreground border-muted-foreground/30 font-medium"
+                />
+                <InputOTPSlot
+                  index={1}
+                  className="bg-muted/60 text-muted-foreground border-muted-foreground/30 font-medium"
+                />
+                <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
+            <p className="text-xs text-muted-foreground">
+              Los primeros 2 dígitos son predefinidos.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setPinEmployee(null);
+                  setPinValue("");
+                  setFixedPinDigits("");
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleChangeEmployeePin}
+                disabled={isSaving || pinValue.length !== 4}
+              >
+                {isSaving ? "Guardando..." : "Guardar"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!pendingDeletionEmployee}
+        onOpenChange={(open) => !open && setPendingDeletionEmployee(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Eliminar invitación pendiente</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm text-muted-foreground">
+            <p>
+              ¿Eliminar la invitación pendiente de{" "}
+              {pendingDeletionEmployee?.full_name}?
+            </p>
+            <p>Esta acción no se puede deshacer.</p>
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setPendingDeletionEmployee(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() =>
+                  pendingDeletionEmployee &&
+                  handleDeletePendingInvitationEmployee(pendingDeletionEmployee)
+                }
+                disabled={isSaving}
+              >
+                {isSaving ? "Eliminando..." : "Eliminar"}
               </Button>
             </div>
           </div>

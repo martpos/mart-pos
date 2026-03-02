@@ -14,6 +14,7 @@ interface CreateProductProps {
   barcode?: string;
   tax?: number;
   has_expiration?: boolean;
+  employee_id: string;
 }
 
 const defaultValues: CreateProductProps = {
@@ -28,6 +29,7 @@ const defaultValues: CreateProductProps = {
   price3: 0,
   sku: undefined,
   tax: 0,
+  employee_id: "",
 };
 
 export const createProductAction = async (
@@ -36,18 +38,20 @@ export const createProductAction = async (
   const supabase = await createServer();
 
   const { data: newProducts, error: newProductError } = await supabase.rpc(
-    "create_product",
+    "create_product_secure",
     {
-      p_store_id: product.store_id,
+      p_barcode: product.barcode,
+      p_category_id: null,
+      p_cost_price: product.cost_price,
+      p_employee_id: product.employee_id,
+      p_has_expiration: product.has_expiration,
       p_name: product.name,
-      p_sku: product.sku,
       p_price: product.price,
       p_secondary_price: product.price2,
-      p_tertiary_price: product.price3,
-      p_cost_price: product.cost_price,
+      p_sku: product.sku,
+      p_store_id: product.store_id,
       p_tax: product.tax,
-      p_barcode: product.barcode,
-      p_has_expiration: product.has_expiration,
+      p_tertiary_price: product.price3,
     },
   );
 

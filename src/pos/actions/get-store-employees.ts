@@ -15,6 +15,8 @@ export const getStoreEmployeesAction = cache(
         p_store_id: storeId,
       });
 
+      console.log(data);
+
       return { error, data: data || [] };
     } catch (error: any) {
       return { error, data: null };

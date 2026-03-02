@@ -12,6 +12,7 @@ export interface PendingStockUpdate {
   id: string;
   productId: string;
   storeId: string;
+  employeeId: string;
   qty: number;
   cost: number;
   expirationDate: string | null;
@@ -48,6 +49,7 @@ export const usePOSStockSync = create<POSStockSyncState>()(
           status: "pending",
           createdAt: new Date().toISOString(),
           error: null,
+          employeeId: input.employeeId,
         };
         set((state) => ({ pending: [next, ...state.pending].slice(0, 200) }));
         return id;
@@ -74,6 +76,14 @@ export const usePOSStockSync = create<POSStockSyncState>()(
 
         for (const item of list) {
           try {
+            if (!item.employeeId) {
+              get().updatePending(item.id, {
+                status: "failed",
+                error: "missing_employee_id",
+              });
+              continue;
+            }
+
             if (typeof navigator !== "undefined" && !navigator.onLine) {
               get().updatePending(item.id, { status: "pending" });
               continue;
@@ -86,6 +96,7 @@ export const usePOSStockSync = create<POSStockSyncState>()(
               cost: item.cost,
               has_expiration: !!item.expirationDate,
               expiration_date: item.expirationDate,
+              employee_id: item.employeeId,
             });
 
             if (result.error) throw result.error;

@@ -27,9 +27,9 @@ import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
 import { formatMoneyDisplay } from "@/lib/money";
 import { CurrencyField } from "@/pos/components/currency-field";
 import { useCreateProduct } from "@/pos/hooks/use-create-product";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -59,6 +59,7 @@ export default function ProductSheet({
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
+  const { currentEmployee } = usePOSSession();
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -161,7 +162,13 @@ export default function ProductSheet({
     setLoading(true);
     onClose();
 
-    const result = await createProduct(values, imageFile);
+    const result = await createProduct(
+      {
+        ...values,
+        employee_id: currentEmployee?.id,
+      },
+      imageFile,
+    );
 
     if (result?.success) {
       setImageFile(null);

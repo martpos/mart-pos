@@ -14,6 +14,7 @@ interface CreateInvitationEmployeeArgs {
   internalId: string;
   pinHash: string;
   lang: string;
+  employee_id: string;
 }
 
 export async function createInvitationEmployeeAction(
@@ -37,6 +38,7 @@ export async function createInvitationEmployeeAction(
       p_role: args.role,
       p_internal_id: args.internalId,
       p_pin_hash: args.pinHash,
+      p_employee_id: args.employee_id,
     });
 
     if (error || !data) {
@@ -53,10 +55,7 @@ export async function createInvitationEmployeeAction(
     );
 
     // 2. Si el error es que el usuario ya existe:
-    if (
-      inviteError &&
-      inviteError.message.toLowerCase().includes("already")
-    ) {
+    if (inviteError && inviteError.message.toLowerCase().includes("already")) {
       const { data: linkData, error: linkError } =
         await service.auth.admin.generateLink({
           type: "magiclink",
