@@ -1,39 +1,127 @@
-# MART‑POS
+# MartPOS
 
-Modern point‑of‑sale system built with Next.js, designed for multi‑language support and seamless payment processing.
+Private SaaS point-of-sale platform built with Next.js App Router.
 
-## Description
+## Private Repository Notice
 
-MART‑POS is a comprehensive POS solution featuring
+This repository is proprietary and confidential property of MartPOS.
+Unauthorized use, distribution, or disclosure is prohibited.
 
-- **Multi‑language support** (English, Spanish, Colombian Spanish)
-- **Responsive design** with Tailwind CSS
-- **SEO‑optimized** with dynamic sitemaps
-- **Payment integration** with Stripe
-- **Blog system** for content marketing
-- **Legal compliance** pages (privacy, terms, cookies)
+## Tech Stack
 
-## Features
+- Next.js 16 (App Router)
+- React 19
+- TypeScript (strict mode)
+- Tailwind CSS 4
+- Supabase (auth, database, RPC)
+- Stripe (billing/payments)
+- TanStack Query
+- pnpm
 
-### Core Functionality
+## Main Capabilities
 
-- 🚀 **Next.js 14** with App Router for optimal performance
-- 🎨 **Modern UI** with Tailwind CSS and Geist typography
-- 🌍 **Internationalization** (en, es, es-CO)
-- 💳 **Payment processing** with Stripe integration
-- 📝 **Content management** with blog functionality
-- 🔒 **Legal pages** (privacy policy, terms, cookies)
+- Store and employee management
+- POS sessions and cash register operations
+- Product/catalog management with stock movements
+- Role-based operational actions via Supabase RPC
+- Localized UI/content (`en`, `es`, `es-CO`)
+- Billing flows and legal content pages
 
-### Technical Stack
+## Project Structure
 
-- **Framework**: Next.js 14 (App Router)
-- **Styling**: Tailwind CSS + Geist font
-- **State Management**: React Context + SWR
-- **SEO**: Dynamic sitemap generation
-- **Deployment**: Vercel optimized
+```text
+src/app/                     # App Router routes and layouts
+src/app/[lang]/              # Localized routes
+src/components/              # Shared UI/components
+src/pos/                     # POS domain modules (actions, hooks, lib, types)
+src/lib/                     # Shared utilities
+src/hooks/                   # Generic app hooks
+src/providers/               # App providers
+src/locales/                 # i18n resources
+blog/                        # MDX blog content
+legal/                       # Legal MDX content
+public/                      # Static assets
+```
 
-### Localization
+## Requirements
 
-- **Multi‑regional support** for global markets
-- **Colombian specific features** (DIAN electronic invoicing)
-- **Currency and tax** handling per region
+- Node.js `20` (see `.nvmrc`)
+- pnpm `9+`
+
+## Local Setup
+
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
+
+App runs at `http://localhost:3000`.
+
+## Environment Variables
+
+Define these in `.env.local` (or Vercel project envs):
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `MARTPOS_INVITE_SECRET`
+- `NEXT_PUBLIC_POS_EMPLOYEE_SESSION_SECRET`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_SECRET_TEST_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+
+Never commit real secrets.
+
+## Scripts
+
+- `pnpm dev` - Start local development server
+- `pnpm lint` - Run ESLint
+- `pnpm typecheck` - Run TypeScript checks (`tsc --noEmit`)
+- `pnpm build` - Build for production
+- `pnpm start` - Run production build locally
+
+## CI
+
+GitHub Actions workflow: [ci.yml](.github/workflows/ci.yml)
+
+Runs on `main` and `develop` (push and PR):
+
+1. Install (`pnpm install --frozen-lockfile`)
+2. Lint
+3. Typecheck
+4. Build
+
+Concurrency is enabled to cancel stale runs.
+
+## Deployment
+
+Deployment is handled by Vercel via Git integration.
+
+- Push/merge to `main` triggers production deployment
+- Pull requests trigger preview deployments (if configured in Vercel)
+
+No separate deploy workflow is required in GitHub Actions.
+
+## Contribution Workflow (Internal)
+
+1. Create a branch from `develop` or `main` (team convention).
+2. Implement changes.
+3. Run:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+4. Open PR with summary and relevant screenshots for UI changes.
+
+See also:
+
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [SECURITY.md](SECURITY.md)
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- [LICENSE](LICENSE)
