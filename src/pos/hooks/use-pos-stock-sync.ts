@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { del, get, set as idbSet } from "idb-keyval";
 import { v4 as uuidv4 } from "uuid";
-import { addStockAction } from "@/pos/actions/update-product";
+import { addStockAction } from "@/pos/actions/product/update-product";
 
 export type StockSyncStatus = "pending" | "failed" | "synced";
 

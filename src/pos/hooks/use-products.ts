@@ -3,7 +3,7 @@
 import { del, get, set as idbSet } from "idb-keyval";
 import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
-import { getProductsAction } from "../actions/get-products";
+import { getProductsAction } from "../actions/product/get-products";
 import { useStore } from "./use-stores";
 
 export interface Product {

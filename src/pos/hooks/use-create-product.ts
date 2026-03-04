@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useProductsStore, Product } from "./use-products";
 import { useStore } from "./use-stores";
-import { createProductAction } from "../actions/create-product";
+import { createProductAction } from "../actions/product/create-product";
 import { usePOSSession } from "./use-pos-session";
 
 export function useCreateProduct() {

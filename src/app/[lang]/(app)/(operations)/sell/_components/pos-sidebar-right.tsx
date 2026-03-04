@@ -626,7 +626,7 @@ export function SidebarRight({
 
           <div className="flex flex-wrap gap-2">
             <Input
-              className="min-w-[220px] flex-1"
+              className="min-w-55 flex-1"
               placeholder="Buscar por Invoice ID"
               value={invoiceFilter}
               onChange={(e) => setInvoiceFilter(e.target.value)}
@@ -1292,7 +1292,7 @@ export function SidebarRight({
                       </Button>
                     ))}
                 </div>
-                <div className="min-h-[16px] text-xs text-muted-foreground">
+                <div className="min-h-4 text-xs text-muted-foreground">
                   {received !== null && received < totalValue
                     ? "Monto insuficiente"
                     : "\u00A0"}

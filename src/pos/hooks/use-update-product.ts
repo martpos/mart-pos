@@ -5,7 +5,7 @@ import { useProductsStore, Product } from "./use-products";
 import {
   updateProductAction,
   removeImageProductAction,
-} from "../actions/update-product";
+} from "../actions/product/update-product";
 import { usePOSSession } from "./use-pos-session";
 
 export function useUpdateProduct() {

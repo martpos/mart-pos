@@ -5,7 +5,7 @@ import { useProductsStore, Product } from "./use-products";
 import {
   removeStockProductAction,
   getBatchesWithStockProduct,
-} from "../actions/update-product";
+} from "../actions/product/update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
 

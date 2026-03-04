@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useProductsStore } from "./use-products";
-import { toggleProductStatus } from "../actions/update-product";
+import { toggleProductStatus } from "../actions/product/update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
 

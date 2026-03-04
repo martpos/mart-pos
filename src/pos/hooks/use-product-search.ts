@@ -2,7 +2,7 @@
 
 import { useProductsStore, Product } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
-import { searchProductsPOSAction } from "../actions/search-products-pos";
+import { searchProductsPOSAction } from "../actions/product/search-products-pos";
 
 export function useProductSearch() {
   const { allProducts, upsertProduct } = useProductsStore();

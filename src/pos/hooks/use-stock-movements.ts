@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getStockMovementsAction,
   StockMovements,
-} from "@/pos/actions/get-stock-movements";
+} from "@/pos/actions/product/get-stock-movements";
 
 interface UseStockMovementsProps {
   storeId: string;
