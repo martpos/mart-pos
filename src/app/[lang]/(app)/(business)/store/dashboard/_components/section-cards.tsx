@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { getDashboardSummary } from "@/pos/actions/get-dashboard-summary";
 import { useDashboard } from "@/pos/hooks/use-dashboard";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useStore } from "@/pos/hooks/use-stores";
 import {
   IconAlertCircle,
@@ -23,6 +24,7 @@ import { useEffect, useState } from "react";
 
 export function SectionCards() {
   const { activeStore, _hasHydrated, isLoaded, fetchStores } = useStore();
+  const { currentEmployee } = usePOSSession();
   const { summaries, setSummary } = useDashboard();
 
   const cachedData = activeStore?.id ? summaries[activeStore.id] : null;
@@ -35,7 +37,10 @@ export function SectionCards() {
       if (!cachedData) setIsLoading(true);
 
       try {
-        const summary = await getDashboardSummary(activeStore.id);
+        const summary = await getDashboardSummary(
+          activeStore.id,
+          currentEmployee?.id ?? null,
+        );
 
         if (
           summary.error &&
@@ -57,7 +62,7 @@ export function SectionCards() {
 
     loadStats();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStore?.id, _hasHydrated, isLoaded]);
+  }, [activeStore?.id, currentEmployee?.id, _hasHydrated, isLoaded]);
 
   if (!isLoaded || (isLoading && !cachedData) || !_hasHydrated) {
     return <SectionCardsSkeleton />;

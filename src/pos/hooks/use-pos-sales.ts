@@ -135,9 +135,18 @@ export const usePOSSales = create<POSSalesState>()(
             return;
           }
 
+          if (!target.employeeId) {
+            updateSale(target.id, {
+              status: "failed",
+              error: "employee_missing",
+            });
+            return;
+          }
+
           const { data, error } = await createSalePOSAction({
             storeId: target.storeId,
             sessionId,
+            employeeId: target.employeeId,
             items: target.items,
             method: target.method,
             amount: target.total,

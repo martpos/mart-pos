@@ -21,7 +21,7 @@ import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
-import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
+import { clearActiveStoreSessionAction } from "@/pos/actions/store/clear-active-store-session";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },

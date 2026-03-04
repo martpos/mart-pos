@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSalesHistoryAction } from "@/pos/actions/get-sales-history";
 import { create } from "zustand";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 interface SalesFilters {
   status: string;
@@ -35,17 +36,29 @@ export function useSalesHistory({
   employee_id,
   sale_id,
 }: UseSalesHistoryProps) {
+  const { currentEmployee } = usePOSSession();
   const offset = (page - 1) * limit;
+  const actorEmployeeId = currentEmployee?.id ?? null;
+  const effectiveEmployeeFilter = employee_id ?? null;
 
   return useQuery({
-    queryKey: ["sales-history", storeId, status, employee_id, sale_id, page],
+    queryKey: [
+      "sales-history",
+      storeId,
+      status,
+      effectiveEmployeeFilter,
+      actorEmployeeId,
+      sale_id,
+      page,
+    ],
     queryFn: async () => {
       if (!storeId) return [];
 
       const result = await getSalesHistoryAction({
         store_id: storeId,
         status,
-        employee_id,
+        employee_id: effectiveEmployeeFilter,
+        actor_employee_id: actorEmployeeId,
         sale_id,
         limit,
         offset,

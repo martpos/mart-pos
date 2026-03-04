@@ -3,22 +3,25 @@
 import { createServer } from "@/lib/supabase/server";
 import { cache } from "react";
 
-export const getDashboardSummary = cache(async (store_id: string) => {
-  const supabase = await createServer();
+export const getDashboardSummary = cache(
+  async (store_id: string, employee_id?: string | null) => {
+    const supabase = await createServer();
 
-  const { data, error } = await supabase.rpc("get_monthly_sales_comparison", {
-    p_store_id: store_id,
-  });
+    const { data, error } = await supabase.rpc("get_monthly_sales_comparison", {
+      p_store_id: store_id,
+      p_employee_id: employee_id ?? null,
+    });
 
-  if (error) {
+    if (error) {
+      return {
+        error,
+        data: null,
+      };
+    }
+
     return {
-      error,
-      data: null,
+      error: null,
+      data: data || [],
     };
-  }
-
-  return {
-    error: null,
-    data: data || [],
-  };
-});
+  },
+);

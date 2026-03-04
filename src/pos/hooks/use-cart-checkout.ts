@@ -10,6 +10,8 @@ export interface CartItem {
   name: string;
   sku: string;
   price: number;
+  original_price?: number;
+  cost?: number | null;
   tax: number;
   barcode: string;
   category: string;
@@ -99,6 +101,8 @@ export const useCartStore = create<CartState>()(
           const updatedItem = {
             ...existing,
             price: item.price,
+            original_price:
+              existing.original_price ?? item.original_price ?? item.price,
             tax: item.tax,
             on_hand: item.on_hand,
             last_updated: now,
@@ -138,7 +142,14 @@ export const useCartStore = create<CartState>()(
             return;
           }
 
-          updatedCart = [...cart, { ...item, last_updated: now }];
+          updatedCart = [
+            ...cart,
+            {
+              ...item,
+              original_price: item.original_price ?? item.price,
+              last_updated: now,
+            },
+          ];
         }
 
         set({

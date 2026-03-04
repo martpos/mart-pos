@@ -8,11 +8,13 @@ import { StoreLogoPicker } from "@/components/store-logo-picker";
 import { useStore } from "@/pos/hooks/use-stores";
 import { useStoreById } from "@/pos/hooks/use-store-by-id";
 import { useStoreSettingsActions } from "@/pos/hooks/use-store-settings-actions";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { toast } from "sonner";
 
 export default function Page() {
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
+  const { currentEmployee } = usePOSSession();
   const storeId = activeStore?.id;
   const { data: singleStore, isLoading } = useStoreById(storeId);
   const { editStore, updateLogo } = useStoreSettingsActions();
@@ -93,7 +95,7 @@ export default function Page() {
   };
 
   const handleSaveInfo = async () => {
-    if (!storeId || !singleStore) return;
+    if (!storeId || !singleStore || !currentEmployee?.id) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
       toast.error("El nombre es requerido");
@@ -111,10 +113,12 @@ export default function Page() {
 
     const { error } = await editStore({
       storeId,
+      employeeId: currentEmployee.id,
       name: trimmedName,
       address: address.trim(),
       phone: phone.trim(),
       logoUrl: singleStore.logo_url,
+      currencyCode: singleStore.currency_code ?? null,
     });
 
     setSavingInfo(false);

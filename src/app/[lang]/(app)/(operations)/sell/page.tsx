@@ -46,6 +46,8 @@ export default function POSPage() {
     name: product.name,
     sku: product.sku ?? "",
     price: selectedPrice,
+    original_price: selectedPrice,
+    cost: product.cost_price ?? null,
     tax: product.tax,
     barcode: product.barcode ?? "",
     category: product.category_name ?? "",

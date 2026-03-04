@@ -15,6 +15,7 @@ export interface CreateSaleItem {
 export async function createSalePOSAction({
   storeId,
   sessionId,
+  employeeId,
   items,
   method,
   amount,
@@ -26,6 +27,7 @@ export async function createSalePOSAction({
 }: {
   storeId: string;
   sessionId: string | null;
+  employeeId: string;
   items: CreateSaleItem[];
   method: "cash" | "card";
   amount: number;
@@ -38,7 +40,7 @@ export async function createSalePOSAction({
   const supabase = await createServer();
 
   try {
-    const { data, error } = await supabase.rpc("create_sale", {
+    const { data, error } = await supabase.rpc("create_sale_pos", {
       p_store_id: storeId,
       p_cash_session_id: sessionId,
       p_items: items,
@@ -49,6 +51,7 @@ export async function createSalePOSAction({
       p_sale_date: saleDate,
       p_is_offline: isOffline,
       p_change_amount: changeAmount,
+      p_employee_id: employeeId,
     });
 
     console.log(error);

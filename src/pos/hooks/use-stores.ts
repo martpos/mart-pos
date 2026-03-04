@@ -3,9 +3,9 @@
 import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
-import { getStoresAction } from "../actions/get-store";
-import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
-import { setActiveStoreSessionAction } from "@/pos/actions/set-active-store-session";
+import { getStoresAction } from "../actions/store/get-store";
+import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
+import { setActiveStoreSessionAction } from "@/pos/actions/store/set-active-store-session";
 
 export interface StoreData {
   id: string;

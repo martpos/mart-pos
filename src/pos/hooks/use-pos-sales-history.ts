@@ -25,6 +25,8 @@ export interface SaleHistoryItem {
     name: string;
     qty: number;
     unit_price: number;
+    original_unit_price?: number;
+    cost?: number | null;
     discount?: number;
     tax?: number;
     total?: number;
@@ -81,6 +83,18 @@ export function usePOSSalesHistory({
           name: i.name,
           qty: Number(i.quantity ?? i.qty ?? 0),
           unit_price: Number(i.unit_price ?? 0),
+          original_unit_price:
+            i.original_unit_price != null
+              ? Number(i.original_unit_price)
+              : undefined,
+          cost:
+            i.cost != null
+              ? Number(i.cost)
+              : i.unit_cost != null
+                ? Number(i.unit_cost)
+                : i.cost_price != null
+                  ? Number(i.cost_price)
+                  : null,
           discount: Number(i.discount ?? 0),
           tax: Number(i.tax ?? 0),
           total: Number(i.total ?? 0),
@@ -132,6 +146,8 @@ export function usePOSSalesHistory({
             name: i.name,
             qty: i.qty,
             unit_price: i.unit_price,
+            original_unit_price: i.original_unit_price,
+            cost: i.cost ?? null,
             discount: i.discount,
             tax: i.tax,
             total: i.unit_price * i.qty,
@@ -160,6 +176,8 @@ export function usePOSSalesHistory({
                 name: i.name,
                 qty: i.qty,
                 unit_price: i.unit_price,
+                original_unit_price: i.original_unit_price,
+                cost: i.cost ?? null,
                 discount: i.discount,
                 tax: i.tax,
                 total: i.unit_price * i.qty,

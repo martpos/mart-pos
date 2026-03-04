@@ -12,7 +12,5 @@ export const getStoresAction = cache(async () => {
       "id, name, logo_url, is_active, is_owner, name_employee, employee_id, employee_role, requieres_pin_cash_register",
     );
 
-  console.log(error);
-
   return { error, data: data || [] };
 });

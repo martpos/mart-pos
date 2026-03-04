@@ -27,6 +27,7 @@ interface GetSalesHistoryProps {
   endDate: string | null;
   status: string | null;
   employee_id?: string | null;
+  actor_employee_id?: string | null;
   sale_id?: string | null;
   limit: number;
   offset: number;
@@ -34,10 +35,13 @@ interface GetSalesHistoryProps {
 
 export const getSalesHistoryAction = cache(
   async ({
+    actor_employee_id,
     employee_id,
+    endDate,
     limit,
     offset,
     sale_id,
+    startDate,
     status,
     store_id,
   }: GetSalesHistoryProps): Promise<{
@@ -48,10 +52,11 @@ export const getSalesHistoryAction = cache(
 
     const rpcParams = {
       p_store_id: store_id,
-      p_start_date: null,
-      p_end_date: null,
+      p_start_date: startDate || null,
+      p_end_date: endDate || null,
       p_status: status === "all" ? null : status || null,
       p_employee_id: employee_id || null,
+      p_actor_employee_id: actor_employee_id || null,
       p_limit: limit,
       p_offset: offset,
       p_sale_id: sale_id || null,

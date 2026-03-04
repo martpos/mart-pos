@@ -70,6 +70,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export function SidebarRight({
   highlightId,
@@ -141,6 +142,7 @@ export function SidebarRight({
   const [received, setReceived] = useState<number | null>(null);
   const [openHistory, setOpenHistory] = useState(false);
   const [invoiceFilter, setInvoiceFilter] = useState("");
+  const { currentEmployee } = usePOSSession();
   const [openDetails, setOpenDetails] = useState(false);
   const [detailsSale, setDetailsSale] = useState<any | null>(null);
   const [statusAction, setStatusAction] = useState<
@@ -290,8 +292,8 @@ export function SidebarRight({
       cashRegisterId: selectedRegister.id,
       sessionId: resolvedSessionId,
       invoiceId,
-      employeeId: activeStore.employee_id ?? null,
-      employeeName: activeStore.name_employee ?? null,
+      employeeId: currentEmployee?.id ?? null,
+      employeeName: currentEmployee?.full_name ?? null,
       method,
       receiptType,
       items,

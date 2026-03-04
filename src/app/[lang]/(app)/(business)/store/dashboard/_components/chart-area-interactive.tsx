@@ -29,6 +29,7 @@ import { useStore } from "@/pos/hooks/use-stores";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardMetris } from "@/pos/actions/get-dasdboard-metris";
 import { useDashboard } from "@/pos/hooks/use-dashboard";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 const chartConfig = {
   total: {
@@ -40,6 +41,7 @@ const chartConfig = {
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile();
   const { activeStore, isLoaded, _hasHydrated, fetchStores } = useStore();
+  const { currentEmployee } = usePOSSession();
   const { trends, setTrend } = useDashboard();
 
   const [timeRange, setTimeRange] = React.useState("3m");
@@ -56,7 +58,11 @@ export function ChartAreaInteractive() {
       if (!cachedData) setIsLoading(true);
 
       try {
-        const result = await getDashboardMetris(activeStore.id, timeRange);
+        const result = await getDashboardMetris(
+          activeStore.id,
+          timeRange,
+          currentEmployee?.id ?? null,
+        );
 
         if (result.error) {
           if (result.error.message === "ACCESS_DENIED_NOT_IN_STORE") {
@@ -80,7 +86,7 @@ export function ChartAreaInteractive() {
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStore?.id, timeRange, isLoaded, _hasHydrated]);
+  }, [activeStore?.id, currentEmployee?.id, timeRange, isLoaded, _hasHydrated]);
 
   React.useEffect(() => {
     if (isMobile) setTimeRange("7d");

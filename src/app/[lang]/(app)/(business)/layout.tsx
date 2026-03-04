@@ -2,7 +2,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ReactNode } from "react";
 import { Metadata } from "next";
 import { POSSidebar } from "@/pos/components/pos-sidebar";
-import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
+import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
 
 export const metadata: Metadata = {

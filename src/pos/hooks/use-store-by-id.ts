@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getStoreByIdAction } from "@/pos/actions/get-store-by-id";
+import { getStoreByIdAction } from "@/pos/actions/store/get-store-by-id";
 
 export function useStoreById(storeId: string | undefined) {
   return useQuery({

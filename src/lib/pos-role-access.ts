@@ -36,9 +36,13 @@ export const ROLE_ROUTE_ACCESS: Record<string, RoleRouteAccess> = {
     secondaryUrls: [],
   },
   admin: {
-    panel: "/store/products",
+    panel: "/store/dashboard",
     topLevel: ["/sell", "/store", "/general-settings"],
-    storePaths: [...BASE_CASHIER_STORE_PATHS, "/store/sales-history"],
+    storePaths: [
+      ...BASE_CASHIER_STORE_PATHS,
+      "/store/dashboard",
+      "/store/sales-history",
+    ],
     secondaryUrls: ["/support/report-bug"],
   },
 };

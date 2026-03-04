@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import AppLayoutClient from "./_components/app-layout-client";
-import { getActiveStoreSessionAction } from "@/pos/actions/get-active-store-session";
+import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
 import { checkUserBusinessStatusAction } from "@/pos/actions/check-user-business-status";
 import { redirect } from "next/navigation";
 

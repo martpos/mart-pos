@@ -297,6 +297,8 @@ export default function SellLayoutClient({
     name: product.name,
     sku: product.sku ?? "",
     price: product.price,
+    original_price: product.price,
+    cost: product.cost_price ?? null,
     tax: product.tax,
     barcode: product.barcode ?? "",
     category: product.category_name ?? "",

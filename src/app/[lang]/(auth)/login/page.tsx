@@ -16,7 +16,7 @@ import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { clearActiveStoreSessionAction } from "@/pos/actions/clear-active-store-session";
+import { clearActiveStoreSessionAction } from "@/pos/actions/store/clear-active-store-session";
 import { clearPosEmployeeSessionAction } from "@/pos/actions/clear-pos-employee-session";
 import { IconUser, IconX } from "@tabler/icons-react";
 import Link from "next/link";

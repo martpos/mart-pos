@@ -1,22 +1,19 @@
 "use client";
 
-import { editStoreAction } from "@/pos/actions/edit-store";
-import { toggleStoreActiveAction } from "@/pos/actions/toggle-store-active";
-import { updateStoreLogoAction } from "@/pos/actions/update-store-logo";
+import { editStoreAction } from "@/pos/actions/store/edit-store";
+import { updateStoreLogoAction } from "@/pos/actions/store/update-store-logo";
 
 export function useStoreSettingsActions() {
   const editStore = async (params: {
     storeId: string;
+    employeeId: string;
     name: string;
     address: string;
     phone: string;
     logoUrl: string | null;
+    currencyCode?: string | null;
   }) => {
     return await editStoreAction(params);
-  };
-
-  const toggleStore = async (storeId: string, active: boolean) => {
-    return await toggleStoreActiveAction(storeId, active);
   };
 
   const updateLogo = async (params: {
@@ -27,5 +24,5 @@ export function useStoreSettingsActions() {
     return await updateStoreLogoAction(params);
   };
 
-  return { editStore, toggleStore, updateLogo };
+  return { editStore, updateLogo };
 }
