@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePOSSales } from "@/pos/hooks/use-pos-sales";
-import { getSalesByRegisterAction } from "@/pos/actions/get-sales-by-register";
+import { getSalesByRegisterAction } from "@/pos/actions/cash_register/get-sales-by-register";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export interface SaleHistoryItem {
   key: string;
@@ -47,6 +48,7 @@ export function usePOSSalesHistory({
   enabled: boolean;
 }) {
   const { getSales } = usePOSSales();
+  const { currentEmployee } = usePOSSession();
   const localSales =
     cashRegisterId ? getSales(cashRegisterId, cashSessionId) : [];
 
@@ -57,18 +59,20 @@ export function usePOSSalesHistory({
     queryKey: ["pos-sales", cashRegisterId, cashSessionId, invoiceId],
     queryFn: async () => {
       if (!cashRegisterId) return [];
+      if (!currentEmployee?.id) return [];
       if (invoiceId != null && !Number.isFinite(invoiceId)) return [];
       const { data, error } = await getSalesByRegisterAction({
         cashRegisterId,
         cashSessionId,
         invoiceId: Number.isFinite(invoiceId as any) ? invoiceId : null,
+        actorEmployeeId: currentEmployee.id,
         limit: 50,
         offset: 0,
       });
       if (error) throw error;
       return data || [];
     },
-    enabled: enabled && !!cashRegisterId,
+    enabled: enabled && !!cashRegisterId && !!currentEmployee?.id,
     staleTime: 10_000,
   });
 

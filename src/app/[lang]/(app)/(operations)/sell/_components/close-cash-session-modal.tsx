@@ -16,7 +16,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { closeCashSessionPOSAction } from "@/pos/actions/close-cash-session";
+import { closeCashSessionPOSAction } from "@/pos/actions/cash_register/close-cash-session";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
@@ -45,6 +45,11 @@ export function CloseCashSessionModal({
   const { currentEmployee } = usePOSSession();
 
   const handleSubmit = async () => {
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
+
     if (!sessionId) {
       toast.error("No hay sesion activa para cerrar");
       return;
@@ -64,6 +69,7 @@ export function CloseCashSessionModal({
       sessionId,
       closingCash: value,
       pin: requirePin ? pin : null,
+      actorEmployeeId: currentEmployee.id,
     });
     setLoading(false);
 

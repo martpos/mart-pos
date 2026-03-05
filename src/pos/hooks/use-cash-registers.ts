@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getCashRegistersAction } from "@/pos/actions/get-cash-registers";
+import { getCashRegistersAction } from "@/pos/actions/cash_register/get-cash-registers";
 
 export function useCashRegisters(storeId: string | undefined) {
   return useQuery({

@@ -1038,7 +1038,7 @@ export default function SellLayoutClient({
           storeId={storeActive.id}
           cashRegisterId={selectedRegister.id}
           sessionId={sessionId ?? null}
-          requirePin={!!storeActive.requieres_pin_cash_register}
+          requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
           onClosed={refreshCashSession}
         />
       )}

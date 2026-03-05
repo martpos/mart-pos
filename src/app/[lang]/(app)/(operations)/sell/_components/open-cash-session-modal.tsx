@@ -16,7 +16,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { openCashSessionAction } from "@/pos/actions/open-cash-session";
+import { openCashSessionAction } from "@/pos/actions/cash_register/open-cash-session";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
@@ -43,6 +43,11 @@ export function OpenCashSessionModal({
   const { currentEmployee } = usePOSSession();
 
   const handleSubmit = async () => {
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
+
     const value = Number(openingCash);
     if (!Number.isFinite(value) || value < 0) {
       toast.error("El efectivo inicial debe ser un numero valido");
@@ -54,11 +59,15 @@ export function OpenCashSessionModal({
       return;
     }
 
+    console.log(pin);
+    console.log(requirePin);
+
     setLoading(true);
     const { error } = await openCashSessionAction({
       cashRegisterId,
       openingCash: value,
       pin: requirePin ? pin : null,
+      actorEmployeeId: currentEmployee.id,
     });
     setLoading(false);
 

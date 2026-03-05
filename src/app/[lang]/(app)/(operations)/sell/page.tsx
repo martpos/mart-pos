@@ -17,6 +17,7 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { IconBarcode, IconSearch } from "@tabler/icons-react";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export default function POSPage() {
   const {
@@ -33,6 +34,7 @@ export default function POSPage() {
     activeStore?.id,
     selectedRegister?.id,
   );
+  const { currentEmployee } = usePOSSession();
   const cachedSession = useCashRegisterStore((state) => {
     if (!activeStore || !selectedRegister) return null;
     return (
@@ -96,7 +98,7 @@ export default function POSPage() {
             onOpenChange={setOpenCashModal}
             storeId={activeStore.id}
             cashRegisterId={selectedRegister.id}
-            requirePin={!!activeStore.requieres_pin_cash_register}
+            requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
             onOpened={refreshCashSession}
           />
         )}
@@ -180,7 +182,7 @@ export default function POSPage() {
           onOpenChange={setOpenCashModal}
           storeId={activeStore.id}
           cashRegisterId={selectedRegister.id}
-          requirePin={!!activeStore.requieres_pin_cash_register}
+          requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
           onOpened={refreshCashSession}
         />
       )}
