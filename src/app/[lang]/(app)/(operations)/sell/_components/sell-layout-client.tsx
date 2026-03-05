@@ -441,11 +441,11 @@ export default function SellLayoutClient({
       style={{ "--sidebar-width": "450px" } as React.CSSProperties}
       open={false}
     >
-      <SidebarInset className="flex flex-col h-[100vh] overflow-hidden">
+      <SidebarInset className="flex flex-col h-dvh overflow-hidden">
         <div className="sticky top-0 z-30 bg-background">
           {/* TOP BAR: Stores & Employee */}
           <div className="h-14 gap-1 flex justify-between items-center p-3">
-            <div className="flex items-center gap-[2px]">
+            <div className="flex items-center gap-0.5">
               <div className="flex">
                 <Image
                   src="/logo-light.svg"
@@ -494,7 +494,7 @@ export default function SellLayoutClient({
                           )}
                         </div>
                       )}
-                      <div className="flex-1 min-w-[100px]">
+                      <div className="flex-1 min-w-25">
                         {isLoadingLayout ? (
                           <div className="space-y-1">
                             <Skeleton className="h-3 w-20" />
@@ -502,7 +502,7 @@ export default function SellLayoutClient({
                           </div>
                         ) : (
                           <>
-                            <div className="text-sm truncate max-w-[120px]">
+                            <div className="text-sm truncate max-w-30">
                               {storeActive?.name}
                             </div>
                             <div className="text-xs text-muted-foreground truncate">
@@ -596,7 +596,7 @@ export default function SellLayoutClient({
           </div>
 
           {/* SEARCH BAR: Input for Barcode/Text */}
-          <div className="h-[72px] gap-4 flex justify-between border-b items-center pt-1 p-4">
+          <div className="h-18 gap-4 flex justify-between border-b items-center pt-1 p-4">
             <form
               onSubmit={(e) => {
                 if (searchMode === "search") handleSearch(e);
