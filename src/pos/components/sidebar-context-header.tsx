@@ -1,27 +1,33 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { bgGradient } from "@/lib/bg-gradient";
 import { cn } from "@/lib/utils";
 import {
   usePOSSession,
   type POSSessionEmployee,
 } from "@/pos/hooks/use-pos-session";
 import type { StoreData } from "@/pos/hooks/use-stores";
-import { IconSmartHome } from "@tabler/icons-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { IconSelector, IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
+import { useState } from "react";
 
 interface SidebarContextHeaderProps {
   config: any;
   activeStore?: StoreData | null;
   currentEmployee?: POSSessionEmployee | null;
+  onClick?: () => void;
 }
 
 export function SidebarContextHeader({
   config,
   activeStore,
+  onClick,
 }: SidebarContextHeaderProps) {
   const { currentEmployee } = usePOSSession();
+  const [isHovering, setIsHovering] = useState(false);
+  const canSwitchEmployee = !!onClick;
+
   if (!config) return null;
   if (config.type === "switch" && !activeStore) {
     return (
@@ -51,39 +57,94 @@ export function SidebarContextHeader({
 
   if (config.type === "switch") {
     return (
-      <div className="w-ful px-2 h-full flex justify-center items-center gap-3 transition-colors">
-        <div
-          className={cn(
-            "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0",
-            activeStore
-              ? bgGradient[activeStore.name[0].toLowerCase()]
-              : "bg-muted",
-          )}
+      <motion.button
+        type="button"
+        onClick={onClick}
+        onHoverStart={() => setIsHovering(true)}
+        onHoverEnd={() => setIsHovering(false)}
+        whileHover={canSwitchEmployee ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.4)" } : undefined}
+        whileTap={canSwitchEmployee ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.55)" } : undefined}
+        transition={{ duration: 0.16, ease: "easeOut" }}
+        className={cn(
+          "w-full px-2 h-14 flex justify-center items-center gap-3 rounded-md",
+          onClick && "cursor-pointer",
+        )}
+      >
+        <motion.div
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="flex size-8 items-center justify-center rounded-md shrink-0 bg-muted text-foreground"
         >
-          {activeStore?.logo_url ? (
-            <Image
-              src={activeStore.logo_url}
-              alt="Logo Store"
-              width={12}
-              height={12}
-              className="size-full rounded-md object-cover"
-              quality={100}
-              priority
-            />
-          ) : (
-            <IconSmartHome className="size-3! fill-white text-white" />
-          )}
-        </div>
+          <AnimatePresence mode="wait" initial={false}>
+            {activeStore?.logo_url ? (
+              <motion.span
+                key="store-logo"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.12, ease: "easeOut" }}
+                className="size-full"
+              >
+                <Image
+                  src={activeStore.logo_url}
+                  alt="Logo Store"
+                  width={12}
+                  height={12}
+                  className="size-full rounded-md object-cover"
+                  quality={100}
+                  priority
+                />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="home-icon"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.12, ease: "easeOut" }}
+                className="flex items-center justify-center"
+              >
+                <IconSmartHome className="size-3! fill-white text-white" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         <div className="flex-1 w-full leading-tight text-left">
-          <div className="text-sm font-medium truncate">
-            {activeStore?.name || "Selecciona tu negocio"}
-          </div>
-          <div className="text-xs text-muted-foreground truncate">
-            {currentEmployee?.full_name || "Empleado"} ({currentEmployee?.role})
-          </div>
+          <motion.div className="text-sm font-medium truncate">
+            {currentEmployee?.full_name || "Empleado"}
+          </motion.div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={canSwitchEmployee && isHovering ? "switch-employee" : "store-role"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12, ease: "easeOut" }}
+              className={cn(
+                "text-xs truncate",
+                canSwitchEmployee && isHovering
+                  ? "text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {canSwitchEmployee && isHovering
+                ? "Cambiar empleado"
+                : `${activeStore?.name || "Selecciona tu negocio"} (${currentEmployee?.role})`}
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </div>
+
+        {canSwitchEmployee && (
+          <motion.div
+            initial={{ opacity: 0.6 }}
+            animate={{ opacity: isHovering ? 1 : 0.6 }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
+            className="shrink-0 text-muted-foreground"
+          >
+            <IconSelector className="size-4" />
+          </motion.div>
+        )}
+      </motion.button>
     );
   }
 

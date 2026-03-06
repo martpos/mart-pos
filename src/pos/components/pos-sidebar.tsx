@@ -29,7 +29,6 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconCreditCard,
-  IconDialpad,
   IconInvoice,
   IconLayoutDashboard,
   IconPackage,
@@ -50,6 +49,7 @@ import type { ComponentType } from "react";
 import * as React from "react";
 import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
+import { Separator } from "@/components/ui/separator";
 
 export type NavIcon = ComponentType<any>;
 
@@ -604,7 +604,7 @@ export function POSSidebar({
         </AnimatePresence>
       </SidebarContent>
 
-      <SidebarFooter className="flex flex-col gap-2 px-2">
+      <SidebarFooter className="flex flex-col gap-2 px-0">
         {filteredNavSecondary.length > 0 && (
           <SidebarGroup>
             <SidebarMenu>
@@ -626,27 +626,16 @@ export function POSSidebar({
             </SidebarMenu>
           </SidebarGroup>
         )}
-        {requiresPinLock && (
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                size="lg"
-                tooltip="Cambiar empleado"
-                onClick={clearEmployee}
-              >
-                <IconDialpad className="size-4" />
-                <span>Cambiar empleado</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
-        <SidebarContextHeader
-          config={{
-            type: "switch",
-          }}
-          activeStore={activeStore}
-          currentEmployee={currentEmployee}
-        />
+        <div className="p-1">
+          <SidebarContextHeader
+            config={{
+              type: "switch",
+            }}
+            activeStore={activeStore}
+            currentEmployee={currentEmployee}
+            onClick={requiresPinLock ? clearEmployee : undefined}
+          />
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
