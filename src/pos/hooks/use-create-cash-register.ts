@@ -1,6 +1,6 @@
 "use client";
 
-import { createCashRegisterAction } from "@/pos/actions/cash_register/create-cash-register";
+import { createCashRegisterAction } from "@/pos/actions/cash-registers";
 
 export function useCreateCashRegister() {
   const createRegister = async (

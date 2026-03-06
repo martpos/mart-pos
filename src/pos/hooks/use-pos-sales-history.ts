@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePOSSales } from "@/pos/hooks/use-pos-sales";
-import { getSalesByRegisterAction } from "@/pos/actions/cash_register/get-sales-by-register";
+import { getSalesByRegisterAction } from "@/pos/actions/cash-registers";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export interface SaleHistoryItem {

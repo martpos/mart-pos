@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { resendEmployeeInvitationAction } from "@/pos/actions/resend-employee-invitation";
+import { resendEmployeeInvitationAction } from "@/pos/actions/employees";
 
 export function useResendEmployeeInvitation() {
   return useMutation({

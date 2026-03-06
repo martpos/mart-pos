@@ -1,8 +1,10 @@
 "use client";
 
-import { editCashRegisterAction } from "@/pos/actions/cash_register/set-cash-register-data";
-import { changeCashRegisterPinAction } from "@/pos/actions/cash_register/change-cash-register-pin";
-import { toggleCashRegisterStatusAction } from "@/pos/actions/cash_register/set-cash-register-status";
+import {
+  changeCashRegisterPinAction,
+  editCashRegisterAction,
+  toggleCashRegisterStatusAction,
+} from "@/pos/actions/cash-registers";
 
 export function useCashRegisterActions() {
   const editName = async (

@@ -16,7 +16,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { closeCashSessionPOSAction } from "@/pos/actions/cash_register/close-cash-session";
+import { closeCashSessionPOSAction } from "@/pos/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";

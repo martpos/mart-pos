@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createInvitationEmployeeAction } from "@/pos/actions/create-invitation-employee";
+import { createInvitationEmployeeAction } from "@/pos/actions/employees";
 
 export type EmployeeRole = "admin" | "cashier" | "owner";
 

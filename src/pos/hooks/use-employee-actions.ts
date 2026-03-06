@@ -1,10 +1,12 @@
 "use client";
 
-import { toggleEmployeeStatusAction } from "@/pos/actions/toggle-employee-status";
-import { updateEmployeeDataAction } from "@/pos/actions/update-employee-data";
-import { updateEmployeeRoleAction } from "@/pos/actions/update-employee-role";
-import { deletePendingInvitationEmployeeAction } from "@/pos/actions/delete-pending-invitation-employee";
-import { changeEmployeePinAction } from "@/pos/actions/change-employee-pin";
+import {
+  changeEmployeePinAction,
+  deletePendingInvitationEmployeeAction,
+  toggleEmployeeStatusAction,
+  updateEmployeeDataAction,
+  updateEmployeeRoleAction,
+} from "@/pos/actions/employees";
 
 export function useEmployeeActions() {
   const toggleStatus = async (

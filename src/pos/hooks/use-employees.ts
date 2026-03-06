@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, set } from "idb-keyval";
-import { getStoreEmployeesAction } from "@/pos/actions/get-store-employees";
+import { getStoreEmployeesAction } from "@/pos/actions/employees";
 
 export function useEmployees(storeId: string | undefined) {
   const queryClient = useQueryClient();
