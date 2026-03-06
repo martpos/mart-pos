@@ -112,31 +112,9 @@ const navMain: NavMain = [
   },
 
   {
-    title: "Stores",
+    title: "Store",
     icon: IconBuildingStore,
     url: "/store",
-    contextHeader: {
-      type: "switch",
-      label: "Stores",
-      activeId: "store_1",
-
-      items: [
-        {
-          id: "store_a",
-          name: "Mi Negocio",
-          plan: "Jefferson Lopez",
-          logo: IconBuildingStore,
-        },
-      ],
-      actions: [
-        {
-          label: "Create store",
-          icon: IconPlus,
-          action: "add",
-        },
-      ],
-    },
-
     groups: [
       {
         label: "Inventory & Sales",
@@ -228,14 +206,9 @@ const navMain: NavMain = [
   },
 
   {
-    title: "Subscriptions",
+    title: "Subscription",
     icon: IconCreditCard,
     url: "/subscriptions/usage",
-    contextHeader: {
-      type: "basic",
-      title: "Subscriptions",
-      subtitle: "Manage your subscription plan",
-    },
     groups: [
       {
         label: "Plan Usage",
@@ -278,22 +251,12 @@ const navMain: NavMain = [
     title: "Mart POS AI",
     icon: IconBrain,
     url: "/ai",
-    contextHeader: {
-      type: "basic",
-      title: "Mart POS AI",
-      subtitle: "AI-powered assistant",
-    },
   },
 
   {
     title: "General Settings",
     icon: IconSettings,
     url: "/general-settings",
-    contextHeader: {
-      type: "basic",
-      title: "General Settings",
-      subtitle: "Manage application settings",
-    },
   },
 ];
 
@@ -302,11 +265,6 @@ export const navSecondary: NavMain = [
     title: "Report Bug",
     icon: IconBug,
     url: "/support/report-bug",
-    contextHeader: {
-      type: "basic",
-      title: "Report a Bug",
-      subtitle: "Help us improve MartPOS",
-    },
   },
 ];
 
