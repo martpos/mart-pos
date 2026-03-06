@@ -116,7 +116,7 @@ export function ChartAreaInteractive() {
             value={timeRange}
             onValueChange={(value) => value && setTimeRange(value)}
             variant="outline"
-            className="hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex"
+            className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
           >
             <ToggleGroupItem value="3m">3M</ToggleGroupItem>
             <ToggleGroupItem value="30d">30D</ToggleGroupItem>
@@ -141,15 +141,15 @@ export function ChartAreaInteractive() {
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         {showSkeleton ? (
-          <Skeleton className="h-[250px] w-full rounded-lg" />
+          <Skeleton className="h-62.5 w-full rounded-lg" />
         ) : !cachedData || cachedData.length === 0 ? (
-          <div className="h-[250px] flex items-center justify-center border border-dashed rounded-lg text-muted-foreground text-sm">
+          <div className="h-62.5 flex items-center justify-center border border-dashed rounded-lg text-muted-foreground text-sm">
             Sin datos para este periodo.
           </div>
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-[250px] w-full"
+            className="aspect-auto h-62.5 w-full"
           >
             <AreaChart data={cachedData}>
               <defs>

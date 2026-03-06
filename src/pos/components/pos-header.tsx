@@ -48,7 +48,8 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
         segment !== "en" && segment !== "store" && segment !== "subscriptions",
     )
     .map((segment, idx, arr) => ({
-      title: segment.charAt(0).toUpperCase() + segment.slice(1),
+      title:
+        segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll("-", " "),
       href: "/" + arr.slice(0, idx + 1).join("/"),
     }));
 
@@ -75,7 +76,7 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
                 {index !== 0 && (
                   <BreadcrumbSeparator className="hidden md:block" />
                 )}
-                <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbItem className="hidden capitalize md:block">
                   {index === breadcrumbLinks.length - 1 ? (
                     <BreadcrumbPage>{link.title}</BreadcrumbPage>
                   ) : (
