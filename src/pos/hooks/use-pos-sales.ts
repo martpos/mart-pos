@@ -7,8 +7,8 @@ import { v4 as uuidv4 } from "uuid";
 import {
   createSalePOSAction,
   CreateSaleItem,
-} from "@/pos/actions/create-sale-pos";
-import { getPOSContextAction } from "@/pos/actions/get-pos-context";
+} from "@/pos/actions/sales";
+import { getPOSContextAction } from "@/pos/actions/sales";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useStore } from "@/pos/hooks/use-stores";
 

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import AppLayoutClient from "./_components/app-layout-client";
 import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
-import { checkUserBusinessStatusAction } from "@/pos/actions/check-user-business-status";
+import { checkUserBusinessStatusAction } from "@/pos/actions/business";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {

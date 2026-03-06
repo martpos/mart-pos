@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { createBusinessAction } from "@/pos/actions/create-business";
+import { createBusinessAction } from "@/pos/actions/business";
 
 interface CreateBusinessInput {
   storeName: string;

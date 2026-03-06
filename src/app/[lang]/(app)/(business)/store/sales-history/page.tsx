@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { updateSaleStatusSecureAction } from "@/pos/actions/get-sales-history";
+import { updateSaleStatusSecureAction } from "@/pos/actions/sales";
 import GenericExpandableList from "@/pos/components/expandable-list";
 import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import PaginationTable from "@/pos/components/pagination-table";

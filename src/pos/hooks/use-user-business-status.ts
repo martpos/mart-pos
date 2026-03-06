@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
-import { checkUserBusinessStatusAction } from "@/pos/actions/check-user-business-status";
+import { checkUserBusinessStatusAction } from "@/pos/actions/business";
 
 interface BusinessStatusState {
   has_business: boolean;

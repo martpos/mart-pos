@@ -27,7 +27,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useStore } from "@/pos/hooks/use-stores";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboardMetris } from "@/pos/actions/get-dasdboard-metris";
+import { getDashboardMetris } from "@/pos/actions/dashboard";
 import { useDashboard } from "@/pos/hooks/use-dashboard";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 

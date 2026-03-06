@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getSalesHistoryAction } from "@/pos/actions/get-sales-history";
+import { getSalesHistoryAction } from "@/pos/actions/sales";
 import { create } from "zustand";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 

@@ -55,7 +55,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { updateSaleStatusSecureAction } from "@/pos/actions/get-sales-history";
+import { updateSaleStatusSecureAction } from "@/pos/actions/sales";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,

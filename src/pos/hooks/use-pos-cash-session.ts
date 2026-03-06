@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getPOSContextAction } from "@/pos/actions/get-pos-context";
+import { getPOSContextAction } from "@/pos/actions/sales";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
 import { useShallow } from "zustand/shallow";
 

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { getDashboardSummary } from "@/pos/actions/get-dashboard-summary";
+import { getDashboardSummary } from "@/pos/actions/dashboard";
 import { useDashboard } from "@/pos/hooks/use-dashboard";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useStore } from "@/pos/hooks/use-stores";
