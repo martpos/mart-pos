@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, set } from "idb-keyval";
 import { getStoreEmployeesAction } from "@/pos/actions/employees";
+import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 
 export function useEmployees(storeId: string | undefined) {
   const queryClient = useQueryClient();
@@ -32,6 +33,10 @@ export function useEmployees(storeId: string | undefined) {
         await set(`pos-employees:${storeId}`, { data: list });
         return list;
       } catch (err) {
+        if (isIgnorableNavigationError(err)) {
+          const cached = await get<{ data: any[] }>(`pos-employees:${storeId}`);
+          return cached?.data ?? [];
+        }
         const cached = await get<{ data: any[] }>(`pos-employees:${storeId}`);
         if (cached?.data) return cached.data;
         throw err;

@@ -102,6 +102,7 @@ function LoginInner() {
     };
 
     void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     state,
     router,
@@ -191,8 +192,8 @@ function LoginInner() {
           href="/"
           className="flex items-center self-center gap-2 font-medium"
         >
-          <Icons.logo className="w-auto h-[35px]" />
-          <Icons.logotipo className="w-auto h-[20px]" />
+          <Icons.logo className="w-auto h-8.75" />
+          <Icons.logotipo className="w-auto h-5" />
         </Link>
 
         <div className="flex flex-col gap-6">
@@ -311,8 +312,8 @@ export default function LoginPage() {
               href="/"
               className="flex items-center self-center gap-2 font-medium"
             >
-              <Icons.logo className="w-auto h-[35px]" />
-              <Icons.logotipo className="w-auto h-[20px]" />
+              <Icons.logo className="w-auto h-8.75" />
+              <Icons.logotipo className="w-auto h-5" />
             </Link>
             <Card className="shadow-none transition-all duration-200">
               <CardHeader className="text-center">

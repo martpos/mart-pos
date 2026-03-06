@@ -104,6 +104,7 @@ export default function SignUpPage() {
     };
 
     void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     hasSubmitted,
     isPending,
@@ -133,8 +134,8 @@ export default function SignUpPage() {
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link href="/" className="flex items-center gap-2 font-medium">
-            <Icons.logo className="w-auto h-[35px]" />
-            <Icons.logotipo className="w-auto h-[20px]" />
+            <Icons.logo className="w-auto h-8.75" />
+            <Icons.logotipo className="w-auto h-5" />
           </Link>
         </div>
 
@@ -235,16 +236,16 @@ export default function SignUpPage() {
       <div className="bg-neutral-200 dark:bg-neutral-900 flex items-center w-full justify-center relative max-lg:hidden">
         <CometCard className="w-fit relative shadow-none">
           <div
-            className="my-10 flex w-80 flex-col items-stretch rounded-[16px] dark:bg-neutral-950 bg-neutral-100 p-4"
+            className="my-10 flex w-80 flex-col items-stretch rounded-2xl dark:bg-neutral-950 bg-neutral-100 p-4"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="mx-2 flex-1">
-              <div className="relative mt-2 aspect-[3/4] w-full flex items-center justify-center">
+              <div className="relative mt-2 aspect-3/4 w-full flex items-center justify-center">
                 <IconUserFilled className="fill-neutral-500 dark:fill-neutral-700 w-40 h-40" />
               </div>
             </div>
 
-            <div className="mt-2 flex flex-shrink-0 items-center justify-between p-4 font-mono text-primary">
+            <div className="mt-2 flex shrink-0 items-center justify-between p-4 font-mono text-primary">
               <div className="text-xs">
                 {user ? maskEmail(user.email) : t("sidebar.your_name")}
               </div>

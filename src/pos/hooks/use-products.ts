@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { persist, StorageValue } from "zustand/middleware";
 import { getProductsAction } from "../actions/product/get-products";
 import { useStore } from "./use-stores";
+import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 
 export interface Product {
   id: string;
@@ -256,7 +257,9 @@ export const useProductsStore = create<ProductsState>()(
             };
           });
         } catch (error) {
-          console.error("Fetch Products Error:", error);
+          if (!isIgnorableNavigationError(error)) {
+            console.error("Fetch Products Error:", error);
+          }
           set({ isLoading: false });
         }
       },

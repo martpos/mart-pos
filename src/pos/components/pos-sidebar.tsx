@@ -294,36 +294,6 @@ const navMain: NavMain = [
       title: "General Settings",
       subtitle: "Manage application settings",
     },
-    groups: [
-      {
-        label: "Access",
-        items: [
-          {
-            title: "Users",
-            url: "/settings/users",
-            is_comming: false,
-            icon: IconUsers,
-          },
-        ],
-      },
-      {
-        label: "Configuration",
-        items: [
-          {
-            title: "Taxes",
-            url: "/settings/taxes",
-            is_comming: false,
-            icon: IconReceipt,
-          },
-          {
-            title: "Printers",
-            url: "/settings/printers",
-            is_comming: false,
-            icon: IconPrinter,
-          },
-        ],
-      },
-    ],
   },
 ];
 
@@ -563,29 +533,6 @@ export function POSSidebar({
                   })}
                 </SidebarMenu>
               </SidebarGroup>
-
-              {filteredNavSecondary.length > 0 && (
-                <SidebarGroup>
-                  <SidebarGroupLabel>Soporte</SidebarGroupLabel>
-                  <SidebarMenu>
-                    {filteredNavSecondary.map((item) => (
-                      <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                          tooltip={item.title}
-                          size="lg"
-                          asChild
-                          className="text-muted-foreground"
-                        >
-                          <Link href={`/${lang}${item.url}`}>
-                            <item.icon className="text-muted-foreground" />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroup>
-              )}
             </motion.div>
           ) : (
             <motion.div
@@ -658,6 +605,27 @@ export function POSSidebar({
       </SidebarContent>
 
       <SidebarFooter className="flex flex-col gap-2 px-2">
+        {filteredNavSecondary.length > 0 && (
+          <SidebarGroup>
+            <SidebarMenu>
+              {filteredNavSecondary.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    tooltip={item.title}
+                    size="lg"
+                    asChild
+                    className="text-muted-foreground"
+                  >
+                    <Link href={`/${lang}${item.url}`}>
+                      <item.icon className="text-muted-foreground" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {requiresPinLock && (
           <SidebarMenu>
             <SidebarMenuItem>

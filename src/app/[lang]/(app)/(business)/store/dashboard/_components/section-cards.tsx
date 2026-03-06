@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 import { cn } from "@/lib/utils";
 import { getDashboardSummary } from "@/pos/actions/dashboard";
 import { useDashboard } from "@/pos/hooks/use-dashboard";
@@ -51,6 +52,8 @@ export function SectionCards() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     async function loadStats() {
       if (!_hasHydrated || !isLoaded || !activeStore?.id) return;
       if (!cachedData) setIsLoading(true);
@@ -60,6 +63,7 @@ export function SectionCards() {
           activeStore.id,
           currentEmployee?.id ?? null,
         );
+        if (!active) return;
 
         if (
           summary.error &&
@@ -69,17 +73,24 @@ export function SectionCards() {
           return;
         }
 
-        setSummary(activeStore.id, summary.data);
+        if (active) {
+          setSummary(activeStore.id, summary.data);
+        }
       } catch (err: any) {
-        if (err) {
+        if (!isIgnorableNavigationError(err) && err) {
           await fetchStores();
         }
       } finally {
-        setIsLoading(false);
+        if (active) {
+          setIsLoading(false);
+        }
       }
     }
 
-    loadStats();
+    void loadStats();
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStore?.id, currentEmployee?.id, _hasHydrated, isLoaded]);
 

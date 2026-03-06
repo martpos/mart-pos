@@ -1,5 +1,6 @@
 import { SidebarInset } from "@/components/ui/sidebar";
 import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
+import POSHeader from "@/pos/components/pos-header";
 import { POSSidebar } from "@/pos/components/pos-sidebar";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { Metadata } from "next";
@@ -19,7 +20,19 @@ export default async function LayoutBusiness({
   return (
     <SidebarProviderApp>
       <POSSidebar activeStore={activeStore} />
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset>
+        <POSHeader
+          buttons={[
+            {
+              title: "Ir a store",
+              icon: "IconBuildingStore",
+              href: "/store/dashboard",
+              isPrimary: true,
+            },
+          ]}
+        />
+        {children}
+      </SidebarInset>
     </SidebarProviderApp>
   );
 }

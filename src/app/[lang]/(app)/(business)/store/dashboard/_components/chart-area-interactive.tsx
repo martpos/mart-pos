@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 import { useStore } from "@/pos/hooks/use-stores";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardMetris } from "@/pos/actions/dashboard";
@@ -52,6 +53,8 @@ export function ChartAreaInteractive() {
   const [isLoading, setIsLoading] = React.useState(!cachedData);
 
   React.useEffect(() => {
+    let active = true;
+
     async function fetchData() {
       if (!_hasHydrated || !isLoaded || !activeStore?.id) return;
 
@@ -63,6 +66,7 @@ export function ChartAreaInteractive() {
           timeRange,
           currentEmployee?.id ?? null,
         );
+        if (!active) return;
 
         if (result.error) {
           if (result.error.message === "ACCESS_DENIED_NOT_IN_STORE") {
@@ -76,15 +80,24 @@ export function ChartAreaInteractive() {
           total: Number(row.total_sales) || 0,
         }));
 
-        setTrend(activeStore.id, timeRange, formatted);
+        if (active) {
+          setTrend(activeStore.id, timeRange, formatted);
+        }
       } catch (error) {
-        console.error("Error fetching trend metrics:", error);
+        if (!isIgnorableNavigationError(error)) {
+          console.error("Error fetching trend metrics:", error);
+        }
       } finally {
-        setIsLoading(false);
+        if (active) {
+          setIsLoading(false);
+        }
       }
     }
 
-    fetchData();
+    void fetchData();
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStore?.id, currentEmployee?.id, timeRange, isLoaded, _hasHydrated]);
 

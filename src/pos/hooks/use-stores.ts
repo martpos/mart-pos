@@ -6,6 +6,7 @@ import { get, set, del } from "idb-keyval";
 import { getStoresAction } from "../actions/store/get-store";
 import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
 import { setActiveStoreSessionAction } from "@/pos/actions/store/set-active-store-session";
+import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 
 export interface StoreData {
   id: string;
@@ -90,7 +91,9 @@ export const useStore = create<StoreState>()(
 
           get().setStores(list);
         } catch (error) {
-          console.error("Error fetching stores in store:", error);
+          if (!isIgnorableNavigationError(error)) {
+            console.error("Error fetching stores in store:", error);
+          }
           set({ isLoaded: true });
         }
       },
