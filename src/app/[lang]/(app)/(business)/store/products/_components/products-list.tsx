@@ -14,11 +14,12 @@ import { cn } from "@/lib/utils";
 import GenericExpandableList from "@/pos/components/expandable-list";
 import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import PaginationTable from "@/pos/components/pagination-table";
+import { useCreateProduct } from "@/pos/hooks/use-create-product";
 import { Product, useProductsStore } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
-import { useCreateProduct } from "@/pos/hooks/use-create-product";
+import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
 import {
-  IconCloudUpload,
+  IconAlertCircle,
   IconEdit,
   IconFilterOff,
   IconPackageExport,
@@ -26,18 +27,15 @@ import {
   IconPackageOff,
   IconPlus,
   IconPower,
+  IconRefresh,
   IconSearchOff,
   IconTag,
-  IconAlertCircle,
-  IconRefresh,
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
-import { ProductDetailsSheet } from "./product-details-sheet";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
-import { ToggleStatusModal } from "./toggle-status-modal";
 import { AddStockSheet } from "./add-stock-modal";
+import { ProductDetailsSheet } from "./product-details-sheet";
 import { RemoveStockSheet } from "./remove-stock-sheet";
+import { ToggleStatusModal } from "./toggle-status-modal";
 
 export default function ProductsList() {
   const {
