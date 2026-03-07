@@ -5,11 +5,7 @@ import { ProductCardSearch } from "./_components/product-card-search";
 import { Product } from "@/pos/hooks/use-products";
 import { useStore } from "@/pos/hooks/use-stores";
 import { CountryCode } from "@/lib/country-config";
-import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
 import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { OpenCashSessionModal } from "./_components/open-cash-session-modal";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -17,7 +13,6 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { IconBarcode, IconSearch } from "@tabler/icons-react";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 export default function POSPage() {
   const {
@@ -30,18 +25,6 @@ export default function POSPage() {
   const { addItem } = useCartStore();
   const { selectedRegister } = useCashRegisterStore();
   const { activeStore } = useStore();
-  const { status: cashStatus, refresh: refreshCashSession } = usePOSCashSession(
-    activeStore?.id,
-    selectedRegister?.id,
-  );
-  const { currentEmployee } = usePOSSession();
-  const cachedSession = useCashRegisterStore((state) => {
-    if (!activeStore || !selectedRegister) return null;
-    return (
-      state.sessionsByKey[`${activeStore.id}:${selectedRegister.id}`] ?? null
-    );
-  });
-  const [openCashModal, setOpenCashModal] = useState(false);
 
   const toCartItem = (product: Product, selectedPrice: number) => ({
     id: product.id,
@@ -71,40 +54,6 @@ export default function POSPage() {
   const uniqueResults = Array.from(
     new Map(searchResults.map((p) => [p.id, p])).values(),
   );
-
-  const isClosed =
-    cachedSession?.status === "closed" || cashStatus === "closed";
-
-  if (isClosed && selectedRegister) {
-    return (
-      <div className="flex items-center justify-center h-full p-6">
-        <div className="w-full max-w-lg rounded-xl border border-dashed bg-muted/10 p-6">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Estado de caja
-          </div>
-          <div className="mt-1 text-lg font-semibold">Caja cerrada</div>
-          <div className="mt-2 text-sm text-muted-foreground">
-            Debes abrir la caja registradora para comenzar a vender.
-          </div>
-          <div className="mt-4">
-            <Button className="w-full" onClick={() => setOpenCashModal(true)}>
-              Abrir caja
-            </Button>
-          </div>
-        </div>
-        {selectedRegister && activeStore && (
-          <OpenCashSessionModal
-            open={openCashModal}
-            onOpenChange={setOpenCashModal}
-            storeId={activeStore.id}
-            cashRegisterId={selectedRegister.id}
-            requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
-            onOpened={refreshCashSession}
-          />
-        )}
-      </div>
-    );
-  }
 
   if (!searchQuery.trim() && !isSearching && !isRemotePending) {
     return (
@@ -176,16 +125,6 @@ export default function POSPage() {
           />
         ))}
       </div>
-      {selectedRegister && activeStore && (
-        <OpenCashSessionModal
-          open={openCashModal}
-          onOpenChange={setOpenCashModal}
-          storeId={activeStore.id}
-          cashRegisterId={selectedRegister.id}
-          requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
-          onOpened={refreshCashSession}
-        />
-      )}
     </>
   );
 }

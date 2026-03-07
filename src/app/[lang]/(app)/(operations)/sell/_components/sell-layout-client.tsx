@@ -830,20 +830,18 @@ export default function SellLayoutClient({
             </Button>
           </div>
           <div className="flex items-center gap-2 rounded-md border-border/60 bg-muted/10 px-2 py-1">
-            <Badge
-              className={cn(
-                "cursor-default",
-                badgeState === "verifying" && "bg-muted text-muted-foreground",
-                badgeState === "open" && "bg-emerald-500/10 text-emerald-700",
-                badgeState === "closed" && "bg-amber-500/10 text-amber-700",
-              )}
-            >
-              {badgeState === "verifying"
-                ? "Verificando sesion"
-                : badgeState === "open"
-                  ? "Caja abierta"
-                  : "Caja cerrada"}
-            </Badge>
+            {badgeState !== "closed" && (
+              <Badge
+                className={cn(
+                  "cursor-default",
+                  badgeState === "verifying" &&
+                    "bg-muted text-muted-foreground",
+                  badgeState === "open" && "bg-emerald-500/10 text-emerald-700",
+                )}
+              >
+                {badgeState === "verifying" ? "Verificando sesion" : "Caja abierta"}
+              </Badge>
+            )}
             {hasMounted ? (
               <Popover>
                 <PopoverTrigger asChild>

@@ -1005,6 +1005,84 @@ export const CODES = {
       detail: "The sale receipt was printed successfully.",
     },
   },
+  CUSTOMER_NOT_FOUND: {
+    status: 404,
+    code: "CUSTOMER_NOT_FOUND",
+    serenity: "error",
+    es: {
+      title: "Cliente no encontrado",
+      detail: "No se encontró el cliente solicitado en la tienda activa.",
+    },
+    en: {
+      title: "Customer not found",
+      detail: "The requested customer was not found in the active store.",
+    },
+  },
+  CUSTOMER_INACTIVE: {
+    status: 400,
+    code: "CUSTOMER_INACTIVE",
+    serenity: "warning",
+    es: {
+      title: "Cliente inactivo",
+      detail: "El cliente está inactivo y no puede usarse para la venta.",
+    },
+    en: {
+      title: "Inactive customer",
+      detail: "The customer is inactive and cannot be used in this sale.",
+    },
+  },
+  CUSTOMER_NAME_REQUIRED: {
+    status: 400,
+    code: "CUSTOMER_NAME_REQUIRED",
+    serenity: "warning",
+    es: {
+      title: "Nombre requerido",
+      detail: "Debes ingresar el nombre del cliente para continuar.",
+    },
+    en: {
+      title: "Name required",
+      detail: "You must enter the customer name to continue.",
+    },
+  },
+  CUSTOMER_PHONE_REQUIRED: {
+    status: 400,
+    code: "CUSTOMER_PHONE_REQUIRED",
+    serenity: "warning",
+    es: {
+      title: "Teléfono requerido",
+      detail: "Debes ingresar un teléfono de cliente para continuar.",
+    },
+    en: {
+      title: "Phone required",
+      detail: "You must enter a customer phone number to continue.",
+    },
+  },
+  CUSTOMER_ALREADY_EXISTS_PHONE: {
+    status: 409,
+    code: "CUSTOMER_ALREADY_EXISTS_PHONE",
+    serenity: "warning",
+    es: {
+      title: "Teléfono duplicado",
+      detail: "Ya existe un cliente con ese teléfono en esta tienda.",
+    },
+    en: {
+      title: "Duplicate phone",
+      detail: "A customer with this phone already exists in this store.",
+    },
+  },
+  CUSTOMER_ALREADY_EXISTS_EMAIL: {
+    status: 409,
+    code: "CUSTOMER_ALREADY_EXISTS_EMAIL",
+    serenity: "warning",
+    es: {
+      title: "Email duplicado",
+      detail: "Ya existe un cliente con ese email en esta tienda.",
+    },
+    en: {
+      title: "Duplicate email",
+      detail: "A customer with this email already exists in this store.",
+    },
+  },
   FAILED_TO_FETCH: {
     status: 503,
     code: "FAILED_TO_FETCH",

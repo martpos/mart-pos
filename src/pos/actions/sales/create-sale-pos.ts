@@ -7,6 +7,8 @@ export interface CreateSaleItem {
   product_id: string;
   qty: number;
   unit_price: number;
+  original_unit_price?: number;
+  cost?: number | null;
   discount: number;
   tax: number;
   name: string;
@@ -16,6 +18,7 @@ export async function createSalePOSAction({
   storeId,
   sessionId,
   employeeId,
+  customerId,
   items,
   method,
   amount,
@@ -28,6 +31,7 @@ export async function createSalePOSAction({
   storeId: string;
   sessionId: string | null;
   employeeId: string;
+  customerId?: string | null;
   items: CreateSaleItem[];
   method: "cash" | "card";
   amount: number;
@@ -52,6 +56,7 @@ export async function createSalePOSAction({
       p_is_offline: isOffline,
       p_change_amount: changeAmount,
       p_employee_id: employeeId,
+      p_customer_id: customerId ?? null,
     });
 
     console.log(error);

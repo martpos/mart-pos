@@ -2,6 +2,7 @@
 import { useCartStore } from "@/pos/hooks/use-cart-checkout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +22,9 @@ import {
   IconPrinter,
   IconFileTypePdf,
   IconArrowBackUp,
+  IconSearch,
+  IconUserPlus,
+  IconUserX,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import {
@@ -40,6 +44,11 @@ import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { usePOSSalesHistory } from "@/pos/hooks/use-pos-sales-history";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -67,10 +76,16 @@ import {
 import { CurrencyField } from "@/pos/components/currency-field";
 import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motion } from "framer-motion";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
+import { useCustomers } from "@/pos/hooks/use-customers";
+import { Customer } from "@/pos/types/customer";
+import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
+import { OpenCashSessionModal } from "./open-cash-session-modal";
+import { useQueryClient } from "@tanstack/react-query";
+import { PageTitle, SectionTitle, Text } from "@/components/typography";
 
 export function SidebarRight({
   highlightId,
@@ -87,6 +102,7 @@ export function SidebarRight({
 }) {
   const paymentId = useId();
   const receiptId = useId();
+  const queryClient = useQueryClient();
   const { selectedRegister } = useCashRegisterStore();
   const {
     getItems,
@@ -143,6 +159,13 @@ export function SidebarRight({
   const [openHistory, setOpenHistory] = useState(false);
   const [invoiceFilter, setInvoiceFilter] = useState("");
   const { currentEmployee } = usePOSSession();
+  const [activeTab, setActiveTab] = useState("checkout");
+  const [openCustomerSheet, setOpenCustomerSheet] = useState(false);
+  const [openCashModal, setOpenCashModal] = useState(false);
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
+    null,
+  );
   const [openDetails, setOpenDetails] = useState(false);
   const [detailsSale, setDetailsSale] = useState<any | null>(null);
   const [statusAction, setStatusAction] = useState<
@@ -158,6 +181,15 @@ export function SidebarRight({
     cashSessionId: sessionId ?? null,
     invoiceFilter,
     enabled: openHistory,
+  });
+  const { data: customers = [], isLoading: customersLoading } = useCustomers({
+    storeId: activeStore?.id,
+    actorEmployeeId: currentEmployee?.id,
+    search: customerSearch,
+    isActive: true,
+    limit: 50,
+    offset: 0,
+    enabled: !!activeStore?.id && !!currentEmployee?.id,
   });
 
   const MAX_QTY = 999;
@@ -188,6 +220,11 @@ export function SidebarRight({
       ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
         sessionId)
       : (sessionId ?? null);
+  const { status: cashStatus, refresh: refreshCashSession } = usePOSCashSession(
+    activeStore?.id,
+    selectedRegister?.id,
+  );
+  const isCashClosed = cashStatus === "closed";
   const canUndoAction = selectedRegister ? canUndo(selectedRegister.id) : false;
 
   useEffect(() => {
@@ -258,6 +295,19 @@ export function SidebarRight({
     return Math.floor(Date.now() * 100 + rand);
   };
 
+  const clearSelectedCustomer = () => {
+    setSelectedCustomer(null);
+  };
+
+  const handleSelectCustomer = (customer: Customer) => {
+    if (!customer.is_active) {
+      toast.error("No puedes seleccionar un cliente inactivo");
+      return;
+    }
+    setSelectedCustomer(customer);
+    setActiveTab("checkout");
+  };
+
   const handleConfirmSale = async () => {
     if (!selectedRegister || cartItems.length === 0 || !activeStore) return;
     if (!resolvedSessionId) {
@@ -266,6 +316,10 @@ export function SidebarRight({
     }
     if (method === "cash" && received !== null && received < totalValue) {
       toast.error("Monto insuficiente");
+      return;
+    }
+    if (selectedCustomer && !selectedCustomer.is_active) {
+      toast.error("No puedes cobrar con un cliente inactivo");
       return;
     }
 
@@ -294,6 +348,8 @@ export function SidebarRight({
       invoiceId,
       employeeId: currentEmployee?.id ?? null,
       employeeName: currentEmployee?.full_name ?? null,
+      customerId: selectedCustomer?.id ?? null,
+      customerName: selectedCustomer?.full_name ?? null,
       method,
       receiptType,
       items,
@@ -379,15 +435,35 @@ export function SidebarRight({
       side="right"
       className="sticky top-0 hidden h-svh border-l lg:flex transition-shadow"
     >
-      <SidebarHeader className="border-b px-4 flex justify-center h-16">
+      <SidebarHeader className="border-b pb-0.75 h-32 flex flex-col justify-between px-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Venta</h2>
+          <div>
+            <SectionTitle>{isCashClosed ? "Caja cerrada" : "Venta"}</SectionTitle>
+            <Text variant="caption">
+              {isCashClosed
+                ? (currentEmployee?.full_name ?? "Empleado actual")
+                : selectedCustomer
+                  ? selectedCustomer.full_name
+                  : "Cliente final"}
+            </Text>
+          </div>
 
           <div className="flex">
+            {selectedCustomer && (
+              <Button
+                size="icon-lg"
+                className="text-muted-foreground cursor-pointer"
+                variant="ghost"
+                onClick={clearSelectedCustomer}
+                aria-label="Quitar cliente seleccionado"
+              >
+                <IconUserX className="h-4 w-4" />
+              </Button>
+            )}
             {canSell && (
               <Button
                 size="icon-lg"
-                className="text-muted-foreground"
+                className="text-muted-foreground cursor-pointer"
                 variant="ghost"
                 disabled={!canUndoAction}
                 onClick={() => {
@@ -401,7 +477,7 @@ export function SidebarRight({
             {canViewHistory && (
               <Button
                 size="icon-lg"
-                className="text-muted-foreground"
+                className="text-muted-foreground cursor-pointer"
                 variant="ghost"
                 onClick={() => {
                   setOpenHistory(true);
@@ -413,210 +489,413 @@ export function SidebarRight({
             )}
           </div>
         </div>
+
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="p-0 gap-0"
+        >
+          <TabsList variant="line" className="w-fit p-0 grid grid-cols-2">
+            <TabsTrigger
+              className="cursor-pointer pb-0"
+              value="checkout"
+              disabled={isCashClosed}
+            >
+              Cobrar
+            </TabsTrigger>
+            <TabsTrigger
+              className="cursor-pointer pb-0"
+              value="customers"
+              disabled={isCashClosed}
+            >
+              Cliente
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 h-full overflow-auto">
-        <div className="divide-y h-full divide-border/50">
-          {cartItems.length === 0 ? (
-            <div className="p-6 flex-1 flex items-center justify-center h-full text-center text-sm text-muted-foreground">
-              Agrega un producto para iniciar una venta
-            </div>
-          ) : (
-            sortedCartItems.map((item) => (
-              <motion.div
-                key={`${item.id}-${item.last_updated ?? ""}`}
-                layout
-                initial={{ opacity: 0.6, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className={cn(
-                  "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
-                  highlightId === item.id && "bg-muted",
-                )}
-              >
-                <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                  {item.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.image_url}
-                      alt={item.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <IconTag className="h-6 w-6 text-muted-foreground/20" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{item.name}</p>
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs text-muted-foreground">
-                      $
-                      {item.price.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </p>
-                    {overstocked(item) && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                        Sobre stock
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
-                    onClick={() =>
-                      updateQuantity(
-                        selectedRegister?.id ?? "",
-                        item.id,
-                        item.quantity - 1,
-                      )
-                    }
-                  >
-                    <IconMinus className="size-3!" />
-                  </Button>
-                  <div className="w-12">
-                    {inlineEditId === item.id ? (
-                      <Input
-                        className={cn(
-                          "h-7 w-12 text-center text-sm px-1 tabular-nums",
-                          isQtyInvalid(inlineQty) && "border-destructive",
-                        )}
-                        type="number"
-                        min="1"
-                        max={MAX_QTY}
-                        value={inlineQty}
-                        autoFocus
-                        onChange={(e) => setInlineQty(e.target.value)}
-                        onBlur={() => {
-                          const qty = Number(inlineQty);
-                          if (!isQtyInvalid(inlineQty))
-                            applyQuantity(item.id, qty);
-                          setInlineEditId(null);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            const qty = Number(inlineQty);
-                            if (!isQtyInvalid(inlineQty))
-                              applyQuantity(item.id, qty);
-                            setInlineEditId(null);
-                          }
-                          if (e.key === "Escape") {
-                            setInlineEditId(null);
-                          }
-                        }}
-                      />
-                    ) : (
-                      <span
-                        className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
-                        onDoubleClick={() => {
-                          setInlineEditId(item.id);
-                          setInlineQty(String(item.quantity));
-                        }}
-                      >
-                        {item.quantity}
-                      </span>
-                    )}
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
-                    onClick={() =>
-                      updateQuantity(
-                        selectedRegister?.id ?? "",
-                        item.id,
-                        item.quantity + 1,
-                      )
-                    }
-                  >
-                    <IconPlus className="size-3!" />
-                  </Button>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 shadow-none w-7 text-muted-foreground"
-                  onClick={() => openEditModal(item)}
-                >
-                  <IconPencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shadow-none text-destructive"
-                  onClick={() =>
-                    removeItem(selectedRegister?.id ?? "", item.id)
-                  }
-                >
-                  <IconTrash className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            ))
-          )}
-        </div>
-      </SidebarContent>
-      <SidebarFooter className="p-4 space-y-2 border-t">
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Productos</span>
-            <span>{totalItems}</span>
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Subtotal</span>
-            <span>
-              $
-              {subtotalValue.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-muted-foreground"> Impuesto</span>
-            <span>
-              $
-              {taxValue.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Descuento</span>
-            <span>$0.00</span>
-          </div>
-
-          <div className="border-t border-dashed" />
-
-          <div className="flex justify-between text-xl font-bold">
-            <span>Total</span>
-            <span>
-              $
-              {totalValue.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </div>
-        </div>
-
-        <Button
-          variant="default"
-          size="lg"
-          className="w-full bg-blue-700 text-white hover:bg-blue-700/80"
-          onClick={() => setOpenSaleModal(true)}
-          disabled={!canSell}
+      <Tabs
+        value={isCashClosed ? "checkout" : activeTab}
+        onValueChange={setActiveTab}
+        className="flex-1 min-h-0 gap-0"
+      >
+        <TabsContent
+          value="checkout"
+          className="mt-0 flex-1 min-h-0 flex flex-col"
         >
-          Cobrar
-        </Button>
-      </SidebarFooter>
+          <SidebarContent className="flex-1 h-full overflow-auto">
+            <div className="divide-y h-full divide-border/50">
+              {isCashClosed ? (
+                <Text
+                  asChild
+                  variant="muted"
+                  className="p-6 h-full flex items-center justify-center text-center"
+                >
+                  <div>
+                    Debes abrir la caja registradora
+                    <br />
+                    para comenzar a vender.
+                  </div>
+                </Text>
+              ) : cartItems.length === 0 ? (
+                <Text
+                  asChild
+                  variant="muted"
+                  className="p-6 flex-1 flex items-center justify-center h-full text-center"
+                >
+                  <div>Agrega un producto para iniciar una venta</div>
+                </Text>
+              ) : (
+                sortedCartItems.map((item) => (
+                  <div
+                    key={`${item.id}-${item.last_updated ?? ""}`}
+                    className={cn(
+                      "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
+                      highlightId === item.id && "bg-muted",
+                    )}
+                  >
+                    <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                      {item.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image_url}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <IconTag className="h-6 w-6 text-muted-foreground/20" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <Text asChild weight="medium" className="truncate">
+                        <p>{item.name}</p>
+                      </Text>
+                      <div className="flex items-center gap-2">
+                        <Text asChild variant="caption">
+                          <p>
+                            $
+                            {item.price.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </p>
+                        </Text>
+                        {overstocked(item) && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                            Sobre stock
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
+                        onClick={() =>
+                          updateQuantity(
+                            selectedRegister?.id ?? "",
+                            item.id,
+                            item.quantity - 1,
+                          )
+                        }
+                      >
+                        <IconMinus className="size-3!" />
+                      </Button>
+                      <div className="w-12">
+                        {inlineEditId === item.id ? (
+                          <Input
+                            className={cn(
+                              "h-7 w-12 text-center text-sm px-1 tabular-nums",
+                              isQtyInvalid(inlineQty) && "border-destructive",
+                            )}
+                            type="number"
+                            min="1"
+                            max={MAX_QTY}
+                            value={inlineQty}
+                            autoFocus
+                            onChange={(e) => setInlineQty(e.target.value)}
+                            onBlur={() => {
+                              const qty = Number(inlineQty);
+                              if (!isQtyInvalid(inlineQty))
+                                applyQuantity(item.id, qty);
+                              setInlineEditId(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                const qty = Number(inlineQty);
+                                if (!isQtyInvalid(inlineQty))
+                                  applyQuantity(item.id, qty);
+                                setInlineEditId(null);
+                              }
+                              if (e.key === "Escape") {
+                                setInlineEditId(null);
+                              }
+                            }}
+                          />
+                        ) : (
+                          <span
+                            className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
+                            onDoubleClick={() => {
+                              setInlineEditId(item.id);
+                              setInlineQty(String(item.quantity));
+                            }}
+                          >
+                            {item.quantity}
+                          </span>
+                        )}
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
+                        onClick={() =>
+                          updateQuantity(
+                            selectedRegister?.id ?? "",
+                            item.id,
+                            item.quantity + 1,
+                          )
+                        }
+                      >
+                        <IconPlus className="size-3!" />
+                      </Button>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 shadow-none w-7 text-muted-foreground"
+                      onClick={() => openEditModal(item)}
+                    >
+                      <IconPencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 shadow-none text-destructive"
+                      onClick={() =>
+                        removeItem(selectedRegister?.id ?? "", item.id)
+                      }
+                    >
+                      <IconTrash className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          </SidebarContent>
+          <SidebarFooter
+            className={cn("p-4 space-y-2", !isCashClosed && "border-t")}
+          >
+            {!isCashClosed && (
+              <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <Text asChild variant="muted">
+                  <span>Productos</span>
+                </Text>
+                <Text asChild>
+                  <span>{totalItems}</span>
+                </Text>
+              </div>
+
+              <div className="flex justify-between">
+                <Text asChild variant="muted">
+                  <span>Subtotal</span>
+                </Text>
+                <Text asChild>
+                  <span>
+                    $
+                    {subtotalValue.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </Text>
+              </div>
+
+              <div className="flex justify-between">
+                <Text asChild variant="muted">
+                  <span>Impuesto</span>
+                </Text>
+                <Text asChild>
+                  <span>
+                    $
+                    {taxValue.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </Text>
+              </div>
+
+              <div className="flex justify-between">
+                <Text asChild variant="muted">
+                  <span>Descuento</span>
+                </Text>
+                <Text asChild>
+                  <span>$0.00</span>
+                </Text>
+              </div>
+
+              <div className="border-t border-dashed" />
+
+              <div className="flex justify-between text-xl font-bold">
+                <Text asChild weight="semibold" className="text-xl">
+                  <span>Total</span>
+                </Text>
+                <Text asChild weight="semibold" className="text-xl">
+                  <span>
+                    $
+                    {totalValue.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </Text>
+              </div>
+              </div>
+            )}
+
+            <Button
+              variant="default"
+              size="lg"
+              className={cn(
+                "w-full cursor-pointer",
+                !isCashClosed && "bg-blue-700 text-white hover:bg-blue-700/80",
+              )}
+              onClick={() => {
+                if (isCashClosed) {
+                  setOpenCashModal(true);
+                  return;
+                }
+                setOpenSaleModal(true);
+              }}
+              disabled={isCashClosed ? !selectedRegister : !canSell}
+            >
+              {isCashClosed ? "Abrir caja" : "Cobrar"}
+            </Button>
+          </SidebarFooter>
+        </TabsContent>
+
+        {!isCashClosed && (
+          <TabsContent
+            value="customers"
+            className="mt-0 flex-1 min-h-0 flex flex-col"
+          >
+            <div className="p-4 border-b space-y-2">
+              <div className="flex items-center gap-2">
+                <InputGroup>
+                  <InputGroupInput
+                    placeholder="Buscar cliente..."
+                    value={customerSearch}
+                    onChange={(event) => setCustomerSearch(event.target.value)}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <IconSearch className="size-4 text-muted-foreground" />
+                  </InputGroupAddon>
+                </InputGroup>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="cursor-pointer"
+                  onClick={() => setOpenCustomerSheet(true)}
+                  aria-label="Crear cliente"
+                >
+                  <IconUserPlus className="size-4" />
+                </Button>
+              </div>
+            </div>
+
+            <SidebarContent className="flex-1 overflow-auto">
+              {customersLoading ? (
+                <div className="p-4 space-y-2">
+                  {[0, 1, 2, 3].map((index) => (
+                    <Skeleton key={index} className="h-14 w-full" />
+                  ))}
+                </div>
+              ) : customers.length === 0 ? (
+                <Text asChild variant="muted" className="p-6 text-center">
+                  <div>No hay clientes activos para seleccionar.</div>
+                </Text>
+              ) : (
+                <div className="divide-y">
+                  {customers.map((customer) => (
+                    <div
+                      key={customer.id}
+                      role="button"
+                      tabIndex={0}
+                      className={cn(
+                        "w-full text-left p-4 hover:bg-muted/50 transition-colors cursor-pointer",
+                        selectedCustomer?.id === customer.id && "bg-muted",
+                      )}
+                      onClick={() => handleSelectCustomer(customer)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          handleSelectCustomer(customer);
+                        }
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <Text asChild weight="medium" className="truncate">
+                            <div>{customer.full_name}</div>
+                          </Text>
+                          <Text asChild variant="caption" className="truncate">
+                            <div>
+                              {customer.phone}
+                              {customer.email ? ` • ${customer.email}` : ""}
+                            </div>
+                          </Text>
+                        </div>
+                        {selectedCustomer?.id === customer.id ? (
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            className="h-auto p-0 text-destructive cursor-pointer"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              clearSelectedCustomer();
+                            }}
+                          >
+                            Quitar
+                          </Button>
+                        ) : (
+                          <span className="size-4" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </SidebarContent>
+          </TabsContent>
+        )}
+      </Tabs>
+
+      {activeStore?.id && currentEmployee?.id && (
+        <CustomerFormSheet
+          open={openCustomerSheet}
+          onOpenChange={setOpenCustomerSheet}
+          storeId={activeStore.id}
+          actorEmployeeId={currentEmployee.id}
+          onCompleted={() => {
+            queryClient.invalidateQueries({
+              queryKey: ["store-customers", activeStore.id],
+            });
+          }}
+        />
+      )}
+      {selectedRegister && activeStore && (
+        <OpenCashSessionModal
+          open={openCashModal}
+          onOpenChange={setOpenCashModal}
+          storeId={activeStore.id}
+          cashRegisterId={selectedRegister.id}
+          requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
+          onOpened={refreshCashSession}
+        />
+      )}
 
       <Dialog open={openHistory} onOpenChange={setOpenHistory}>
         <DialogContent className="max-w-3xl">

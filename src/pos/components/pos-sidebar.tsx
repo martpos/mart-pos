@@ -175,11 +175,11 @@ const navMain: NavMain = [
             is_active: true,
           },
           {
-            title: "Clients ",
-            url: "/store/clients",
+            title: "Customers",
+            url: "/store/customers",
             icon: IconUsers,
-            is_comming: true,
-            is_active: false,
+            is_comming: false,
+            is_active: true,
           },
           {
             title: "Suppliers",

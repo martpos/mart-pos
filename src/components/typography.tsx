@@ -32,8 +32,6 @@ export function PageTitle({ asChild, className, ...props }: HeadingProps) {
 
 const sectionTitleStyles = cn(
   "text-base font-semibold tracking-tight leading-6",
-  // Optional separation when used above blocks
-  "[&+*]:mt-2",
 );
 
 export function SectionTitle({ asChild, className, ...props }: HeadingProps) {

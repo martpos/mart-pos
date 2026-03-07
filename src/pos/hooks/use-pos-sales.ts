@@ -22,6 +22,8 @@ export interface LocalSale {
   invoiceId: number;
   employeeId: string | null;
   employeeName: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
   items: CreateSaleItem[];
@@ -147,6 +149,7 @@ export const usePOSSales = create<POSSalesState>()(
             storeId: target.storeId,
             sessionId,
             employeeId: target.employeeId,
+            customerId: target.customerId ?? null,
             items: target.items,
             method: target.method,
             amount: target.total,
@@ -210,6 +213,8 @@ export function buildLocalSale(input: {
   invoiceId: number;
   employeeId: string | null;
   employeeName: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
   items: CreateSaleItem[];
@@ -233,6 +238,8 @@ export function buildLocalSale(input: {
     invoiceId: input.invoiceId,
     employeeId: input.employeeId,
     employeeName: input.employeeName,
+    customerId: input.customerId ?? null,
+    customerName: input.customerName ?? null,
     method: input.method,
     receiptType: input.receiptType,
     items: input.items,
