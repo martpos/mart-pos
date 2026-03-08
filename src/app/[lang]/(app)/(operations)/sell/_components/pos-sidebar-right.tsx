@@ -408,6 +408,7 @@ export function SidebarRight({
     clearCart(selectedRegister.id);
     setOpenSaleModal(false);
     setReceived(null);
+    setSelectedCustomer(null);
     resetUndo(selectedRegister.id);
     toast.success("Venta realizada");
 
