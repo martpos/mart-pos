@@ -113,9 +113,7 @@ export function StoreLogoPicker({
         />
       </div>
 
-      {fileName && (
-        <p className="text-muted-foreground text-xs">{fileName}</p>
-      )}
+      {fileName && <p className="text-muted-foreground text-xs">{fileName}</p>}
       <p className="text-muted-foreground text-xs">
         Recomendado: 512×512 PNG o JPG.
       </p>

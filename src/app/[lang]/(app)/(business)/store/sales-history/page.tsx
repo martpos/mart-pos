@@ -20,10 +20,14 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export default function PaymentsPage() {
   const [page, setPage] = useState(1);
   const activeStore = useStore((state) => state.activeStore);
+  const { currentEmployee } = usePOSSession();
+  const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
   const { status, employee_id, sale_id } = useSalesFilters();
 
   const { data, isLoading, isFetching, refetch } = useSalesHistory({
@@ -40,6 +44,15 @@ export default function PaymentsPage() {
     cash_register_id: string,
     newStatus: "returned" | "canceled",
   ) => {
+    if (newStatus === "returned" && !salesPermissions.refund) {
+      toast.error("No tienes permisos para reembolsar ventas");
+      return;
+    }
+    if (newStatus === "canceled" && !salesPermissions.cancel) {
+      toast.error("No tienes permisos para anular ventas");
+      return;
+    }
+
     const promise = updateSaleStatusSecureAction({
       store_id: activeStore?.id || "",
       sale_id: saleId,
@@ -56,6 +69,16 @@ export default function PaymentsPage() {
   };
 
   if (isLoading && !data) return <GenericListSkeleton rows={10} />;
+
+  if (!salesPermissions.view || !salesPermissions.viewHistory) {
+    return (
+      <div className="p-4">
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          Tu rol no tiene permisos para ver historial de ventas.
+        </div>
+      </div>
+    );
+  }
 
   const sales = data || [];
   const totalCount = sales[0]?.total_count || 0;
@@ -93,6 +116,8 @@ export default function PaymentsPage() {
                 );
                 refetch();
               },
+              hidden: (item) =>
+                !salesPermissions.refund || item.status !== "completed",
             },
             {
               label: () => "Anular Venta",
@@ -106,6 +131,8 @@ export default function PaymentsPage() {
                 refetch();
               },
               variant: "destructive",
+              hidden: (item) =>
+                !salesPermissions.cancel || item.status !== "completed",
             },
           ]}
           columns={[

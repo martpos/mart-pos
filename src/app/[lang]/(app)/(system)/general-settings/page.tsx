@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { createServer } from "@/lib/supabase/server";
 import {
@@ -15,6 +14,7 @@ import {
   Text,
 } from "@/components/typography";
 import { LogoutSessionButton } from "./_components/logout-session-button";
+import { ThemeModeSelector } from "./_components/theme-mode-selector";
 
 function formatDateTime(value?: string | null) {
   if (!value) return "Not available";
@@ -112,16 +112,8 @@ export default async function Page() {
             <TypoCardTitle>Appearance</TypoCardTitle>
             <Text variant="muted">Customize the app colors and theme</Text>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm">
-              Light
-            </Button>
-            <Button variant="outline" size="sm">
-              Dark
-            </Button>
-            <Button variant="outline" size="sm">
-              System
-            </Button>
+          <CardContent>
+            <ThemeModeSelector />
           </CardContent>
         </Card>
 

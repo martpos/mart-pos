@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import GenericExpandableList from "@/pos/components/expandable-list";
 import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import {
@@ -19,7 +19,6 @@ import { useEmployees } from "@/pos/hooks/use-employees";
 import { useStore } from "@/pos/hooks/use-stores";
 import { useEmployeeActions } from "@/pos/hooks/use-employee-actions";
 import { useQueryClient } from "@tanstack/react-query";
-import { CreateEmployeeModal } from "./_components/create-employee-modal";
 import { useResendEmployeeInvitation } from "@/pos/hooks/use-resend-employee-invitation";
 import { useParams } from "next/navigation";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
@@ -45,6 +44,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { toast } from "sonner";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { maskEmail, maskPhone } from "@/pos/lib/customer-mask";
 
 export interface Employee {
   id: string;
@@ -75,6 +76,13 @@ export default function EmployeesPage() {
   } = useEmployeeActions();
   const resendInvitation = useResendEmployeeInvitation();
   const { currentEmployee } = usePOSSession();
+  const actorRole = String(currentEmployee?.role || "").toLowerCase();
+  const employeePermissions = getRolePermissionPolicy(actorRole).employees;
+  const canViewFullPII = employeePermissions.viewFullPII;
+  const canUpdateEmployees = employeePermissions.update;
+  const canDeactivateEmployees = employeePermissions.deactivate;
+  const canChangeEmployeeRole = employeePermissions.changeRole;
+  const canChangeEmployeePin = employeePermissions.changePin;
   const params = useParams();
   const lang = Array.isArray(params?.lang) ? params?.lang[0] : (params?.lang as string) || "es";
   const queryClient = useQueryClient();
@@ -120,6 +128,10 @@ export default function EmployeesPage() {
 
   const handleEditEmployee = async () => {
     if (!editingEmployee) return;
+    if (!canUpdateEmployees) {
+      toast.error("No tienes permisos para editar empleados");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -165,6 +177,10 @@ export default function EmployeesPage() {
 
   const handleChangeRole = async () => {
     if (!roleEmployee) return;
+    if (!canChangeEmployeeRole) {
+      toast.error("No tienes permisos para cambiar el rol");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -193,6 +209,10 @@ export default function EmployeesPage() {
   };
 
   const handleToggleEmployee = async (emp: Employee) => {
+    if (!canDeactivateEmployees) {
+      toast.error("No tienes permisos para activar o desactivar empleados");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -235,6 +255,10 @@ export default function EmployeesPage() {
   };
 
   const handleDeletePendingInvitationEmployee = async (emp: Employee) => {
+    if (!canDeactivateEmployees) {
+      toast.error("No tienes permisos para eliminar invitaciones");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -258,6 +282,10 @@ export default function EmployeesPage() {
 
   const handleChangeEmployeePin = async () => {
     if (!pinEmployee) return;
+    if (!canChangeEmployeePin) {
+      toast.error("No tienes permisos para cambiar el PIN");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -303,59 +331,47 @@ export default function EmployeesPage() {
     (employee) => employee.is_active && !employee.is_fired,
   ).length;
   const isPosLockEnabled = activeEmployeesCount > 1;
-  const actorRole = String(currentEmployee?.role || "").toLowerCase();
-  const canManageEmployees = actorRole === "owner" || actorRole === "admin";
+
+  if (!employeePermissions.view) {
+    return (
+      <div className="p-4">
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          Tu rol no tiene permisos para ver empleados.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
-      {storeId && (
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-sm font-medium">Equipo operativo</div>
-            <div className="text-xs text-muted-foreground">
-              Gestiona permisos, estados y accesos del personal.
-            </div>
-          </div>
-          <CreateEmployeeModal storeId={storeId}>
-            <Button size="sm">Nuevo empleado</Button>
-          </CreateEmployeeModal>
-        </div>
-      )}
-
-      <Card className="border-border/70 bg-muted/20 shadow-none">
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5">
-              {isPosLockEnabled ? (
-                <IconLock className="size-4 text-foreground" />
-              ) : (
-                <IconLockOpen className="size-4 text-muted-foreground" />
-              )}
-            </div>
-            <div className="space-y-1">
-              <div className="text-sm font-medium">POS lock</div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Protege el acceso al POS pidiendo PIN para identificar quién usa
-                la caja.
-              </p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Se activa automáticamente cuando hay 2 o más empleados activos.
-                Con 1 empleado activo, se mantiene desactivado.
-              </p>
-              <Badge variant={isPosLockEnabled ? "default" : "secondary"}>
-                {isPosLockEnabled ? "Activo" : "Desactivado"}
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <Alert className="bg-muted/20 border-border/70">
+        {isPosLockEnabled ? (
+          <IconLock className="size-4 text-foreground" />
+        ) : (
+          <IconLockOpen className="size-4 text-muted-foreground" />
+        )}
+        <AlertTitle className="flex items-center gap-2">
+          <span>POS lock</span>
+        </AlertTitle>
+        <AlertDescription className="max-w-[72ch]">
+          {isPosLockEnabled ? (
+            <p>El POS está protegido por PIN.</p>
+          ) : (
+            <p>
+              Protege el acceso al POS pidiendo PIN para identificar quién usa
+              la caja. Se activa automáticamente cuando hay 2 o más empleados
+              activos. Con 1 empleado activo, se mantiene desactivado.
+            </p>
+          )}
+        </AlertDescription>
+      </Alert>
 
       <GenericExpandableList<Employee>
         items={employees}
         identifier={(e) => e.id}
         mainInfo={{
           title: (e) => e.full_name,
-          subtitle: (e) => e.email,
+          subtitle: (e) => (canViewFullPII ? e.email : maskEmail(e.email)),
           mobileSubtitle: (e) => e.role,
           image: (e) => e.photo,
           showImageContainer: false,
@@ -368,7 +384,10 @@ export default function EmployeesPage() {
           },
           {
             label: "Teléfono",
-            render: (e) => e.phone_number || "-",
+            render: (e) =>
+              canViewFullPII
+                ? e.phone_number || "-"
+                : maskPhone(e.phone_number || null),
           },
         ]}
         statusBadge={(e) => (
@@ -401,7 +420,8 @@ export default function EmployeesPage() {
               setSecondPhoneValue(item.second_phone_number || "");
               setRequiresPin(!!item.requieres_pin_cash_register);
             },
-            hidden: (item) => item.invitation_status === "pending",
+            hidden: (item) =>
+              item.invitation_status === "pending" || !canUpdateEmployees,
           },
           {
             label: () => "Reenviar invitación",
@@ -420,7 +440,7 @@ export default function EmployeesPage() {
             },
             hidden: (item) =>
               item.invitation_status !== "pending" ||
-              !canManageEmployees,
+              !canDeactivateEmployees,
           },
           {
             label: () => "Cambiar rol",
@@ -430,7 +450,9 @@ export default function EmployeesPage() {
               setRoleValue(item.role);
             },
             hidden: (item) =>
-              item.role === "owner" || item.invitation_status === "pending",
+              item.role === "owner" ||
+              item.invitation_status === "pending" ||
+              !canChangeEmployeeRole,
           },
           {
             label: () => "Cambiar PIN",
@@ -444,7 +466,7 @@ export default function EmployeesPage() {
               item.invitation_status !== "accepted" ||
               !item.is_active ||
               !!item.is_fired ||
-              !canManageEmployees,
+              !canChangeEmployeePin,
           },
           {
             label: (item) => (item.is_active ? "Desactivar" : "Activar"),
@@ -458,13 +480,18 @@ export default function EmployeesPage() {
               }
             },
             hidden: (item) =>
-              item.role === "owner" || item.invitation_status === "pending",
+              item.role === "owner" ||
+              item.invitation_status === "pending" ||
+              !canDeactivateEmployees,
           },
         ]}
         detailGroups={[
           {
             items: [
-              { label: "Email", render: (e) => e.email },
+              {
+                label: "Email",
+                render: (e) => (canViewFullPII ? e.email : maskEmail(e.email)),
+              },
               {
                 label: "Acceso",
                 render: (e) =>
@@ -482,7 +509,10 @@ export default function EmployeesPage() {
               },
               {
                 label: "Segundo Tel.",
-                render: (e) => e.second_phone_number || "-",
+                render: (e) =>
+                  canViewFullPII
+                    ? e.second_phone_number || "-"
+                    : maskPhone(e.second_phone_number || null),
               },
               {
                 label: "Requiere PIN",
@@ -494,19 +524,22 @@ export default function EmployeesPage() {
             items: [
               {
                 label: "ID interno",
-                render: (e) => e.internal_id || "-",
+                render: (e) => (canViewFullPII ? e.internal_id || "-" : "••••••"),
               },
               {
                 label: "PIN asignado",
-                render: (e) => (e.pin_hash ? "Si" : "No"),
+                render: (e) => (canViewFullPII ? (e.pin_hash ? "Si" : "No") : "••••"),
               },
               {
                 label: "Última Conexión",
-                render: () => "-",
+                render: () => (canViewFullPII ? "-" : "••••"),
               },
               {
                 label: "Fecha Ingreso",
-                render: (e) => new Date(e.created_at).toLocaleDateString(),
+                render: (e) =>
+                  canViewFullPII
+                    ? new Date(e.created_at).toLocaleDateString()
+                    : "••/••/••••",
               },
             ],
           },

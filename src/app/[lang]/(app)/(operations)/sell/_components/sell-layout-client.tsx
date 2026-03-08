@@ -32,6 +32,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { getPOSContextAction } from "@/pos/actions/sales";
 
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
@@ -131,7 +132,8 @@ export default function SellLayoutClient({
     toggleFocusMode,
   } = useSellFocusMode({ canToggle: canToggleFocusMode });
   const isPanelNavigationLocked = isCashier && isFocusModeEnabled;
-  const { selectedRegister, setRegister } = useCashRegisterStore();
+  const { selectedRegister, setRegister, sessionsByKey, setSession } =
+    useCashRegisterStore();
   const { addItem, undoLastAction, canUndo } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts, totalCount } = useProductsStore();
@@ -147,6 +149,38 @@ export default function SellLayoutClient({
   const { data: registers, isLoading: loadingRegisters } = useCashRegisters(
     storeActive?.id,
   );
+
+  useEffect(() => {
+    if (!storeActive?.id || !registers?.length) return;
+    let cancelled = false;
+
+    const syncRegisterStatuses = async () => {
+      await Promise.all(
+        registers.map(async (register) => {
+          const { data, error } = await getPOSContextAction({
+            storeId: storeActive.id,
+            cashRegisterId: register.id,
+          });
+
+          if (cancelled || error || !data) return;
+
+          const isOpen = data.sessionStatus === "SESSION_OPEN";
+          setSession(
+            storeActive.id,
+            register.id,
+            isOpen ? "open" : "closed",
+            data.sessionId ?? null,
+            data.openedAt ?? null,
+          );
+        }),
+      );
+    };
+
+    syncRegisterStatuses();
+    return () => {
+      cancelled = true;
+    };
+  }, [storeActive?.id, registers, setSession]);
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -527,34 +561,55 @@ export default function SellLayoutClient({
                         <Skeleton className="h-8 w-full" />
                       </div>
                     ) : (
-                      registers?.map((reg) => (
-                        <DropdownMenuItem
-                          key={reg.id}
-                          className="gap-2 p-2 cursor-pointer"
-                          onClick={() => {
-                            setRegister({ id: reg.id, name: reg.name });
-                            setTimeout(() => refreshCashSession(), 0);
-                          }}
-                        >
-                          <IconCashRegister
-                            className={cn(
-                              "size-4!",
-                              selectedRegister?.id === reg.id
-                                ? "text-primary"
-                                : "text-muted-foreground",
-                            )}
-                          />
-                          <span
-                            className={cn(
-                              selectedRegister?.id === reg.id
-                                ? "text-primary"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {reg.name}
-                          </span>
-                        </DropdownMenuItem>
-                      ))
+                      registers?.map((reg) =>
+                        (() => {
+                          const status =
+                            storeActive?.id &&
+                            sessionsByKey[`${storeActive.id}:${reg.id}`]
+                              ?.status;
+                          const sessionLabel =
+                            status === "open"
+                              ? "Abierta"
+                              : status === "closed"
+                                ? "Cerrada"
+                                : "Verificando...";
+
+                          return (
+                            <DropdownMenuItem
+                              key={reg.id}
+                              className="gap-2 p-2 cursor-pointer"
+                              onClick={() => {
+                                setRegister({ id: reg.id, name: reg.name });
+                                setTimeout(() => refreshCashSession(), 0);
+                              }}
+                            >
+                              <IconCashRegister
+                                className={cn(
+                                  "size-4!",
+                                  selectedRegister?.id === reg.id
+                                    ? "text-primary"
+                                    : "text-muted-foreground",
+                                )}
+                              />
+                              <div className="min-w-0">
+                                <div
+                                  className={cn(
+                                    "truncate",
+                                    selectedRegister?.id === reg.id
+                                      ? "text-primary"
+                                      : "text-muted-foreground",
+                                  )}
+                                >
+                                  {reg.name}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {sessionLabel}
+                                </div>
+                              </div>
+                            </DropdownMenuItem>
+                          );
+                        })(),
+                      )
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -839,7 +894,9 @@ export default function SellLayoutClient({
                   badgeState === "open" && "bg-emerald-500/10 text-emerald-700",
                 )}
               >
-                {badgeState === "verifying" ? "Verificando sesion" : "Caja abierta"}
+                {badgeState === "verifying"
+                  ? "Verificando sesion"
+                  : "Caja abierta"}
               </Badge>
             )}
             {hasMounted ? (
@@ -1036,7 +1093,7 @@ export default function SellLayoutClient({
           storeId={storeActive.id}
           cashRegisterId={selectedRegister.id}
           sessionId={sessionId ?? null}
-          requirePin={currentEmployee?.requieres_pin_cash_register ?? true}
+          requirePin={currentEmployee?.requieres_pin_cash_register!}
           onClosed={refreshCashSession}
         />
       )}

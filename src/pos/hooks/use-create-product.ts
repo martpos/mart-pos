@@ -5,6 +5,7 @@ import { useProductsStore, Product } from "./use-products";
 import { useStore } from "./use-stores";
 import { createProductAction } from "../actions/product/create-product";
 import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -16,6 +17,9 @@ export function useCreateProduct() {
   );
   const setSyncError = useProductsStore((state) => state.setSyncError);
   const activeStore = useStore((state) => state.activeStore);
+  const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
+  const canCreateProducts = productPermissions.create;
 
   useEffect(() => {
     isMounted.current = true;
@@ -55,6 +59,12 @@ export function useCreateProduct() {
   const createProduct = useCallback(
     async (values: any, imageFile: File | null) => {
       if (!activeStore) return { success: false, error: "No active store" };
+      if (!canCreateProducts) {
+        return {
+          success: false,
+          error: "No tienes permisos para crear productos",
+        };
+      }
 
       const tempId = `temp-${Date.now()}`;
       let tempImageUrl = "";
@@ -100,7 +110,7 @@ export function useCreateProduct() {
 
       return result;
     },
-    [activeStore, addProductLocal, performSync],
+    [activeStore, addProductLocal, canCreateProducts, performSync],
   );
 
   return { createProduct, isSyncing, performSync };

@@ -1,20 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { StoreLogoPicker } from "@/components/store-logo-picker";
 import { useStore } from "@/pos/hooks/use-stores";
 import { useStoreById } from "@/pos/hooks/use-store-by-id";
 import { useStoreSettingsActions } from "@/pos/hooks/use-store-settings-actions";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { useQueryClient } from "@tanstack/react-query";
+import { CardTitle as TypoCardTitle, PageTitle, Text } from "@/components/typography";
 import { toast } from "sonner";
 
 export default function Page() {
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
   const { currentEmployee } = usePOSSession();
+  const queryClient = useQueryClient();
   const storeId = activeStore?.id;
   const { data: singleStore, isLoading } = useStoreById(storeId);
   const { editStore, updateLogo } = useStoreSettingsActions();
@@ -111,7 +115,7 @@ export default function Page() {
 
     updateActiveStore({ name: trimmedName, phone, address });
 
-    const { error } = await editStore({
+    const { error, data } = await editStore({
       storeId,
       employeeId: currentEmployee.id,
       name: trimmedName,
@@ -133,95 +137,125 @@ export default function Page() {
       return;
     }
 
+    const updatedStore = (Array.isArray(data) ? data[0] : data) ?? null;
+    if (updatedStore) {
+      updateActiveStore({
+        name: updatedStore.name ?? trimmedName,
+        phone: updatedStore.phone ?? phone.trim(),
+        address: updatedStore.address ?? address.trim(),
+        logo_url: updatedStore.logo_url ?? singleStore.logo_url ?? undefined,
+        is_active: updatedStore.is_active ?? singleStore.is_active,
+      });
+      queryClient.setQueryData(["store-by-id", storeId], (prev: any) => ({
+        ...(prev ?? {}),
+        ...updatedStore,
+      }));
+      setName(updatedStore.name ?? trimmedName);
+      setPhone(updatedStore.phone ?? phone.trim());
+      setAddress(updatedStore.address ?? address.trim());
+      setLogoPreview(updatedStore.logo_url ?? null);
+    }
+
     toast.success("Datos de la tienda actualizados");
   };
 
   if (!storeId) {
     return (
-      <div className="p-6">
-        <div className="text-sm text-muted-foreground">
-          Selecciona una tienda para continuar.
-        </div>
+      <div className="mx-auto w-full p-4 sm:p-6">
+        <Text variant="muted">Selecciona una tienda para continuar.</Text>
       </div>
     );
   }
 
   if (isLoading || !singleStore) {
     return (
-      <div className="p-6">
-        <div className="text-sm text-muted-foreground">Cargando...</div>
+      <div className="mx-auto w-full p-4 sm:p-6">
+        <Text variant="muted">Cargando...</Text>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold">Configuración de la tienda</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <div className="mx-auto w-full p-4 sm:p-6">
+      <div className="mb-6">
+        <PageTitle>Configuración de la tienda</PageTitle>
+        <Text variant="muted">
           Ajusta la identidad y los datos operativos de tu tienda.
-        </p>
+        </Text>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Logo de la tienda</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Este logo se mostrará en facturas y en la interfaz de venta.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <StoreLogoPicker
-            previewUrl={logoPreview}
-            onConfirm={handleLogoConfirm}
-            onRemove={handleRemoveLogo}
-            disabled={savingLogo}
-          />
-
-          <div className="flex justify-end">
-            <Button
-              onClick={handleSaveLogo}
-              disabled={!hasLogoChanges || savingLogo}
-            >
-              {savingLogo ? "Guardando..." : "Guardar cambios"}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Información de la tienda</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Mantén actualizados los datos que verán tus clientes y empleados.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Nombre</div>
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Teléfono</div>
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Dirección</div>
-            <Input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <TypoCardTitle>Logo de la tienda</TypoCardTitle>
+            <Text variant="muted">
+              Este logo se mostrará en facturas y en la interfaz de venta.
+            </Text>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <StoreLogoPicker
+              previewUrl={logoPreview}
+              onConfirm={handleLogoConfirm}
+              onRemove={handleRemoveLogo}
+              disabled={savingLogo}
             />
-          </div>
-          <div className="flex justify-end">
-            <Button
-              onClick={handleSaveInfo}
-              disabled={!hasInfoChanges || savingInfo}
-            >
-              {savingInfo ? "Guardando..." : "Guardar cambios"}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+
+            <div className="flex justify-end">
+              <Button
+                onClick={handleSaveLogo}
+                disabled={!hasLogoChanges || savingLogo}
+                className="cursor-pointer"
+              >
+                {savingLogo ? "Guardando..." : "Guardar cambios"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <TypoCardTitle>Información de la tienda</TypoCardTitle>
+            <Text variant="muted">
+              Mantén actualizados los datos que verán tus clientes y empleados.
+            </Text>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Nombre</Label>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nombre"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Teléfono</Label>
+              <Input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Teléfono"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Dirección</Label>
+              <Input
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Dirección"
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button
+                onClick={handleSaveInfo}
+                disabled={!hasInfoChanges || savingInfo}
+                className="cursor-pointer"
+              >
+                {savingInfo ? "Guardando..." : "Guardar cambios"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

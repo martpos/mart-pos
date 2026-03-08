@@ -6,37 +6,48 @@ import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function HeaderNav() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
 
   const openCreateProduct = () => {
+    if (!productPermissions.create) return;
     setIsCreateModalOpen(true);
   };
 
-  return (
-    <div className="sticky top-0 z-30">
-      <ProductSheet
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        storeCountry="CO"
-      />
-      <POSHeader
-        buttons={[
+  const headerButtons = [
+    ...(productPermissions.create
+      ? [
           {
             title: "Crear Producto",
-            icon: "IconPlus",
+            icon: "IconPlus" as const,
             isPrimary: true,
             separatorBefore: true,
             onClick: () => openCreateProduct(),
           },
-          {
-            title: "Ir a Vender",
-            icon: "IconShoppingCart",
-            href: "/sell",
-          },
-        ]}
-      />
+        ]
+      : []),
+    {
+      title: "Ir a Vender",
+      icon: "IconShoppingCart" as const,
+      href: "/sell",
+    },
+  ];
+
+  return (
+    <div className="sticky top-0 z-30">
+      {productPermissions.create && (
+        <ProductSheet
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          storeCountry="CO"
+        />
+      )}
+      <POSHeader buttons={headerButtons} />
 
       <POSNav
         items={[

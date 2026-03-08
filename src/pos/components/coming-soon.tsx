@@ -1,108 +1,108 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Loader2, Store, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import * as Icons from "@tabler/icons-react";
+import { CardTitle, PageTitle, Text } from "@/components/typography";
 import Link from "next/link";
-import { useState } from "react";
+import type { ReactNode } from "react";
+import type { ComponentType } from "react";
+
+type FeatureItem = {
+  title: string;
+  description?: string;
+  icon?: keyof typeof Icons;
+};
 
 interface ComingSoonProps {
   title: string;
   description?: string;
-  features?: string[];
-  onNotify?: () => Promise<void>;
+  features?: Array<string | FeatureItem>;
   storeUrl?: string;
+  children?: ReactNode;
 }
 
 export function ComingSoon({
   title,
   description = "Esta funcionalidad estará disponible próximamente.",
   features = [],
-  onNotify,
   storeUrl = "/store/dashboard",
+  children,
 }: ComingSoonProps) {
-  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
-
-  const handleNotify = async () => {
-    if (status === "loading") return;
-
-    setStatus("loading");
-    try {
-      if (onNotify) {
-        await onNotify();
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-      }
-      setStatus("success");
-    } catch {
-      setStatus("idle");
-    }
-  };
+  const normalizedFeatures: FeatureItem[] = features.map((feature) =>
+    typeof feature === "string" ? { title: feature } : feature,
+  );
 
   return (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
-              {title}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          </div>
-          <Button variant="ghost" size="icon" asChild>
-            <Link href={storeUrl} aria-label="Volver">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-
-        {features.length > 0 && (
-          <div className="mt-5 border-t border-border/60 pt-4">
-            <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Próximamente
-            </div>
-            <ul className="mt-3 space-y-2">
-              {features.map((feature, index) => (
-                <li key={index} className="flex items-start gap-2">
-                  <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15">
-                    <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <span className="text-sm text-foreground">{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="mt-6 flex items-center gap-3">
-          {status === "success" ? (
-            <div className="flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-500/15 py-2.5 text-sm font-medium text-emerald-600 dark:text-emerald-400">
-              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500">
-                <Check className="h-3 w-3 text-white" />
+    <div className="w-full">
+      <header className="border-b border-border/70">
+        <div className="mx-auto w-full max-w-6xl px-6 py-10">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <div className="flex min-h-[150px] flex-col justify-between">
+              <div className="max-w-2xl">
+                <PageTitle className="text-2xl leading-9">{title}</PageTitle>
+                <Text variant="muted" className="mt-3">
+                  {description}
+                </Text>
               </div>
-              <span>Te notificaremos cuando esté listo</span>
+              <div className="mt-6">
+                <Button
+                  variant="secondary"
+                  className="w-fit cursor-pointer"
+                  asChild
+                >
+                  <Link href={storeUrl}>
+                    <ArrowLeft className="h-4 w-4" />
+                    Volver
+                  </Link>
+                </Button>
+              </div>
             </div>
-          ) : (
-            <Button
-              onClick={handleNotify}
-              disabled={status === "loading"}
-              className="h-10 flex-1 gap-2"
-            >
-              {status === "loading" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Bell className="h-4 w-4" />
-              )}
-              Notifícame
-            </Button>
-          )}
-          <Button variant="outline" className="h-10 gap-2" asChild>
-            <Link href={storeUrl}>
-              <Store className="h-4 w-4" />
-              Volver
-            </Link>
-          </Button>
+
+            {normalizedFeatures.length > 0 && (
+              <div className="overflow-x-auto">
+                <div className="flex min-w-max gap-3 pb-2">
+                  {normalizedFeatures.map((feature, index) => {
+                    const Icon = feature.icon
+                      ? (Icons[feature.icon] as ComponentType<{
+                          className?: string;
+                        }>)
+                      : null;
+
+                    return (
+                      <div
+                        key={`${feature.title}-${index}`}
+                        className="w-80 min-h-[150px] rounded-lg border bg-background p-5"
+                      >
+                        <div className="flex h-full flex-col">
+                          <div className="mb-4">
+                            {Icon ? (
+                              <Icon className="size-4 text-muted-foreground" />
+                            ) : (
+                              <span className="block size-1.5 rounded-full bg-muted-foreground/80" />
+                            )}
+                          </div>
+                          <CardTitle>{feature.title}</CardTitle>
+                          <Text variant="caption" className="mt-2">
+                            {feature.description ||
+                              "Próximamente en esta sección."}
+                          </Text>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto w-full max-w-6xl px-6 py-10">
+        <div className="relative">
+          <div className="opacity-75">{children}</div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background/85 via-background/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-background/5" />
         </div>
       </div>
     </div>

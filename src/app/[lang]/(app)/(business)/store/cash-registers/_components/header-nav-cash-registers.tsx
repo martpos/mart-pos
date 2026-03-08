@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import POSNav from "@/pos/components/pos-nav";
 import POSHeader from "@pos/components/pos-header";
-import { IconSearch } from "@tabler/icons-react";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +20,7 @@ import {
 } from "@/components/ui/input-otp";
 import { useCreateCashRegister } from "@/pos/hooks/use-create-cash-register";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function HeaderNavCashRegister() {
   const [openCreate, setOpenCreate] = useState(false);
@@ -37,9 +31,15 @@ export function HeaderNavCashRegister() {
   const queryClient = useQueryClient();
   const { createRegister } = useCreateCashRegister();
   const { currentEmployee } = usePOSSession();
+  const permissions = getRolePermissionPolicy(currentEmployee?.role).cashRegisters;
+  const canCreate = Boolean(storeId && currentEmployee?.id && permissions.create);
 
   const handleCreate = async () => {
-    if (!storeId) return;
+    if (!storeId || !currentEmployee?.id) return;
+    if (!permissions.create) {
+      toast.error("No tienes permisos para crear cajas");
+      return;
+    }
     const trimmedName = name.trim();
     if (!trimmedName) {
       toast.error("El nombre es requerido");
@@ -71,7 +71,7 @@ export function HeaderNavCashRegister() {
       storeId,
       trimmedName,
       pin,
-      currentEmployee?.id!,
+      currentEmployee.id,
     );
     setIsSaving(false);
     if (error) {
@@ -86,26 +86,30 @@ export function HeaderNavCashRegister() {
     queryClient.invalidateQueries({ queryKey: ["cash-registers", storeId] });
   };
 
-  return (
-    <div className="sticky top-0 z-30">
-      <POSHeader
-        buttons={[
+  const headerButtons = [
+    ...(canCreate
+      ? [
           {
             title: "Crear caja",
-            icon: "IconPlus",
+            icon: "IconPlus" as const,
             isPrimary: true,
             separatorBefore: true,
             onClick: () => setOpenCreate(true),
           },
-          {
-            title: "Go to sell",
-            icon: "IconShoppingCart",
-            href: "/sell",
-          },
-        ]}
-      />
+        ]
+      : []),
+    {
+      title: "Ir a vender",
+      icon: "IconShoppingCart" as const,
+      href: "/sell",
+    },
+  ];
 
-      <Dialog open={openCreate} onOpenChange={setOpenCreate}>
+  return (
+    <div className="sticky top-0 z-30">
+      <POSHeader buttons={headerButtons} />
+
+      <Dialog open={canCreate && openCreate} onOpenChange={setOpenCreate}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Crear caja registradora</DialogTitle>

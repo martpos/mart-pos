@@ -27,13 +27,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { getPOSContextAction } from "@/pos/actions/sales";
 
 export default function RegistersPage() {
   const activeStoreId = useStore((state) => state.activeStore?.id);
@@ -41,14 +43,22 @@ export default function RegistersPage() {
   const {
     data: registers,
     isLoading,
-    isFetching,
   } = useCashRegisters(activeStoreId);
 
-  const { selectedRegister, setRegister, clearRegister, _hasHydrated } =
+  const {
+    selectedRegister,
+    setRegister,
+    clearRegister,
+    _hasHydrated,
+    sessionsByKey,
+    setSession,
+  } =
     useCashRegisterStore();
   const queryClient = useQueryClient();
   const { currentEmployee } = usePOSSession();
   const { editName, changePin, toggleStatus } = useCashRegisterActions();
+  const permissions = getRolePermissionPolicy(currentEmployee?.role).cashRegisters;
+  const canViewFullPII = permissions.viewFullPII;
 
   const [editingRegister, setEditingRegister] = useState<any | null>(null);
   const [pinRegister, setPinRegister] = useState<any | null>(null);
@@ -56,6 +66,54 @@ export default function RegistersPage() {
   const [nameValue, setNameValue] = useState("");
   const [pinValue, setPinValue] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!_hasHydrated || !registers?.length) return;
+
+    const selectedStillExists = selectedRegister
+      ? registers.some((reg) => reg.id === selectedRegister.id)
+      : false;
+
+    if (selectedStillExists) return;
+
+    const fallback =
+      registers.find((reg) => reg.is_active) ??
+      registers[0];
+
+    if (!fallback) return;
+    setRegister({ id: fallback.id, name: fallback.name });
+  }, [_hasHydrated, registers, selectedRegister, setRegister]);
+
+  useEffect(() => {
+    if (!activeStoreId || !registers?.length) return;
+    let cancelled = false;
+
+    const syncSessionStatuses = async () => {
+      await Promise.all(
+        registers.map(async (register) => {
+          const { data, error } = await getPOSContextAction({
+            storeId: activeStoreId,
+            cashRegisterId: register.id,
+          });
+
+          if (cancelled || error || !data) return;
+          const isOpen = data.sessionStatus === "SESSION_OPEN";
+          setSession(
+            activeStoreId,
+            register.id,
+            isOpen ? "open" : "closed",
+            data.sessionId ?? null,
+            data.openedAt ?? null,
+          );
+        }),
+      );
+    };
+
+    syncSessionStatuses();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStoreId, registers, setSession]);
 
   const handleSelectRegister = (reg: any) => {
     setRegister({ id: reg.id, name: reg.name });
@@ -84,6 +142,10 @@ export default function RegistersPage() {
 
   const handleEditName = async () => {
     if (!editingRegister) return;
+    if (!permissions.update) {
+      toast.error("No tienes permisos para editar cajas");
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -122,6 +184,14 @@ export default function RegistersPage() {
 
   const handleChangePin = async () => {
     if (!pinRegister) return;
+    if (!permissions.changePin) {
+      toast.error("No tienes permisos para cambiar el PIN");
+      return;
+    }
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     if (!/^\d{4}$/.test(pinValue)) {
       toast.error("El PIN debe tener 4 dígitos");
       return;
@@ -138,7 +208,7 @@ export default function RegistersPage() {
     const { error } = await changePin(
       pinRegister.id,
       pinValue,
-      currentEmployee?.id!,
+      currentEmployee.id,
     );
     setIsSaving(false);
     if (error) {
@@ -153,6 +223,14 @@ export default function RegistersPage() {
   };
 
   const handleToggle = async (reg: any, nextActive: boolean) => {
+    if (!permissions.deactivate) {
+      toast.error("No tienes permisos para activar o desactivar cajas");
+      return;
+    }
+    if (!currentEmployee?.id) {
+      toast.error("No se pudo identificar el empleado actual");
+      return;
+    }
     const prev = getRegistersCache();
     setRegistersCache(
       prev.map((r) => (r.id === reg.id ? { ...r, is_active: nextActive } : r)),
@@ -161,7 +239,7 @@ export default function RegistersPage() {
     const { error } = await toggleStatus(
       reg.id,
       nextActive,
-      currentEmployee?.id!,
+      currentEmployee.id,
     );
     setIsSaving(false);
     if (error) {
@@ -184,6 +262,16 @@ export default function RegistersPage() {
       </div>
     );
 
+  if (!permissions.view) {
+    return (
+      <div className="p-4">
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          Tu rol no tiene permisos para ver cajas registradoras.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 flex h-full flex-col w-full gap-4">
       <GenericExpandableList
@@ -191,7 +279,7 @@ export default function RegistersPage() {
         identifier={(item) => item.id}
         mainInfo={{
           title: (item) => item.name,
-          subtitle: (item) => `ID: ${item.id.slice(0, 8)}`,
+          subtitle: () => "",
           mobileSubtitle: (item) => (item.is_active ? "Activa" : "Inactiva"),
           showImageContainer: true,
           fallbackIcon: (
@@ -203,7 +291,7 @@ export default function RegistersPage() {
             label: (item) =>
               selectedRegister?.id === item.id
                 ? "Caja seleccionada"
-                : "Seleccionar para vender",
+                : "Seleccionar",
             icon: (item) =>
               selectedRegister?.id === item.id ? (
                 <IconCheck className="size-4 text-green-500" />
@@ -219,6 +307,7 @@ export default function RegistersPage() {
               setEditingRegister(item);
               setNameValue(item.name);
             },
+            hidden: () => !permissions.update,
           },
           {
             label: () => "Cambiar PIN",
@@ -227,6 +316,7 @@ export default function RegistersPage() {
               setPinRegister(item);
               setPinValue("");
             },
+            hidden: () => !permissions.changePin,
           },
           {
             label: (item) => (item.is_active ? "Desactivar" : "Activar"),
@@ -239,36 +329,35 @@ export default function RegistersPage() {
                 handleToggle(item, true);
               }
             },
+            hidden: () => !permissions.deactivate,
           },
         ]}
         columns={[
           {
-            label: "Seguridad",
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                <IconLock className="size-4 text-muted-foreground" />
-                <span className="text-xs font-medium">Requiere PIN</span>
-              </div>
-            ),
-          },
-          {
-            label: "Estado Local",
+            label: "Actual",
             render: (item) => (
               <div className="flex items-center gap-2">
                 <div
                   className={cn(
-                    "size-2 rounded-full animate-pulse",
+                    "size-2 rounded-full",
                     selectedRegister?.id === item.id
                       ? "bg-green-500"
                       : "bg-transparent",
                   )}
                 />
-                <span className="text-[10px] uppercase tracking-wider font-bold">
-                  {selectedRegister?.id === item.id
-                    ? "Asignada a este equipo"
-                    : ""}
-                </span>
+                <span>{selectedRegister?.id === item.id ? "Sí" : "No"}</span>
               </div>
+            ),
+          },
+          {
+            label: "Sesión",
+            render: (item) => (
+              <span>
+                {activeStoreId &&
+                sessionsByKey[`${activeStoreId}:${item.id}`]?.status === "open"
+                  ? "Abierta"
+                  : "Cerrada"}
+              </span>
             ),
           },
         ]}
@@ -287,18 +376,22 @@ export default function RegistersPage() {
               {
                 label: "Fecha de Creación",
                 render: (item) =>
-                  new Date(item.created_at).toLocaleDateString(),
+                  canViewFullPII
+                    ? new Date(item.created_at).toLocaleDateString()
+                    : "••/••/••••",
               },
               {
                 label: "Última Modificación",
                 render: (item) =>
-                  new Date(item.updated_at).toLocaleDateString(),
+                  canViewFullPII
+                    ? new Date(item.updated_at).toLocaleDateString()
+                    : "••/••/••••",
               },
             ],
           },
         ]}
         statusBadge={(item) => (
-          <Badge variant={item.is_active ? "secondary" : "destructive"}>
+          <Badge variant={item.is_active ? "default" : "secondary"}>
             {item.is_active ? "Activa" : "Inactiva"}
           </Badge>
         )}

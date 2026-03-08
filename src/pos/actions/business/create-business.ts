@@ -141,7 +141,7 @@ export async function createBusinessAction(
     const trialDays = 30;
     const trialEnd = Math.floor(Date.now() / 1000) + trialDays * 86400;
 
-    const subscription = await stripe.subscriptions.create({
+    await stripe.subscriptions.create({
       customer: customer.id,
       items: [
         {
@@ -159,8 +159,6 @@ export async function createBusinessAction(
         lang: args.lang,
       },
     });
-
-    console.log(subscription);
 
     return { data, error: null };
   } catch (error: any) {

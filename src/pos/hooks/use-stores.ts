@@ -6,6 +6,7 @@ import { get, set, del } from "idb-keyval";
 import { getStoresAction } from "../actions/store/get-store";
 import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
 import { setActiveStoreSessionAction } from "@/pos/actions/store/set-active-store-session";
+import { getStoreByIdAction } from "@/pos/actions/store/get-store-by-id";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 
 export interface StoreData {
@@ -34,6 +35,7 @@ interface StoreState {
   setHasHydrated: (state: boolean) => void;
   fetchStores: (forceRefresh?: boolean) => Promise<void>;
   hydrateFromCookie: () => Promise<boolean>;
+  refreshActiveStoreFromServer: () => Promise<void>;
 }
 
 export const useStore = create<StoreState>()(
@@ -62,9 +64,7 @@ export const useStore = create<StoreState>()(
       },
 
       fetchStores: async (forceRefresh = false) => {
-        console.log("first");
         if (get().isLoaded && !forceRefresh) return;
-        console.log("2");
 
         try {
           const fetchedStores = await getStoresAction();
@@ -173,6 +173,48 @@ export const useStore = create<StoreState>()(
               )
             : state.stores,
         })),
+
+      refreshActiveStoreFromServer: async () => {
+        const current = get().activeStore;
+        if (!current?.id) return;
+
+        try {
+          const { data, error } = await getStoreByIdAction(current.id);
+          if (error || !data) return;
+          const latest = (Array.isArray(data) ? data[0] : data) as
+            | StoreData
+            | undefined;
+          if (!latest?.id) return;
+
+          set((state) => ({
+            activeStore: { ...state.activeStore, ...latest } as StoreData,
+            stores: state.stores.some((store) => store.id === latest.id)
+              ? state.stores.map((store) =>
+                  store.id === latest.id ? { ...store, ...latest } : store,
+                )
+              : [...state.stores, latest],
+          }));
+
+          await setActiveStoreSessionAction({
+            id: latest.id,
+            name: latest.name,
+            logo_url: latest.logo_url,
+            address: latest.address ?? null,
+            phone: latest.phone ?? null,
+            is_active: latest.is_active,
+            is_owner: latest.is_owner,
+            name_employee: latest.name_employee,
+            employee_id: latest.employee_id,
+            employee_role: latest.employee_role,
+            requieres_pin_cash_register:
+              latest.requieres_pin_cash_register,
+          });
+        } catch (error) {
+          if (!isIgnorableNavigationError(error)) {
+            console.error("Error refreshing active store:", error);
+          }
+        }
+      },
     }),
     {
       name: "stores-database",

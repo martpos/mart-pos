@@ -14,14 +14,20 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { getRolePanelRoute, getRoleRouteAccess } from "@/lib/pos-role-access";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  getRolePanelRoute,
+  getRoleRouteAccess,
+} from "@/lib/pos-role-access";
 import { cn } from "@/lib/utils";
+import { CardTitle, Text } from "@/components/typography";
+import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
 import type { POSSessionEmployee } from "@/pos/hooks/use-pos-session";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import type { StoreData } from "@/pos/hooks/use-stores";
 import {
   IconBrain,
-  IconBug,
   IconBuildingStore,
   IconBuildingWarehouse,
   IconCashRegister,
@@ -260,14 +266,6 @@ const navMain: NavMain = [
   },
 ];
 
-export const navSecondary: NavMain = [
-  {
-    title: "Report Bug",
-    icon: IconBug,
-    url: "/support/report-bug",
-  },
-];
-
 interface Props extends React.ComponentProps<typeof Sidebar> {
   action_header_type?: "button" | "command";
   currentEmployee?: POSSessionEmployee | null;
@@ -314,9 +312,42 @@ export function POSSidebar({
     currentEmployee: sessionEmployee,
     requiresPinLock,
   } = usePOSSession();
+  const selectedRegister = useCashRegisterStore(
+    (state) => state.selectedRegister,
+  );
+  const sessionsByKey = useCashRegisterStore((state) => state.sessionsByKey);
   const pathname = usePathname();
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
+  const activeStoreId = activeStore?.id;
+  const { status: cashStatus } = usePOSCashSession(
+    activeStoreId,
+    selectedRegister?.id,
+  );
+  const hasOpenCashSession = cashStatus === "open";
+  const [nowTs, setNowTs] = React.useState(() => Date.now());
+  const selectedSessionEntry =
+    activeStoreId && selectedRegister
+      ? (sessionsByKey[`${activeStoreId}:${selectedRegister.id}`] ?? null)
+      : null;
+
+  React.useEffect(() => {
+    if (!hasOpenCashSession) return;
+    const id = window.setInterval(() => setNowTs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, [hasOpenCashSession]);
+
+  const openedDurationLabel = React.useMemo(() => {
+    const openedAt = selectedSessionEntry?.openedAt;
+    if (!openedAt) return null;
+    const diffMs = Math.max(0, nowTs - new Date(openedAt).getTime());
+    const totalMinutes = Math.floor(diffMs / 60_000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours <= 0) return `${minutes}m`;
+    if (minutes === 0) return `${hours}h`;
+    return `${hours}h ${minutes}m`;
+  }, [selectedSessionEntry?.openedAt, nowTs]);
   const employeeRole = resolveLeastPrivilegeRole(
     sessionEmployee?.role,
     currentEmployee?.role,
@@ -358,17 +389,6 @@ export function POSSidebar({
         } as NavMainItem;
       })
       .filter(Boolean) as NavMain;
-  }, [isOwner, employeeRole]);
-
-  const filteredNavSecondary = React.useMemo(() => {
-    if (!employeeRole) return navSecondary;
-    if (isOwner) return navSecondary;
-    const roleAccess = getRoleRouteAccess(employeeRole);
-    const allowedSecondary = new Set(roleAccess.secondaryUrls);
-
-    return navSecondary.filter((item) =>
-      item.url ? allowedSecondary.has(item.url) : false,
-    );
   }, [isOwner, employeeRole]);
 
   const findParentByPath = React.useCallback(
@@ -413,176 +433,185 @@ export function POSSidebar({
         <CommandMenu role={employeeRole || null} />
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 pt-0!">
-        <AnimatePresence mode="wait" initial={false}>
-          {!detailItem ? (
-            <motion.div
-              key="root-nav"
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-            >
-              <SidebarGroup>
-                <SidebarMenu>
-                  {filteredNavMain.map((item) => {
-                    const itemUrl =
-                      item.url === "/store" ? panelRoute : (item.url ?? "#");
-                    const isTopActive = item.url
-                      ? pathname.startsWith(`/${lang}${item.url}`)
-                      : false;
-                    const hasGroups = Boolean(item.groups?.length);
+      <SidebarContent className="gap-0 pt-0! overflow-hidden">
+        <ScrollArea className="h-full">
+          <AnimatePresence mode="wait" initial={false}>
+            {!detailItem ? (
+              <motion.div
+                key="root-nav"
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 12 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+              >
+                <SidebarGroup>
+                  <SidebarMenu>
+                    {filteredNavMain.map((item) => {
+                      const itemUrl =
+                        item.url === "/store" ? panelRoute : (item.url ?? "#");
+                      const isTopActive = item.url
+                        ? pathname.startsWith(`/${lang}${item.url}`)
+                        : false;
+                      const hasGroups = Boolean(item.groups?.length);
 
-                    if (!hasGroups) {
+                      if (!hasGroups) {
+                        return (
+                          <SidebarMenuItem key={item.url ?? item.title}>
+                            <SidebarMenuButton
+                              tooltip={item.title}
+                              size="lg"
+                              asChild
+                              isActive={isTopActive}
+                              className={cn(
+                                "cursor-pointer",
+                                !isTopActive && "text-muted-foreground",
+                              )}
+                            >
+                              <Link href={`/${lang}${itemUrl}`}>
+                                <item.icon
+                                  className={cn(
+                                    !isTopActive && "text-muted-foreground",
+                                  )}
+                                />
+                                <span>{item.title}</span>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        );
+                      }
+
                       return (
                         <SidebarMenuItem key={item.url ?? item.title}>
                           <SidebarMenuButton
                             tooltip={item.title}
                             size="lg"
-                            asChild
                             isActive={isTopActive}
                             className={cn(
                               "cursor-pointer",
                               !isTopActive && "text-muted-foreground",
                             )}
+                            onClick={() => {
+                              setDetailItem(item);
+                              const firstDetailUrl =
+                                item.groups?.[0]?.items?.[0]?.url;
+                              if (firstDetailUrl) {
+                                router.push(`/${lang}${firstDetailUrl}`);
+                              }
+                            }}
                           >
-                            <Link href={`/${lang}${itemUrl}`}>
-                              <item.icon
-                                className={cn(
-                                  !isTopActive && "text-muted-foreground",
-                                )}
-                              />
-                              <span>{item.title}</span>
-                            </Link>
+                            <item.icon
+                              className={cn(
+                                !isTopActive && "text-muted-foreground",
+                              )}
+                            />
+                            <span>{item.title}</span>
+                            <IconChevronRight className="ml-auto size-4" />
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                       );
-                    }
+                    })}
+                  </SidebarMenu>
+                </SidebarGroup>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={`detail-${detailItem.url || detailItem.title}`}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+              >
+                <SidebarGroup>
+                  <SidebarGroupContent className="pb-2">
+                    <Button
+                      variant="ghost"
+                      size="lg"
+                      className="w-full cursor-pointer relative justify-start gap-2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setDetailItem(null)}
+                    >
+                      <IconChevronLeft className="size-4 absolute left-2" />
+                      <div className="w-full">{detailItem.title}</div>
+                    </Button>
+                  </SidebarGroupContent>
 
-                    return (
-                      <SidebarMenuItem key={item.url ?? item.title}>
-                        <SidebarMenuButton
-                          tooltip={item.title}
-                          size="lg"
-                          isActive={isTopActive}
-                          className={cn(
-                            "cursor-pointer",
-                            !isTopActive && "text-muted-foreground",
-                          )}
-                          onClick={() => {
-                            setDetailItem(item);
-                            const firstDetailUrl =
-                              item.groups?.[0]?.items?.[0]?.url;
-                            if (firstDetailUrl) {
-                              router.push(`/${lang}${firstDetailUrl}`);
-                            }
-                          }}
-                        >
-                          <item.icon
-                            className={cn(
-                              !isTopActive && "text-muted-foreground",
-                            )}
-                          />
-                          <span>{item.title}</span>
-                          <IconChevronRight className="ml-auto size-4" />
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroup>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={`detail-${detailItem.url || detailItem.title}`}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-            >
-              <SidebarGroup>
-                <SidebarGroupContent className="pb-2">
-                  <Button
-                    variant="ghost"
-                    size="lg"
-                    className="w-full cursor-pointer relative justify-start gap-2 text-muted-foreground hover:text-foreground"
-                    onClick={() => setDetailItem(null)}
-                  >
-                    <IconChevronLeft className="size-4 absolute left-2" />
-                    <div className="w-full">{detailItem.title}</div>
-                  </Button>
-                </SidebarGroupContent>
-
-                <SidebarMenu>
-                  {(detailItem.groups || []).map((group, index) => (
-                    <React.Fragment key={group.label}>
-                      {index > 0 && (
-                        <SidebarMenuItem className="py-0!">
-                          <SidebarGroupLabel className="px-2 pt-2 h-fit text-[10px] uppercase text-muted-foreground">
-                            {group.label}
-                          </SidebarGroupLabel>
-                        </SidebarMenuItem>
-                      )}
-                      {group.items.map((sub) => {
-                        const isSubActive = pathname === `/${lang}${sub.url}`;
-                        return (
-                          <SidebarMenuItem key={sub.url}>
-                            <SidebarMenuButton
-                              asChild
-                              isActive={isSubActive}
-                              size="lg"
-                              className={cn(
-                                !isSubActive && "text-muted-foreground",
-                              )}
-                            >
-                              <Link href={`/${lang}${sub.url}`}>
-                                <sub.icon
-                                  className={cn(
-                                    "size-4",
-                                    !isSubActive && "text-muted-foreground",
-                                  )}
-                                />
-                                <span className="w-full font-normal">
-                                  {sub.title}
-                                </span>
-                                {sub.is_comming && (
-                                  <Badge variant="secondary">Coming</Badge>
-                                )}
-                              </Link>
-                            </SidebarMenuButton>
+                  <SidebarMenu>
+                    {(detailItem.groups || []).map((group, index) => (
+                      <React.Fragment key={group.label}>
+                        {index > 0 && (
+                          <SidebarMenuItem className="py-0!">
+                            <SidebarGroupLabel className="px-2 pt-2 h-fit text-[10px] uppercase text-muted-foreground">
+                              {group.label}
+                            </SidebarGroupLabel>
                           </SidebarMenuItem>
-                        );
-                      })}
-                    </React.Fragment>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                        )}
+                        {group.items.map((sub) => {
+                          const isSubActive = pathname === `/${lang}${sub.url}`;
+                          return (
+                            <SidebarMenuItem key={sub.url}>
+                              <SidebarMenuButton
+                                asChild
+                                isActive={isSubActive}
+                                size="lg"
+                                className={cn(
+                                  !isSubActive && "text-muted-foreground",
+                                )}
+                              >
+                                <Link href={`/${lang}${sub.url}`}>
+                                  <sub.icon
+                                    className={cn(
+                                      "size-4",
+                                      !isSubActive && "text-muted-foreground",
+                                    )}
+                                  />
+                                  <span className="w-full font-normal">
+                                    {sub.title}
+                                  </span>
+                                  {sub.is_comming && (
+                                    <Badge variant="secondary">Coming</Badge>
+                                  )}
+                                </Link>
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
+                          );
+                        })}
+                      </React.Fragment>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </ScrollArea>
       </SidebarContent>
 
-      <SidebarFooter className="flex flex-col gap-2 px-0">
-        {filteredNavSecondary.length > 0 && (
-          <SidebarGroup>
-            <SidebarMenu>
-              {filteredNavSecondary.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    tooltip={item.title}
-                    size="lg"
-                    asChild
-                    className="text-muted-foreground"
-                  >
-                    <Link href={`/${lang}${item.url}`}>
-                      <item.icon className="text-muted-foreground" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
+      <SidebarFooter className="flex flex-col gap-0 px-0">
+        {hasOpenCashSession && selectedRegister && (
+          <div className="px-2">
+            <Link
+              href={`/${lang}/sell`}
+              className="flex justify-between rounded-lg border border-blue-500/15 bg-blue-500/8 px-3 py-2 transition-colors hover:bg-blue-500/12 cursor-pointer"
+            >
+              <div>
+                <CardTitle className="text-blue-700 dark:text-blue-300">
+                  Caja abierta
+                </CardTitle>
+                <Text
+                  variant="caption"
+                  className="mt-0.5 text-blue-700/90 dark:text-blue-300/90"
+                >
+                  {selectedRegister.name}
+                </Text>
+              </div>
+              {openedDurationLabel && (
+                <Text
+                  variant="caption"
+                  className="mt-1 text-blue-700/75 dark:text-blue-300/75"
+                >
+                  {openedDurationLabel}
+                </Text>
+              )}
+            </Link>
+          </div>
         )}
         <div className="p-1">
           <SidebarContextHeader

@@ -20,7 +20,7 @@ type HeadingProps = React.HTMLAttributes<HTMLHeadingElement> & {
 
 const pageTitleStyles = cn(
   // POS UI: keep titles readable but not "landing huge"
-  "text-xl font-semibold tracking-tight leading-tight first-letter:capitalize",
+  "text-lg font-semibold tracking-tight leading-tight first-letter:capitalize",
 );
 
 export function PageTitle({ asChild, className, ...props }: HeadingProps) {

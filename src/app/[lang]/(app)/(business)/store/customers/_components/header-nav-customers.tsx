@@ -7,24 +7,23 @@ import {
 } from "@/components/ui/input-group";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useStore } from "@/pos/hooks/use-stores";
+import { useCustomerSearchStore } from "@/pos/hooks/use-customer-search-store";
 import POSNav from "@/pos/components/pos-nav";
 import POSHeader from "@/pos/components/pos-header";
 import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 export function HeaderNavCustomers() {
   const [openCreate, setOpenCreate] = useState(false);
   const queryClient = useQueryClient();
-  const pathname = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchValue = useCustomerSearchStore((state) => state.search);
+  const setSearch = useCustomerSearchStore((state) => state.setSearch);
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
-
-  const searchValue = searchParams.get("q") ?? "";
+  const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
 
   const customerSearchInput = useMemo(
     () => (
@@ -32,29 +31,38 @@ export function HeaderNavCustomers() {
         <InputGroupInput
           placeholder="Buscar por nombre, teléfono, email o documento"
           value={searchValue}
-          onChange={(event) => {
-            const value = event.target.value;
-            const params = new URLSearchParams(searchParams.toString());
-
-            if (value.trim()) {
-              params.set("q", value);
-            } else {
-              params.delete("q");
-            }
-
-            const nextQuery = params.toString();
-            router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname);
-          }}
+          onChange={(event) => setSearch(event.target.value)}
         />
         <InputGroupAddon align="inline-end">
           <IconSearch className="size-4" />
         </InputGroupAddon>
       </InputGroup>
     ),
-    [pathname, router, searchParams, searchValue],
+    [searchValue, setSearch],
   );
 
-  const canCreate = Boolean(storeId && currentEmployee?.id);
+  const canCreate = Boolean(
+    storeId && currentEmployee?.id && customerPermissions.create,
+  );
+
+  const headerButtons = [
+    ...(canCreate
+      ? [
+          {
+            title: "Crear cliente",
+            icon: "IconUserPlus" as const,
+            isPrimary: true,
+            separatorBefore: true,
+            onClick: () => setOpenCreate(true),
+          },
+        ]
+      : []),
+    {
+      title: "Ir a vender",
+      icon: "IconShoppingCart" as const,
+      href: "/sell",
+    },
+  ];
 
   return (
     <div className="sticky top-0 z-30">
@@ -71,20 +79,7 @@ export function HeaderNavCustomers() {
       )}
 
       <POSHeader
-        buttons={[
-          {
-            title: "Crear cliente",
-            icon: "IconUserPlus",
-            isPrimary: true,
-            separatorBefore: true,
-            onClick: () => setOpenCreate(true),
-          },
-          {
-            title: "Ir a vender",
-            icon: "IconShoppingCart",
-            href: "/sell",
-          },
-        ]}
+        buttons={headerButtons}
       />
 
       <POSNav

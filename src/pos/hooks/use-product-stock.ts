@@ -5,10 +5,12 @@ import { useProductsStore, Product } from "./use-products";
 import { toast } from "sonner";
 import { usePOSStockSync } from "./use-pos-stock-sync";
 import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function useProductStock() {
   const [isPending, setIsPending] = useState(false);
   const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
@@ -28,6 +30,11 @@ export function useProductStock() {
     expirationDate?: string | null;
   }) => {
     setIsPending(true);
+    if (!productPermissions.stockIn) {
+      toast.error("No tienes permisos para agregar stock");
+      setIsPending(false);
+      return { success: false };
+    }
 
     const originalProduct = useProductsStore
       .getState()

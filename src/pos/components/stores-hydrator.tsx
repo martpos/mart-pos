@@ -10,6 +10,7 @@ export function StoresHydrator() {
     _hasHydrated,
     hydrateFromCookie,
     activeStore,
+    refreshActiveStoreFromServer,
   } = useStore();
   const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
 
@@ -20,12 +21,20 @@ export function StoresHydrator() {
       const ok = await hydrateFromCookie();
       if (!ok && !useStore.getState().activeStore) {
         await fetchStores();
-        console.log("first");
       }
+      // Optimistic hydration first, then refresh active store snapshot.
+      await refreshActiveStoreFromServer();
     })().finally(() => {
       bootstrapPromiseRef.current = null;
     });
-  }, [_hasHydrated, isLoaded, fetchStores, hydrateFromCookie, activeStore]);
+  }, [
+    _hasHydrated,
+    isLoaded,
+    fetchStores,
+    hydrateFromCookie,
+    activeStore,
+    refreshActiveStoreFromServer,
+  ]);
 
   return null;
 }

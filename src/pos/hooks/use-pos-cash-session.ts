@@ -74,6 +74,7 @@ export function usePOSCashSession(
       cashRegisterId,
       isOpen ? "open" : "closed",
       data.sessionId ?? null,
+      data.openedAt ?? null,
     );
     setIsLoading(false);
   }, [storeId, cashRegisterId]);

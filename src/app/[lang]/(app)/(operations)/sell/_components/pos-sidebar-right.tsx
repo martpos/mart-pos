@@ -34,7 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@/pos/hooks/use-pos-sales";
 import { useStore } from "@/pos/hooks/use-stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
@@ -76,6 +76,7 @@ import {
 import { CurrencyField } from "@/pos/components/currency-field";
 import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
@@ -85,7 +86,9 @@ import { Customer } from "@/pos/types/customer";
 import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
 import { OpenCashSessionModal } from "./open-cash-session-modal";
 import { useQueryClient } from "@tanstack/react-query";
+import { maskEmail, maskPhone } from "@/pos/lib/customer-mask";
 import { PageTitle, SectionTitle, Text } from "@/components/typography";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function SidebarRight({
   highlightId,
@@ -102,6 +105,8 @@ export function SidebarRight({
 }) {
   const paymentId = useId();
   const receiptId = useId();
+  const knownCartIdsRef = useRef<Set<string>>(new Set());
+  const cartIdsReadyRef = useRef(false);
   const queryClient = useQueryClient();
   const { selectedRegister } = useCashRegisterStore();
   const {
@@ -201,13 +206,6 @@ export function SidebarRight({
     item.quantity > item.on_hand;
 
   const cartItems = selectedRegister ? getItems(selectedRegister.id) : [];
-  const sortedCartItems = cartItems
-    .slice()
-    .sort(
-      (a, b) =>
-        (Date.parse(b.last_updated ?? "") || 0) -
-        (Date.parse(a.last_updated ?? "") || 0),
-    );
   const subtotalValue = selectedRegister ? subtotal(selectedRegister.id) : 0;
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
@@ -225,13 +223,33 @@ export function SidebarRight({
     selectedRegister?.id,
   );
   const isCashClosed = cashStatus === "closed";
+  const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
+  const canViewCustomers = customerPermissions.view;
+  const canCreateCustomer = customerPermissions.create;
+  const canViewFullCustomerPII = customerPermissions.viewFullPII;
   const canUndoAction = selectedRegister ? canUndo(selectedRegister.id) : false;
+  const enteringItemIds = useMemo(() => {
+    if (!cartIdsReadyRef.current) return new Set<string>();
+
+    const entering = new Set<string>();
+    cartItems.forEach((item) => {
+      if (!knownCartIdsRef.current.has(item.id)) {
+        entering.add(item.id);
+      }
+    });
+    return entering;
+  }, [cartItems]);
 
   useEffect(() => {
     if (selectedRegister) {
       syncPending(selectedRegister.id);
     }
   }, [selectedRegister, syncPending]);
+
+  useEffect(() => {
+    knownCartIdsRef.current = new Set(cartItems.map((item) => item.id));
+    cartIdsReadyRef.current = true;
+  }, [cartItems]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -254,6 +272,12 @@ export function SidebarRight({
       }
     },
   ]);
+
+  useEffect(() => {
+    if (!canViewCustomers && activeTab === "customers") {
+      setActiveTab("checkout");
+    }
+  }, [activeTab, canViewCustomers]);
 
   useEffect(() => {
     if (!selectedRegister) return;
@@ -506,7 +530,7 @@ export function SidebarRight({
             <TabsTrigger
               className="cursor-pointer pb-0"
               value="customers"
-              disabled={isCashClosed}
+              disabled={isCashClosed || !canViewCustomers}
             >
               Cliente
             </TabsTrigger>
@@ -546,9 +570,16 @@ export function SidebarRight({
                   <div>Agrega un producto para iniciar una venta</div>
                 </Text>
               ) : (
-                sortedCartItems.map((item) => (
-                  <div
-                    key={`${item.id}-${item.last_updated ?? ""}`}
+                cartItems.map((item) => (
+                  <motion.div
+                    key={item.id}
+                    initial={
+                      enteringItemIds.has(item.id)
+                        ? { opacity: 0.6, scale: 0.98 }
+                        : false
+                    }
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
                     className={cn(
                       "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
                       highlightId === item.id && "bg-muted",
@@ -678,7 +709,7 @@ export function SidebarRight({
                     >
                       <IconTrash className="h-4 w-4" />
                     </Button>
-                  </div>
+                  </motion.div>
                 ))
               )}
             </div>
@@ -776,7 +807,7 @@ export function SidebarRight({
           </SidebarFooter>
         </TabsContent>
 
-        {!isCashClosed && (
+        {!isCashClosed && canViewCustomers && (
           <TabsContent
             value="customers"
             className="mt-0 flex-1 min-h-0 flex flex-col"
@@ -799,6 +830,7 @@ export function SidebarRight({
                   className="cursor-pointer"
                   onClick={() => setOpenCustomerSheet(true)}
                   aria-label="Crear cliente"
+                  disabled={!canCreateCustomer}
                 >
                   <IconUserPlus className="size-4" />
                 </Button>
@@ -842,8 +874,16 @@ export function SidebarRight({
                           </Text>
                           <Text asChild variant="caption" className="truncate">
                             <div>
-                              {customer.phone}
-                              {customer.email ? ` • ${customer.email}` : ""}
+                              {canViewFullCustomerPII
+                                ? customer.phone
+                                : maskPhone(customer.phone)}
+                              {customer.email
+                                ? ` • ${
+                                    canViewFullCustomerPII
+                                      ? customer.email
+                                      : maskEmail(customer.email)
+                                  }`
+                                : ""}
                             </div>
                           </Text>
                         </div>
@@ -873,7 +913,7 @@ export function SidebarRight({
         )}
       </Tabs>
 
-      {activeStore?.id && currentEmployee?.id && (
+      {activeStore?.id && currentEmployee?.id && canCreateCustomer && (
         <CustomerFormSheet
           open={openCustomerSheet}
           onOpenChange={setOpenCustomerSheet}

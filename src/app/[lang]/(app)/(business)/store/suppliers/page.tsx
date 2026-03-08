@@ -1,4 +1,5 @@
 import { ComingSoon } from "@/pos/components/coming-soon";
+import { SuppliersListPreview } from "./_components/suppliers-list-preview";
 
 export default function page() {
   return (
@@ -7,11 +8,25 @@ export default function page() {
         title="Gestión de Proveedores"
         description="Centraliza y controla la información de tus proveedores para optimizar compras, pagos y relaciones comerciales."
         features={[
-          "Registro y administración de proveedores",
-          "Historial de compras y órdenes",
-          "Control de pagos y saldos pendientes",
+          {
+            title: "Registro y administración de proveedores",
+            description: "Perfil completo de contacto, estado y condiciones.",
+            icon: "IconUsersGroup",
+          },
+          {
+            title: "Historial de compras y órdenes",
+            description: "Seguimiento de órdenes por proveedor y frecuencia.",
+            icon: "IconClipboardList",
+          },
+          {
+            title: "Control de pagos y saldos pendientes",
+            description: "Visibilidad de cuentas por pagar y vencimientos.",
+            icon: "IconReceipt2",
+          },
         ]}
-      />
+      >
+        <SuppliersListPreview />
+      </ComingSoon>
     </div>
   );
 }

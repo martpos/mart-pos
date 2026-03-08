@@ -1,32 +1,52 @@
 "use client";
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import POSNav from "@/pos/components/pos-nav";
 import POSHeader from "@pos/components/pos-header";
-import { IconSearch } from "@tabler/icons-react";
+import { useState } from "react";
+import { useStore } from "@/pos/hooks/use-stores";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { CreateEmployeeModal } from "./create-employee-modal";
 
 export function HeaderNavEmployee() {
-  return (
-    <div className="sticky top-0 z-30">
-      <POSHeader
-        buttons={[
+  const [openCreate, setOpenCreate] = useState(false);
+  const storeId = useStore((state) => state.activeStore?.id);
+  const { currentEmployee } = usePOSSession();
+  const employeePermissions = getRolePermissionPolicy(
+    currentEmployee?.role,
+  ).employees;
+  const canCreate = Boolean(
+    storeId && currentEmployee?.id && employeePermissions.create,
+  );
+
+  const buttons = [
+    ...(canCreate
+      ? [
           {
-            title: "Create Product",
-            icon: "IconPlus",
+            title: "Nuevo empleado",
+            icon: "IconUserPlus" as const,
             isPrimary: true,
             separatorBefore: true,
+            onClick: () => setOpenCreate(true),
           },
-          {
-            title: "Go to sell",
-            icon: "IconShoppingCart",
-            href: "/sell",
-          },
-        ]}
-      />
+        ]
+      : []),
+    {
+      title: "Ir a vender",
+      icon: "IconShoppingCart" as const,
+      href: "/sell",
+    },
+  ];
+
+  return (
+    <div className="sticky top-0 z-30">
+      {canCreate && storeId ? (
+        <CreateEmployeeModal
+          storeId={storeId}
+          open={openCreate}
+          onOpenChange={setOpenCreate}
+        />
+      ) : null}
+      <POSHeader buttons={buttons} />
     </div>
   );
 }

@@ -16,8 +16,10 @@ import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import PaginationTable from "@/pos/components/pagination-table";
 import { useCreateProduct } from "@/pos/hooks/use-create-product";
 import { Product, useProductsStore } from "@/pos/hooks/use-products";
+import { usePOSSession } from "@/pos/hooks/use-pos-session";
 import { useStore } from "@/pos/hooks/use-stores";
 import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 import {
   IconAlertCircle,
   IconEdit,
@@ -69,6 +71,8 @@ export default function ProductsList() {
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const { performSync } = useCreateProduct();
   const activeStoreId = useStore((state) => state.activeStore?.id);
+  const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
 
   const productsWithErrors = useMemo(() => {
     return allProducts.filter(
@@ -119,6 +123,14 @@ export default function ProductsList() {
     return <GenericListSkeleton rows={limit} />;
   }
 
+  if (!productPermissions.view) {
+    return (
+      <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+        Tu rol no tiene permisos para ver productos.
+      </div>
+    );
+  }
+
   const showEmpty = paginatedProducts.length === 0 && !isLoading;
 
   if (showEmpty) {
@@ -154,7 +166,7 @@ export default function ProductsList() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            {!isSearching && !isFiltered && (
+            {!isSearching && !isFiltered && productPermissions.create && (
               <Button variant="outline" className="gap-2">
                 <IconPlus className="size-4" /> Crear primer producto
               </Button>
@@ -259,37 +271,28 @@ export default function ProductsList() {
               label: () => "Editar",
               icon: () => <IconEdit className="size-4" />,
               onClick: (p) => openDetails(p),
+              hidden: () => !productPermissions.update,
             },
             {
               label: () => "Agregar Stock",
-              icon: () => (
-                <IconPackageImport className="size-4 text-blue-500" />
-              ),
+              icon: () => <IconPackageImport className="size-4" />,
               onClick: (p) => setProductToAddStock(p),
+              hidden: () => !productPermissions.stockIn,
             },
             {
               label: () => "Quitar Stock",
-              icon: () => (
-                <IconPackageExport className="size-4 text-orange-500" />
-              ),
+              icon: () => <IconPackageExport className="size-4" />,
               onClick: (p) => setProductToRemoveStock(p),
+              hidden: () => !productPermissions.stockOut,
             },
             {
               label: (p) => (p.status === "active" ? "Desactivar" : "Activar"),
-              icon: (p) => (
-                <IconPower
-                  className={cn(
-                    "size-4",
-                    p.status === "active"
-                      ? "text-destructive"
-                      : "text-green-500",
-                  )}
-                />
-              ),
+              icon: () => <IconPower className="size-4" />,
               onClick: (p) =>
                 p.status === "active"
                   ? setProductToToggle(p)
                   : toggleStatus(p.id, p.status),
+              hidden: () => !productPermissions.deactivate,
             },
           ]}
           mainInfo={{
@@ -330,8 +333,8 @@ export default function ProductsList() {
                 p.id.startsWith("temp-")
                   ? "outline"
                   : p.status === "active"
-                    ? "secondary"
-                    : "destructive"
+                    ? "default"
+                    : "secondary"
               }
               className={p.id.startsWith("temp-") ? "animate-pulse" : ""}
             >
@@ -353,7 +356,11 @@ export default function ProductsList() {
                 {
                   label: "Costo",
                   render: (p) =>
-                    p.cost_price ? `$${p.cost_price.toLocaleString()}` : "-",
+                    productPermissions.viewCost
+                      ? p.cost_price
+                        ? `$${p.cost_price.toLocaleString()}`
+                        : "-"
+                      : "—",
                 },
               ],
             },

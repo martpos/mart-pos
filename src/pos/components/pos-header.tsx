@@ -102,6 +102,7 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
               className="w-fit px-3 justify-between border"
               onClick={btn.onClick}
               size="lg"
+              asChild
             >
               {btn.href ? (
                 <Link
@@ -132,6 +133,7 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
               className="w-fit px-3 justify-between"
               onClick={primaryButton.onClick}
               size="lg"
+              asChild
             >
               {primaryButton.href ? (
                 <Link

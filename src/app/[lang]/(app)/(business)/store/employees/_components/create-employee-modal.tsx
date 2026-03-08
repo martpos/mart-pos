@@ -29,14 +29,18 @@ import { usePOSSession } from "@/pos/hooks/use-pos-session";
 
 interface CreateEmployeeModalProps {
   storeId: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function CreateEmployeeModal({
   storeId,
   children,
+  open: openProp,
+  onOpenChange,
 }: CreateEmployeeModalProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "cashier">("cashier");
@@ -50,6 +54,8 @@ export function CreateEmployeeModal({
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
     : (params?.lang as string) || "es";
+  const open = openProp ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
 
   const displayPin = useMemo(() => {
     if (!fixedDigits) return userPin;
@@ -126,7 +132,7 @@ export function CreateEmployeeModal({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Nuevo empleado</DialogTitle>

@@ -10,10 +10,15 @@ interface SelectedCashRegister {
 }
 
 type CashSessionStatus = "open" | "closed" | "unknown";
+type CashSessionEntry = {
+  status: CashSessionStatus;
+  sessionId: string | null;
+  openedAt: string | null;
+};
 
 interface CashRegisterSessionState {
   selectedRegister: SelectedCashRegister | null;
-  sessionsByKey: Record<string, { status: CashSessionStatus; sessionId: string | null }>;
+  sessionsByKey: Record<string, CashSessionEntry>;
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
   setRegister: (register: SelectedCashRegister) => void;
@@ -23,11 +28,12 @@ interface CashRegisterSessionState {
     cashRegisterId: string,
     status: CashSessionStatus,
     sessionId: string | null,
+    openedAt?: string | null,
   ) => void;
   getSession: (
     storeId: string,
     cashRegisterId: string,
-  ) => { status: CashSessionStatus; sessionId: string | null } | null;
+  ) => CashSessionEntry | null;
 }
 
 const idbStorage = {
@@ -49,13 +55,22 @@ export const useCashRegisterStore = create<CashRegisterSessionState>()(
 
       clearRegister: () => set({ selectedRegister: null }),
 
-      setSession: (storeId, cashRegisterId, status, sessionId) =>
-        set((state) => ({
-          sessionsByKey: {
-            ...state.sessionsByKey,
-            [`${storeId}:${cashRegisterId}`]: { status, sessionId },
-          },
-        })),
+      setSession: (storeId, cashRegisterId, status, sessionId, openedAt) =>
+        set((state) => {
+          const key = `${storeId}:${cashRegisterId}`;
+          const previous = state.sessionsByKey[key];
+          const nextOpenedAt =
+            status === "open"
+              ? openedAt ?? previous?.openedAt ?? new Date().toISOString()
+              : null;
+
+          return {
+            sessionsByKey: {
+              ...state.sessionsByKey,
+              [key]: { status, sessionId, openedAt: nextOpenedAt },
+            },
+          };
+        }),
 
       getSession: (storeId, cashRegisterId) =>
         get().sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null,

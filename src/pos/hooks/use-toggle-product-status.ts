@@ -5,16 +5,23 @@ import { useProductsStore } from "./use-products";
 import { toggleProductStatus } from "../actions/product/update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function useToggleProductStatus() {
   const [isPending, setIsPending] = useState(false);
   const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
 
   const toggleStatus = async (productId: string, currentStatus: string) => {
     setIsPending(true);
+    if (!productPermissions.deactivate) {
+      toast.error("No tienes permisos para activar o desactivar productos");
+      setIsPending(false);
+      return;
+    }
 
     const originalProduct = useProductsStore
       .getState()

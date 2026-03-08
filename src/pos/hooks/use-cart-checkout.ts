@@ -143,12 +143,12 @@ export const useCartStore = create<CartState>()(
           }
 
           updatedCart = [
-            ...cart,
             {
               ...item,
               original_price: item.original_price ?? item.price,
               last_updated: now,
             },
+            ...cart,
           ];
         }
 

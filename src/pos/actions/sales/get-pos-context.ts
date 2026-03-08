@@ -13,23 +13,37 @@ export async function getPOSContextAction({
   data: {
     sessionStatus: string;
     sessionId: string | null;
+    openedAt: string | null;
   } | null;
   error: PostgrestError | null;
 }> {
   const supabase = await createServer();
 
   try {
-    const { data, error } = await supabase.rpc("get_pos_context", {
+    const { data, error } = await supabase.rpc("get_cash_register_session", {
       p_store_id: storeId,
       p_cash_register_id: cashRegisterId,
     });
-
-    if (error) return { data: null, error };
+    if (error) {
+      const message = String(error.message || "").toUpperCase();
+      if (message.includes("SESSION_NOT_FOUND")) {
+        return {
+          data: {
+            sessionStatus: "SESSION_CLOSED",
+            sessionId: null,
+            openedAt: null,
+          },
+          error: null,
+        };
+      }
+      return { data: null, error };
+    }
 
     return {
       data: {
-        sessionStatus: data?.session?.status ?? "SESSION_CLOSED",
-        sessionId: data?.session?.session_id ?? null,
+        sessionStatus: data?.status ?? "SESSION_CLOSED",
+        sessionId: data?.session_id ?? null,
+        openedAt: data?.opened_at ?? null,
       },
       error: null,
     };

@@ -1,14 +1,28 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import GenericExpandableList from "@/pos/components/expandable-list";
 import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
 import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
-import { setCustomerStatusAction } from "@/pos/actions/customers";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { useCustomers } from "@/pos/hooks/use-customers";
+import { useCustomerSearchStore } from "@/pos/hooks/use-customer-search-store";
+import {
+  useCustomers,
+  useSetCustomerStatusMutation,
+} from "@/pos/hooks/use-customers";
 import { mapCustomerRpcError } from "@/pos/lib/customer-errors";
+import { maskDocumentId, maskEmail, maskPhone } from "@/pos/lib/customer-mask";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 import { Customer } from "@/pos/types/customer";
 import { useStore } from "@/pos/hooks/use-stores";
 import {
@@ -18,17 +32,16 @@ import {
   IconUserDown,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 
 export default function CustomersPage() {
-  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
   const actorEmployeeId = currentEmployee?.id;
-  const search = searchParams.get("q") ?? "";
+  const search = useCustomerSearchStore((state) => state.search);
 
   const { data: customers, isLoading } = useCustomers({
     storeId,
@@ -40,10 +53,17 @@ export default function CustomersPage() {
   });
 
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
+  const [pendingDeactivateCustomer, setPendingDeactivateCustomer] =
+    useState<Customer | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const statusMutation = useSetCustomerStatusMutation(storeId, actorEmployeeId);
 
   const actorRole = String(currentEmployee?.role ?? "").toLowerCase();
-  const canChangeStatus = actorRole === "owner" || actorRole === "admin";
+  const permissions = getRolePermissionPolicy(actorRole).customers;
+  const canViewFullPII = permissions.viewFullPII;
+  const canCreateCustomer = permissions.create;
+  const canUpdateCustomer = permissions.update;
+  const canChangeStatus = permissions.deactivate;
 
   const refreshCustomers = () => {
     if (!storeId) return;
@@ -62,31 +82,46 @@ export default function CustomersPage() {
     }
 
     const nextStatus = !customer.is_active;
-    const confirmed = window.confirm(
-      nextStatus
-        ? `¿Activar a ${customer.full_name}?`
-        : `¿Desactivar a ${customer.full_name}?`,
-    );
-
-    if (!confirmed) return;
+    if (!nextStatus) {
+      setPendingDeactivateCustomer(customer);
+      return;
+    }
 
     setIsSaving(true);
 
-    const { error } = await setCustomerStatusAction(
-      customer.id,
-      nextStatus,
-      actorEmployeeId,
-    );
-
-    setIsSaving(false);
-
-    if (error) {
+    try {
+      await statusMutation.mutateAsync({
+        customerId: customer.id,
+        isActive: nextStatus,
+      });
+    } catch (error) {
+      setIsSaving(false);
       toast.error(mapCustomerRpcError(error));
       return;
     }
 
+    setIsSaving(false);
     toast.success(nextStatus ? "Cliente activado" : "Cliente desactivado");
     refreshCustomers();
+  };
+
+  const handleConfirmDeactivate = async () => {
+    if (!pendingDeactivateCustomer) return;
+    setIsSaving(true);
+
+    try {
+      await statusMutation.mutateAsync({
+        customerId: pendingDeactivateCustomer.id,
+        isActive: false,
+      });
+      toast.success("Cliente desactivado");
+      setPendingDeactivateCustomer(null);
+      refreshCustomers();
+    } catch (error) {
+      toast.error(mapCustomerRpcError(error));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (!storeId || !actorEmployeeId) {
@@ -94,6 +129,16 @@ export default function CustomersPage() {
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
           Selecciona una tienda y sesión POS activa para gestionar clientes.
+        </div>
+      </div>
+    );
+  }
+
+  if (!permissions.view) {
+    return (
+      <div className="p-4">
+        <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+          Tu rol no tiene permisos para ver clientes.
         </div>
       </div>
     );
@@ -111,16 +156,6 @@ export default function CustomersPage() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="text-sm font-medium">Clientes de la tienda</div>
-          <div className="text-xs text-muted-foreground">
-            Puedes registrar clientes y asociarlos a cada venta.
-          </div>
-        </div>
-        <Badge variant="secondary">{list.length} clientes</Badge>
-      </div>
-
       {list.length === 0 ? (
         <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
           No hay clientes registrados.
@@ -131,19 +166,27 @@ export default function CustomersPage() {
           identifier={(item) => item.id}
           mainInfo={{
             title: (item) => item.full_name,
-            subtitle: (item) => item.phone,
-            mobileSubtitle: (item) => item.email || "Sin email",
+            subtitle: (item) =>
+              canViewFullPII ? item.phone : maskPhone(item.phone),
+            mobileSubtitle: (item) =>
+              canViewFullPII
+                ? item.email || "Sin email"
+                : maskEmail(item.email),
             showImageContainer: false,
-            fallbackIcon: <IconUserCircle className="size-4 text-muted-foreground" />,
+            fallbackIcon: (
+              <IconUserCircle className="size-4 text-muted-foreground" />
+            ),
           }}
           columns={[
             {
               label: "Teléfono",
-              render: (item) => item.phone,
+              render: (item) =>
+                canViewFullPII ? item.phone : maskPhone(item.phone),
             },
             {
               label: "Email",
-              render: (item) => item.email || "-",
+              render: (item) =>
+                canViewFullPII ? item.email || "-" : maskEmail(item.email),
             },
           ]}
           statusBadge={(item) => (
@@ -156,6 +199,7 @@ export default function CustomersPage() {
               label: () => "Editar",
               icon: () => <IconEdit className="size-4" />,
               onClick: (item) => setEditCustomer(item),
+              hidden: () => !canUpdateCustomer,
             },
             {
               label: (item) => (item.is_active ? "Desactivar" : "Activar"),
@@ -175,7 +219,10 @@ export default function CustomersPage() {
               items: [
                 {
                   label: "Documento",
-                  render: (item) => item.document_id || "-",
+                  render: (item) =>
+                    canViewFullPII
+                      ? item.document_id || "-"
+                      : maskDocumentId(item.document_id),
                 },
                 {
                   label: "Dirección",
@@ -216,6 +263,12 @@ export default function CustomersPage() {
         />
       )}
 
+      {!canCreateCustomer && (
+        <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+          Tu rol no tiene permisos para crear clientes.
+        </div>
+      )}
+
       {isSaving && (
         <div className="fixed bottom-4 right-4">
           <Button size="sm" disabled>
@@ -223,6 +276,32 @@ export default function CustomersPage() {
           </Button>
         </div>
       )}
+
+      <AlertDialog
+        open={!!pendingDeactivateCustomer}
+        onOpenChange={(open) => !open && setPendingDeactivateCustomer(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Desactivar cliente?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDeactivateCustomer
+                ? `Se desactivará a ${pendingDeactivateCustomer.full_name}. No podrá seleccionarse para ventas hasta reactivarlo.`
+                : "Confirma esta acción."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSaving}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDeactivate}
+              disabled={isSaving}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSaving ? "Desactivando..." : "Desactivar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

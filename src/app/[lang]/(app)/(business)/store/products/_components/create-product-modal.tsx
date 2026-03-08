@@ -28,6 +28,7 @@ import { formatMoneyDisplay } from "@/lib/money";
 import { CurrencyField } from "@/pos/components/currency-field";
 import { useCreateProduct } from "@/pos/hooks/use-create-product";
 import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
@@ -60,6 +61,7 @@ export default function ProductSheet({
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
   const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -159,6 +161,10 @@ export default function ProductSheet({
   }
 
   async function onSubmit(values: ProductFormValues) {
+    if (!productPermissions.create) {
+      toast.error("No tienes permisos para crear productos");
+      return;
+    }
     setLoading(true);
     onClose();
 
@@ -401,6 +407,7 @@ export default function ProductSheet({
 
                   {/* Cost & Tax */}
                   <div className="grid grid-cols-2 gap-3">
+                  {productPermissions.viewCost && (
                     <FormField
                       control={form.control}
                       name="cost_price"
@@ -408,13 +415,16 @@ export default function ProductSheet({
                         <CurrencyField
                           label={t("create.fields.cost")}
                           value={
-                            typeof field.value === "number" ? field.value : null
+                            typeof field.value === "number"
+                              ? field.value
+                              : null
                           }
                           config={countryConfig}
                           onChange={field.onChange}
                         />
                       )}
                     />
+                  )}
 
                     <FormField
                       control={form.control}

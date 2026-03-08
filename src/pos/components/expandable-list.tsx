@@ -95,7 +95,12 @@ export default function GenericExpandableList<T>({
   };
 
   const ActionsDropdown = ({ item }: { item: T }) => {
-    return actions !== undefined ? (
+    const visibleActions =
+      actions?.filter((action) => !action.hidden?.(item)) ?? [];
+
+    if (visibleActions.length === 0) return null;
+
+    return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -110,8 +115,7 @@ export default function GenericExpandableList<T>({
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuLabel>{actionsLabel}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {actions?.map((action, idx) => {
-            if (action.hidden?.(item)) return null;
+          {visibleActions.map((action, idx) => {
             const variant =
               typeof action.variant === "function"
                 ? action.variant(item)
@@ -136,7 +140,7 @@ export default function GenericExpandableList<T>({
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-    ) : null;
+    );
   };
 
   return (
@@ -157,6 +161,12 @@ export default function GenericExpandableList<T>({
                 )}
               >
                 <div className="flex h-10 md:h-12 justify-between w-full">
+                  {(() => {
+                    const visibleActionsCount =
+                      actions?.filter((action) => !action.hidden?.(item))
+                        .length ?? 0;
+                    return (
+                      <>
                   <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
                     <span className="text-muted-foreground/50 shrink-0">
                       <IconChevronRight
@@ -193,11 +203,14 @@ export default function GenericExpandableList<T>({
                     </div>
                   </div>
 
-                  {actions && (
+                  {visibleActionsCount > 0 && (
                     <div className="md:hidden flex items-center">
                       <ActionsDropdown item={item} />
                     </div>
                   )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 {columns.map((col, idx) => {
@@ -238,9 +251,13 @@ export default function GenericExpandableList<T>({
                 </div>
 
                 {/* Botón Dots Desktop */}
-                <div className="hidden md:flex justify-self-end">
-                  <ActionsDropdown item={item} />
-                </div>
+                {actions &&
+                  actions.filter((action) => !action.hidden?.(item)).length >
+                    0 && (
+                  <div className="hidden md:flex justify-self-end">
+                    <ActionsDropdown item={item} />
+                  </div>
+                )}
               </div>
 
               {isExpanded && (

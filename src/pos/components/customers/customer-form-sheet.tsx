@@ -12,12 +12,12 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  createCustomerAction,
-  setCustomerDataAction,
-} from "@/pos/actions/customers";
+  useCreateCustomerMutation,
+  useUpdateCustomerMutation,
+} from "@/pos/hooks/use-customers";
 import { mapCustomerRpcError } from "@/pos/lib/customer-errors";
 import { Customer } from "@/pos/types/customer";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface CustomerFormSheetProps {
@@ -45,14 +45,39 @@ export function CustomerFormSheet({
   const [address, setAddress] = useState(customer?.address ?? "");
   const [notes, setNotes] = useState(customer?.notes ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const createCustomerMutation = useCreateCustomerMutation(
+    storeId,
+    actorEmployeeId,
+  );
+  const updateCustomerMutation = useUpdateCustomerMutation(
+    storeId,
+    actorEmployeeId,
+  );
 
-  const resetState = () => {
-    setFullName(customer?.full_name ?? "");
-    setPhone(customer?.phone ?? "");
-    setEmail(customer?.email ?? "");
-    setDocumentId(customer?.document_id ?? "");
-    setAddress(customer?.address ?? "");
-    setNotes(customer?.notes ?? "");
+  const resetState = (base: Customer | null) => {
+    setFullName(base?.full_name ?? "");
+    setPhone(base?.phone ?? "");
+    setEmail(base?.email ?? "");
+    setDocumentId(base?.document_id ?? "");
+    setAddress(base?.address ?? "");
+    setNotes(base?.notes ?? "");
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    // Always rehydrate form from current mode when opening.
+    // Create mode => empty fields, Edit mode => latest customer values.
+    const base = customer ?? null;
+    setFullName(base?.full_name ?? "");
+    setPhone(base?.phone ?? "");
+    setEmail(base?.email ?? "");
+    setDocumentId(base?.document_id ?? "");
+    setAddress(base?.address ?? "");
+    setNotes(base?.notes ?? "");
+  }, [open, customer]);
+
+  const clearState = () => {
+    resetState(customer ?? null);
   };
 
   const handleSubmit = async () => {
@@ -83,27 +108,19 @@ export function CustomerFormSheet({
     };
 
     try {
-      const result = isEdit
-        ? await setCustomerDataAction({
+      if (isEdit) {
+        await updateCustomerMutation.mutateAsync({
             customerId: customer.id,
-            actorEmployeeId,
-            ...payload,
-          })
-        : await createCustomerAction({
-            storeId,
-            actorEmployeeId,
             ...payload,
           });
-
-      if (result.error) {
-        toast.error(mapCustomerRpcError(result.error));
-        return;
+      } else {
+        await createCustomerMutation.mutateAsync(payload);
       }
 
       toast.success(isEdit ? "Cliente actualizado" : "Cliente creado");
       onCompleted?.();
       onOpenChange(false);
-      resetState();
+      clearState();
     } catch (error) {
       toast.error(mapCustomerRpcError(error));
     } finally {
@@ -116,7 +133,7 @@ export function CustomerFormSheet({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (!next) resetState();
+        if (!next) clearState();
       }}
     >
       <SheetContent className="sm:max-w-lg">
@@ -188,10 +205,17 @@ export function CustomerFormSheet({
 
         <SheetFooter>
           <div className="flex w-full items-center justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                clearState();
+                onOpenChange(false);
+              }}
+            >
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} disabled={isSaving}>
+            <Button type="button" onClick={handleSubmit} disabled={isSaving}>
               {isSaving
                 ? isEdit
                   ? "Guardando..."

@@ -7,13 +7,18 @@ import {
   removeImageProductAction,
 } from "../actions/product/update-product";
 import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function useUpdateProduct() {
   const [isUpdating, setIsUpdating] = useState(false);
   const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
+
+  const isProductObject = (value: unknown): value is Partial<Product> =>
+    typeof value === "object" && value !== null;
 
   const updateProduct = useCallback(
     async (
@@ -29,6 +34,12 @@ export function useUpdateProduct() {
         .allProducts.find((p) => p.id === productId);
       if (!originalProduct)
         return { success: false, error: "Producto no encontrado" };
+      if (!productPermissions.update) {
+        return {
+          success: false,
+          error: "No tienes permisos para editar productos",
+        };
+      }
       if (!currentEmployee?.id) {
         return { success: false, error: "Empleado actual no disponible" };
       }
@@ -85,7 +96,9 @@ export function useUpdateProduct() {
           sku: cleanSku,
           secondary_price: toNullable(values.price_2),
           tertiary_price: toNullable(values.price_3),
-          cost_price: toNullable(values.cost_price),
+          cost_price: productPermissions.viewCost
+            ? toNullable(values.cost_price)
+            : toNullable(originalProduct.cost_price),
           tax: values.tax ?? 0,
         });
 
@@ -95,12 +108,24 @@ export function useUpdateProduct() {
           ? response.data[0]
           : response.data;
 
-        const finalProduct = {
-          ...serverData,
-          image_url: imageFile ? tempImageUrl : serverData.image_url,
+        const serverPatch = isProductObject(serverData) ? serverData : {};
+        const finalProduct: Product = {
+          ...originalProduct,
+          ...optimisticProduct,
+          ...serverPatch,
+          // Never lose local stock when RPC returns partial payload
+          on_hand:
+            typeof serverPatch.on_hand === "number"
+              ? serverPatch.on_hand
+              : originalProduct.on_hand,
+          image_url: imageFile
+            ? tempImageUrl
+            : (serverPatch.image_url ?? optimisticProduct.image_url),
         };
 
         updateProductSync(productId, finalProduct);
+        // Reconcile any server-side stock/derived fields after local optimistic merge
+        void useProductsStore.getState().fetchProducts(true);
 
         return { success: true };
       } catch (error: any) {
@@ -110,7 +135,7 @@ export function useUpdateProduct() {
         setIsUpdating(false);
       }
     },
-    [currentEmployee?.id, updateProductSync],
+    [currentEmployee?.id, productPermissions.update, productPermissions.viewCost, updateProductSync],
   );
 
   return { updateProduct, isUpdating };

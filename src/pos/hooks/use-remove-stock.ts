@@ -8,10 +8,12 @@ import {
 } from "../actions/product/update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos-role-access";
 
 export function useRemoveStock() {
   const [isPending, setIsPending] = useState(false);
   const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
   );
@@ -30,6 +32,11 @@ export function useRemoveStock() {
     batchId?: string;
   }) => {
     setIsPending(true);
+    if (!productPermissions.stockOut) {
+      toast.error("No tienes permisos para quitar stock");
+      setIsPending(false);
+      return { success: false };
+    }
 
     const originalProduct = useProductsStore
       .getState()
