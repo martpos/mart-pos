@@ -171,6 +171,7 @@ export function SidebarRight({
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
   );
+  const previousTotalItemsRef = useRef(0);
   const [openDetails, setOpenDetails] = useState(false);
   const [detailsSale, setDetailsSale] = useState<any | null>(null);
   const [statusAction, setStatusAction] = useState<
@@ -278,6 +279,15 @@ export function SidebarRight({
       setActiveTab("checkout");
     }
   }, [activeTab, canViewCustomers]);
+
+  useEffect(() => {
+    const previousTotal = previousTotalItemsRef.current;
+    const hasNewItem = totalItems > previousTotal;
+    if (activeTab === "customers" && hasNewItem) {
+      setActiveTab("checkout");
+    }
+    previousTotalItemsRef.current = totalItems;
+  }, [activeTab, totalItems]);
 
   useEffect(() => {
     if (!selectedRegister) return;
