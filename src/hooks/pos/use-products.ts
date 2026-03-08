@@ -30,6 +30,19 @@ export interface Product {
   pendingPayload?: any;
 }
 
+const normalizeProduct = (product: any): Product => ({
+  ...product,
+  sku:
+    product?.sku !== null && product?.sku !== undefined
+      ? String(product.sku)
+      : null,
+  barcode:
+    product?.barcode !== null && product?.barcode !== undefined
+      ? String(product.barcode)
+      : null,
+  on_hand: typeof product?.on_hand === "number" ? product.on_hand : 0,
+});
+
 interface ProductsState {
   paginatedProducts: Product[];
   allProducts: Product[];
@@ -100,31 +113,33 @@ export const useProductsStore = create<ProductsState>()(
         })),
 
       addProduct: (product) => {
+        const normalized = normalizeProduct(product);
         set((state) => ({
-          allProducts: [product, ...state.allProducts].slice(0, 2000),
+          allProducts: [normalized, ...state.allProducts].slice(0, 2000),
           // Forzamos actualización visual inmediata
-          paginatedProducts: [product, ...state.paginatedProducts],
+          paginatedProducts: [normalized, ...state.paginatedProducts],
         }));
       },
 
       upsertProduct: (product) => {
+        const normalized = normalizeProduct(product);
         set((state) => {
           const existsInAll = state.allProducts.some(
-            (p) => p.id === product.id,
+            (p) => p.id === normalized.id,
           );
           const existsInPage = state.paginatedProducts.some(
-            (p) => p.id === product.id,
+            (p) => p.id === normalized.id,
           );
 
           return {
             allProducts: existsInAll
               ? state.allProducts.map((p) =>
-                  p.id === product.id ? { ...p, ...product } : p,
+                  p.id === normalized.id ? { ...p, ...normalized } : p,
                 )
-              : [product, ...state.allProducts].slice(0, 2000),
+              : [normalized, ...state.allProducts].slice(0, 2000),
             paginatedProducts: existsInPage
               ? state.paginatedProducts.map((p) =>
-                  p.id === product.id ? { ...p, ...product } : p,
+                  p.id === normalized.id ? { ...p, ...normalized } : p,
                 )
               : state.paginatedProducts,
           };
@@ -145,9 +160,10 @@ export const useProductsStore = create<ProductsState>()(
       },
 
       updateProductAfterSync: (tempId, realProduct) => {
+        const normalized = normalizeProduct(realProduct);
         set((state) => {
           const { [tempId]: _, ...remainingErrors } = state.syncErrors;
-          const updateFn = (p: Product) => (p.id === tempId ? realProduct : p);
+          const updateFn = (p: Product) => (p.id === tempId ? normalized : p);
 
           return {
             allProducts: state.allProducts.map(updateFn),
@@ -207,15 +223,7 @@ export const useProductsStore = create<ProductsState>()(
           if (response.error) throw response.error;
 
           const fetchedProducts: Product[] = (response.data || []).map(
-            (p: any) => ({
-              ...p,
-              sku:
-                p.sku !== null && p.sku !== undefined ? String(p.sku) : null,
-              barcode:
-                p.barcode !== null && p.barcode !== undefined
-                  ? String(p.barcode)
-                  : null,
-            }),
+            (p: any) => normalizeProduct(p),
           );
           const total = fetchedProducts[0]?.total_count || 0;
 
