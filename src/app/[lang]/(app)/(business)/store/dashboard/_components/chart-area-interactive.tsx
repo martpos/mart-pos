@@ -26,11 +26,11 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
-import { useStore } from "@/pos/hooks/use-stores";
+import { useStore } from "@/hooks/pos/use-stores";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboardMetris } from "@/pos/actions/dashboard";
-import { useDashboard } from "@/pos/hooks/use-dashboard";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { getDashboardMetris } from "@/actions/dashboard";
+import { useDashboard } from "@/hooks/pos/use-dashboard";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
 
 const chartConfig = {
   total: {

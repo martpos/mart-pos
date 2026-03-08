@@ -1,4 +1,4 @@
-import { ComingSoon } from "@/pos/components/coming-soon";
+import { ComingSoon } from "@/components/pos/coming-soon";
 import { SuppliersListPreview } from "./_components/suppliers-list-preview";
 
 export default function page() {

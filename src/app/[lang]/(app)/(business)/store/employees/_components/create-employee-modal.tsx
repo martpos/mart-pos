@@ -22,10 +22,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCreateEmployee } from "@/pos/hooks/use-create-employee";
+import { useCreateEmployee } from "@/hooks/pos/use-create-employee";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
 
 interface CreateEmployeeModalProps {
   storeId: string;

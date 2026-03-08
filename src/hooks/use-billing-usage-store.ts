@@ -1,7 +1,7 @@
 "use client";
 
 import { PlanUsageRpcResult } from "@/lib/billing/types";
-import { idbStorage } from "@/pos/lib/idb-storage";
+import { idbStorage } from "@/lib/pos/idb-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 

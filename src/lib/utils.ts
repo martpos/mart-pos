@@ -2,7 +2,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { Metadata } from "next";
 import { twMerge } from "tailwind-merge";
-import { getSiteConfig } from "./get-site-config";
+import { getSiteConfig } from "./site-config/get-site-config";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

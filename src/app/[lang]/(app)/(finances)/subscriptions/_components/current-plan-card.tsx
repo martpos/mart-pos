@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { useBillingSubscriptionQuery } from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import {
   IconCalendarClock,
   IconCheck,

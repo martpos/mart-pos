@@ -2,7 +2,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TranslationsProvider } from "@/components/translation-provider";
 import initTranslations from "@/i18n";
 import i18nConfig from "@/i18n-config";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import {
   absoluteUrl,
   cn,

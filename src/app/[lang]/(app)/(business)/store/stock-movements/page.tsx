@@ -12,14 +12,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
-import PaginationTable from "@/pos/components/pagination-table";
-import { useStore } from "@/pos/hooks/use-stores";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import PaginationTable from "@/components/pos/pagination-table";
+import { useStore } from "@/hooks/pos/use-stores";
 import {
   useStockFilters,
   useStockMovements,
-} from "@/pos/hooks/use-stock-movements";
+} from "@/hooks/pos/use-stock-movements";
 import {
   IconPackage,
   IconTrendingUp,

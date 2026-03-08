@@ -2,8 +2,8 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
 import {
   IconUserSquare,
   IconEdit,
@@ -15,13 +15,13 @@ import {
   IconKey,
 } from "@tabler/icons-react";
 import React, { useState } from "react";
-import { useEmployees } from "@/pos/hooks/use-employees";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useEmployeeActions } from "@/pos/hooks/use-employee-actions";
+import { useEmployees } from "@/hooks/pos/use-employees";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useEmployeeActions } from "@/hooks/pos/use-employee-actions";
 import { useQueryClient } from "@tanstack/react-query";
-import { useResendEmployeeInvitation } from "@/pos/hooks/use-resend-employee-invitation";
+import { useResendEmployeeInvitation } from "@/hooks/pos/use-resend-employee-invitation";
 import { useParams } from "next/navigation";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import {
   Dialog,
   DialogContent,
@@ -44,8 +44,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
-import { maskEmail, maskPhone } from "@/pos/lib/customer-mask";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 
 export interface Employee {
   id: string;

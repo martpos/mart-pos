@@ -31,8 +31,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { Product } from "@/pos/hooks/use-products";
-import { useRemoveStock } from "@/pos/hooks/use-remove-stock";
+import { Product } from "@/hooks/pos/use-products";
+import { useRemoveStock } from "@/hooks/pos/use-remove-stock";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 

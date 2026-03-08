@@ -7,8 +7,8 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { CurrentPlanCard } from "../_components/current-plan-card";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
-import { getStripeInvoicesAction } from "@/server-actions/billing-rpc";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+import { getStripeInvoicesAction } from "@/actions/billing-rpc";
 
 export default function InvoiceHistoryDemo() {
   const employeeId = useUserBusinessStatus((state) => state.employee_id);

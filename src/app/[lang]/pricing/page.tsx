@@ -10,7 +10,7 @@ import {
   getOpenGraphLocale,
 } from "@/lib/utils";
 import { Metadata } from "next";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import initTranslations from "@/i18n";
 
 type Props = {

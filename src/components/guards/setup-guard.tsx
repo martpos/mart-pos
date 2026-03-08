@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 
 export function SetupGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useBillingUsageQuery } from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect } from "react";
 
 export function BillingUsageBootstrap() {

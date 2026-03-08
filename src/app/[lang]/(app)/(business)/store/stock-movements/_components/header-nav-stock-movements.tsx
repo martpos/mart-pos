@@ -7,9 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import POSNav from "@/pos/components/pos-nav";
-import { useStockFilters } from "@/pos/hooks/use-stock-movements";
-import POSHeader from "@pos/components/pos-header";
+import POSNav from "@/components/pos/pos-nav";
+import { useStockFilters } from "@/hooks/pos/use-stock-movements";
+import POSHeader from "@/components/pos/pos-header";
 
 export function HeaderNavStock() {
   const { type, setFilter } = useStockFilters();

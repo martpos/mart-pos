@@ -9,8 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import initTranslations from "@/i18n";
-import { getSiteConfig } from "@/lib/get-site-config";
-import { getPlans } from "@/lib/getPlans";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
+import { getPlans } from "@/lib/billing/get-plans";
 import {
   absoluteUrl,
   cn,

@@ -20,20 +20,20 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
-import { formatMoneyDisplay } from "@/lib/money";
-import { CurrencyField } from "@/pos/components/currency-field";
-import { Product } from "@/pos/hooks/use-products";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+import { formatMoneyDisplay } from "@/lib/finance/money";
+import { CurrencyField } from "@/components/pos/currency-field";
+import { Product } from "@/hooks/pos/use-products";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { useUpdateProduct } from "@/pos/hooks/use-update-product";
+import { useUpdateProduct } from "@/hooks/pos/use-update-product";
 import { toast } from "sonner";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export function ProductDetailsSheet({
   children,

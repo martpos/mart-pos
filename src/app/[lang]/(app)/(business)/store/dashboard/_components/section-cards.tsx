@@ -12,10 +12,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 import { cn } from "@/lib/utils";
-import { getDashboardSummary } from "@/pos/actions/dashboard";
-import { useDashboard } from "@/pos/hooks/use-dashboard";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { useStore } from "@/pos/hooks/use-stores";
+import { getDashboardSummary } from "@/actions/dashboard";
+import { useDashboard } from "@/hooks/pos/use-dashboard";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useStore } from "@/hooks/pos/use-stores";
 import {
   IconAlertCircle,
   IconTrendingDown,

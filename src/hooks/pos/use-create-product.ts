@@ -1,0 +1,117 @@
+"use client";
+
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useProductsStore, Product } from "./use-products";
+import { useStore } from "./use-stores";
+import { createProductAction } from "@/actions/product/create-product";
+import { usePOSSession } from "./use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+
+export function useCreateProduct() {
+  const [isSyncing, setIsSyncing] = useState(false);
+  const isMounted = useRef(true);
+
+  const addProductLocal = useProductsStore((state) => state.addProduct);
+  const updateProductSync = useProductsStore(
+    (state) => state.updateProductAfterSync,
+  );
+  const setSyncError = useProductsStore((state) => state.setSyncError);
+  const activeStore = useStore((state) => state.activeStore);
+  const { currentEmployee } = usePOSSession();
+  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
+  const canCreateProducts = productPermissions.create;
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const performSync = useCallback(
+    async (tempId: string, values: any, imageFile: File | null) => {
+      if (!activeStore) return { success: false, error: "Tienda no activa" };
+
+      try {
+        setSyncError(tempId, null);
+        const response = await createProductAction({
+          ...values,
+          store_id: activeStore.id,
+          image_file: imageFile,
+        });
+
+        if (response.error) {
+          setSyncError(tempId, response.error.message);
+          return { success: false, error: response.error.message };
+        }
+
+        updateProductSync(tempId, response.data);
+        return { success: true, data: response.data };
+      } catch (error: any) {
+        const errorMsg = error?.message || "Error de conexión";
+        setSyncError(tempId, errorMsg);
+        return { success: false, error: errorMsg };
+      }
+    },
+    [activeStore, updateProductSync, setSyncError],
+  );
+
+  const createProduct = useCallback(
+    async (values: any, imageFile: File | null) => {
+      if (!activeStore) return { success: false, error: "No active store" };
+      if (!canCreateProducts) {
+        return {
+          success: false,
+          error: "No tienes permisos para crear productos",
+        };
+      }
+
+      const tempId = `temp-${Date.now()}`;
+      let tempImageUrl = "";
+      if (imageFile) {
+        try {
+          tempImageUrl = URL.createObjectURL(imageFile);
+        } catch (e) {
+          if (e) {
+          }
+        }
+      }
+
+      const optimisticProduct: Product = {
+        id: tempId,
+        store_id: activeStore.id,
+        name: values.name,
+        sku: values.sku || null,
+        barcode: values.barcode || null,
+        image_url: tempImageUrl,
+        price: Number(values.price) || 0,
+        secondary_price: values.price_2 ? Number(values.price_2) : null,
+        tertiary_price: values.price_3 ? Number(values.price_3) : null,
+        cost_price: values.cost_price ? Number(values.cost_price) : null,
+        tax: Number(values.tax) || 0,
+        status: "active",
+        category_id: null,
+        category_name: null,
+        on_hand: 0,
+        has_expiration: !!values.has_expiration,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        total_count: 0,
+        pendingPayload: values,
+      };
+
+      addProductLocal(optimisticProduct);
+      if (isMounted.current) setIsSyncing(true);
+
+      const result = await performSync(tempId, values, imageFile);
+
+      if (tempImageUrl.startsWith("blob:")) URL.revokeObjectURL(tempImageUrl);
+      if (isMounted.current) setIsSyncing(false);
+
+      return result;
+    },
+    [activeStore, addProductLocal, canCreateProducts, performSync],
+  );
+
+  return { createProduct, isSyncing, performSync };
+}

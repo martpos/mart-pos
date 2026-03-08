@@ -4,7 +4,7 @@ import Section from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { getPlans } from "@/lib/getPlans";
+import { getPlans } from "@/lib/billing/get-plans";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { User } from "@supabase/supabase-js";

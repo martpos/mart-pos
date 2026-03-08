@@ -1,6 +1,6 @@
 import BlogCard from "@/components/blog-card";
 import Section from "@/components/section";
-import { getBlogPosts } from "@/lib/blog";
+import { getBlogPosts } from "@/lib/content/blog";
 
 export default async function BlogSection({ lang }: { lang: string }) {
   const allPosts = await getBlogPosts(lang);

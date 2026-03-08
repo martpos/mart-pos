@@ -1,7 +1,7 @@
 /* eslint-disable prefer-const */
 import CtaSection from "@/components/sections/cta";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { getLegal } from "@/lib/legal";
+import { getLegal } from "@/lib/content/legal";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";

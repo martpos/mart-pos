@@ -2,12 +2,12 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useCashRegisterActions } from "@/pos/hooks/use-cash-register-actions";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { useCashRegisters } from "@/hooks/pos/use-cash-registers";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useCashRegisterActions } from "@/hooks/pos/use-cash-register-actions";
 import {
   IconCheck,
   IconEdit,
@@ -33,9 +33,9 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
-import { getPOSContextAction } from "@/pos/actions/sales";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { getPOSContextAction } from "@/actions/sales";
 
 export default function RegistersPage() {
   const activeStoreId = useStore((state) => state.activeStore?.id);

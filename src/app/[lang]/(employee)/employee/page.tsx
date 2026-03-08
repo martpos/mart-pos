@@ -41,12 +41,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { getRolePanelRoute } from "@/lib/pos-role-access";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { clearPosEmployeeSessionAction } from "@/pos/actions/employees";
-import { clearActiveStoreSessionAction } from "@/pos/actions/store/clear-active-store-session";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useEmployeeActions } from "@/pos/hooks/use-employee-actions";
+import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { clearPosEmployeeSessionAction } from "@/actions/employees";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useEmployeeActions } from "@/hooks/pos/use-employee-actions";
 
 export default function EmployeePage() {
   const router = useRouter();

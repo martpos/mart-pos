@@ -1,5 +1,5 @@
 "use client";
-import { useCartStore } from "@/pos/hooks/use-cart-checkout";
+import { useCartStore } from "@/hooks/pos/use-cart-checkout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,7 +9,7 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import {
   IconHistory,
   IconMinus,
@@ -35,10 +35,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { usePOSSales, buildLocalSale } from "@/pos/hooks/use-pos-sales";
-import { useStore } from "@/pos/hooks/use-stores";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
-import { downloadSalePdf } from "@/pos/lib/sale-pdf";
+import { usePOSSales, buildLocalSale } from "@/hooks/pos/use-pos-sales";
+import { useStore } from "@/hooks/pos/use-stores";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+import { downloadSalePdf } from "@/lib/pos/sale-pdf";
 import { toast } from "sonner";
 import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
@@ -49,7 +49,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { usePOSSalesHistory } from "@/pos/hooks/use-pos-sales-history";
+import { usePOSSalesHistory } from "@/hooks/pos/use-pos-sales-history";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Sheet,
@@ -64,7 +64,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { updateSaleStatusSecureAction } from "@/pos/actions/sales";
+import { updateSaleStatusSecureAction } from "@/actions/sales";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -73,22 +73,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CurrencyField } from "@/pos/components/currency-field";
-import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
+import { CurrencyField } from "@/components/pos/currency-field";
+import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
-import { useCustomers } from "@/pos/hooks/use-customers";
-import { Customer } from "@/pos/types/customer";
-import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { usePOSCashSession } from "@/hooks/pos/use-pos-cash-session";
+import { useCustomers } from "@/hooks/pos/use-customers";
+import { Customer } from "@/types/customer";
+import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
 import { OpenCashSessionModal } from "./open-cash-session-modal";
 import { useQueryClient } from "@tanstack/react-query";
-import { maskEmail, maskPhone } from "@/pos/lib/customer-mask";
+import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { PageTitle, SectionTitle, Text } from "@/components/typography";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export function SidebarRight({
   highlightId,

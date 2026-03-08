@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { IconBackspace, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 

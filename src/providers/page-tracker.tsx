@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { getOrCreateDeviceId } from "@/lib/device-Id";
+import { getOrCreateDeviceId } from "@/lib/device/device-id";
 import { useRegisterDeviceOnce } from "@/hooks/use-register-device-once";
 
 export default function PageTracker() {

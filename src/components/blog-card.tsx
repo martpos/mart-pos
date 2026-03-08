@@ -1,6 +1,6 @@
 "use client";
 
-import { Post } from "@/lib/blog";
+import { Post } from "@/lib/content/blog";
 import Image from "next/image";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";

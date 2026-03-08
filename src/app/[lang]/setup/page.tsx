@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { SetupOnboarding } from "./_components/setup-onboarding";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 
 export default async function SetupPage() {
   const requestHeaders = await headers();

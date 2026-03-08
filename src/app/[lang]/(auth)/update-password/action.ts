@@ -1,6 +1,6 @@
 "use server";
 
-import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth-errors";
+import { AuthErrorCode, getAuthErrorUI } from "@/lib/auth/auth-errors";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { createServer } from "@/lib/supabase/server";
 import { AuthError, User } from "@supabase/supabase-js";

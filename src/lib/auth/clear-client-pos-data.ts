@@ -4,17 +4,17 @@ import { del, keys } from "idb-keyval";
 import { useBillingPlansStore } from "@/hooks/use-billing-plans-store";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { useCartStore } from "@/pos/hooks/use-cart-checkout";
-import { useDashboard } from "@/pos/hooks/use-dashboard";
-import { usePOSSales } from "@/pos/hooks/use-pos-sales";
-import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
-import { usePOSSessionStore } from "@/pos/hooks/use-pos-session-store";
-import { usePOSSalePreferences } from "@/pos/hooks/use-pos-sale-preferences";
-import { usePOSStockSync } from "@/pos/hooks/use-pos-stock-sync";
-import { useProductsStore } from "@/pos/hooks/use-products";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { useCartStore } from "@/hooks/pos/use-cart-checkout";
+import { useDashboard } from "@/hooks/pos/use-dashboard";
+import { usePOSSales } from "@/hooks/pos/use-pos-sales";
+import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
+import { usePOSSessionStore } from "@/hooks/pos/use-pos-session-store";
+import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
+import { usePOSStockSync } from "@/hooks/pos/use-pos-stock-sync";
+import { useProductsStore } from "@/hooks/pos/use-products";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 
 const IDB_EXACT_KEYS = new Set([
   "stores-database",

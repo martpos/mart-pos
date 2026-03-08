@@ -32,12 +32,12 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getPOSContextAction } from "@/pos/actions/sales";
+import { getPOSContextAction } from "@/actions/sales";
 
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
-import { getRolePanelRoute } from "@/lib/pos-role-access";
-import { bgGradient } from "@/lib/bg-gradient";
+import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
+import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import { useSellFocusMode } from "../_hooks/use-sell-focus-mode";
 import {
@@ -67,19 +67,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCartStore } from "@/pos/hooks/use-cart-checkout";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { useCashRegisters } from "@/pos/hooks/use-cash-registers";
-import { usePOSCashSession } from "@/pos/hooks/use-pos-cash-session";
-import { usePOSSales } from "@/pos/hooks/use-pos-sales";
-import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
-import { useProductSearch } from "@/pos/hooks/use-product-search";
-import { Product, useProductsStore } from "@/pos/hooks/use-products";
-import { useStore, type StoreData } from "@/pos/hooks/use-stores";
+import { useCartStore } from "@/hooks/pos/use-cart-checkout";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { useCashRegisters } from "@/hooks/pos/use-cash-registers";
+import { usePOSCashSession } from "@/hooks/pos/use-pos-cash-session";
+import { usePOSSales } from "@/hooks/pos/use-pos-sales";
+import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
+import { useProductSearch } from "@/hooks/pos/use-product-search";
+import { Product, useProductsStore } from "@/hooks/pos/use-products";
+import { useStore, type StoreData } from "@/hooks/pos/use-stores";
 import {
   usePOSSession,
   type POSSessionEmployee,
-} from "@/pos/hooks/use-pos-session";
+} from "@/hooks/pos/use-pos-session";
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
 

@@ -2,15 +2,15 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { updateSaleStatusSecureAction } from "@/pos/actions/sales";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
-import PaginationTable from "@/pos/components/pagination-table";
+import { updateSaleStatusSecureAction } from "@/actions/sales";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import PaginationTable from "@/components/pos/pagination-table";
 import {
   useSalesFilters,
   useSalesHistory,
-} from "@/pos/hooks/use-sales-history";
-import { useStore } from "@/pos/hooks/use-stores";
+} from "@/hooks/pos/use-sales-history";
+import { useStore } from "@/hooks/pos/use-stores";
 import {
   IconCash,
   IconCreditCard,
@@ -20,8 +20,8 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export default function PaymentsPage() {
   const [page, setPage] = useState(1);

@@ -7,11 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import POSNav from "@/pos/components/pos-nav";
-import { useSalesFilters } from "@/pos/hooks/use-sales-history";
-import POSHeader from "@pos/components/pos-header";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import POSNav from "@/components/pos/pos-nav";
+import { useSalesFilters } from "@/hooks/pos/use-sales-history";
+import POSHeader from "@/components/pos/pos-header";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export function HeaderNavSalesHistory() {
   const { status, setFilter } = useSalesFilters();

@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useProductsStore } from "@/pos/hooks/use-products";
+import { useProductsStore } from "@/hooks/pos/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function StatusFilter() {

@@ -2,7 +2,7 @@
 import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { getPost } from "@/lib/blog";
+import { getPost } from "@/lib/content/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";

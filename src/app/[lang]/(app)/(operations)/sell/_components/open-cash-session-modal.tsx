@@ -16,10 +16,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { openCashSessionAction } from "@/pos/actions/cash-registers";
+import { openCashSessionAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
 
 export function OpenCashSessionModal({
   open,

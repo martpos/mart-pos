@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { create } from "zustand";
-import { getOrCreateDeviceId } from "@/lib/device-Id";
+import { getOrCreateDeviceId } from "@/lib/device/device-id";
 
 type OnboardingStatus = "started" | "completed";
 

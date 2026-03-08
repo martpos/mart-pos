@@ -1,13 +1,13 @@
 "use client";
 
-import POSNav from "@/pos/components/pos-nav";
-import POSHeader from "@pos/components/pos-header";
+import POSNav from "@/components/pos/pos-nav";
+import POSHeader from "@/components/pos/pos-header";
 import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export function HeaderNav() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);

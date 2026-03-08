@@ -20,8 +20,8 @@ import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
-import { clearPosEmployeeSessionAction } from "@/pos/actions/employees";
-import { clearActiveStoreSessionAction } from "@/pos/actions/store/clear-active-store-session";
+import { clearPosEmployeeSessionAction } from "@/actions/employees";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },

@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import AppLayoutClient from "./_components/app-layout-client";
-import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
-import { getStoresAction } from "@/pos/actions/store/get-store";
-import { checkUserBusinessStatusAction } from "@/pos/actions/business";
+import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
+import { getStoresAction } from "@/actions/store/get-store";
+import { checkUserBusinessStatusAction } from "@/actions/business";
 import { QueryProvider } from "@/providers/query-provider";
 import { redirect } from "next/navigation";
 
@@ -29,7 +29,7 @@ export default async function Layout({
   let resolvedRole = activeStore?.employee_role ?? null;
   if (!resolvedRole) {
     const { data: stores } = await getStoresAction();
-    resolvedRole = stores?.[0]?.employee_role ?? null;
+    resolvedRole = Array.isArray(stores) ? (stores[0]?.employee_role ?? null) : null;
   }
   if (resolvedRole === "cashier") {
     redirect(`/${lang}/employee`);

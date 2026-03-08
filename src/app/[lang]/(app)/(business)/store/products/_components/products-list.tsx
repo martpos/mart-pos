@@ -11,15 +11,15 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
-import PaginationTable from "@/pos/components/pagination-table";
-import { useCreateProduct } from "@/pos/hooks/use-create-product";
-import { Product, useProductsStore } from "@/pos/hooks/use-products";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useToggleProductStatus } from "@/pos/hooks/use-toggle-product-status";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import PaginationTable from "@/components/pos/pagination-table";
+import { useCreateProduct } from "@/hooks/pos/use-create-product";
+import { Product, useProductsStore } from "@/hooks/pos/use-products";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useToggleProductStatus } from "@/hooks/pos/use-toggle-product-status";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import {
   IconAlertCircle,
   IconEdit,

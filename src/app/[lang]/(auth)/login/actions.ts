@@ -8,8 +8,8 @@ import type {
   WeakPassword,
 } from "@supabase/supabase-js";
 
-import { getAuthErrorUI } from "@/lib/auth-errors";
-import type { AuthErrorCode } from "@/lib/auth-errors";
+import { getAuthErrorUI } from "@/lib/auth/auth-errors";
+import type { AuthErrorCode } from "@/lib/auth/auth-errors";
 import zod, { z, ZodError } from "zod";
 
 export type LoginState = {

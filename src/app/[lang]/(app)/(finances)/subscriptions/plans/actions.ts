@@ -1,8 +1,8 @@
 "use server";
 
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import { MySubscriptionRpcResult } from "@/lib/billing/types";
-import { stripe } from "@/lib/stripe";
+import { stripe } from "@/lib/billing/stripe";
 import { createServer } from "@/lib/supabase/server";
 import { redirect, RedirectType } from "next/navigation";
 

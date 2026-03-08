@@ -6,9 +6,9 @@ import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components
 import {
   usePOSSession,
   type POSSessionEmployee,
-} from "@/pos/hooks/use-pos-session";
-import { useStore, type StoreData } from "@/pos/hooks/use-stores";
-import { StoresHydrator } from "@/pos/components/stores-hydrator";
+} from "@/hooks/pos/use-pos-session";
+import { useStore, type StoreData } from "@/hooks/pos/use-stores";
+import { StoresHydrator } from "@/components/pos/stores-hydrator";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
 import { BillingUsageBootstrap } from "@/components/billing/billing-usage-bootstrap";
 

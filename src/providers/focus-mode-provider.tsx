@@ -1,6 +1,6 @@
 "use client";
 
-import { getPosFocusModeValue, setPosFocusModeValue } from "@/lib/pos-focus-mode";
+import { getPosFocusModeValue, setPosFocusModeValue } from "@/lib/pos/pos-focus-mode";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 type FocusModeContextValue = {

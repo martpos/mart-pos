@@ -1,7 +1,7 @@
 import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
 import initTranslations from "@/i18n";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import {
   absoluteUrl,
   constructMetadata,

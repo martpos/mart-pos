@@ -32,8 +32,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Product } from "@/pos/hooks/use-products";
-import { useProductStock } from "@/pos/hooks/use-product-stock";
+import { Product } from "@/hooks/pos/use-products";
+import { useProductStock } from "@/hooks/pos/use-product-stock";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({

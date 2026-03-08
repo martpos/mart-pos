@@ -1,8 +1,8 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { maskDocumentId, maskEmail, maskPhone } from "@/pos/lib/customer-mask";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { IconBuildingStore, IconMail, IconPhone } from "@tabler/icons-react";
 
 type SupplierPreview = {

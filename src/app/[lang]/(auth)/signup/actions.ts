@@ -1,11 +1,11 @@
 "use server";
 
-import type { AuthErrorCode } from "@/lib/auth-errors";
-import { getAuthErrorUI } from "@/lib/auth-errors";
+import type { AuthErrorCode } from "@/lib/auth/auth-errors";
+import { getAuthErrorUI } from "@/lib/auth/auth-errors";
 import { createServer } from "@/lib/supabase/server";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import zod, { z, ZodError } from "zod";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 
 export type SingUpState = {
   data: {

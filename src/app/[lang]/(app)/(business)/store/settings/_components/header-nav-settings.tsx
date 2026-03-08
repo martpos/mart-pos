@@ -1,6 +1,6 @@
 "use client";
 
-import POSHeader from "@pos/components/pos-header";
+import POSHeader from "@/components/pos/pos-header";
 
 export function HeaderNavStoreSettings() {
   return (

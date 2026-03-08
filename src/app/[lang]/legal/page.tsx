@@ -1,4 +1,4 @@
-import { getLegalPosts } from "@/lib/legal";
+import { getLegalPosts } from "@/lib/content/legal";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import LegalCard from "./_components/legal-card";
 

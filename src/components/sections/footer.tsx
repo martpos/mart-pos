@@ -1,5 +1,5 @@
 import { Icons } from "@/components/icons";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { LanguageChanger } from "../language-changer";

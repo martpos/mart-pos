@@ -1,4 +1,4 @@
-import { ComingSoon } from "@/pos/components/coming-soon";
+import { ComingSoon } from "@/components/pos/coming-soon";
 
 export default function page() {
   return (

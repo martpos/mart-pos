@@ -1,6 +1,6 @@
 "use client";
 
-import POSHeader from "@pos/components/pos-header";
+import POSHeader from "@/components/pos/pos-header";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { useStore } from "@/pos/hooks/use-stores";
+import { useStore } from "@/hooks/pos/use-stores";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -18,9 +18,9 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCreateCashRegister } from "@/pos/hooks/use-create-cash-register";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { useCreateCashRegister } from "@/hooks/pos/use-create-cash-register";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 
 export function HeaderNavCashRegister() {
   const [openCreate, setOpenCreate] = useState(false);

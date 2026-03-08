@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePanelRoute } from "@/lib/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
 
 export default function StorePage() {
   const router = useRouter();

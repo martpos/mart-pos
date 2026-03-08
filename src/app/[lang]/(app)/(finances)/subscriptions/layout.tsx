@@ -1,6 +1,6 @@
 import { SidebarInset } from "@/components/ui/sidebar";
-import { getActiveStoreSessionAction } from "@/pos/actions/store/get-active-store-session";
-import { POSSidebar } from "@/pos/components/pos-sidebar";
+import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
+import { POSSidebar } from "@/components/pos/pos-sidebar";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { Metadata } from "next";
 import { ReactNode } from "react";

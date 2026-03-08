@@ -6,7 +6,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import initTranslations from "@/i18n";
-import { getSiteConfig } from "@/lib/get-site-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import Link from "next/link";
 
 export default async function FAQ({ lang }: { lang: string }) {

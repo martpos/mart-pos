@@ -1,4 +1,4 @@
-import POSHeader from "@/pos/components/pos-header";
+import POSHeader from "@/components/pos/pos-header";
 import { ChartAreaInteractive } from "./_components/chart-area-interactive";
 import { SectionCards } from "./_components/section-cards";
 

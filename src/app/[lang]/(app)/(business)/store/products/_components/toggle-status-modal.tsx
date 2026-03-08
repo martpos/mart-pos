@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Product } from "@/pos/hooks/use-products";
+import { Product } from "@/hooks/pos/use-products";
 import { IconAlertTriangle } from "@tabler/icons-react";
 
 interface ToggleStatusModalProps {

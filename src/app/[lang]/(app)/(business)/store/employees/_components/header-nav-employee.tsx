@@ -1,10 +1,10 @@
 "use client";
 
-import POSHeader from "@pos/components/pos-header";
+import POSHeader from "@/components/pos/pos-header";
 import { useState } from "react";
-import { useStore } from "@/pos/hooks/use-stores";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { useStore } from "@/hooks/pos/use-stores";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { CreateEmployeeModal } from "./create-employee-modal";
 
 export function HeaderNavEmployee() {

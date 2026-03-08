@@ -1,4 +1,4 @@
-import { ComingSoon } from "@/pos/components/coming-soon";
+import { ComingSoon } from "@/components/pos/coming-soon";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

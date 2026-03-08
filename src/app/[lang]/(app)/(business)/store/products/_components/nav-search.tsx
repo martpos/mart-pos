@@ -7,7 +7,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { IconSearch, IconX } from "@tabler/icons-react";
-import { useProductsStore } from "@/pos/hooks/use-products";
+import { useProductsStore } from "@/hooks/pos/use-products";
 import { useDebounce } from "use-debounce";
 
 export function NavSearch() {

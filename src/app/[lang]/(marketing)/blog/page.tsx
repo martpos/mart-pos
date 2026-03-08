@@ -1,5 +1,5 @@
 import BlogCard from "@/components/blog-card";
-import { getBlogPosts } from "@/lib/blog";
+import { getBlogPosts } from "@/lib/content/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
 import { notFound } from "next/navigation";
 

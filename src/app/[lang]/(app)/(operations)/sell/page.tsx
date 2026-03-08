@@ -1,11 +1,11 @@
 "use client";
-import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
-import { useCartStore } from "@/pos/hooks/use-cart-checkout";
+import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
+import { useCartStore } from "@/hooks/pos/use-cart-checkout";
 import { ProductCardSearch } from "./_components/product-card-search";
-import { Product } from "@/pos/hooks/use-products";
-import { useStore } from "@/pos/hooks/use-stores";
-import { CountryCode } from "@/lib/country-config";
-import { useCashRegisterStore } from "@/pos/hooks/use-cash-register-store";
+import { Product } from "@/hooks/pos/use-products";
+import { useStore } from "@/hooks/pos/use-stores";
+import { CountryCode } from "@/lib/geo/country-config";
+import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import {
   Empty,
   EmptyDescription,

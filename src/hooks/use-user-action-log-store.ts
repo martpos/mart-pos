@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
-import { getOrCreateDeviceId } from "@/lib/device-Id";
+import { getOrCreateDeviceId } from "@/lib/device/device-id";
 
 type UserAction =
   | "add_product"

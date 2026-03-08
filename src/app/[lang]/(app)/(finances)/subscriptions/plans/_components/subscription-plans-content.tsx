@@ -8,7 +8,7 @@ import {
   useBillingSubscriptionQuery,
   useBillingTiersQuery,
 } from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect, useMemo, useState } from "react";
 import { createPlanCheckoutSession } from "../actions";
 

@@ -11,20 +11,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import GenericExpandableList from "@/pos/components/expandable-list";
-import { GenericListSkeleton } from "@/pos/components/expandable-list-skeleton";
-import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { useCustomerSearchStore } from "@/pos/hooks/use-customer-search-store";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useCustomerSearchStore } from "@/hooks/pos/use-customer-search-store";
 import {
   useCustomers,
   useSetCustomerStatusMutation,
-} from "@/pos/hooks/use-customers";
-import { mapCustomerRpcError } from "@/pos/lib/customer-errors";
-import { maskDocumentId, maskEmail, maskPhone } from "@/pos/lib/customer-mask";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
-import { Customer } from "@/pos/types/customer";
-import { useStore } from "@/pos/hooks/use-stores";
+} from "@/hooks/pos/use-customers";
+import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
+import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { Customer } from "@/types/customer";
+import { useStore } from "@/hooks/pos/use-stores";
 import {
   IconEdit,
   IconPower,

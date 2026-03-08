@@ -23,12 +23,12 @@ import {
 } from "@/components/ui/sheet";
 import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
 import { useProgressStore } from "@/hooks/use-progress-store";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
-import { formatMoneyDisplay } from "@/lib/money";
-import { CurrencyField } from "@/pos/components/currency-field";
-import { useCreateProduct } from "@/pos/hooks/use-create-product";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+import { formatMoneyDisplay } from "@/lib/finance/money";
+import { CurrencyField } from "@/components/pos/currency-field";
+import { useCreateProduct } from "@/hooks/pos/use-create-product";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";

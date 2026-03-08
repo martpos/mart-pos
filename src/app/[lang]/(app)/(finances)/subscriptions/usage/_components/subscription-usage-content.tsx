@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBillingUsageQuery } from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/pos/hooks/use-user-business-status";
+import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect } from "react";
 
 export function SubscriptionUsageContent() {

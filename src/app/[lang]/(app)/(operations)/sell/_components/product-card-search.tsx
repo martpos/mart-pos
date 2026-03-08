@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { IconTag, IconLoader } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
-import { formatMoneyDisplay } from "@/lib/money";
-import { CountryCode } from "@/lib/country-config";
-import { Product } from "@/pos/hooks/use-products";
+import { formatMoneyDisplay } from "@/lib/finance/money";
+import { CountryCode } from "@/lib/geo/country-config";
+import { Product } from "@/hooks/pos/use-products";
 import {
   Dialog,
   DialogContent,
@@ -18,13 +18,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useProductStock } from "@/pos/hooks/use-product-stock";
+import { useProductStock } from "@/hooks/pos/use-product-stock";
 import { toast } from "sonner";
-import { usePOSSearchStore } from "@/pos/hooks/use-pos-search-store";
+import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
 import {
   usePOSStockSync,
   type PendingStockUpdate,
-} from "@/pos/hooks/use-pos-stock-sync";
+} from "@/hooks/pos/use-pos-stock-sync";
 import { Button } from "@/components/ui/button";
 
 interface ProductCardProps {

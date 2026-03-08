@@ -4,7 +4,7 @@ import {
   getBillingTiersAction,
   getMySubscriptionAction,
   getPlanUsageByEmployeeAction,
-} from "@/server-actions/billing-rpc";
+} from "@/actions/billing-rpc";
 import { useQuery } from "@tanstack/react-query";
 import { useBillingPlansStore } from "./use-billing-plans-store";
 import { useBillingUsageStore } from "./use-billing-usage-store";

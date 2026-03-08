@@ -51,10 +51,10 @@ import {
 } from "@/components/ui/select";
 import { useSetupOnboardingStore } from "@/hooks/use-setup-onboarding-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
-import { COUNTRY_CITIES } from "@/lib/country-cities";
-import { POS_COUNTRY_CONFIG } from "@/lib/country-config";
+import { COUNTRY_CITIES } from "@/lib/geo/country-cities";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
-import { useCreateBusiness } from "@/pos/hooks/use-create-business";
+import { useCreateBusiness } from "@/hooks/pos/use-create-business";
 import { createClient } from "@/lib/supabase/client";
 
 interface SetupOnboardingProps {

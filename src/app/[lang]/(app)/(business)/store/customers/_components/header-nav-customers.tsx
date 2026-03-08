@@ -5,13 +5,13 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { usePOSSession } from "@/pos/hooks/use-pos-session";
-import { useStore } from "@/pos/hooks/use-stores";
-import { useCustomerSearchStore } from "@/pos/hooks/use-customer-search-store";
-import POSNav from "@/pos/components/pos-nav";
-import POSHeader from "@/pos/components/pos-header";
-import { CustomerFormSheet } from "@/pos/components/customers/customer-form-sheet";
-import { getRolePermissionPolicy } from "@/lib/pos-role-access";
+import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useCustomerSearchStore } from "@/hooks/pos/use-customer-search-store";
+import POSNav from "@/components/pos/pos-nav";
+import POSHeader from "@/components/pos/pos-header";
+import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
+import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
