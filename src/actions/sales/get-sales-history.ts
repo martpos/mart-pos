@@ -7,17 +7,29 @@ import { cache } from "react";
 interface SaleItem {
   id: string;
   sale_id: string;
+  sale_number: number;
   store_id: string;
   cash_register_id: string;
   cash_register_name: string;
+  cash_session_id: string | null;
   created_at: string;
+  sale_date: string | null;
+  customer_id: string | null;
+  customer_name: string | null;
   employee_name: string;
   payment_method: string;
+  payment_amount: number | null;
+  money_received: number | null;
+  change_amount: number | null;
+  currency_code: string | null;
   subtotal: number;
   discount: number;
   tax: number;
   total: number;
   status: string;
+  is_refund: boolean;
+  is_offline: boolean;
+  notes: string | null;
   total_count: number;
 }
 

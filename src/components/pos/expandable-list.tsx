@@ -2,12 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -48,6 +42,7 @@ interface DetailGroup<T> {
   items: {
     label: string;
     render: (item: T) => ReactNode;
+    hidden?: (item: T) => boolean;
   }[];
 }
 
@@ -167,47 +162,47 @@ export default function GenericExpandableList<T>({
                         .length ?? 0;
                     return (
                       <>
-                  <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
-                    <span className="text-muted-foreground/50 shrink-0">
-                      <IconChevronRight
-                        className={cn(
-                          "size-4! transition-all group-hover:text-primary",
-                          isExpanded && "rotate-90 text-muted-foreground",
-                        )}
-                      />
-                    </span>
-                    {mainInfo.showImageContainer !== false && (
-                      <div className="w-10 h-10 shrink-0 flex items-center justify-center bg-secondary border rounded-md overflow-hidden">
-                        {mainInfo.image?.(item) ? (
-                          <Image
-                            src={mainInfo.image(item)!}
-                            alt={mainInfo.title(item)}
-                            width={40}
-                            height={40}
-                            className="object-cover"
-                          />
-                        ) : (
-                          mainInfo.fallbackIcon || (
-                            <IconTag className="size-4 text-muted-foreground/50" />
-                          )
-                        )}
-                      </div>
-                    )}
-                    <div className="flex flex-col min-w-0 truncate">
-                      <span className="text-sm text-primary truncate">
-                        {mainInfo.title(item)}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground truncate">
-                        {mainInfo.subtitle(item)}
-                      </span>
-                    </div>
-                  </div>
+                        <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
+                          <span className="text-muted-foreground/50 shrink-0">
+                            <IconChevronRight
+                              className={cn(
+                                "size-4! transition-all group-hover:text-primary",
+                                isExpanded && "rotate-90 text-muted-foreground",
+                              )}
+                            />
+                          </span>
+                          {mainInfo.showImageContainer !== false && (
+                            <div className="w-10 h-10 shrink-0 flex items-center justify-center bg-secondary border rounded-md overflow-hidden">
+                              {mainInfo.image?.(item) ? (
+                                <Image
+                                  src={mainInfo.image(item)!}
+                                  alt={mainInfo.title(item)}
+                                  width={40}
+                                  height={40}
+                                  className="object-cover"
+                                />
+                              ) : (
+                                mainInfo.fallbackIcon || (
+                                  <IconTag className="size-4 text-muted-foreground/50" />
+                                )
+                              )}
+                            </div>
+                          )}
+                          <div className="flex flex-col min-w-0 truncate">
+                            <span className="text-sm text-primary truncate">
+                              {mainInfo.title(item)}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground truncate">
+                              {mainInfo.subtitle(item)}
+                            </span>
+                          </div>
+                        </div>
 
-                  {visibleActionsCount > 0 && (
-                    <div className="md:hidden flex items-center">
-                      <ActionsDropdown item={item} />
-                    </div>
-                  )}
+                        {visibleActionsCount > 0 && (
+                          <div className="md:hidden flex items-center">
+                            <ActionsDropdown item={item} />
+                          </div>
+                        )}
                       </>
                     );
                   })()}
@@ -254,10 +249,10 @@ export default function GenericExpandableList<T>({
                 {actions &&
                   actions.filter((action) => !action.hidden?.(item)).length >
                     0 && (
-                  <div className="hidden md:flex justify-self-end">
-                    <ActionsDropdown item={item} />
-                  </div>
-                )}
+                    <div className="hidden md:flex justify-self-end">
+                      <ActionsDropdown item={item} />
+                    </div>
+                  )}
               </div>
 
               {isExpanded && (
@@ -271,10 +266,12 @@ export default function GenericExpandableList<T>({
                     {detailGroups.map((group, gIdx) => (
                       <Details
                         key={gIdx}
-                        data={group.items.map((i) => ({
-                          label: i.label,
-                          value: i.render(item),
-                        }))}
+                        data={group.items
+                          .filter((i) => !i.hidden?.(item))
+                          .map((i) => ({
+                            label: i.label,
+                            value: i.render(item),
+                          }))}
                       />
                     ))}
                   </div>
@@ -294,9 +291,11 @@ function Details({ data }: { data: { label: string; value: ReactNode }[] }) {
       <div className="text-sm">
         {data.map((item, index) => (
           <div key={index}>
-            <div className="flex justify-between items-center py-1">
+            <div className="flex justify-between items-center gap-2 py-1">
               <span className="text-muted-foreground">{item.label}</span>
-              <span className="text-foreground">{item.value}</span>
+              <span className="text-foreground text-nowrap text-ellipsis overflow-hidden">
+                {item.value}
+              </span>
             </div>
             {index < data.length - 1 && (
               <Separator className="my-1 opacity-50" />

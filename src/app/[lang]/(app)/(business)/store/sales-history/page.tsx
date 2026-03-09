@@ -13,6 +13,7 @@ import {
 import { useStore } from "@/hooks/pos/use-stores";
 import {
   IconCash,
+  IconCopy,
   IconCreditCard,
   IconRotateClockwise,
   IconUserCircle,
@@ -96,15 +97,29 @@ export default function PaymentsPage() {
           items={sales}
           identifier={(item) => item.sale_id}
           mainInfo={{
-            title: (item) => item.employee_name || "Cajero",
-            subtitle: (item) => `Venta: #${item.sale_id.slice(0, 8)}`,
-            mobileSubtitle: (item) => `Total: $${item.total.toLocaleString()}`,
+            title: (item) => `${item.sale_number ?? item.sale_id.slice(0, 8)}`,
+            subtitle: (item) => `$${item.total.toLocaleString() || "Cajero"}`,
+            mobileSubtitle: (item) =>
+              `Total: $${item.total.toLocaleString("es-CO")}`,
             showImageContainer: false,
             fallbackIcon: (
               <IconUserCircle className="size-5 text-muted-foreground" />
             ),
           }}
           actions={[
+            {
+              label: () => "Copiar número",
+              icon: () => <IconCopy className="size-4" />,
+              onClick: async (item) => {
+                try {
+                  const saleNumber = item.sale_number ?? item.sale_id;
+                  await navigator.clipboard.writeText(String(saleNumber));
+                  toast.success("Número copiado");
+                } catch {
+                  toast.error("No se pudo copiar el número");
+                }
+              },
+            },
             {
               label: () => "Reembolsar Venta",
               icon: () => <IconRotateClockwise className="size-4" />,
@@ -137,6 +152,10 @@ export default function PaymentsPage() {
           ]}
           columns={[
             {
+              label: "Cliente",
+              render: (item) => item.customer_name || "Cliente",
+            },
+            {
               label: "Método",
               render: (item) => (
                 <div className="flex items-center gap-2">
@@ -149,59 +168,85 @@ export default function PaymentsPage() {
                 </div>
               ),
             },
-            {
-              label: "Fecha",
-              render: (item) =>
-                new Date(item.created_at).toLocaleString([], {
-                  dateStyle: "short",
-                  timeStyle: "short",
-                }),
-            },
-            {
-              label: "Total",
-              render: (item) => (
-                <span className="font-bold text-primary">
-                  ${item.total.toLocaleString()}
-                </span>
-              ),
-            },
           ]}
           detailGroups={[
             {
               items: [
                 {
                   label: "Subtotal",
-                  render: (item) => `$${item.subtotal.toLocaleString()}`,
+                  render: (item) => `$${item.subtotal.toLocaleString("es-CO")}`,
                 },
                 {
                   label: "Impuestos",
-                  render: (item) => `$${item.tax.toLocaleString()}`,
+                  render: (item) => `$${item.tax.toLocaleString("es-CO")}`,
                 },
                 {
                   label: "Descuento",
                   render: (item) => (
                     <span className={item.discount > 0 ? "text-red-500" : ""}>
-                      -${item.discount.toLocaleString()}
+                      -${item.discount.toLocaleString("es-CO")}
                     </span>
                   ),
+                },
+                {
+                  label: "Pago",
+                  render: (item) =>
+                    `$${(item.payment_amount ?? item.total).toLocaleString("es-CO")}`,
                 },
               ],
             },
             {
               items: [
                 { label: "Caja", render: (item) => item.cash_register_name },
-                { label: "ID Transacción", render: (item) => item.sale_id },
                 {
-                  label: "Estado",
-                  render: (item) => item.status.toUpperCase(),
+                  label: "Cajero",
+                  render: (item) => item.employee_name || "-",
+                },
+                {
+                  label: "Cambio",
+                  render: (item) =>
+                    item.change_amount !== null
+                      ? `$${item.change_amount.toLocaleString("es-CO")}`
+                      : "-",
+                },
+                {
+                  label: "Fecha",
+                  render: (item) =>
+                    new Date(item.sale_date || item.created_at).toLocaleString(
+                      [],
+                      {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      },
+                    ),
+                },
+              ],
+            },
+            {
+              items: [
+                {
+                  label: "Offline",
+                  render: (item) => (item.is_offline ? "Sí" : "No"),
+                },
+                {
+                  label: "Reembolso",
+                  render: (item) => (item.is_refund ? "Sí" : "No"),
+                },
+                {
+                  label: "Moneda",
+                  render: (item) => item.currency_code || "COP",
+                },
+                {
+                  label: "Notas",
+                  render: (item) => item.notes || "-",
                 },
               ],
             },
           ]}
           statusBadge={(item) => {
             const statusMap: Record<string, { label: string; variant: any }> = {
-              completed: { label: "Completado", variant: "outline" },
-              returned: { label: "Devuelto", variant: "default" },
+              completed: { label: "Completado", variant: "default" },
+              returned: { label: "Devuelto", variant: "secondary" },
               canceled: { label: "Anulado", variant: "destructive" },
             };
             const config = statusMap[item.status] || {

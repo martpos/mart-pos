@@ -11,22 +11,33 @@ import {
 
 export type ElectronicInvoiceRow = {
   id: string;
+  store_id?: string;
   sale_id: string;
+  sale_number?: number | null;
   status: string;
   environment: "sandbox" | "production";
   reference_code?: string | null;
   invoice_number: string | null;
   cufe: string | null;
   factus_bill_id: number | null;
+  numbering_range_id?: number | null;
+  document_code?: string | null;
+  operation_type?: string | null;
+  payment_form?: string | null;
+  payment_method_code?: string | null;
+  sale_payment_method?: string | null;
+  sale_employee_name?: string | null;
+  cash_register_name?: string | null;
+  total_items_quantity?: number | null;
   issue_date?: string | null;
   customer_name?: string | null;
   customer_document?: string | null;
+  sale_subtotal?: number | null;
+  sale_total?: number | null;
   total_amount?: number | null;
   dian_status?: string | null;
   error_code: string | null;
   error_message: string | null;
-  attempt_count?: number | null;
-  last_attempt_at?: string | null;
   validated_at: string | null;
   pdf_url: string | null;
   xml_url: string | null;

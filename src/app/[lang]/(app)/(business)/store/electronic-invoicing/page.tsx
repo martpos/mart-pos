@@ -11,6 +11,7 @@ import {
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import GenericExpandableList from "@/components/pos/expandable-list";
 import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import POSNav from "@/components/pos/pos-nav";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,6 +25,7 @@ import { useStore } from "@/hooks/pos/use-stores";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  IconCopy,
   IconExternalLink,
   IconFileDescription,
   IconRefresh,
@@ -54,6 +56,43 @@ function canRetryInvoice(status: string) {
   );
 }
 
+function buildDianDocumentUrl(cufe: string, environment?: string | null) {
+  const baseUrl =
+    environment === "production"
+      ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
+      : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
+  const params = new URLSearchParams({ DocumentKey: cufe });
+  return `${baseUrl}?${params.toString()}`;
+}
+
+function formatLocalDateTime(value?: string | null) {
+  if (!value) return "-";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleString("es-CO");
+}
+
+function formatPaymentForm(value?: string | null) {
+  const code = String(value ?? "").trim();
+  if (code === "1") return "Contado";
+  if (code === "2") return "Crédito";
+  return code || "-";
+}
+
+function formatPaymentMethod(
+  methodCode?: string | null,
+  salePaymentMethod?: string | null,
+) {
+  const normalizedSale = String(salePaymentMethod ?? "").toLowerCase();
+  if (normalizedSale === "cash") return "Efectivo";
+  if (normalizedSale === "card") return "Tarjeta";
+
+  const code = String(methodCode ?? "").trim();
+  if (code === "10") return "Efectivo";
+  if (code === "48") return "Tarjeta";
+  return code || "-";
+}
+
 function downloadBase64File(
   base64Content: string,
   fileName: string,
@@ -73,6 +112,14 @@ function formatMoney(value: unknown) {
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
+function formatDecimal(value: unknown) {
+  const amount = toNumeric(value);
+  return new Intl.NumberFormat("es-CO", {
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number.isFinite(amount) ? amount : 0);
 }
@@ -102,6 +149,10 @@ function formatTwoDecimals(value: unknown) {
   return toNumeric(value).toFixed(2);
 }
 
+function formatCurrencyTwoDecimals(value: unknown) {
+  return `$ ${formatTwoDecimals(value)}`;
+}
+
 function formatPercent(value: unknown) {
   const numeric = toNumeric(value);
   const hasDecimals = Math.abs(numeric % 1) > Number.EPSILON;
@@ -112,6 +163,40 @@ function toArray<T = any>(value: any): T[] {
   if (Array.isArray(value)) return value as T[];
   if (Array.isArray(value?.data)) return value.data as T[];
   return [];
+}
+
+function normalizePdfText(value: string) {
+  const base = String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[\u00AD]/g, "") // soft hyphen
+    .replace(/[\u200B-\u200D\uFEFF]/g, "") // zero-width chars
+    .replace(/\p{Cf}/gu, "") // other formatting/invisible chars
+    .replace(/\u00A0/g, " ") // non-breaking space
+    .replace(/[Š]/g, "S")
+    .replace(/[š]/g, "s")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Emails can come with composed diacritics or invisible chars; sanitize harder.
+  if (base.includes("@")) {
+    return base
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .replace(/\s+/g, "")
+      .trim();
+  }
+
+  return base;
+}
+
+function formatMunicipality(value: any) {
+  if (!value) return "-";
+  if (typeof value === "string") return value;
+  const name = value?.name;
+  const departmentName = value?.department?.name;
+  if (name && departmentName) return `${name} - ${departmentName}`;
+  if (name) return String(name);
+  return "-";
 }
 
 async function loadBlackSvgAsPngDataUrl(path: string) {
@@ -206,7 +291,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     isBold = false,
     color = textColor,
   ) => {
-    page.drawText(text, {
+    page.drawText(normalizePdfText(text), {
       x,
       y: yPos,
       size,
@@ -227,12 +312,26 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
   const clampText = (value: string, maxLength = 64) => {
     if (!value) return "-";
-    return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
+    return value.length > maxLength
+      ? `${value.slice(0, maxLength - 1)}…`
+      : value;
   };
 
-  const drawRightPair = (label: string, value: string, size = 10, boldValue = false) => {
+  const drawRightPair = (
+    label: string,
+    value: string,
+    size = 10,
+    boldValue = false,
+  ) => {
     const valueWidth = (boldValue ? bold : font).widthOfTextAtSize(value, size);
-    drawText(label, pageWidth - margin - valueWidth - 140, y, size, false, mutedColor);
+    drawText(
+      label,
+      pageWidth - margin - valueWidth - 140,
+      y,
+      size,
+      false,
+      mutedColor,
+    );
     drawText(value, pageWidth - margin - valueWidth, y, size, boldValue);
     y -= size + 5;
   };
@@ -254,22 +353,11 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     if (current) lines.push(current);
     return lines.length > 0 ? lines : ["-"];
   };
-  const drawTextCentered = (
-    text: string,
-    yPos: number,
-    size = TYPE.small,
-    isBold = false,
-    color = mutedColor,
-  ) => {
-    const activeFont = isBold ? bold : font;
-    const width = activeFont.widthOfTextAtSize(text, size);
-    const centeredX = (pageWidth - width) / 2;
-    drawText(text, centeredX, yPos, size, isBold, color);
-  };
-
   const invoice = extractFactusInvoice(input.factusPayload);
   const items = extractFactusItems(input.factusPayload);
   const company = input.factusPayload?.company ?? {};
+  const establishment =
+    input.factusPayload?.establishment ?? invoice?.establishment ?? {};
   const customer = input.factusPayload?.customer ?? invoice?.customer ?? {};
   const numberingRange = input.factusPayload?.numbering_range ?? {};
   const operationType = invoice?.operation_type?.name ?? "Estándar";
@@ -331,13 +419,26 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const companyNit = input.fallbackCompanyNit ?? company?.nit ?? "-";
   const companyDvValue = input.fallbackCompanyDv ?? company?.dv ?? "";
   const companyDv = companyDvValue ? `-${companyDvValue}` : "";
-  const companyPhone = input.fallbackCompanyPhone ?? company?.phone ?? "-";
-  const companyEmail = input.fallbackCompanyEmail ?? company?.email ?? "-";
+  const companyPhone =
+    input.fallbackCompanyPhone ??
+    establishment?.phone_number ??
+    company?.phone ??
+    "-";
+  const companyEmail =
+    input.fallbackCompanyEmail ?? establishment?.email ?? company?.email ?? "-";
   const companyAddress =
-    input.fallbackCompanyAddress ?? company?.direction ?? "-";
-  const companyMunicipality = company?.municipality ?? "-";
+    input.fallbackCompanyAddress ??
+    establishment?.address ??
+    company?.direction ??
+    "-";
+  const establishmentMunicipality = establishment?.municipality_id;
+  const companyMunicipality = formatMunicipality(
+    establishmentMunicipality ??
+      establishment?.municipality ??
+      company?.municipality,
+  );
   const customerAddress = customer?.address ?? "-";
-  const customerMunicipality = customer?.municipality?.name ?? customer?.municipality ?? "-";
+  const customerMunicipality = formatMunicipality(customer?.municipality);
   const customerEmail = customer?.email ?? "-";
   const grossValue = toNumeric(invoice?.gross_value);
   const taxableValue = toNumeric(invoice?.taxable_amount);
@@ -361,7 +462,11 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     totalHighlight: 10,
   };
 
-  if (qrImage && typeof qrImage === "string" && qrImage.startsWith("data:image")) {
+  if (
+    qrImage &&
+    typeof qrImage === "string" &&
+    qrImage.startsWith("data:image")
+  ) {
     try {
       const cleanQr = qrImage.replace(/,\s+/, ",");
       const qrBytes = await fetch(cleanQr).then((r) => r.arrayBuffer());
@@ -504,7 +609,12 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     drawText(itemDesc[0], xProduct, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
     drawTextRight(formatTwoDecimals(qtyValue), xQty, y, TYPE.body);
-    drawTextRight(formatTwoDecimals(discountRate), xDiscount, y, TYPE.body);
+    drawTextRight(
+      formatCurrencyTwoDecimals(discountRate),
+      xDiscount,
+      y,
+      TYPE.body,
+    );
     drawTextRight(formatPercent(ivaRate), xIva, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(itemTotal), xItemTotal, y, TYPE.body);
 
@@ -535,7 +645,14 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
   drawText("Observaciones", margin, y, TYPE.section, true);
   y -= 7;
-  drawText(clampText(String(observation), 90), margin, y, TYPE.body, false, mutedColor);
+  drawText(
+    clampText(String(observation), 90),
+    margin,
+    y,
+    TYPE.body,
+    false,
+    mutedColor,
+  );
   y -= 8;
 
   drawRightPair("Valor Bruto", formatMoney(grossValue), TYPE.body);
@@ -557,50 +674,52 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   drawText("Medio de pago", margin, y, TYPE.section, true);
   y -= 8;
   drawText(String(paymentMethod), margin, y, TYPE.body);
-  const footerStartY = 74;
-  const footerLineGap = 8;
+  const footerStartY = 92;
+  const footerLineGap = 7;
+  const footerTextSize = 6.6;
+  const footerMaxWidth = pageWidth - margin * 2;
   let footerY = footerStartY;
+  drawText("Datos DIAN", margin, footerY, footerTextSize, false, mutedColor);
+  footerY -= footerLineGap;
 
-  drawTextCentered(
-    "Factura electronica generada con software propio autorizado por la DIAN.",
-    footerY,
-    TYPE.small,
-    false,
-    mutedColor,
-  );
-  footerY -= footerLineGap;
-  drawTextCentered(
+  const footerLines = [
     `CUFE: ${clampText(String(cufe), 120)}`,
-    footerY,
+    `Actividad economica: ${company?.economic_activity ?? "-"}`,
+    `Resolucion No. ${numberingRange?.resolution_number ?? "-"}`,
+    `Prefijo: ${numberingRange?.prefix ?? "-"}`,
+    `Rango: ${numberingRange?.from ?? "-"} - ${numberingRange?.to ?? "-"}`,
+    `Vigencia: ${numberingRange?.start_date ?? "-"} a ${numberingRange?.end_date ?? "-"}`,
+  ];
+
+  footerLines.forEach((lineText) => {
+    const wrappedLines = wrapText(lineText, footerMaxWidth, footerTextSize);
+    wrappedLines.forEach((wrappedLine) => {
+      drawText(wrappedLine, margin, footerY, footerTextSize, false, mutedColor);
+      footerY -= footerLineGap;
+    });
+  });
+  footerY -= 14;
+  {
+    const poweredByText =
+      "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+    const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
+    drawText(
+      poweredByText,
+      (pageWidth - poweredByWidth) / 2,
+      footerY,
+      5.8,
+      false,
+      mutedColor,
+    );
+  }
+  drawText(
+    "Pagina 1 de 1",
+    pageWidth - margin - 56,
+    24,
     TYPE.small,
     false,
     mutedColor,
   );
-  footerY -= footerLineGap;
-  drawTextCentered(
-    `Actividad economica: ${company?.economic_activity ?? "-"} Resolucion No. ${numberingRange?.resolution_number ?? "-"}`,
-    footerY,
-    TYPE.small,
-    false,
-    mutedColor,
-  );
-  footerY -= footerLineGap;
-  drawTextCentered(
-    `Prefijo ${numberingRange?.prefix ?? "-"} Rango ${numberingRange?.from ?? "-"} - ${numberingRange?.to ?? "-"} Vigencia ${numberingRange?.start_date ?? "-"} a ${numberingRange?.end_date ?? "-"}`,
-    footerY,
-    TYPE.small,
-    false,
-    mutedColor,
-  );
-  footerY -= footerLineGap;
-  drawTextCentered(
-    "Factura electronica generada y validada por Factus ante la DIAN.",
-    footerY,
-    TYPE.small,
-    false,
-    mutedColor,
-  );
-  drawText("Pagina 1 de 1", pageWidth - margin - 56, 24, TYPE.small, false, mutedColor);
 
   const pdfBytes = await pdfDoc.save();
   const normalizedBytes = Uint8Array.from(pdfBytes);
@@ -746,195 +865,265 @@ export default function ElectronicInvoicingPage() {
   }
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="rounded-lg border border-dashed p-4 space-y-3">
-        <div className="text-lg font-semibold">Facturas electrónicas</div>
-        <div className="text-sm text-muted-foreground">
-          Historial DIAN/Factus con acciones de reintento y acceso a soportes.
-        </div>
-        <div className="grid gap-2 sm:grid-cols-[220px_1fr]">
-          <Select
-            value={status}
-            onValueChange={(value) => setStatus(value as StatusFilter)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Estado" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="submitted">Submitted</SelectItem>
-              <SelectItem value="validated">Validated</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-            </SelectContent>
-          </Select>
-          <Input
-            placeholder="Buscar por número, CUFE, sale o error..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-      </div>
-
-      {query.isLoading ? (
-        <GenericListSkeleton rows={6} columnsCount={4} />
-      ) : query.isError ? (
-        <div className="rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700">
-          No se pudo cargar el historial de facturas electrónicas.
-        </div>
-      ) : list.length === 0 ? (
-        <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
-          No hay facturas electrónicas para los filtros actuales.
-        </div>
-      ) : (
-        <GenericExpandableList<ElectronicInvoiceRow>
-          items={list}
-          identifier={(item) => item.id}
-          mainInfo={{
-            title: (item) => item.invoice_number || "Sin número",
-            subtitle: (item) => `CUFE: ${item.cufe || "-"}`,
-            mobileSubtitle: (item) => item.customer_name || item.sale_id,
-            showImageContainer: false,
-          }}
-          columns={[
-            {
-              label: "Cliente",
-              render: (item) => item.customer_name || "-",
-            },
-            {
-              label: "Documento",
-              render: (item) => item.customer_document || "-",
-            },
-            {
-              label: "Total",
-              render: (item) =>
-                item.total_amount !== null && item.total_amount !== undefined
-                  ? String(item.total_amount)
-                  : "-",
-            },
-            {
-              label: "Ambiente",
-              render: (item) => item.environment || "-",
-            },
-          ]}
-          statusBadge={(item) => (
-            <Badge className={cn("capitalize", statusBadgeClass(item.status))}>
-              {item.status}
-            </Badge>
-          )}
-          actions={[
-            {
-              label: () => "Descargar PDF",
-              icon: () => <IconFileDescription className="size-4" />,
-              onClick: (item) => martPdfMutation.mutate(item),
-              hidden: (item) => !item.invoice_number,
-            },
-            {
-              label: () => "Descargar XML",
-              icon: () => <IconExternalLink className="size-4" />,
-              onClick: (item) =>
-                downloadMutation.mutate({
-                  environment: item.environment,
-                  invoiceNumber: item.invoice_number || "",
-                  format: "xml",
-                }),
-              hidden: (item) => !item.invoice_number,
-            },
-            {
-              label: () => "Reintentar",
-              icon: () => <IconRefresh className="size-4" />,
-              onClick: (item) => retryMutation.mutate(item.id),
-              hidden: (item) => !canRetryInvoice(item.status),
-            },
-            {
-              label: () => "Eliminar no validada",
-              icon: () => <IconTrash className="size-4" />,
-              variant: "destructive",
-              onClick: (item) => {
-                const shouldDelete = window.confirm(
-                  "Esta acción eliminará la factura en Factus. ¿Deseas continuar?",
-                );
-                if (!shouldDelete) return;
-                deleteMutation.mutate(item);
+    <>
+      <div className="p-4 space-y-4">
+        {query.isLoading ? (
+          <GenericListSkeleton rows={6} columnsCount={4} />
+        ) : query.isError ? (
+          <div className="rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700">
+            No se pudo cargar el historial de facturas electrónicas.
+          </div>
+        ) : list.length === 0 ? (
+          <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
+            No hay facturas electrónicas para los filtros actuales.
+          </div>
+        ) : (
+          <GenericExpandableList<ElectronicInvoiceRow>
+            items={list}
+            identifier={(item) => item.id}
+            mainInfo={{
+              title: (item) => item.invoice_number || "Sin número",
+              subtitle: (item) => `CUFE: ${item.cufe || "-"}`,
+              mobileSubtitle: (item) => item.customer_name || item.sale_id,
+              showImageContainer: false,
+            }}
+            columns={[
+              {
+                label: "Cliente",
+                render: (item) => item.customer_name || "-",
               },
-              hidden: (item) => item.status === "validated",
-            },
-          ]}
-          detailGroups={[
-            {
-              items: [
-                { label: "Referencia", render: (item) => item.reference_code || "-" },
-                { label: "Sale ID", render: (item) => item.sale_id || "-" },
-                { label: "CUFE", render: (item) => item.cufe || "-" },
-                { label: "Factus Bill ID", render: (item) => item.factus_bill_id ?? "-" },
-              ],
-            },
-            {
-              items: [
-                {
-                  label: "Fecha emisión",
-                  render: (item) => item.issue_date || "-",
+              {
+                label: "Documento",
+                render: (item) => item.customer_document || "-",
+              },
+              {
+                label: "Total",
+                render: (item) =>
+                  item.total_amount !== null && item.total_amount !== undefined
+                    ? formatMoney(item.total_amount)
+                    : "-",
+              },
+            ]}
+            statusBadge={(item) => (
+              <Badge
+                className={cn("capitalize", statusBadgeClass(item.status))}
+              >
+                {item.status}
+              </Badge>
+            )}
+            actions={[
+              {
+                label: () => "Descargar PDF",
+                icon: () => <IconFileDescription className="size-4" />,
+                onClick: (item) => martPdfMutation.mutate(item),
+                hidden: (item) => !item.invoice_number,
+              },
+              {
+                label: () => "Descargar XML",
+                icon: () => <IconExternalLink className="size-4" />,
+                onClick: (item) =>
+                  downloadMutation.mutate({
+                    environment: item.environment,
+                    invoiceNumber: item.invoice_number || "",
+                    format: "xml",
+                  }),
+                hidden: (item) => !item.invoice_number,
+              },
+              {
+                label: () => "Ver en DIAN",
+                icon: () => <IconExternalLink className="size-4" />,
+                onClick: (item) => {
+                  if (!item.cufe) return;
+                  const dianUrl = buildDianDocumentUrl(
+                    item.cufe,
+                    item.environment,
+                  );
+                  window.open(dianUrl, "_blank", "noopener,noreferrer");
                 },
-                {
-                  label: "Validada en",
-                  render: (item) => item.validated_at || "-",
+                hidden: (item) => !item.cufe,
+              },
+              {
+                label: () => "Copiar CUFE",
+                icon: () => <IconCopy className="size-4" />,
+                onClick: async (item) => {
+                  if (!item.cufe) return;
+                  try {
+                    await navigator.clipboard.writeText(item.cufe);
+                    toast.success("CUFE copiado");
+                  } catch {
+                    toast.error("No se pudo copiar el CUFE");
+                  }
                 },
-                {
-                  label: "Estado DIAN",
-                  render: (item) => item.dian_status || "-",
+                hidden: (item) => !item.cufe,
+              },
+              {
+                label: () => "Copiar sale number",
+                icon: () => <IconCopy className="size-4" />,
+                onClick: async (item) => {
+                  if (
+                    item.sale_number === null ||
+                    item.sale_number === undefined
+                  )
+                    return;
+                  try {
+                    await navigator.clipboard.writeText(
+                      String(item.sale_number),
+                    );
+                    toast.success("Sale number copiado");
+                  } catch {
+                    toast.error("No se pudo copiar el sale number");
+                  }
                 },
-                {
-                  label: "Notas crédito",
-                  render: (item) => item.credit_notes_count ?? 0,
+                hidden: (item) =>
+                  item.sale_number === null || item.sale_number === undefined,
+              },
+              {
+                label: () => "Reintentar",
+                icon: () => <IconRefresh className="size-4" />,
+                onClick: (item) => retryMutation.mutate(item.id),
+                hidden: (item) => !canRetryInvoice(item.status),
+              },
+              {
+                label: () => "Eliminar no validada",
+                icon: () => <IconTrash className="size-4" />,
+                variant: "destructive",
+                onClick: (item) => {
+                  const shouldDelete = window.confirm(
+                    "Esta acción eliminará la factura en Factus. ¿Deseas continuar?",
+                  );
+                  if (!shouldDelete) return;
+                  deleteMutation.mutate(item);
                 },
-              ],
-            },
-            {
-              items: [
-                {
-                  label: "Error",
-                  render: (item) =>
-                    item.error_code
-                      ? `${item.error_code}: ${item.error_message || ""}`
-                      : item.error_message || "-",
-                },
-                {
-                  label: "PDF",
-                  render: (item) =>
-                    item.pdf_url ? (
-                      <a
-                        href={item.pdf_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-primary underline underline-offset-2"
-                      >
-                        Descargar PDF
-                      </a>
-                    ) : (
-                      "-"
-                    ),
-                },
-                {
-                  label: "XML",
-                  render: (item) =>
-                    item.xml_url ? (
-                      <a
-                        href={item.xml_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-primary underline underline-offset-2"
-                      >
-                        Descargar XML
-                      </a>
-                    ) : (
-                      "-"
-                    ),
-                },
-              ],
-            },
-          ]}
-        />
-      )}
-    </div>
+                hidden: (item) => item.status === "validated",
+              },
+            ]}
+            detailGroups={[
+              {
+                items: [
+                  {
+                    label: "Consecutivo",
+                    render: (item) => {
+                      const consecutive =
+                        item.invoice_number || item.reference_code || null;
+                      if (!consecutive) return "-";
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard
+                              .writeText(String(consecutive))
+                              .then(() => toast.success("Consecutivo copiado"))
+                              .catch(() => toast.error("No se pudo copiar"));
+                          }}
+                          className="text-primary hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          {consecutive}
+                        </button>
+                      );
+                    },
+                  },
+                  {
+                    label: "Venta",
+                    render: (item) => {
+                      if (
+                        item.sale_number === null ||
+                        item.sale_number === undefined
+                      )
+                        return "-";
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard
+                              .writeText(String(item.sale_number))
+                              .then(() =>
+                                toast.success("Número de venta copiado"),
+                              )
+                              .catch(() => toast.error("No se pudo copiar"));
+                          }}
+                          className="text-primary hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          {`#${item.sale_number}`}
+                        </button>
+                      );
+                    },
+                  },
+                  {
+                    label: "CUFE",
+                    render: (item) => {
+                      if (!item.cufe) return "-";
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard
+                              .writeText(String(item.cufe))
+                              .then(() => toast.success("CUFE copiado"))
+                              .catch(() => toast.error("No se pudo copiar"));
+                          }}
+                          className="text-primary text-nowrap text-ellipsis overflow-hidden hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          <span className="text-foreground text-nowrap text-ellipsis overflow-hidden">
+                            {item.cufe}
+                          </span>
+                        </button>
+                      );
+                    },
+                  },
+                  {
+                    label: "Estado DIAN",
+                    render: (item) => item.dian_status || "-",
+                  },
+                ],
+              },
+              {
+                items: [
+                  {
+                    label: "Fecha emisión",
+                    render: (item) => formatLocalDateTime(item.issue_date),
+                  },
+                  {
+                    label: "Validada en",
+                    render: (item) => formatLocalDateTime(item.validated_at),
+                  },
+                  {
+                    label: "Forma de pago",
+                    render: (item) => formatPaymentForm(item.payment_form),
+                  },
+                  {
+                    label: "Método de pago",
+                    render: (item) =>
+                      formatPaymentMethod(
+                        item.payment_method_code,
+                        item.sale_payment_method,
+                      ),
+                  },
+                ],
+              },
+              {
+                items: [
+                  {
+                    label: "Cantidad de productos",
+                    render: (item) => item.total_items_quantity ?? "-",
+                  },
+                  {
+                    label: "Notas crédito",
+                    render: (item) => item.credit_notes_count ?? 0,
+                  },
+                  {
+                    label: "Cajero/Vendedor",
+                    render: (item) => item.sale_employee_name || "-",
+                  },
+                  {
+                    label: "Caja",
+                    render: (item) => item.cash_register_name || "-",
+                  },
+                ],
+              },
+            ]}
+          />
+        )}
+      </div>
+    </>
   );
 }
