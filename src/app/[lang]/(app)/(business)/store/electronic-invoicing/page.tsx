@@ -1,39 +1,940 @@
-import { ComingSoon } from "@/components/pos/coming-soon";
+"use client";
 
-export default function page() {
+import {
+  deleteElectronicInvoiceInFactusAction,
+  downloadElectronicInvoiceFromFactusAction,
+  getElectronicInvoiceFactusDetailAction,
+  getElectronicInvoicesAction,
+  retryElectronicInvoiceAction,
+  type ElectronicInvoiceRow,
+} from "@/actions/fiscal";
+import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useStore } from "@/hooks/pos/use-stores";
+import { cn } from "@/lib/utils";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  IconExternalLink,
+  IconFileDescription,
+  IconRefresh,
+  IconTrash,
+} from "@tabler/icons-react";
+import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
+import { useState } from "react";
+import { toast } from "sonner";
+
+type StatusFilter = "all" | "draft" | "submitted" | "validated" | "failed";
+
+function statusBadgeClass(status: string) {
+  if (status === "validated") return "bg-emerald-500/10 text-emerald-700";
+  if (status === "submitted") return "bg-sky-500/10 text-sky-700";
+  if (status === "failed") return "bg-red-500/10 text-red-700";
+  return "bg-muted text-muted-foreground";
+}
+
+function canRetryInvoice(status: string) {
+  const normalized = String(status || "").toLowerCase();
   return (
-    <div className="flex items-center justify-center h-full">
-      <ComingSoon
-        title="Facturación Electrónica"
-        description="Emite facturas electrónicas en cumplimiento con la DIAN, gestiona tus documentos fiscales y mantén tu negocio al día con la normativa colombiana."
-        features={[
-          {
-            title: "Emisión de facturas electrónicas DIAN",
-            description: "Flujo de emisión validado bajo normativa vigente.",
-            icon: "IconFileInvoice",
-          },
-          {
-            title: "Notas crédito y notas débito",
-            description: "Ajustes fiscales vinculados a documentos emitidos.",
-            icon: "IconArrowsDiff",
-          },
-          {
-            title: "Gestión de clientes y datos fiscales",
-            description: "Datos tributarios centralizados para facturación.",
-            icon: "IconIdBadge2",
-          },
-          {
-            title: "Numeración y resolución DIAN",
-            description: "Control de rangos autorizados y vigencia.",
-            icon: "IconHash",
-          },
-          {
-            title: "Historial y estado de documentos electrónicos",
-            description: "Trazabilidad completa por envío y validación.",
-            icon: "IconHistory",
-          },
-        ]}
-      />
+    normalized === "failed" ||
+    normalized === "submitted" ||
+    normalized === "draft" ||
+    normalized === "processing" ||
+    normalized === "pending"
+  );
+}
+
+function downloadBase64File(
+  base64Content: string,
+  fileName: string,
+  mimeType: string,
+) {
+  const link = document.createElement("a");
+  link.href = `data:${mimeType};base64,${base64Content}`;
+  link.download = fileName;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+function formatMoney(value: unknown) {
+  const amount = toNumeric(value);
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
+function toNumeric(value: unknown) {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const normalized = value.replace(/[^0-9,.-]/g, "").replace(/,/g, "");
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return Number(value ?? 0) || 0;
+}
+
+function formatDotThousands(value: unknown) {
+  const amount = Math.round(toNumeric(value));
+  return new Intl.NumberFormat("es-CO", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function formatPriceWithSymbol(value: unknown) {
+  return `$ ${formatDotThousands(value)}`;
+}
+
+function formatTwoDecimals(value: unknown) {
+  return toNumeric(value).toFixed(2);
+}
+
+function formatPercent(value: unknown) {
+  const numeric = toNumeric(value);
+  const hasDecimals = Math.abs(numeric % 1) > Number.EPSILON;
+  return `${hasDecimals ? numeric.toFixed(2).replace(/\.?0+$/, "") : String(Math.trunc(numeric))}%`;
+}
+
+function toArray<T = any>(value: any): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (Array.isArray(value?.data)) return value.data as T[];
+  return [];
+}
+
+async function loadBlackSvgAsPngDataUrl(path: string) {
+  const response = await fetch(path);
+  const svgRaw = await response.text();
+  const svgBlack = svgRaw
+    .replace(/fill:\s*#fff\s*;/gi, "fill: #000;")
+    .replace(/fill:\s*white\s*;/gi, "fill: #000;")
+    .replace(/fill=\"#fff\"/gi, 'fill="#000"')
+    .replace(/fill=\"white\"/gi, 'fill="#000"');
+
+  const encodedSvg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    svgBlack,
+  )}`;
+
+  return await new Promise<string>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width || 1024;
+      canvas.height = img.height || 1024;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("LOGO_CANVAS_CONTEXT_FAILED"));
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => reject(new Error("LOGO_READ_FAILED"));
+    img.src = encodedSvg;
+  });
+}
+
+async function loadMartPosLogoDataUrl() {
+  return await loadBlackSvgAsPngDataUrl("/logo-light.svg");
+}
+
+function extractFactusInvoice(source: any) {
+  return source?.bill ?? source?.data?.bill ?? source;
+}
+
+function extractFactusItems(source: any) {
+  const invoice = extractFactusInvoice(source);
+  return toArray<any>(invoice?.items ?? source?.items ?? source?.details);
+}
+
+async function buildMartPosInvoicePdfFromFactus(input: {
+  factusPayload: any;
+  fallbackInvoiceNumber: string;
+  fallbackCustomerName?: string | null;
+  fallbackCustomerDocument?: string | null;
+  fallbackCompanyName?: string | null;
+  fallbackCompanyNit?: string | null;
+  fallbackCompanyDv?: string | null;
+  fallbackCompanyPhone?: string | null;
+  fallbackCompanyEmail?: string | null;
+  fallbackCompanyAddress?: string | null;
+}) {
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage([595.28, 841.89]); // A4
+  pdfDoc.registerFontkit(fontkit);
+
+  let font: PDFFont;
+  let bold: PDFFont;
+  try {
+    const [regularBytes, semiboldBytes] = await Promise.all([
+      fetch("/fonts/Geist-Regular.ttf").then((r) => r.arrayBuffer()),
+      fetch("/fonts/Geist-SemiBold.ttf").then((r) => r.arrayBuffer()),
+    ]);
+    font = await pdfDoc.embedFont(regularBytes);
+    bold = await pdfDoc.embedFont(semiboldBytes);
+  } catch {
+    // Fallback defensivo para no bloquear descarga si falta la fuente.
+    font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  }
+
+  const margin = 40;
+  const pageWidth = page.getWidth();
+  let y = page.getHeight() - 40;
+  const textColor = rgb(0.1, 0.1, 0.1);
+  const mutedColor = rgb(0.4, 0.4, 0.4);
+  const lineColor = rgb(0.88, 0.88, 0.88);
+
+  const drawText = (
+    text: string,
+    x: number,
+    yPos: number,
+    size = 10,
+    isBold = false,
+    color = textColor,
+  ) => {
+    page.drawText(text, {
+      x,
+      y: yPos,
+      size,
+      font: isBold ? bold : font,
+      color,
+    });
+  };
+
+  const line = (yPos: number) => {
+    page.drawLine({
+      start: { x: margin, y: yPos },
+      end: { x: pageWidth - margin, y: yPos },
+      thickness: 0.55,
+      color: lineColor,
+      opacity: 0.4,
+    });
+  };
+
+  const clampText = (value: string, maxLength = 64) => {
+    if (!value) return "-";
+    return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
+  };
+
+  const drawRightPair = (label: string, value: string, size = 10, boldValue = false) => {
+    const valueWidth = (boldValue ? bold : font).widthOfTextAtSize(value, size);
+    drawText(label, pageWidth - margin - valueWidth - 140, y, size, false, mutedColor);
+    drawText(value, pageWidth - margin - valueWidth, y, size, boldValue);
+    y -= size + 5;
+  };
+
+  const wrapText = (text: string, maxWidth: number, size = 9) => {
+    const words = String(text || "-").split(" ");
+    const lines: string[] = [];
+    let current = "";
+    words.forEach((w) => {
+      const candidate = current ? `${current} ${w}` : w;
+      const width = font.widthOfTextAtSize(candidate, size);
+      if (width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = w;
+      }
+    });
+    if (current) lines.push(current);
+    return lines.length > 0 ? lines : ["-"];
+  };
+  const drawTextCentered = (
+    text: string,
+    yPos: number,
+    size = TYPE.small,
+    isBold = false,
+    color = mutedColor,
+  ) => {
+    const activeFont = isBold ? bold : font;
+    const width = activeFont.widthOfTextAtSize(text, size);
+    const centeredX = (pageWidth - width) / 2;
+    drawText(text, centeredX, yPos, size, isBold, color);
+  };
+
+  const invoice = extractFactusInvoice(input.factusPayload);
+  const items = extractFactusItems(input.factusPayload);
+  const company = input.factusPayload?.company ?? {};
+  const customer = input.factusPayload?.customer ?? invoice?.customer ?? {};
+  const numberingRange = input.factusPayload?.numbering_range ?? {};
+  const operationType = invoice?.operation_type?.name ?? "Estándar";
+  const paymentForm = invoice?.payment_form?.name ?? "Pago de contado";
+  const paymentMethod = invoice?.payment_method?.name ?? "Efectivo";
+
+  const logoData = await loadMartPosLogoDataUrl();
+  try {
+    const markBytes = await fetch(logoData).then((r) => r.arrayBuffer());
+    const markLogo = await pdfDoc.embedPng(markBytes);
+
+    const markWidth = 34;
+    const markHeight = (markLogo.height / markLogo.width) * markWidth;
+    const logoTopY = y;
+    const markY = logoTopY - markHeight;
+
+    page.drawImage(markLogo, {
+      x: pageWidth - margin - markWidth,
+      y: markY,
+      width: markWidth,
+      height: markHeight,
+    });
+    y -= markHeight + 6;
+  } catch {
+    // ignore logo failures
+  }
+
+  const issueDateRaw =
+    invoice?.issue_date ?? invoice?.created_at ?? new Date().toISOString();
+  const issueDate = new Date(issueDateRaw).toLocaleString("es-CO");
+  const customerName =
+    input.fallbackCustomerName ??
+    customer?.names ??
+    customer?.company ??
+    customer?.graphic_representation_name ??
+    invoice?.customer_name ??
+    "-";
+  const customerDocument =
+    input.fallbackCustomerDocument ??
+    customer?.identification ??
+    invoice?.customer_document ??
+    customer?.identification_number ??
+    "-";
+  const customerDv = customer?.dv ? `-${customer.dv}` : "";
+  const invoiceNumber =
+    invoice?.number ??
+    invoice?.invoice_number ??
+    input.fallbackInvoiceNumber ??
+    "Sin número";
+  const cufe = invoice?.cufe ?? "-";
+  const validatedAt = invoice?.validated ?? invoice?.validated_at ?? "-";
+  const observation = invoice?.observation ?? "Sin observaciones";
+  const companyName =
+    input.fallbackCompanyName ??
+    company?.graphic_representation_name ??
+    company?.name ??
+    company?.company ??
+    "Mart POS";
+  const companyNit = input.fallbackCompanyNit ?? company?.nit ?? "-";
+  const companyDvValue = input.fallbackCompanyDv ?? company?.dv ?? "";
+  const companyDv = companyDvValue ? `-${companyDvValue}` : "";
+  const companyPhone = input.fallbackCompanyPhone ?? company?.phone ?? "-";
+  const companyEmail = input.fallbackCompanyEmail ?? company?.email ?? "-";
+  const companyAddress =
+    input.fallbackCompanyAddress ?? company?.direction ?? "-";
+  const companyMunicipality = company?.municipality ?? "-";
+  const customerAddress = customer?.address ?? "-";
+  const customerMunicipality = customer?.municipality?.name ?? customer?.municipality ?? "-";
+  const customerEmail = customer?.email ?? "-";
+  const grossValue = toNumeric(invoice?.gross_value);
+  const taxableValue = toNumeric(invoice?.taxable_amount);
+  const taxValue = toNumeric(invoice?.tax_amount);
+  const discountValue = toNumeric(invoice?.discount_amount);
+  const surchargeValue = toNumeric(invoice?.surcharge_amount);
+  const total = toNumeric(
+    invoice?.total ??
+      invoice?.legal_monetary_totals?.payable_amount ??
+      invoice?.total_amount,
+  );
+  const qrImage = invoice?.qr_image;
+  let qrBottomY: number | null = null;
+  const TYPE = {
+    title: 11,
+    subtitle: 9,
+    section: 7.4,
+    body: 7.4,
+    small: 6.8,
+    total: 9,
+    totalHighlight: 10,
+  };
+
+  if (qrImage && typeof qrImage === "string" && qrImage.startsWith("data:image")) {
+    try {
+      const cleanQr = qrImage.replace(/,\s+/, ",");
+      const qrBytes = await fetch(cleanQr).then((r) => r.arrayBuffer());
+      const qr = await pdfDoc.embedPng(qrBytes);
+      const qrSize = 66;
+      page.drawImage(qr, {
+        x: margin,
+        y: page.getHeight() - margin - qrSize,
+        width: qrSize,
+        height: qrSize,
+      });
+      qrBottomY = page.getHeight() - margin - qrSize;
+    } catch {
+      // ignore qr errors
+    }
+  }
+
+  if (qrBottomY !== null) {
+    y = Math.min(y, qrBottomY - 24);
+  }
+
+  const headerGapTitle = 13;
+  const headerBlockGap = 9;
+  const headerBlockSize = TYPE.body;
+
+  y -= 6;
+  drawText("FACTURA ELECTRONICA DE VENTA", margin, y, TYPE.title, true);
+  y -= headerGapTitle;
+  y -= 6;
+  const blocksTopY = y;
+  const blockGapX = 26;
+  const blockWidth = (pageWidth - margin * 2 - blockGapX) / 2;
+  const leftX = margin;
+  const rightX = margin + blockWidth + blockGapX;
+
+  drawText("Datos del negocio", leftX, blocksTopY, TYPE.section, true);
+  drawText("Datos del cliente", rightX, blocksTopY, TYPE.section, true);
+
+  const companyHeaderLines = [
+    `Numero: ${invoiceNumber}`,
+    `Razon social: ${clampText(String(companyName), 34)}`,
+    `NIT: ${companyNit}${companyDv}`,
+    `Telefono: ${String(companyPhone)}`,
+    `Email: ${clampText(String(companyEmail), 42)}`,
+    `Direccion: ${clampText(String(companyAddress), 40)}`,
+    `Municipio: ${clampText(String(companyMunicipality), 34)}`,
+  ];
+  const customerHeaderLines = [
+    `CC/NIT: ${customerDocument}${customerDv}`,
+    `Fecha generacion: ${issueDate}`,
+    `Cliente: ${clampText(String(customerName), 34)}`,
+    `Fecha validacion: ${validatedAt}`,
+    `Direccion: ${clampText(String(customerAddress), 40)}`,
+    `Municipio: ${clampText(String(customerMunicipality), 34)}`,
+    `Email: ${clampText(String(customerEmail), 42)}`,
+  ];
+
+  let leftY = blocksTopY - 9;
+  companyHeaderLines.forEach((lineText) => {
+    drawText(lineText, leftX, leftY, headerBlockSize);
+    leftY -= headerBlockGap;
+  });
+
+  let rightY = blocksTopY - 9;
+  customerHeaderLines.forEach((lineText) => {
+    drawText(lineText, rightX, rightY, headerBlockSize);
+    rightY -= headerBlockGap;
+  });
+
+  const blocksBottomY = Math.min(leftY, rightY) + 4;
+  y = blocksBottomY - 6;
+  y -= 14;
+
+  const totalProductsByQuantity = items.reduce((acc: number, item: any) => {
+    return acc + toNumeric(item?.quantity ?? 0);
+  }, 0);
+  const totalProductsLabel = Number.isInteger(totalProductsByQuantity)
+    ? String(totalProductsByQuantity)
+    : totalProductsByQuantity.toFixed(2);
+  drawText(`Productos - ${totalProductsLabel}`, margin, y, TYPE.title, true);
+  y -= 28;
+
+  const xIndex = margin;
+  const xProduct = margin + 24;
+  const xItemTotal = pageWidth - margin;
+  const xIva = xItemTotal - 78;
+  const xDiscount = xIva - 56;
+  const xQty = xDiscount - 54;
+  const xUnit = xQty - 68;
+  const tableTopY = y + 4;
+  const rowLineColor = rgb(0.87, 0.87, 0.87);
+  const tableHeaderSize = 6.9;
+
+  const drawTextRight = (
+    text: string,
+    rightX: number,
+    yPos: number,
+    size = TYPE.body,
+    isBold = false,
+    color = textColor,
+  ) => {
+    const activeFont = isBold ? bold : font;
+    const width = activeFont.widthOfTextAtSize(text, size);
+    drawText(text, rightX - width, yPos, size, isBold, color);
+  };
+
+  drawText("#", xIndex, y, tableHeaderSize, true);
+  drawText("Producto", xProduct, y, tableHeaderSize, true);
+  drawTextRight("Val. Unit", xUnit, y, tableHeaderSize, true);
+  drawTextRight("Cant.", xQty, y, tableHeaderSize, true);
+  drawTextRight("Desc.", xDiscount, y, tableHeaderSize, true);
+  drawTextRight("IVA", xIva, y, tableHeaderSize, true);
+  drawTextRight("Val. Item", xItemTotal, y, tableHeaderSize, true);
+  y -= 7;
+  page.drawLine({
+    start: { x: margin, y },
+    end: { x: pageWidth - margin, y },
+    thickness: 0.55,
+    color: rowLineColor,
+    opacity: 0.4,
+  });
+  y -= 10;
+
+  items.forEach((item: any, idx: number) => {
+    if (y < 200) return;
+    y -= 2;
+    const itemCode = clampText(String(item?.code_reference ?? "-"), 18);
+    const itemDesc = wrapText(
+      String(item?.name ?? item?.description ?? "Item"),
+      xUnit - xProduct - 18,
+      8,
+    );
+    const unitValue = toNumeric(item?.price ?? 0);
+    const qtyValue = toNumeric(item?.quantity ?? 1);
+    const discountRate = toNumeric(item?.discount_rate ?? 0);
+    const ivaRate = toNumeric(item?.tax_rate ?? 0);
+    const itemTotal = toNumeric(item?.total ?? 0);
+
+    drawText(String(idx + 1), xIndex, y, TYPE.body);
+    drawText(itemDesc[0], xProduct, y, TYPE.body);
+    drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
+    drawTextRight(formatTwoDecimals(qtyValue), xQty, y, TYPE.body);
+    drawTextRight(formatTwoDecimals(discountRate), xDiscount, y, TYPE.body);
+    drawTextRight(formatPercent(ivaRate), xIva, y, TYPE.body);
+    drawTextRight(formatPriceWithSymbol(itemTotal), xItemTotal, y, TYPE.body);
+
+    y -= 8;
+    drawText(`Cod: ${itemCode}`, xProduct, y, TYPE.small, false, mutedColor);
+    y -= 7;
+    itemDesc.slice(1, 2).forEach((lineText: string) => {
+      drawText(lineText, xProduct, y, TYPE.small, false, mutedColor);
+      y -= 7;
+    });
+    y -= 3;
+    if (idx < items.length - 1) {
+      page.drawLine({
+        start: { x: margin, y },
+        end: { x: pageWidth - margin, y },
+        thickness: 0.5,
+        color: rowLineColor,
+        opacity: 0.35,
+      });
+    }
+    y -= 7;
+  });
+
+  if (y < tableTopY - 4) {
+    y -= 2;
+  }
+  y -= 8;
+
+  drawText("Observaciones", margin, y, TYPE.section, true);
+  y -= 7;
+  drawText(clampText(String(observation), 90), margin, y, TYPE.body, false, mutedColor);
+  y -= 8;
+
+  drawRightPair("Valor Bruto", formatMoney(grossValue), TYPE.body);
+  drawRightPair("Base Imponible", formatMoney(taxableValue), TYPE.body);
+  drawRightPair("IVA", formatMoney(taxValue), TYPE.body);
+  drawRightPair("Descuento global(-)", formatMoney(discountValue), TYPE.body);
+  drawRightPair("Recargo global(+)", formatMoney(surchargeValue), TYPE.body);
+  drawRightPair("Total Factura", formatMoney(total), TYPE.totalHighlight, true);
+
+  y -= 6;
+  drawText("Tipo de operacion", margin, y, TYPE.section, true);
+  y -= 8;
+  drawText(String(operationType), margin, y, TYPE.body);
+  y -= 9;
+  drawText("Forma de pago", margin, y, TYPE.section, true);
+  y -= 8;
+  drawText(String(paymentForm), margin, y, TYPE.body);
+  y -= 9;
+  drawText("Medio de pago", margin, y, TYPE.section, true);
+  y -= 8;
+  drawText(String(paymentMethod), margin, y, TYPE.body);
+  const footerStartY = 74;
+  const footerLineGap = 8;
+  let footerY = footerStartY;
+
+  drawTextCentered(
+    "Factura electronica generada con software propio autorizado por la DIAN.",
+    footerY,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
+  footerY -= footerLineGap;
+  drawTextCentered(
+    `CUFE: ${clampText(String(cufe), 120)}`,
+    footerY,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
+  footerY -= footerLineGap;
+  drawTextCentered(
+    `Actividad economica: ${company?.economic_activity ?? "-"} Resolucion No. ${numberingRange?.resolution_number ?? "-"}`,
+    footerY,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
+  footerY -= footerLineGap;
+  drawTextCentered(
+    `Prefijo ${numberingRange?.prefix ?? "-"} Rango ${numberingRange?.from ?? "-"} - ${numberingRange?.to ?? "-"} Vigencia ${numberingRange?.start_date ?? "-"} a ${numberingRange?.end_date ?? "-"}`,
+    footerY,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
+  footerY -= footerLineGap;
+  drawTextCentered(
+    "Factura electronica generada y validada por Factus ante la DIAN.",
+    footerY,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
+  drawText("Pagina 1 de 1", pageWidth - margin - 56, 24, TYPE.small, false, mutedColor);
+
+  const pdfBytes = await pdfDoc.save();
+  const normalizedBytes = Uint8Array.from(pdfBytes);
+  const blob = new Blob([normalizedBytes], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `factura-martpos-${invoiceNumber}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export default function ElectronicInvoicingPage() {
+  const storeId = useStore((state) => state.activeStore?.id);
+  const [status, setStatus] = useState<StatusFilter>("all");
+  const [search, setSearch] = useState("");
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ["electronic-invoices", storeId, status, search],
+    queryFn: async () => {
+      if (!storeId) return [] as ElectronicInvoiceRow[];
+      const { data, error } = await getElectronicInvoicesAction({
+        storeId,
+        status,
+        search: search.trim() || null,
+        limit: 200,
+      });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!storeId,
+    staleTime: 10_000,
+  });
+
+  const retryMutation = useMutation({
+    mutationFn: async (invoiceId: string) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      return retryElectronicInvoiceAction({ storeId, invoiceId });
+    },
+    onSuccess: () => {
+      toast.success("Reintento ejecutado");
+      queryClient.invalidateQueries({
+        queryKey: ["electronic-invoices", storeId],
+      });
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "No se pudo reintentar");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (invoice: ElectronicInvoiceRow) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      return deleteElectronicInvoiceInFactusAction({
+        storeId,
+        environment: invoice.environment,
+        referenceCode: invoice.reference_code || "",
+        status: invoice.status,
+      });
+    },
+    onSuccess: (result) => {
+      toast.success(result.message || "Factura eliminada en Factus");
+      queryClient.invalidateQueries({
+        queryKey: ["electronic-invoices", storeId],
+      });
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "No se pudo eliminar la factura");
+    },
+  });
+
+  const downloadMutation = useMutation({
+    mutationFn: async (input: {
+      environment: "sandbox" | "production";
+      invoiceNumber: string;
+      format: "pdf" | "xml";
+    }) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      return downloadElectronicInvoiceFromFactusAction({
+        storeId,
+        environment: input.environment,
+        invoiceNumber: input.invoiceNumber,
+        format: input.format,
+      });
+    },
+    onSuccess: (file) => {
+      downloadBase64File(file.base64Content, file.fileName, file.mimeType);
+      toast.success("Descarga iniciada");
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "No se pudo descargar el documento");
+    },
+  });
+
+  const martPdfMutation = useMutation({
+    mutationFn: async (input: ElectronicInvoiceRow) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      const [invoiceDetailResult, fiscalProfileResult] = await Promise.all([
+        getElectronicInvoiceFactusDetailAction({
+          storeId,
+          environment: input.environment,
+          invoiceNumber: input.invoice_number || "",
+        }),
+        getStoreFiscalProfileAction(storeId),
+      ]);
+      return {
+        data: invoiceDetailResult.data,
+        invoice: input,
+        fiscalProfile: fiscalProfileResult.data,
+      };
+    },
+    onSuccess: async ({ data, invoice, fiscalProfile }) => {
+      await buildMartPosInvoicePdfFromFactus({
+        factusPayload: data,
+        fallbackInvoiceNumber: invoice.invoice_number || "",
+        fallbackCustomerName: invoice.customer_name || null,
+        fallbackCustomerDocument: invoice.customer_document || null,
+        fallbackCompanyName: fiscalProfile?.legal_name || null,
+        fallbackCompanyNit: fiscalProfile?.nit || null,
+        fallbackCompanyDv: fiscalProfile?.dv || null,
+        fallbackCompanyPhone: fiscalProfile?.phone || null,
+        fallbackCompanyEmail: fiscalProfile?.email || null,
+        fallbackCompanyAddress: fiscalProfile?.address || null,
+      });
+      toast.success("PDF generado con plantilla Mart POS");
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "No se pudo generar el PDF");
+    },
+  });
+
+  const list = query.data ?? [];
+
+  if (!storeId) {
+    return (
+      <div className="p-4 text-sm text-muted-foreground">
+        Selecciona una tienda para ver facturas electrónicas.
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 space-y-4">
+      <div className="rounded-lg border border-dashed p-4 space-y-3">
+        <div className="text-lg font-semibold">Facturas electrónicas</div>
+        <div className="text-sm text-muted-foreground">
+          Historial DIAN/Factus con acciones de reintento y acceso a soportes.
+        </div>
+        <div className="grid gap-2 sm:grid-cols-[220px_1fr]">
+          <Select
+            value={status}
+            onValueChange={(value) => setStatus(value as StatusFilter)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Estado" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="submitted">Submitted</SelectItem>
+              <SelectItem value="validated">Validated</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            placeholder="Buscar por número, CUFE, sale o error..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+      </div>
+
+      {query.isLoading ? (
+        <GenericListSkeleton rows={6} columnsCount={4} />
+      ) : query.isError ? (
+        <div className="rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700">
+          No se pudo cargar el historial de facturas electrónicas.
+        </div>
+      ) : list.length === 0 ? (
+        <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
+          No hay facturas electrónicas para los filtros actuales.
+        </div>
+      ) : (
+        <GenericExpandableList<ElectronicInvoiceRow>
+          items={list}
+          identifier={(item) => item.id}
+          mainInfo={{
+            title: (item) => item.invoice_number || "Sin número",
+            subtitle: (item) => `CUFE: ${item.cufe || "-"}`,
+            mobileSubtitle: (item) => item.customer_name || item.sale_id,
+            showImageContainer: false,
+          }}
+          columns={[
+            {
+              label: "Cliente",
+              render: (item) => item.customer_name || "-",
+            },
+            {
+              label: "Documento",
+              render: (item) => item.customer_document || "-",
+            },
+            {
+              label: "Total",
+              render: (item) =>
+                item.total_amount !== null && item.total_amount !== undefined
+                  ? String(item.total_amount)
+                  : "-",
+            },
+            {
+              label: "Ambiente",
+              render: (item) => item.environment || "-",
+            },
+          ]}
+          statusBadge={(item) => (
+            <Badge className={cn("capitalize", statusBadgeClass(item.status))}>
+              {item.status}
+            </Badge>
+          )}
+          actions={[
+            {
+              label: () => "Descargar PDF",
+              icon: () => <IconFileDescription className="size-4" />,
+              onClick: (item) => martPdfMutation.mutate(item),
+              hidden: (item) => !item.invoice_number,
+            },
+            {
+              label: () => "Descargar XML",
+              icon: () => <IconExternalLink className="size-4" />,
+              onClick: (item) =>
+                downloadMutation.mutate({
+                  environment: item.environment,
+                  invoiceNumber: item.invoice_number || "",
+                  format: "xml",
+                }),
+              hidden: (item) => !item.invoice_number,
+            },
+            {
+              label: () => "Reintentar",
+              icon: () => <IconRefresh className="size-4" />,
+              onClick: (item) => retryMutation.mutate(item.id),
+              hidden: (item) => !canRetryInvoice(item.status),
+            },
+            {
+              label: () => "Eliminar no validada",
+              icon: () => <IconTrash className="size-4" />,
+              variant: "destructive",
+              onClick: (item) => {
+                const shouldDelete = window.confirm(
+                  "Esta acción eliminará la factura en Factus. ¿Deseas continuar?",
+                );
+                if (!shouldDelete) return;
+                deleteMutation.mutate(item);
+              },
+              hidden: (item) => item.status === "validated",
+            },
+          ]}
+          detailGroups={[
+            {
+              items: [
+                { label: "Referencia", render: (item) => item.reference_code || "-" },
+                { label: "Sale ID", render: (item) => item.sale_id || "-" },
+                { label: "CUFE", render: (item) => item.cufe || "-" },
+                { label: "Factus Bill ID", render: (item) => item.factus_bill_id ?? "-" },
+              ],
+            },
+            {
+              items: [
+                {
+                  label: "Fecha emisión",
+                  render: (item) => item.issue_date || "-",
+                },
+                {
+                  label: "Validada en",
+                  render: (item) => item.validated_at || "-",
+                },
+                {
+                  label: "Estado DIAN",
+                  render: (item) => item.dian_status || "-",
+                },
+                {
+                  label: "Notas crédito",
+                  render: (item) => item.credit_notes_count ?? 0,
+                },
+              ],
+            },
+            {
+              items: [
+                {
+                  label: "Error",
+                  render: (item) =>
+                    item.error_code
+                      ? `${item.error_code}: ${item.error_message || ""}`
+                      : item.error_message || "-",
+                },
+                {
+                  label: "PDF",
+                  render: (item) =>
+                    item.pdf_url ? (
+                      <a
+                        href={item.pdf_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Descargar PDF
+                      </a>
+                    ) : (
+                      "-"
+                    ),
+                },
+                {
+                  label: "XML",
+                  render: (item) =>
+                    item.xml_url ? (
+                      <a
+                        href={item.xml_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Descargar XML
+                      </a>
+                    ) : (
+                      "-"
+                    ),
+                },
+              ],
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }

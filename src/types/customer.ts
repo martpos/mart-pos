@@ -3,12 +3,24 @@ export type Customer = {
   store_id: string;
   business_id: string;
   full_name: string;
+  legal_name: string | null;
+  trade_name: string | null;
   phone: string;
+  billing_phone: string | null;
+  address?: string | null;
   email: string | null;
-  document_id: string | null;
-  address: string | null;
+  billing_email: string | null;
+  document_type_code: string | null;
+  document_number: string | null;
+  dv: string | null;
+  municipality_id: number | null;
+  organization_type_id: number | null;
+  tribute_id: number | null;
+  fiscal_responsibilities: unknown[] | null;
+  is_fiscal_complete: boolean;
   notes: string | null;
   is_active: boolean;
+  total_count?: number;
   created_at: string;
   updated_at: string;
 };
@@ -28,8 +40,18 @@ export interface CustomerCreateInput {
   fullName: string;
   phone: string;
   email?: string | null;
-  documentId?: string | null;
+  legalName?: string | null;
+  tradeName?: string | null;
+  billingEmail?: string | null;
+  billingPhone?: string | null;
   address?: string | null;
+  documentTypeCode?: string | null;
+  documentNumber?: string | null;
+  dv?: string | null;
+  municipalityId?: number | null;
+  organizationTypeId?: number | null;
+  tributeId?: number | null;
+  fiscalResponsibilities?: unknown[] | null;
   notes?: string | null;
 }
 
@@ -39,7 +61,17 @@ export interface CustomerUpdateInput {
   fullName?: string | null;
   phone?: string | null;
   email?: string | null;
-  documentId?: string | null;
+  legalName?: string | null;
+  tradeName?: string | null;
+  billingEmail?: string | null;
+  billingPhone?: string | null;
   address?: string | null;
+  documentTypeCode?: string | null;
+  documentNumber?: string | null;
+  dv?: string | null;
+  municipalityId?: number | null;
+  organizationTypeId?: number | null;
+  tributeId?: number | null;
+  fiscalResponsibilities?: unknown[] | null;
   notes?: string | null;
 }

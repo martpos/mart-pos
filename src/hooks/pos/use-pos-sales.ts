@@ -8,9 +8,69 @@ import {
   createSalePOSAction,
   CreateSaleItem,
 } from "@/actions/sales";
+import { processFiscalInvoiceForSaleSafeAction } from "@/actions/fiscal";
 import { getPOSContextAction } from "@/actions/sales";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { useStore } from "@/hooks/pos/use-stores";
+import { toast } from "sonner";
+
+function parseFiscalErrorMessage(input: unknown) {
+  const raw =
+    typeof input === "string"
+      ? input
+      : input && typeof input === "object" && "message" in input
+        ? String((input as { message?: unknown }).message ?? "")
+        : "";
+
+  if (!raw) return "No se pudo emitir la factura electronica.";
+
+  try {
+    const parsed = JSON.parse(raw) as { message?: string };
+    if (parsed?.message === "FISCAL_NUMBERING_RANGE_NOT_FOUND") {
+      return "No hay rango de numeracion activo (tipo 21) para esta tienda en sandbox.";
+    }
+    if (parsed?.message === "FISCAL_PROFILE_NOT_FOUND") {
+      return "La tienda no tiene perfil fiscal configurado para este ambiente.";
+    }
+    return parsed?.message || raw;
+  } catch {
+    if (raw.includes("FISCAL_NUMBERING_RANGE_NOT_FOUND")) {
+      return "No hay rango de numeracion activo (tipo 21) para esta tienda en sandbox.";
+    }
+    if (raw.includes("FISCAL_PROFILE_NOT_FOUND")) {
+      return "La tienda no tiene perfil fiscal configurado para este ambiente.";
+    }
+    return raw;
+  }
+}
+
+function extractSaleId(value: unknown): string | null {
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  const pick = (input: unknown): string | null => {
+    if (!input) return null;
+    if (typeof input === "string") {
+      return uuidPattern.test(input) ? input : null;
+    }
+    if (Array.isArray(input)) {
+      for (const item of input) {
+        const found = pick(item);
+        if (found) return found;
+      }
+      return null;
+    }
+    if (typeof input === "object") {
+      for (const key of ["id", "sale_id", "saleId"]) {
+        const found = pick((input as Record<string, unknown>)[key]);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  return pick(value);
+}
 
 export type SaleStatus = "pending" | "syncing" | "synced" | "failed";
 
@@ -26,6 +86,9 @@ export interface LocalSale {
   customerName?: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
+  issueElectronicInvoice?: boolean;
+  fiscalStatus?: "not_requested" | "pending" | "validated" | "failed";
+  fiscalError?: string | null;
   items: CreateSaleItem[];
   moneyReceived: number | null;
   changeAmount: number;
@@ -100,6 +163,13 @@ export const usePOSSales = create<POSSalesState>()(
 
         if (!target) return;
         if (target.status === "synced" || target.status === "syncing") return;
+        console.info("[SALE_SYNC] start", {
+          localSaleId: saleId,
+          storeId: target.storeId,
+          sessionId: target.sessionId,
+          issueElectronicInvoice: Boolean(target.issueElectronicInvoice),
+          hasCustomer: Boolean(target.customerId),
+        });
 
         try {
           updateSale(target.id, { status: "syncing", error: null });
@@ -161,14 +231,95 @@ export const usePOSSales = create<POSSalesState>()(
           });
 
           if (error) throw error;
+          const remoteSaleId = extractSaleId(data);
+          console.info("[SALE_SYNC] sale rpc success", {
+            localSaleId: target.id,
+            remoteSaleId,
+            rawType: Array.isArray(data) ? "array" : typeof data,
+          });
 
           updateSale(target.id, {
             status: "synced",
             syncedAt: new Date().toISOString(),
-            remoteSaleId: data,
+            remoteSaleId: remoteSaleId ?? String(data),
             error: null,
           });
+
+          if (target.issueElectronicInvoice && target.customerId && remoteSaleId) {
+            console.info("[SALE_SYNC][FISCAL] start", {
+              localSaleId: target.id,
+              remoteSaleId,
+              environment:
+                process.env.NEXT_PUBLIC_FACTUS_DEFAULT_ENV === "production"
+                  ? "production"
+                  : "sandbox",
+            });
+            updateSale(target.id, {
+              fiscalStatus: "pending",
+              fiscalError: null,
+            });
+            try {
+              const fiscalResult = await processFiscalInvoiceForSaleSafeAction({
+                storeId: target.storeId,
+                saleId: remoteSaleId,
+                environment:
+                  process.env.NEXT_PUBLIC_FACTUS_DEFAULT_ENV === "production"
+                    ? "production"
+                    : "sandbox",
+              });
+              if (!fiscalResult.ok) {
+                throw new Error(
+                  fiscalResult.code
+                    ? `${fiscalResult.code}: ${fiscalResult.error}`
+                    : fiscalResult.error,
+                );
+              }
+              if (fiscalResult.pending) {
+                updateSale(target.id, {
+                  fiscalStatus: "pending",
+                  fiscalError: fiscalResult.message || null,
+                });
+                toast.warning(
+                  fiscalResult.message ||
+                    "Factura pendiente por procesamiento en DIAN.",
+                );
+                return;
+              }
+              updateSale(target.id, {
+                fiscalStatus: "validated",
+                fiscalError: null,
+              });
+              console.info("[SALE_SYNC][FISCAL] validated", {
+                localSaleId: target.id,
+                remoteSaleId,
+              });
+            } catch (fiscalError: any) {
+              const fiscalMessage = parseFiscalErrorMessage(fiscalError);
+              console.warn("[SALE_SYNC][FISCAL] failed", {
+                localSaleId: target.id,
+                remoteSaleId,
+                message: fiscalMessage,
+                rawError: fiscalError,
+              });
+              updateSale(target.id, {
+                fiscalStatus: "failed",
+                fiscalError: fiscalMessage,
+              });
+              toast.error(fiscalMessage);
+            }
+          } else if (target.issueElectronicInvoice) {
+            console.warn("[SALE_SYNC][FISCAL] skipped", {
+              localSaleId: target.id,
+              hasCustomer: Boolean(target.customerId),
+              remoteSaleId,
+            });
+          }
         } catch (err: any) {
+          console.warn("[SALE_SYNC] failed", {
+            localSaleId: target.id,
+            message: err?.message || "sync_failed",
+            rawError: err,
+          });
           updateSale(target.id, {
             status: "failed",
             error: err?.message || "sync_failed",
@@ -217,6 +368,7 @@ export function buildLocalSale(input: {
   customerName?: string | null;
   method: "cash" | "card";
   receiptType: "ticket" | "pdf";
+  issueElectronicInvoice?: boolean;
   items: CreateSaleItem[];
   moneyReceived: number | null;
   changeAmount: number;
@@ -242,6 +394,11 @@ export function buildLocalSale(input: {
     customerName: input.customerName ?? null,
     method: input.method,
     receiptType: input.receiptType,
+    issueElectronicInvoice: input.issueElectronicInvoice ?? false,
+    fiscalStatus: (
+      input.issueElectronicInvoice ? "pending" : "not_requested"
+    ) as LocalSale["fiscalStatus"],
+    fiscalError: null,
     items: input.items,
     moneyReceived: input.moneyReceived,
     changeAmount: input.changeAmount,

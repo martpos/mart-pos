@@ -9,8 +9,10 @@ type ReceiptType = "ticket" | "pdf";
 interface SalePreferencesState {
   method: SaleMethod;
   receiptType: ReceiptType;
+  issueElectronicInvoice: boolean;
   setMethod: (method: SaleMethod) => void;
   setReceiptType: (type: ReceiptType) => void;
+  setIssueElectronicInvoice: (value: boolean) => void;
 }
 
 const safeStorage = createJSONStorage(() =>
@@ -28,8 +30,10 @@ export const usePOSSalePreferences = create<SalePreferencesState>()(
     (set) => ({
       method: "cash",
       receiptType: "ticket",
+      issueElectronicInvoice: false,
       setMethod: (method) => set({ method }),
       setReceiptType: (type) => set({ receiptType: type }),
+      setIssueElectronicInvoice: (value) => set({ issueElectronicInvoice: value }),
     }),
     {
       name: "pos-sale-preferences",

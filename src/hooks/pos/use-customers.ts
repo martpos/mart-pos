@@ -87,9 +87,12 @@ function filterCustomers(
 
     return [
       customer.full_name,
+      customer.legal_name,
       customer.phone,
+      customer.billing_phone,
       customer.email,
-      customer.document_id,
+      customer.billing_email,
+      customer.document_number,
     ]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(searchValue));
@@ -253,10 +256,21 @@ export function useCreateCustomerMutation(
         store_id: storeId,
         business_id: "",
         full_name: input.fullName,
+        legal_name: input.legalName ?? input.fullName,
+        trade_name: null,
         phone: input.phone,
-        email: input.email ?? null,
-        document_id: input.documentId ?? null,
+        billing_phone: input.billingPhone ?? input.phone,
         address: input.address ?? null,
+        email: input.email ?? null,
+        billing_email: input.billingEmail ?? input.email ?? null,
+        document_type_code: input.documentTypeCode ?? null,
+        document_number: input.documentNumber ?? null,
+        dv: null,
+        municipality_id: null,
+        organization_type_id: null,
+        tribute_id: null,
+        fiscal_responsibilities: null,
+        is_fiscal_complete: false,
         notes: input.notes ?? null,
         is_active: true,
         created_at: now,
@@ -273,7 +287,7 @@ export function useCreateCustomerMutation(
       queryClient.setQueryData(getCustomersKey(storeId), context?.previous || []);
       persistCustomers(queryClient, storeId);
     },
-    onSuccess: (newId, _input, context) => {
+    onSuccess: (createdCustomer, _input, context) => {
       if (!storeId) return;
       const current =
         (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
@@ -281,8 +295,8 @@ export function useCreateCustomerMutation(
       queryClient.setQueryData(
         getCustomersKey(storeId),
         current.map((customer) =>
-          customer.id === context?.optimisticId && newId
-            ? { ...customer, id: newId }
+          customer.id === context?.optimisticId && createdCustomer?.id
+            ? { ...customer, ...createdCustomer, id: createdCustomer.id }
             : customer,
         ),
       );
@@ -325,10 +339,26 @@ export function useUpdateCustomerMutation(
             ? {
                 ...customer,
                 full_name: input.fullName ?? customer.full_name,
+                legal_name: input.legalName ?? customer.legal_name,
+                trade_name: input.tradeName ?? customer.trade_name,
                 phone: input.phone ?? customer.phone,
+                billing_phone: input.billingPhone ?? customer.billing_phone,
+                address: input.address ?? customer.address ?? null,
                 email: input.email ?? customer.email,
-                document_id: input.documentId ?? customer.document_id,
-                address: input.address ?? customer.address,
+                billing_email: input.billingEmail ?? customer.billing_email,
+                document_type_code:
+                  input.documentTypeCode ?? customer.document_type_code,
+                document_number:
+                  input.documentNumber ?? customer.document_number,
+                dv: input.dv ?? customer.dv,
+                municipality_id:
+                  input.municipalityId ?? customer.municipality_id,
+                organization_type_id:
+                  input.organizationTypeId ?? customer.organization_type_id,
+                tribute_id: input.tributeId ?? customer.tribute_id,
+                fiscal_responsibilities:
+                  input.fiscalResponsibilities ??
+                  customer.fiscal_responsibilities,
                 notes: input.notes ?? customer.notes,
                 updated_at: new Date().toISOString(),
               }

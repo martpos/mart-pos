@@ -20,6 +20,7 @@ import {
   IconCash,
   IconCreditCard,
   IconPrinter,
+  IconFileInvoice,
   IconFileTypePdf,
   IconArrowBackUp,
   IconSearch,
@@ -73,6 +74,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { CurrencyField } from "@/components/pos/currency-field";
 import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -142,6 +144,7 @@ export function SidebarRight({
     invoiceId: number;
     moneyReceived: number;
     receiptType: "ticket" | "pdf";
+    issueElectronicInvoice: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -158,8 +161,14 @@ export function SidebarRight({
     }, 1000);
     return () => window.clearInterval(id);
   }, [openSaleSummary]);
-  const { method, receiptType, setMethod, setReceiptType } =
-    usePOSSalePreferences();
+  const {
+    method,
+    receiptType,
+    issueElectronicInvoice,
+    setMethod,
+    setReceiptType,
+    setIssueElectronicInvoice,
+  } = usePOSSalePreferences();
   const [received, setReceived] = useState<number | null>(null);
   const [openHistory, setOpenHistory] = useState(false);
   const [invoiceFilter, setInvoiceFilter] = useState("");
@@ -224,7 +233,9 @@ export function SidebarRight({
     selectedRegister?.id,
   );
   const isCashClosed = cashStatus === "closed";
-  const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
+  const customerPermissions = getRolePermissionPolicy(
+    currentEmployee?.role,
+  ).customers;
   const canViewCustomers = customerPermissions.view;
   const canCreateCustomer = customerPermissions.create;
   const canViewFullCustomerPII = customerPermissions.viewFullPII;
@@ -356,6 +367,16 @@ export function SidebarRight({
       toast.error("No puedes cobrar con un cliente inactivo");
       return;
     }
+    if (issueElectronicInvoice && !selectedCustomer) {
+      toast.error("Selecciona un cliente para emitir factura electrónica");
+      setActiveTab("customers");
+      return;
+    }
+    if (issueElectronicInvoice && !selectedCustomer?.is_fiscal_complete) {
+      toast.error("El cliente seleccionado no tiene perfil fiscal completo");
+      setActiveTab("customers");
+      return;
+    }
 
     const moneyReceived =
       method === "cash" && received !== null ? received : totalValue;
@@ -386,6 +407,7 @@ export function SidebarRight({
       customerName: selectedCustomer?.full_name ?? null,
       method,
       receiptType,
+      issueElectronicInvoice,
       items,
       moneyReceived,
       changeAmount,
@@ -402,6 +424,7 @@ export function SidebarRight({
       invoiceId,
       moneyReceived,
       receiptType,
+      issueElectronicInvoice,
     });
     setSummaryCountdown(15);
     setOpenSaleSummary(true);
@@ -410,8 +433,6 @@ export function SidebarRight({
     setReceived(null);
     setSelectedCustomer(null);
     resetUndo(selectedRegister.id);
-    toast.success("Venta realizada");
-
     // Sync in background
     syncSale(sale.id);
     syncPending(selectedRegister.id);
@@ -473,7 +494,9 @@ export function SidebarRight({
       <SidebarHeader className="border-b pb-0.75 h-32 flex flex-col justify-between px-4">
         <div className="flex items-center justify-between">
           <div>
-            <SectionTitle>{isCashClosed ? "Caja cerrada" : "Venta"}</SectionTitle>
+            <SectionTitle>
+              {isCashClosed ? "Caja cerrada" : "Venta"}
+            </SectionTitle>
             <Text variant="caption">
               {isCashClosed
                 ? (currentEmployee?.full_name ?? "Empleado actual")
@@ -730,70 +753,70 @@ export function SidebarRight({
           >
             {!isCashClosed && (
               <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <Text asChild variant="muted">
-                  <span>Productos</span>
-                </Text>
-                <Text asChild>
-                  <span>{totalItems}</span>
-                </Text>
-              </div>
+                <div className="flex justify-between">
+                  <Text asChild variant="muted">
+                    <span>Productos</span>
+                  </Text>
+                  <Text asChild>
+                    <span>{totalItems}</span>
+                  </Text>
+                </div>
 
-              <div className="flex justify-between">
-                <Text asChild variant="muted">
-                  <span>Subtotal</span>
-                </Text>
-                <Text asChild>
-                  <span>
-                    $
-                    {subtotalValue.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
-                </Text>
-              </div>
+                <div className="flex justify-between">
+                  <Text asChild variant="muted">
+                    <span>Subtotal</span>
+                  </Text>
+                  <Text asChild>
+                    <span>
+                      $
+                      {subtotalValue.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
+                  </Text>
+                </div>
 
-              <div className="flex justify-between">
-                <Text asChild variant="muted">
-                  <span>Impuesto</span>
-                </Text>
-                <Text asChild>
-                  <span>
-                    $
-                    {taxValue.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
-                </Text>
-              </div>
+                <div className="flex justify-between">
+                  <Text asChild variant="muted">
+                    <span>Impuesto</span>
+                  </Text>
+                  <Text asChild>
+                    <span>
+                      $
+                      {taxValue.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
+                  </Text>
+                </div>
 
-              <div className="flex justify-between">
-                <Text asChild variant="muted">
-                  <span>Descuento</span>
-                </Text>
-                <Text asChild>
-                  <span>$0.00</span>
-                </Text>
-              </div>
+                <div className="flex justify-between">
+                  <Text asChild variant="muted">
+                    <span>Descuento</span>
+                  </Text>
+                  <Text asChild>
+                    <span>$0.00</span>
+                  </Text>
+                </div>
 
-              <div className="border-t border-dashed" />
+                <div className="border-t border-dashed" />
 
-              <div className="flex justify-between text-xl font-bold">
-                <Text asChild weight="semibold" className="text-xl">
-                  <span>Total</span>
-                </Text>
-                <Text asChild weight="semibold" className="text-xl">
-                  <span>
-                    $
-                    {totalValue.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
-                </Text>
-              </div>
+                <div className="flex justify-between text-xl font-bold">
+                  <Text asChild weight="semibold" className="text-xl">
+                    <span>Total</span>
+                  </Text>
+                  <Text asChild weight="semibold" className="text-xl">
+                    <span>
+                      $
+                      {totalValue.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
+                  </Text>
+                </div>
               </div>
             )}
 
@@ -1527,6 +1550,33 @@ export function SidebarRight({
               </Select>
             </div>
 
+            <div className="rounded-lg border border-dashed bg-muted/10 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <IconFileInvoice className="size-4" />
+                    Factura electrónica
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    Feature opcional para clientes que la requieran.
+                  </div>
+                </div>
+                <Switch
+                  checked={issueElectronicInvoice}
+                  onCheckedChange={setIssueElectronicInvoice}
+                />
+              </div>
+              {issueElectronicInvoice && (
+                <div className="text-xs text-muted-foreground rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5">
+                  {!selectedCustomer
+                    ? "Debes seleccionar un cliente."
+                    : !selectedCustomer.is_fiscal_complete
+                      ? "El cliente seleccionado no tiene perfil fiscal completo."
+                      : "Se enviará a validación después de sincronizar la venta."}
+                </div>
+              )}
+            </div>
+
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
                 Método de pago
@@ -1640,6 +1690,9 @@ export function SidebarRight({
               disabled={
                 !selectedRegister ||
                 cartItems.length === 0 ||
+                (issueElectronicInvoice &&
+                  (!selectedCustomer ||
+                    !selectedCustomer.is_fiscal_complete)) ||
                 (method === "cash" &&
                   received !== null &&
                   received < totalValue)
@@ -1697,6 +1750,14 @@ export function SidebarRight({
                     <div className="text-xs text-muted-foreground">Recibo</div>
                     <div className="text-base font-medium">
                       {saleSummary.receiptType === "ticket" ? "Ticket" : "PDF"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      Electrónica
+                    </div>
+                    <div className="text-base font-medium">
+                      {saleSummary.issueElectronicInvoice ? "Sí" : "No"}
                     </div>
                   </div>
                   <div>

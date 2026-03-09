@@ -188,11 +188,28 @@ export default function CustomersPage() {
               render: (item) =>
                 canViewFullPII ? item.email || "-" : maskEmail(item.email),
             },
+            {
+              label: "Fiscal",
+              render: (item) =>
+                item.is_fiscal_complete ? "Completo" : "Pendiente",
+            },
           ]}
           statusBadge={(item) => (
-            <Badge variant={item.is_active ? "default" : "secondary"}>
-              {item.is_active ? "Activo" : "Inactivo"}
-            </Badge>
+            <div className="flex items-center gap-1">
+              <Badge variant={item.is_active ? "default" : "secondary"}>
+                {item.is_active ? "Activo" : "Inactivo"}
+              </Badge>
+              <Badge
+                variant={item.is_fiscal_complete ? "default" : "outline"}
+                className={
+                  item.is_fiscal_complete
+                    ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                    : ""
+                }
+              >
+                {item.is_fiscal_complete ? "Fiscal OK" : "Fiscal pendiente"}
+              </Badge>
+            </div>
           )}
           actions={[
             {
@@ -221,12 +238,8 @@ export default function CustomersPage() {
                   label: "Documento",
                   render: (item) =>
                     canViewFullPII
-                      ? item.document_id || "-"
-                      : maskDocumentId(item.document_id),
-                },
-                {
-                  label: "Dirección",
-                  render: (item) => item.address || "-",
+                      ? item.document_number || "-"
+                      : maskDocumentId(item.document_number),
                 },
               ],
             },
@@ -235,6 +248,10 @@ export default function CustomersPage() {
                 {
                   label: "Notas",
                   render: (item) => item.notes || "-",
+                },
+                {
+                  label: "Razón social",
+                  render: (item) => item.legal_name || "-",
                 },
                 {
                   label: "Creado",

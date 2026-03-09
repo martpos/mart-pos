@@ -1,0 +1,169 @@
+"use server";
+
+import { createServer } from "@/lib/supabase/server";
+import { createServiceSupabase } from "@/lib/supabase/service";
+import { processExistingFiscalInvoice } from "@/lib/fiscal/orchestrator";
+import {
+  deleteFactusInvoiceByReference,
+  getFactusInvoiceByNumber,
+  downloadFactusInvoiceDocument,
+} from "@/lib/fiscal/factus-client";
+
+export type ElectronicInvoiceRow = {
+  id: string;
+  sale_id: string;
+  status: string;
+  environment: "sandbox" | "production";
+  reference_code?: string | null;
+  invoice_number: string | null;
+  cufe: string | null;
+  factus_bill_id: number | null;
+  issue_date?: string | null;
+  customer_name?: string | null;
+  customer_document?: string | null;
+  total_amount?: number | null;
+  dian_status?: string | null;
+  error_code: string | null;
+  error_message: string | null;
+  attempt_count?: number | null;
+  last_attempt_at?: string | null;
+  validated_at: string | null;
+  pdf_url: string | null;
+  xml_url: string | null;
+  credit_notes_count?: number | null;
+  total_count?: number | null;
+  created_at?: string;
+  updated_at?: string;
+};
+
+async function assertStoreAccess(storeId: string) {
+  const supabase = await createServer();
+  const { data, error } = await supabase.rpc("get_store_by_id", {
+    p_store_id: storeId,
+  });
+
+  if (error || !data) {
+    throw new Error("ACCESS_DENIED_INSUFFICIENT_AUTH_ROLE");
+  }
+}
+
+export async function getElectronicInvoicesAction(input: {
+  storeId: string;
+  environment?: "sandbox" | "production" | null;
+  status?: string | null;
+  saleId?: string | null;
+  search?: string | null;
+  dateFrom?: string | null;
+  dateTo?: string | null;
+  limit?: number;
+  offset?: number;
+}) {
+  await assertStoreAccess(input.storeId);
+  const supabase = await createServer();
+
+  const limit = Math.max(1, Math.min(200, input.limit ?? 50));
+  const offset = Math.max(0, input.offset ?? 0);
+  const { data, error } = await supabase.rpc("get_electronic_invoices", {
+    p_store_id: input.storeId,
+    p_environment: input.environment ?? null,
+    p_status: input.status && input.status !== "all" ? input.status : null,
+    p_sale_id: input.saleId ?? null,
+    p_search: input.search ?? null,
+    p_date_from: input.dateFrom ?? null,
+    p_date_to: input.dateTo ?? null,
+    p_limit: limit,
+    p_offset: offset,
+  });
+  if (error) return { error, data: [] as ElectronicInvoiceRow[] };
+
+  return { error: null, data: (data ?? []) as ElectronicInvoiceRow[] };
+}
+
+export async function retryElectronicInvoiceAction(input: {
+  storeId: string;
+  invoiceId: string;
+}) {
+  await assertStoreAccess(input.storeId);
+  const supabase = createServiceSupabase();
+  const { data: invoice, error } = await supabase
+    .from("electronic_invoices")
+    .select("id,store_id")
+    .eq("id", input.invoiceId)
+    .eq("store_id", input.storeId)
+    .single();
+
+  if (error || !invoice) {
+    throw new Error("FISCAL_INVOICE_NOT_FOUND");
+  }
+
+  return processExistingFiscalInvoice({ invoiceId: input.invoiceId });
+}
+
+export async function downloadElectronicInvoiceFromFactusAction(input: {
+  storeId: string;
+  environment: "sandbox" | "production";
+  invoiceNumber: string;
+  format: "pdf" | "xml";
+}) {
+  await assertStoreAccess(input.storeId);
+  if (!input.invoiceNumber?.trim()) {
+    throw new Error("FISCAL_INVOICE_NUMBER_MISSING");
+  }
+
+  const document = await downloadFactusInvoiceDocument(
+    input.environment === "production" ? "production" : "sandbox",
+    input.invoiceNumber,
+    input.format,
+  );
+
+  return {
+    fileName: document.fileName,
+    mimeType: input.format === "pdf" ? "application/pdf" : "application/xml",
+    base64Content: document.base64Content,
+  };
+}
+
+export async function deleteElectronicInvoiceInFactusAction(input: {
+  storeId: string;
+  environment: "sandbox" | "production";
+  referenceCode: string;
+  status: string;
+}) {
+  await assertStoreAccess(input.storeId);
+  if (!input.referenceCode?.trim()) {
+    throw new Error("FISCAL_INVOICE_REFERENCE_CODE_MISSING");
+  }
+
+  if (String(input.status || "").toLowerCase() === "validated") {
+    throw new Error("FISCAL_INVOICE_ALREADY_VALIDATED");
+  }
+
+  const result = await deleteFactusInvoiceByReference(
+    input.environment === "production" ? "production" : "sandbox",
+    input.referenceCode,
+  );
+
+  return {
+    ok: true,
+    message: result.message,
+  };
+}
+
+export async function getElectronicInvoiceFactusDetailAction(input: {
+  storeId: string;
+  environment: "sandbox" | "production";
+  invoiceNumber: string;
+}) {
+  await assertStoreAccess(input.storeId);
+
+  if (!input.invoiceNumber?.trim()) {
+    throw new Error("FISCAL_INVOICE_NUMBER_MISSING");
+  }
+
+  const data = await getFactusInvoiceByNumber(
+    input.environment === "production" ? "production" : "sandbox",
+    input.invoiceNumber,
+  );
+
+  return { data };
+}
