@@ -2,7 +2,13 @@
 
 import POSNav from "@/components/pos/pos-nav";
 import POSHeader from "@/components/pos/pos-header";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
@@ -10,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { IconSearch, IconX } from "@tabler/icons-react";
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
@@ -64,12 +71,30 @@ export function HeaderNavElectronicInvoicing() {
             region: "center",
             order: 1,
             component: (
-              <Input
-                placeholder="Buscar por número de venta, número de factura, CUFE, cliente, cajero o error..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                className="h-10!"
-              />
+              <InputGroup className="h-10!">
+                <InputGroupAddon align="inline-start">
+                  <InputGroupText>
+                    <IconSearch className="size-4" />
+                  </InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput
+                  placeholder="Buscar por número de venta, número de factura, CUFE, cliente, cajero o error..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  className="text-base"
+                />
+                {search.trim().length > 0 && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-sm"
+                      aria-label="Limpiar búsqueda"
+                      onClick={() => setSearch("")}
+                    >
+                      <IconX className="size-4" />
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
             ),
           },
         ]}

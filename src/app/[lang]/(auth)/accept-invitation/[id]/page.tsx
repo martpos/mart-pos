@@ -73,7 +73,7 @@ export default function AcceptInvitationPage() {
       toast.success("Bienvenido/a al equipo", {
         description: "Tu acceso al POS está listo. Empecemos.",
       });
-      router.replace(`/${lang}/store`);
+      router.replace(`/${lang}/store/dashboard`);
     }
 
     run();

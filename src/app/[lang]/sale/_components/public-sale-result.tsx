@@ -36,6 +36,7 @@ interface PublicSalePayload {
     company_name: string | null;
   };
   invoice: {
+    environment?: "sandbox" | "production" | null;
     cufe: string | null;
     dian_status: string | null;
     validated_at: string | null;
@@ -124,11 +125,14 @@ function formatPaymentMethod(value?: string | null) {
   return value || "-";
 }
 
-function buildDianUrl(cufe: string, pdfUrl?: string | null) {
-  const isSandbox = /test|hab/i.test(String(pdfUrl ?? ""));
-  const baseUrl = isSandbox
-    ? "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument"
-    : "https://catalogo-vpfe.dian.gov.co/User/SearchDocument";
+function buildDianUrl(
+  cufe: string,
+  environment?: "sandbox" | "production" | null,
+) {
+  const baseUrl =
+    environment === "production"
+      ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
+      : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
   const params = new URLSearchParams({ DocumentKey: cufe });
   return `${baseUrl}?${params.toString()}`;
 }
@@ -279,7 +283,7 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
       : "";
   const qrUrl =
     data.has_dian_data && qrValue
-      ? buildDianUrl(qrValue, data.invoice.pdf_url)
+      ? buildDianUrl(qrValue, data.invoice.environment ?? null)
       : publicSaleUrl;
 
   if (qrUrl) {
@@ -583,7 +587,10 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                 className="cursor-pointer"
                 onClick={() => {
                   if (!canViewDian) return;
-                  const dianUrl = buildDianUrl(cufe, data.invoice.pdf_url);
+                  const dianUrl = buildDianUrl(
+                    cufe,
+                    data.invoice.environment ?? null,
+                  );
                   window.open(dianUrl, "_blank", "noopener,noreferrer");
                 }}
                 disabled={!canViewDian}

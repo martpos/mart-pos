@@ -25,6 +25,8 @@ import { Suspense, useActionState, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { login, LoginState } from "./actions";
+import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -59,6 +61,7 @@ function LoginInner() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
   const supabase = createClient();
+  const lang = useCurrentLocale(i18nConfig);
 
   useEffect(() => {
     async function checkUser() {
@@ -98,7 +101,7 @@ function LoginInner() {
         router.push(nextPath);
         return;
       }
-      router.push("/store");
+      router.push(`/${lang}/store/dashboard`);
     };
 
     void run();

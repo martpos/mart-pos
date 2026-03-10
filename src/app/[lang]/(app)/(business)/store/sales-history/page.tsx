@@ -21,6 +21,14 @@ import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
 import PaginationTable from "@/components/pos/pagination-table";
 import { SectionTitle, Text } from "@/components/typography";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -48,9 +56,12 @@ import {
   IconExternalLink,
   IconFileDescription,
   IconFileTypePdf,
+  IconFilterOff,
+  IconHistoryOff,
   IconMail,
   IconReceipt,
   IconRotateClockwise,
+  IconSearchOff,
   IconUserCircle,
   IconX,
 } from "@tabler/icons-react";
@@ -1175,11 +1186,11 @@ export default function PaymentsPage() {
     null,
   );
   const activeStore = useStore((state) => state.activeStore);
-  const { currentEmployee } = usePOSSession();
+  const { currentEmployee, isReady, hasHydrated } = usePOSSession();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
   const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
-  const { status, search, employee_id, sale_id } = useSalesFilters();
+  const { status, search, employee_id, sale_id, setFilter } = useSalesFilters();
 
   const { data, isLoading, isFetching, refetch } = useSalesHistory({
     storeId: activeStore?.id || "",
@@ -1190,6 +1201,14 @@ export default function PaymentsPage() {
     page,
     limit: 20,
   });
+
+  if (!hasHydrated || !isReady) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={6} />
+      </div>
+    );
+  }
 
   const handleUpdateStatus = async (
     saleId: string,
@@ -1277,7 +1296,13 @@ export default function PaymentsPage() {
     return (result.data?.[0] ?? null) as ElectronicInvoiceRow | null;
   };
 
-  if (isLoading && !data) return <GenericListSkeleton rows={10} />;
+  if (isLoading && !data) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={10} />
+      </div>
+    );
+  }
 
   if (!salesPermissions.view || !salesPermissions.viewHistory) {
     return (
@@ -1292,6 +1317,57 @@ export default function PaymentsPage() {
   const sales = data || [];
   const totalCount = sales[0]?.total_count || 0;
   const totalPages = Math.ceil(totalCount / 20) || 1;
+  const showEmpty = sales.length === 0 && !isFetching;
+
+  if (showEmpty) {
+    const isSearching = search && search.trim() !== "";
+    const isFiltered = status !== "all";
+
+    return (
+      <div className="p-4 flex h-full flex-col w-full gap-4">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia>
+              {isSearching ? (
+                <IconSearchOff className="size-12 text-muted-foreground/50" />
+              ) : isFiltered ? (
+                <IconFilterOff className="size-12 text-muted-foreground/50" />
+              ) : (
+                <IconHistoryOff className="size-12 text-muted-foreground/50" />
+              )}
+            </EmptyMedia>
+            <EmptyTitle>
+              {isSearching
+                ? "Sin coincidencias"
+                : isFiltered
+                  ? `Sin ventas con estado "${status}"`
+                  : "No hay ventas"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {isSearching
+                ? `No encontramos ventas que coincidan con "${search}".`
+                : isFiltered
+                  ? `No se registraron ventas con estado ${status} en este periodo.`
+                  : "Esta tienda aún no tiene ventas registradas."}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            {(isSearching || isFiltered) && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFilter("status", "all");
+                  setFilter("search", "");
+                }}
+              >
+                Limpiar filtros
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 flex h-full flex-col w-full gap-4">

@@ -28,12 +28,21 @@ function formatDateTime(value?: string | null) {
   }).format(date);
 }
 
+function maskEmail(email?: string | null) {
+  const value = String(email || "").trim();
+  if (!value || !value.includes("@")) return "Not available";
+  const [name, domain] = value.split("@");
+  if (!domain) return "Not available";
+  if (name.length <= 2) return `${name[0] || "*"}***@${domain}`;
+  return `${name.slice(0, 2)}***@${domain}`;
+}
+
 export default async function Page() {
   const supabase = await createServer();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
 
-  const email = user?.email ?? "Not available";
+  const email = maskEmail(user?.email);
   const lastSignIn = formatDateTime(user?.last_sign_in_at);
   const createdAt = formatDateTime(user?.created_at);
   const provider =

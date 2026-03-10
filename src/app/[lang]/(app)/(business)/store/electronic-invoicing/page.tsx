@@ -12,6 +12,7 @@ import {
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import GenericExpandableList from "@/components/pos/expandable-list";
 import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import PaginationTable from "@/components/pos/pagination-table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +24,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
@@ -35,15 +45,18 @@ import {
   IconExternalLink,
   IconFileDescription,
   IconFileTypePdf,
+  IconFilterOff,
+  IconHistoryOff,
   IconMail,
   IconRefresh,
   IconReceipt,
+  IconSearchOff,
   IconSend,
   IconTrash,
 } from "@tabler/icons-react";
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -780,10 +793,14 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 }
 
 export default function ElectronicInvoicingPage() {
+  const [page, setPage] = useState(1);
   const storeId = useStore((state) => state.activeStore?.id);
+  const storesHydrated = useStore((state) => state._hasHydrated);
+  const storesLoaded = useStore((state) => state.isLoaded);
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
-  const { status, search } = useElectronicInvoicingFilters();
+  const { status, search, setSearch, setStatus } =
+    useElectronicInvoicingFilters();
   const queryClient = useQueryClient();
   const [invoiceToDelete, setInvoiceToDelete] =
     useState<ElectronicInvoiceRow | null>(null);
@@ -791,14 +808,17 @@ export default function ElectronicInvoicingPage() {
     useState<ElectronicInvoiceRow | null>(null);
 
   const query = useQuery({
-    queryKey: ["electronic-invoices", storeId, status, search],
+    queryKey: ["electronic-invoices", storeId, status, search, page],
     queryFn: async () => {
       if (!storeId) return [] as ElectronicInvoiceRow[];
+      const limit = 20;
+      const offset = (page - 1) * limit;
       const { data, error } = await getElectronicInvoicesAction({
         storeId,
         status: status as ElectronicInvoiceStatusFilter,
         search: search.trim() || null,
-        limit: 200,
+        limit,
+        offset,
       });
       if (error) throw error;
       return data;
@@ -806,6 +826,10 @@ export default function ElectronicInvoicingPage() {
     enabled: !!storeId,
     staleTime: 10_000,
   });
+
+  useEffect(() => {
+    setPage(1);
+  }, [status, search, storeId]);
 
   const retryMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
@@ -952,6 +976,16 @@ export default function ElectronicInvoicingPage() {
   });
 
   const list = query.data ?? [];
+  const totalCount = list[0]?.total_count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / 20));
+
+  if (!storesHydrated || !storesLoaded) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={6} columnsCount={4} />
+      </div>
+    );
+  }
 
   if (!storeId) {
     return (
@@ -963,7 +997,7 @@ export default function ElectronicInvoicingPage() {
 
   return (
     <>
-      <div className="p-4 space-y-4">
+      <div className="p-4 flex h-full flex-col w-full gap-4">
         {query.isLoading ? (
           <GenericListSkeleton rows={6} columnsCount={4} />
         ) : query.isError ? (
@@ -971,9 +1005,46 @@ export default function ElectronicInvoicingPage() {
             No se pudo cargar el historial de facturas electrónicas.
           </div>
         ) : list.length === 0 ? (
-          <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
-            No hay facturas electrónicas para los filtros actuales.
-          </div>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                {search.trim() ? (
+                  <IconSearchOff className="size-12 text-muted-foreground/50" />
+                ) : status !== "all" ? (
+                  <IconFilterOff className="size-12 text-muted-foreground/50" />
+                ) : (
+                  <IconHistoryOff className="size-12 text-muted-foreground/50" />
+                )}
+              </EmptyMedia>
+              <EmptyTitle>
+                {search.trim()
+                  ? "Sin coincidencias"
+                  : status !== "all"
+                    ? `Sin facturas "${status}"`
+                    : "No hay facturas electrónicas"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {search.trim()
+                  ? `No encontramos facturas que coincidan con "${search}".`
+                  : status !== "all"
+                    ? `No se registraron facturas con estado ${status} para este filtro.`
+                    : "Esta tienda aún no tiene facturas electrónicas registradas."}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              {(search.trim() || status !== "all") && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setStatus("all");
+                    setSearch("");
+                  }}
+                >
+                  Limpiar filtros
+                </Button>
+              )}
+            </EmptyContent>
+          </Empty>
         ) : (
           <GenericExpandableList<ElectronicInvoiceRow>
             items={list}
@@ -1250,6 +1321,16 @@ export default function ElectronicInvoicingPage() {
               },
             ]}
           />
+        )}
+        {totalPages > 1 && (
+          <div className="mt-auto py-4">
+            <PaginationTable
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              isLoading={query.isFetching}
+            />
+          </div>
         )}
       </div>
       <AlertDialog
