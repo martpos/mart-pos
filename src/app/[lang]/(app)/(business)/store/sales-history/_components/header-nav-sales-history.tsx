@@ -12,9 +12,10 @@ import { useSalesFilters } from "@/hooks/pos/use-sales-history";
 import POSHeader from "@/components/pos/pos-header";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { Input } from "@/components/ui/input";
 
 export function HeaderNavSalesHistory() {
-  const { status, setFilter } = useSalesFilters();
+  const { status, search, setFilter } = useSalesFilters();
   const { currentEmployee } = usePOSSession();
   const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
 
@@ -35,10 +36,25 @@ export function HeaderNavSalesHistory() {
         <POSNav
           items={[
             {
+              id: "search-filter",
+              type: "slot",
+              region: "center",
+              order: 1,
+              grow: true,
+              component: (
+                <Input
+                  placeholder="Buscar por # venta, factura, referencia, CUFE, cliente, correo o cajero..."
+                  value={search}
+                  onChange={(event) => setFilter("search", event.target.value)}
+                  className="h-10!"
+                />
+              ),
+            },
+            {
               id: "select-status",
               type: "slot",
               region: "left",
-              order: 1,
+              order: 2,
               grow: false,
               component: (
                 <Select

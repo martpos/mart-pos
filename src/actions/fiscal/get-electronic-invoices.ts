@@ -31,6 +31,7 @@ export type ElectronicInvoiceRow = {
   total_items_quantity?: number | null;
   issue_date?: string | null;
   customer_name?: string | null;
+  customer_email?: string | null;
   customer_document?: string | null;
   sale_subtotal?: number | null;
   sale_total?: number | null;

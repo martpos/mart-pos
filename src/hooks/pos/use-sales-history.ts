@@ -7,13 +7,18 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 
 interface SalesFilters {
   status: string;
+  search: string;
   employee_id: string | null;
   sale_id: string | null;
-  setFilter: (key: "status" | "employee_id" | "sale_id", value: any) => void;
+  setFilter: (
+    key: "status" | "search" | "employee_id" | "sale_id",
+    value: any,
+  ) => void;
 }
 
 export const useSalesFilters = create<SalesFilters>((set) => ({
   status: "all",
+  search: "",
   employee_id: null,
   sale_id: null,
   setFilter: (key, value) => set({ [key]: value }),
@@ -22,6 +27,7 @@ export const useSalesFilters = create<SalesFilters>((set) => ({
 interface UseSalesHistoryProps {
   storeId: string;
   status: string;
+  search?: string;
   page: number;
   limit: number;
   employee_id?: string | null;
@@ -31,6 +37,7 @@ interface UseSalesHistoryProps {
 export function useSalesHistory({
   storeId,
   status,
+  search,
   page,
   limit,
   employee_id,
@@ -46,6 +53,7 @@ export function useSalesHistory({
       "sales-history",
       storeId,
       status,
+      search ?? "",
       effectiveEmployeeFilter,
       actorEmployeeId,
       sale_id,
@@ -57,6 +65,7 @@ export function useSalesHistory({
       const result = await getSalesHistoryAction({
         store_id: storeId,
         status,
+        search: search?.trim() || null,
         employee_id: effectiveEmployeeFilter,
         actor_employee_id: actorEmployeeId,
         sale_id,

@@ -102,12 +102,14 @@ export default function GenericExpandableList<T>({
             variant="ghost"
             size="icon"
             className="h-8 w-8 lg:h-10 lg:w-10"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
           >
             <IconDots className="size-4!" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className="min-w-48">
           <DropdownMenuLabel>{actionsLabel}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {visibleActions.map((action, idx) => {

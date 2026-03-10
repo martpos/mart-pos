@@ -16,6 +16,7 @@ interface SaleItem {
   sale_date: string | null;
   customer_id: string | null;
   customer_name: string | null;
+  customer_email: string | null;
   employee_name: string;
   payment_method: string;
   payment_amount: number | null;
@@ -26,7 +27,11 @@ interface SaleItem {
   discount: number;
   tax: number;
   total: number;
+  total_items_quantity: number | null;
   status: string;
+  has_electronic_invoice: boolean;
+  electronic_invoice_status: string | null;
+  cufe: string | null;
   is_refund: boolean;
   is_offline: boolean;
   notes: string | null;
@@ -38,6 +43,7 @@ interface GetSalesHistoryProps {
   startDate: string | null;
   endDate: string | null;
   status: string | null;
+  search?: string | null;
   employee_id?: string | null;
   actor_employee_id?: string | null;
   sale_id?: string | null;
@@ -53,6 +59,7 @@ export const getSalesHistoryAction = cache(
     limit,
     offset,
     sale_id,
+    search,
     startDate,
     status,
     store_id,
@@ -72,6 +79,7 @@ export const getSalesHistoryAction = cache(
       p_limit: limit,
       p_offset: offset,
       p_sale_id: sale_id || null,
+      p_search: search?.trim() || null,
     };
 
     try {

@@ -6,21 +6,27 @@ import {
   getElectronicInvoiceFactusDetailAction,
   getElectronicInvoicesAction,
   retryElectronicInvoiceAction,
+  sendInvoiceByEmailAction,
   type ElectronicInvoiceRow,
 } from "@/actions/fiscal";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import GenericExpandableList from "@/components/pos/expandable-list";
 import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import POSNav from "@/components/pos/pos-nav";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  type ElectronicInvoiceStatusFilter,
+  useElectronicInvoicingFilters,
+} from "@/hooks/pos/use-electronic-invoicing-filters";
 import { useStore } from "@/hooks/pos/use-stores";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,15 +34,18 @@ import {
   IconCopy,
   IconExternalLink,
   IconFileDescription,
+  IconFileTypePdf,
+  IconMail,
   IconRefresh,
+  IconReceipt,
+  IconSend,
   IconTrash,
 } from "@tabler/icons-react";
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
-
-type StatusFilter = "all" | "draft" | "submitted" | "validated" | "failed";
 
 function statusBadgeClass(status: string) {
   if (status === "validated") return "bg-emerald-500/10 text-emerald-700";
@@ -53,6 +62,14 @@ function canRetryInvoice(status: string) {
     normalized === "draft" ||
     normalized === "processing" ||
     normalized === "pending"
+  );
+}
+
+function canDeleteInFactus(invoice: ElectronicInvoiceRow) {
+  const status = String(invoice.status || "").toLowerCase();
+  if (status === "validated" || status === "draft") return false;
+  return Boolean(
+    invoice.factus_bill_id || invoice.invoice_number || invoice.cufe,
   );
 }
 
@@ -91,6 +108,24 @@ function formatPaymentMethod(
   if (code === "10") return "Efectivo";
   if (code === "48") return "Tarjeta";
   return code || "-";
+}
+
+function maskEmail(email?: string | null) {
+  const value = String(email || "").trim();
+  if (!value || !value.includes("@")) return "-";
+  const [local, domain] = value.split("@");
+  const maskedLocal =
+    local.length <= 2
+      ? `${local[0] || "*"}*`
+      : `${local.slice(0, 2)}***${local.slice(-2)}`;
+  const domainParts = domain.split(".");
+  const domainName = domainParts[0] || "";
+  const tld = domainParts.slice(1).join(".") || "";
+  const maskedDomain =
+    domainName.length <= 2
+      ? `${domainName[0] || "*"}*`
+      : `${domainName.slice(0, 2)}***`;
+  return `${maskedLocal}@${maskedDomain}${tld ? `.${tld}` : ""}`;
 }
 
 function downloadBase64File(
@@ -147,6 +182,14 @@ function formatPriceWithSymbol(value: unknown) {
 
 function formatTwoDecimals(value: unknown) {
   return toNumeric(value).toFixed(2);
+}
+
+function formatQuantity(value: unknown) {
+  const numeric = toNumeric(value);
+  const hasDecimals = Math.abs(numeric % 1) > Number.EPSILON;
+  return hasDecimals
+    ? numeric.toFixed(2).replace(/\.?0+$/, "")
+    : String(Math.trunc(numeric));
 }
 
 function formatCurrencyTwoDecimals(value: unknown) {
@@ -248,6 +291,7 @@ function extractFactusItems(source: any) {
 async function buildMartPosInvoicePdfFromFactus(input: {
   factusPayload: any;
   fallbackInvoiceNumber: string;
+  fallbackSaleNumber?: number | null;
   fallbackCustomerName?: string | null;
   fallbackCustomerDocument?: string | null;
   fallbackCompanyName?: string | null;
@@ -491,9 +535,10 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const headerGapTitle = 13;
   const headerBlockGap = 9;
   const headerBlockSize = TYPE.body;
+  const titleText = "FACTURA ELECTRONICA DE VENTA";
 
   y -= 6;
-  drawText("FACTURA ELECTRONICA DE VENTA", margin, y, TYPE.title, true);
+  drawText(titleText, margin, y, TYPE.title, true);
   y -= headerGapTitle;
   y -= 6;
   const blocksTopY = y;
@@ -608,7 +653,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     drawText(String(idx + 1), xIndex, y, TYPE.body);
     drawText(itemDesc[0], xProduct, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
-    drawTextRight(formatTwoDecimals(qtyValue), xQty, y, TYPE.body);
+    drawTextRight(formatQuantity(qtyValue), xQty, y, TYPE.body);
     drawTextRight(
       formatCurrencyTwoDecimals(discountRate),
       xDiscount,
@@ -736,9 +781,14 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
 export default function ElectronicInvoicingPage() {
   const storeId = useStore((state) => state.activeStore?.id);
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [search, setSearch] = useState("");
+  const params = useParams<{ lang: string }>();
+  const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const { status, search } = useElectronicInvoicingFilters();
   const queryClient = useQueryClient();
+  const [invoiceToDelete, setInvoiceToDelete] =
+    useState<ElectronicInvoiceRow | null>(null);
+  const [invoiceToEmail, setInvoiceToEmail] =
+    useState<ElectronicInvoiceRow | null>(null);
 
   const query = useQuery({
     queryKey: ["electronic-invoices", storeId, status, search],
@@ -746,7 +796,7 @@ export default function ElectronicInvoicingPage() {
       if (!storeId) return [] as ElectronicInvoiceRow[];
       const { data, error } = await getElectronicInvoicesAction({
         storeId,
-        status,
+        status: status as ElectronicInvoiceStatusFilter,
         search: search.trim() || null,
         limit: 200,
       });
@@ -763,7 +813,7 @@ export default function ElectronicInvoicingPage() {
       return retryElectronicInvoiceAction({ storeId, invoiceId });
     },
     onSuccess: () => {
-      toast.success("Reintento ejecutado");
+      toast.success("Factura enviada a DIAN para validación");
       queryClient.invalidateQueries({
         queryKey: ["electronic-invoices", storeId],
       });
@@ -790,7 +840,17 @@ export default function ElectronicInvoicingPage() {
       });
     },
     onError: (error: any) => {
-      toast.error(error?.message || "No se pudo eliminar la factura");
+      const message = String(error?.message || "");
+      if (
+        message.toLowerCase().includes("no se encontró el documento") ||
+        message.toLowerCase().includes("not found")
+      ) {
+        toast.error(
+          "La factura no existe en Factus para eliminar. Probablemente no fue enviada aún.",
+        );
+        return;
+      }
+      toast.error(message || "No se pudo eliminar la factura");
     },
   });
 
@@ -838,6 +898,7 @@ export default function ElectronicInvoicingPage() {
       await buildMartPosInvoicePdfFromFactus({
         factusPayload: data,
         fallbackInvoiceNumber: invoice.invoice_number || "",
+        fallbackSaleNumber: invoice.sale_number ?? null,
         fallbackCustomerName: invoice.customer_name || null,
         fallbackCustomerDocument: invoice.customer_document || null,
         fallbackCompanyName: fiscalProfile?.legal_name || null,
@@ -851,6 +912,42 @@ export default function ElectronicInvoicingPage() {
     },
     onError: (error: any) => {
       toast.error(error?.message || "No se pudo generar el PDF");
+    },
+  });
+  const sendEmailMutation = useMutation({
+    mutationFn: async (item: ElectronicInvoiceRow) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      if (!item.customer_email) throw new Error("CUSTOMER_EMAIL_REQUIRED");
+      const documentId = String(item.cufe || item.sale_number || item.sale_id);
+      return sendInvoiceByEmailAction({
+        storeId,
+        lang,
+        toEmail: item.customer_email,
+        documentId,
+        customerName: item.customer_name,
+        saleNumber: item.sale_number,
+        invoiceNumber: item.invoice_number,
+        totalAmount: item.total_amount ?? item.sale_total,
+        issuedAt: item.issue_date || item.created_at,
+        paymentMethod: formatPaymentMethod(
+          item.payment_method_code,
+          item.sale_payment_method,
+        ),
+        itemsQuantity: item.total_items_quantity,
+        subtotal: item.sale_subtotal,
+        taxAmount:
+          toNumeric(item.total_amount ?? 0) - toNumeric(item.sale_subtotal ?? 0),
+        discountAmount: 0,
+        employeeName: item.sale_employee_name,
+        cashRegisterName: item.cash_register_name,
+      });
+    },
+    onSuccess: () => {
+      toast.success("Factura enviada por correo");
+      setInvoiceToEmail(null);
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "No se pudo enviar el correo");
     },
   });
 
@@ -914,13 +1011,13 @@ export default function ElectronicInvoicingPage() {
             actions={[
               {
                 label: () => "Descargar PDF",
-                icon: () => <IconFileDescription className="size-4" />,
+                icon: () => <IconFileTypePdf className="size-4" />,
                 onClick: (item) => martPdfMutation.mutate(item),
                 hidden: (item) => !item.invoice_number,
               },
               {
                 label: () => "Descargar XML",
-                icon: () => <IconExternalLink className="size-4" />,
+                icon: () => <IconFileDescription className="size-4" />,
                 onClick: (item) =>
                   downloadMutation.mutate({
                     environment: item.environment,
@@ -931,7 +1028,7 @@ export default function ElectronicInvoicingPage() {
               },
               {
                 label: () => "Ver en DIAN",
-                icon: () => <IconExternalLink className="size-4" />,
+                icon: () => <IconReceipt className="size-4" />,
                 onClick: (item) => {
                   if (!item.cufe) return;
                   const dianUrl = buildDianDocumentUrl(
@@ -939,6 +1036,24 @@ export default function ElectronicInvoicingPage() {
                     item.environment,
                   );
                   window.open(dianUrl, "_blank", "noopener,noreferrer");
+                },
+                hidden: (item) => !item.cufe,
+              },
+              {
+                label: () => "Copiar Enlace DIAN",
+                icon: () => <IconCopy className="size-4" />,
+                onClick: async (item) => {
+                  if (!item.cufe) return;
+                  try {
+                    const dianUrl = buildDianDocumentUrl(
+                      item.cufe,
+                      item.environment,
+                    );
+                    await navigator.clipboard.writeText(dianUrl);
+                    toast.success("Enlace DIAN copiado");
+                  } catch {
+                    toast.error("No se pudo copiar el enlace DIAN");
+                  }
                 },
                 hidden: (item) => !item.cufe,
               },
@@ -957,7 +1072,7 @@ export default function ElectronicInvoicingPage() {
                 hidden: (item) => !item.cufe,
               },
               {
-                label: () => "Copiar sale number",
+                label: () => "Copiar ID Venta",
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
                   if (
@@ -978,23 +1093,36 @@ export default function ElectronicInvoicingPage() {
                   item.sale_number === null || item.sale_number === undefined,
               },
               {
-                label: () => "Reintentar",
-                icon: () => <IconRefresh className="size-4" />,
+                label: () => "Enviar Factura Por Correo",
+                icon: () => <IconMail className="size-4" />,
+                onClick: (item) => {
+                  if (!item.customer_email) return;
+                  setInvoiceToEmail(item);
+                },
+                hidden: (item) => !item.customer_email,
+              },
+              {
+                label: () => "Ver Factura Online",
+                icon: () => <IconExternalLink className="size-4" />,
+                onClick: (item) => {
+                  if (!item.cufe) return;
+                  const href = `/${lang}/sale/${encodeURIComponent(item.cufe)}`;
+                  window.open(href, "_blank", "noopener,noreferrer");
+                },
+                hidden: (item) => !item.cufe,
+              },
+              {
+                label: () => "Enviar a DIAN",
+                icon: () => <IconSend className="size-4" />,
                 onClick: (item) => retryMutation.mutate(item.id),
                 hidden: (item) => !canRetryInvoice(item.status),
               },
               {
-                label: () => "Eliminar no validada",
+                label: () => "Eliminar No Validada",
                 icon: () => <IconTrash className="size-4" />,
                 variant: "destructive",
-                onClick: (item) => {
-                  const shouldDelete = window.confirm(
-                    "Esta acción eliminará la factura en Factus. ¿Deseas continuar?",
-                  );
-                  if (!shouldDelete) return;
-                  deleteMutation.mutate(item);
-                },
-                hidden: (item) => item.status === "validated",
+                onClick: (item) => setInvoiceToDelete(item),
+                hidden: (item) => !canDeleteInFactus(item),
               },
             ]}
             detailGroups={[
@@ -1124,6 +1252,67 @@ export default function ElectronicInvoicingPage() {
           />
         )}
       </div>
+      <AlertDialog
+        open={Boolean(invoiceToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setInvoiceToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Eliminar factura no validada</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará la factura en Factus. ¿Deseas continuar?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!invoiceToDelete) return;
+                deleteMutation.mutate(invoiceToDelete);
+                setInvoiceToDelete(null);
+              }}
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={Boolean(invoiceToEmail)}
+        onOpenChange={(open) => {
+          if (!open) setInvoiceToEmail(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Enviar factura por correo</AlertDialogTitle>
+            <AlertDialogDescription>
+              ¿Deseas enviar esta factura a{" "}
+              <span className="font-medium">
+                {maskEmail(invoiceToEmail?.customer_email)}
+              </span>
+              ?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setInvoiceToEmail(null)}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!invoiceToEmail) return;
+                sendEmailMutation.mutate(invoiceToEmail);
+              }}
+            >
+              Enviar correo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
