@@ -113,6 +113,7 @@
     "@types/negotiator": "^0.6.4",
     "@types/node": "^20",
     "@types/pdfmake": "^0.2.11",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@types/slug": "^5.0.9",
