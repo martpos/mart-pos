@@ -1,9 +1,9 @@
 "use client";
 
+import { Icons } from "@/components/icons";
+import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Icons } from "@/components/icons";
-import { CardTitle, PageTitle, SectionTitle, Text } from "@/components/typography";
 import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -105,6 +105,23 @@ function formatDate(value?: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString("es-CO");
+}
+
+function normalizeCustomerName(value?: string | null) {
+  const text = String(value || "").trim();
+  if (!text) return "Ninguno";
+  if (text.toLowerCase() === "cliente") return "Ninguno";
+  return text;
+}
+
+function formatPaymentMethod(value?: string | null) {
+  const method = String(value || "")
+    .toLowerCase()
+    .trim();
+  if (method === "cash") return "Efectivo";
+  if (method === "card") return "Tarjeta";
+  if (method === "transfer") return "Transferencia";
+  return value || "-";
 }
 
 function buildDianUrl(cufe: string, pdfUrl?: string | null) {
@@ -231,7 +248,14 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
     boldValue = false,
   ) => {
     const valueWidth = (boldValue ? bold : font).widthOfTextAtSize(value, size);
-    drawText(label, pageWidth - margin - valueWidth - 140, y, size, false, mutedColor);
+    drawText(
+      label,
+      pageWidth - margin - valueWidth - 140,
+      y,
+      size,
+      false,
+      mutedColor,
+    );
     drawText(value, pageWidth - margin - valueWidth, y, size, boldValue);
     y -= size + 5;
   };
@@ -326,9 +350,9 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   ];
   const saleDate = formatDate(data.sale.sale_date);
   const customerLines = [
-    `Cliente: ${data.sale.customer_name || "Cliente"}`,
+    `Cliente: ${normalizeCustomerName(data.sale.customer_name)}`,
     `Fecha: ${saleDate}`,
-    `Metodo: ${String(data.sale.payment_method || "-").toUpperCase()}`,
+    `Metodo: ${formatPaymentMethod(data.sale.payment_method)}`,
   ];
 
   let leftY = y;
@@ -375,14 +399,36 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
     const ivaRate = base > 0 ? (toNumeric(item.tax_amount) / base) * 100 : 0;
 
     drawText(String(idx + 1), xIndex, y, TYPE.body);
-    drawText(String(item.description || "-").slice(0, 42), xProduct, y, TYPE.body);
+    drawText(
+      String(item.description || "-").slice(0, 42),
+      xProduct,
+      y,
+      TYPE.body,
+    );
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
     drawTextRight(formatQuantity(qtyValue), xQty, y, TYPE.body);
-    drawTextRight(formatCurrencyTwoDecimals(discountValue), xDiscount, y, TYPE.body);
+    drawTextRight(
+      formatCurrencyTwoDecimals(discountValue),
+      xDiscount,
+      y,
+      TYPE.body,
+    );
     drawTextRight(formatPercent(ivaRate), xIva, y, TYPE.body);
-    drawTextRight(formatPriceWithSymbol(item.total_amount), xTotal, y, TYPE.body);
+    drawTextRight(
+      formatPriceWithSymbol(item.total_amount),
+      xTotal,
+      y,
+      TYPE.body,
+    );
     y -= 8;
-    drawText(`Cod: ${item.code_reference || "-"}`, xProduct, y, TYPE.small, false, mutedColor);
+    drawText(
+      `Cod: ${item.code_reference || "-"}`,
+      xProduct,
+      y,
+      TYPE.small,
+      false,
+      mutedColor,
+    );
     y -= 9;
     if (idx < data.items.length - 1) {
       page.drawLine({
@@ -408,7 +454,14 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   if (data.has_dian_data && cufeFromPayload(data)) {
     drawText("Datos DIAN", margin, footerY, 7, false, mutedColor);
     footerY -= 8;
-    drawText(`CUFE: ${cufeFromPayload(data)}`, margin, footerY, 6.6, false, mutedColor);
+    drawText(
+      `CUFE: ${cufeFromPayload(data)}`,
+      margin,
+      footerY,
+      6.6,
+      false,
+      mutedColor,
+    );
   }
 
   const poweredByText =
@@ -424,7 +477,9 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   );
 
   const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([Uint8Array.from(pdfBytes)], { type: "application/pdf" });
+  const blob = new Blob([Uint8Array.from(pdfBytes)], {
+    type: "application/pdf",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -452,12 +507,17 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
     <div className="space-y-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-            <Button asChild variant="link" size="sm" className="h-auto !px-0 !py-0">
-              <Link href={`/${lang}/sale`}>
-                <IconChevronLeft className="mr-1 size-4" />
-                Buscar otra factura
-              </Link>
-            </Button>
+          <Button
+            asChild
+            variant="link"
+            size="sm"
+            className="h-auto !px-0 !py-0"
+          >
+            <Link href={`/${lang}/sale`}>
+              <IconChevronLeft className="mr-1 size-4" />
+              Buscar otra factura
+            </Link>
+          </Button>
           <Icons.logo className="h-6 w-6" />
         </div>
 
@@ -468,15 +528,15 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
             </PageTitle>
             <div className="flex items-center gap-2">
               <Badge
-                variant={data.sale.status === "completed" ? "default" : "outline"}
+                variant={
+                  data.sale.status === "completed" ? "default" : "outline"
+                }
                 className="capitalize"
               >
                 {data.sale.status || "-"}
               </Badge>
               {data.has_electronic_invoice && (
-                <Badge variant="secondary">
-                  Factura electrónica
-                </Badge>
+                <Badge variant="secondary">Factura electrónica</Badge>
               )}
             </div>
           </div>
@@ -538,7 +598,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <Text variant="caption">Cliente</Text>
-            <Text>{data.sale.customer_name || "Cliente"}</Text>
+            <Text>{normalizeCustomerName(data.sale.customer_name)}</Text>
           </div>
           <div>
             <Text variant="caption">Empresa</Text>
@@ -550,7 +610,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           </div>
           <div>
             <Text variant="caption">Método de pago</Text>
-            <Text className="capitalize">{data.sale.payment_method || "-"}</Text>
+            <Text>{formatPaymentMethod(data.sale.payment_method)}</Text>
           </div>
           {showDianSection && (
             <div>
@@ -586,7 +646,10 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                 </thead>
                 <tbody>
                   {data.items.map((item, index) => (
-                    <tr key={`${item.code_reference}-${index}`} className="border-b last:border-0">
+                    <tr
+                      key={`${item.code_reference}-${index}`}
+                      className="border-b last:border-0"
+                    >
                       <td className="py-2">
                         <div className="flex flex-col">
                           <span>{item.description || "-"}</span>
@@ -596,7 +659,9 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                         </div>
                       </td>
                       <td className="py-2 text-right">{item.quantity}</td>
-                      <td className="py-2 text-right">{formatMoney(item.price)}</td>
+                      <td className="py-2 text-right">
+                        {formatMoney(item.price)}
+                      </td>
                       <td className="py-2 text-right">
                         {formatMoney(item.tax_amount)}
                       </td>
@@ -637,7 +702,12 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
             </Text>
           </div>
           <div className="space-y-0.5">
-            <Text asChild variant="muted" className="text-base" weight="semibold">
+            <Text
+              asChild
+              variant="muted"
+              className="text-base"
+              weight="semibold"
+            >
               <span>Total:</span>
             </Text>
             <Text asChild className="text-base" weight="semibold">
