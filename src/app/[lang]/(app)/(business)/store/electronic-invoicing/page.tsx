@@ -58,6 +58,7 @@ import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 
 function statusBadgeClass(status: string) {
@@ -83,6 +84,17 @@ function canDeleteInFactus(invoice: ElectronicInvoiceRow) {
   if (status === "validated" || status === "draft") return false;
   return Boolean(
     invoice.factus_bill_id || invoice.invoice_number || invoice.cufe,
+  );
+}
+
+function hasFiscalProfileConfigured(profile: any) {
+  if (!profile || profile.exists !== true) return false;
+  return Boolean(
+    String(profile.legal_name || "").trim() &&
+      String(profile.nit || "").trim() &&
+      String(profile.email || "").trim() &&
+      String(profile.address || "").trim() &&
+      profile.municipality_id,
   );
 }
 
@@ -806,6 +818,17 @@ export default function ElectronicInvoicingPage() {
     useState<ElectronicInvoiceRow | null>(null);
   const [invoiceToEmail, setInvoiceToEmail] =
     useState<ElectronicInvoiceRow | null>(null);
+  const fiscalProfileQuery = useQuery({
+    queryKey: ["store-fiscal-profile-guard", storeId],
+    queryFn: async () => {
+      if (!storeId) return null;
+      const { data, error } = await getStoreFiscalProfileAction(storeId);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!storeId,
+    staleTime: 15_000,
+  });
 
   const query = useQuery({
     queryKey: ["electronic-invoices", storeId, status, search, page],
@@ -991,6 +1014,38 @@ export default function ElectronicInvoicingPage() {
     return (
       <div className="p-4 text-sm text-muted-foreground">
         Selecciona una tienda para ver facturas electrónicas.
+      </div>
+    );
+  }
+
+  if (fiscalProfileQuery.isLoading) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={6} columnsCount={4} />
+      </div>
+    );
+  }
+
+  if (!hasFiscalProfileConfigured(fiscalProfileQuery.data)) {
+    return (
+      <div className="p-4 flex h-full flex-col w-full gap-4 justify-center">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia>
+              <IconReceipt className="size-12 text-muted-foreground/50" />
+            </EmptyMedia>
+            <EmptyTitle>No tienes un perfil de empresa configurado</EmptyTitle>
+            <EmptyDescription>
+              Configura los datos fiscales de la empresa para habilitar la
+              facturación electrónica.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild>
+              <Link href={`/${lang}/store/settings`}>Ir a configurarlo</Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
       </div>
     );
   }

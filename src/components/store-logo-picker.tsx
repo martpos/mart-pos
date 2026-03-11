@@ -12,6 +12,8 @@ interface StoreLogoPickerProps {
   disabled?: boolean;
   onConfirm: (file: File) => void;
   onRemove: () => void;
+  showMeta?: boolean;
+  sizeClassName?: string;
 }
 
 export function StoreLogoPicker({
@@ -19,6 +21,8 @@ export function StoreLogoPicker({
   disabled,
   onConfirm,
   onRemove,
+  showMeta = true,
+  sizeClassName = "size-16",
 }: StoreLogoPickerProps) {
   const [{ files }, { removeFile, openFileDialog, getInputProps }] =
     useFileUpload({
@@ -72,7 +76,7 @@ export function StoreLogoPicker({
       <div className="relative inline-flex">
         <Button
           aria-label={localPreview ? "Cambiar logo" : "Subir logo"}
-          className="relative size-16 overflow-hidden p-0 shadow-none"
+          className={`relative ${sizeClassName} overflow-hidden p-0 shadow-none`}
           onClick={openFileDialog}
           variant="outline"
           disabled={disabled}
@@ -113,10 +117,14 @@ export function StoreLogoPicker({
         />
       </div>
 
-      {fileName && <p className="text-muted-foreground text-xs">{fileName}</p>}
-      <p className="text-muted-foreground text-xs">
-        Recomendado: 512×512 PNG o JPG.
-      </p>
+      {showMeta ? (
+        <>
+          {fileName && <p className="text-muted-foreground text-xs">{fileName}</p>}
+          <p className="text-muted-foreground text-xs">
+            Recomendado: 512×512 PNG o JPG.
+          </p>
+        </>
+      ) : null}
     </div>
   );
 }

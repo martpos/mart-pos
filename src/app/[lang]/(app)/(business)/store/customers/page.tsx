@@ -35,6 +35,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 export default function CustomersPage() {
   const queryClient = useQueryClient();
@@ -157,9 +164,17 @@ export default function CustomersPage() {
   return (
     <div className="p-4 h-full flex flex-col gap-4">
       {list.length === 0 ? (
-        <div className="rounded-md border border-dashed p-8 text-sm text-muted-foreground">
-          No hay clientes registrados.
-        </div>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia>
+              <IconUserCircle className="size-12 text-muted-foreground/50" />
+            </EmptyMedia>
+            <EmptyTitle>No hay clientes registrados</EmptyTitle>
+            <EmptyDescription>
+              Crea el primer cliente para asociarlo a ventas y facturación.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <GenericExpandableList<Customer>
           items={list}
@@ -183,13 +198,15 @@ export default function CustomersPage() {
               render: (item) =>
                 canViewFullPII ? item.phone : maskPhone(item.phone),
             },
-            {
-              label: "Email",
-              render: (item) =>
-                canViewFullPII ? item.email || "-" : maskEmail(item.email),
-            },
-            {
-              label: "Fiscal",
+              {
+                label: "Email",
+                render: (item) =>
+                  canViewFullPII
+                    ? item.email || "Ninguno"
+                    : maskEmail(item.email),
+              },
+              {
+                label: "Fiscal",
               render: (item) =>
                 item.is_fiscal_complete ? "Completo" : "Pendiente",
             },
@@ -238,7 +255,7 @@ export default function CustomersPage() {
                   label: "Documento",
                   render: (item) =>
                     canViewFullPII
-                      ? item.document_number || "-"
+                      ? item.document_number || "Ninguno"
                       : maskDocumentId(item.document_number),
                 },
               ],
@@ -251,7 +268,7 @@ export default function CustomersPage() {
                 },
                 {
                   label: "Razón social",
-                  render: (item) => item.legal_name || "-",
+                  render: (item) => item.legal_name || item.full_name,
                 },
                 {
                   label: "Creado",

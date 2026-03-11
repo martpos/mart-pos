@@ -87,10 +87,11 @@ import { useCustomers } from "@/hooks/pos/use-customers";
 import { Customer } from "@/types/customer";
 import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
 import { OpenCashSessionModal } from "./open-cash-session-modal";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 
 export function SidebarRight({
   highlightId,
@@ -232,6 +233,25 @@ export function SidebarRight({
     activeStore?.id,
     selectedRegister?.id,
   );
+  const fiscalProfileQuery = useQuery({
+    queryKey: ["store-fiscal-profile-sell", activeStore?.id],
+    queryFn: async () => {
+      if (!activeStore?.id) return null;
+      const { data, error } = await getStoreFiscalProfileAction(activeStore.id);
+      if (error) throw error;
+      return data;
+    },
+    enabled: Boolean(activeStore?.id),
+    staleTime: 15_000,
+  });
+  const hasFiscalCompanyProfile = Boolean(
+    fiscalProfileQuery.data?.exists === true &&
+      String(fiscalProfileQuery.data?.legal_name || "").trim() &&
+      String(fiscalProfileQuery.data?.nit || "").trim() &&
+      String(fiscalProfileQuery.data?.email || "").trim() &&
+      String(fiscalProfileQuery.data?.address || "").trim() &&
+      fiscalProfileQuery.data?.municipality_id,
+  );
   const isCashClosed = cashStatus === "closed";
   const customerPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
@@ -312,6 +332,12 @@ export function SidebarRight({
     resetUndo(selectedRegister.id);
   }, [resetUndo, selectedRegister]);
 
+  useEffect(() => {
+    if (!hasFiscalCompanyProfile && issueElectronicInvoice) {
+      setIssueElectronicInvoice(false);
+    }
+  }, [hasFiscalCompanyProfile, issueElectronicInvoice, setIssueElectronicInvoice]);
+
   const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
     setEditQty(String(item.quantity));
@@ -370,6 +396,10 @@ export function SidebarRight({
     if (issueElectronicInvoice && !selectedCustomer) {
       toast.error("Selecciona un cliente para emitir factura electrónica");
       setActiveTab("customers");
+      return;
+    }
+    if (issueElectronicInvoice && !hasFiscalCompanyProfile) {
+      toast.error("La tienda no tiene un perfil fiscal configurado");
       return;
     }
     if (issueElectronicInvoice && !selectedCustomer?.is_fiscal_complete) {
@@ -1563,10 +1593,21 @@ export function SidebarRight({
                 </div>
                 <Switch
                   checked={issueElectronicInvoice}
+                  disabled={!hasFiscalCompanyProfile}
                   onCheckedChange={setIssueElectronicInvoice}
                 />
               </div>
-              {issueElectronicInvoice && (
+              {!hasFiscalCompanyProfile ? (
+                <div className="text-xs text-muted-foreground rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 space-y-1.5">
+                  <div>
+                    La tienda no tiene perfil fiscal configurado. Configúralo en
+                    Ajustes para habilitar factura electrónica.
+                  </div>
+                  <Button asChild size="sm" variant="link" className="h-auto px-0">
+                    <Link href={`/${lang}/store/settings`}>Ir a configurarlo</Link>
+                  </Button>
+                </div>
+              ) : issueElectronicInvoice ? (
                 <div className="text-xs text-muted-foreground rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5">
                   {!selectedCustomer
                     ? "Debes seleccionar un cliente."
@@ -1574,7 +1615,7 @@ export function SidebarRight({
                       ? "El cliente seleccionado no tiene perfil fiscal completo."
                       : "Se enviará a validación después de sincronizar la venta."}
                 </div>
-              )}
+              ) : null}
             </div>
 
             <div className="space-y-2">

@@ -1,9 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { getCustomerByIdAction } from "@/actions/customers";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -19,19 +18,49 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { getFeMunicipalitiesAction } from "@/actions/fiscal";
+import { Switch } from "@/components/ui/switch";
 import {
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
 } from "@/hooks/pos/use-customers";
 import {
-  IDENTIFICATION_DOCUMENT_OPTIONS,
-} from "@/lib/fiscal/catalogs";
+  useFeMunicipalities,
+  useFeMunicipalityLabel,
+} from "@/hooks/pos/use-fe-municipalities";
+import { IDENTIFICATION_DOCUMENT_OPTIONS } from "@/lib/fiscal/catalogs";
+import {
+  calculateNitDv,
+  normalizeFiscalDocumentByType,
+  sanitizeDigits,
+  validateFiscalDocumentByType,
+} from "@/lib/fiscal/nit-utils";
 import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
 import { Customer } from "@/types/customer";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+
+type CustomerFormValues = {
+  fullName: string;
+  phone: string;
+  email: string;
+  requiresElectronicInvoice: boolean;
+  documentTypeCode: string;
+  documentNumber: string;
+  dv: string;
+  address: string;
+  municipalityId: string;
+  municipalityQuery: string;
+};
 
 interface CustomerFormSheetProps {
   open: boolean;
@@ -42,6 +71,26 @@ interface CustomerFormSheetProps {
   onCompleted?: () => void;
 }
 
+function buildDefaults(base?: Customer | null): CustomerFormValues {
+  return {
+    fullName: base?.full_name ?? "",
+    phone: base?.phone ?? "",
+    email: base?.email ?? "",
+    requiresElectronicInvoice: Boolean(
+      base?.document_type_code ||
+        base?.document_number ||
+        base?.municipality_id ||
+        base?.is_fiscal_complete,
+    ),
+    documentTypeCode: base?.document_type_code ?? "",
+    documentNumber: base?.document_number ?? "",
+    dv: base?.dv ?? "",
+    address: base?.address ?? "",
+    municipalityId: base?.municipality_id?.toString() ?? "",
+    municipalityQuery: "",
+  };
+}
+
 export function CustomerFormSheet({
   open,
   onOpenChange,
@@ -50,33 +99,7 @@ export function CustomerFormSheet({
   customer,
   onCompleted,
 }: CustomerFormSheetProps) {
-  const isEdit = !!customer;
-  const [fullName, setFullName] = useState(customer?.full_name ?? "");
-  const [phone, setPhone] = useState(customer?.phone ?? "");
-  const [email, setEmail] = useState(customer?.email ?? "");
-  const [requiresElectronicInvoice, setRequiresElectronicInvoice] = useState(
-    Boolean(
-      customer?.document_type_code ||
-        customer?.document_number ||
-        customer?.municipality_id ||
-        customer?.is_fiscal_complete,
-    ),
-  );
-  const [address, setAddress] = useState(customer?.address ?? "");
-  const [documentTypeCode, setDocumentTypeCode] = useState(
-    customer?.document_type_code ?? "",
-  );
-  const [documentNumber, setDocumentNumber] = useState(
-    customer?.document_number ?? "",
-  );
-  const [dv, setDv] = useState(customer?.dv ?? "");
-  const [municipalityId, setMunicipalityId] = useState(
-    customer?.municipality_id?.toString() ?? "",
-  );
-  const [municipalityQuery, setMunicipalityQuery] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const isNit = documentTypeCode === "6";
-  const isCedula = documentTypeCode === "3";
+  const isEdit = Boolean(customer);
   const createCustomerMutation = useCreateCustomerMutation(
     storeId,
     actorEmployeeId,
@@ -85,15 +108,32 @@ export function CustomerFormSheet({
     storeId,
     actorEmployeeId,
   );
-  const municipalitySearch = useQuery({
-    queryKey: ["fe-municipalities-customer", municipalityQuery],
-    queryFn: () =>
-      getFeMunicipalitiesAction({
-        query: municipalityQuery,
-      }),
-    enabled: municipalityQuery.trim().length >= 2,
-    staleTime: 60_000,
+
+  const form = useForm<CustomerFormValues>({
+    defaultValues: buildDefaults(customer),
+    mode: "onChange",
+    reValidateMode: "onChange",
   });
+
+  const {
+    register,
+    watch,
+    setValue,
+    reset,
+    trigger,
+    clearErrors,
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = form;
+
+  const values = watch();
+  const isNit = values.documentTypeCode === "6";
+  const isCedula = values.documentTypeCode === "3";
+
+  const municipalitySearch = useFeMunicipalities(values.municipalityQuery || "");
+  const selectedMunicipality = useFeMunicipalityLabel(values.municipalityId);
+
   const customerDetailQuery = useQuery({
     queryKey: ["customer-detail-sheet", customer?.id, actorEmployeeId],
     queryFn: async () => {
@@ -109,140 +149,110 @@ export function CustomerFormSheet({
     staleTime: 15_000,
   });
 
-  const resetState = (base: Customer | null) => {
-    setFullName(base?.full_name ?? "");
-    setPhone(base?.phone ?? "");
-    setEmail(base?.email ?? "");
-    setRequiresElectronicInvoice(
-      Boolean(
-        base?.document_type_code ||
-          base?.document_number ||
-          base?.municipality_id ||
-          base?.is_fiscal_complete,
-      ),
+  const fiscalReady = useMemo(() => {
+    if (!values.requiresElectronicInvoice) return false;
+    return Boolean(
+      values.documentTypeCode.trim() &&
+        values.documentNumber.trim() &&
+        values.address.trim() &&
+        values.municipalityId.trim() &&
+        values.email.trim(),
     );
-    setAddress(base?.address ?? "");
-    setDocumentTypeCode(base?.document_type_code ?? "");
-    setDocumentNumber(base?.document_number ?? "");
-    setDv(base?.dv ?? "");
-    setMunicipalityId(base?.municipality_id?.toString() ?? "");
-    setMunicipalityQuery("");
-  };
+  }, [values]);
 
   useEffect(() => {
     if (!open) return;
-    // Always rehydrate form from current mode when opening.
-    // Create mode => empty fields, Edit mode => latest customer values.
-    const base = customer ?? null;
-    setFullName(base?.full_name ?? "");
-    setPhone(base?.phone ?? "");
-    setEmail(base?.email ?? "");
-    setRequiresElectronicInvoice(
-      Boolean(
-        base?.document_type_code ||
-          base?.document_number ||
-          base?.municipality_id ||
-          base?.is_fiscal_complete,
-      ),
-    );
-    setAddress(base?.address ?? "");
-    setDocumentTypeCode(base?.document_type_code ?? "");
-    setDocumentNumber(base?.document_number ?? "");
-    setDv(base?.dv ?? "");
-    setMunicipalityId(base?.municipality_id?.toString() ?? "");
-    setMunicipalityQuery("");
-  }, [open, customer]);
+    reset(buildDefaults(customer));
+  }, [open, customer, reset]);
 
   useEffect(() => {
     if (!open || !isEdit) return;
-    const detail = customerDetailQuery.data;
-    if (!detail) return;
-    resetState(detail);
-  }, [open, isEdit, customerDetailQuery.data]);
+    if (!customerDetailQuery.data) return;
+    reset(buildDefaults(customerDetailQuery.data));
+  }, [open, isEdit, customerDetailQuery.data, reset]);
 
-  const clearState = () => {
-    resetState(customer ?? null);
+  useEffect(() => {
+    if (!isNit) {
+      setValue("dv", "");
+      return;
+    }
+    const nitValue = sanitizeDigits(values.documentNumber);
+    setValue("dv", nitValue ? calculateNitDv(nitValue) : "");
+  }, [isNit, values.documentNumber, setValue]);
+
+  useEffect(() => {
+    if (!values.requiresElectronicInvoice) {
+      clearErrors([
+        "documentTypeCode",
+        "documentNumber",
+        "address",
+        "municipalityId",
+        "email",
+      ]);
+      return;
+    }
+    void trigger([
+      "documentTypeCode",
+      "documentNumber",
+      "address",
+      "municipalityId",
+      "email",
+    ]);
+  }, [values.requiresElectronicInvoice, clearErrors, trigger]);
+
+  const closeAndReset = () => {
+    reset(buildDefaults(customer));
+    onOpenChange(false);
   };
 
-  const handleSubmit = async () => {
+  const onSubmit = async (raw: CustomerFormValues) => {
     if (!storeId || !actorEmployeeId) return;
 
-    const nameValue = fullName.trim();
-    const phoneValue = phone.trim();
+    const nameValue = raw.fullName.trim();
+    const phoneValue = raw.phone.trim();
+    const emailValue = raw.email.trim();
+    const documentTypeValue = raw.documentTypeCode.trim();
+    const documentNumberValue = raw.documentNumber.trim();
+    const sanitizedDocumentNumber = normalizeFiscalDocumentByType(
+      documentTypeValue,
+      documentNumberValue,
+    );
+    const dvValue = raw.dv.trim();
+    const addressValue = raw.address.trim();
+    const municipalityValue = raw.municipalityId.trim();
 
-    if (!nameValue) {
-      toast.error("El nombre del cliente es obligatorio");
-      return;
-    }
-
-    if (!phoneValue) {
-      toast.error("El teléfono del cliente es obligatorio");
-      return;
-    }
-
-    const emailValue = email.trim();
-    const legalNameValue = nameValue;
-    const documentTypeValue = documentTypeCode.trim();
-    const documentNumberValue = documentNumber.trim();
-    const dvValue = dv.trim();
-    const addressValue = address.trim();
-    const municipalityValue = municipalityId.trim();
-
-    if (requiresElectronicInvoice) {
-      if (!documentTypeValue) {
-        toast.error("Selecciona el tipo de documento para facturación");
-        return;
-      }
-      if (!documentNumberValue) {
-        toast.error("El número de documento fiscal es obligatorio");
-        return;
-      }
-      if (!addressValue) {
-        toast.error("La dirección fiscal es obligatoria");
-        return;
-      }
-      if (!municipalityValue) {
-        toast.error("Selecciona un municipio fiscal");
-        return;
-      }
-      if (!emailValue) {
-        toast.error("El email es obligatorio para factura electrónica");
-        return;
-      }
-    }
-
-    setIsSaving(true);
-
-    const resolvedOrganizationTypeId = requiresElectronicInvoice
+    const resolvedOrganizationTypeId = raw.requiresElectronicInvoice
       ? isNit
         ? 1
         : 2
       : null;
-    const resolvedTributeId = requiresElectronicInvoice
+    const resolvedTributeId = raw.requiresElectronicInvoice
       ? isNit
         ? 1
         : 21
       : null;
-    const resolvedFiscalResponsibilities = requiresElectronicInvoice
+    const resolvedFiscalResponsibilities = raw.requiresElectronicInvoice
       ? isNit
         ? ["O-13"]
         : ["R-99-PN"]
       : null;
 
-    const basePayload = {
+    const payload = {
       fullName: nameValue,
       phone: phoneValue,
       email: emailValue || null,
-      legalName: legalNameValue,
+      legalName: nameValue,
       tradeName: null,
       billingEmail: emailValue || null,
       billingPhone: phoneValue,
-      documentTypeCode: requiresElectronicInvoice ? documentTypeValue : null,
-      documentNumber: requiresElectronicInvoice ? documentNumberValue : null,
-      dv: requiresElectronicInvoice && isNit ? dvValue || null : null,
-      address: requiresElectronicInvoice ? addressValue : null,
+      documentTypeCode: raw.requiresElectronicInvoice ? documentTypeValue : null,
+      documentNumber: raw.requiresElectronicInvoice
+        ? sanitizedDocumentNumber
+        : null,
+      dv: raw.requiresElectronicInvoice && isNit ? dvValue || null : null,
+      address: raw.requiresElectronicInvoice ? addressValue : null,
       municipalityId:
-        requiresElectronicInvoice && municipalityValue
+        raw.requiresElectronicInvoice && municipalityValue
           ? Number(municipalityValue)
           : null,
       organizationTypeId: resolvedOrganizationTypeId,
@@ -251,52 +261,46 @@ export function CustomerFormSheet({
       notes: null,
     };
 
-    const createPayload = {
-      fullName: basePayload.fullName,
-      phone: basePayload.phone,
-      email: basePayload.email,
-      legalName: basePayload.legalName,
-      tradeName: basePayload.tradeName,
-      billingEmail: basePayload.billingEmail,
-      billingPhone: basePayload.billingPhone,
-      documentTypeCode: basePayload.documentTypeCode,
-      documentNumber: basePayload.documentNumber,
-      dv: basePayload.dv,
-      address: basePayload.address,
-      municipalityId: basePayload.municipalityId,
-      organizationTypeId: basePayload.organizationTypeId,
-      tributeId: basePayload.tributeId,
-      fiscalResponsibilities: basePayload.fiscalResponsibilities,
-      notes: basePayload.notes,
-    };
-
     try {
-      if (isEdit) {
+      if (isEdit && customer?.id) {
         await updateCustomerMutation.mutateAsync({
           customerId: customer.id,
-          ...createPayload,
+          ...payload,
         });
       } else {
-        await createCustomerMutation.mutateAsync(createPayload);
+        await createCustomerMutation.mutateAsync(payload);
       }
 
       toast.success(isEdit ? "Cliente actualizado" : "Cliente creado");
       onCompleted?.();
-      onOpenChange(false);
-      clearState();
+      closeAndReset();
     } catch (error) {
       toast.error(mapCustomerRpcError(error));
-    } finally {
-      setIsSaving(false);
     }
   };
+
+  const selectedMunicipalityLabel = useMemo(() => {
+    if (!values.municipalityId) return "";
+    if (values.municipalityQuery.trim()) return values.municipalityQuery.trim();
+    if (selectedMunicipality.data) {
+      return `${selectedMunicipality.data.name}${
+        selectedMunicipality.data.department
+          ? ` - ${selectedMunicipality.data.department}`
+          : ""
+      }`;
+    }
+    return `ID ${values.municipalityId}`;
+  }, [values.municipalityId, values.municipalityQuery, selectedMunicipality.data]);
 
   return (
     <Sheet
       open={open}
       onOpenChange={(next) => {
+        if (!next) {
+          closeAndReset();
+          return;
+        }
         onOpenChange(next);
-        if (!next) clearState();
       }}
     >
       <SheetContent className="sm:max-w-lg max-h-screen overflow-y-auto">
@@ -304,157 +308,271 @@ export function CustomerFormSheet({
           <SheetTitle>{isEdit ? "Editar cliente" : "Crear cliente"}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Actualiza la información del cliente para próximas ventas."
+              ? "Actualiza los datos del cliente para próximas ventas."
               : "Registra un cliente para asociarlo a ventas del POS."}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-4 px-4">
-          <div className="rounded-md border p-3 space-y-3">
+        <Form {...form}>
+          <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-1 space-y-5">
+          <section className="space-y-3">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
               Datos del cliente
             </div>
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">Nombre completo</div>
               <Input
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
-                placeholder="Juan Pérez"
+                placeholder="Ingresa el nombre completo"
+                {...register("fullName", {
+                  validate: (value) =>
+                    value.trim().length > 0 || "El nombre es obligatorio",
+                })}
               />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <div className="text-sm text-muted-foreground">Teléfono</div>
                 <Input
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  placeholder="3001234567"
+                  placeholder="Ingresa el teléfono"
+                  {...register("phone", {
+                    validate: (value) =>
+                      value.trim().length > 0 || "El teléfono es obligatorio",
+                  })}
                 />
               </div>
               <div className="space-y-2">
                 <div className="text-sm text-muted-foreground">Email</div>
-                <Input
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="cliente@email.com"
+                <FormField
+                  control={control}
+                  name="email"
+                  rules={{
+                    validate: (value) => {
+                      const email = String(value || "").trim();
+                      if (values.requiresElectronicInvoice && !email) {
+                        return "El email es obligatorio para factura electrónica";
+                      }
+                      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                        return "Email inválido";
+                      }
+                      return true;
+                    },
+                  }}
+                  render={({ field }) => (
+                    <FormItem className="gap-1">
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder="Ingresa el email"
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
                 />
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-md border border-dashed p-3 space-y-3">
-            <div className="flex items-center justify-between gap-3">
+          <section className="space-y-3 border-t pt-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs uppercase tracking-wide text-muted-foreground">
                   Datos fiscales
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Activa esta sección solo si el cliente requiere factura
-                  electrónica.
+                  Activa esta sección solo si el cliente requiere factura electrónica.
                 </div>
               </div>
               <Switch
-                checked={requiresElectronicInvoice}
-                onCheckedChange={setRequiresElectronicInvoice}
+                checked={values.requiresElectronicInvoice}
+                onCheckedChange={(checked) =>
+                  setValue("requiresElectronicInvoice", checked)
+                }
               />
             </div>
 
-            {requiresElectronicInvoice ? (
+            {values.requiresElectronicInvoice ? (
               <>
+                <div
+                  className={`rounded-md border px-3 py-2 text-xs ${
+                    fiscalReady
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                      : "border-amber-300 bg-amber-50 text-amber-800"
+                  }`}
+                >
+                  {fiscalReady
+                    ? "Cliente listo para factura electrónica"
+                    : "Faltan datos fiscales"}
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      Tipo documento
-                    </div>
-                    <Select
-                      value={documentTypeCode}
-                      onValueChange={(value) => {
-                        setDocumentTypeCode(value);
-                        if (value !== "6") setDv("");
+                    <div className="text-sm text-muted-foreground">Tipo documento</div>
+                    <FormField
+                      control={control}
+                      name="documentTypeCode"
+                      rules={{
+                        validate: (value) =>
+                          !values.requiresElectronicInvoice ||
+                          String(value || "").trim().length > 0 ||
+                          "Selecciona tipo de documento",
                       }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona tipo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {IDENTIFICATION_DOCUMENT_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <Select
+                              value={field.value}
+                              onValueChange={(nextValue) => {
+                                field.onChange(nextValue);
+                                if (nextValue !== "6") setValue("dv", "");
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona tipo" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {IDENTIFICATION_DOCUMENT_OPTIONS.map((option) => (
+                                  <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
                   </div>
+
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      No. documento
-                    </div>
-                    <Input
-                      value={documentNumber}
-                      onChange={(event) => setDocumentNumber(event.target.value)}
-                      placeholder={isCedula ? "1020304050" : "900123456"}
+                    <div className="text-sm text-muted-foreground">No. documento</div>
+                    <FormField
+                      control={control}
+                      name="documentNumber"
+                      rules={{
+                        validate: (value) => {
+                          if (!values.requiresElectronicInvoice) return true;
+                          const rawValue = String(value || "").trim();
+                          if (!rawValue) return "El número de documento es obligatorio";
+                          const validation = validateFiscalDocumentByType({
+                            documentTypeCode: values.documentTypeCode,
+                            documentNumber: rawValue,
+                          });
+                          return validation.isValid
+                            ? true
+                            : validation.error || "Documento fiscal inválido";
+                        },
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <Input
+                              value={field.value ?? ""}
+                              placeholder="Ingresa el número de documento"
+                              onChange={(event) =>
+                                field.onChange(
+                                  normalizeFiscalDocumentByType(
+                                    values.documentTypeCode,
+                                    isNit || isCedula
+                                      ? sanitizeDigits(event.target.value)
+                                      : event.target.value,
+                                  ),
+                                )
+                              }
+                            />
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
                     />
                   </div>
                 </div>
+
                 {isNit && (
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      DV (solo NIT)
-                    </div>
+                    <div className="text-sm text-muted-foreground">DV (solo NIT)</div>
                     <Input
-                      value={dv}
-                      onChange={(event) => setDv(event.target.value)}
-                      placeholder="0"
+                      value={values.dv}
+                      readOnly
+                      placeholder="Calculado automáticamente"
                     />
                   </div>
                 )}
+
                 <div className="space-y-2">
                   <div className="text-sm text-muted-foreground">Dirección</div>
-                  <Input
-                    value={address}
-                    onChange={(event) => setAddress(event.target.value)}
-                    placeholder="Calle 123 #45-67, Bogotá"
+                  <FormField
+                    control={control}
+                    name="address"
+                    rules={{
+                      validate: (value) =>
+                        !values.requiresElectronicInvoice ||
+                        String(value || "").trim().length > 0 ||
+                        "La dirección fiscal es obligatoria",
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <Input
+                            value={field.value ?? ""}
+                            onChange={field.onChange}
+                            placeholder="Ingresa la dirección fiscal"
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
                   />
                 </div>
+
                 <div className="space-y-2">
                   <div className="text-sm text-muted-foreground">Municipio</div>
-                  <div className="rounded-md border px-3 py-2 text-sm">
-                    {municipalityId
-                      ? `Seleccionado: ${municipalityQuery || `ID ${municipalityId}`}`
-                      : "Sin municipio seleccionado"}
-                  </div>
-                  <Input
-                    value={municipalityQuery}
-                    onChange={(event) => setMunicipalityQuery(event.target.value)}
-                    placeholder="Buscar municipio"
+                  <FormField
+                    control={control}
+                    name="municipalityId"
+                    rules={{
+                      validate: (value) =>
+                        !values.requiresElectronicInvoice ||
+                        String(value || "").trim().length > 0 ||
+                        "Selecciona un municipio fiscal",
+                    }}
+                    render={() => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <MunicipalitySearchSelect
+                            value={values.municipalityId}
+                            search={values.municipalityQuery}
+                            selectedLabel={selectedMunicipalityLabel}
+                            options={municipalitySearch.data ?? []}
+                            isLoading={municipalitySearch.isFetching}
+                            onSearchChange={(nextValue) =>
+                              setValue("municipalityQuery", nextValue)
+                            }
+                            onValueChange={(id, label) => {
+                              setValue("municipalityId", id, {
+                                shouldDirty: true,
+                                shouldTouch: true,
+                                shouldValidate: true,
+                              });
+                              setValue("municipalityQuery", label);
+                            }}
+                            onClear={() => {
+                              setValue("municipalityId", "", {
+                                shouldDirty: true,
+                                shouldTouch: true,
+                                shouldValidate: true,
+                              });
+                              setValue("municipalityQuery", "");
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
                   />
-                  {municipalitySearch.data && municipalitySearch.data.length > 0 && (
-                    <div className="max-h-28 overflow-auto rounded-md border">
-                      {municipalitySearch.data.slice(0, 8).map((municipality) => (
-                        <button
-                          key={municipality.id}
-                          type="button"
-                          className="w-full px-2 py-1.5 text-left text-xs hover:bg-muted"
-                          onClick={() => {
-                            setMunicipalityId(String(municipality.id));
-                            setMunicipalityQuery(
-                              `${municipality.name}${
-                                municipality.department
-                                  ? ` - ${municipality.department}`
-                                  : ""
-                              }`,
-                            );
-                          }}
-                        >
-                          {municipality.name}
-                          {municipality.department
-                            ? ` - ${municipality.department}`
-                            : ""}{" "}
-                          ({municipality.id})
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </>
             ) : (
@@ -462,23 +580,21 @@ export function CustomerFormSheet({
                 Se guardará solo la información básica del cliente para el POS.
               </div>
             )}
-          </div>
-        </div>
+          </section>
+          </form>
+        </Form>
 
         <SheetFooter>
           <div className="flex w-full items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                clearState();
-                onOpenChange(false);
-              }}
-            >
+            <Button type="button" variant="outline" onClick={closeAndReset}>
               Cancelar
             </Button>
-            <Button type="button" onClick={handleSubmit} disabled={isSaving}>
-              {isSaving
+            <Button
+              type="button"
+              onClick={handleSubmit(onSubmit)}
+              disabled={isSubmitting}
+            >
+              {isSubmitting
                 ? isEdit
                   ? "Guardando..."
                   : "Creando..."

@@ -3,8 +3,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { StoreLogoPicker } from "@/components/store-logo-picker";
 import {
   Select,
@@ -18,35 +31,46 @@ import { useStoreById } from "@/hooks/pos/use-store-by-id";
 import { useStoreSettingsActions } from "@/hooks/pos/use-store-settings-actions";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import {
-  getFeMunicipalitiesAction,
   getFiscalSetupStatusAction,
   getStoreNumberingRangesAction,
 } from "@/actions/fiscal";
+import {
+  calculateNitDv,
+  sanitizeDigits,
+  validateNitBasic,
+} from "@/lib/fiscal/nit-utils";
+import {
+  useFeMunicipalities,
+  useFeMunicipalityLabel,
+} from "@/hooks/pos/use-fe-municipalities";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CardTitle as TypoCardTitle, PageTitle, Text } from "@/components/typography";
+import { useForm } from "react-hook-form";
+import {
+  CardTitle as TypoCardTitle,
+  PageTitle,
+  Text,
+} from "@/components/typography";
 import { toast } from "sonner";
+import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
+import { Building2, Camera, Hash, Mail, MapPin, Phone } from "lucide-react";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
 
 type ContributorType = "person" | "company";
 type VatResponsibility = "iva_responsible" | "iva_not_responsible";
-
-function sanitizeNit(value: string) {
-  return value.replace(/\D/g, "");
-}
-
-function calculateNitDv(nitValue: string) {
-  const nit = sanitizeNit(nitValue);
-  if (!nit) return "";
-  const weights = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71];
-  const reversedDigits = nit.split("").reverse();
-  const total = reversedDigits.reduce((sum, digit, index) => {
-    const weight = weights[index] ?? 0;
-    return sum + Number(digit) * weight;
-  }, 0);
-  const mod = total % 11;
-  const dv = mod > 1 ? 11 - mod : mod;
-  return String(dv);
-}
+type FiscalValidationValues = {
+  legalName: string;
+  nit: string;
+  billingEmail: string;
+  fiscalAddress: string;
+  municipalityId: string;
+};
 
 function deriveContributorType(
   organizationTypeId?: number | null,
@@ -69,11 +93,16 @@ export default function Page() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [removeLogo, setRemoveLogo] = useState(false);
+  const [logoDialogOpen, setLogoDialogOpen] = useState(false);
+  const [logoDraftSnapshot, setLogoDraftSnapshot] = useState<{
+    logoPreview: string | null;
+    pendingLogoFile: File | null;
+    removeLogo: boolean;
+  } | null>(null);
   const [savingLogo, setSavingLogo] = useState(false);
   const [savingInfo, setSavingInfo] = useState(false);
   const [savingFiscal, setSavingFiscal] = useState(false);
   const [legalName, setLegalName] = useState("");
-  const [tradeName, setTradeName] = useState("");
   const [environment, setEnvironment] = useState<"sandbox" | "production">(
     "sandbox",
   );
@@ -86,9 +115,21 @@ export default function Page() {
   const [municipalityQuery, setMunicipalityQuery] = useState("");
   const [contributorType, setContributorType] =
     useState<ContributorType>("person");
-  const [vatResponsibility, setVatResponsibility] =
-    useState<VatResponsibility>("iva_not_responsible");
+  const [vatResponsibility, setVatResponsibility] = useState<VatResponsibility>(
+    "iva_not_responsible",
+  );
   const isNit = true;
+  const fiscalValidationForm = useForm<FiscalValidationValues>({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    defaultValues: {
+      legalName: "",
+      nit: "",
+      billingEmail: "",
+      fiscalAddress: "",
+      municipalityId: "",
+    },
+  });
 
   const fiscalProfileQuery = useQuery({
     queryKey: ["store-fiscal-profile", storeId],
@@ -101,12 +142,8 @@ export default function Page() {
     enabled: !!storeId,
     staleTime: 10_000,
   });
-  const municipalitiesQuery = useQuery({
-    queryKey: ["fe-municipalities-store", municipalityQuery],
-    queryFn: () => getFeMunicipalitiesAction({ query: municipalityQuery }),
-    enabled: municipalityQuery.trim().length >= 2,
-    staleTime: 60_000,
-  });
+  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
+  const selectedMunicipality = useFeMunicipalityLabel(municipalityId);
   const invoiceRangesQuery = useQuery({
     queryKey: ["store-numbering-ranges", storeId, environment, "21"],
     queryFn: async () => {
@@ -155,7 +192,6 @@ export default function Page() {
       profile.environment === "production" ? "production" : "sandbox",
     );
     setLegalName(profile.legal_name || "");
-    setTradeName(profile.commercial_name || "");
     setNit(profile.nit || "");
     setBillingEmail(profile.email || "");
     setBillingPhone(profile.phone || "");
@@ -163,13 +199,21 @@ export default function Page() {
     setDv(profile.dv || "");
     setMunicipalityId(profile.municipality_id?.toString() || "");
     setMunicipalityQuery("");
+    fiscalValidationForm.setValue("legalName", profile.legal_name || "");
+    fiscalValidationForm.setValue("nit", profile.nit || "");
+    fiscalValidationForm.setValue("billingEmail", profile.email || "");
+    fiscalValidationForm.setValue("fiscalAddress", profile.address || "");
+    fiscalValidationForm.setValue(
+      "municipalityId",
+      profile.municipality_id?.toString() || "",
+    );
     setContributorType(deriveContributorType(profile.organization_type_id));
     setVatResponsibility(
       Number(profile.tribute_id ?? 21) === 1
         ? "iva_responsible"
         : "iva_not_responsible",
     );
-  }, [fiscalProfileQuery.data]);
+  }, [fiscalProfileQuery.data, fiscalValidationForm]);
 
   useEffect(() => {
     if (!nit.trim()) {
@@ -181,9 +225,7 @@ export default function Page() {
 
   useEffect(() => {
     setVatResponsibility(
-      contributorType === "company"
-        ? "iva_responsible"
-        : "iva_not_responsible",
+      contributorType === "company" ? "iva_responsible" : "iva_not_responsible",
     );
   }, [contributorType]);
 
@@ -224,9 +266,9 @@ export default function Page() {
       );
     }
     return (
-      environment !== (source.environment === "production" ? "production" : "sandbox") ||
+      environment !==
+        (source.environment === "production" ? "production" : "sandbox") ||
       legalName.trim() !== (source.legal_name || "") ||
-      tradeName.trim() !== (source.commercial_name || "") ||
       nit.trim() !== (source.nit || "") ||
       billingEmail.trim() !== (source.email || "") ||
       billingPhone.trim() !== (source.phone || "") ||
@@ -240,7 +282,6 @@ export default function Page() {
     fiscalProfileQuery.data,
     environment,
     legalName,
-    tradeName,
     nit,
     billingEmail,
     billingPhone,
@@ -251,14 +292,16 @@ export default function Page() {
     vatResponsibility,
   ]);
 
-  const isFiscalProfileComplete = Boolean(
-    legalName.trim() &&
-      nit.trim() &&
-      dv.trim() &&
-      billingEmail.trim() &&
-      municipalityId.trim() &&
-      fiscalAddress.trim(),
-  );
+  const selectedMunicipalityLabel = useMemo(() => {
+    if (!municipalityId) return "";
+    if (municipalityQuery.trim()) return municipalityQuery.trim();
+    if (!selectedMunicipality.data) return `ID ${municipalityId}`;
+    return `${selectedMunicipality.data.name}${
+      selectedMunicipality.data.department
+        ? ` - ${selectedMunicipality.data.department}`
+        : ""
+    }`;
+  }, [municipalityId, municipalityQuery, selectedMunicipality.data]);
 
   const handleLogoConfirm = (file: File) => {
     setPendingLogoFile(file);
@@ -273,7 +316,7 @@ export default function Page() {
   };
 
   const handleSaveLogo = async () => {
-    if (!storeId || !singleStore) return;
+    if (!storeId || !singleStore) return false;
     setSavingLogo(true);
 
     const prevLogo = activeStore?.logo_url ?? singleStore.logo_url ?? null;
@@ -290,7 +333,7 @@ export default function Page() {
     if (error) {
       updateActiveStore({ logo_url: prevLogo || undefined });
       toast.error(error.message || "No se pudo actualizar el logo");
-      return;
+      return false;
     }
 
     const finalUrl = data?.logoUrl ?? logoPreview ?? null;
@@ -299,6 +342,26 @@ export default function Page() {
     setRemoveLogo(false);
     if (finalUrl) setLogoPreview(finalUrl);
     toast.success("Logo actualizado");
+    return true;
+  };
+
+  const openLogoDialog = () => {
+    setLogoDraftSnapshot({
+      logoPreview,
+      pendingLogoFile,
+      removeLogo,
+    });
+    setLogoDialogOpen(true);
+  };
+
+  const closeLogoDialogDiscard = () => {
+    if (logoDraftSnapshot) {
+      setLogoPreview(logoDraftSnapshot.logoPreview);
+      setPendingLogoFile(logoDraftSnapshot.pendingLogoFile);
+      setRemoveLogo(logoDraftSnapshot.removeLogo);
+    }
+    setLogoDialogOpen(false);
+    setLogoDraftSnapshot(null);
   };
 
   const handleSaveInfo = async () => {
@@ -364,6 +427,17 @@ export default function Page() {
 
   const handleSaveFiscal = async () => {
     if (!storeId || !singleStore) return;
+    const isValid = await fiscalValidationForm.trigger([
+      "legalName",
+      "nit",
+      "billingEmail",
+      "fiscalAddress",
+      "municipalityId",
+    ]);
+    if (!isValid) {
+      toast.error("Revisa los campos fiscales");
+      return;
+    }
     const mappedFiscalValues =
       contributorType === "company"
         ? {
@@ -377,7 +451,13 @@ export default function Page() {
             fiscalResponsibilities: ["R-99-PN"],
           };
     const isCreateMode = fiscalProfileQuery.data?.exists === false;
-    const computedDv = calculateNitDv(nit);
+    const cleanNit = sanitizeDigits(nit);
+    const nitValidation = validateNitBasic(cleanNit);
+    if (!nitValidation.isValid) {
+      toast.error(nitValidation.error || "NIT inválido");
+      return;
+    }
+    const computedDv = calculateNitDv(cleanNit);
 
     if (
       isCreateMode &&
@@ -400,8 +480,8 @@ export default function Page() {
       storeId,
       environment,
       legalName: legalName.trim() || null,
-      tradeName: tradeName.trim() || null,
-      nit: nit.trim() || null,
+      tradeName: name.trim() || null,
+      nit: cleanNit || null,
       billingEmail: billingEmail.trim() || null,
       billingPhone: billingPhone.trim() || null,
       address: fiscalAddress.trim() || null,
@@ -420,7 +500,9 @@ export default function Page() {
       return;
     }
 
-    queryClient.invalidateQueries({ queryKey: ["store-fiscal-profile", storeId] });
+    queryClient.invalidateQueries({
+      queryKey: ["store-fiscal-profile", storeId],
+    });
     const updatedStore = (Array.isArray(data) ? data[0] : data) ?? null;
     if (updatedStore?.address) setFiscalAddress(updatedStore.address);
 
@@ -455,78 +537,154 @@ export default function Page() {
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <TypoCardTitle>Logo de la tienda</TypoCardTitle>
+            <TypoCardTitle>Datos del POS</TypoCardTitle>
             <Text variant="muted">
-              Este logo se mostrará en facturas y en la interfaz de venta.
+              Configura la identidad comercial que ven tus clientes y empleados
+              en el POS.
             </Text>
           </CardHeader>
           <CardContent className="space-y-4">
-            <StoreLogoPicker
-              previewUrl={logoPreview}
-              onConfirm={handleLogoConfirm}
-              onRemove={handleRemoveLogo}
-              disabled={savingLogo}
-            />
-
-            <div className="flex justify-end">
+            <div className="flex items-start gap-3">
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={openLogoDialog}
+                  className="group relative inline-flex cursor-pointer rounded-md border"
+                  aria-label="Cambiar logo del POS"
+                >
+                  {logoPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      alt="Logo del POS"
+                      src={logoPreview}
+                      className="size-24 rounded-md object-cover"
+                    />
+                  ) : (
+                    <div className="size-24 rounded-md bg-muted" />
+                  )}
+                  <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/0 text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">
+                    <Camera className="size-4" />
+                  </div>
+                </button>
+              </div>
+              <div className="flex flex-col gap-2 w-fit">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={openLogoDialog}
+                  className="w-fit"
+                >
+                  Cambiar logo
+                </Button>
+                <Text variant="caption" className="text-muted-foreground w-48 ">
+                  Logo visible en POS y comprobantes.
+                </Text>
+              </div>
+            </div>
+            <section className="space-y-4">
+              <div className="space-y-2">
+                <Label>Nombre comercial (POS)</Label>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Building2 className="size-4" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ingresa el nombre comercial"
+                  />
+                </InputGroup>
+              </div>
+              <div className="space-y-2">
+                <Label>Teléfono (POS)</Label>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Phone className="size-4" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Ingresa el teléfono"
+                  />
+                </InputGroup>
+              </div>
+              <div className="space-y-2">
+                <Label>Dirección (POS)</Label>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <MapPin className="size-4" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Ingresa la dirección"
+                  />
+                </InputGroup>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleSaveInfo}
+                  disabled={!hasInfoChanges || savingInfo}
+                  className="cursor-pointer"
+                >
+                  {savingInfo ? "Guardando..." : "Guardar cambios"}
+                </Button>
+              </div>
+            </section>
+          </CardContent>
+        </Card>
+        <AlertDialog
+          open={logoDialogOpen}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen && !savingLogo) {
+              closeLogoDialogDiscard();
+              return;
+            }
+            setLogoDialogOpen(nextOpen);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cambiar logo de la tienda</AlertDialogTitle>
+              <AlertDialogDescription>
+                Actualiza el logo que se muestra en el POS y en los
+                comprobantes.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex justify-center py-2">
+              <StoreLogoPicker
+                previewUrl={logoPreview}
+                onConfirm={handleLogoConfirm}
+                onRemove={handleRemoveLogo}
+                disabled={savingLogo}
+                showMeta={false}
+                sizeClassName="size-24"
+              />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={closeLogoDialogDiscard}>
+                Cancelar
+              </AlertDialogCancel>
               <Button
-                onClick={handleSaveLogo}
+                type="button"
+                onClick={async () => {
+                  const ok = await handleSaveLogo();
+                  if (ok) {
+                    setLogoDialogOpen(false);
+                    setLogoDraftSnapshot(null);
+                  }
+                }}
                 disabled={!hasLogoChanges || savingLogo}
-                className="cursor-pointer"
               >
-                {savingLogo ? "Guardando..." : "Guardar cambios"}
+                {savingLogo ? "Guardando..." : "Guardar logo"}
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <Card>
           <CardHeader>
-            <TypoCardTitle>Información de la tienda</TypoCardTitle>
-            <Text variant="muted">
-              Mantén actualizados los datos que verán tus clientes y empleados.
-            </Text>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Nombre</Label>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Nombre"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Teléfono</Label>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Teléfono"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Dirección</Label>
-              <Input
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Dirección"
-              />
-            </div>
-            <div className="flex justify-end">
-              <Button
-                onClick={handleSaveInfo}
-                disabled={!hasInfoChanges || savingInfo}
-                className="cursor-pointer"
-              >
-                {savingInfo ? "Guardando..." : "Guardar cambios"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <TypoCardTitle>Perfil fiscal</TypoCardTitle>
+            <TypoCardTitle>Empresa</TypoCardTitle>
             <Text variant="muted">
               Datos usados para factura electrónica DIAN.
             </Text>
@@ -534,22 +692,24 @@ export default function Page() {
           <CardContent className="space-y-4">
             {invoiceRangesQuery.isFetched &&
               (invoiceRangesQuery.data?.length ?? 0) === 0 && (
-                <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
                   No hay rango de numeracion activo para factura electronica
-                  (documento 21) en ambiente {environment}. Debes sincronizar o
-                  crear el rango en `store_numbering_ranges`.
+                  (documento 21). Debes sincronizar o crear el rango en
+                  `store_numbering_ranges`.
                 </div>
               )}
             {fiscalSetupQuery.data && (
               <div
-                className={`rounded-md border px-3 py-2 text-sm ${
+                className={`rounded-md px-3 py-2 text-sm ${
                   fiscalSetupQuery.data.is_ready
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : "border-amber-300 bg-amber-50 text-amber-800"
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "bg-amber-50 text-amber-800"
                 }`}
               >
-                Setup fiscal ({environment}):{" "}
-                {fiscalSetupQuery.data.is_ready ? "Listo" : "Incompleto"}.
+                Estado fiscal:{" "}
+                {fiscalSetupQuery.data.is_ready
+                  ? "Configuración lista para facturación electrónica"
+                  : "Configuración incompleta"}.
                 {!fiscalSetupQuery.data.is_ready && (
                   <span>
                     {" "}
@@ -566,147 +726,222 @@ export default function Page() {
                 )}
               </div>
             )}
-            <div
-              className={`rounded-md border px-3 py-2 text-sm ${
-                isFiscalProfileComplete
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                  : "border-amber-300 bg-amber-50 text-amber-800"
-              }`}
-            >
-              Estado fiscal:{" "}
-              {isFiscalProfileComplete
-                ? "Configuración lista para facturación electrónica"
-                : "Faltan datos fiscales"}
-            </div>
-
-            <div className="rounded-md border p-3 space-y-3">
-              <Text variant="caption">Ambiente fiscal</Text>
-              <Select
-                value={environment}
-                onValueChange={(value) =>
-                  setEnvironment(
-                    value === "production" ? "production" : "sandbox",
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Ambiente" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="sandbox">Sandbox</SelectItem>
-                  <SelectItem value="production">Producción</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="rounded-md border p-3 space-y-3">
-              <Text variant="caption">Datos del negocio</Text>
-              <div className="space-y-2">
-                <Label>Razón social</Label>
-                <Input
-                  value={legalName}
-                  onChange={(e) => setLegalName(e.target.value)}
-                  placeholder="Razón social"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Nombre comercial</Label>
-                <Input
-                  value={tradeName}
-                  onChange={(e) => setTradeName(e.target.value)}
-                  placeholder="Nombre comercial"
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Form {...fiscalValidationForm}>
+              <section className="space-y-3 pt-2">
                 <div className="space-y-2">
-                  <Label>NIT</Label>
-                  <Input
-                    value={nit}
-                    onChange={(e) => setNit(sanitizeNit(e.target.value))}
-                    placeholder="900123456"
+                  <Label>Razón social</Label>
+                  <FormField
+                    control={fiscalValidationForm.control}
+                    name="legalName"
+                    rules={{
+                      validate: (value) =>
+                        String(value || "").trim().length > 0 ||
+                        "La razón social es obligatoria",
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <InputGroup>
+                            <InputGroupAddon>
+                              <Building2 className="size-4" />
+                            </InputGroupAddon>
+                            <InputGroupInput
+                              value={legalName}
+                              onChange={(e) => {
+                                setLegalName(e.target.value);
+                                field.onChange(e.target.value);
+                              }}
+                              placeholder="Ingresa la razón social"
+                            />
+                          </InputGroup>
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
                   />
                 </div>
-                {isNit && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Dígito de verificación (DV)</Label>
-                    <Input value={dv} readOnly placeholder="Se calcula automáticamente" />
+                    <Label>NIT</Label>
+                    <FormField
+                      control={fiscalValidationForm.control}
+                      name="nit"
+                      rules={{
+                        validate: (value) => {
+                          const validation = validateNitBasic(String(value || ""));
+                          return validation.isValid
+                            ? true
+                            : validation.error || "NIT inválido";
+                        },
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <Hash className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                value={nit}
+                                onChange={(e) => {
+                                  const clean = sanitizeDigits(e.target.value);
+                                  setNit(clean);
+                                  field.onChange(clean);
+                                }}
+                                placeholder="Ingresa el NIT"
+                              />
+                            </InputGroup>
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
                   </div>
-                )}
-              </div>
-            </div>
+                  {isNit && (
+                    <div className="space-y-2">
+                      <Label>Dígito de verificación (DV)</Label>
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <Hash className="size-4" />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          value={dv}
+                          readOnly
+                          placeholder="Calculado automáticamente"
+                        />
+                      </InputGroup>
+                    </div>
+                  )}
+                </div>
+              </section>
 
-            <div className="rounded-md border p-3 space-y-3">
-              <Text variant="caption">Contacto fiscal</Text>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <section className="space-y-3 pt-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Email fiscal</Label>
+                    <FormField
+                      control={fiscalValidationForm.control}
+                      name="billingEmail"
+                      rules={{
+                        validate: (value) => {
+                          const email = String(value || "").trim();
+                          if (!email) return "El email fiscal es obligatorio";
+                          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                            return "Email fiscal inválido";
+                          }
+                          return true;
+                        },
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <Mail className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                value={billingEmail}
+                                onChange={(e) => {
+                                  setBillingEmail(e.target.value);
+                                  field.onChange(e.target.value);
+                                }}
+                                placeholder="Ingresa el email fiscal"
+                                type="email"
+                              />
+                            </InputGroup>
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Teléfono fiscal</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <Phone className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={billingPhone}
+                        onChange={(e) => setBillingPhone(e.target.value)}
+                        placeholder="Ingresa el teléfono fiscal"
+                      />
+                    </InputGroup>
+                  </div>
+                </div>
                 <div className="space-y-2">
-                  <Label>Email fiscal</Label>
-                  <Input
-                    value={billingEmail}
-                    onChange={(e) => setBillingEmail(e.target.value)}
-                    placeholder="facturacion@empresa.com"
+                  <Label>Dirección fiscal</Label>
+                  <FormField
+                    control={fiscalValidationForm.control}
+                    name="fiscalAddress"
+                    rules={{
+                      validate: (value) =>
+                        String(value || "").trim().length > 0 ||
+                        "La dirección fiscal es obligatoria",
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <InputGroup>
+                            <InputGroupAddon>
+                              <MapPin className="size-4" />
+                            </InputGroupAddon>
+                            <InputGroupInput
+                              value={fiscalAddress}
+                              onChange={(e) => {
+                                setFiscalAddress(e.target.value);
+                                field.onChange(e.target.value);
+                              }}
+                              placeholder="Ingresa la dirección fiscal"
+                            />
+                          </InputGroup>
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Teléfono fiscal</Label>
-                  <Input
-                    value={billingPhone}
-                    onChange={(e) => setBillingPhone(e.target.value)}
-                    placeholder="3001234567"
+                  <Label>Municipio</Label>
+                  <FormField
+                    control={fiscalValidationForm.control}
+                    name="municipalityId"
+                    rules={{
+                      validate: (value) =>
+                        String(value || "").trim().length > 0 ||
+                        "Selecciona un municipio fiscal",
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <MunicipalitySearchSelect
+                            value={municipalityId}
+                            search={municipalityQuery}
+                            selectedLabel={selectedMunicipalityLabel}
+                            options={municipalitiesQuery.data ?? []}
+                            isLoading={municipalitiesQuery.isFetching}
+                            onSearchChange={setMunicipalityQuery}
+                            onValueChange={(id, label) => {
+                              setMunicipalityId(id);
+                              setMunicipalityQuery(label);
+                              field.onChange(id);
+                            }}
+                            onClear={() => {
+                              setMunicipalityId("");
+                              setMunicipalityQuery("");
+                              field.onChange("");
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
                   />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Dirección fiscal</Label>
-                <Input
-                  value={fiscalAddress}
-                  onChange={(e) => setFiscalAddress(e.target.value)}
-                  placeholder="Calle 123 #45-67, Bogotá"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Municipio</Label>
-                <div className="rounded-md border px-3 py-2 text-sm">
-                  {municipalityId
-                    ? `Seleccionado: ${municipalityQuery || `ID ${municipalityId}`}`
-                    : "Sin municipio seleccionado"}
-                </div>
-                <Input
-                  value={municipalityQuery}
-                  onChange={(e) => setMunicipalityQuery(e.target.value)}
-                  placeholder="Buscar municipio"
-                />
-                {municipalitiesQuery.data && municipalitiesQuery.data.length > 0 && (
-                  <div className="max-h-28 overflow-auto rounded-md border">
-                    {municipalitiesQuery.data.slice(0, 8).map((municipality) => (
-                      <button
-                        key={municipality.id}
-                        type="button"
-                        className="w-full px-2 py-1.5 text-left text-xs hover:bg-muted"
-                        onClick={() => {
-                          setMunicipalityId(String(municipality.id));
-                          setMunicipalityQuery(
-                            `${municipality.name}${
-                              municipality.department
-                                ? ` - ${municipality.department}`
-                                : ""
-                            }`,
-                          );
-                        }}
-                      >
-                        {municipality.name}
-                        {municipality.department
-                          ? ` - ${municipality.department}`
-                          : ""}{" "}
-                        ({municipality.id})
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+              </section>
+            </Form>
 
-            <div className="rounded-md border p-3 space-y-3">
-              <Text variant="caption">Tipo de contribuyente</Text>
+            <section className="space-y-3 pt-2">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Tipo de contribuyente</Label>
@@ -753,7 +988,7 @@ export default function Page() {
                   </Select>
                 </div>
               </div>
-            </div>
+            </section>
 
             <div className="flex justify-end">
               <Button
