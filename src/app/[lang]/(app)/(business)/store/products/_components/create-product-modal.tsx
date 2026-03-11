@@ -14,6 +14,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -31,7 +36,8 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { Barcode, Package2, Percent, Tag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -56,12 +62,15 @@ export default function ProductSheet({
   const [showPrice3, setShowPrice3] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
+  const skuManualOverrideRef = useRef(false);
   const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
   const { currentEmployee } = usePOSSession();
-  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
+  const productPermissions = getRolePermissionPolicy(
+    currentEmployee?.role,
+  ).products;
 
   const productSchema = z.object({
     name: z.string().min(2, t("create.messages.name_required")),
@@ -85,8 +94,8 @@ export default function ProductSheet({
       price: 0,
       price_2: undefined,
       price_3: undefined,
-      sku: undefined,
-      barcode: undefined,
+      sku: "",
+      barcode: "",
       cost_price: 0,
       tax: 0,
       has_expiration: false,
@@ -160,6 +169,76 @@ export default function ProductSheet({
     setShowPrice3(false);
   }
 
+  function toSkuFromName(name: string) {
+    const normalized = String(name || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9\s]+/g, " ")
+      .trim();
+
+    if (!normalized) return "";
+
+    const parts = normalized.split(/\s+/).filter(Boolean);
+    const unitSet = new Set([
+      "ML",
+      "L",
+      "G",
+      "KG",
+      "MG",
+      "OZ",
+      "LB",
+      "UND",
+      "U",
+    ]);
+
+    let quantityToken =
+      parts.find((part) => /^\d+(ML|L|G|KG|MG|OZ|LB|UND|U)$/.test(part)) ?? "";
+
+    // Support split quantity tokens like: "250 ML"
+    if (!quantityToken) {
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (/^\d+$/.test(parts[i]) && unitSet.has(parts[i + 1])) {
+          quantityToken = `${parts[i]}${parts[i + 1]}`;
+          break;
+        }
+      }
+    }
+
+    const words = parts.filter((part, index) => {
+      if (/^\d+(ML|L|G|KG|MG|OZ|LB|UND|U)$/.test(part)) return false;
+      if (/^\d+$/.test(part) && unitSet.has(parts[index + 1] || ""))
+        return false;
+      if (unitSet.has(part) && /^\d+$/.test(parts[index - 1] || ""))
+        return false;
+      if (/^\d+$/.test(part)) return false;
+      return true;
+    });
+
+    let prefix = "";
+    if (words.length >= 2) {
+      prefix = words
+        .slice(0, 3)
+        .map((word) => word[0])
+        .join("");
+    } else if (words.length === 1) {
+      prefix = words[0].slice(0, 2);
+    } else {
+      prefix = parts[0].slice(0, 2);
+    }
+
+    const rawSku = quantityToken ? `${prefix}-${quantityToken}` : prefix;
+    return normalizeSkuInput(rawSku);
+  }
+
+  function normalizeSkuInput(value: string) {
+    return String(value || "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]+/g, "")
+      .replace(/-+/g, "-")
+      .slice(0, 24);
+  }
+
   async function onSubmit(values: ProductFormValues) {
     if (!productPermissions.create) {
       toast.error("No tienes permisos para crear productos");
@@ -168,9 +247,15 @@ export default function ProductSheet({
     setLoading(true);
     onClose();
 
+    const normalizedSku = normalizeSkuInput(String(values.sku || ""));
+    const fallbackSku = toSkuFromName(values.name);
+    const finalSku =
+      normalizedSku || fallbackSku || `SKU-${Date.now().toString().slice(-6)}`;
+
     const result = await createProduct(
       {
         ...values,
+        sku: finalSku || undefined,
         employee_id: currentEmployee?.id,
       },
       imageFile,
@@ -180,6 +265,7 @@ export default function ProductSheet({
       setImageFile(null);
       setImagePreview(null);
       form.reset();
+      skuManualOverrideRef.current = false;
       toast.success(t("create.messages.success"));
     } else {
       toast.error(t("create.messages.unexpected"));
@@ -252,10 +338,32 @@ export default function ProductSheet({
                       <FormItem>
                         <FormLabel>{t("create.fields.name")}</FormLabel>
                         <FormControl>
-                          <Input
-                            placeholder={t("create.placeholders.name")}
-                            {...field}
-                          />
+                          <InputGroup>
+                            <InputGroupAddon>
+                              <Package2 className="size-4" />
+                            </InputGroupAddon>
+                            <InputGroupInput
+                              placeholder="Nombre"
+                              value={field.value ?? ""}
+                              autoCapitalize="off"
+                              onChange={(e) => {
+                                const nextName = e.target.value;
+                                field.onChange(nextName);
+                                if (!skuManualOverrideRef.current) {
+                                  form.setValue(
+                                    "sku",
+                                    toSkuFromName(nextName),
+                                    {
+                                      shouldDirty: true,
+                                    },
+                                  );
+                                }
+                              }}
+                              onBlur={field.onBlur}
+                              name={field.name}
+                              ref={field.ref}
+                            />
+                          </InputGroup>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -265,31 +373,55 @@ export default function ProductSheet({
                   <div className="grid grid-cols-2 gap-3">
                     <FormField
                       control={form.control}
-                      name="sku"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("create.fields.sku")}</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder={t("create.placeholders.sku")}
-                              {...field}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
                       name="barcode"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t("create.fields.barcode")}</FormLabel>
                           <FormControl>
-                            <Input
-                              placeholder={t("create.placeholders.barcode")}
-                              {...field}
-                            />
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <Barcode className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                placeholder="Código de barras"
+                                value={field.value ?? ""}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                name={field.name}
+                                ref={field.ref}
+                              />
+                            </InputGroup>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="sku"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("create.fields.sku")}</FormLabel>
+                          <FormControl>
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <Tag className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                placeholder="SKU"
+                                value={field.value ?? ""}
+                                onChange={(e) => {
+                                  const nextSku = normalizeSkuInput(
+                                    e.target.value,
+                                  );
+                                  skuManualOverrideRef.current =
+                                    nextSku.trim().length > 0;
+                                  field.onChange(nextSku);
+                                }}
+                                onBlur={field.onBlur}
+                                name={field.name}
+                                ref={field.ref}
+                              />
+                            </InputGroup>
                           </FormControl>
                         </FormItem>
                       )}
@@ -407,24 +539,24 @@ export default function ProductSheet({
 
                   {/* Cost & Tax */}
                   <div className="grid grid-cols-2 gap-3">
-                  {productPermissions.viewCost && (
-                    <FormField
-                      control={form.control}
-                      name="cost_price"
-                      render={({ field }) => (
-                        <CurrencyField
-                          label={t("create.fields.cost")}
-                          value={
-                            typeof field.value === "number"
-                              ? field.value
-                              : null
-                          }
-                          config={countryConfig}
-                          onChange={field.onChange}
-                        />
-                      )}
-                    />
-                  )}
+                    {productPermissions.viewCost && (
+                      <FormField
+                        control={form.control}
+                        name="cost_price"
+                        render={({ field }) => (
+                          <CurrencyField
+                            label={t("create.fields.cost")}
+                            value={
+                              typeof field.value === "number"
+                                ? field.value
+                                : null
+                            }
+                            config={countryConfig}
+                            onChange={field.onChange}
+                          />
+                        )}
+                      />
+                    )}
 
                     <FormField
                       control={form.control}
@@ -433,15 +565,22 @@ export default function ProductSheet({
                         <FormItem>
                           <FormLabel>{t("create.fields.tax")}</FormLabel>
                           <FormControl>
-                            <Input
-                              type="text"
-                              inputMode="decimal"
-                              placeholder="0"
-                              value={field.value}
-                              onChange={(e) =>
-                                field.onChange(parseMoneyInput(e.target.value))
-                              }
-                            />
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <Percent className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="Impuesto"
+                                value={field.value ?? ""}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    parseMoneyInput(e.target.value),
+                                  )
+                                }
+                              />
+                            </InputGroup>
                           </FormControl>
                         </FormItem>
                       )}

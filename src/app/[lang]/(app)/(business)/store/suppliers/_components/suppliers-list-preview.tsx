@@ -19,6 +19,17 @@ type SupplierPreview = {
 
 const suppliers: SupplierPreview[] = [
   {
+    id: "sup-6",
+    name: "Caribe Snacks Supply",
+    contact_name: "Ana Beltrán",
+    phone: "+58 424 771 9032",
+    email: "comercial@caribesnacks.ve",
+    category: "Snacks",
+    city: "Caracas, Venezuela",
+    payment_term: "30 días",
+    status: "active",
+  },
+  {
     id: "sup-1",
     name: "Distribuidora Central",
     contact_name: "Luis Carvajal",
@@ -27,6 +38,17 @@ const suppliers: SupplierPreview[] = [
     category: "Bebidas",
     city: "Bogotá, Colombia",
     payment_term: "15 días",
+    status: "active",
+  },
+  {
+    id: "sup-3",
+    name: "Nova Packaging Americas",
+    contact_name: "Daniel Forero",
+    phone: "+1 305 992 7701",
+    email: "contacto@novapack.us",
+    category: "Empaques",
+    city: "Miami, Estados Unidos",
+    payment_term: "Contado",
     status: "active",
   },
   {
@@ -40,17 +62,7 @@ const suppliers: SupplierPreview[] = [
     payment_term: "30 días",
     status: "active",
   },
-  {
-    id: "sup-3",
-    name: "Nova Packaging Americas",
-    contact_name: "Daniel Forero",
-    phone: "+1 305 992 7701",
-    email: "contacto@novapack.us",
-    category: "Empaques",
-    city: "Miami, Estados Unidos",
-    payment_term: "Contado",
-    status: "inactive",
-  },
+
   {
     id: "sup-4",
     name: "Andes Cold Chain",
@@ -71,17 +83,6 @@ const suppliers: SupplierPreview[] = [
     category: "Insumos",
     city: "Buenos Aires, Argentina",
     payment_term: "45 días",
-    status: "active",
-  },
-  {
-    id: "sup-6",
-    name: "Caribe Snacks Supply",
-    contact_name: "Ana Beltrán",
-    phone: "+58 424 771 9032",
-    email: "comercial@caribesnacks.ve",
-    category: "Snacks",
-    city: "Caracas, Venezuela",
-    payment_term: "30 días",
     status: "active",
   },
 ];
