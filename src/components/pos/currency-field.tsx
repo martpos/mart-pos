@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { POSCountryConfig } from "@/lib/geo/country-config";
+import { cn } from "@/lib/utils";
 import { NumericFormat } from "react-number-format";
 
 type CurrencyFieldProps = {
@@ -16,6 +17,8 @@ type CurrencyFieldProps = {
   config: POSCountryConfig;
   onChange: (v: number | null) => void;
   hasForm?: boolean;
+  className?: string;
+  placeholder?: string;
 };
 
 export function CurrencyField({
@@ -24,6 +27,8 @@ export function CurrencyField({
   config,
   onChange,
   hasForm = true,
+  className,
+  placeholder = "0",
 }: CurrencyFieldProps) {
   return hasForm ? (
     <FormItem>
@@ -42,8 +47,8 @@ export function CurrencyField({
             allowNegative={false}
             fixedDecimalScale={false}
             customInput={Input}
-            className="pl-7"
-            placeholder="0"
+            className={cn("pl-7 shadow-none", className)}
+            placeholder={placeholder}
             onValueChange={(values) => {
               onChange(values.floatValue ?? null);
             }}
@@ -66,8 +71,8 @@ export function CurrencyField({
         allowNegative={false}
         fixedDecimalScale={false}
         customInput={Input}
-        className="pl-7"
-        placeholder="0"
+        className={cn("pl-7 shadow-none", className)}
+        placeholder={placeholder}
         onValueChange={(values) => {
           onChange(values.floatValue ?? null);
         }}

@@ -22,6 +22,8 @@ import {
   IconPrinter,
   IconFileInvoice,
   IconFileTypePdf,
+  IconMail,
+  IconArrowsLeftRight,
   IconArrowBackUp,
   IconSearch,
   IconUserPlus,
@@ -33,8 +35,10 @@ import {
   DialogContent,
   DialogFooter,
   DialogHeader,
+  DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { sendInvoiceByEmailAction } from "@/actions/fiscal/send-invoice-email";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@/hooks/pos/use-pos-sales";
 import { useStore } from "@/hooks/pos/use-stores";
@@ -106,6 +110,12 @@ export function SidebarRight({
   canSell?: boolean;
   onSaleComplete?: () => void;
 }) {
+  const formatSalePaymentMethod = (value: "cash" | "card" | "transfer") => {
+    if (value === "cash") return "Efectivo";
+    if (value === "transfer") return "Transferencia";
+    return "Tarjeta";
+  };
+
   const paymentId = useId();
   const receiptId = useId();
   const knownCartIdsRef = useRef<Set<string>>(new Set());
@@ -177,6 +187,12 @@ export function SidebarRight({
   const [activeTab, setActiveTab] = useState("checkout");
   const [openCustomerSheet, setOpenCustomerSheet] = useState(false);
   const [openCashModal, setOpenCashModal] = useState(false);
+  const [receiptUiType, setReceiptUiType] = useState<
+    "ticket" | "pdf" | "email"
+  >("ticket");
+  const [paymentUiMethod, setPaymentUiMethod] = useState<
+    "cash" | "card" | "transfer"
+  >("cash");
   const [customerSearch, setCustomerSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
@@ -216,14 +232,18 @@ export function SidebarRight({
   const overstocked = (item: (typeof cartItems)[number]) =>
     item.quantity > item.on_hand;
 
-  const cartItems = selectedRegister ? getItems(selectedRegister.id) : [];
+  const selectedRegisterId = selectedRegister?.id;
+  const cartItems = useMemo(
+    () => (selectedRegisterId ? getItems(selectedRegisterId) : []),
+    [getItems, selectedRegisterId],
+  );
   const subtotalValue = selectedRegister ? subtotal(selectedRegister.id) : 0;
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const storeCountry = (activeStore as any)?.country ?? "US";
   const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
-  const lang = useCurrentLocale(i18nConfig);
+  const lang = useCurrentLocale(i18nConfig) ?? "es";
   const resolvedSessionId =
     activeStore && selectedRegister
       ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
@@ -246,11 +266,11 @@ export function SidebarRight({
   });
   const hasFiscalCompanyProfile = Boolean(
     fiscalProfileQuery.data?.exists === true &&
-      String(fiscalProfileQuery.data?.legal_name || "").trim() &&
-      String(fiscalProfileQuery.data?.nit || "").trim() &&
-      String(fiscalProfileQuery.data?.email || "").trim() &&
-      String(fiscalProfileQuery.data?.address || "").trim() &&
-      fiscalProfileQuery.data?.municipality_id,
+    String(fiscalProfileQuery.data?.legal_name || "").trim() &&
+    String(fiscalProfileQuery.data?.nit || "").trim() &&
+    String(fiscalProfileQuery.data?.email || "").trim() &&
+    String(fiscalProfileQuery.data?.address || "").trim() &&
+    fiscalProfileQuery.data?.municipality_id,
   );
   const isCashClosed = cashStatus === "closed";
   const customerPermissions = getRolePermissionPolicy(
@@ -336,7 +356,35 @@ export function SidebarRight({
     if (!hasFiscalCompanyProfile && issueElectronicInvoice) {
       setIssueElectronicInvoice(false);
     }
-  }, [hasFiscalCompanyProfile, issueElectronicInvoice, setIssueElectronicInvoice]);
+  }, [
+    hasFiscalCompanyProfile,
+    issueElectronicInvoice,
+    setIssueElectronicInvoice,
+  ]);
+
+  useEffect(() => {
+    if (!selectedCustomer && issueElectronicInvoice) {
+      setIssueElectronicInvoice(false);
+    }
+  }, [selectedCustomer, issueElectronicInvoice, setIssueElectronicInvoice]);
+
+  useEffect(() => {
+    if (method === "cash") {
+      setPaymentUiMethod("cash");
+      return;
+    }
+    setPaymentUiMethod((prev) => (prev === "cash" ? "card" : prev));
+  }, [method]);
+
+  useEffect(() => {
+    setReceiptUiType((prev) => (prev === "email" ? "email" : receiptType));
+  }, [receiptType]);
+
+  useEffect(() => {
+    if (!selectedCustomer?.email && receiptUiType === "email") {
+      setReceiptUiType(receiptType);
+    }
+  }, [selectedCustomer?.email, receiptType, receiptUiType]);
 
   const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
@@ -385,7 +433,12 @@ export function SidebarRight({
       toast.error("Debes abrir la caja para cobrar");
       return;
     }
-    if (method === "cash" && received !== null && received < totalValue) {
+    if (method === "cash" && received === null) {
+      toast.error("Ingresa el monto recibido");
+      return;
+    }
+    const receivedValue = received ?? 0;
+    if (method === "cash" && receivedValue < totalValue) {
       toast.error("Monto insuficiente");
       return;
     }
@@ -463,6 +516,37 @@ export function SidebarRight({
     setReceived(null);
     setSelectedCustomer(null);
     resetUndo(selectedRegister.id);
+
+    if (receiptUiType === "email" && selectedCustomer?.email) {
+      const customerEmail = selectedCustomer.email;
+      const customerName = selectedCustomer.full_name;
+      const paymentMethodLabel = formatSalePaymentMethod(paymentUiMethod);
+      void (async () => {
+        try {
+          await sendInvoiceByEmailAction({
+            storeId: activeStore.id,
+            lang,
+            toEmail: customerEmail,
+            documentId: String(invoiceId),
+            customerName,
+            saleNumber: invoiceId,
+            totalAmount: totalValue,
+            issuedAt: saleDate,
+            paymentMethod: paymentMethodLabel,
+            itemsQuantity: totalItems,
+            subtotal: subtotalValue,
+            taxAmount: taxValue,
+            discountAmount: 0,
+            employeeName: currentEmployee?.full_name || null,
+            cashRegisterName: selectedRegister.name || null,
+          });
+          toast.success("Factura enviada por correo");
+        } catch (error: any) {
+          toast.error(error?.message || "No se pudo enviar el correo");
+        }
+      })();
+    }
+
     // Sync in background
     syncSale(sale.id);
     syncPending(selectedRegister.id);
@@ -515,6 +599,16 @@ export function SidebarRight({
     setPinValue("");
     await refetchSales();
   };
+
+  const paymentOptions: Array<{
+    value: "cash" | "card" | "transfer";
+    label: string;
+    icon: typeof IconCash;
+  }> = [
+    { value: "cash", label: "Efectivo", icon: IconCash },
+    { value: "card", label: "Tarjeta", icon: IconCreditCard },
+    { value: "transfer", label: "Transferencia", icon: IconArrowsLeftRight },
+  ];
 
   return (
     <Sidebar
@@ -1526,207 +1620,193 @@ export function SidebarRight({
       </Dialog>
 
       <Dialog open={openSaleModal} onOpenChange={setOpenSaleModal}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
+        <DialogContent className="max-w-md p-0">
+          <DialogHeader className="px-4 pt-4">
             <DialogTitle>Confirmar venta</DialogTitle>
+            <DialogDescription>
+              Revisa el comprobante, método de pago y total antes de finalizar.
+            </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="rounded-lg border border-dashed bg-muted/10 p-3">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Resumen
-              </div>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Total</span>
-                <strong className="text-lg font-semibold">
-                  {currencySymbol}
-                  {totalValue.toLocaleString()}
-                </strong>
-              </div>
-              {method === "cash" && (
-                <div className="mt-2 flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Cambio</span>
-                  <span className="font-medium">
-                    {currencySymbol}
-                    {Math.max(0, (received ?? 0) - totalValue).toLocaleString()}
-                  </span>
-                </div>
-              )}
-            </div>
-
+          <div className="space-y-4 px-4 pb-2">
             <div className="space-y-2">
-              <Select
-                value={receiptType}
-                onValueChange={(value) =>
-                  setReceiptType(value as "ticket" | "pdf")
-                }
-              >
-                <SelectTrigger
-                  id={receiptId}
-                  className="[&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span_svg]:shrink-0 [&>span_svg]:text-muted-foreground/80"
+              <div className="space-y-2">
+                <Text variant="muted" className="text-muted-foreground">
+                  Comprobante
+                </Text>
+                <Select
+                  value={receiptUiType}
+                  onValueChange={(value) => {
+                    if (value === "email") {
+                      if (!selectedCustomer?.email) {
+                        toast.error("Selecciona un cliente con email");
+                        return;
+                      }
+                      setReceiptUiType("email");
+                      setReceiptType("pdf");
+                      toast.success(
+                        `Se enviará al correo ${maskEmail(selectedCustomer.email)}`,
+                      );
+                      return;
+                    }
+                    setReceiptUiType(value as "ticket" | "pdf");
+                    setReceiptType(value as "ticket" | "pdf");
+                  }}
                 >
-                  <SelectValue placeholder="Formato de recibo" />
-                </SelectTrigger>
-                <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span>svg]:text-muted-foreground/80 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
-                  <SelectItem value="ticket">
-                    <IconPrinter aria-hidden="true" size={16} />
-                    <span className="truncate">Ticket</span>
-                  </SelectItem>
-                  <SelectItem value="pdf">
-                    <IconFileTypePdf aria-hidden="true" size={16} />
-                    <span className="truncate">PDF</span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="rounded-lg border border-dashed bg-muted/10 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <IconFileInvoice className="size-4" />
-                    Factura electrónica
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    Feature opcional para clientes que la requieran.
-                  </div>
-                </div>
-                <Switch
-                  checked={issueElectronicInvoice}
-                  disabled={!hasFiscalCompanyProfile}
-                  onCheckedChange={setIssueElectronicInvoice}
-                />
+                  <SelectTrigger
+                    id={receiptId}
+                    className="h-10! w-full cursor-pointer [&>span]:flex [&>span]:items-center [&>span]:gap-2"
+                  >
+                    <SelectValue placeholder="Selecciona formato" />
+                  </SelectTrigger>
+                  <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
+                    <SelectItem value="ticket">
+                      <IconPrinter aria-hidden="true" size={16} />
+                      <span className="truncate">Imprimir Recivo</span>
+                    </SelectItem>
+                    <SelectItem value="pdf">
+                      <IconFileTypePdf aria-hidden="true" size={16} />
+                      <span className="truncate">Descargar PDF</span>
+                    </SelectItem>
+                    <SelectItem
+                      value="email"
+                      disabled={!selectedCustomer?.email}
+                    >
+                      <IconMail aria-hidden="true" size={16} />
+                      <span className="truncate">
+                        Enviar al cliente por correo
+                      </span>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              {!hasFiscalCompanyProfile ? (
-                <div className="text-xs text-muted-foreground rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 space-y-1.5">
-                  <div>
-                    La tienda no tiene perfil fiscal configurado. Configúralo en
-                    Ajustes para habilitar factura electrónica.
+
+              <div className="space-y-2 rounded-md py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      Facturación electrónica
+                    </div>
+                    <Text variant="caption" className="text-muted-foreground">
+                      {!hasFiscalCompanyProfile
+                        ? "Completa los datos de la empresa para habilitar esta opción."
+                        : issueElectronicInvoice
+                          ? !selectedCustomer
+                            ? "Selecciona un cliente para emitirla."
+                            : !selectedCustomer.is_fiscal_complete
+                              ? "El cliente no tiene datos fiscales completos."
+                              : "Se enviará a validación DIAN al sincronizar la venta."
+                          : "Actívala solo si el cliente requiere factura DIAN."}
+                    </Text>
                   </div>
-                  <Button asChild size="sm" variant="link" className="h-auto px-0">
-                    <Link href={`/${lang}/store/settings`}>Ir a configurarlo</Link>
-                  </Button>
+                  <Switch
+                    checked={issueElectronicInvoice}
+                    disabled={!hasFiscalCompanyProfile || !selectedCustomer}
+                    onCheckedChange={setIssueElectronicInvoice}
+                  />
                 </div>
-              ) : issueElectronicInvoice ? (
-                <div className="text-xs text-muted-foreground rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5">
-                  {!selectedCustomer
-                    ? "Debes seleccionar un cliente."
-                    : !selectedCustomer.is_fiscal_complete
-                      ? "El cliente seleccionado no tiene perfil fiscal completo."
-                      : "Se enviará a validación después de sincronizar la venta."}
-                </div>
-              ) : null}
+              </div>
             </div>
 
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">
+              <Text variant="muted" className="text-muted-foreground">
                 Método de pago
-              </div>
+              </Text>
               <RadioGroup
-                className="grid grid-cols-2 gap-2"
-                value={method}
-                onValueChange={(value) => setMethod(value as "cash" | "card")}
+                className="grid grid-cols-3 gap-2"
+                value={paymentUiMethod}
+                onValueChange={(value) => {
+                  const nextValue = value as "cash" | "card" | "transfer";
+                  setPaymentUiMethod(nextValue);
+                  setMethod(nextValue === "cash" ? "cash" : "card");
+                }}
               >
-                <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 py-3 text-center outline-none transition-[color,box-shadow] has-data-[state=checked]:border-primary/50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
-                  <RadioGroupItem
-                    className="sr-only"
-                    id={`${paymentId}-cash`}
-                    value="cash"
-                  />
-                  <IconCash
-                    aria-hidden="true"
-                    className="opacity-60"
-                    size={18}
-                  />
-                  <label
-                    className="cursor-pointer text-foreground text-xs leading-none after:absolute after:inset-0"
-                    htmlFor={`${paymentId}-cash`}
-                  >
-                    Efectivo
-                  </label>
-                </div>
-                <div className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border border-input px-2 py-3 text-center outline-none transition-[color,box-shadow] has-data-[state=checked]:border-primary/50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
-                  <RadioGroupItem
-                    className="sr-only"
-                    id={`${paymentId}-card`}
-                    value="card"
-                  />
-                  <IconCreditCard
-                    aria-hidden="true"
-                    className="opacity-60"
-                    size={18}
-                  />
-                  <label
-                    className="cursor-pointer text-foreground text-xs leading-none after:absolute after:inset-0"
-                    htmlFor={`${paymentId}-card`}
-                  >
-                    Tarjeta
-                  </label>
-                </div>
+                {paymentOptions.map((option) => {
+                  const Icon = option.icon;
+                  const optionId = `${paymentId}-${option.value}`;
+                  return (
+                    <div
+                      key={option.value}
+                      className="relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-2 py-2.5 text-sm outline-none transition-colors hover:bg-muted/20 has-data-[state=checked]:bg-muted has-data-[state=checked]:text-primary"
+                    >
+                      <RadioGroupItem
+                        className="sr-only"
+                        id={optionId}
+                        value={option.value}
+                      />
+                      <Icon
+                        aria-hidden="true"
+                        className="opacity-70"
+                        size={16}
+                      />
+                      <label
+                        className="cursor-pointer after:absolute after:inset-0"
+                        htmlFor={optionId}
+                      >
+                        {option.label}
+                      </label>
+                    </div>
+                  );
+                })}
               </RadioGroup>
             </div>
 
             {method === "cash" && (
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
-                  Monto recibido
-                </div>
                 <CurrencyField
                   label="Monto recibido"
                   value={received}
                   config={POS_COUNTRY_CONFIG[storeCountry]}
                   onChange={setReceived}
                   hasForm={false}
+                  className="h-10"
+                  placeholder="Ingresa el monto recibido"
                 />
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {totalValue > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setReceived(totalValue)}
-                    >
-                      Exacto
-                    </Button>
-                  )}
-                  {[
-                    Math.ceil(totalValue),
-                    Math.ceil(totalValue / 5) * 5,
-                    Math.ceil(totalValue / 10) * 10,
-                    Math.ceil(totalValue / 20) * 20,
-                    Math.ceil(totalValue / 50) * 50,
-                    Math.ceil(totalValue / 100) * 100,
-                  ]
-                    .filter((v, i, arr) => v > 0 && arr.indexOf(v) === i)
-                    .slice(0, 3)
-                    .map((suggested) => (
-                      <Button
-                        key={suggested}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="justify-center"
-                        onClick={() => setReceived(suggested)}
-                      >
-                        {currencySymbol}
-                        {suggested.toLocaleString()}
-                      </Button>
-                    ))}
-                </div>
-                <div className="min-h-4 text-xs text-muted-foreground">
-                  {received !== null && received < totalValue
-                    ? "Monto insuficiente"
-                    : "\u00A0"}
-                </div>
+                {received !== null && received < totalValue && (
+                  <div className="text-xs text-muted-foreground">
+                    Monto insuficiente
+                  </div>
+                )}
               </div>
             )}
+
+            <div className="space-y-1.5 pb-1">
+              <div className="space-y-1 rounded-md bg-muted p-2">
+                {selectedCustomer && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Cliente</span>
+                    <span>{selectedCustomer.full_name}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Total</span>
+                  <span className="font-medium">
+                    {currencySymbol}
+                    {totalValue.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Cambio</span>
+                  <span>
+                    {currencySymbol}
+                    {Math.max(0, (received ?? 0) - totalValue).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <DialogFooter className="pt-4">
-            <Button variant="outline" onClick={() => setOpenSaleModal(false)}>
+          <DialogFooter className="grid w-full grid-cols-2 px-4 pb-4 pt-2">
+            <Button
+              variant="ghost"
+              size={"lg"}
+              className="cursor-pointer"
+              onClick={() => setOpenSaleModal(false)}
+            >
               Cancelar
             </Button>
             <Button
+              size={"lg"}
               onClick={handleConfirmSale}
               disabled={
                 !selectedRegister ||
@@ -1735,10 +1815,12 @@ export function SidebarRight({
                   (!selectedCustomer ||
                     !selectedCustomer.is_fiscal_complete)) ||
                 (method === "cash" &&
-                  received !== null &&
-                  received < totalValue)
+                  (received === null || received < totalValue))
               }
-              className="bg-green-600 hover:bg-green-700"
+              className={cn(
+                "cursor-pointer bg-green-600 text-white hover:bg-green-700",
+                "disabled:bg-muted disabled:text-muted-foreground",
+              )}
             >
               Confirmar venta
             </Button>

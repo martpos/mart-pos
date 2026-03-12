@@ -1,0 +1,9 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/fiscal-retry",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}
+

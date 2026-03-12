@@ -146,7 +146,7 @@ export function POSLockOverlay({
     <AnimatePresence initial={false}>
       {shouldShow && (
         <motion.div
-          className="fixed inset-0 select-none z-[120] flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          className="fixed inset-0 select-none z-120 flex items-center justify-center bg-background/80 backdrop-blur-sm"
           onMouseDown={() => {
             if (isDesktop) inputRef.current?.focus();
           }}

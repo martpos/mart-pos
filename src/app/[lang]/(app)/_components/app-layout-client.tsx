@@ -11,8 +11,9 @@ import { useStore, type StoreData } from "@/hooks/pos/use-stores";
 import { StoresHydrator } from "@/components/pos/stores-hydrator";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
 import { BillingUsageBootstrap } from "@/components/billing/billing-usage-bootstrap";
+import { QueryProvider } from "@/providers/query-provider";
 
-export default function AppLayoutClient({
+function AppLayoutClientContent({
   children,
   currentEmployee,
   activeStore,
@@ -47,5 +48,17 @@ export default function AppLayoutClient({
       </POSRoleGuard>
       <POSLockOverlay currentEmployee={currentEmployee} />
     </FocusModeProvider>
+  );
+}
+
+export default function AppLayoutClient(props: {
+  children: React.ReactNode;
+  currentEmployee?: POSSessionEmployee | null;
+  activeStore?: StoreData | null;
+}) {
+  return (
+    <QueryProvider>
+      <AppLayoutClientContent {...props} />
+    </QueryProvider>
   );
 }
