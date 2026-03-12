@@ -1,0 +1,59 @@
+{
+  "comingSoon": {
+    "title": "Gestion des fournisseurs",
+    "description": "Centralisez et contrôlez les informations de vos fournisseurs pour optimiser les achats, les paiements et les relations commerciales.",
+    "features": {
+      "management": {
+        "title": "Enregistrement et administration des fournisseurs",
+        "description": "Profil de contact complet, statut et conditions."
+      },
+      "history": {
+        "title": "Historique des achats et des commandes",
+        "description": "Suivi des commandes par fournisseur et fréquence."
+      },
+      "payments": {
+        "title": "Contrôle des paiements et soldes en attente",
+        "description": "Visibilité sur les comptes à payer et les échéances."
+      }
+    }
+  },
+  "preview": {
+    "columns": {
+      "contact": "Contact",
+      "phone": "Téléphone",
+      "category": "Catégorie"
+    },
+    "status": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "details": {
+      "id": "ID",
+      "supplier": "Fournisseur",
+      "city": "Ville",
+      "paymentTerm": "Condition",
+      "phone": "Téléphone",
+      "email": "E-mail"
+    },
+    "paymentTerm": {
+      "cash": "Comptant",
+      "days": "{{count}} jours"
+    },
+    "categories": {
+      "snacks": "Snacks",
+      "beverages": "Boissons",
+      "packaging": "Emballages",
+      "bakery": "Boulangerie",
+      "frozen": "Surgelés",
+      "supplies": "Fournitures"
+    },
+    "cities": {
+      "caracas": "Caracas, Venezuela",
+      "bogota": "Bogota, Colombie",
+      "miami": "Miami, États-Unis",
+      "mexicoCity": "Mexico, Mexique",
+      "lima": "Lima, Pérou",
+      "buenosAires": "Buenos Aires, Argentine"
+    }
+  }
+}

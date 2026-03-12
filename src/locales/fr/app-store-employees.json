@@ -1,0 +1,132 @@
+{
+  "roles": {
+    "owner": "Propriétaire",
+    "admin": "Admin",
+    "cashier": "Caissier"
+  },
+  "status": {
+    "pending": "En attente",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "fired": "Licencié",
+    "pendingActivation": "Activation en attente",
+    "current": "Actuel"
+  },
+  "labels": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "permissions": {
+    "viewDenied": "Votre rôle n'a pas la permission de voir les employés."
+  },
+  "posLock": {
+    "title": "Verrou POS",
+    "enabled": "Le POS est protégé par PIN.",
+    "disabled": "Protégez l'accès au POS en exigeant un PIN pour identifier qui utilise la caisse. Il s'active automatiquement lorsqu'il y a 2 employés actifs ou plus. Avec 1 employé actif, il reste désactivé."
+  },
+  "columns": {
+    "role": "Rôle",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "access": "Accès",
+    "employmentStatus": "Statut professionnel",
+    "secondPhone": "Second tél.",
+    "requiresPin": "PIN requis",
+    "internalId": "ID interne",
+    "assignedPin": "PIN assigné",
+    "lastConnection": "Dernière connexion",
+    "entryDate": "Date d'entrée"
+  },
+  "actions": {
+    "editEmployee": "Modifier l'employé",
+    "resendInvitation": "Renvoyer l'invitation",
+    "deleteInvitation": "Supprimer l'invitation",
+    "changeRole": "Changer le rôle",
+    "changePin": "Changer le PIN",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "deactivating": "Désactivation...",
+    "deleting": "Suppression...",
+    "delete": "Supprimer",
+    "creating": "Création...",
+    "createEmployee": "Créer un employé"
+  },
+  "toasts": {
+    "employeeUpdated": "Employé mis à jour",
+    "roleUpdated": "Rôle mis à jour",
+    "employeeActivated": "Employé activé",
+    "employeeDeactivated": "Employé désactivé",
+    "invitationResent": "Invitation renvoyée",
+    "invitationResentDescription": "Un nouveau lien a été envoyé à {{email}}",
+    "invitationDeleted": "Invitation supprimée",
+    "pinUpdated": "PIN mis à jour"
+  },
+  "errors": {
+    "noEditPermission": "Vous n'avez pas la permission de modifier des employés",
+    "currentEmployeeNotIdentified": "Impossible d'identifier l'employé actuel",
+    "nameRequired": "Le nom est requis",
+    "updateEmployeeFailed": "Impossible de mettre à jour l'employé",
+    "noChangeRolePermission": "Vous n'avez pas la permission de changer le rôle",
+    "updateRoleFailed": "Impossible de mettre à jour le rôle",
+    "noTogglePermission": "Vous n'avez pas la permission d'activer ou de désactiver des employés",
+    "updateStatusFailed": "Impossible de mettre à jour le statut",
+    "resendFailed": "Impossible de renvoyer",
+    "tryAgain": "Réessayez.",
+    "noDeleteInvitationPermission": "Vous n'avez pas la permission de supprimer des invitations",
+    "deleteInvitationFailed": "Impossible de supprimer l'invitation",
+    "noChangePinPermission": "Vous n'avez pas la permission de changer le PIN",
+    "pinMustBe6Digits": "Le PIN doit contenir 6 chiffres",
+    "pinPrefixGenerationFailed": "Impossible de générer le préfixe du PIN",
+    "changePinFailed": "Impossible de changer le PIN"
+  },
+  "dialogs": {
+    "edit": {
+      "title": "Modifier l'employé",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "secondPhone": "Deuxième téléphone",
+      "requiresPin": "PIN requis pour la caisse"
+    },
+    "role": {
+      "title": "Changer le rôle",
+      "label": "Rôle",
+      "placeholder": "Sélectionnez un rôle"
+    },
+    "deactivate": {
+      "title": "Désactiver l'employé",
+      "description": "Êtes-vous sûr de désactiver {{name}} ?"
+    },
+    "pin": {
+      "title": "Changer le PIN",
+      "description": "Nouveau PIN pour {{name}}",
+      "hint": "Les 2 premiers chiffres sont prédéfinis."
+    },
+    "deleteInvitation": {
+      "title": "Supprimer l'invitation en attente",
+      "description": "Supprimer l'invitation en attente de {{name}} ?",
+      "warning": "Cette action est irréversible."
+    }
+  },
+  "create": {
+    "title": "Nouvel employé",
+    "description": "Créez l'invitation et l'employé sera prêt à être activé.",
+    "fullName": "Nom complet",
+    "fullNamePlaceholder": "Ex. Laura Martin",
+    "email": "E-mail",
+    "emailPlaceholder": "email@magasin.com",
+    "role": "Rôle",
+    "rolePlaceholder": "Sélectionnez un rôle",
+    "pinLabel": "PIN (6 chiffres)",
+    "pinHintFirst": "Les 2 premiers chiffres sont assignés automatiquement.",
+    "pinHintLast": "Les 2 derniers chiffres sont assignés automatiquement.",
+    "limitReached": "Limite d'employés atteinte ({{used}} sur {{limit}}).",
+    "completeRequired": "Complétez les champs requis",
+    "employeeCreated": "Employé créé",
+    "invitationNotSent": "L'invitation n'a pas pu être envoyée. Vous pouvez réessayer depuis l'e-mail.",
+    "invitationSent": "L'invitation a été envoyée et restera en attente.",
+    "creationFailed": "Impossible de créer l'employé"
+  }
+}

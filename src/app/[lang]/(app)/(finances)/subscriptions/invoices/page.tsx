@@ -9,8 +9,10 @@ import { useEffect } from "react";
 import { CurrentPlanCard } from "../_components/current-plan-card";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { getStripeInvoicesAction } from "@/actions/billing-rpc";
+import { useTranslation } from "react-i18next";
 
 export default function InvoiceHistoryDemo() {
+  const { t } = useTranslation("app-subscriptions");
   const employeeId = useUserBusinessStatus((state) => state.employee_id);
   const isLoaded = useUserBusinessStatus((state) => state.isLoaded);
   const hasHydrated = useUserBusinessStatus((state) => state._hasHydrated);
@@ -42,10 +44,14 @@ export default function InvoiceHistoryDemo() {
         <div className="text-sm text-red-600 mb-4">
           {error instanceof Error
             ? error.message
-            : "No se pudieron cargar las facturas"}
+            : t("invoices.errors.loadFailed")}
         </div>
       ) : null}
-      <InvoiceHistory invoices={invoices} />
+      <InvoiceHistory
+        invoices={invoices}
+        title={t("invoices.history.title")}
+        description={t("invoices.history.description")}
+      />
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { closeCashSessionPOSAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useTranslation } from "react-i18next";
 
 export function CloseCashSessionModal({
   open,
@@ -38,6 +39,7 @@ export function CloseCashSessionModal({
   requirePin: boolean;
   onClosed: () => void;
 }) {
+  const { t } = useTranslation("app-sell");
   const [closingCash, setClosingCash] = useState("");
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
@@ -46,21 +48,21 @@ export function CloseCashSessionModal({
 
   const handleSubmit = async () => {
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("cashSession.errors.employeeNotFound"));
       return;
     }
 
     if (!sessionId) {
-      toast.error("No hay sesion activa para cerrar");
+      toast.error(t("cashSession.errors.noActiveSession"));
       return;
     }
     const value = Number(closingCash);
     if (!Number.isFinite(value) || value < 0) {
-      toast.error("El efectivo de cierre debe ser valido");
+      toast.error(t("cashSession.errors.invalidClosingCash"));
       return;
     }
     if (requirePin && pin.length < 4) {
-      toast.error("El PIN es obligatorio");
+      toast.error(t("cashSession.errors.pinRequired"));
       return;
     }
 
@@ -74,7 +76,7 @@ export function CloseCashSessionModal({
     setLoading(false);
 
     if (error) {
-      toast.error("No se pudo cerrar la caja");
+      toast.error(t("cashSession.errors.closeFailed"));
       return;
     }
 
@@ -91,9 +93,9 @@ export function CloseCashSessionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Cerrar caja</DialogTitle>
+          <DialogTitle>{t("cashSession.close.title")}</DialogTitle>
           <DialogDescription>
-            Ingresa el efectivo final para cerrar la caja.
+            {t("cashSession.close.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -102,14 +104,16 @@ export function CloseCashSessionModal({
             type="number"
             min={0}
             step="0.01"
-            placeholder="Efectivo de cierre"
+            placeholder={t("cashSession.close.placeholder")}
             value={closingCash}
             onChange={(e) => setClosingCash(e.target.value)}
           />
 
           {currentEmployee?.requieres_pin_cash_register && (
             <div>
-              <div className="text-sm text-muted-foreground mb-2">PIN</div>
+              <div className="text-sm text-muted-foreground mb-2">
+                {t("cashSession.pin")}
+              </div>
               <InputOTP maxLength={4} value={pin} onChange={setPin}>
                 <InputOTPGroup>
                   <InputOTPSlot index={0} />
@@ -124,14 +128,16 @@ export function CloseCashSessionModal({
 
         <DialogFooter className="pt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("actions.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={loading || !sessionId}
             className="bg-destructive text-destructive-foreground"
           >
-            {loading ? "Cerrando..." : "Cerrar caja"}
+            {loading
+              ? t("cashSession.close.loading")
+              : t("cashSession.close.action")}
           </Button>
         </DialogFooter>
       </DialogContent>

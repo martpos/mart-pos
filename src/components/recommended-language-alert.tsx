@@ -51,6 +51,12 @@ export function RecommendedLanguageAlert({
             "We detected your region uses English. Would you like to switch?",
           button_text: "Change language",
         },
+        pt: {
+          title: "Recomendação de idioma",
+          description:
+            "Detectamos que sua região usa Português. Deseja trocar o idioma?",
+          button_text: "Trocar idioma",
+        },
       };
 
       const msg = messages[recommendedLang] ?? messages["en"];

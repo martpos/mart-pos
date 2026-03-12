@@ -4,8 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBillingUsageQuery } from "@/hooks/use-billing-data";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 export function SubscriptionUsageContent() {
+  const { t } = useTranslation("app-subscriptions");
   const employeeId = useUserBusinessStatus((state) => state.employee_id);
   const isLoaded = useUserBusinessStatus((state) => state.isLoaded);
   const hasHydrated = useUserBusinessStatus((state) => state._hasHydrated);
@@ -34,7 +36,7 @@ export function SubscriptionUsageContent() {
     return (
       <Card>
         <CardContent className="py-6 text-sm text-muted-foreground">
-          {usageError?.message || "Unable to load usage data"}
+          {usageError?.message || t("usage.errors.loadFailed")}
         </CardContent>
       </Card>
     );
@@ -43,49 +45,49 @@ export function SubscriptionUsageContent() {
   const rows = [
     {
       key: "stores",
-      name: "Stores",
+      name: t("usage.rows.stores"),
       used: usageData.usage.stores,
       limit: usageData.limits.stores ?? null,
       over: usageData.overages.stores,
     },
     {
       key: "registers",
-      name: "Cash registers",
+      name: t("usage.rows.registers"),
       used: usageData.usage.registers,
       limit: usageData.limits.registers ?? null,
       over: usageData.overages.registers,
     },
     {
       key: "employees",
-      name: "Employees",
+      name: t("usage.rows.employees"),
       used: usageData.usage.employees,
       limit: usageData.limits.employees ?? null,
       over: usageData.overages.employees,
     },
     {
       key: "customers",
-      name: "Customers",
+      name: t("usage.rows.customers"),
       used: usageData.usage.customers,
       limit: usageData.limits.customers ?? usageData.limits.max_customers ?? null,
       over: usageData.overages.customers,
     },
     {
       key: "categories",
-      name: "Categories",
+      name: t("usage.rows.categories"),
       used: usageData.usage.categories ?? 0,
       limit: usageData.limits.categories ?? null,
       over: usageData.overages.categories,
     },
     {
       key: "products",
-      name: "Products",
+      name: t("usage.rows.products"),
       used: usageData.usage.products ?? 0,
       limit: usageData.limits.products ?? null,
       over: usageData.overages.products,
     },
     {
       key: "sales_per_month",
-      name: "Monthly sales",
+      name: t("usage.rows.salesPerMonth"),
       used: usageData.usage.sales_per_month,
       limit: usageData.limits.sales_per_month ?? null,
       over: usageData.overages.sales_per_month,
@@ -95,15 +97,20 @@ export function SubscriptionUsageContent() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Monthly Resource Consumption</CardTitle>
+        <CardTitle>{t("usage.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
           {rows.map((row) => (
-            <div key={row.key} className="flex items-center justify-between border-b pb-2 text-sm">
+            <div
+              key={row.key}
+              className="flex items-center justify-between border-b pb-2 text-sm"
+            >
               <span className="text-muted-foreground">{row.name}</span>
               <span className={row.over ? "font-semibold text-destructive" : "font-medium"}>
-                {row.used.toLocaleString()} / {row.limit === null ? "Unlimited" : row.limit.toLocaleString()}
+                {row.used.toLocaleString()} / {row.limit === null
+                  ? t("usage.unlimited")
+                  : row.limit.toLocaleString()}
               </span>
             </div>
           ))}

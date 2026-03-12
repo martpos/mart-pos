@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { IconSelector, IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface SidebarContextHeaderProps {
   config: any;
@@ -24,6 +25,7 @@ export function SidebarContextHeader({
   activeStore,
   onClick,
 }: SidebarContextHeaderProps) {
+  const { t } = useTranslation("app-sidebar");
   const { currentEmployee } = usePOSSession();
   const [isHovering, setIsHovering] = useState(false);
   const canSwitchEmployee = !!onClick;
@@ -86,7 +88,7 @@ export function SidebarContextHeader({
               >
                 <Image
                   src={activeStore.logo_url}
-                  alt="Logo Store"
+                  alt={t("context.storeLogoAlt")}
                   width={12}
                   height={12}
                   className="size-full rounded-md object-cover"
@@ -111,7 +113,7 @@ export function SidebarContextHeader({
 
         <div className="flex-1 w-full leading-tight text-left">
           <motion.div className="text-sm font-medium truncate">
-            {currentEmployee?.full_name || "Empleado"}
+            {currentEmployee?.full_name || t("context.employee")}
           </motion.div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -128,8 +130,8 @@ export function SidebarContextHeader({
               )}
             >
               {canSwitchEmployee && isHovering
-                ? "Cambiar empleado"
-                : `${activeStore?.name || "Selecciona tu negocio"} (${currentEmployee?.role})`}
+                ? t("context.switchEmployee")
+                : `${activeStore?.name || t("context.selectBusiness")} (${currentEmployee?.role})`}
             </motion.div>
           </AnimatePresence>
         </div>

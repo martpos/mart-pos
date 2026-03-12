@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "goToSell": "Ir a vender",
+    "goToStore": "Ir a tienda",
+    "cancel": "Cancelar",
+    "clearSearch": "Limpiar búsqueda"
+  },
+  "pagination": {
+    "previousAria": "Ir a la página anterior",
+    "nextAria": "Ir a la página siguiente",
+    "page": "Página",
+    "of": "de"
+  },
+  "imageUploader": {
+    "dropHere": "Arrastra tu imagen aquí",
+    "selectImage": "Seleccionar imagen",
+    "removeImage": "Quitar imagen",
+    "uploadedImageAlt": "Imagen subida"
+  },
+  "comingSoon": {
+    "back": "Volver",
+    "defaultDescription": "Esta funcionalidad estará disponible próximamente.",
+    "defaultFeatureDescription": "Próximamente en esta sección."
+  }
+}

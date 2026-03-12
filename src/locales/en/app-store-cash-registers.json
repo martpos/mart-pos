@@ -1,0 +1,69 @@
+{
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "session": {
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "actions": {
+    "registerSelected": "Register selected",
+    "select": "Select",
+    "editName": "Edit name",
+    "changePin": "Change PIN",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "deactivating": "Deactivating..."
+  },
+  "errors": {
+    "employeeNotFound": "Could not identify current employee",
+    "noEditPermission": "You don't have permission to edit registers",
+    "noPinPermission": "You don't have permission to change PIN",
+    "noTogglePermission": "You don't have permission to activate/deactivate registers",
+    "noViewPermission": "Your role does not have permission to view cash registers.",
+    "nameRequired": "Name is required",
+    "pinDigits": "PIN must be 4 digits",
+    "updateRegister": "Could not update register",
+    "updatePin": "Could not change PIN",
+    "updateStatus": "Could not update status"
+  },
+  "messages": {
+    "registerSelected": "Register \"{{name}}\" selected for this device",
+    "nameUpdated": "Name updated",
+    "pinUpdated": "PIN updated",
+    "registerActivated": "Register activated",
+    "registerDeactivated": "Register deactivated",
+    "noRegisterSelected": "You have not selected a register for this device. Select one to start selling."
+  },
+  "list": {
+    "columns": {
+      "current": "Current",
+      "session": "Session"
+    },
+    "details": {
+      "registerName": "Register name",
+      "status": "Status",
+      "createdAt": "Created at",
+      "updatedAt": "Last updated"
+    }
+  },
+  "dialogs": {
+    "editTitle": "Edit cash register",
+    "changePinTitle": "Change PIN",
+    "deactivateTitle": "Deactivate register",
+    "deactivateDescription": "Are you sure you want to deactivate register '{{name}}'?"
+  },
+  "fields": {
+    "name": "Name",
+    "namePlaceholder": "Register name",
+    "newPin": "New PIN (4 digits)"
+  }
+}

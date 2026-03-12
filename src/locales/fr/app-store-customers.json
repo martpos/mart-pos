@@ -1,0 +1,112 @@
+{
+  "errors": {
+    "actorNotIdentified": "Impossible d'identifier l'acteur POS",
+    "noTogglePermission": "Vous n'avez pas la permission d'activer ou désactiver des clients"
+  },
+  "toasts": {
+    "customerActivated": "Client activé",
+    "customerDeactivated": "Client désactivé"
+  },
+  "permissions": {
+    "selectStoreAndSession": "Sélectionnez un magasin et une session POS active pour gérer les clients.",
+    "viewDenied": "Votre rôle n'a pas la permission de voir les clients.",
+    "createDenied": "Votre rôle n'a pas la permission de créer des clients."
+  },
+  "empty": {
+    "noCustomers": "Aucun client enregistré",
+    "noCustomersDescription": "Créez le premier client pour l'associer aux ventes et à la facturation."
+  },
+  "labels": {
+    "none": "Aucun",
+    "noEmail": "Pas d'e-mail",
+    "savingChanges": "Enregistrement des modifications..."
+  },
+  "columns": {
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "fiscal": "Fiscal",
+    "document": "Document",
+    "notes": "Notes",
+    "businessName": "Raison sociale",
+    "created": "Créé"
+  },
+  "status": {
+    "complete": "Complet",
+    "pending": "En attente",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "fiscalOk": "Fiscal OK",
+    "fiscalPending": "Fiscal en attente"
+  },
+  "actions": {
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "cancel": "Annuler",
+    "deactivating": "Désactivation..."
+  },
+  "dialogs": {
+    "deactivate": {
+      "title": "Désactiver le client ?",
+      "description": "{{name}} sera désactivé. Il ne pourra pas être sélectionné pour les ventes jusqu'à sa réactivation.",
+      "confirmAction": "Confirmez cette action."
+    }
+  },
+  "form": {
+    "titleEdit": "Modifier le client",
+    "titleCreate": "Créer un client",
+    "descriptionEdit": "Mettez à jour les données du client pour les prochaines ventes.",
+    "descriptionCreate": "Enregistrez un client pour l'associer aux ventes POS.",
+    "sections": {
+      "customerData": "Données du client",
+      "fiscalData": "Données fiscales",
+      "fiscalDescription": "Activez cette section seulement si le client requiert une facturation électronique."
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "documentType": "Type de document",
+      "documentNumber": "N° document",
+      "dv": "DV (NIT uniquement)",
+      "address": "Adresse",
+      "municipality": "Municipalité"
+    },
+    "placeholders": {
+      "fullName": "Saisissez le nom complet",
+      "phone": "Saisissez le téléphone",
+      "email": "Saisissez l'e-mail",
+      "documentType": "Sélectionnez le type",
+      "documentNumber": "Saisissez le numéro de document",
+      "dv": "Calculé automatiquement",
+      "address": "Saisissez l'adresse fiscale"
+    },
+    "validation": {
+      "nameRequired": "Le nom est obligatoire",
+      "phoneRequired": "Le téléphone est obligatoire",
+      "emailRequiredForInvoice": "L'e-mail est obligatoire pour la facture électronique",
+      "invalidEmail": "E-mail invalide",
+      "documentTypeRequired": "Sélectionnez le type de document",
+      "documentNumberRequired": "Le numéro de document est obligatoire",
+      "invalidDocument": "Document fiscal invalide",
+      "addressRequired": "L'adresse fiscale est obligatoire",
+      "municipalityRequired": "Sélectionnez une municipalité fiscale"
+    },
+    "fiscal": {
+      "ready": "Client prêt pour la facturation électronique",
+      "missing": "Données fiscales manquantes",
+      "basicInfoOnly": "Seules les informations de base du client seront enregistrées pour le POS."
+    },
+    "actions": {
+      "saving": "Enregistrement...",
+      "creating": "Création...",
+      "save": "Enregistrer",
+      "create": "Créer client"
+    },
+    "toasts": {
+      "updated": "Client mis à jour",
+      "created": "Client créé"
+    },
+    "limitReached": "Limite de clients atteinte ({{used}} de {{limit}})."
+  }
+}

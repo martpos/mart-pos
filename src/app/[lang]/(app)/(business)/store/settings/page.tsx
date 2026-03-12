@@ -61,6 +61,7 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import { useTranslation } from "react-i18next";
 
 type ContributorType = "person" | "company";
 type VatResponsibility = "iva_responsible" | "iva_not_responsible";
@@ -79,6 +80,7 @@ function deriveContributorType(
 }
 
 export default function Page() {
+  const { t } = useTranslation("app-store-settings");
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
   const { currentEmployee } = usePOSSession();
@@ -295,13 +297,15 @@ export default function Page() {
   const selectedMunicipalityLabel = useMemo(() => {
     if (!municipalityId) return "";
     if (municipalityQuery.trim()) return municipalityQuery.trim();
-    if (!selectedMunicipality.data) return `ID ${municipalityId}`;
+    if (!selectedMunicipality.data) {
+      return t("fiscal.fields.municipalityIdFallback", { id: municipalityId });
+    }
     return `${selectedMunicipality.data.name}${
       selectedMunicipality.data.department
         ? ` - ${selectedMunicipality.data.department}`
         : ""
     }`;
-  }, [municipalityId, municipalityQuery, selectedMunicipality.data]);
+  }, [municipalityId, municipalityQuery, selectedMunicipality.data, t]);
 
   const handleLogoConfirm = (file: File) => {
     setPendingLogoFile(file);
@@ -332,7 +336,7 @@ export default function Page() {
 
     if (error) {
       updateActiveStore({ logo_url: prevLogo || undefined });
-      toast.error(error.message || "No se pudo actualizar el logo");
+      toast.error(error.message || t("errors.updateLogoFailed"));
       return false;
     }
 
@@ -341,7 +345,7 @@ export default function Page() {
     setPendingLogoFile(null);
     setRemoveLogo(false);
     if (finalUrl) setLogoPreview(finalUrl);
-    toast.success("Logo actualizado");
+    toast.success(t("toasts.logoUpdated"));
     return true;
   };
 
@@ -368,7 +372,7 @@ export default function Page() {
     if (!storeId || !singleStore || !currentEmployee?.id) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      toast.error("El nombre es requerido");
+      toast.error(t("errors.storeNameRequired"));
       return;
     }
 
@@ -399,7 +403,7 @@ export default function Page() {
         phone: prev.phone,
         address: prev.address,
       });
-      toast.error(error.message || "No se pudieron guardar los cambios");
+      toast.error(error.message || t("errors.saveStoreInfoFailed"));
       return;
     }
 
@@ -422,7 +426,7 @@ export default function Page() {
       setLogoPreview(updatedStore.logo_url ?? null);
     }
 
-    toast.success("Datos de la tienda actualizados");
+    toast.success(t("toasts.storeInfoUpdated"));
   };
 
   const handleSaveFiscal = async () => {
@@ -435,7 +439,7 @@ export default function Page() {
       "municipalityId",
     ]);
     if (!isValid) {
-      toast.error("Revisa los campos fiscales");
+      toast.error(t("errors.reviewFiscalFields"));
       return;
     }
     const mappedFiscalValues =
@@ -454,7 +458,7 @@ export default function Page() {
     const cleanNit = sanitizeDigits(nit);
     const nitValidation = validateNitBasic(cleanNit);
     if (!nitValidation.isValid) {
-      toast.error(nitValidation.error || "NIT inválido");
+      toast.error(nitValidation.error || t("errors.invalidNit"));
       return;
     }
     const computedDv = calculateNitDv(cleanNit);
@@ -469,7 +473,7 @@ export default function Page() {
         !municipalityId.trim())
     ) {
       toast.error(
-        "Completa razón social, NIT, DV, email fiscal, dirección y municipio.",
+        t("errors.completeFiscalRequired"),
       );
       return;
     }
@@ -496,7 +500,7 @@ export default function Page() {
     setSavingFiscal(false);
 
     if (error) {
-      toast.error(error.message || "No se pudo guardar el perfil fiscal");
+      toast.error(error.message || t("errors.saveFiscalProfileFailed"));
       return;
     }
 
@@ -506,13 +510,13 @@ export default function Page() {
     const updatedStore = (Array.isArray(data) ? data[0] : data) ?? null;
     if (updatedStore?.address) setFiscalAddress(updatedStore.address);
 
-    toast.success("Perfil fiscal actualizado");
+    toast.success(t("toasts.fiscalProfileUpdated"));
   };
 
   if (!storeId) {
     return (
       <div className="mx-auto w-full p-4 sm:p-6">
-        <Text variant="muted">Selecciona una tienda para continuar.</Text>
+        <Text variant="muted">{t("states.selectStore")}</Text>
       </div>
     );
   }
@@ -520,7 +524,7 @@ export default function Page() {
   if (isLoading || !singleStore) {
     return (
       <div className="mx-auto w-full p-4 sm:p-6">
-        <Text variant="muted">Cargando...</Text>
+        <Text variant="muted">{t("states.loading")}</Text>
       </div>
     );
   }
@@ -528,20 +532,15 @@ export default function Page() {
   return (
     <div className="mx-auto w-full p-4 sm:p-6">
       <div className="mb-6">
-        <PageTitle>Configuración de la tienda</PageTitle>
-        <Text variant="muted">
-          Ajusta la identidad y los datos operativos de tu tienda.
-        </Text>
+        <PageTitle>{t("page.title")}</PageTitle>
+        <Text variant="muted">{t("page.description")}</Text>
       </div>
 
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <TypoCardTitle>Datos del POS</TypoCardTitle>
-            <Text variant="muted">
-              Configura la identidad comercial que ven tus clientes y empleados
-              en el POS.
-            </Text>
+            <TypoCardTitle>{t("posData.title")}</TypoCardTitle>
+            <Text variant="muted">{t("posData.description")}</Text>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-start gap-3">
@@ -550,12 +549,12 @@ export default function Page() {
                   type="button"
                   onClick={openLogoDialog}
                   className="group relative inline-flex cursor-pointer rounded-md border"
-                  aria-label="Cambiar logo del POS"
+                  aria-label={t("logo.changeAriaLabel")}
                 >
                   {logoPreview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      alt="Logo del POS"
+                      alt={t("logo.alt")}
                       src={logoPreview}
                       className="size-24 rounded-md object-cover"
                     />
@@ -574,16 +573,16 @@ export default function Page() {
                   onClick={openLogoDialog}
                   className="w-fit"
                 >
-                  Cambiar logo
+                  {t("logo.changeButton")}
                 </Button>
                 <Text variant="caption" className="text-muted-foreground w-48 ">
-                  Logo visible en POS y comprobantes.
+                  {t("logo.caption")}
                 </Text>
               </div>
             </div>
             <section className="space-y-4">
               <div className="space-y-2">
-                <Label>Nombre comercial (POS)</Label>
+                <Label>{t("posData.commercialNameLabel")}</Label>
                 <InputGroup>
                   <InputGroupAddon>
                     <Building2 className="size-4" />
@@ -591,12 +590,12 @@ export default function Page() {
                   <InputGroupInput
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ingresa el nombre comercial"
+                    placeholder={t("posData.commercialNamePlaceholder")}
                   />
                 </InputGroup>
               </div>
               <div className="space-y-2">
-                <Label>Teléfono (POS)</Label>
+                <Label>{t("posData.phoneLabel")}</Label>
                 <InputGroup>
                   <InputGroupAddon>
                     <Phone className="size-4" />
@@ -604,12 +603,12 @@ export default function Page() {
                   <InputGroupInput
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Ingresa el teléfono"
+                    placeholder={t("posData.phonePlaceholder")}
                   />
                 </InputGroup>
               </div>
               <div className="space-y-2">
-                <Label>Dirección (POS)</Label>
+                <Label>{t("posData.addressLabel")}</Label>
                 <InputGroup>
                   <InputGroupAddon>
                     <MapPin className="size-4" />
@@ -617,7 +616,7 @@ export default function Page() {
                   <InputGroupInput
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Ingresa la dirección"
+                    placeholder={t("posData.addressPlaceholder")}
                   />
                 </InputGroup>
               </div>
@@ -627,7 +626,7 @@ export default function Page() {
                   disabled={!hasInfoChanges || savingInfo}
                   className="cursor-pointer"
                 >
-                  {savingInfo ? "Guardando..." : "Guardar cambios"}
+                  {savingInfo ? t("actions.saving") : t("actions.saveChanges")}
                 </Button>
               </div>
             </section>
@@ -645,11 +644,8 @@ export default function Page() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Cambiar logo de la tienda</AlertDialogTitle>
-              <AlertDialogDescription>
-                Actualiza el logo que se muestra en el POS y en los
-                comprobantes.
-              </AlertDialogDescription>
+              <AlertDialogTitle>{t("logo.dialogTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("logo.dialogDescription")}</AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex justify-center py-2">
               <StoreLogoPicker
@@ -663,7 +659,7 @@ export default function Page() {
             </div>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={closeLogoDialogDiscard}>
-                Cancelar
+                {t("actions.cancel")}
               </AlertDialogCancel>
               <Button
                 type="button"
@@ -676,7 +672,7 @@ export default function Page() {
                 }}
                 disabled={!hasLogoChanges || savingLogo}
               >
-                {savingLogo ? "Guardando..." : "Guardar logo"}
+                {savingLogo ? t("actions.saving") : t("actions.saveLogo")}
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -684,18 +680,14 @@ export default function Page() {
 
         <Card>
           <CardHeader>
-            <TypoCardTitle>Empresa</TypoCardTitle>
-            <Text variant="muted">
-              Datos usados para factura electrónica DIAN.
-            </Text>
+            <TypoCardTitle>{t("fiscal.title")}</TypoCardTitle>
+            <Text variant="muted">{t("fiscal.description")}</Text>
           </CardHeader>
           <CardContent className="space-y-4">
             {invoiceRangesQuery.isFetched &&
               (invoiceRangesQuery.data?.length ?? 0) === 0 && (
                 <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                  No hay rango de numeracion activo para factura electronica
-                  (documento 21). Debes sincronizar o crear el rango en
-                  `store_numbering_ranges`.
+                  {t("fiscal.noInvoiceRange")}
                 </div>
               )}
             {fiscalSetupQuery.data && (
@@ -706,20 +698,23 @@ export default function Page() {
                     : "bg-amber-50 text-amber-800"
                 }`}
               >
-                Estado fiscal:{" "}
+                {t("fiscal.statusLabel")}{" "}
                 {fiscalSetupQuery.data.is_ready
-                  ? "Configuración lista para facturación electrónica"
-                  : "Configuración incompleta"}.
+                  ? t("fiscal.statusReady")
+                  : t("fiscal.statusIncomplete")}
+                .
                 {!fiscalSetupQuery.data.is_ready && (
                   <span>
                     {" "}
-                    Faltantes:
-                    {!fiscalSetupQuery.data.has_profile ? " perfil fiscal" : ""}
+                    {t("fiscal.missingPrefix")}
+                    {!fiscalSetupQuery.data.has_profile
+                      ? ` ${t("fiscal.missingProfile")}`
+                      : ""}
                     {!fiscalSetupQuery.data.has_invoice_range
-                      ? " rango factura (21)"
+                      ? ` ${t("fiscal.missingInvoiceRange")}`
                       : ""}
                     {!fiscalSetupQuery.data.has_credit_note_range
-                      ? " rango nota crédito (22)"
+                      ? ` ${t("fiscal.missingCreditNoteRange")}`
                       : ""}
                     .
                   </span>
@@ -729,14 +724,14 @@ export default function Page() {
             <Form {...fiscalValidationForm}>
               <section className="space-y-3 pt-2">
                 <div className="space-y-2">
-                  <Label>Razón social</Label>
+                  <Label>{t("fiscal.fields.legalName")}</Label>
                   <FormField
                     control={fiscalValidationForm.control}
                     name="legalName"
                     rules={{
                       validate: (value) =>
                         String(value || "").trim().length > 0 ||
-                        "La razón social es obligatoria",
+                        t("fiscal.validation.legalNameRequired"),
                     }}
                     render={({ field }) => (
                       <FormItem className="gap-1">
@@ -751,7 +746,7 @@ export default function Page() {
                                 setLegalName(e.target.value);
                                 field.onChange(e.target.value);
                               }}
-                              placeholder="Ingresa la razón social"
+                              placeholder={t("fiscal.fields.legalNamePlaceholder")}
                             />
                           </InputGroup>
                         </FormControl>
@@ -762,7 +757,7 @@ export default function Page() {
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>NIT</Label>
+                    <Label>{t("fiscal.fields.nit")}</Label>
                     <FormField
                       control={fiscalValidationForm.control}
                       name="nit"
@@ -771,7 +766,7 @@ export default function Page() {
                           const validation = validateNitBasic(String(value || ""));
                           return validation.isValid
                             ? true
-                            : validation.error || "NIT inválido";
+                            : validation.error || t("errors.invalidNit");
                         },
                       }}
                       render={({ field }) => (
@@ -788,7 +783,7 @@ export default function Page() {
                                   setNit(clean);
                                   field.onChange(clean);
                                 }}
-                                placeholder="Ingresa el NIT"
+                                placeholder={t("fiscal.fields.nitPlaceholder")}
                               />
                             </InputGroup>
                           </FormControl>
@@ -799,7 +794,7 @@ export default function Page() {
                   </div>
                   {isNit && (
                     <div className="space-y-2">
-                      <Label>Dígito de verificación (DV)</Label>
+                      <Label>{t("fiscal.fields.dv")}</Label>
                       <InputGroup>
                         <InputGroupAddon>
                           <Hash className="size-4" />
@@ -807,7 +802,7 @@ export default function Page() {
                         <InputGroupInput
                           value={dv}
                           readOnly
-                          placeholder="Calculado automáticamente"
+                          placeholder={t("fiscal.fields.dvPlaceholder")}
                         />
                       </InputGroup>
                     </div>
@@ -818,16 +813,16 @@ export default function Page() {
               <section className="space-y-3 pt-2">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Email fiscal</Label>
+                    <Label>{t("fiscal.fields.billingEmail")}</Label>
                     <FormField
                       control={fiscalValidationForm.control}
                       name="billingEmail"
                       rules={{
                         validate: (value) => {
                           const email = String(value || "").trim();
-                          if (!email) return "El email fiscal es obligatorio";
+                          if (!email) return t("fiscal.validation.billingEmailRequired");
                           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                            return "Email fiscal inválido";
+                            return t("fiscal.validation.billingEmailInvalid");
                           }
                           return true;
                         },
@@ -845,7 +840,7 @@ export default function Page() {
                                   setBillingEmail(e.target.value);
                                   field.onChange(e.target.value);
                                 }}
-                                placeholder="Ingresa el email fiscal"
+                                placeholder={t("fiscal.fields.billingEmailPlaceholder")}
                                 type="email"
                               />
                             </InputGroup>
@@ -856,7 +851,7 @@ export default function Page() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Teléfono fiscal</Label>
+                    <Label>{t("fiscal.fields.billingPhone")}</Label>
                     <InputGroup>
                       <InputGroupAddon>
                         <Phone className="size-4" />
@@ -864,20 +859,20 @@ export default function Page() {
                       <InputGroupInput
                         value={billingPhone}
                         onChange={(e) => setBillingPhone(e.target.value)}
-                        placeholder="Ingresa el teléfono fiscal"
+                        placeholder={t("fiscal.fields.billingPhonePlaceholder")}
                       />
                     </InputGroup>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Dirección fiscal</Label>
+                  <Label>{t("fiscal.fields.fiscalAddress")}</Label>
                   <FormField
                     control={fiscalValidationForm.control}
                     name="fiscalAddress"
                     rules={{
                       validate: (value) =>
                         String(value || "").trim().length > 0 ||
-                        "La dirección fiscal es obligatoria",
+                        t("fiscal.validation.fiscalAddressRequired"),
                     }}
                     render={({ field }) => (
                       <FormItem className="gap-1">
@@ -892,7 +887,7 @@ export default function Page() {
                                 setFiscalAddress(e.target.value);
                                 field.onChange(e.target.value);
                               }}
-                              placeholder="Ingresa la dirección fiscal"
+                              placeholder={t("fiscal.fields.fiscalAddressPlaceholder")}
                             />
                           </InputGroup>
                         </FormControl>
@@ -902,14 +897,14 @@ export default function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Municipio</Label>
+                  <Label>{t("fiscal.fields.municipality")}</Label>
                   <FormField
                     control={fiscalValidationForm.control}
                     name="municipalityId"
                     rules={{
                       validate: (value) =>
                         String(value || "").trim().length > 0 ||
-                        "Selecciona un municipio fiscal",
+                        t("fiscal.validation.municipalityRequired"),
                     }}
                     render={({ field }) => (
                       <FormItem className="gap-1">
@@ -944,7 +939,7 @@ export default function Page() {
             <section className="space-y-3 pt-2">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Tipo de contribuyente</Label>
+                  <Label>{t("fiscal.fields.contributorType")}</Label>
                   <Select
                     value={contributorType}
                     onValueChange={(value) =>
@@ -954,16 +949,16 @@ export default function Page() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecciona tipo" />
+                      <SelectValue placeholder={t("fiscal.fields.contributorTypePlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="person">Persona natural</SelectItem>
-                      <SelectItem value="company">Empresa</SelectItem>
+                      <SelectItem value="person">{t("fiscal.options.person")}</SelectItem>
+                      <SelectItem value="company">{t("fiscal.options.company")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Responsabilidad IVA</Label>
+                  <Label>{t("fiscal.fields.vatResponsibility")}</Label>
                   <Select
                     value={vatResponsibility}
                     onValueChange={(value) =>
@@ -975,14 +970,14 @@ export default function Page() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecciona responsabilidad" />
+                      <SelectValue placeholder={t("fiscal.fields.vatResponsibilityPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="iva_responsible">
-                        Responsable de IVA
+                        {t("fiscal.options.ivaResponsible")}
                       </SelectItem>
                       <SelectItem value="iva_not_responsible">
-                        No responsable de IVA
+                        {t("fiscal.options.ivaNotResponsible")}
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -996,7 +991,7 @@ export default function Page() {
                 disabled={!hasFiscalChanges || savingFiscal}
                 className="cursor-pointer"
               >
-                {savingFiscal ? "Guardando..." : "Guardar perfil fiscal"}
+                {savingFiscal ? t("actions.saving") : t("actions.saveFiscalProfile")}
               </Button>
             </div>
           </CardContent>

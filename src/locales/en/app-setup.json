@@ -1,0 +1,125 @@
+{
+  "guard": {
+    "loading": "Loading..."
+  },
+  "hero": {
+    "title": "Initial setup",
+    "description": "Complete the following steps to get your store ready to operate.",
+    "finalizingTitle": "Creating your store",
+    "finalizingDescription": "We are applying your configuration. This will take a few seconds."
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "steps": {
+    "meta": {
+      "mainData": {
+        "title": "Main data",
+        "subtitle": "The base to configure your store and owner account"
+      },
+      "businessProfile": {
+        "title": "Business profile",
+        "subtitle": "Define your operation and store type"
+      },
+      "pos": {
+        "title": "POS",
+        "subtitle": "If you come from another system, we help you start better"
+      }
+    }
+  },
+  "step1": {
+    "storeName": {
+      "label": "Your store name",
+      "placeholder": "Store name"
+    },
+    "employeeName": {
+      "label": "Your full name",
+      "placeholder": "Full name"
+    },
+    "city": {
+      "label": "City",
+      "autoDetectedHint": "We detected your city automatically. You can change it.",
+      "selectOrSearch": "Select or search city",
+      "searchPlaceholder": "Search city...",
+      "clear": "Clear city",
+      "noResults": "No cities found.",
+      "suggestions": "Suggestions",
+      "useCustom": "Use: {{city}}"
+    }
+  },
+  "step2": {
+    "storeType": {
+      "label": "Store type"
+    },
+    "employeeCount": {
+      "label": "Number of employees",
+      "placeholder": "Select a range"
+    }
+  },
+  "step3": {
+    "usesOtherPos": {
+      "label": "Do you currently use another POS?",
+      "description": "This helps us import data or suggest a faster setup."
+    },
+    "previousPos": {
+      "label": "Which POS do you currently use?",
+      "placeholder": "System name",
+      "description": "Write the system name you use today to help you with a faster migration."
+    }
+  },
+  "storeTypes": {
+    "grocery": {
+      "label": "Neighborhood stores and mini markets",
+      "description": "Agile operation for daily sales and stock control."
+    },
+    "small_supermarket": {
+      "label": "Small supermarkets",
+      "description": "High-volume management with category control."
+    },
+    "stationery": {
+      "label": "Stationery stores",
+      "description": "Large catalog with constant product rotation."
+    },
+    "hardware": {
+      "label": "Hardware store",
+      "description": "Precise inventory control by unit and type."
+    },
+    "pharmacy": {
+      "label": "Pharmacies",
+      "description": "Clear tracking of inventory and sensitive sales."
+    },
+    "clothing": {
+      "label": "Clothing and footwear stores",
+      "description": "Organize product variants and seasonal sales."
+    }
+  },
+  "finalizing": {
+    "stages": {
+      "creatingStore": "Creating your store",
+      "creatingRegister": "Creating your cash register",
+      "validatingInfo": "Validating your information",
+      "configuringPos": "Configuring your POS"
+    }
+  },
+  "actions": {
+    "back": "Back",
+    "continue": "Continue",
+    "creating": "Creating...",
+    "finish": "Finish"
+  },
+  "toasts": {
+    "demoCompleted": {
+      "title": "Demo completed",
+      "description": "No data was sent and no store was created (test mode)."
+    },
+    "storeReady": {
+      "title": "Your store is ready",
+      "description": "We are preparing your POS access."
+    },
+    "setupError": {
+      "title": "Could not complete setup",
+      "description": "Please try again."
+    }
+  }
+}

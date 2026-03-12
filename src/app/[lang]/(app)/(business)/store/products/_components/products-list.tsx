@@ -38,8 +38,10 @@ import { AddStockSheet } from "./add-stock-modal";
 import { ProductDetailsSheet } from "./product-details-sheet";
 import { RemoveStockSheet } from "./remove-stock-sheet";
 import { ToggleStatusModal } from "./toggle-status-modal";
+import { useTranslation } from "react-i18next";
 
 export default function ProductsList() {
+  const { t } = useTranslation("app-store-products");
   const {
     isLoading,
     _hasHydrated,
@@ -126,7 +128,7 @@ export default function ProductsList() {
   if (!productPermissions.view) {
     return (
       <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-        Tu rol no tiene permisos para ver productos.
+        {t("list.permissions.viewDenied")}
       </div>
     );
   }
@@ -152,23 +154,23 @@ export default function ProductsList() {
             </EmptyMedia>
             <EmptyTitle>
               {isSearching
-                ? "Sin coincidencias"
+                ? t("list.empty.noMatches")
                 : isFiltered
-                  ? `Sin productos ${status}`
-                  : "No hay productos"}
+                  ? t("list.empty.noProductsForStatus", { status })
+                  : t("list.empty.noProducts")}
             </EmptyTitle>
             <EmptyDescription>
               {isSearching
-                ? `No encontramos nada para "${search}".`
+                ? t("list.empty.searchDescription", { query: search })
                 : isFiltered
-                  ? `No se encontraron productos con el estado "${status}".`
-                  : "Aún no hay productos en esta tienda."}
+                  ? t("list.empty.filterDescription", { status })
+                  : t("list.empty.noProductsInStore")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             {!isSearching && !isFiltered && productPermissions.create && (
               <Button variant="outline" className="gap-2">
-                <IconPlus className="size-4" /> Crear primer producto
+                <IconPlus className="size-4" /> {t("list.empty.createFirst")}
               </Button>
             )}
           </EmptyContent>
@@ -220,10 +222,10 @@ export default function ProductsList() {
           <div className="flex items-center gap-2 px-1">
             <IconAlertCircle className="size-5 text-destructive" />
             <h3 className="font-semibold text-destructive uppercase text-xs tracking-widest">
-              Sincronización Fallida
+              {t("sync.failedTitle")}
             </h3>
             <Badge variant="destructive" className="ml-auto">
-              {productsWithErrors.length} pendiente(s)
+              {t("sync.pendingCount", { count: productsWithErrors.length })}
             </Badge>
           </div>
           <GenericExpandableList
@@ -236,7 +238,7 @@ export default function ProductsList() {
             identifier={(p) => p.id}
             mainInfo={{
               title: (p) => p.name,
-              subtitle: (p) => syncErrors[p.id] || "Error de red",
+              subtitle: (p) => syncErrors[p.id] || t("sync.networkError"),
               image: (p) => p.image_url,
               fallbackIcon: <IconTag className="size-5 text-destructive/40" />,
               mobileSubtitle(item) {
@@ -245,12 +247,12 @@ export default function ProductsList() {
             }}
             actions={[
               {
-                label: () => "Reintentar",
+                label: () => t("actions.retry"),
                 icon: () => <IconRefresh className="size-4" />,
                 onClick: (p) => performSync(p.id, p.pendingPayload, null),
               },
               {
-                label: () => "Descartar",
+                label: () => t("actions.discard"),
                 icon: () => <IconPackageOff className="size-4" />,
                 onClick: (p) => removeProduct(p.id),
                 variant: "destructive",
@@ -265,28 +267,31 @@ export default function ProductsList() {
         <GenericExpandableList
           items={successfulProducts}
           identifier={(p) => p.id}
-          actionsLabel="Opciones"
+          actionsLabel={t("list.actionsLabel")}
           actions={[
             {
-              label: () => "Editar",
+              label: () => t("actions.edit"),
               icon: () => <IconEdit className="size-4" />,
               onClick: (p) => openDetails(p),
               hidden: () => !productPermissions.update,
             },
             {
-              label: () => "Agregar Stock",
+              label: () => t("actions.addStock"),
               icon: () => <IconPackageImport className="size-4" />,
               onClick: (p) => setProductToAddStock(p),
               hidden: () => !productPermissions.stockIn,
             },
             {
-              label: () => "Quitar Stock",
+              label: () => t("actions.removeStock"),
               icon: () => <IconPackageExport className="size-4" />,
               onClick: (p) => setProductToRemoveStock(p),
               hidden: () => !productPermissions.stockOut,
             },
             {
-              label: (p) => (p.status === "active" ? "Desactivar" : "Activar"),
+              label: (p) =>
+                p.status === "active"
+                  ? t("actions.deactivate")
+                  : t("actions.activate"),
               icon: () => <IconPower className="size-4" />,
               onClick: (p) =>
                 p.status === "active"
@@ -297,7 +302,7 @@ export default function ProductsList() {
           ]}
           mainInfo={{
             title: (p) => p.name,
-            subtitle: (p) => p.barcode || "Sin código",
+            subtitle: (p) => p.barcode || t("list.noCode"),
             mobileSubtitle: (p) => `$${(p.price || 0).toLocaleString()}`,
             image: (p) => p.image_url,
             fallbackIcon: (
@@ -306,11 +311,11 @@ export default function ProductsList() {
           }}
           columns={[
             {
-              label: "Precio",
+              label: t("list.columns.price"),
               render: (p) => `$${(p.price || 0).toLocaleString()}`,
             },
             {
-              label: "Stock",
+              label: t("list.columns.stock"),
               render: (p) => (
                 <span
                   className={cn(
@@ -339,22 +344,22 @@ export default function ProductsList() {
               className={p.id.startsWith("temp-") ? "animate-pulse" : ""}
             >
               {p.id.startsWith("temp-")
-                ? "Sincronizando..."
+                ? t("list.status.syncing")
                 : p.status === "active"
-                  ? "Activo"
-                  : "Inactivo"}
+                  ? t("list.status.active")
+                  : t("list.status.inactive")}
             </Badge>
           )}
           detailGroups={[
             {
               items: [
-                { label: "SKU", render: (p) => p.sku || "N/A" },
+                { label: t("list.details.sku"), render: (p) => p.sku || "N/A" },
                 {
-                  label: "Categoría",
-                  render: (p) => p.category_name || "Sin categoría",
+                  label: t("list.details.category"),
+                  render: (p) => p.category_name || t("list.details.noCategory"),
                 },
                 {
-                  label: "Costo",
+                  label: t("list.details.cost"),
                   render: (p) =>
                     productPermissions.viewCost
                       ? p.cost_price
@@ -367,12 +372,12 @@ export default function ProductsList() {
             {
               items: [
                 {
-                  label: "Precio Final (+Tax)",
+                  label: t("list.details.finalPriceWithTax"),
                   render: (p) =>
                     `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}`,
                 },
                 {
-                  label: "Actualizado",
+                  label: t("list.details.updated"),
                   render: (p) => new Date(p.updated_at).toLocaleDateString(),
                 },
               ],

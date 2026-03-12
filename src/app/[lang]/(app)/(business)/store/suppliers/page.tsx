@@ -1,26 +1,34 @@
 import { ComingSoon } from "@/components/pos/coming-soon";
 import { SuppliersListPreview } from "./_components/suppliers-list-preview";
+import initTranslations from "@/i18n";
 
-export default function page() {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["app-store-suppliers"]);
+
   return (
     <div className="flex items-center justify-center h-full">
       <ComingSoon
-        title="Gestión de Proveedores"
-        description="Centraliza y controla la información de tus proveedores para optimizar compras, pagos y relaciones comerciales."
+        title={t("comingSoon.title")}
+        description={t("comingSoon.description")}
         features={[
           {
-            title: "Registro y administración de proveedores",
-            description: "Perfil completo de contacto, estado y condiciones.",
+            title: t("comingSoon.features.management.title"),
+            description: t("comingSoon.features.management.description"),
             icon: "IconUsersGroup",
           },
           {
-            title: "Historial de compras y órdenes",
-            description: "Seguimiento de órdenes por proveedor y frecuencia.",
+            title: t("comingSoon.features.history.title"),
+            description: t("comingSoon.features.history.description"),
             icon: "IconClipboardList",
           },
           {
-            title: "Control de pagos y saldos pendientes",
-            description: "Visibilidad de cuentas por pagar y vencimientos.",
+            title: t("comingSoon.features.payments.title"),
+            description: t("comingSoon.features.payments.description"),
             icon: "IconReceipt2",
           },
         ]}

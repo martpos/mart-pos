@@ -1,0 +1,69 @@
+{
+  "page": {
+    "title": "Portal de empleado"
+  },
+  "tabs": {
+    "general": "General",
+    "settings": "Configuración"
+  },
+  "labels": {
+    "employee": "Empleado",
+    "store": "Tienda",
+    "role": "Rol"
+  },
+  "roles": {
+    "cashier": "Cajero",
+    "admin": "Administrador",
+    "owner": "Propietario",
+    "manager": "Gerente"
+  },
+  "fallbacks": {
+    "noStoreSelected": "Sin tienda seleccionada",
+    "employee": "Empleado"
+  },
+  "actions": {
+    "changePin": "Cambiar PIN",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "logout": "Cerrar sesión",
+    "loggingOut": "Cerrando..."
+  },
+  "sections": {
+    "employeeData": {
+      "title": "Datos del empleado",
+      "description": "Estos son tus datos básicos dentro de la tienda activa."
+    },
+    "pin": {
+      "title": "Cambiar PIN",
+      "description": "Este PIN lo usarás en el sistema POS, así que es importante recordarlo.",
+      "dialogTitle": "Cambiar PIN",
+      "newPinFor": "Nuevo PIN para {{name}}",
+      "fixedDigitsHint": "Los primeros 2 dígitos son predefinidos."
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "Cambia el idioma visible de tu interfaz."
+    },
+    "changeStore": {
+      "title": "Cambiar tienda",
+      "description": "Selecciona la tienda donde vas a operar.",
+      "placeholder": "Selecciona una tienda"
+    },
+    "session": {
+      "title": "Sesión",
+      "description": "Cierra tu sesión cuando termines para proteger tu acceso.",
+      "dialogTitle": "¿Cerrar sesión?",
+      "dialogDescription": "Se limpiarán los datos locales del POS en este dispositivo."
+    }
+  },
+  "toasts": {
+    "employeeNotIdentified": "No se pudo identificar el empleado.",
+    "pinMustBe4Digits": "El PIN debe completar 4 dígitos.",
+    "pinPrefixFailed": "No se pudo generar el prefijo del PIN.",
+    "pinUpdateError": "No se pudo actualizar el PIN.",
+    "pinUpdated": "PIN actualizado correctamente.",
+    "logoutSuccess": "Sesión cerrada correctamente.",
+    "logoutError": "No se pudo cerrar la sesión."
+  }
+}

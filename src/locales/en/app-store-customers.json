@@ -1,0 +1,112 @@
+{
+  "errors": {
+    "actorNotIdentified": "Could not identify POS actor",
+    "noTogglePermission": "You do not have permission to activate or deactivate customers"
+  },
+  "toasts": {
+    "customerActivated": "Customer activated",
+    "customerDeactivated": "Customer deactivated"
+  },
+  "permissions": {
+    "selectStoreAndSession": "Select a store and active POS session to manage customers.",
+    "viewDenied": "Your role does not have permission to view customers.",
+    "createDenied": "Your role does not have permission to create customers."
+  },
+  "empty": {
+    "noCustomers": "No customers registered",
+    "noCustomersDescription": "Create the first customer to link to sales and invoicing."
+  },
+  "labels": {
+    "none": "None",
+    "noEmail": "No email",
+    "savingChanges": "Saving changes..."
+  },
+  "columns": {
+    "phone": "Phone",
+    "email": "Email",
+    "fiscal": "Fiscal",
+    "document": "Document",
+    "notes": "Notes",
+    "businessName": "Business name",
+    "created": "Created"
+  },
+  "status": {
+    "complete": "Complete",
+    "pending": "Pending",
+    "active": "Active",
+    "inactive": "Inactive",
+    "fiscalOk": "Fiscal OK",
+    "fiscalPending": "Fiscal pending"
+  },
+  "actions": {
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "cancel": "Cancel",
+    "deactivating": "Deactivating..."
+  },
+  "dialogs": {
+    "deactivate": {
+      "title": "Deactivate customer?",
+      "description": "{{name}} will be deactivated. They cannot be selected for sales until reactivated.",
+      "confirmAction": "Confirm this action."
+    }
+  },
+  "form": {
+    "titleEdit": "Edit customer",
+    "titleCreate": "Create customer",
+    "descriptionEdit": "Update customer data for future sales.",
+    "descriptionCreate": "Register a customer to associate with POS sales.",
+    "sections": {
+      "customerData": "Customer data",
+      "fiscalData": "Fiscal data",
+      "fiscalDescription": "Enable this section only if the customer requires electronic invoicing."
+    },
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "documentType": "Document type",
+      "documentNumber": "Document no.",
+      "dv": "DV (NIT only)",
+      "address": "Address",
+      "municipality": "Municipality"
+    },
+    "placeholders": {
+      "fullName": "Enter full name",
+      "phone": "Enter phone",
+      "email": "Enter email",
+      "documentType": "Select type",
+      "documentNumber": "Enter document number",
+      "dv": "Automatically calculated",
+      "address": "Enter fiscal address"
+    },
+    "validation": {
+      "nameRequired": "Name is required",
+      "phoneRequired": "Phone is required",
+      "emailRequiredForInvoice": "Email is required for electronic invoice",
+      "invalidEmail": "Invalid email",
+      "documentTypeRequired": "Select document type",
+      "documentNumberRequired": "Document number is required",
+      "invalidDocument": "Invalid fiscal document",
+      "addressRequired": "Fiscal address is required",
+      "municipalityRequired": "Select a fiscal municipality"
+    },
+    "fiscal": {
+      "ready": "Customer ready for electronic invoicing",
+      "missing": "Missing fiscal data",
+      "basicInfoOnly": "Only the customer's basic information will be saved for POS."
+    },
+    "actions": {
+      "saving": "Saving...",
+      "creating": "Creating...",
+      "save": "Save",
+      "create": "Create customer"
+    },
+    "toasts": {
+      "updated": "Customer updated",
+      "created": "Customer created"
+    },
+    "limitReached": "Customer limit reached ({{used}} of {{limit}})."
+  }
+}

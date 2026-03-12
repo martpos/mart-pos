@@ -35,6 +35,7 @@ import { Product } from "@/hooks/pos/use-products";
 import { useRemoveStock } from "@/hooks/pos/use-remove-stock";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { useTranslation } from "react-i18next";
 
 const formSchema = z.object({
   qty: z.coerce.number().positive("La cantidad debe ser mayor a 0"),
@@ -53,6 +54,7 @@ export function RemoveStockSheet({
   isOpen,
   onClose,
 }: RemoveStockSheetProps) {
+  const { t } = useTranslation("app-store-products");
   const { removeStock, fetchBatches, isPending } = useRemoveStock();
   const [batches, setBatches] = useState<any[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(false);
@@ -80,7 +82,7 @@ export function RemoveStockSheet({
     if (!product) return;
 
     if (product.has_expiration && !values.batchId) {
-      form.setError("batchId", { message: "Selecciona un lote" });
+      form.setError("batchId", { message: t("stockOut.errors.selectBatch") });
       return;
     }
 
@@ -100,10 +102,10 @@ export function RemoveStockSheet({
       <SheetContent className="w-full sm:max-w-md">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            Quitar Stock
+            {t("stockOut.title")}
           </SheetTitle>
           <SheetDescription>
-            Registrar salida de inventario para: <b>{product?.name}</b>
+            {t("stockOut.description")} <b>{product?.name}</b>
           </SheetDescription>
         </SheetHeader>
 
@@ -118,24 +120,25 @@ export function RemoveStockSheet({
                 name="batchId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Seleccionar Lote (FEFO)</FormLabel>
+                    <FormLabel>{t("stockOut.fields.selectBatch")}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
                         <SelectTrigger className="w-full h-12 cursor-pointer transition-all hover:bg-muted/50">
-                          <SelectValue placeholder="Seleciona un lote">
+                          <SelectValue placeholder={t("stockOut.fields.selectBatchPlaceholder")}>
                             {field.value ? (
                               (() => {
                                 const selected = batches.find(
                                   (b) => b.batch_id === field.value,
                                 );
-                                if (!selected) return "Selecciona un lote";
+                                if (!selected)
+                                  return t("stockOut.fields.selectBatchPlaceholder");
                                 return (
                                   <div className="flex items-center gap-2">
                                     <span className="font-medium text-sm">
-                                      Exp:{" "}
+                                      {t("stockOut.labels.expires")}{" "}
                                       {format(
                                         new Date(selected.expiration_date),
                                         "dd 'de' MMMM, yyyy",
@@ -145,8 +148,10 @@ export function RemoveStockSheet({
                                     <span className="text-muted-foreground text-xs">
                                       •
                                     </span>
-                                    <span className="text-xs text-muted-foreground">
-                                      {selected.quantity} unidades
+                                      <span className="text-xs text-muted-foreground">
+                                      {t("stockOut.labels.units", {
+                                        count: selected.quantity,
+                                      })}
                                     </span>
                                   </div>
                                 );
@@ -154,8 +159,8 @@ export function RemoveStockSheet({
                             ) : (
                               <span className="text-muted-foreground">
                                 {loadingBatches
-                                  ? "Cargando lotes disponibles..."
-                                  : "Seleccionar lote (FEFO)"}
+                                  ? t("stockOut.labels.loadingBatches")
+                                  : t("stockOut.fields.selectBatch")}
                               </span>
                             )}
                           </SelectValue>
@@ -191,7 +196,9 @@ export function RemoveStockSheet({
                                     variant="outline"
                                     className="text-[10px] h-4.5 border-muted-foreground/20"
                                   >
-                                    {b.quantity} DISP.
+                                    {t("stockOut.labels.available", {
+                                      count: b.quantity,
+                                    })}
                                   </Badge>
                                 </div>
 
@@ -204,8 +211,8 @@ export function RemoveStockSheet({
                                     )}
                                   >
                                     {new Date(b.expiration_date) < new Date()
-                                      ? "Lote caducado"
-                                      : `Vence ${formatDistanceToNow(new Date(b.expiration_date), { addSuffix: true, locale: es })}`}
+                                      ? t("stockOut.labels.expiredBatch")
+                                      : `${t("stockOut.labels.expiresIn")} ${formatDistanceToNow(new Date(b.expiration_date), { addSuffix: true, locale: es })}`}
                                   </span>
                                 </div>
                               </div>
@@ -228,10 +235,10 @@ export function RemoveStockSheet({
                   <FormItem className="w-full">
                     <FormLabel className="flex justify-between w-full">
                       <span className="flex-nowrap text-nowrap!">
-                        Cantidad a quitar
+                        {t("stockOut.fields.quantityToRemove")}
                       </span>
                       <Badge variant="outline">
-                        Actual: {product?.on_hand}
+                        {t("stockOut.labels.current")}: {product?.on_hand}
                       </Badge>
                     </FormLabel>
                     <FormControl className="w-full">
@@ -248,10 +255,10 @@ export function RemoveStockSheet({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Motivo / Razón</FormLabel>
+                  <FormLabel>{t("stockOut.fields.reason")}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Ej: Merma por daño, ajuste de inventario..."
+                      placeholder={t("stockOut.fields.reasonPlaceholder")}
                       {...field}
                     />
                   </FormControl>
@@ -267,14 +274,16 @@ export function RemoveStockSheet({
                 onClick={onClose}
                 className="flex-1 cursor-pointer"
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={isPending}
                 className="flex-1 cursor-pointer"
               >
-                {isPending ? "Procesando..." : "Confirmar Salida"}
+                {isPending
+                  ? t("actions.processing")
+                  : t("stockOut.actions.confirm")}
               </Button>
             </SheetFooter>
           </form>

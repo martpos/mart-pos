@@ -9,8 +9,10 @@ import {
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { useProductsStore } from "@/hooks/pos/use-products";
 import { useDebounce } from "use-debounce";
+import { useTranslation } from "react-i18next";
 
 export function NavSearch() {
+  const { t } = useTranslation("app-store-products");
   const { search, setSearch, searchProducts } = useProductsStore();
   const [value, setValue] = React.useState(search);
 
@@ -28,7 +30,7 @@ export function NavSearch() {
   return (
     <InputGroup className="h-10 w-full">
       <InputGroupInput
-        placeholder="Buscar por nombre, SKU o código..."
+        placeholder={t("search.placeholder")}
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />

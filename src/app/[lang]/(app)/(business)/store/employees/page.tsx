@@ -46,6 +46,7 @@ import {
 import { toast } from "sonner";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
+import { useTranslation } from "react-i18next";
 
 export interface Employee {
   id: string;
@@ -65,6 +66,7 @@ export interface Employee {
 }
 
 export default function EmployeesPage() {
+  const { t } = useTranslation("app-store-employees");
   const storeId = useStore((state) => state.activeStore?.id);
   const { data: employees, isLoading } = useEmployees(storeId);
   const {
@@ -102,6 +104,21 @@ export default function EmployeesPage() {
   const [fixedPinDigits, setFixedPinDigits] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
+  const formatRoleLabel = (role?: string | null) => {
+    const normalized = String(role || "").toLowerCase();
+    if (normalized === "admin") return t("roles.admin");
+    if (normalized === "cashier") return t("roles.cashier");
+    if (normalized === "owner") return t("roles.owner");
+    return role || "-";
+  };
+
+  const formatInvitationStatus = (employee: Employee) => {
+    if (employee.invitation_status === "pending") return t("status.pending");
+    if (employee.is_fired) return t("status.fired");
+    if (employee.is_active) return t("status.active");
+    return t("status.inactive");
+  };
+
   const regenerateFixedPinDigits = () => {
     const a = Math.floor(Math.random() * 10);
     const b = Math.floor(Math.random() * 10);
@@ -129,16 +146,16 @@ export default function EmployeesPage() {
   const handleEditEmployee = async () => {
     if (!editingEmployee) return;
     if (!canUpdateEmployees) {
-      toast.error("No tienes permisos para editar empleados");
+      toast.error(t("errors.noEditPermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
     const trimmedName = nameValue.trim();
     if (!trimmedName) {
-      toast.error("El nombre es requerido");
+      toast.error(t("errors.nameRequired"));
       return;
     }
     const prev = getEmployeesCache();
@@ -167,10 +184,10 @@ export default function EmployeesPage() {
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
-      toast.error(error.message || "No se pudo actualizar el empleado");
+      toast.error(error.message || t("errors.updateEmployeeFailed"));
       return;
     }
-    toast.success("Empleado actualizado");
+    toast.success(t("toasts.employeeUpdated"));
     setEditingEmployee(null);
     refreshEmployees();
   };
@@ -178,11 +195,11 @@ export default function EmployeesPage() {
   const handleChangeRole = async () => {
     if (!roleEmployee) return;
     if (!canChangeEmployeeRole) {
-      toast.error("No tienes permisos para cambiar el rol");
+      toast.error(t("errors.noChangeRolePermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
     const prev = getEmployeesCache();
@@ -200,21 +217,21 @@ export default function EmployeesPage() {
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
-      toast.error(error.message || "No se pudo actualizar el rol");
+      toast.error(error.message || t("errors.updateRoleFailed"));
       return;
     }
-    toast.success("Rol actualizado");
+    toast.success(t("toasts.roleUpdated"));
     setRoleEmployee(null);
     refreshEmployees();
   };
 
   const handleToggleEmployee = async (emp: Employee) => {
     if (!canDeactivateEmployees) {
-      toast.error("No tienes permisos para activar o desactivar empleados");
+      toast.error(t("errors.noTogglePermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
     const prev = getEmployeesCache();
@@ -229,10 +246,14 @@ export default function EmployeesPage() {
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
-      toast.error(error.message || "No se pudo actualizar el estado");
+      toast.error(error.message || t("errors.updateStatusFailed"));
       return;
     }
-    toast.success(emp.is_active ? "Empleado desactivado" : "Empleado activado");
+    toast.success(
+      emp.is_active
+        ? t("toasts.employeeDeactivated")
+        : t("toasts.employeeActivated"),
+    );
     setToggleEmployee(null);
     refreshEmployees();
   };
@@ -244,23 +265,23 @@ export default function EmployeesPage() {
         email: emp.email,
         lang,
       });
-      toast.success("Invitación reenviada", {
-        description: `Se envió un nuevo enlace a ${emp.email}`,
+      toast.success(t("toasts.invitationResent"), {
+        description: t("toasts.invitationResentDescription", { email: emp.email }),
       });
     } catch (error: any) {
-      toast.error("No se pudo reenviar", {
-        description: error?.message || "Intenta nuevamente.",
+      toast.error(t("errors.resendFailed"), {
+        description: error?.message || t("errors.tryAgain"),
       });
     }
   };
 
   const handleDeletePendingInvitationEmployee = async (emp: Employee) => {
     if (!canDeactivateEmployees) {
-      toast.error("No tienes permisos para eliminar invitaciones");
+      toast.error(t("errors.noDeleteInvitationPermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
 
@@ -271,11 +292,11 @@ export default function EmployeesPage() {
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
-      toast.error(error.message || "No se pudo eliminar la invitación");
+      toast.error(error.message || t("errors.deleteInvitationFailed"));
       return;
     }
 
-    toast.success("Invitación eliminada");
+    toast.success(t("toasts.invitationDeleted"));
     setPendingDeletionEmployee(null);
     refreshEmployees();
   };
@@ -283,19 +304,19 @@ export default function EmployeesPage() {
   const handleChangeEmployeePin = async () => {
     if (!pinEmployee) return;
     if (!canChangeEmployeePin) {
-      toast.error("No tienes permisos para cambiar el PIN");
+      toast.error(t("errors.noChangePinPermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
     if (!/^\d{4}$/.test(pinValue)) {
-      toast.error("El PIN debe completar 6 dígitos");
+      toast.error(t("errors.pinMustBe6Digits"));
       return;
     }
     if (!/^\d{2}$/.test(fixedPinDigits)) {
-      toast.error("No se pudo generar el prefijo del PIN");
+      toast.error(t("errors.pinPrefixGenerationFailed"));
       return;
     }
     const fullPin = `${fixedPinDigits}${pinValue}`;
@@ -308,11 +329,11 @@ export default function EmployeesPage() {
     );
     setIsSaving(false);
     if (error) {
-      toast.error(error.message || "No se pudo cambiar el PIN");
+      toast.error(error.message || t("errors.changePinFailed"));
       return;
     }
 
-    toast.success("PIN actualizado");
+    toast.success(t("toasts.pinUpdated"));
     setPinEmployee(null);
     setPinValue("");
     setFixedPinDigits("");
@@ -336,7 +357,7 @@ export default function EmployeesPage() {
     return (
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-          Tu rol no tiene permisos para ver empleados.
+          {t("permissions.viewDenied")}
         </div>
       </div>
     );
@@ -351,17 +372,13 @@ export default function EmployeesPage() {
           <IconLockOpen className="size-4 text-muted-foreground" />
         )}
         <AlertTitle className="flex items-center gap-2">
-          <span>POS lock</span>
+          <span>{t("posLock.title")}</span>
         </AlertTitle>
         <AlertDescription className="max-w-[72ch]">
           {isPosLockEnabled ? (
-            <p>El POS está protegido por PIN.</p>
+            <p>{t("posLock.enabled")}</p>
           ) : (
-            <p>
-              Protege el acceso al POS pidiendo PIN para identificar quién usa
-              la caja. Se activa automáticamente cuando hay 2 o más empleados
-              activos. Con 1 empleado activo, se mantiene desactivado.
-            </p>
+            <p>{t("posLock.disabled")}</p>
           )}
         </AlertDescription>
       </Alert>
@@ -372,18 +389,18 @@ export default function EmployeesPage() {
         mainInfo={{
           title: (e) => e.full_name,
           subtitle: (e) => (canViewFullPII ? e.email : maskEmail(e.email)),
-          mobileSubtitle: (e) => e.role,
+          mobileSubtitle: (e) => formatRoleLabel(e.role),
           image: (e) => e.photo,
           showImageContainer: false,
           fallbackIcon: <IconUserSquare className="text-muted-foreground/50" />,
         }}
         columns={[
           {
-            label: "Rol",
-            render: (e) => e.role,
+            label: t("columns.role"),
+            render: (e) => formatRoleLabel(e.role),
           },
           {
-            label: "Teléfono",
+            label: t("columns.phone"),
             render: (e) =>
               canViewFullPII
                 ? e.phone_number || "-"
@@ -400,18 +417,12 @@ export default function EmployeesPage() {
                   : "secondary"
             }
           >
-            {e.invitation_status === "pending"
-              ? "Pendiente"
-              : e.is_fired
-                ? "Despedido"
-                : e.is_active
-                  ? "Activo"
-                  : "Inactivo"}
+            {formatInvitationStatus(e)}
           </Badge>
         )}
         actions={[
           {
-            label: () => "Editar empleado",
+            label: () => t("actions.editEmployee"),
             icon: () => <IconEdit className="size-4" />,
             onClick: (item) => {
               setEditingEmployee(item);
@@ -424,7 +435,7 @@ export default function EmployeesPage() {
               item.invitation_status === "pending" || !canUpdateEmployees,
           },
           {
-            label: () => "Reenviar invitación",
+            label: () => t("actions.resendInvitation"),
             icon: () => <IconUserCog className="size-4" />,
             onClick: (item) => {
               handleResendInvitation(item);
@@ -432,7 +443,7 @@ export default function EmployeesPage() {
             hidden: (item) => item.invitation_status !== "pending",
           },
           {
-            label: () => "Eliminar invitación",
+            label: () => t("actions.deleteInvitation"),
             icon: () => <IconTrash className="size-4" />,
             variant: () => "destructive",
             onClick: (item) => {
@@ -443,7 +454,7 @@ export default function EmployeesPage() {
               !canDeactivateEmployees,
           },
           {
-            label: () => "Cambiar rol",
+            label: () => t("actions.changeRole"),
             icon: () => <IconUserCog className="size-4" />,
             onClick: (item) => {
               setRoleEmployee(item);
@@ -455,7 +466,7 @@ export default function EmployeesPage() {
               !canChangeEmployeeRole,
           },
           {
-            label: () => "Cambiar PIN",
+            label: () => t("actions.changePin"),
             icon: () => <IconKey className="size-4" />,
             onClick: (item) => {
               setPinEmployee(item);
@@ -469,7 +480,8 @@ export default function EmployeesPage() {
               !canChangeEmployeePin,
           },
           {
-            label: (item) => (item.is_active ? "Desactivar" : "Activar"),
+            label: (item) =>
+              item.is_active ? t("actions.deactivate") : t("actions.activate"),
             icon: () => <IconPower className="size-4" />,
             variant: (item) => (item.is_active ? "destructive" : "default"),
             onClick: (item) => {
@@ -489,53 +501,53 @@ export default function EmployeesPage() {
           {
             items: [
               {
-                label: "Email",
+                label: t("columns.email"),
                 render: (e) => (canViewFullPII ? e.email : maskEmail(e.email)),
               },
               {
-                label: "Acceso",
+                label: t("columns.access"),
                 render: (e) =>
                   e.invitation_status === "pending"
-                    ? "Pendiente de activación"
-                    : "Activo",
+                    ? t("status.pendingActivation")
+                    : t("status.active"),
               },
             ],
           },
           {
             items: [
               {
-                label: "Estado laboral",
-                render: (e) => (e.is_fired ? "Despedido" : "Vigente"),
+                label: t("columns.employmentStatus"),
+                render: (e) => (e.is_fired ? t("status.fired") : t("status.current")),
               },
               {
-                label: "Segundo Tel.",
+                label: t("columns.secondPhone"),
                 render: (e) =>
                   canViewFullPII
                     ? e.second_phone_number || "-"
                     : maskPhone(e.second_phone_number || null),
               },
               {
-                label: "Requiere PIN",
-                render: (e) => (e.requieres_pin_cash_register ? "Si" : "No"),
+                label: t("columns.requiresPin"),
+                render: (e) => (e.requieres_pin_cash_register ? t("labels.yes") : t("labels.no")),
               },
             ],
           },
           {
             items: [
               {
-                label: "ID interno",
+                label: t("columns.internalId"),
                 render: (e) => (canViewFullPII ? e.internal_id || "-" : "••••••"),
               },
               {
-                label: "PIN asignado",
-                render: (e) => (canViewFullPII ? (e.pin_hash ? "Si" : "No") : "••••"),
+                label: t("columns.assignedPin"),
+                render: (e) => (canViewFullPII ? (e.pin_hash ? t("labels.yes") : t("labels.no")) : "••••"),
               },
               {
-                label: "Última Conexión",
+                label: t("columns.lastConnection"),
                 render: () => (canViewFullPII ? "-" : "••••"),
               },
               {
-                label: "Fecha Ingreso",
+                label: t("columns.entryDate"),
                 render: (e) =>
                   canViewFullPII
                     ? new Date(e.created_at).toLocaleDateString()
@@ -552,12 +564,12 @@ export default function EmployeesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Editar empleado</DialogTitle>
+            <DialogTitle>{t("dialogs.edit.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
-                Nombre completo
+                {t("dialogs.edit.fullName")}
               </div>
               <Input
                 value={nameValue}
@@ -565,7 +577,7 @@ export default function EmployeesPage() {
               />
             </div>
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Teléfono</div>
+              <div className="text-sm text-muted-foreground">{t("dialogs.edit.phone")}</div>
               <Input
                 value={phoneValue}
                 onChange={(e) => setPhoneValue(e.target.value)}
@@ -573,7 +585,7 @@ export default function EmployeesPage() {
             </div>
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
-                Segundo teléfono
+                {t("dialogs.edit.secondPhone")}
               </div>
               <Input
                 value={secondPhoneValue}
@@ -587,7 +599,7 @@ export default function EmployeesPage() {
                   onCheckedChange={(v) => setRequiresPin(!!v)}
                 />
                 <span className="text-sm text-muted-foreground">
-                  Requiere PIN para caja
+                  {t("dialogs.edit.requiresPin")}
                 </span>
               </div>
             )}
@@ -596,10 +608,10 @@ export default function EmployeesPage() {
                 variant="outline"
                 onClick={() => setEditingEmployee(null)}
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button onClick={handleEditEmployee} disabled={isSaving}>
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             </div>
           </div>
@@ -612,27 +624,27 @@ export default function EmployeesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cambiar rol</DialogTitle>
+            <DialogTitle>{t("dialogs.role.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Rol</div>
+              <div className="text-sm text-muted-foreground">{t("dialogs.role.label")}</div>
               <Select value={roleValue} onValueChange={setRoleValue}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecciona un rol" />
+                  <SelectValue placeholder={t("dialogs.role.placeholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="cashier">Cashier</SelectItem>
+                  <SelectItem value="admin">{t("roles.admin")}</SelectItem>
+                  <SelectItem value="cashier">{t("roles.cashier")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setRoleEmployee(null)}>
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button onClick={handleChangeRole} disabled={isSaving}>
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             </div>
           </div>
@@ -645,13 +657,13 @@ export default function EmployeesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Desactivar empleado</DialogTitle>
+            <DialogTitle>{t("dialogs.deactivate.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
-            <p>¿Estás seguro de desactivar a {toggleEmployee?.full_name}?</p>
+            <p>{t("dialogs.deactivate.description", { name: toggleEmployee?.full_name })}</p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setToggleEmployee(null)}>
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button
                 variant="destructive"
@@ -660,7 +672,7 @@ export default function EmployeesPage() {
                 }
                 disabled={isSaving}
               >
-                {isSaving ? "Desactivando..." : "Desactivar"}
+                {isSaving ? t("actions.deactivating") : t("actions.deactivate")}
               </Button>
             </div>
           </div>
@@ -679,11 +691,11 @@ export default function EmployeesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cambiar PIN</DialogTitle>
+            <DialogTitle>{t("dialogs.pin.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Nuevo PIN para {pinEmployee?.full_name}
+              {t("dialogs.pin.description", { name: pinEmployee?.full_name })}
             </p>
             <InputOTP
               maxLength={6}
@@ -709,7 +721,7 @@ export default function EmployeesPage() {
               </InputOTPGroup>
             </InputOTP>
             <p className="text-xs text-muted-foreground">
-              Los primeros 2 dígitos son predefinidos.
+              {t("dialogs.pin.hint")}
             </p>
             <div className="flex justify-end gap-2">
               <Button
@@ -720,13 +732,13 @@ export default function EmployeesPage() {
                   setFixedPinDigits("");
                 }}
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button
                 onClick={handleChangeEmployeePin}
                 disabled={isSaving || pinValue.length !== 4}
               >
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             </div>
           </div>
@@ -739,20 +751,17 @@ export default function EmployeesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Eliminar invitación pendiente</DialogTitle>
+            <DialogTitle>{t("dialogs.deleteInvitation.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
-            <p>
-              ¿Eliminar la invitación pendiente de{" "}
-              {pendingDeletionEmployee?.full_name}?
-            </p>
-            <p>Esta acción no se puede deshacer.</p>
+            <p>{t("dialogs.deleteInvitation.description", { name: pendingDeletionEmployee?.full_name })}</p>
+            <p>{t("dialogs.deleteInvitation.warning")}</p>
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setPendingDeletionEmployee(null)}
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button
                 variant="destructive"
@@ -762,7 +771,7 @@ export default function EmployeesPage() {
                 }
                 disabled={isSaving}
               >
-                {isSaving ? "Eliminando..." : "Eliminar"}
+                {isSaving ? t("actions.deleting") : t("actions.delete")}
               </Button>
             </div>
           </div>

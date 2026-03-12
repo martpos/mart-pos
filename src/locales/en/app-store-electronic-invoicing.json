@@ -1,0 +1,140 @@
+{
+  "messages": {
+    "selectStore": "Select a store to view electronic invoicing.",
+    "loadHistoryError": "Failed to load electronic invoice history."
+  },
+  "status": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "validated": "Validated",
+    "failed": "Failed",
+    "processing": "Processing",
+    "pending": "Pending"
+  },
+  "paymentForms": {
+    "cash": "Cash",
+    "credit": "Credit"
+  },
+  "paymentMethods": {
+    "cash": "Cash",
+    "card": "Card"
+  },
+  "toasts": {
+    "retrySuccess": "Invoice resent to DIAN successfully.",
+    "retryError": "Could not resend the invoice.",
+    "deleteSuccess": "Invoice deleted in Factus successfully.",
+    "deleteError": "Could not delete invoice in Factus.",
+    "deleteNotFoundInFactus": "Invoice no longer exists in Factus.",
+    "downloadStarted": "Download started.",
+    "downloadError": "Could not download the file.",
+    "pdfGenerated": "PDF generated successfully.",
+    "pdfGenerationError": "Could not generate the PDF.",
+    "emailSent": "Invoice sent by email.",
+    "emailError": "Could not send the email.",
+    "dianLinkCopied": "DIAN link copied.",
+    "copyError": "Could not copy to clipboard.",
+    "cufeCopied": "CUFE copied.",
+    "saleNumberCopied": "Sale number copied.",
+    "consecutiveCopied": "Consecutive number copied."
+  },
+  "empty": {
+    "noFiscalProfile": {
+      "title": "You do not have a company profile configured",
+      "description": "Set your company fiscal data to enable electronic invoicing.",
+      "goToSettings": "Go to settings"
+    },
+    "noMatches": "No matches",
+    "noInvoicesForStatus": "No invoices with status {{status}}",
+    "noInvoices": "No electronic invoices",
+    "searchDescription": "We could not find invoices matching \"{{query}}\".",
+    "filterDescription": "No invoices with status {{status}} for this period.",
+    "noInvoicesDescription": "Your electronic invoices will appear here once issued."
+  },
+  "actions": {
+    "clearFilters": "Clear filters",
+    "downloadPdf": "Download PDF",
+    "downloadXml": "Download XML",
+    "viewInDian": "View in DIAN",
+    "copyDianLink": "Copy DIAN link",
+    "copyCufe": "Copy CUFE",
+    "copySaleId": "Copy sale number",
+    "sendByEmail": "Send by email",
+    "viewOnline": "View online",
+    "sendToDian": "Resend to DIAN",
+    "deleteUnvalidated": "Delete in Factus",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "sendEmail": "Send email"
+  },
+  "list": {
+    "noNumber": "No number",
+    "cufePrefix": "CUFE: {{cufe}}",
+    "columns": {
+      "customer": "Customer",
+      "document": "Document",
+      "total": "Total"
+    }
+  },
+  "details": {
+    "consecutive": "Consecutive",
+    "sale": "Sale",
+    "cufe": "CUFE",
+    "dianStatus": "DIAN status",
+    "issueDate": "Issue date",
+    "validatedAt": "Validation date",
+    "paymentForm": "Payment form",
+    "paymentMethod": "Payment method",
+    "totalItems": "Items",
+    "creditNotes": "Credit notes",
+    "employee": "Employee",
+    "register": "Register"
+  },
+  "dialogs": {
+    "delete": {
+      "title": "Delete unvalidated invoice?",
+      "description": "This action will try to delete the invoice in Factus."
+    },
+    "email": {
+      "title": "Send invoice by email",
+      "descriptionPrefix": "The invoice will be sent to"
+    }
+  },
+  "pdf": {
+    "invoiceTitle": "ELECTRONIC SALES INVOICE",
+    "businessData": "Business data",
+    "customerData": "Customer data",
+    "productsTitle": "Products",
+    "table": {
+      "product": "Product",
+      "unitValue": "Unit val.",
+      "quantity": "Qty.",
+      "discount": "Disc.",
+      "vat": "VAT",
+      "itemValue": "Item val.",
+      "code": "Code"
+    },
+    "observations": "Observations",
+    "noObservations": "No observations",
+    "grossValue": "Gross value",
+    "taxableBase": "Taxable base",
+    "vat": "VAT",
+    "globalDiscount": "Global discount(-)",
+    "globalSurcharge": "Global surcharge(+)",
+    "totalInvoice": "Invoice total",
+    "operationType": "Operation type",
+    "paymentForm": "Payment form",
+    "paymentMethod": "Payment method",
+    "dianData": "DIAN data",
+    "economicActivity": "Economic activity",
+    "resolutionNumber": "Resolution No.",
+    "prefix": "Prefix",
+    "range": "Range",
+    "validity": "Validity",
+    "poweredBy": "Powered by martpos.app - POS and Electronic Invoicing System",
+    "pageOneOfOne": "Page 1 of 1",
+    "standardOperation": "Standard",
+    "cashPaymentForm": "Cash payment",
+    "cashPaymentMethod": "Cash",
+    "noNumber": "No number"
+  }
+}

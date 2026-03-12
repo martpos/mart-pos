@@ -47,8 +47,10 @@ import { clearPosEmployeeSessionAction } from "@/actions/employees";
 import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useEmployeeActions } from "@/hooks/pos/use-employee-actions";
+import { useTranslation } from "react-i18next";
 
 export default function EmployeePage() {
+  const { t } = useTranslation("app-employee");
   const router = useRouter();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
@@ -90,9 +92,12 @@ export default function EmployeePage() {
     setActiveStore(selected);
   };
 
-  const storeDisplayName = activeStore?.name || "Sin tienda seleccionada";
-  const employeeDisplayName = activeStore?.name_employee || "Empleado";
-  const employeeRoleLabel = activeStore?.employee_role || "cashier";
+  const storeDisplayName = activeStore?.name || t("fallbacks.noStoreSelected");
+  const employeeDisplayName = activeStore?.name_employee || t("fallbacks.employee");
+  const employeeRoleValue = activeStore?.employee_role || "cashier";
+  const employeeRoleLabel = t(`roles.${employeeRoleValue}`, {
+    defaultValue: employeeRoleValue,
+  });
 
   const regenerateFixedPinDigits = () => {
     const a = Math.floor(Math.random() * 10);
@@ -102,15 +107,15 @@ export default function EmployeePage() {
 
   const handlePinSave = async () => {
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado.");
+      toast.error(t("toasts.employeeNotIdentified"));
       return;
     }
     if (!/^\d{4}$/.test(pinValue)) {
-      toast.error("El PIN debe completar 6 dígitos.");
+      toast.error(t("toasts.pinMustBe4Digits"));
       return;
     }
     if (!/^\d{2}$/.test(fixedPinDigits)) {
-      toast.error("No se pudo generar el prefijo del PIN.");
+      toast.error(t("toasts.pinPrefixFailed"));
       return;
     }
     const fullPin = `${fixedPinDigits}${pinValue}`;
@@ -124,14 +129,14 @@ export default function EmployeePage() {
     setIsSavingPin(false);
 
     if (error) {
-      toast.error(error.message || "No se pudo actualizar el PIN.");
+      toast.error(error.message || t("toasts.pinUpdateError"));
       return;
     }
 
     setOpenPinDialog(false);
     setPinValue("");
     setFixedPinDigits("");
-    toast.success("PIN actualizado correctamente.");
+    toast.success(t("toasts.pinUpdated"));
   };
 
   const handleLogout = async () => {
@@ -146,12 +151,12 @@ export default function EmployeePage() {
       ]);
       await supabase.auth.signOut();
       setOpenLogoutDialog(false);
-      toast.success("Sesión cerrada correctamente.");
+      toast.success(t("toasts.logoutSuccess"));
       router.replace(`/${lang}/login`);
       router.refresh();
     } catch (error) {
       console.error(error);
-      toast.error("No se pudo cerrar la sesión.");
+      toast.error(t("toasts.logoutError"));
     } finally {
       setIsLoggingOut(false);
     }
@@ -170,7 +175,7 @@ export default function EmployeePage() {
                 height={24}
                 className="invert dark:invert-0"
               />
-              <PageTitle>Portal de empleado</PageTitle>
+              <PageTitle>{t("page.title")}</PageTitle>
             </div>
             <div className="relative size-9 overflow-hidden rounded-md border bg-muted">
               {activeStore?.logo_url ? (
@@ -187,7 +192,7 @@ export default function EmployeePage() {
             <CardTitle>{storeDisplayName}</CardTitle>
             <Text variant="muted">{employeeDisplayName}</Text>
             <Text variant="caption" className="uppercase">
-              Rol: {employeeRoleLabel}
+              {t("labels.role")}: {employeeRoleLabel}
             </Text>
           </div>
         </CardHeader>
@@ -195,30 +200,30 @@ export default function EmployeePage() {
           <Tabs defaultValue="general">
             <TabsList variant="line" className="w-full justify-start">
               <TabsTrigger value="general" className="cursor-pointer">
-                General
+                {t("tabs.general")}
               </TabsTrigger>
               <TabsTrigger value="settings" className="cursor-pointer">
-                Settings
+                {t("tabs.settings")}
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="general" className="mt-4 space-y-5">
               <div className="space-y-2">
-                <SectionTitle>Datos del empleado</SectionTitle>
+                <SectionTitle>{t("sections.employeeData.title")}</SectionTitle>
                 <Text variant="caption">
-                  Estos son tus datos básicos dentro de la tienda activa.
+                  {t("sections.employeeData.description")}
                 </Text>
                 <div className="rounded-lg border bg-muted/20 p-3 space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <Text variant="caption">Empleado</Text>
+                    <Text variant="caption">{t("labels.employee")}</Text>
                     <Text weight="medium">{employeeDisplayName}</Text>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <Text variant="caption">Tienda</Text>
+                    <Text variant="caption">{t("labels.store")}</Text>
                     <Text weight="medium">{storeDisplayName}</Text>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <Text variant="caption">Rol</Text>
+                    <Text variant="caption">{t("labels.role")}</Text>
                     <Text weight="medium" className="uppercase">
                       {employeeRoleLabel}
                     </Text>
@@ -227,10 +232,9 @@ export default function EmployeePage() {
               </div>
 
               <div className="space-y-2">
-                <SectionTitle>Cambiar PIN</SectionTitle>
+                <SectionTitle>{t("sections.pin.title")}</SectionTitle>
                 <Text variant="caption">
-                  Este PIN lo usarás en el sistema POS, así que es importante
-                  recordarlo.
+                  {t("sections.pin.description")}
                 </Text>
                 <Dialog
                   open={openPinDialog}
@@ -247,16 +251,16 @@ export default function EmployeePage() {
                 >
                   <DialogTrigger asChild>
                     <Button type="button" className="cursor-pointer">
-                      Cambiar PIN
+                      {t("actions.changePin")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                      <DialogTitle>Cambiar PIN</DialogTitle>
+                      <DialogTitle>{t("sections.pin.dialogTitle")}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4">
                       <Text variant="muted">
-                        Nuevo PIN para {employeeDisplayName}
+                        {t("sections.pin.newPinFor", { name: employeeDisplayName })}
                       </Text>
                       <InputOTP
                         autoComplete="off"
@@ -283,7 +287,7 @@ export default function EmployeePage() {
                         </InputOTPGroup>
                       </InputOTP>
                       <Text variant="caption">
-                        Los primeros 2 dígitos son predefinidos.
+                        {t("sections.pin.fixedDigitsHint")}
                       </Text>
                       <div className="flex justify-end gap-2">
                         <Button
@@ -296,7 +300,7 @@ export default function EmployeePage() {
                             setFixedPinDigits("");
                           }}
                         >
-                          Cancelar
+                          {t("actions.cancel")}
                         </Button>
                         <Button
                           type="button"
@@ -304,7 +308,7 @@ export default function EmployeePage() {
                           onClick={handlePinSave}
                           disabled={isSavingPin || pinValue.length !== 4}
                         >
-                          {isSavingPin ? "Guardando..." : "Guardar"}
+                          {isSavingPin ? t("actions.saving") : t("actions.save")}
                         </Button>
                       </div>
                     </div>
@@ -315,18 +319,18 @@ export default function EmployeePage() {
 
             <TabsContent value="settings" className="mt-4 space-y-5">
               <div className="space-y-2">
-                <SectionTitle>Idioma</SectionTitle>
+                <SectionTitle>{t("sections.language.title")}</SectionTitle>
                 <Text variant="caption">
-                  Cambia el idioma visible de tu interfaz.
+                  {t("sections.language.description")}
                 </Text>
                 <LanguageChanger />
               </div>
 
               {canSwitchStore ? (
                 <div className="space-y-2">
-                  <SectionTitle>Cambiar tienda</SectionTitle>
+                  <SectionTitle>{t("sections.changeStore.title")}</SectionTitle>
                   <Text variant="caption">
-                    Selecciona la tienda donde vas a operar.
+                    {t("sections.changeStore.description")}
                   </Text>
                   <Select
                     value={activeStore?.id}
@@ -334,7 +338,7 @@ export default function EmployeePage() {
                     disabled={!stores.length}
                   >
                     <SelectTrigger className="w-full cursor-pointer">
-                      <SelectValue placeholder="Selecciona una tienda" />
+                      <SelectValue placeholder={t("sections.changeStore.placeholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       {stores.map((store) => (
@@ -348,9 +352,9 @@ export default function EmployeePage() {
               ) : null}
 
               <div className="space-y-2">
-                <SectionTitle>Sesión</SectionTitle>
+                <SectionTitle>{t("sections.session.title")}</SectionTitle>
                 <Text variant="caption">
-                  Cierra tu sesión cuando termines para proteger tu acceso.
+                  {t("sections.session.description")}
                 </Text>
                 <AlertDialog
                   open={openLogoutDialog}
@@ -362,19 +366,19 @@ export default function EmployeePage() {
                       variant="destructive"
                       className="cursor-pointer"
                     >
-                      Cerrar sesión
+                      {t("actions.logout")}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+                      <AlertDialogTitle>{t("sections.session.dialogTitle")}</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Se limpiarán los datos locales del POS en este dispositivo.
+                        {t("sections.session.dialogDescription")}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel disabled={isLoggingOut}>
-                        Cancelar
+                        {t("actions.cancel")}
                       </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={(event) => {
@@ -384,7 +388,7 @@ export default function EmployeePage() {
                         disabled={isLoggingOut}
                         className="cursor-pointer"
                       >
-                        {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
+                        {isLoggingOut ? t("actions.loggingOut") : t("actions.logout")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

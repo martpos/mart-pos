@@ -1,0 +1,73 @@
+{
+  "menu": {
+    "sell": "Vender",
+    "store": "Loja",
+    "dashboard": "Painel",
+    "products": "Produtos",
+    "stockMovements": "Movimentos de estoque",
+    "salesHistory": "Histórico de vendas",
+    "cashRegisters": "Caixas",
+    "electronicInvoicing": "Faturamento eletrônico (DIAN)",
+    "employees": "Funcionários",
+    "customers": "Clientes",
+    "suppliers": "Fornecedores",
+    "settings": "Configuração",
+    "subscription": "Assinatura",
+    "usage": "Uso",
+    "invoices": "Faturas",
+    "plans": "Planos",
+    "ai": "Mart POS AI",
+    "generalSettings": "Configurações gerais"
+  },
+  "groups": {
+    "inventorySales": "Estoque e vendas",
+    "people": "Pessoas",
+    "configuration": "Configuração",
+    "planUsage": "Uso do plano",
+    "invoices": "Faturas",
+    "plans": "Planos"
+  },
+  "status": {
+    "coming": "Em breve",
+    "openCash": "Caixa aberta"
+  },
+  "command": {
+    "openAriaLabel": "Abrir menu de comandos",
+    "search": "Buscar",
+    "inputPlaceholder": "Busque rotas, páginas ou comandos...",
+    "empty": "Nenhum resultado encontrado.",
+    "groups": {
+      "operations": "Operações",
+      "store": "Loja",
+      "business": "Negócio",
+      "system": "Sistema",
+      "support": "Suporte"
+    },
+    "routes": {
+      "sell": "Vender",
+      "storeDashboard": "Painel da loja",
+      "storeProducts": "Produtos da loja",
+      "stockMovements": "Movimentos de estoque",
+      "salesHistory": "Histórico de vendas",
+      "cashRegisters": "Caixas",
+      "employees": "Funcionários",
+      "storeSettings": "Configuração da loja",
+      "electronicInvoicing": "Faturamento eletrônico",
+      "subscriptionsUsage": "Uso da assinatura",
+      "subscriptionsInvoices": "Faturas da assinatura",
+      "subscriptionsPlans": "Planos da assinatura",
+      "generalSettings": "Configurações gerais",
+      "usersSettings": "Configurações de usuários",
+      "taxesSettings": "Configurações de impostos",
+      "printersSettings": "Configurações de impressoras",
+      "ai": "Mart POS AI",
+      "reportBug": "Reportar erro"
+    }
+  },
+  "context": {
+    "storeLogoAlt": "Logo da loja",
+    "employee": "Funcionário",
+    "switchEmployee": "Trocar funcionário",
+    "selectBusiness": "Selecione seu negócio"
+  }
+}

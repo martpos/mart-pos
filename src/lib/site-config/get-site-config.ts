@@ -10,6 +10,8 @@ export function getSiteConfig(locale: string) {
       return es;
     case "es-CO":
       return es_CO;
+    case "pt":
+      return en;
     case "en":
       return en;
     default:

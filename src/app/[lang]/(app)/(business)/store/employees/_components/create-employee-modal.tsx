@@ -28,6 +28,7 @@ import { useParams } from "next/navigation";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { useTranslation } from "react-i18next";
 
 interface CreateEmployeeModalProps {
   storeId: string;
@@ -42,6 +43,7 @@ export function CreateEmployeeModal({
   open: openProp,
   onOpenChange,
 }: CreateEmployeeModalProps) {
+  const { t } = useTranslation("app-store-employees");
   const [internalOpen, setInternalOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -103,12 +105,15 @@ export function CreateEmployeeModal({
   async function handleSubmit() {
     if (employeeLimit.hasLimit && employeeLimit.reached) {
       toast.error(
-        `Límite de empleados alcanzado (${employeeLimit.used} de ${employeeLimit.limit}).`,
+        t("create.limitReached", {
+          used: employeeLimit.used,
+          limit: employeeLimit.limit,
+        }),
       );
       return;
     }
     if (!isValid) {
-      toast.error("Completa los campos requeridos");
+      toast.error(t("create.completeRequired"));
       return;
     }
 
@@ -123,13 +128,12 @@ export function CreateEmployeeModal({
         employee_id: currentEmployee?.id!,
       });
       if (result?.inviteError) {
-        toast.warning("Empleado creado", {
-          description:
-            "La invitación no pudo enviarse. Puedes reintentar desde el correo.",
+        toast.warning(t("create.employeeCreated"), {
+          description: t("create.invitationNotSent"),
         });
       } else {
-        toast.success("Empleado creado", {
-          description: "La invitación fue enviada y quedará pendiente.",
+        toast.success(t("create.employeeCreated"), {
+          description: t("create.invitationSent"),
         });
       }
       if (usageData) {
@@ -144,7 +148,7 @@ export function CreateEmployeeModal({
       setOpen(false);
       setFixedMode((prev) => (prev === "first" ? "last" : "first"));
     } catch (error: any) {
-      toast.error("No se pudo crear el empleado", {
+      toast.error(t("create.creationFailed"), {
         description: error?.message,
       });
     }
@@ -155,49 +159,49 @@ export function CreateEmployeeModal({
       {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Nuevo empleado</DialogTitle>
+          <DialogTitle>{t("create.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Crea la invitación y el empleado quedará listo para activarse.
+            {t("create.description")}
           </p>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Nombre completo</div>
+            <div className="text-sm text-muted-foreground">{t("create.fullName")}</div>
             <Input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ej. Laura Martínez"
+              placeholder={t("create.fullNamePlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Email</div>
+            <div className="text-sm text-muted-foreground">{t("create.email")}</div>
             <Input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="correo@tienda.com"
+              placeholder={t("create.emailPlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">Rol</div>
+            <div className="text-sm text-muted-foreground">{t("create.role")}</div>
             <Select
               value={role}
               onValueChange={(value) => setRole(value as "admin" | "cashier")}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecciona un rol" />
+                <SelectValue placeholder={t("create.rolePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="cashier">Cajero</SelectItem>
+                <SelectItem value="admin">{t("roles.admin")}</SelectItem>
+                <SelectItem value="cashier">{t("roles.cashier")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">PIN (6 dígitos)</div>
+            <div className="text-sm text-muted-foreground">{t("create.pinLabel")}</div>
             <InputOTP
               maxLength={6}
               value={displayPin}
@@ -227,17 +231,17 @@ export function CreateEmployeeModal({
             </InputOTP>
             <p className="text-xs text-muted-foreground">
               {fixedMode === "first"
-                ? "Los primeros 2 dígitos se asignan automáticamente."
-                : "Los últimos 2 dígitos se asignan automáticamente."}
+                ? t("create.pinHintFirst")
+                : t("create.pinHintLast")}
             </p>
           </div>
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancelar
+              {t("actions.cancel")}
             </Button>
             <Button onClick={handleSubmit} disabled={!isValid || isPending}>
-              {isPending ? "Creando..." : "Crear empleado"}
+              {isPending ? t("actions.creating") : t("actions.createEmployee")}
             </Button>
           </div>
         </div>

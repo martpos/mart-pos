@@ -1,0 +1,67 @@
+{
+  "actions": {
+    "createProduct": "Crear producto",
+    "createCustomer": "Crear cliente",
+    "newEmployee": "Nuevo empleado",
+    "goToSell": "Ir a vender",
+    "cancel": "Cancelar",
+    "clearSearch": "Limpiar búsqueda"
+  },
+  "limits": {
+    "productsReached": "Límite de productos alcanzado ({{used}} de {{limit}}).",
+    "customersReached": "Límite de clientes alcanzado ({{used}} de {{limit}}).",
+    "employeesReached": "Límite de empleados alcanzado ({{used}} de {{limit}}).",
+    "registersReached": "Límite de cajas alcanzado ({{used}} de {{limit}})."
+  },
+  "search": {
+    "customers": "Buscar por nombre, teléfono, email o documento",
+    "salesHistory": "Buscar por # venta, factura, referencia, CUFE, cliente, correo o cajero...",
+    "electronicInvoicing": "Buscar por número de venta, número de factura, CUFE, cliente, cajero o error..."
+  },
+  "stock": {
+    "placeholder": "Tipo de movimiento",
+    "all": "Todos los movimientos",
+    "entry": "Entrada (+)",
+    "exit": "Salida (-)",
+    "adjustment": "Ajuste"
+  },
+  "salesStatus": {
+    "placeholder": "Estado de venta",
+    "all": "Todas las ventas",
+    "completed": "Completadas",
+    "returned": "Devoluciones",
+    "canceled": "Anuladas"
+  },
+  "electronicInvoicing": {
+    "status": "Estado",
+    "all": "Todos",
+    "draft": "Borrador",
+    "submitted": "Enviada",
+    "validated": "Validada",
+    "failed": "Fallida"
+  },
+  "cashRegisters": {
+    "actions": {
+      "create": "Crear caja",
+      "creating": "Creando...",
+      "confirmCreate": "Crear"
+    },
+    "dialog": {
+      "title": "Crear caja registradora"
+    },
+    "fields": {
+      "name": "Nombre",
+      "namePlaceholder": "Caja principal",
+      "pin": "PIN (4 dígitos)"
+    },
+    "errors": {
+      "noPermission": "No tienes permisos para crear cajas",
+      "nameRequired": "El nombre es requerido",
+      "pinDigits": "El PIN debe tener 4 dígitos",
+      "create": "No se pudo crear la caja"
+    },
+    "success": {
+      "created": "Caja registradora creada"
+    }
+  }
+}

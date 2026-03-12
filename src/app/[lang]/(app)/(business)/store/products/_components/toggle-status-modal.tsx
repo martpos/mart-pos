@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Product } from "@/hooks/pos/use-products";
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 interface ToggleStatusModalProps {
   product: Product | null;
@@ -27,6 +28,9 @@ export function ToggleStatusModal({
   onConfirm,
   isPending,
 }: ToggleStatusModalProps) {
+  const { t } = useTranslation("app-store-products");
+  const isActive = product?.status === "active";
+
   return (
     <AlertDialog open={!!product} onOpenChange={onClose}>
       <AlertDialogContent className="max-w-100">
@@ -35,16 +39,26 @@ export function ToggleStatusModal({
             <div className="p-2 bg-destructive/10 rounded-full text-destructive">
               <IconAlertTriangle size={24} />
             </div>
-            <AlertDialogTitle>¿Desactivar producto?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {isActive
+                ? t("toggleStatus.titleDeactivate")
+                : t("toggleStatus.titleActivate")}
+            </AlertDialogTitle>
           </div>
           <AlertDialogDescription className="text-balance">
-            El producto{" "}
+            {isActive
+              ? t("toggleStatus.descriptionDeactivatePrefix")
+              : t("toggleStatus.descriptionActivatePrefix")}{" "}
             <span className="font-bold text-foreground">{product?.name}</span>{" "}
-            ya no se mostrará en el punto de venta.
+            {isActive
+              ? t("toggleStatus.descriptionDeactivateSuffix")
+              : t("toggleStatus.descriptionActivateSuffix")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-4">
-          <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {t("actions.cancel")}
+          </AlertDialogCancel>
           <Button
             onClick={(e) => {
               e.preventDefault();
@@ -53,7 +67,11 @@ export function ToggleStatusModal({
             disabled={isPending}
             variant={"destructive"}
           >
-            {isPending ? "Procesando..." : "Sí, desactivar"}
+            {isPending
+              ? t("actions.processing")
+              : isActive
+                ? t("toggleStatus.confirmDeactivate")
+                : t("toggleStatus.confirmActivate")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

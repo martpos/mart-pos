@@ -1,0 +1,41 @@
+{
+  "types": {
+    "in": "Entry",
+    "out": "Exit",
+    "adjust": "Adjustment"
+  },
+  "errors": {
+    "loadHistory": "Error loading stock history."
+  },
+  "empty": {
+    "noMatches": "No matches",
+    "noTypeMovements": "No \"{{type}}\" movements",
+    "noActivity": "No activity",
+    "searchDescription": "We couldn't find movements matching \"{{query}}\".",
+    "filterDescription": "No {{type}} movements were registered in this period.",
+    "noRecords": "This store does not have inventory in/out records yet."
+  },
+  "actions": {
+    "clearFilters": "Clear filters",
+    "registerFirst": "Register first adjustment"
+  },
+  "list": {
+    "main": {
+      "title": "Inventory movement",
+      "productId": "Product ID: {{id}}..."
+    },
+    "columns": {
+      "quantity": "Quantity",
+      "type": "Type",
+      "date": "Date"
+    },
+    "details": {
+      "adjustReason": "Adjustment reason",
+      "noReason": "No reason",
+      "reference": "Reference",
+      "na": "N/A",
+      "registeredBy": "Registered by",
+      "dateTime": "Date and time"
+    }
+  }
+}

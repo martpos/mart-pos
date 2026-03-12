@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { IconCheck } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export interface PlanProps {
   id: string;
@@ -104,6 +105,7 @@ function resolveIncludeIcon(
 }
 
 export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
+  const { t } = useTranslation("app-subscriptions");
   const hasTwoPlans = plans.length === 2;
 
   return (
@@ -111,9 +113,9 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
       <div className="mx-auto max-w-7xl">
         <div className="mb-16 text-center">
           <h2 className="text-foreground mx-auto max-w-4xl text-4xl leading-tight font-bold tracking-tight">
-            Vende mejor.
+            {t("plans.hero.title")}
             <span className="block font-light italic">
-              Controla todo. Escala sin límites.
+              {t("plans.hero.subtitle")}
             </span>
           </h2>
         </div>
@@ -167,9 +169,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
                     </span>
                   )}
                   <span className="text-muted-foreground ml-2 text-sm">
-                    {plan.periodLabel === "año"
-                      ? "anual"
-                      : plan.periodLabel || "anual"}
+                    {plan.periodLabel || t("plans.period.default")}
                   </span>
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
                       }`}
                     >
                       <a href={plan.contactHref}>
-                        {plan.buttonText || "Contactar ventas"}
+                        {plan.buttonText || t("plans.actions.contactSales")}
                       </a>
                     </Button>
                   ) : (
@@ -204,7 +204,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
                       onClick={() => onPlanSelect(plan.id)}
                       disabled={plan.disabled}
                     >
-                      {plan.buttonText || "Elegir plan"}
+                      {plan.buttonText || t("plans.actions.selectPlan")}
                     </Button>
                   )}
                 </div>
@@ -212,7 +212,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
 
               <div>
                 <h4 className="text-muted-foreground mb-4 text-sm font-medium">
-                  Lo que incluye
+                  {t("plans.sections.includes")}
                 </h4>
                 <ul className="space-y-3">
                   {plan.includes.map((item, idx) => {
@@ -233,7 +233,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
 
               <div>
                 <h4 className="text-muted-foreground mb-4 text-sm font-medium">
-                  Capacidad
+                  {t("plans.sections.capacity")}
                 </h4>
                 <ul className="space-y-2">
                   {plan.capacity.map((item, idx) => (

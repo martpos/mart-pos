@@ -1,0 +1,69 @@
+{
+  "common": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "session": {
+    "open": "Ouverte",
+    "closed": "Fermée"
+  },
+  "actions": {
+    "registerSelected": "Caisse sélectionnée",
+    "select": "Sélectionner",
+    "editName": "Modifier le nom",
+    "changePin": "Changer le PIN",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "deactivating": "Désactivation..."
+  },
+  "errors": {
+    "employeeNotFound": "Impossible d'identifier l'employé actuel",
+    "noEditPermission": "Vous n'avez pas la permission de modifier les caisses",
+    "noPinPermission": "Vous n'avez pas la permission de changer le PIN",
+    "noTogglePermission": "Vous n'avez pas la permission d'activer ou de désactiver des caisses",
+    "noViewPermission": "Votre rôle n'a pas la permission de voir les caisses.",
+    "nameRequired": "Le nom est requis",
+    "pinDigits": "Le PIN doit contenir 4 chiffres",
+    "updateRegister": "Impossible de mettre à jour la caisse",
+    "updatePin": "Impossible de changer le PIN",
+    "updateStatus": "Impossible de mettre à jour le statut"
+  },
+  "messages": {
+    "registerSelected": "Caisse \"{{name}}\" sélectionnée pour cet appareil",
+    "nameUpdated": "Nom mis à jour",
+    "pinUpdated": "PIN mis à jour",
+    "registerActivated": "Caisse activée",
+    "registerDeactivated": "Caisse désactivée",
+    "noRegisterSelected": "Vous n'avez pas sélectionné de caisse pour cet appareil. Sélectionnez-en une pour pouvoir effectuer des ventes."
+  },
+  "list": {
+    "columns": {
+      "current": "Actuelle",
+      "session": "Session"
+    },
+    "details": {
+      "registerName": "Nom de la caisse",
+      "status": "Statut",
+      "createdAt": "Date de création",
+      "updatedAt": "Dernière modification"
+    }
+  },
+  "dialogs": {
+    "editTitle": "Modifier la caisse",
+    "changePinTitle": "Changer le PIN",
+    "deactivateTitle": "Désactiver la caisse",
+    "deactivateDescription": "Êtes-vous sûr de vouloir désactiver la caisse '{{name}}' ?"
+  },
+  "fields": {
+    "name": "Nom",
+    "namePlaceholder": "Nom de la caisse",
+    "newPin": "Nouveau PIN (4 chiffres)"
+  }
+}

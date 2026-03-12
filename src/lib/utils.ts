@@ -17,6 +17,7 @@ export function absoluteUrl(path: string, lang: string): string {
 export function getOpenGraphLocale(lang: string) {
   if (lang === "es-CO") return "es_CO";
   if (lang === "es") return "es_ES";
+  if (lang === "pt") return "pt_BR";
   return "en_US";
 }
 
@@ -45,9 +46,10 @@ export function constructMetadata({
     alternates: {
       canonical: `${baseUrl}/en`,
       languages: {
-        en: `${baseUrl}/es`,
+        en: `${baseUrl}/en`,
         es: `${baseUrl}/es`,
         "es-CO": `${baseUrl}/es-CO`,
+        pt: `${baseUrl}/pt`,
       },
     },
     openGraph: {

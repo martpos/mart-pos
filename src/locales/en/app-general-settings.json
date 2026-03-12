@@ -1,0 +1,53 @@
+{
+  "common": {
+    "notAvailable": "Not available"
+  },
+  "page": {
+    "title": "General settings",
+    "description": "Manage your account, language, appearance, and session."
+  },
+  "account": {
+    "title": "Auth account",
+    "description": "Manage your basic account information",
+    "email": "Email address",
+    "lastSignIn": "Last sign-in",
+    "provider": "Provider",
+    "createdAt": "Account created",
+    "verificationStatus": "Verification status",
+    "verified": "Verified",
+    "unverified": "Unverified"
+  },
+  "language": {
+    "title": "Language",
+    "description": "Select your preferred app language",
+    "placeholder": "Select language",
+    "english": "English",
+    "options": {
+      "es": "Spanish",
+      "es-CO": "Spanish (Colombia)",
+      "en": "English",
+      "pt": "Portuguese",
+      "fr": "French"
+    }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Customize app colors and theme"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "session": {
+    "title": "Session",
+    "description": "Sign out from your current session safely"
+  },
+  "logout": {
+    "action": "Sign out",
+    "loading": "Signing out...",
+    "success": "Session closed successfully",
+    "error": "Could not close session",
+    "confirmTitle": "Sign out?",
+    "confirmDescription": "Your session will be closed and local POS data will be cleared on this device."
+  }
+}

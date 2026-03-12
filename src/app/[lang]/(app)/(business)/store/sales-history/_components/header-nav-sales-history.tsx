@@ -17,21 +17,19 @@ import {
 import POSNav from "@/components/pos/pos-nav";
 import { useSalesFilters } from "@/hooks/pos/use-sales-history";
 import POSHeader from "@/components/pos/pos-header";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { IconSearch, IconX } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavSalesHistory() {
+  const { t } = useTranslation("app-business-nav");
   const { status, search, setFilter } = useSalesFilters();
-  const { currentEmployee } = usePOSSession();
-  const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
 
   return (
     <div className="sticky top-0 z-30">
       <POSHeader
         buttons={[
           {
-            title: "Ir a Vender",
+            title: t("actions.goToSell"),
             icon: "IconShoppingCart",
             href: "/sell",
             isPrimary: true,
@@ -55,7 +53,7 @@ export function HeaderNavSalesHistory() {
                     </InputGroupText>
                 </InputGroupAddon>
                 <InputGroupInput
-                  placeholder="Buscar por # venta, factura, referencia, CUFE, cliente, correo o cajero..."
+                  placeholder={t("search.salesHistory")}
                     value={search}
                     onChange={(event) => setFilter("search", event.target.value)}
                     className="text-base"
@@ -64,7 +62,7 @@ export function HeaderNavSalesHistory() {
                     <InputGroupAddon align="inline-end">
                       <InputGroupButton
                         size="icon-sm"
-                        aria-label="Limpiar búsqueda"
+                        aria-label={t("actions.clearSearch")}
                         onClick={() => setFilter("search", "")}
                       >
                         <IconX className="size-4" />
@@ -86,13 +84,21 @@ export function HeaderNavSalesHistory() {
                 onValueChange={(value) => setFilter("status", value)}
               >
                 <SelectTrigger className="h-10! w-full">
-                  <SelectValue placeholder="Estado de venta" />
+                  <SelectValue placeholder={t("salesStatus.placeholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todas las ventas</SelectItem>
-                  <SelectItem value="completed">Completadas</SelectItem>
-                  <SelectItem value="returned">Devoluciones</SelectItem>
-                  <SelectItem value="canceled">Anuladas</SelectItem>
+                  <SelectItem value="all">
+                    {t("salesStatus.all")}
+                  </SelectItem>
+                  <SelectItem value="completed">
+                    {t("salesStatus.completed")}
+                  </SelectItem>
+                  <SelectItem value="returned">
+                    {t("salesStatus.returned")}
+                  </SelectItem>
+                  <SelectItem value="canceled">
+                    {t("salesStatus.canceled")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             ),

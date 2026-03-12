@@ -1,0 +1,94 @@
+{
+  "actions": {
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "saveLogo": "Save logo",
+    "saveFiscalProfile": "Save fiscal profile"
+  },
+  "states": {
+    "selectStore": "Select a store to continue.",
+    "loading": "Loading..."
+  },
+  "page": {
+    "title": "Store settings",
+    "description": "Adjust your store identity and operational data."
+  },
+  "errors": {
+    "updateLogoFailed": "Could not update logo",
+    "storeNameRequired": "Name is required",
+    "saveStoreInfoFailed": "Could not save changes",
+    "reviewFiscalFields": "Review fiscal fields",
+    "invalidNit": "Invalid NIT",
+    "completeFiscalRequired": "Complete legal name, NIT, DV, fiscal email, address, and municipality.",
+    "saveFiscalProfileFailed": "Could not save fiscal profile"
+  },
+  "toasts": {
+    "logoUpdated": "Logo updated",
+    "storeInfoUpdated": "Store info updated",
+    "fiscalProfileUpdated": "Fiscal profile updated"
+  },
+  "logo": {
+    "changeAriaLabel": "Change POS logo",
+    "alt": "POS logo",
+    "changeButton": "Change logo",
+    "caption": "Logo visible in POS and receipts.",
+    "dialogTitle": "Change store logo",
+    "dialogDescription": "Update the logo shown in POS and receipts."
+  },
+  "posData": {
+    "title": "POS data",
+    "description": "Set the commercial identity seen by customers and employees in the POS.",
+    "commercialNameLabel": "Commercial name (POS)",
+    "commercialNamePlaceholder": "Enter commercial name",
+    "phoneLabel": "Phone (POS)",
+    "phonePlaceholder": "Enter phone",
+    "addressLabel": "Address (POS)",
+    "addressPlaceholder": "Enter address"
+  },
+  "fiscal": {
+    "title": "Company",
+    "description": "Data used for DIAN electronic invoicing.",
+    "noInvoiceRange": "There is no active numbering range for electronic invoice (document 21). You must sync or create the range in `store_numbering_ranges`.",
+    "statusLabel": "Fiscal status:",
+    "statusReady": "Configuration ready for electronic invoicing",
+    "statusIncomplete": "Incomplete configuration",
+    "missingPrefix": "Missing:",
+    "missingProfile": "fiscal profile",
+    "missingInvoiceRange": "invoice range (21)",
+    "missingCreditNoteRange": "credit note range (22)",
+    "fields": {
+      "legalName": "Legal name",
+      "legalNamePlaceholder": "Enter legal name",
+      "nit": "NIT",
+      "nitPlaceholder": "Enter NIT",
+      "dv": "Verification digit (DV)",
+      "dvPlaceholder": "Calculated automatically",
+      "billingEmail": "Fiscal email",
+      "billingEmailPlaceholder": "Enter fiscal email",
+      "billingPhone": "Fiscal phone",
+      "billingPhonePlaceholder": "Enter fiscal phone",
+      "fiscalAddress": "Fiscal address",
+      "fiscalAddressPlaceholder": "Enter fiscal address",
+      "municipality": "Municipality",
+      "municipalityIdFallback": "ID {{id}}",
+      "contributorType": "Contributor type",
+      "contributorTypePlaceholder": "Select type",
+      "vatResponsibility": "VAT responsibility",
+      "vatResponsibilityPlaceholder": "Select responsibility"
+    },
+    "validation": {
+      "legalNameRequired": "Legal name is required",
+      "billingEmailRequired": "Fiscal email is required",
+      "billingEmailInvalid": "Invalid fiscal email",
+      "fiscalAddressRequired": "Fiscal address is required",
+      "municipalityRequired": "Select a fiscal municipality"
+    },
+    "options": {
+      "person": "Natural person",
+      "company": "Company",
+      "ivaResponsible": "VAT responsible",
+      "ivaNotResponsible": "Not VAT responsible"
+    }
+  }
+}

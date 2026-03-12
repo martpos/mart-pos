@@ -1,0 +1,132 @@
+{
+  "roles": {
+    "owner": "Proprietário",
+    "admin": "Admin",
+    "cashier": "Caixa"
+  },
+  "status": {
+    "pending": "Pendente",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "fired": "Despedido",
+    "pendingActivation": "Pendente de activación",
+    "current": "Atual"
+  },
+  "labels": {
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "permissions": {
+    "viewDenied": "Sua função não tem permissão para ver funcionários."
+  },
+  "posLock": {
+    "title": "Bloqueio POS",
+    "enabled": "O POS está protegido por PIN.",
+    "disabled": "Proteja o acesso ao POS solicitando PIN para identificar quem usa o caixa. Se activa automáticamente cuando hay 2 o más funcionários activos. Con 1 funcionário activo, se mantiene desativado."
+  },
+  "columns": {
+    "role": "Função",
+    "phone": "Telefone",
+    "email": "Email",
+    "access": "Acesso",
+    "employmentStatus": "Estado laboral",
+    "secondPhone": "Segundo Tel.",
+    "requiresPin": "Requiere PIN",
+    "internalId": "ID interno",
+    "assignedPin": "PIN asignado",
+    "lastConnection": "Última conexão",
+    "entryDate": "Data ingreso"
+  },
+  "actions": {
+    "editEmployee": "Editar funcionário",
+    "resendInvitation": "Reenviar convite",
+    "deleteInvitation": "Excluir convite",
+    "changeRole": "Alterar função",
+    "changePin": "Alterar PIN",
+    "deactivate": "Desativar",
+    "activate": "Ativar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "deactivating": "Desativando...",
+    "deleting": "Excluindo...",
+    "delete": "Excluir",
+    "creating": "Criando...",
+    "createEmployee": "Criar funcionário"
+  },
+  "toasts": {
+    "employeeUpdated": "Funcionário atualizado",
+    "roleUpdated": "Função actualizado",
+    "employeeActivated": "Funcionário ativado",
+    "employeeDeactivated": "Funcionário desativado",
+    "invitationResent": "Convite reenviado",
+    "invitationResentDescription": "Foi enviado um novo link para {{email}}",
+    "invitationDeleted": "Convite excluído",
+    "pinUpdated": "PIN atualizado"
+  },
+  "errors": {
+    "noEditPermission": "Você não tem permissão para editar funcionários",
+    "currentEmployeeNotIdentified": "Não foi possível identificar o funcionário atual",
+    "nameRequired": "O nome é obrigatório",
+    "updateEmployeeFailed": "Não foi possível atualizar o funcionário",
+    "noChangeRolePermission": "Você não tem permissão para alterar a função",
+    "updateRoleFailed": "Não foi possível atualizar a função",
+    "noTogglePermission": "Você não tem permissão para ativar ou desativar funcionários",
+    "updateStatusFailed": "Não foi possível atualizar o estado",
+    "resendFailed": "Não foi possível reenviar",
+    "tryAgain": "Tente novamente.",
+    "noDeleteInvitationPermission": "Você não tem permissão para excluir convites",
+    "deleteInvitationFailed": "Não foi possível excluir o convite",
+    "noChangePinPermission": "Você não tem permissão para alterar o PIN",
+    "pinMustBe6Digits": "O PIN deve ter 6 dígitos",
+    "pinPrefixGenerationFailed": "Não foi possível gerar o prefixo do PIN",
+    "changePinFailed": "Não foi possível alterar o PIN"
+  },
+  "dialogs": {
+    "edit": {
+      "title": "Editar funcionário",
+      "fullName": "Nome completo",
+      "phone": "Telefone",
+      "secondPhone": "Segundo telefone",
+      "requiresPin": "Requer PIN para caixa"
+    },
+    "role": {
+      "title": "Alterar função",
+      "label": "Função",
+      "placeholder": "Selecione uma função"
+    },
+    "deactivate": {
+      "title": "Desativar funcionário",
+      "description": "Tem certeza de desativar {{name}}?"
+    },
+    "pin": {
+      "title": "Alterar PIN",
+      "description": "Novo PIN para {{name}}",
+      "hint": "Os primeiros 2 dígitos são predefinidos."
+    },
+    "deleteInvitation": {
+      "title": "Excluir convite pendente",
+      "description": "Excluir o convite pendente de {{name}}?",
+      "warning": "Esta ação não pode ser desfeita."
+    }
+  },
+  "create": {
+    "title": "Novo funcionário",
+    "description": "Crie o convite e o funcionário ficará pronto para ativação.",
+    "fullName": "Nome completo",
+    "fullNamePlaceholder": "Ex. Laura Martins",
+    "email": "Email",
+    "emailPlaceholder": "email@loja.com",
+    "role": "Função",
+    "rolePlaceholder": "Selecione uma função",
+    "pinLabel": "PIN (6 dígitos)",
+    "pinHintFirst": "Os primeiros 2 dígitos são atribuídos automaticamente.",
+    "pinHintLast": "Os últimos 2 dígitos são atribuídos automaticamente.",
+    "limitReached": "Limite de funcionários atingido ({{used}} de {{limit}}).",
+    "completeRequired": "Complete os campos obrigatórios",
+    "employeeCrieted": "Funcionário criado",
+    "invitationNotSent": "O convite não pôde ser enviado. Você pode tentar novamente pelo e-mail.",
+    "invitationSent": "O convite foi enviado e ficará pendente.",
+    "creationFailed": "Não foi possível criar o funcionário"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "errors": {
+    "actorNotIdentified": "No se pudo identificar al actor POS",
+    "noTogglePermission": "No tienes permisos para activar o desactivar clientes"
+  },
+  "toasts": {
+    "customerActivated": "Cliente activado",
+    "customerDeactivated": "Cliente desactivado"
+  },
+  "permissions": {
+    "selectStoreAndSession": "Selecciona una tienda y sesión POS activa para gestionar clientes.",
+    "viewDenied": "Tu rol no tiene permisos para ver clientes.",
+    "createDenied": "Tu rol no tiene permisos para crear clientes."
+  },
+  "empty": {
+    "noCustomers": "No hay clientes registrados",
+    "noCustomersDescription": "Crea el primer cliente para asociarlo a ventas y facturación."
+  },
+  "labels": {
+    "none": "Ninguno",
+    "noEmail": "Sin email",
+    "savingChanges": "Guardando cambios..."
+  },
+  "columns": {
+    "phone": "Teléfono",
+    "email": "Email",
+    "fiscal": "Fiscal",
+    "document": "Documento",
+    "notes": "Notas",
+    "businessName": "Razón social",
+    "created": "Creado"
+  },
+  "status": {
+    "complete": "Completo",
+    "pending": "Pendiente",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "fiscalOk": "Fiscal OK",
+    "fiscalPending": "Fiscal pendiente"
+  },
+  "actions": {
+    "edit": "Editar",
+    "deactivate": "Desactivar",
+    "activate": "Activar",
+    "cancel": "Cancelar",
+    "deactivating": "Desactivando..."
+  },
+  "dialogs": {
+    "deactivate": {
+      "title": "¿Desactivar cliente?",
+      "description": "Se desactivará a {{name}}. No podrá seleccionarse para ventas hasta reactivarlo.",
+      "confirmAction": "Confirma esta acción."
+    }
+  }
+}

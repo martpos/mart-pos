@@ -1,0 +1,141 @@
+{
+  "paymentMethods": {
+    "cash": "Dinheiro",
+    "card": "Cartão",
+    "transfer": "Transferência"
+  },
+  "permissions": {
+    "viewHistoryDenied": "Seu papel não tem permissão para ver histórico de vendas."
+  },
+  "errors": {
+    "genericPrefix": "Erro",
+    "noRefundPermission": "Você não tem permissão para reembolsar vendas",
+    "noCancelPermission": "Você não tem permissão para anular vendas",
+    "missingContext": "Não há contexto de loja ou funcionário",
+    "saleDetailNotFound": "Não foi encontrado o detalhe da venda",
+    "loadSaleDetailFailed": "Não foi possível carregar o detalhe da venda",
+    "copySaleNumberFailed": "Não foi possível copiar o número",
+    "copyCufeFailed": "Não foi possível copiar o CUFE",
+    "invoiceMissingNumber": "Fatura eletrônica sem número para download",
+    "downloadPdfFailed": "Não foi possível baixar o PDF",
+    "downloadXmlFailed": "Não foi possível baixar o XML",
+    "invoiceMissingCufe": "Fatura eletrônica sem CUFE",
+    "openDianFailed": "Não foi possível abrir DIAN",
+    "generatePdfFailed": "Não foi possível gerar o PDF",
+    "missingInvoiceIdentifier": "Não há identificador de fatura para compartilhar",
+    "sendEmailFailed": "Não foi possível enviar o e-mail"
+  },
+  "toasts": {
+    "updatingStatus": "Atualizando status...",
+    "statusUpdated": "Venda atualizada corretamente",
+    "saleNumberCopied": "Número copiado",
+    "cufeCopied": "CUFE copiado",
+    "pdfGeneratedWithTemplate": "PDF gerado com template Mart POS",
+    "xmlDownloaded": "XML baixado",
+    "summaryPdfGenerated": "PDF gerado",
+    "invoiceSentByEmail": "Fatura enviada por e-mail"
+  },
+  "empty": {
+    "noMatches": "Sem resultados",
+    "noSalesForStatus": "Sem vendas com status \"{{status}}\"",
+    "noSales": "Não há vendas",
+    "searchDescription": "Não encontramos vendas que coincidam com \"{{query}}\".",
+    "filterDescription": "Não foram registradas vendas com status {{status}} neste período.",
+    "noSalesDescription": "Esta loja ainda não tem vendas registradas."
+  },
+  "labels": {
+    "totalPrefix": "Total",
+    "yes": "Sim",
+    "no": "Não",
+    "none": "Nenhum"
+  },
+  "actions": {
+    "clearFilters": "Limpar filtros",
+    "copySaleId": "Copiar ID da venda",
+    "copyCufe": "Copiar CUFE",
+    "downloadPdf": "Baixar PDF",
+    "downloadXml": "Baixar XML",
+    "sendInvoiceByEmail": "Enviar fatura por e-mail",
+    "viewInDian": "Ver no DIAN",
+    "viewFullSale": "Ver venda completa",
+    "viewInvoiceOnline": "Ver fatura online",
+    "downloadSummary": "Baixar resumo",
+    "refundSale": "Reembolsar venda",
+    "cancelSale": "Anular venda",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "sendEmail": "Enviar e-mail"
+  },
+  "columns": {
+    "customer": "Cliente",
+    "method": "Método",
+    "subtotal": "Subtotal",
+    "taxes": "Impostos",
+    "discount": "Desconto",
+    "payment": "Pagamento",
+    "register": "Caixa",
+    "cashier": "Caixa",
+    "change": "Troco",
+    "date": "Data",
+    "electronicInvoice": "Fatura eletrônica",
+    "cufe": "CUFE",
+    "dianStatus": "Status DIAN",
+    "notes": "Observações"
+  },
+  "status": {
+    "completed": "Concluída",
+    "returned": "Devolvida",
+    "canceled": "Anulada"
+  },
+  "sheet": {
+    "saleDetailTitle": "Detalhe da venda #{{saleNumber}}",
+    "saleDetailDescription": "Resumo completo da venda, produtos e status fiscal.",
+    "loadingSaleDetail": "Carregando detalhe da venda...",
+    "noDetail": "Não há detalhe disponível.",
+    "electronicInvoiceTitle": "Fatura eletrônica",
+    "saleDataTitle": "Dados da venda",
+    "serviceDataTitle": "Dados de atendimento",
+    "productsTitle": "Produtos ({{count}})",
+    "noProducts": "Sem produtos.",
+    "labels": {
+      "status": "Status",
+      "sequence": "Consecutivo",
+      "cufe": "CUFE",
+      "saleNumber": "Número da venda",
+      "paymentMethod": "Método de pagamento",
+      "date": "Data",
+      "saleStatus": "Status",
+      "customer": "Cliente",
+      "cashier": "Caixa",
+      "register": "Caixa"
+    },
+    "table": {
+      "product": "Produto",
+      "quantity": "Qtd.",
+      "unit": "Unit.",
+      "discount": "Desc.",
+      "total": "Total"
+    },
+    "summary": {
+      "subtotal": "Subtotal",
+      "taxes": "Impostos",
+      "discount": "Desconto",
+      "received": "Recebido",
+      "change": "Troco",
+      "total": "Total"
+    }
+  },
+  "dialogs": {
+    "statusChange": {
+      "refundTitle": "Confirmar reembolso",
+      "cancelTitle": "Confirmar anulação",
+      "refundDescription": "Deseja reembolsar esta venda?",
+      "cancelDescription": "Deseja anular esta venda?"
+    },
+    "email": {
+      "title": "Enviar fatura por e-mail",
+      "description": "Deseja enviar esta fatura para"
+    }
+  }
+}

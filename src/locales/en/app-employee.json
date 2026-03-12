@@ -1,0 +1,69 @@
+{
+  "page": {
+    "title": "Employee portal"
+  },
+  "tabs": {
+    "general": "General",
+    "settings": "Settings"
+  },
+  "labels": {
+    "employee": "Employee",
+    "store": "Store",
+    "role": "Role"
+  },
+  "roles": {
+    "cashier": "Cashier",
+    "admin": "Admin",
+    "owner": "Owner",
+    "manager": "Manager"
+  },
+  "fallbacks": {
+    "noStoreSelected": "No store selected",
+    "employee": "Employee"
+  },
+  "actions": {
+    "changePin": "Change PIN",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "logout": "Log out",
+    "loggingOut": "Logging out..."
+  },
+  "sections": {
+    "employeeData": {
+      "title": "Employee data",
+      "description": "These are your basic details inside the active store."
+    },
+    "pin": {
+      "title": "Change PIN",
+      "description": "You will use this PIN in the POS system, so it is important to remember it.",
+      "dialogTitle": "Change PIN",
+      "newPinFor": "New PIN for {{name}}",
+      "fixedDigitsHint": "The first 2 digits are predefined."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Change the visible language of your interface."
+    },
+    "changeStore": {
+      "title": "Change store",
+      "description": "Select the store where you are going to operate.",
+      "placeholder": "Select a store"
+    },
+    "session": {
+      "title": "Session",
+      "description": "Log out when you finish to protect your access.",
+      "dialogTitle": "Log out?",
+      "dialogDescription": "Local POS data on this device will be cleared."
+    }
+  },
+  "toasts": {
+    "employeeNotIdentified": "Could not identify the employee.",
+    "pinMustBe4Digits": "PIN must have 4 digits.",
+    "pinPrefixFailed": "Could not generate PIN prefix.",
+    "pinUpdateError": "Could not update PIN.",
+    "pinUpdated": "PIN updated successfully.",
+    "logoutSuccess": "Logged out successfully.",
+    "logoutError": "Could not log out."
+  }
+}

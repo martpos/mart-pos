@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "page": {
+      "title": "Paramètres",
+      "description": "Gérez vos préférences, la langue, le thème et votre compte en un seul endroit."
+    },
+    "sections": {
+      "account": {
+        "title": "Compte",
+        "description": "Gérez les informations de base de votre compte",
+        "email_label": "Adresse e-mail",
+        "last_login_label": "Dernière connexion",
+        "verified_label": "Statut de vérification",
+        "verified": "Vérifié",
+        "not_verified": "Non vérifié",
+        "no_data": "Non disponible",
+        "loading": "Chargement..."
+      },
+      "language": {
+        "title": "Langue",
+        "description": "Sélectionnez votre langue préférée pour l'application",
+        "placeholder": "Choisir la langue"
+      },
+      "appearance": {
+        "title": "Apparence",
+        "description": "Personnalisez les couleurs et le thème de l'application"
+      },
+      "store": {
+        "title": "Nouveau magasin",
+        "description": "Créez un nouveau magasin et commencez à le gérer facilement",
+        "no_business": "Aucune entreprise trouvée. Veuillez en créer une d'abord."
+      },
+      "session": {
+        "title": "Session",
+        "description": "Fermez votre session actuelle en toute sécurité",
+        "logout": "Se déconnecter"
+      }
+    },
+    "ui": {
+      "badges": {
+        "verified": "Vérifié",
+        "not_verified": "Non vérifié"
+      },
+      "buttons": {
+        "create_store": "Créer un magasin",
+        "logout": "Se déconnecter"
+      },
+      "status": {
+        "loading": "Chargement...",
+        "error": "Une erreur est survenue. Veuillez réessayer."
+      }
+    },
+    "messages": {
+      "welcome_back": "Bon retour !",
+      "save_success": "Modifications enregistrées avec succès.",
+      "save_error": "Impossible d'enregistrer les modifications. Veuillez réessayer plus tard."
+    }
+  },
+  "language": {
+    "label": "Langue",
+    "placeholder": "Sélectionnez une langue",
+    "options": {
+      "es": "Espagnol",
+      "en": "Anglais",
+      "es-CO": "Espagnol Colombie",
+      "pt": "Portugais",
+      "fr": "Français"
+    },
+    "messages": {
+      "changed": "Langue modifiée avec succès",
+      "error": "Erreur lors du changement de langue"
+    }
+  },
+  "agent-card": {
+    "title": "MPOS-Core",
+    "subtitle": "Service local d'impression et de périphériques",
+
+    "btn_on": "Allumer",
+    "btn_off": "Éteindre",
+
+    "error_title": "MPOS-Core est indisponible",
+    "error_description": "Impossible d'établir la communication avec le service local. Cela peut se produire lorsque :",
+    "error_reason_1": "L'application est fermée ou n'a pas démarré correctement.",
+    "error_reason_2": "Il a été impossible d'accéder aux ports USB disponibles.",
+    "error_reason_3": "MPOS-Core n'est pas installé sur cet appareil.",
+    "error_help": "Ouvrez l'application manuellement ou téléchargez-la à nouveau :",
+    "error_download": "Télécharger MPOS-Core",
+    "error_retry": "Réessayer",
+
+    "printers_title": "Imprimantes USB détectées",
+    "printers_refresh": "Actualiser",
+    "printers_agent_off": "MPOS-Core est éteint.",
+    "printers_none": "Aucune imprimante USB détectée.",
+
+    "unknown": "Inconnu",
+    "default_label": "Par défaut",
+    "use_default": "Définir par défaut",
+    "thermal_detected": "Imprimante thermique détectée",
+
+    "test_print": "Imprimer un ticket de test"
+  }
+}

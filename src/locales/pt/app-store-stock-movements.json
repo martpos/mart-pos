@@ -1,0 +1,41 @@
+{
+  "types": {
+    "in": "Entrada",
+    "out": "Saída",
+    "adjust": "Ajuste"
+  },
+  "errors": {
+    "loadHistory": "Erro ao carregar o histórico de estoque."
+  },
+  "empty": {
+    "noMatches": "Sem resultados",
+    "noTypeMovements": "Sem movimentos do tipo \"{{type}}\"",
+    "noActivity": "Sem atividade",
+    "searchDescription": "Não encontramos movimentos que correspondam a \"{{query}}\".",
+    "filterDescription": "Não foram registrados movimentos do tipo {{type}} neste período.",
+    "noRecords": "Esta loja ainda não tem registros de entradas ou saídas de estoque."
+  },
+  "actions": {
+    "clearFilters": "Limpar filtros",
+    "registerFirst": "Registrar primeiro ajuste"
+  },
+  "list": {
+    "main": {
+      "title": "Movimento de estoque",
+      "productId": "ID do produto: {{id}}..."
+    },
+    "columns": {
+      "quantity": "Quantidade",
+      "type": "Tipo",
+      "date": "Data"
+    },
+    "details": {
+      "adjustReason": "Motivo do ajuste",
+      "noReason": "Sem motivo",
+      "reference": "Referência",
+      "na": "N/A",
+      "registeredBy": "Registrado por",
+      "dateTime": "Data e hora"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import GenericExpandableList from "@/components/pos/expandable-list";
 import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { IconBuildingStore, IconMail, IconPhone } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 type SupplierPreview = {
   id: string;
@@ -11,9 +12,9 @@ type SupplierPreview = {
   contact_name: string;
   phone: string;
   email: string;
-  category: string;
-  city: string;
-  payment_term: string;
+  category: "snacks" | "beverages" | "packaging" | "bakery" | "frozen" | "supplies";
+  city: "caracas" | "bogota" | "miami" | "mexicoCity" | "lima" | "buenosAires";
+  payment_term_days: number | null;
   status: "active" | "inactive";
 };
 
@@ -24,9 +25,9 @@ const suppliers: SupplierPreview[] = [
     contact_name: "Ana Beltrán",
     phone: "+58 424 771 9032",
     email: "comercial@caribesnacks.ve",
-    category: "Snacks",
-    city: "Caracas, Venezuela",
-    payment_term: "30 días",
+    category: "snacks",
+    city: "caracas",
+    payment_term_days: 30,
     status: "active",
   },
   {
@@ -35,9 +36,9 @@ const suppliers: SupplierPreview[] = [
     contact_name: "Luis Carvajal",
     phone: "+57 300 120 4490",
     email: "compras@distcentral.co",
-    category: "Bebidas",
-    city: "Bogotá, Colombia",
-    payment_term: "15 días",
+    category: "beverages",
+    city: "bogota",
+    payment_term_days: 15,
     status: "active",
   },
   {
@@ -46,9 +47,9 @@ const suppliers: SupplierPreview[] = [
     contact_name: "Daniel Forero",
     phone: "+1 305 992 7701",
     email: "contacto@novapack.us",
-    category: "Empaques",
-    city: "Miami, Estados Unidos",
-    payment_term: "Contado",
+    category: "packaging",
+    city: "miami",
+    payment_term_days: null,
     status: "active",
   },
   {
@@ -57,9 +58,9 @@ const suppliers: SupplierPreview[] = [
     contact_name: "María Ríos",
     phone: "+52 55 4421 1177",
     email: "ventas@nortefresh.mx",
-    category: "Panadería",
-    city: "Ciudad de México, México",
-    payment_term: "30 días",
+    category: "bakery",
+    city: "mexicoCity",
+    payment_term_days: 30,
     status: "active",
   },
 
@@ -69,9 +70,9 @@ const suppliers: SupplierPreview[] = [
     contact_name: "Valentina Paredes",
     phone: "+51 997 443 210",
     email: "operaciones@andescold.pe",
-    category: "Congelados",
-    city: "Lima, Perú",
-    payment_term: "21 días",
+    category: "frozen",
+    city: "lima",
+    payment_term_days: 21,
     status: "active",
   },
   {
@@ -80,14 +81,26 @@ const suppliers: SupplierPreview[] = [
     contact_name: "Santiago Núñez",
     phone: "+54 11 5890 7784",
     email: "ventas@conosur.ar",
-    category: "Insumos",
-    city: "Buenos Aires, Argentina",
-    payment_term: "45 días",
+    category: "supplies",
+    city: "buenosAires",
+    payment_term_days: 45,
     status: "active",
   },
 ];
 
 export function SuppliersListPreview() {
+  const { t } = useTranslation("app-store-suppliers");
+
+  const getCategoryLabel = (category: SupplierPreview["category"]) =>
+    t(`preview.categories.${category}`);
+
+  const getCityLabel = (city: SupplierPreview["city"]) => t(`preview.cities.${city}`);
+
+  const getPaymentTermLabel = (days: number | null) =>
+    days === null
+      ? t("preview.paymentTerm.cash")
+      : t("preview.paymentTerm.days", { count: days });
+
   return (
     <div className="p-4">
       <GenericExpandableList<SupplierPreview>
@@ -104,39 +117,47 @@ export function SuppliersListPreview() {
         }}
         columns={[
           {
-            label: "Contacto",
+            label: t("preview.columns.contact"),
             render: (item) => item.contact_name,
           },
           {
-            label: "Teléfono",
+            label: t("preview.columns.phone"),
             render: (item) => maskPhone(item.phone),
           },
           {
-            label: "Categoría",
-            render: (item) => item.category,
+            label: t("preview.columns.category"),
+            render: (item) => getCategoryLabel(item.category),
           },
         ]}
         statusBadge={(item) => (
           <Badge variant={item.status === "active" ? "default" : "secondary"}>
-            {item.status === "active" ? "Activo" : "Inactivo"}
+            {item.status === "active"
+              ? t("preview.status.active")
+              : t("preview.status.inactive")}
           </Badge>
         )}
         detailGroups={[
           {
             items: [
               {
-                label: "ID",
+                label: t("preview.details.id"),
                 render: (item) => maskDocumentId(item.id),
               },
-              { label: "Proveedor", render: (item) => item.name },
-              { label: "Ciudad", render: (item) => item.city },
-              { label: "Condición", render: (item) => item.payment_term },
+              { label: t("preview.details.supplier"), render: (item) => item.name },
+              {
+                label: t("preview.details.city"),
+                render: (item) => getCityLabel(item.city),
+              },
+              {
+                label: t("preview.details.paymentTerm"),
+                render: (item) => getPaymentTermLabel(item.payment_term_days),
+              },
             ],
           },
           {
             items: [
               {
-                label: "Teléfono",
+                label: t("preview.details.phone"),
                 render: (item) => (
                   <span className="inline-flex items-center gap-1">
                     <IconPhone className="size-3.5" />
@@ -145,7 +166,7 @@ export function SuppliersListPreview() {
                 ),
               },
               {
-                label: "Email",
+                label: t("preview.details.email"),
                 render: (item) => (
                   <span className="inline-flex items-center gap-1">
                     <IconMail className="size-3.5" />

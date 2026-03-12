@@ -1,0 +1,132 @@
+{
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "cashier": "Cashier"
+  },
+  "status": {
+    "pending": "Pending",
+    "active": "Active",
+    "inactive": "Inactive",
+    "fired": "Fired",
+    "pendingActivation": "Pending activation",
+    "current": "Current"
+  },
+  "labels": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "permissions": {
+    "viewDenied": "Your role does not have permission to view employees."
+  },
+  "posLock": {
+    "title": "POS lock",
+    "enabled": "The POS is protected by PIN.",
+    "disabled": "Protect POS access by requiring a PIN to identify who is using the register. It activates automatically when there are 2 or more active employees. With 1 active employee, it remains disabled."
+  },
+  "columns": {
+    "role": "Role",
+    "phone": "Phone",
+    "email": "Email",
+    "access": "Access",
+    "employmentStatus": "Employment status",
+    "secondPhone": "Second phone",
+    "requiresPin": "Requires PIN",
+    "internalId": "Internal ID",
+    "assignedPin": "Assigned PIN",
+    "lastConnection": "Last connection",
+    "entryDate": "Start date"
+  },
+  "actions": {
+    "editEmployee": "Edit employee",
+    "resendInvitation": "Resend invitation",
+    "deleteInvitation": "Delete invitation",
+    "changeRole": "Change role",
+    "changePin": "Change PIN",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "deactivating": "Deactivating...",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "creating": "Creating...",
+    "createEmployee": "Create employee"
+  },
+  "toasts": {
+    "employeeUpdated": "Employee updated",
+    "roleUpdated": "Role updated",
+    "employeeActivated": "Employee activated",
+    "employeeDeactivated": "Employee deactivated",
+    "invitationResent": "Invitation resent",
+    "invitationResentDescription": "A new link was sent to {{email}}",
+    "invitationDeleted": "Invitation deleted",
+    "pinUpdated": "PIN updated"
+  },
+  "errors": {
+    "noEditPermission": "You do not have permission to edit employees",
+    "currentEmployeeNotIdentified": "Could not identify current employee",
+    "nameRequired": "Name is required",
+    "updateEmployeeFailed": "Could not update employee",
+    "noChangeRolePermission": "You do not have permission to change role",
+    "updateRoleFailed": "Could not update role",
+    "noTogglePermission": "You do not have permission to activate or deactivate employees",
+    "updateStatusFailed": "Could not update status",
+    "resendFailed": "Could not resend",
+    "tryAgain": "Try again.",
+    "noDeleteInvitationPermission": "You do not have permission to delete invitations",
+    "deleteInvitationFailed": "Could not delete invitation",
+    "noChangePinPermission": "You do not have permission to change PIN",
+    "pinMustBe6Digits": "PIN must complete 6 digits",
+    "pinPrefixGenerationFailed": "Could not generate PIN prefix",
+    "changePinFailed": "Could not change PIN"
+  },
+  "dialogs": {
+    "edit": {
+      "title": "Edit employee",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "secondPhone": "Second phone",
+      "requiresPin": "Requires PIN for register"
+    },
+    "role": {
+      "title": "Change role",
+      "label": "Role",
+      "placeholder": "Select a role"
+    },
+    "deactivate": {
+      "title": "Deactivate employee",
+      "description": "Are you sure you want to deactivate {{name}}?"
+    },
+    "pin": {
+      "title": "Change PIN",
+      "description": "New PIN for {{name}}",
+      "hint": "The first 2 digits are predefined."
+    },
+    "deleteInvitation": {
+      "title": "Delete pending invitation",
+      "description": "Delete pending invitation for {{name}}?",
+      "warning": "This action cannot be undone."
+    }
+  },
+  "create": {
+    "title": "New employee",
+    "description": "Create the invitation and the employee will be ready to activate.",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Ex. Laura Martinez",
+    "email": "Email",
+    "emailPlaceholder": "email@store.com",
+    "role": "Role",
+    "rolePlaceholder": "Select a role",
+    "pinLabel": "PIN (6 digits)",
+    "pinHintFirst": "The first 2 digits are assigned automatically.",
+    "pinHintLast": "The last 2 digits are assigned automatically.",
+    "limitReached": "Employee limit reached ({{used}} of {{limit}}).",
+    "completeRequired": "Complete required fields",
+    "employeeCreated": "Employee created",
+    "invitationNotSent": "Invitation could not be sent. You can retry from email.",
+    "invitationSent": "Invitation was sent and will remain pending.",
+    "creationFailed": "Could not create employee"
+  }
+}

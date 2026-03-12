@@ -1,0 +1,69 @@
+{
+  "page": {
+    "title": "Portal do funcionário"
+  },
+  "tabs": {
+    "general": "Geral",
+    "settings": "Configuração"
+  },
+  "labels": {
+    "employee": "Funcionário",
+    "store": "Loja",
+    "role": "Função"
+  },
+  "roles": {
+    "cashier": "Caixa",
+    "admin": "Gerenciedor",
+    "owner": "Proprietário",
+    "manager": "Gerente"
+  },
+  "fallbacks": {
+    "noStoreSelected": "Nenhuma loja selecionada",
+    "employee": "Funcionário"
+  },
+  "actions": {
+    "changePin": "Alterar PIN",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "logout": "Encerrar sessão",
+    "loggingOut": "Encerrando..."
+  },
+  "sections": {
+    "employeeData": {
+      "title": "Dados do funcionário",
+      "description": "Estes são seus dados básicos dentro da loja ativa."
+    },
+    "pin": {
+      "title": "Alterar PIN",
+      "description": "Você usará este PIN no sistema POS, por isso é importante lembrá-lo.",
+      "dialogTitle": "Alterar PIN",
+      "newPinFor": "Novo PIN para {{name}}",
+      "fixedDigitsHint": "Os 2 primeiros dígitos são predefinidos."
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "Altere o idioma visível da sua interface."
+    },
+    "changeStore": {
+      "title": "Trocar loja",
+      "description": "Selecione a loja onde você vai operar.",
+      "placeholder": "Selecione uma loja"
+    },
+    "session": {
+      "title": "Sessão",
+      "description": "Encerre sua sessão ao terminar para proteger seu acesso.",
+      "dialogTitle": "Encerrar sessão?",
+      "dialogDescription": "Os dados locais do POS neste dispositivo serão limpos."
+    }
+  },
+  "toasts": {
+    "employeeNotIdentified": "Não foi possível identificar o funcionário.",
+    "pinMustBe4Digits": "O PIN deve ter 4 dígitos.",
+    "pinPrefixFailed": "Não foi possível gerar o prefixo do PIN.",
+    "pinUpdateErro": "Não foi possível atualizar o PIN.",
+    "pinUpdated": "PIN atualizado com sucesso.",
+    "logoutSuccess": "Sessão encerrada com sucesso.",
+    "logoutErro": "Não foi possível encerrar a sessão."
+  }
+}

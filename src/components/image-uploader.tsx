@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import { AlertCircleIcon, ImageIcon, UploadIcon, XIcon } from "lucide-react";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 
 interface ImageUploaderProps {
   onFileSelect: (file: File) => void;
@@ -19,9 +20,10 @@ export function ImageUploader({
   onRemove,
   accept = "image/svg+xml,image/png,image/jpeg,image/jpg,image/gif/webp,image/webp",
   maxSizeMB = 2,
-  label = "Arrastra tu imagen aquí",
+  label,
   previewUrl: initialPreview = null,
 }: ImageUploaderProps) {
+  const { t } = useTranslation("app-common");
   const maxSize = maxSizeMB * 1024 * 1024;
   const [
     { files, isDragging, errors },
@@ -74,7 +76,12 @@ export function ImageUploader({
         {previewUrl ? (
           <div className="inset-0 w-full flex items-center justify-center p-4">
             <Image
-              alt={files[0]?.file?.name || "Uploaded image"}
+              alt={
+                files[0]?.file?.name ||
+                t("imageUploader.uploadedImageAlt", {
+                  defaultValue: "Uploaded image",
+                })
+              }
               className="mx-auto max-h-full rounded object-contain"
               src={previewUrl}
               width={150}
@@ -86,7 +93,12 @@ export function ImageUploader({
             <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full border bg-background">
               <ImageIcon className="h-4 w-4 opacity-60" />
             </div>
-            <p className="mb-1.5 font-medium text-sm">{label}</p>
+            <p className="mb-1.5 font-medium text-sm">
+              {label ||
+                t("imageUploader.dropHere", {
+                  defaultValue: "Drag your image here",
+                })}
+            </p>
             <p className="text-muted-foreground text-xs">
               {accept.replace(/image\//g, "").replace(/,/g, ", ")} (max.{" "}
               {maxSizeMB}MB)
@@ -98,7 +110,9 @@ export function ImageUploader({
               variant="outline"
             >
               <UploadIcon className="h-4 w-4 mr-1 opacity-60" />
-              Seleccionar imagen
+              {t("imageUploader.selectImage", {
+                defaultValue: "Select image",
+              })}
             </Button>
           </div>
         )}
@@ -106,7 +120,9 @@ export function ImageUploader({
         {previewUrl && (
           <button
             type="button"
-            aria-label="Remove image"
+            aria-label={t("imageUploader.removeImage", {
+              defaultValue: "Remove image",
+            })}
             className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
             onClick={handleRemove}
           >

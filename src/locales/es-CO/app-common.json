@@ -1,0 +1,8 @@
+{
+  "actions": {
+    "goToSell": "Ir a vender",
+    "goToStore": "Ir a tienda",
+    "cancel": "Cancelar",
+    "clearSearch": "Limpiar búsqueda"
+  }
+}

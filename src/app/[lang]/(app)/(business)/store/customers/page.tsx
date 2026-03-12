@@ -42,8 +42,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { useTranslation } from "react-i18next";
 
 export default function CustomersPage() {
+  const { t } = useTranslation("app-store-customers");
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
@@ -79,12 +81,12 @@ export default function CustomersPage() {
 
   const handleToggleStatus = async (customer: Customer) => {
     if (!actorEmployeeId) {
-      toast.error("No se pudo identificar al actor POS");
+      toast.error(t("errors.actorNotIdentified"));
       return;
     }
 
     if (!canChangeStatus) {
-      toast.error("No tienes permisos para activar o desactivar clientes");
+      toast.error(t("errors.noTogglePermission"));
       return;
     }
 
@@ -108,7 +110,9 @@ export default function CustomersPage() {
     }
 
     setIsSaving(false);
-    toast.success(nextStatus ? "Cliente activado" : "Cliente desactivado");
+    toast.success(
+      nextStatus ? t("toasts.customerActivated") : t("toasts.customerDeactivated"),
+    );
     refreshCustomers();
   };
 
@@ -121,7 +125,7 @@ export default function CustomersPage() {
         customerId: pendingDeactivateCustomer.id,
         isActive: false,
       });
-      toast.success("Cliente desactivado");
+      toast.success(t("toasts.customerDeactivated"));
       setPendingDeactivateCustomer(null);
       refreshCustomers();
     } catch (error) {
@@ -135,7 +139,7 @@ export default function CustomersPage() {
     return (
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-          Selecciona una tienda y sesión POS activa para gestionar clientes.
+          {t("permissions.selectStoreAndSession")}
         </div>
       </div>
     );
@@ -145,7 +149,7 @@ export default function CustomersPage() {
     return (
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-          Tu rol no tiene permisos para ver clientes.
+          {t("permissions.viewDenied")}
         </div>
       </div>
     );
@@ -169,9 +173,9 @@ export default function CustomersPage() {
             <EmptyMedia>
               <IconUserCircle className="size-12 text-muted-foreground/50" />
             </EmptyMedia>
-            <EmptyTitle>No hay clientes registrados</EmptyTitle>
+            <EmptyTitle>{t("empty.noCustomers")}</EmptyTitle>
             <EmptyDescription>
-              Crea el primer cliente para asociarlo a ventas y facturación.
+              {t("empty.noCustomersDescription")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -185,7 +189,7 @@ export default function CustomersPage() {
               canViewFullPII ? item.phone : maskPhone(item.phone),
             mobileSubtitle: (item) =>
               canViewFullPII
-                ? item.email || "Sin email"
+                ? item.email || t("labels.noEmail")
                 : maskEmail(item.email),
             showImageContainer: false,
             fallbackIcon: (
@@ -194,27 +198,27 @@ export default function CustomersPage() {
           }}
           columns={[
             {
-              label: "Teléfono",
+              label: t("columns.phone"),
               render: (item) =>
                 canViewFullPII ? item.phone : maskPhone(item.phone),
             },
               {
-                label: "Email",
+                label: t("columns.email"),
                 render: (item) =>
                   canViewFullPII
-                    ? item.email || "Ninguno"
+                    ? item.email || t("labels.none")
                     : maskEmail(item.email),
               },
               {
-                label: "Fiscal",
+                label: t("columns.fiscal"),
               render: (item) =>
-                item.is_fiscal_complete ? "Completo" : "Pendiente",
+                item.is_fiscal_complete ? t("status.complete") : t("status.pending"),
             },
           ]}
           statusBadge={(item) => (
             <div className="flex items-center gap-1">
               <Badge variant={item.is_active ? "default" : "secondary"}>
-                {item.is_active ? "Activo" : "Inactivo"}
+                {item.is_active ? t("status.active") : t("status.inactive")}
               </Badge>
               <Badge
                 variant={item.is_fiscal_complete ? "default" : "outline"}
@@ -224,19 +228,20 @@ export default function CustomersPage() {
                     : ""
                 }
               >
-                {item.is_fiscal_complete ? "Fiscal OK" : "Fiscal pendiente"}
+                {item.is_fiscal_complete ? t("status.fiscalOk") : t("status.fiscalPending")}
               </Badge>
             </div>
           )}
           actions={[
             {
-              label: () => "Editar",
+              label: () => t("actions.edit"),
               icon: () => <IconEdit className="size-4" />,
               onClick: (item) => setEditCustomer(item),
               hidden: () => !canUpdateCustomer,
             },
             {
-              label: (item) => (item.is_active ? "Desactivar" : "Activar"),
+              label: (item) =>
+                item.is_active ? t("actions.deactivate") : t("actions.activate"),
               icon: (item) =>
                 item.is_active ? (
                   <IconUserDown className="size-4" />
@@ -252,10 +257,10 @@ export default function CustomersPage() {
             {
               items: [
                 {
-                  label: "Documento",
+                  label: t("columns.document"),
                   render: (item) =>
                     canViewFullPII
-                      ? item.document_number || "Ninguno"
+                      ? item.document_number || t("labels.none")
                       : maskDocumentId(item.document_number),
                 },
               ],
@@ -263,15 +268,15 @@ export default function CustomersPage() {
             {
               items: [
                 {
-                  label: "Notas",
+                  label: t("columns.notes"),
                   render: (item) => item.notes || "-",
                 },
                 {
-                  label: "Razón social",
+                  label: t("columns.businessName"),
                   render: (item) => item.legal_name || item.full_name,
                 },
                 {
-                  label: "Creado",
+                  label: t("columns.created"),
                   render: (item) =>
                     new Date(item.created_at).toLocaleDateString(),
                 },
@@ -299,14 +304,14 @@ export default function CustomersPage() {
 
       {!canCreateCustomer && (
         <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-          Tu rol no tiene permisos para crear clientes.
+          {t("permissions.createDenied")}
         </div>
       )}
 
       {isSaving && (
         <div className="fixed bottom-4 right-4">
           <Button size="sm" disabled>
-            Guardando cambios...
+            {t("labels.savingChanges")}
           </Button>
         </div>
       )}
@@ -317,21 +322,25 @@ export default function CustomersPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Desactivar cliente?</AlertDialogTitle>
+            <AlertDialogTitle>{t("dialogs.deactivate.title")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDeactivateCustomer
-                ? `Se desactivará a ${pendingDeactivateCustomer.full_name}. No podrá seleccionarse para ventas hasta reactivarlo.`
-                : "Confirma esta acción."}
+                ? t("dialogs.deactivate.description", {
+                    name: pendingDeactivateCustomer.full_name,
+                  })
+                : t("dialogs.deactivate.confirmAction")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSaving}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSaving}>
+              {t("actions.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDeactivate}
               disabled={isSaving}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isSaving ? "Desactivando..." : "Desactivar"}
+              {isSaving ? t("actions.deactivating") : t("actions.deactivate")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

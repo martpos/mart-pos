@@ -22,27 +22,15 @@ import {
   IconTrendingUp,
 } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-const DASHBOARD_CODE_TEXT: Record<string, string> = {
-  SALES_UP: "Ventas subieron este mes",
-  SALES_DOWN: "Ventas bajaron este mes",
-  PRODUCTS_UP: "Se vendieron mas productos",
-  PRODUCTS_DOWN: "Se vendieron menos productos",
-  BEST_SELLING_THIS_MONTH: "Producto mas vendido del mes",
-  PROFIT_UP: "Ganancia subio este mes",
-  PROFIT_DOWN: "Ganancia bajo este mes",
-  MONTH_COMPARISON: "Comparado con el mes pasado",
-  HIGHEST_INVENTORY_TURNOVER: "Mayor rotacion del inventario",
-  PROFIT_MARGIN_COMPARISON: "Comparacion de ganancia mensual",
-  NO_SALES: "Sin ventas",
-};
-
-function mapDashboardText(value?: string | null) {
+function mapDashboardText(t: (key: string, options?: any) => string, value?: string | null) {
   if (!value) return "";
-  return DASHBOARD_CODE_TEXT[value] ?? value;
+  return t(`summary.codes.${value}`, { defaultValue: value });
 }
 
 export function SectionCards() {
+  const { t } = useTranslation("app-store-dashboard");
   const { activeStore, _hasHydrated, isLoaded, fetchStores } = useStore();
   const { currentEmployee } = usePOSSession();
   const { summaries, setSummary } = useDashboard();
@@ -99,40 +87,41 @@ export function SectionCards() {
   }
 
   const data = cachedData;
-  if (!data) return <EmptyState />;
+  if (!data) return <EmptyState message={t("summary.errors.loadMetrics")} />;
 
   const stats = [
     {
-      title: "Total Revenue",
+      title: t("summary.cards.totalRevenue"),
       value: `$${Number(data.total_sales.value).toLocaleString()}`,
       change: `${data.total_sales.change_percent >= 0 ? "+" : ""}${data.total_sales.change_percent}%`,
       isNegative: data.total_sales.change_percent < 0,
-      description: mapDashboardText(data.total_sales.trend),
-      subDescription: mapDashboardText(data.total_sales.description),
+      description: mapDashboardText(t, data.total_sales.trend),
+      subDescription: mapDashboardText(t, data.total_sales.description),
     },
     {
-      title: "Products Sold",
+      title: t("summary.cards.productsSold"),
       value: data.products_sold.value.toLocaleString(),
       change: `${data.products_sold.change_percent >= 0 ? "+" : ""}${data.products_sold.change_percent}%`,
       isNegative: data.products_sold.change_percent < 0,
-      description: mapDashboardText(data.products_sold.trend),
-      subDescription: mapDashboardText(data.products_sold.description),
+      description: mapDashboardText(t, data.products_sold.trend),
+      subDescription: mapDashboardText(t, data.products_sold.description),
     },
     {
-      title: "Best Seller",
-      value: mapDashboardText(data.best_selling_product.name) || "N/A",
+      title: t("summary.cards.bestSeller"),
+      value:
+        mapDashboardText(t, data.best_selling_product.name) || t("summary.na"),
       change: `${data.best_selling_product.quantity}%`,
       isNegative: false,
-      description: mapDashboardText(data.best_selling_product.trend),
-      subDescription: mapDashboardText(data.best_selling_product.description),
+      description: mapDashboardText(t, data.best_selling_product.trend),
+      subDescription: mapDashboardText(t, data.best_selling_product.description),
     },
     {
-      title: "Total Profit",
+      title: t("summary.cards.totalProfit"),
       value: `$${Number(data.total_profit.value).toLocaleString()}`,
       change: `${data.total_profit.change_percent >= 0 ? "+" : ""}${data.total_profit.change_percent}%`,
       isNegative: data.total_profit.change_percent < 0,
-      description: mapDashboardText(data.total_profit.trend),
-      subDescription: mapDashboardText(data.total_profit.description),
+      description: mapDashboardText(t, data.total_profit.trend),
+      subDescription: mapDashboardText(t, data.total_profit.description),
     },
   ];
 
@@ -198,11 +187,11 @@ function SectionCardsSkeleton() {
   );
 }
 
-function EmptyState() {
+function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-muted-foreground">
       <IconAlertCircle className="mr-2 size-5" />
-      No se pudieron cargar las métricas.
+      {message}
     </div>
   );
 }

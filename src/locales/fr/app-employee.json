@@ -1,0 +1,69 @@
+{
+  "page": {
+    "title": "Portail employé"
+  },
+  "tabs": {
+    "general": "Général",
+    "settings": "Configuration"
+  },
+  "labels": {
+    "employee": "Employé",
+    "store": "Magasin",
+    "role": "Rôle"
+  },
+  "roles": {
+    "cashier": "Caissier",
+    "admin": "Administrateur",
+    "owner": "Propriétaire",
+    "manager": "Gérant"
+  },
+  "fallbacks": {
+    "noStoreSelected": "Aucun magasin sélectionné",
+    "employee": "Employé"
+  },
+  "actions": {
+    "changePin": "Changer le PIN",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "logout": "Se déconnecter",
+    "loggingOut": "Déconnexion..."
+  },
+  "sections": {
+    "employeeData": {
+      "title": "Données de l'employé",
+      "description": "Voici vos informations de base dans le magasin actif."
+    },
+    "pin": {
+      "title": "Changer le PIN",
+      "description": "Vous utiliserez ce PIN dans le système POS, il est donc important de le mémoriser.",
+      "dialogTitle": "Changer le PIN",
+      "newPinFor": "Nouveau PIN pour {{name}}",
+      "fixedDigitsHint": "Les 2 premiers chiffres sont prédéfinis."
+    },
+    "language": {
+      "title": "Langue",
+      "description": "Changez la langue affichée de votre interface."
+    },
+    "changeStore": {
+      "title": "Changer de magasin",
+      "description": "Sélectionnez le magasin où vous allez opérer.",
+      "placeholder": "Sélectionnez un magasin"
+    },
+    "session": {
+      "title": "Session",
+      "description": "Déconnectez-vous lorsque vous terminez pour protéger votre accès.",
+      "dialogTitle": "Se déconnecter ?",
+      "dialogDescription": "Les données locales du POS sur cet appareil seront effacées."
+    }
+  },
+  "toasts": {
+    "employeeNotIdentified": "Impossible d'identifier l'employé.",
+    "pinMustBe4Digits": "Le PIN doit contenir 4 chiffres.",
+    "pinPrefixFailed": "Impossible de générer le préfixe du PIN.",
+    "pinUpdateError": "Impossible de mettre à jour le PIN.",
+    "pinUpdated": "PIN mis à jour correctement.",
+    "logoutSuccess": "Déconnexion réussie.",
+    "logoutError": "Impossible de se déconnecter."
+  }
+}

@@ -56,6 +56,7 @@ import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
 import { useCreateBusiness } from "@/hooks/pos/use-create-business";
 import { createClient } from "@/lib/supabase/client";
+import { useTranslation } from "react-i18next";
 
 interface SetupOnboardingProps {
   defaultCountry: string;
@@ -65,8 +66,8 @@ interface SetupOnboardingProps {
 const STORE_TYPES = [
   {
     value: "grocery",
-    label: "Tiendas de barrio y minimercados",
-    description: "Operación ágil para ventas diarias y control de stock.",
+    labelKey: "storeTypes.grocery.label",
+    descriptionKey: "storeTypes.grocery.description",
     icon: ShoppingBasket,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-emerald-200/80 dark:bg-emerald-900/70",
@@ -75,8 +76,8 @@ const STORE_TYPES = [
   },
   {
     value: "small_supermarket",
-    label: "Supermercados pequeños",
-    description: "Gestión de alto volumen con control por categorías.",
+    labelKey: "storeTypes.small_supermarket.label",
+    descriptionKey: "storeTypes.small_supermarket.description",
     icon: Store,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-sky-200/80 dark:bg-sky-900/70",
@@ -85,8 +86,8 @@ const STORE_TYPES = [
   },
   {
     value: "stationery",
-    label: "Papelerías",
-    description: "Catálogo amplio con rotación constante de productos.",
+    labelKey: "storeTypes.stationery.label",
+    descriptionKey: "storeTypes.stationery.description",
     icon: Scissors,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-violet-200/80 dark:bg-violet-900/70",
@@ -95,8 +96,8 @@ const STORE_TYPES = [
   },
   {
     value: "hardware",
-    label: "Ferretería",
-    description: "Control preciso de inventario por unidad y tipo.",
+    labelKey: "storeTypes.hardware.label",
+    descriptionKey: "storeTypes.hardware.description",
     icon: Hammer,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-amber-200/80 dark:bg-amber-900/70",
@@ -105,8 +106,8 @@ const STORE_TYPES = [
   },
   {
     value: "pharmacy",
-    label: "Farmacias",
-    description: "Seguimiento claro de inventario y ventas sensibles.",
+    labelKey: "storeTypes.pharmacy.label",
+    descriptionKey: "storeTypes.pharmacy.description",
     icon: Pill,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-rose-200/80 dark:bg-rose-900/70",
@@ -115,8 +116,8 @@ const STORE_TYPES = [
   },
   {
     value: "clothing",
-    label: "Tiendas de ropa y calzado",
-    description: "Organiza variantes de producto y ventas por temporada.",
+    labelKey: "storeTypes.clothing.label",
+    descriptionKey: "storeTypes.clothing.description",
     icon: Shirt,
     accent: "bg-muted/60 dark:bg-muted/30",
     activeAccent: "bg-cyan-200/80 dark:bg-cyan-900/70",
@@ -127,26 +128,26 @@ const STORE_TYPES = [
 
 const EMPLOYEE_COUNTS = ["1-2", "3-5", "6-10", "11-20", "21-50", "+50"];
 
-const STEP_META = [
+const STEP_META_KEYS = [
   {
-    title: "Datos principales",
-    subtitle: "La base para configurar tu tienda y cuenta owner",
+    titleKey: "steps.meta.mainData.title",
+    subtitleKey: "steps.meta.mainData.subtitle",
   },
   {
-    title: "Perfil del negocio",
-    subtitle: "Define tu operación y el tipo de tienda",
+    titleKey: "steps.meta.businessProfile.title",
+    subtitleKey: "steps.meta.businessProfile.subtitle",
   },
   {
-    title: "POS",
-    subtitle: "Si vienes de otro sistema, te ayudamos a empezar mejor",
+    titleKey: "steps.meta.pos.title",
+    subtitleKey: "steps.meta.pos.subtitle",
   },
 ];
 
-const FINALIZE_STAGES = [
-  "Creando tu tienda",
-  "Creando tu caja registradora",
-  "Validando tu información",
-  "Configurando tu POS",
+const FINALIZE_STAGE_KEYS = [
+  "finalizing.stages.creatingStore",
+  "finalizing.stages.creatingRegister",
+  "finalizing.stages.validatingInfo",
+  "finalizing.stages.configuringPos",
 ];
 const FINALIZE_DEMO_MODE = false;
 const stepTransition = {
@@ -270,6 +271,7 @@ export function SetupOnboarding({
   defaultCountry,
   detectedCity,
 }: SetupOnboardingProps) {
+  const { t } = useTranslation("app-setup");
   const router = useRouter();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
@@ -334,8 +336,15 @@ export function SetupOnboarding({
   const selectedStoreType = STORE_TYPES.find(
     (type) => type.value === storeType,
   );
-  const selectedStoreTypeLabel = selectedStoreType?.label || storeType;
+  const selectedStoreTypeLabel = selectedStoreType
+    ? t(selectedStoreType.labelKey)
+    : storeType;
   const SelectedStoreTypeIcon = selectedStoreType?.icon || Store;
+  const stepMeta = STEP_META_KEYS.map((item) => ({
+    title: t(item.titleKey),
+    subtitle: t(item.subtitleKey),
+  }));
+  const finalizeStages = FINALIZE_STAGE_KEYS.map((key) => t(key));
 
   useEffect(() => {
     const normalizedDetectedCity = formatCustomCity(detectedCity || "");
@@ -400,15 +409,14 @@ export function SetupOnboarding({
       await sleep(700);
 
       if (FINALIZE_DEMO_MODE) {
-        toast.success("Demo completada", {
-          description:
-            "No se enviaron datos ni se creó ninguna tienda (modo prueba).",
+        toast.success(t("toasts.demoCompleted.title"), {
+          description: t("toasts.demoCompleted.description"),
         });
         return;
       }
 
-      toast.success("Tu tienda está lista", {
-        description: "Estamos preparando tu acceso al POS.",
+      toast.success(t("toasts.storeReady.title"), {
+        description: t("toasts.storeReady.description"),
       });
 
       await clearClientPOSData();
@@ -417,8 +425,8 @@ export function SetupOnboarding({
     } catch (error: any) {
       setIsFinalizing(false);
       setFinalizeStageIndex(0);
-      toast.error("No se pudo completar el setup", {
-        description: error?.message || "Intenta nuevamente.",
+      toast.error(t("toasts.setupError.title"), {
+        description: error?.message || t("toasts.setupError.description"),
       });
     }
   }
@@ -432,19 +440,19 @@ export function SetupOnboarding({
             </div>
 
             <PageTitle>
-              {isFinalizing ? "Creando tu tienda" : "Configuración inicial"}
+              {isFinalizing ? t("hero.finalizingTitle") : t("hero.title")}
             </PageTitle>
 
             <Text variant="muted" className="text-balance mt-2">
               {isFinalizing
-                ? "Estamos aplicando tu configuración. Esto tomará unos segundos."
-                : "Completa los siguientes pasos para dejar tu tienda lista para operar."}
+                ? t("hero.finalizingDescription")
+                : t("hero.description")}
             </Text>
           </div>
 
           {!isFinalizing ? (
             <div className="flex items-start justify-between gap-2">
-              {STEP_META.map((item, index) => {
+              {stepMeta.map((item, index) => {
                 const current = index + 1;
                 const isActive = step === current;
                 const isDone = step > current;
@@ -567,7 +575,7 @@ export function SetupOnboarding({
                 </div>
 
                 <div className="mt-6 space-y-2">
-                  {FINALIZE_STAGES.map((label, index) => {
+                  {finalizeStages.map((label, index) => {
                     const done = finalizeStageIndex > index;
                     const active = finalizeStageIndex === index;
                     return (
@@ -647,7 +655,7 @@ export function SetupOnboarding({
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label>
-                            Nombre de tu tienda{" "}
+                            {t("step1.storeName.label")}{" "}
                             <span className="text-destructive">*</span>
                           </Label>
                           <InputGroup>
@@ -655,7 +663,7 @@ export function SetupOnboarding({
                               <Store className="text-muted-foreground" />
                             </InputGroupAddon>
                             <InputGroupInput
-                              placeholder="Nombre de tienda"
+                              placeholder={t("step1.storeName.placeholder")}
                               value={storeName}
                               onChange={(e) => setStoreName(e.target.value)}
                             />
@@ -664,7 +672,7 @@ export function SetupOnboarding({
 
                         <div className="space-y-2">
                           <Label>
-                            Tu nombre completo{" "}
+                            {t("step1.employeeName.label")}{" "}
                             <span className="text-destructive">*</span>
                           </Label>
                           <InputGroup>
@@ -672,7 +680,7 @@ export function SetupOnboarding({
                               <User className="text-muted-foreground" />
                             </InputGroupAddon>
                             <InputGroupInput
-                              placeholder="Nombre completo"
+                              placeholder={t("step1.employeeName.placeholder")}
                               value={employeeName}
                               onChange={(e) => setEmployeeName(e.target.value)}
                             />
@@ -682,12 +690,12 @@ export function SetupOnboarding({
                       <div className="grid gap-5">
                         <div className="space-y-2">
                           <Label>
-                            Ciudad <span className="text-destructive">*</span>
+                            {t("step1.city.label")}{" "}
+                            <span className="text-destructive">*</span>
                           </Label>
                           {hasAutoDetectedCity ? (
                             <Text variant="caption">
-                              Hemos detectado tu ciudad automáticamente. Puedes
-                              cambiarla.
+                              {t("step1.city.autoDetectedHint")}
                             </Text>
                           ) : null}
                           <Popover
@@ -724,7 +732,7 @@ export function SetupOnboarding({
                                         : "text-muted-foreground",
                                     )}
                                   >
-                                    {city || "Selecciona o busca ciudad"}
+                                    {city || t("step1.city.selectOrSearch")}
                                   </span>
                                 </span>
                                 <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" />
@@ -737,7 +745,7 @@ export function SetupOnboarding({
                               <Command shouldFilter={false}>
                                 <div className="relative">
                                   <CommandInput
-                                    placeholder="Buscar ciudad..."
+                                    placeholder={t("step1.city.searchPlaceholder")}
                                     value={citySearch}
                                     onValueChange={setCitySearch}
                                     className="pr-8"
@@ -751,7 +759,7 @@ export function SetupOnboarding({
                                         setCitySearch("");
                                       }}
                                       className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-sm p-0.5"
-                                      aria-label="Limpiar ciudad"
+                                      aria-label={t("step1.city.clear")}
                                     >
                                       <X className="size-4" />
                                     </button>
@@ -759,9 +767,9 @@ export function SetupOnboarding({
                                 </div>
                                 <CommandList>
                                   <CommandEmpty>
-                                    No se encontraron ciudades.
+                                    {t("step1.city.noResults")}
                                   </CommandEmpty>
-                                  <CommandGroup heading="Sugerencias">
+                                  <CommandGroup heading={t("step1.city.suggestions")}>
                                     {citySuggestions.map((value) => (
                                       <CommandItem
                                         key={value}
@@ -796,7 +804,9 @@ export function SetupOnboarding({
                                           }}
                                         >
                                           <span className="truncate">
-                                            Usar: {customCityLabel}
+                                            {t("step1.city.useCustom", {
+                                              city: customCityLabel,
+                                            })}
                                           </span>
                                         </CommandItem>
                                       )}
@@ -814,7 +824,7 @@ export function SetupOnboarding({
                     <div className="max-w-2xl space-y-8">
                       <div className="space-y-2">
                         <Label>
-                          Tipo de tienda{" "}
+                          {t("step2.storeType.label")}{" "}
                           <span className="text-destructive">*</span>
                         </Label>
                         <motion.div
@@ -889,9 +899,11 @@ export function SetupOnboarding({
                                 </div>
 
                                 <div className="relative z-10 min-w-0">
-                                  <Text weight="medium">{type.label}</Text>
+                                  <Text weight="medium">
+                                    {t(type.labelKey)}
+                                  </Text>
                                   <Text variant="caption">
-                                    {type.description}
+                                    {t(type.descriptionKey)}
                                   </Text>
                                 </div>
                               </motion.button>
@@ -902,7 +914,7 @@ export function SetupOnboarding({
 
                       <div className="mx-auto w-full max-w-2xl space-y-2">
                         <Label>
-                          Número de empleados{" "}
+                          {t("step2.employeeCount.label")}{" "}
                           <span className="text-destructive">*</span>
                         </Label>
 
@@ -911,7 +923,9 @@ export function SetupOnboarding({
                           onValueChange={setEmployeeCount}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecciona un rango" />
+                            <SelectValue
+                              placeholder={t("step2.employeeCount.placeholder")}
+                            />
                           </SelectTrigger>
                           <SelectContent>
                             {EMPLOYEE_COUNTS.map((count) => (
@@ -929,10 +943,9 @@ export function SetupOnboarding({
                     <div className="w-full max-w-2xl space-y-8">
                       <div className="space-y-2 rounded-lg border border-border/70 p-4">
                         <div className="space-y-3">
-                          <Label>¿Usas otro POS actualmente?</Label>
+                          <Label>{t("step3.usesOtherPos.label")}</Label>
                           <Text variant="caption">
-                            Esto nos ayuda a importar datos o sugerir un setup
-                            más rápido.
+                            {t("step3.usesOtherPos.description")}
                           </Text>
                           <div className="flex items-center gap-2">
                             <Button
@@ -941,7 +954,7 @@ export function SetupOnboarding({
                               onClick={() => setUsesPosSystem(true)}
                               className="cursor-pointer"
                             >
-                              Sí
+                              {t("common.yes")}
                             </Button>
                             <Button
                               type="button"
@@ -949,7 +962,7 @@ export function SetupOnboarding({
                               variant={!usesPosSystem ? "default" : "outline"}
                               onClick={() => setUsesPosSystem(false)}
                             >
-                              No
+                              {t("common.no")}
                             </Button>
                           </div>
                         </div>
@@ -977,13 +990,13 @@ export function SetupOnboarding({
                         aria-hidden={!usesPosSystem}
                       >
                         <div className="space-y-2 pt-1">
-                          <Label>¿Cuál POS utilizas actualmente?</Label>
+                          <Label>{t("step3.previousPos.label")}</Label>
                           <InputGroup>
                             <InputGroupAddon>
                               <Computer className="text-muted-foreground" />
                             </InputGroupAddon>
                             <InputGroupInput
-                              placeholder="Nombre del sistema"
+                              placeholder={t("step3.previousPos.placeholder")}
                               value={previousPosName}
                               onChange={(e) =>
                                 setPreviousPosName(e.target.value)
@@ -991,8 +1004,7 @@ export function SetupOnboarding({
                             />
                           </InputGroup>
                           <Text variant="caption">
-                            Escribe el nombre del sistema que usas hoy para
-                            ayudarte con una migración más rápida.
+                            {t("step3.previousPos.description")}
                           </Text>
                         </div>
                       </motion.div>
@@ -1015,7 +1027,7 @@ export function SetupOnboarding({
                         size={"lg"}
                         onClick={() => goToStep(Math.max(1, step - 1))}
                       >
-                        Atrás
+                        {t("actions.back")}
                       </Button>
                     ) : null}
                   </div>
@@ -1031,7 +1043,7 @@ export function SetupOnboarding({
                           (step === 2 && !canContinueStep2)
                         }
                       >
-                        Continuar
+                        {t("actions.continue")}
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     ) : (
@@ -1044,10 +1056,10 @@ export function SetupOnboarding({
                         {createBusiness.isPending ? (
                           <>
                             <Sparkles className="h-4 w-4 animate-pulse" />
-                            Creando...
+                            {t("actions.creating")}
                           </>
                         ) : (
-                          "Finalizar"
+                          t("actions.finish")
                         )}
                       </Button>
                     )}

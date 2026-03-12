@@ -55,6 +55,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import type { ComponentType } from "react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
 import { Separator } from "@/components/ui/separator";
@@ -62,7 +63,7 @@ import { Separator } from "@/components/ui/separator";
 export type NavIcon = ComponentType<any>;
 
 export interface NavBaseItem {
-  title: string;
+  titleKey: string;
   icon: NavIcon;
 }
 
@@ -94,7 +95,8 @@ export interface ContextHeaderSwitch {
 }
 
 export interface NavGroup {
-  label: string;
+  id: string;
+  labelKey: string;
   items: NavGroupItem[];
 }
 
@@ -114,21 +116,22 @@ export type NavMain = NavMainItem[];
 
 const navMain: NavMain = [
   {
-    title: "Sell",
+    titleKey: "menu.sell",
     icon: IconShoppingCart,
     url: "/sell",
   },
 
   {
-    title: "Store",
+    titleKey: "menu.store",
     icon: IconBuildingStore,
     url: "/store",
     groups: [
       {
-        label: "Inventory & Sales",
+        id: "inventory-sales",
+        labelKey: "groups.inventorySales",
         items: [
           {
-            title: "Dashboard",
+            titleKey: "menu.dashboard",
             url: "/store/dashboard",
             icon: IconLayoutDashboard,
             is_comming: false,
@@ -136,35 +139,35 @@ const navMain: NavMain = [
           },
 
           {
-            title: "Products",
+            titleKey: "menu.products",
             url: "/store/products",
             icon: IconPackage,
             is_comming: false,
             is_active: true,
           },
           {
-            title: "Stock Movements",
+            titleKey: "menu.stockMovements",
             url: "/store/stock-movements",
             is_comming: false,
             icon: IconBuildingWarehouse,
             is_active: true,
           },
           {
-            title: "Sales History",
+            titleKey: "menu.salesHistory",
             url: "/store/sales-history",
             icon: IconHistory,
             is_comming: false,
             is_active: true,
           },
           {
-            title: "Cash Registers",
+            titleKey: "menu.cashRegisters",
             url: "/store/cash-registers",
             icon: IconCashRegister,
             is_comming: false,
             is_active: true,
           },
           {
-            title: "Facturas electrónicas (DIAN)",
+            titleKey: "menu.electronicInvoicing",
             url: "/store/electronic-invoicing",
             icon: IconFileInvoice,
             is_comming: false,
@@ -173,24 +176,25 @@ const navMain: NavMain = [
         ],
       },
       {
-        label: "People",
+        id: "people",
+        labelKey: "groups.people",
         items: [
           {
-            title: "Employees",
+            titleKey: "menu.employees",
             url: "/store/employees",
             icon: IconUserSquare,
             is_comming: false,
             is_active: true,
           },
           {
-            title: "Customers",
+            titleKey: "menu.customers",
             url: "/store/customers",
             icon: IconUsers,
             is_comming: false,
             is_active: true,
           },
           {
-            title: "Suppliers",
+            titleKey: "menu.suppliers",
             url: "/store/suppliers",
             icon: IconTruck,
             is_comming: true,
@@ -199,10 +203,11 @@ const navMain: NavMain = [
         ],
       },
       {
-        label: "Configuration",
+        id: "configuration",
+        labelKey: "groups.configuration",
         items: [
           {
-            title: "Settings",
+            titleKey: "menu.settings",
             url: "/store/settings",
             is_comming: false,
             icon: IconSettings,
@@ -214,15 +219,16 @@ const navMain: NavMain = [
   },
 
   {
-    title: "Subscription",
+    titleKey: "menu.subscription",
     icon: IconCreditCard,
     url: "/subscriptions/usage",
     groups: [
       {
-        label: "Plan Usage",
+        id: "plan-usage",
+        labelKey: "groups.planUsage",
         items: [
           {
-            title: "Usage",
+            titleKey: "menu.usage",
             url: "/subscriptions/usage",
             is_comming: false,
             icon: IconChartLine,
@@ -230,11 +236,12 @@ const navMain: NavMain = [
         ],
       },
       {
-        label: "Invoices",
+        id: "invoices",
+        labelKey: "groups.invoices",
 
         items: [
           {
-            title: "Invoices",
+            titleKey: "menu.invoices",
             url: "/subscriptions/invoices",
             is_comming: false,
             icon: IconInvoice,
@@ -242,11 +249,12 @@ const navMain: NavMain = [
         ],
       },
       {
-        label: "Plans",
+        id: "plans",
+        labelKey: "groups.plans",
 
         items: [
           {
-            title: "Plans",
+            titleKey: "menu.plans",
             url: "/subscriptions/plans",
             is_comming: false,
             icon: IconPackage,
@@ -256,13 +264,13 @@ const navMain: NavMain = [
     ],
   },
   {
-    title: "Mart POS AI",
+    titleKey: "menu.ai",
     icon: IconBrain,
     url: "/ai",
   },
 
   {
-    title: "General Settings",
+    titleKey: "menu.generalSettings",
     icon: IconSettings,
     url: "/general-settings",
   },
@@ -309,6 +317,7 @@ export function POSSidebar({
   activeStore,
   ...props
 }: Props) {
+  const { t } = useTranslation("app-sidebar");
   const {
     clearEmployee,
     currentEmployee: sessionEmployee,
@@ -370,10 +379,7 @@ export function POSSidebar({
 
         const nextGroups = item.groups
           ?.map((group) => {
-            if (
-              group.label === "Inventory & Sales" ||
-              group.label === "People"
-            ) {
+            if (group.id === "inventory-sales" || group.id === "people") {
               return {
                 ...group,
                 items: group.items.filter((sub) =>
@@ -449,6 +455,7 @@ export function POSSidebar({
                 <SidebarGroup>
                   <SidebarMenu>
                     {filteredNavMain.map((item) => {
+                      const itemTitle = t(item.titleKey);
                       const itemUrl =
                         item.url === "/store" ? panelRoute : (item.url ?? "#");
                       const isTopActive = item.url
@@ -458,9 +465,9 @@ export function POSSidebar({
 
                       if (!hasGroups) {
                         return (
-                          <SidebarMenuItem key={item.url ?? item.title}>
+                          <SidebarMenuItem key={item.url ?? item.titleKey}>
                             <SidebarMenuButton
-                              tooltip={item.title}
+                              tooltip={itemTitle}
                               size="lg"
                               asChild
                               isActive={isTopActive}
@@ -475,7 +482,7 @@ export function POSSidebar({
                                     !isTopActive && "text-muted-foreground",
                                   )}
                                 />
-                                <span>{item.title}</span>
+                                <span>{itemTitle}</span>
                               </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
@@ -483,9 +490,9 @@ export function POSSidebar({
                       }
 
                       return (
-                        <SidebarMenuItem key={item.url ?? item.title}>
+                        <SidebarMenuItem key={item.url ?? item.titleKey}>
                           <SidebarMenuButton
-                            tooltip={item.title}
+                            tooltip={itemTitle}
                             size="lg"
                             isActive={isTopActive}
                             className={cn(
@@ -506,7 +513,7 @@ export function POSSidebar({
                                 !isTopActive && "text-muted-foreground",
                               )}
                             />
-                            <span>{item.title}</span>
+                            <span>{itemTitle}</span>
                             <IconChevronRight className="ml-auto size-4" />
                           </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -517,7 +524,7 @@ export function POSSidebar({
               </motion.div>
             ) : (
               <motion.div
-                key={`detail-${detailItem.url || detailItem.title}`}
+                key={`detail-${detailItem.url || detailItem.titleKey}`}
                 initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
@@ -532,17 +539,17 @@ export function POSSidebar({
                       onClick={() => setDetailItem(null)}
                     >
                       <IconChevronLeft className="size-4 absolute left-2" />
-                      <div className="w-full">{detailItem.title}</div>
+                      <div className="w-full">{t(detailItem.titleKey)}</div>
                     </Button>
                   </SidebarGroupContent>
 
                   <SidebarMenu>
                     {(detailItem.groups || []).map((group, index) => (
-                      <React.Fragment key={group.label}>
+                      <React.Fragment key={group.id}>
                         {index > 0 && (
                           <SidebarMenuItem className="py-0!">
                             <SidebarGroupLabel className="px-2 pt-2 h-fit text-[10px] uppercase text-muted-foreground">
-                              {group.label}
+                              {t(group.labelKey)}
                             </SidebarGroupLabel>
                           </SidebarMenuItem>
                         )}
@@ -566,10 +573,12 @@ export function POSSidebar({
                                     )}
                                   />
                                   <span className="w-full font-normal">
-                                    {sub.title}
+                                    {t(sub.titleKey)}
                                   </span>
                                   {sub.is_comming && (
-                                    <Badge variant="secondary">Coming</Badge>
+                                    <Badge variant="secondary">
+                                      {t("status.coming")}
+                                    </Badge>
                                   )}
                                 </Link>
                               </SidebarMenuButton>
@@ -595,7 +604,7 @@ export function POSSidebar({
             >
               <div>
                 <CardTitle className="text-blue-700 dark:text-blue-300">
-                  Caja abierta
+                  {t("status.openCash")}
                 </CardTitle>
                 <Text
                   variant="caption"

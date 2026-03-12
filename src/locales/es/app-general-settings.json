@@ -1,0 +1,53 @@
+{
+  "common": {
+    "notAvailable": "No disponible"
+  },
+  "page": {
+    "title": "Ajustes generales",
+    "description": "Administra tu cuenta, idioma, apariencia y sesión."
+  },
+  "account": {
+    "title": "Cuenta de autenticación",
+    "description": "Gestiona la información básica de tu cuenta",
+    "email": "Correo electrónico",
+    "lastSignIn": "Último inicio de sesión",
+    "provider": "Proveedor",
+    "createdAt": "Cuenta creada",
+    "verificationStatus": "Estado de verificación",
+    "verified": "Verificada",
+    "unverified": "No verificada"
+  },
+  "language": {
+    "title": "Idioma",
+    "description": "Selecciona tu idioma preferido para la app",
+    "placeholder": "Seleccionar idioma",
+    "english": "Inglés",
+    "options": {
+      "es": "Español",
+      "es-CO": "Español (Colombia)",
+      "en": "Inglés",
+      "pt": "Portugués",
+      "fr": "Francés"
+    }
+  },
+  "appearance": {
+    "title": "Apariencia",
+    "description": "Personaliza los colores y el tema de la app"
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "session": {
+    "title": "Sesión",
+    "description": "Cierra tu sesión actual de forma segura"
+  },
+  "logout": {
+    "action": "Cerrar sesión",
+    "loading": "Cerrando...",
+    "success": "Sesión cerrada correctamente",
+    "error": "No se pudo cerrar la sesión",
+    "confirmTitle": "¿Cerrar sesión?",
+    "confirmDescription": "Se cerrará tu sesión y se limpiarán los datos locales del POS en este dispositivo."
+  }
+}

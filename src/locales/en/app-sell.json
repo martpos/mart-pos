@@ -1,0 +1,285 @@
+{
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "closeNow": "Close now",
+    "confirm": "Confirm",
+    "retry": "Retry",
+    "save": "Save",
+    "search": "Search"
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "empty": {
+    "scan": "Scan a barcode to add it to the cart.",
+    "search": "Run a search and press Enter.",
+    "noResults": "No results found for {{query}}"
+  },
+  "focusMode": {
+    "enabledSuccess": "Focus mode enabled",
+    "disabledSuccess": "Focus mode disabled",
+    "error": "Could not update focus mode"
+  },
+  "lockOverlay": {
+    "title": "Enter your PIN",
+    "description": "Enter employee PIN to continue",
+    "clearPin": "Clear PIN",
+    "deleteLastDigit": "Delete last digit"
+  },
+  "cashSession": {
+    "pin": "PIN",
+    "errors": {
+      "employeeNotFound": "Could not identify current employee",
+      "invalidOpeningCash": "Opening cash must be a valid number",
+      "invalidClosingCash": "Closing cash must be valid",
+      "pinRequired": "PIN is required",
+      "openFailed": "Could not open register",
+      "closeFailed": "Could not close register",
+      "noActiveSession": "No active session to close"
+    },
+    "open": {
+      "title": "Open register",
+      "description": "Enter opening cash to start selling.",
+      "placeholder": "Opening cash",
+      "loading": "Opening...",
+      "action": "Open register"
+    },
+    "close": {
+      "title": "Close register",
+      "description": "Enter closing cash to close the register.",
+      "placeholder": "Closing cash",
+      "loading": "Closing...",
+      "action": "Close register"
+    }
+  },
+  "productCard": {
+    "errors": {
+      "qtyGreaterThanZero": "Quantity must be greater than 0",
+      "maxQty": "Maximum quantity is 10"
+    },
+    "badges": {
+      "negativeStock": "Negative stock ({{count}})",
+      "outOfStock": "Out of stock",
+      "stockInQueue": "Queued stock ({{count}})"
+    },
+    "noCode": "No code",
+    "actions": {
+      "retrySync": "Retry sync"
+    },
+    "stockModal": {
+      "title": "Add stock",
+      "description": "Increase inventory for:",
+      "quantity": "Quantity",
+      "maxUnits": "Maximum 10 units",
+      "saving": "Saving..."
+    }
+  },
+  "layout": {
+    "registers": "Registers",
+    "noRegister": "No register",
+    "closeRegister": "Close register",
+    "searchPlaceholder": "Search by name, SKU or code...",
+    "scanPlaceholder": "Scan code...",
+    "backToPanel": "Back to panel",
+    "messages": {
+      "productNotFound": "Product not found",
+      "fullscreenError": "Could not switch fullscreen"
+    },
+    "sessionStatus": {
+      "open": "Open",
+      "closed": "Closed",
+      "verifying": "Verifying..."
+    },
+    "focusMode": {
+      "disableToExit": "Disable focus mode to return to panel"
+    },
+    "aria": {
+      "options": "Options",
+      "changeEmployee": "Change employee",
+      "focusModeCashier": "Focus mode enabled for cashier",
+      "toggleFocusMode": "Toggle focus mode",
+      "enterFullscreen": "Enter fullscreen",
+      "exitFullscreen": "Exit fullscreen"
+    },
+    "badges": {
+      "verifyingSession": "Verifying session",
+      "registerOpen": "Register open",
+      "salesActive": "Sales active",
+      "offlineSales": "Offline sales"
+    },
+    "popover": {
+      "pendingToSync": "Pending to sync:",
+      "syncedProducts": "Synced products:",
+      "synced": "Synced:",
+      "online": {
+        "title": "Sales active",
+        "description": "Search, scan and checkout are available. Local catalog ready."
+      },
+      "offline": {
+        "title": "Offline sales",
+        "description": "You can keep selling. Everything is stored locally and synced when internet is back."
+      }
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "open": "Keyboard shortcuts",
+      "focusSearch": "Focus search",
+      "scanMode": "Scan mode",
+      "searchMode": "Search mode",
+      "clearSearch": "Clear search",
+      "undoLastAction": "Undo last action",
+      "openHistory": "Open history",
+      "viewShortcuts": "View shortcuts",
+      "charge": "Charge"
+    }
+  },
+  "sidebar": {
+    "aria": {
+      "removeSelectedCustomer": "Remove selected customer"
+    },
+    "header": {
+      "cashClosed": "Register closed",
+      "sale": "Sale",
+      "currentEmployee": "Current employee",
+      "finalCustomer": "Final customer"
+    },
+    "tabs": {
+      "checkout": "Checkout",
+      "customers": "Customer"
+    },
+    "empty": {
+      "openRegisterLine1": "You must open the register",
+      "openRegisterLine2": "to start selling.",
+      "addProduct": "Add a product to start a sale"
+    },
+    "cart": {
+      "overstock": "Overstock"
+    },
+    "summary": {
+      "products": "Products",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "discount": "Discount",
+      "total": "Total",
+      "received": "Received",
+      "change": "Change"
+    },
+    "actions": {
+      "openRegister": "Open register",
+      "charge": "Charge",
+      "remove": "Remove",
+      "return": "Return"
+    },
+    "customers": {
+      "create": "Create customer",
+      "searchPlaceholder": "Search customer...",
+      "empty": "There are no active customers to select.",
+      "customer": "Customer"
+    },
+    "messages": {
+      "cannotSelectInactiveCustomer": "You cannot select an inactive customer",
+      "openRegisterToCharge": "You must open the register to charge",
+      "enterReceivedAmount": "Enter received amount",
+      "insufficientAmount": "Insufficient amount",
+      "cannotChargeInactiveCustomer": "You cannot charge with an inactive customer",
+      "selectCustomerForElectronicInvoice": "Select a customer to issue electronic invoice",
+      "storeFiscalProfileMissing": "Store fiscal profile is not configured",
+      "customerFiscalProfileMissing": "Selected customer does not have complete fiscal profile",
+      "pdfGenerationError": "Could not generate PDF",
+      "invoiceSentByEmail": "Invoice sent by email",
+      "emailSendError": "Could not send email",
+      "pinRequired": "PIN required",
+      "statusUpdated": "Status updated",
+      "customersLimitReached": "Customer limit reached ({{used}} of {{limit}}).",
+      "monthlyLimitResetAt": " This limit resets on {{date}}.",
+      "monthlyLimitResetNextCycle": " This limit resets at the start of the next monthly cycle.",
+      "monthlyLimitReached": "You reached your monthly sales limit for your plan ({{used}} of {{limit}}). You cannot create new sales.{{resetText}}"
+    },
+    "history": {
+      "title": "Recent sales",
+      "searchPlaceholder": "Search by invoice ID",
+      "empty": "No sales.",
+      "invoice": "Invoice",
+      "cashier": "Cashier",
+      "error": "Error",
+      "offline": "Offline",
+      "viewDetails": "View details",
+      "retryPending": "Retry pending",
+      "status": {
+        "synced": "Synced",
+        "completed": "Completed",
+        "pending": "Pending",
+        "syncing": "Syncing",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "returned": "Returned"
+      }
+    },
+    "details": {
+      "title": "Sale details",
+      "items": "Items"
+    },
+    "statusDialog": {
+      "cancelTitle": "Cancel invoice",
+      "returnTitle": "Mark as returned",
+      "cancelDescription": "This action will cancel the invoice and cannot be undone.",
+      "returnDescription": "This action will mark invoice as returned.",
+      "authorizationPin": "Authorization PIN",
+      "noPinRequired": "PIN is not required for this action."
+    },
+    "saleModal": {
+      "title": "Confirm sale",
+      "description": "Review receipt, payment method and total before finishing.",
+      "selectCustomerWithEmail": "Select a customer with email",
+      "emailWillBeSent": "Will be sent to {{email}}",
+      "confirmSale": "Confirm sale"
+    },
+    "saleSummary": {
+      "title": "Sale completed",
+      "summary": "Summary",
+      "method": "Method",
+      "electronic": "Electronic",
+      "items": "Items",
+      "closesIn": "Closing in {{seconds}}s"
+    },
+    "receipt": {
+      "title": "Receipt",
+      "selectPlaceholder": "Select format",
+      "options": {
+        "printReceipt": "Print receipt",
+        "downloadPdf": "Download PDF",
+        "emailCustomer": "Send to customer by email",
+        "ticket": "Ticket",
+        "pdf": "PDF"
+      }
+    },
+    "electronicInvoice": {
+      "title": "Electronic invoicing",
+      "companyDataRequired": "Complete company data to enable this option.",
+      "selectCustomer": "Select a customer to issue it.",
+      "customerDataMissing": "Customer does not have complete fiscal data.",
+      "willValidateOnSync": "It will be sent to DIAN validation when sale syncs.",
+      "enableOnlyIfNeeded": "Enable only if customer needs DIAN invoice."
+    },
+    "payment": {
+      "title": "Payment method",
+      "receivedAmount": "Amount received",
+      "receivedAmountPlaceholder": "Enter amount received",
+      "methods": {
+        "cash": "Cash",
+        "card": "Card",
+        "transfer": "Transfer"
+      }
+    },
+    "editItem": {
+      "title": "Edit product",
+      "quantity": "Quantity",
+      "price": "Price",
+      "maxUnits": "Maximum {{max}} units"
+    }
+  }
+}

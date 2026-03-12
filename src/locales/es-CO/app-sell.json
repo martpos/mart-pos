@@ -1,0 +1,285 @@
+{
+  "actions": {
+    "back": "Volver",
+    "cancel": "Cancelar",
+    "clear": "Limpiar",
+    "close": "Cerrar",
+    "closeNow": "Cerrar ahora",
+    "confirm": "Confirmar",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "search": "Buscar"
+  },
+  "common": {
+    "yes": "Sí",
+    "no": "No"
+  },
+  "empty": {
+    "scan": "Escanea un código de barras para agregarlo al carrito.",
+    "search": "Realiza una búsqueda y presiona Enter.",
+    "noResults": "No se encontraron resultados para {{query}}"
+  },
+  "focusMode": {
+    "enabledSuccess": "Modo inmersivo activado",
+    "disabledSuccess": "Modo inmersivo desactivado",
+    "error": "No se pudo actualizar el modo inmersivo"
+  },
+  "lockOverlay": {
+    "title": "Ingresa tu PIN",
+    "description": "Ingresa el PIN de empleado para continuar",
+    "clearPin": "Limpiar PIN",
+    "deleteLastDigit": "Borrar último dígito"
+  },
+  "cashSession": {
+    "pin": "PIN",
+    "errors": {
+      "employeeNotFound": "No se pudo identificar el empleado actual",
+      "invalidOpeningCash": "El efectivo inicial debe ser un número válido",
+      "invalidClosingCash": "El efectivo de cierre debe ser válido",
+      "pinRequired": "El PIN es obligatorio",
+      "openFailed": "No se pudo abrir la caja",
+      "closeFailed": "No se pudo cerrar la caja",
+      "noActiveSession": "No hay sesión activa para cerrar"
+    },
+    "open": {
+      "title": "Abrir caja",
+      "description": "Ingresa el efectivo inicial para comenzar a vender.",
+      "placeholder": "Efectivo inicial",
+      "loading": "Abriendo...",
+      "action": "Abrir caja"
+    },
+    "close": {
+      "title": "Cerrar caja",
+      "description": "Ingresa el efectivo final para cerrar la caja.",
+      "placeholder": "Efectivo de cierre",
+      "loading": "Cerrando...",
+      "action": "Cerrar caja"
+    }
+  },
+  "productCard": {
+    "errors": {
+      "qtyGreaterThanZero": "La cantidad debe ser mayor a 0",
+      "maxQty": "La cantidad máxima es 10"
+    },
+    "badges": {
+      "negativeStock": "Stock negativo ({{count}})",
+      "outOfStock": "Sin stock",
+      "stockInQueue": "Stock en cola ({{count}})"
+    },
+    "noCode": "Sin código",
+    "actions": {
+      "retrySync": "Reintentar sincronización"
+    },
+    "stockModal": {
+      "title": "Agregar stock",
+      "description": "Incrementar inventario para:",
+      "quantity": "Cantidad",
+      "maxUnits": "Máximo 10 unidades",
+      "saving": "Guardando..."
+    }
+  },
+  "layout": {
+    "registers": "Cajas",
+    "noRegister": "Sin caja",
+    "closeRegister": "Cerrar caja",
+    "searchPlaceholder": "Buscar por nombre, SKU o código...",
+    "scanPlaceholder": "Escanear código...",
+    "backToPanel": "Volver al panel",
+    "messages": {
+      "productNotFound": "Producto no encontrado",
+      "fullscreenError": "No se pudo cambiar a pantalla completa"
+    },
+    "sessionStatus": {
+      "open": "Abierta",
+      "closed": "Cerrada",
+      "verifying": "Verificando..."
+    },
+    "focusMode": {
+      "disableToExit": "Desactiva el modo inmersivo para salir al panel"
+    },
+    "aria": {
+      "options": "Opciones",
+      "changeEmployee": "Cambiar empleado",
+      "focusModeCashier": "Modo inmersivo activo para cajero",
+      "toggleFocusMode": "Activar modo inmersivo",
+      "enterFullscreen": "Entrar a pantalla completa",
+      "exitFullscreen": "Salir de pantalla completa"
+    },
+    "badges": {
+      "verifyingSession": "Verificando sesión",
+      "registerOpen": "Caja abierta",
+      "salesActive": "Ventas activas",
+      "offlineSales": "Ventas sin conexión"
+    },
+    "popover": {
+      "pendingToSync": "Pendientes por sincronizar:",
+      "syncedProducts": "Productos sincronizados:",
+      "synced": "Sincronizados:",
+      "online": {
+        "title": "Ventas activas",
+        "description": "Búsqueda, escaneo y cobro disponibles. Catálogo local listo."
+      },
+      "offline": {
+        "title": "Ventas sin conexión",
+        "description": "Puedes seguir vendiendo. Todo se guarda localmente y se sincroniza al volver internet."
+      }
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "open": "Atajos de teclado",
+      "focusSearch": "Enfocar búsqueda",
+      "scanMode": "Modo scan",
+      "searchMode": "Modo búsqueda",
+      "clearSearch": "Limpiar búsqueda",
+      "undoLastAction": "Deshacer última acción",
+      "openHistory": "Abrir historial",
+      "viewShortcuts": "Ver atajos",
+      "charge": "Cobrar"
+    }
+  },
+  "sidebar": {
+    "aria": {
+      "removeSelectedCustomer": "Quitar cliente seleccionado"
+    },
+    "header": {
+      "cashClosed": "Caja cerrada",
+      "sale": "Venta",
+      "currentEmployee": "Empleado actual",
+      "finalCustomer": "Cliente final"
+    },
+    "tabs": {
+      "checkout": "Cobrar",
+      "customers": "Cliente"
+    },
+    "empty": {
+      "openRegisterLine1": "Debes abrir la caja registradora",
+      "openRegisterLine2": "para comenzar a vender.",
+      "addProduct": "Agrega un producto para iniciar una venta"
+    },
+    "cart": {
+      "overstock": "Sobre stock"
+    },
+    "summary": {
+      "products": "Productos",
+      "subtotal": "Subtotal",
+      "tax": "Impuesto",
+      "discount": "Descuento",
+      "total": "Total",
+      "received": "Recibido",
+      "change": "Cambio"
+    },
+    "actions": {
+      "openRegister": "Abrir caja",
+      "charge": "Cobrar",
+      "remove": "Quitar",
+      "return": "Devolver"
+    },
+    "customers": {
+      "create": "Crear cliente",
+      "searchPlaceholder": "Buscar cliente...",
+      "empty": "No hay clientes activos para seleccionar.",
+      "customer": "Cliente"
+    },
+    "messages": {
+      "cannotSelectInactiveCustomer": "No puedes seleccionar un cliente inactivo",
+      "openRegisterToCharge": "Debes abrir la caja para cobrar",
+      "enterReceivedAmount": "Ingresa el monto recibido",
+      "insufficientAmount": "Monto insuficiente",
+      "cannotChargeInactiveCustomer": "No puedes cobrar con un cliente inactivo",
+      "selectCustomerForElectronicInvoice": "Selecciona un cliente para emitir factura electrónica",
+      "storeFiscalProfileMissing": "La tienda no tiene un perfil fiscal configurado",
+      "customerFiscalProfileMissing": "El cliente seleccionado no tiene perfil fiscal completo",
+      "pdfGenerationError": "No se pudo generar el PDF",
+      "invoiceSentByEmail": "Factura enviada por correo",
+      "emailSendError": "No se pudo enviar el correo",
+      "pinRequired": "PIN requerido",
+      "statusUpdated": "Estado actualizado",
+      "customersLimitReached": "Límite de clientes alcanzado ({{used}} de {{limit}}).",
+      "monthlyLimitResetAt": " Este límite se reinicia el {{date}}.",
+      "monthlyLimitResetNextCycle": " Este límite se reinicia al iniciar el próximo ciclo mensual.",
+      "monthlyLimitReached": "Has superado tu límite de ventas mensuales con tu plan ({{used}} de {{limit}}). No podrás realizar nuevas ventas.{{resetText}}"
+    },
+    "history": {
+      "title": "Ventas recientes",
+      "searchPlaceholder": "Buscar por ID de factura",
+      "empty": "No hay ventas.",
+      "invoice": "Factura",
+      "cashier": "Cajero",
+      "error": "Error",
+      "offline": "Offline",
+      "viewDetails": "Ver detalles",
+      "retryPending": "Reintentar pendientes",
+      "status": {
+        "synced": "Sincronizada",
+        "completed": "Completada",
+        "pending": "Pendiente",
+        "syncing": "Sincronizando",
+        "failed": "Fallida",
+        "canceled": "Cancelada",
+        "returned": "Devuelta"
+      }
+    },
+    "details": {
+      "title": "Detalle de venta",
+      "items": "Items"
+    },
+    "statusDialog": {
+      "cancelTitle": "Cancelar factura",
+      "returnTitle": "Marcar como devuelta",
+      "cancelDescription": "Esta acción cancelará la factura y no podrá revertirse.",
+      "returnDescription": "Esta acción marcará la factura como devuelta.",
+      "authorizationPin": "PIN de autorización",
+      "noPinRequired": "No se requiere PIN para esta acción."
+    },
+    "saleModal": {
+      "title": "Confirmar venta",
+      "description": "Revisa el comprobante, método de pago y total antes de finalizar.",
+      "selectCustomerWithEmail": "Selecciona un cliente con email",
+      "emailWillBeSent": "Se enviará al correo {{email}}",
+      "confirmSale": "Confirmar venta"
+    },
+    "saleSummary": {
+      "title": "Venta completada",
+      "summary": "Resumen",
+      "method": "Método",
+      "electronic": "Electrónica",
+      "items": "Items",
+      "closesIn": "Se cerrará en {{seconds}}s"
+    },
+    "receipt": {
+      "title": "Comprobante",
+      "selectPlaceholder": "Selecciona formato",
+      "options": {
+        "printReceipt": "Imprimir recibo",
+        "downloadPdf": "Descargar PDF",
+        "emailCustomer": "Enviar al cliente por correo",
+        "ticket": "Ticket",
+        "pdf": "PDF"
+      }
+    },
+    "electronicInvoice": {
+      "title": "Facturación electrónica",
+      "companyDataRequired": "Completa los datos de la empresa para habilitar esta opción.",
+      "selectCustomer": "Selecciona un cliente para emitirla.",
+      "customerDataMissing": "El cliente no tiene datos fiscales completos.",
+      "willValidateOnSync": "Se enviará a validación DIAN al sincronizar la venta.",
+      "enableOnlyIfNeeded": "Actívala solo si el cliente requiere factura DIAN."
+    },
+    "payment": {
+      "title": "Método de pago",
+      "receivedAmount": "Monto recibido",
+      "receivedAmountPlaceholder": "Ingresa el monto recibido",
+      "methods": {
+        "cash": "Efectivo",
+        "card": "Tarjeta",
+        "transfer": "Transferencia"
+      }
+    },
+    "editItem": {
+      "title": "Editar producto",
+      "quantity": "Cantidad",
+      "price": "Precio",
+      "maxUnits": "Máximo {{max}} unidades"
+    }
+  }
+}

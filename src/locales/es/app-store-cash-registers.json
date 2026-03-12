@@ -1,0 +1,69 @@
+{
+  "common": {
+    "yes": "Sí",
+    "no": "No"
+  },
+  "status": {
+    "active": "Activa",
+    "inactive": "Inactiva"
+  },
+  "session": {
+    "open": "Abierta",
+    "closed": "Cerrada"
+  },
+  "actions": {
+    "registerSelected": "Caja seleccionada",
+    "select": "Seleccionar",
+    "editName": "Editar nombre",
+    "changePin": "Cambiar PIN",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "deactivating": "Desactivando..."
+  },
+  "errors": {
+    "employeeNotFound": "No se pudo identificar el empleado actual",
+    "noEditPermission": "No tienes permisos para editar cajas",
+    "noPinPermission": "No tienes permisos para cambiar el PIN",
+    "noTogglePermission": "No tienes permisos para activar o desactivar cajas",
+    "noViewPermission": "Tu rol no tiene permisos para ver cajas registradoras.",
+    "nameRequired": "El nombre es requerido",
+    "pinDigits": "El PIN debe tener 4 dígitos",
+    "updateRegister": "No se pudo actualizar la caja",
+    "updatePin": "No se pudo cambiar el PIN",
+    "updateStatus": "No se pudo actualizar el estado"
+  },
+  "messages": {
+    "registerSelected": "Caja \"{{name}}\" seleccionada para este dispositivo",
+    "nameUpdated": "Nombre actualizado",
+    "pinUpdated": "PIN actualizado",
+    "registerActivated": "Caja activada",
+    "registerDeactivated": "Caja desactivada",
+    "noRegisterSelected": "No has seleccionado una caja para este dispositivo. Selecciona una para poder realizar ventas."
+  },
+  "list": {
+    "columns": {
+      "current": "Actual",
+      "session": "Sesión"
+    },
+    "details": {
+      "registerName": "Nombre de caja",
+      "status": "Estado",
+      "createdAt": "Fecha de creación",
+      "updatedAt": "Última modificación"
+    }
+  },
+  "dialogs": {
+    "editTitle": "Editar caja registradora",
+    "changePinTitle": "Cambiar PIN",
+    "deactivateTitle": "Desactivar caja",
+    "deactivateDescription": "¿Estás seguro de desactivar la caja '{{name}}'?"
+  },
+  "fields": {
+    "name": "Nombre",
+    "namePlaceholder": "Nombre de la caja",
+    "newPin": "Nuevo PIN (4 dígitos)"
+  }
+}

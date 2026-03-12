@@ -1,5 +1,19 @@
 import { SetupGuard } from "@/components/guards/setup-guard";
+import RouteTranslationsProvider from "@/components/route-translations-provider";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <SetupGuard>{children}</SetupGuard>;
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const namespaces = ["app-setup"];
+
+  return (
+    <RouteTranslationsProvider lang={lang} namespaces={namespaces}>
+      <SetupGuard>{children}</SetupGuard>
+    </RouteTranslationsProvider>
+  );
 }

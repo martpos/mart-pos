@@ -35,10 +35,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { Product } from "@/hooks/pos/use-products";
 import { useProductStock } from "@/hooks/pos/use-product-stock";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 const formSchema = z.object({
-  qty: z.coerce.number().positive("La cantidad debe ser mayor a 0"),
-  cost: z.coerce.number().min(0, "El costo no puede ser negativo"),
+  qty: z.coerce.number().positive(),
+  cost: z.coerce.number().min(0),
   expirationDate: z.date().nullable().optional(),
 });
 
@@ -53,6 +54,7 @@ export function AddStockSheet({
   isOpen,
   onClose,
 }: AddStockSheetProps) {
+  const { t } = useTranslation("app-store-products");
   const { addStock, isPending } = useProductStock();
   const today = new Date();
   const [month, setMonth] = useState(today);
@@ -61,7 +63,7 @@ export function AddStockSheet({
     if (product?.has_expiration && !data.expirationDate) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "La fecha de vencimiento es obligatoria para este producto",
+        message: t("stockIn.errors.expirationRequired"),
         path: ["expirationDate"],
       });
     }
@@ -104,10 +106,10 @@ export function AddStockSheet({
       <SheetContent className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <div className="flex items-center gap-3">
-            <SheetTitle>Agregar Stock</SheetTitle>
+            <SheetTitle>{t("stockIn.title")}</SheetTitle>
           </div>
           <SheetDescription>
-            Incrementar inventario para:{" "}
+            {t("stockIn.description")}{" "}
             <span className="text-foreground">{product?.name}</span>
           </SheetDescription>
         </SheetHeader>
@@ -122,8 +124,8 @@ export function AddStockSheet({
                 control={form.control}
                 name="qty"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Cantidad</FormLabel>
+                    <FormItem>
+                    <FormLabel>{t("stockIn.fields.quantity")}</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} />
                     </FormControl>
@@ -136,7 +138,7 @@ export function AddStockSheet({
                 name="cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Costo Unitario</FormLabel>
+                    <FormLabel>{t("stockIn.fields.unitCost")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" {...field} />
                     </FormControl>
@@ -153,7 +155,7 @@ export function AddStockSheet({
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel className="mb-2">
-                      Fecha de Vencimiento{" "}
+                      {t("stockIn.fields.expirationDate")}{" "}
                       <span className="text-destructive">*</span>
                     </FormLabel>
                     <div
@@ -168,25 +170,25 @@ export function AddStockSheet({
                           <div className="h-full sm:border-e">
                             <div className="flex flex-col px-2 gap-0.5">
                               {[
-                                { label: "Hoy", date: today },
+                                { label: t("stockIn.presets.today"), date: today },
                                 {
-                                  label: "Próx. Mes",
+                                  label: t("stockIn.presets.nextMonth"),
                                   date: startOfMonth(addMonths(today, 1)),
                                 },
                                 {
-                                  label: "3 Meses",
+                                  label: t("stockIn.presets.threeMonths"),
                                   date: startOfMonth(addMonths(today, 3)),
                                 },
                                 {
-                                  label: "6 Meses",
+                                  label: t("stockIn.presets.sixMonths"),
                                   date: startOfMonth(addMonths(today, 6)),
                                 },
                                 {
-                                  label: "8 Meses",
+                                  label: t("stockIn.presets.eightMonths"),
                                   date: startOfMonth(addMonths(today, 8)),
                                 },
                                 {
-                                  label: "Próx. Año",
+                                  label: t("stockIn.presets.nextYear"),
                                   date: startOfYear(addYears(today, 1)),
                                 },
                               ].map((preset) => (
@@ -224,7 +226,7 @@ export function AddStockSheet({
                     </div>
                     {field.value && (
                       <p className="text-xs text-blue-600 mt-2 text-center">
-                        Vence: {format(field.value, "PPP")}
+                        {t("stockIn.expiresAt")}: {format(field.value, "PPP")}
                       </p>
                     )}
                     <FormMessage />
@@ -241,10 +243,10 @@ export function AddStockSheet({
                 className="flex-1"
                 disabled={isPending}
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button type="submit" disabled={isPending} className="flex-1">
-                {isPending ? "Procesando..." : "Confirmar"}
+                {isPending ? t("actions.processing") : t("actions.confirm")}
               </Button>
             </SheetFooter>
           </form>

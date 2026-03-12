@@ -1,0 +1,32 @@
+{
+  "banner": {
+    "logged_in_as": "Você está conectado como {{email}}",
+    "description": "Acesse seu painel ou encerre a sessão para trocar de conta.",
+    "go_to_pos": "Ir para o POS",
+    "sign_out": "Encerrar sessão",
+    "signed_out": "Sessão encerrada",
+    "signed_out_desc": "Você encerrou a sessão com sucesso.",
+    "close_banner": "Fechar aviso"
+  },
+  "card": {
+    "title": "Bem-vindo de volta",
+    "description": "Digite seu e-mail e senha para entrar"
+  },
+  "form": {
+    "email_label": "E-mail",
+    "email_placeholder": "m@exemplo.com",
+    "password_label": "Senha",
+    "password_placeholder": "********",
+    "forgot_password": "Esqueceu sua senha?",
+    "button_login": "Entrar",
+    "button_loading": "Entrando...",
+    "no_account": "Não tem uma conta?",
+    "sign_up": "Cadastre-se"
+  },
+  "legal": {
+    "tos_prefix": "Ao continuar, você aceita nossos",
+    "terms": "Termos de Serviço",
+    "and": "e",
+    "privacy": "Política de Privacidade"
+  }
+}

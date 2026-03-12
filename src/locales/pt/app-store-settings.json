@@ -1,0 +1,94 @@
+{
+  "actions": {
+    "saving": "Salvando...",
+    "saveChanges": "Salvar alterações",
+    "cancel": "Cancelar",
+    "saveLogo": "Salvar logo",
+    "saveFiscalProfile": "Salvar perfil fiscal"
+  },
+  "states": {
+    "selectStore": "Selecione uma loja para continuar.",
+    "loading": "Carregando..."
+  },
+  "page": {
+    "title": "Configuração da loja",
+    "description": "Ajuste a identidade e os dados operacionais da sua loja."
+  },
+  "errors": {
+    "updateLogoFailed": "Não foi possível atualizar o logo",
+    "storeNameRequired": "O nome é obrigatório",
+    "saveStoreInfoFailed": "Não foi possível salvar as alterações",
+    "reviewFiscalFields": "Revise os campos fiscais",
+    "invalidNit": "NIT inválido",
+    "completeFiscalRequired": "Preencha razão social, NIT, DV, e-mail fiscal, endereço e município.",
+    "saveFiscalProfileFailed": "Não foi possível salvar o perfil fiscal"
+  },
+  "toasts": {
+    "logoUpdated": "Logo atualizado",
+    "storeInfoUpdated": "Dados da loja atualizados",
+    "fiscalProfileUpdated": "Perfil fiscal atualizado"
+  },
+  "logo": {
+    "changeAriaLabel": "Alterar logo do POS",
+    "alt": "Logo do POS",
+    "changeButton": "Alterar logo",
+    "caption": "Logo visível no POS e nos comprovantes.",
+    "dialogTitle": "Alterar logo da loja",
+    "dialogDescription": "Atualize o logo que aparece no POS e nos comprovantes."
+  },
+  "posData": {
+    "title": "Dados do POS",
+    "description": "Configure a identidade comercial que seus clientes e funcionários veem no POS.",
+    "commercialNameLabel": "Nome comercial (POS)",
+    "commercialNamePlaceholder": "Digite o nome comercial",
+    "phoneLabel": "Telefone (POS)",
+    "phonePlaceholder": "Digite o telefone",
+    "addressLabel": "Endereço (POS)",
+    "addressPlaceholder": "Digite o endereço"
+  },
+  "fiscal": {
+    "title": "Empresa",
+    "description": "Dados usados para faturação eletrônica DIAN.",
+    "noInvoiceRange": "Não há faixa de numeração ativa para faturação eletrônica (documento 21). Você deve sincronizar ou criar a faixa em `store_numbering_ranges`.",
+    "statusLabel": "Status fiscal:",
+    "statusReady": "Configuração pronta para faturação eletrônica",
+    "statusIncomplete": "Configuração incompleta",
+    "missingPrefix": "Faltantes:",
+    "missingProfile": "perfil fiscal",
+    "missingInvoiceRange": "faixa de fatura (21)",
+    "missingCreditNoteRange": "faixa de nota de crédito (22)",
+    "fields": {
+      "legalName": "Razão social",
+      "legalNamePlaceholder": "Digite a razão social",
+      "nit": "NIT",
+      "nitPlaceholder": "Digite o NIT",
+      "dv": "Dígito verificador (DV)",
+      "dvPlaceholder": "Calculado automaticamente",
+      "billingEmail": "E-mail fiscal",
+      "billingEmailPlaceholder": "Digite o e-mail fiscal",
+      "billingPhone": "Telefone fiscal",
+      "billingPhonePlaceholder": "Digite o telefone fiscal",
+      "fiscalAddress": "Endereço fiscal",
+      "fiscalAddressPlaceholder": "Digite o endereço fiscal",
+      "municipality": "Município",
+      "municipalityIdFallback": "ID {{id}}",
+      "contributorType": "Tipo de contribuinte",
+      "contributorTypePlaceholder": "Selecione o tipo",
+      "vatResponsibility": "Responsabilidade de IVA",
+      "vatResponsibilityPlaceholder": "Selecione a responsabilidade"
+    },
+    "validation": {
+      "legalNameRequired": "A razão social é obrigatória",
+      "billingEmailRequired": "O e-mail fiscal é obrigatório",
+      "billingEmailInvalid": "E-mail fiscal inválido",
+      "fiscalAddressRequired": "O endereço fiscal é obrigatório",
+      "municipalityRequired": "Selecione um município fiscal"
+    },
+    "options": {
+      "person": "Pessoa natural",
+      "company": "Empresa",
+      "ivaResponsible": "Responsável por IVA",
+      "ivaNotResponsible": "Não responsável por IVA"
+    }
+  }
+}

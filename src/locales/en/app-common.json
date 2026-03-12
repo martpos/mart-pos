@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "goToSell": "Go to sell",
+    "goToStore": "Go to store",
+    "cancel": "Cancel",
+    "clearSearch": "Clear search"
+  },
+  "pagination": {
+    "previousAria": "Go to previous page",
+    "nextAria": "Go to next page",
+    "page": "Page",
+    "of": "of"
+  },
+  "imageUploader": {
+    "dropHere": "Drag your image here",
+    "selectImage": "Select image",
+    "removeImage": "Remove image",
+    "uploadedImageAlt": "Uploaded image"
+  },
+  "comingSoon": {
+    "back": "Back",
+    "defaultDescription": "This feature will be available soon.",
+    "defaultFeatureDescription": "Coming soon in this section."
+  }
+}

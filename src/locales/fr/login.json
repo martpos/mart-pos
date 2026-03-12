@@ -1,0 +1,32 @@
+{
+  "banner": {
+    "logged_in_as": "Vous êtes connecté en tant que {{email}}",
+    "description": "Accédez à votre tableau de bord ou déconnectez-vous pour changer de compte.",
+    "go_to_pos": "Aller au POS",
+    "sign_out": "Se déconnecter",
+    "signed_out": "Session fermée",
+    "signed_out_desc": "Vous avez été déconnecté avec succès.",
+    "close_banner": "Fermer la bannière"
+  },
+  "card": {
+    "title": "Bon retour",
+    "description": "Saisissez votre e-mail et votre mot de passe pour vous connecter"
+  },
+  "form": {
+    "email_label": "E-mail",
+    "email_placeholder": "m@exemple.com",
+    "password_label": "Mot de passe",
+    "password_placeholder": "********",
+    "forgot_password": "Mot de passe oublié ?",
+    "button_login": "Se connecter",
+    "button_loading": "Connexion...",
+    "no_account": "Vous n'avez pas de compte ?",
+    "sign_up": "Créer un compte"
+  },
+  "legal": {
+    "tos_prefix": "En continuant, vous acceptez nos",
+    "terms": "Conditions d'utilisation",
+    "and": "et",
+    "privacy": "Politique de confidentialité"
+  }
+}

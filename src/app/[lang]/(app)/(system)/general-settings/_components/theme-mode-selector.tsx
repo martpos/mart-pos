@@ -3,13 +3,9 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type ThemeMode = "light" | "dark";
-
-const options: Array<{ value: ThemeMode; label: string }> = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
 
 function POSPreview({ mode }: { mode: ThemeMode }) {
   if (mode === "dark") {
@@ -46,8 +42,13 @@ function POSPreview({ mode }: { mode: ThemeMode }) {
 }
 
 export function ThemeModeSelector() {
+  const { t } = useTranslation("app-general-settings");
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const options: Array<{ value: ThemeMode; label: string }> = [
+    { value: "light", label: t("theme.light") },
+    { value: "dark", label: t("theme.dark") },
+  ];
 
   useEffect(() => {
     setMounted(true);

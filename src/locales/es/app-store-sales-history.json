@@ -1,0 +1,141 @@
+{
+  "paymentMethods": {
+    "cash": "Efectivo",
+    "card": "Tarjeta",
+    "transfer": "Transferencia"
+  },
+  "permissions": {
+    "viewHistoryDenied": "Tu rol no tiene permisos para ver historial de ventas."
+  },
+  "errors": {
+    "genericPrefix": "Error",
+    "noRefundPermission": "No tienes permisos para reembolsar ventas",
+    "noCancelPermission": "No tienes permisos para anular ventas",
+    "missingContext": "No hay contexto de tienda o empleado",
+    "saleDetailNotFound": "No se encontró el detalle de la venta",
+    "loadSaleDetailFailed": "No se pudo cargar el detalle de la venta",
+    "copySaleNumberFailed": "No se pudo copiar el número",
+    "copyCufeFailed": "No se pudo copiar el CUFE",
+    "invoiceMissingNumber": "Factura electrónica sin número para descarga",
+    "downloadPdfFailed": "No se pudo descargar el PDF",
+    "downloadXmlFailed": "No se pudo descargar el XML",
+    "invoiceMissingCufe": "Factura electrónica sin CUFE",
+    "openDianFailed": "No se pudo abrir DIAN",
+    "generatePdfFailed": "No se pudo generar el PDF",
+    "missingInvoiceIdentifier": "No hay identificador de factura para compartir",
+    "sendEmailFailed": "No se pudo enviar el correo"
+  },
+  "toasts": {
+    "updatingStatus": "Actualizando estado...",
+    "statusUpdated": "Venta actualizada correctamente",
+    "saleNumberCopied": "Número copiado",
+    "cufeCopied": "CUFE copiado",
+    "pdfGeneratedWithTemplate": "PDF generado con plantilla Mart POS",
+    "xmlDownloaded": "XML descargado",
+    "summaryPdfGenerated": "PDF generado",
+    "invoiceSentByEmail": "Factura enviada por correo"
+  },
+  "empty": {
+    "noMatches": "Sin coincidencias",
+    "noSalesForStatus": "Sin ventas con estado \"{{status}}\"",
+    "noSales": "No hay ventas",
+    "searchDescription": "No encontramos ventas que coincidan con \"{{query}}\".",
+    "filterDescription": "No se registraron ventas con estado {{status}} en este periodo.",
+    "noSalesDescription": "Esta tienda aún no tiene ventas registradas."
+  },
+  "labels": {
+    "totalPrefix": "Total",
+    "yes": "Sí",
+    "no": "No",
+    "none": "Ninguno"
+  },
+  "actions": {
+    "clearFilters": "Limpiar filtros",
+    "copySaleId": "Copiar ID venta",
+    "copyCufe": "Copiar CUFE",
+    "downloadPdf": "Descargar PDF",
+    "downloadXml": "Descargar XML",
+    "sendInvoiceByEmail": "Enviar factura por correo",
+    "viewInDian": "Ver en DIAN",
+    "viewFullSale": "Ver venta completa",
+    "viewInvoiceOnline": "Ver factura online",
+    "downloadSummary": "Descargar resumen",
+    "refundSale": "Reembolsar venta",
+    "cancelSale": "Anular venta",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "sendEmail": "Enviar correo"
+  },
+  "columns": {
+    "customer": "Cliente",
+    "method": "Método",
+    "subtotal": "Subtotal",
+    "taxes": "Impuestos",
+    "discount": "Descuento",
+    "payment": "Pago",
+    "register": "Caja",
+    "cashier": "Cajero",
+    "change": "Cambio",
+    "date": "Fecha",
+    "electronicInvoice": "Factura electrónica",
+    "cufe": "CUFE",
+    "dianStatus": "Estado DIAN",
+    "notes": "Notas"
+  },
+  "status": {
+    "completed": "Completado",
+    "returned": "Devuelto",
+    "canceled": "Anulado"
+  },
+  "sheet": {
+    "saleDetailTitle": "Detalle de venta #{{saleNumber}}",
+    "saleDetailDescription": "Resumen completo de la venta, productos y estado fiscal.",
+    "loadingSaleDetail": "Cargando detalle de venta...",
+    "noDetail": "No hay detalle disponible.",
+    "electronicInvoiceTitle": "Factura electrónica",
+    "saleDataTitle": "Datos de venta",
+    "serviceDataTitle": "Datos de atención",
+    "productsTitle": "Productos ({{count}})",
+    "noProducts": "Sin productos.",
+    "labels": {
+      "status": "Estado",
+      "sequence": "Consecutivo",
+      "cufe": "CUFE",
+      "saleNumber": "Número de venta",
+      "paymentMethod": "Método pago",
+      "date": "Fecha",
+      "saleStatus": "Estado",
+      "customer": "Cliente",
+      "cashier": "Cajero",
+      "register": "Caja"
+    },
+    "table": {
+      "product": "Producto",
+      "quantity": "Cant.",
+      "unit": "Unit.",
+      "discount": "Desc.",
+      "total": "Total"
+    },
+    "summary": {
+      "subtotal": "Subtotal",
+      "taxes": "Impuestos",
+      "discount": "Descuento",
+      "received": "Recibido",
+      "change": "Cambio",
+      "total": "Total"
+    }
+  },
+  "dialogs": {
+    "statusChange": {
+      "refundTitle": "Confirmar reembolso",
+      "cancelTitle": "Confirmar anulación",
+      "refundDescription": "¿Deseas reembolsar esta venta?",
+      "cancelDescription": "¿Deseas anular esta venta?"
+    },
+    "email": {
+      "title": "Enviar factura por correo",
+      "description": "¿Deseas enviar esta factura a"
+    }
+  }
+}

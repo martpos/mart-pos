@@ -1,0 +1,97 @@
+{
+  "settings": {
+    "page": {
+      "title": "Configurações",
+      "description": "Gerencie suas preferências, idioma, tema e conta em um só lugar."
+    },
+    "sections": {
+      "account": {
+        "title": "Conta",
+        "description": "Gerencie as informações básicas da sua conta",
+        "email_label": "E-mail",
+        "last_login_label": "Último acesso",
+        "verified_label": "Status de verificação",
+        "verified": "Verificado",
+        "not_verified": "Não verificado",
+        "no_data": "Não disponível",
+        "loading": "Carregando..."
+      },
+      "language": {
+        "title": "Idioma",
+        "description": "Selecione seu idioma preferido para o aplicativo",
+        "placeholder": "Escolher idioma"
+      },
+      "appearance": {
+        "title": "Aparência",
+        "description": "Personalize as cores e o tema do aplicativo"
+      },
+      "store": {
+        "title": "Nova loja",
+        "description": "Crie uma nova loja e comece a gerenciá-la facilmente",
+        "no_business": "Nenhum negócio associado foi encontrado. Crie um primeiro."
+      },
+      "session": {
+        "title": "Sessão",
+        "description": "Encerre sua sessão atual com segurança",
+        "logout": "Encerrar sessão"
+      }
+    },
+    "ui": {
+      "badges": {
+        "verified": "Verificado",
+        "not_verified": "Não verificado"
+      },
+      "buttons": {
+        "create_store": "Criar loja",
+        "logout": "Encerrar sessão"
+      },
+      "status": {
+        "loading": "Carregando...",
+        "error": "Ocorreu um erro. Tente novamente."
+      }
+    },
+    "messages": {
+      "welcome_back": "Bem-vindo de volta!",
+      "save_success": "Alterações salvas com sucesso.",
+      "save_error": "Não foi possível salvar as alterações. Tente novamente mais tarde."
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "placeholder": "Selecione um idioma",
+    "options": {
+      "es": "Espanhol",
+      "en": "Inglês",
+      "es-CO": "Espanhol Colômbia",
+      "pt": "Português",
+      "fr": "Francês"
+    },
+    "messages": {
+      "changed": "Idioma alterado com sucesso",
+      "error": "Erro ao alterar o idioma"
+    }
+  },
+  "agent-card": {
+    "title": "MPOS-Core",
+    "subtitle": "Serviço local de impressão e dispositivos",
+    "btn_on": "Ligar",
+    "btn_off": "Desligar",
+    "error_title": "MPOS-Core não está disponível",
+    "error_description": "Não foi possível estabelecer comunicação com o serviço local. Isso pode ocorrer quando:",
+    "error_reason_1": "O aplicativo está fechado ou não iniciou corretamente.",
+    "error_reason_2": "Não foi possível acessar as portas USB disponíveis.",
+    "error_reason_3": "MPOS-Core não está instalado neste equipamento.",
+    "error_help": "Abra o aplicativo manualmente ou baixe novamente:",
+    "error_download": "Baixar MPOS-Core",
+    "error_retry": "Tentar novamente",
+    "printers_title": "Impressoras USB detectadas",
+    "printers_refresh": "Atualizar",
+    "printers_agent_off": "MPOS-Core está desligado.",
+    "printers_none": "Nenhuma impressora USB foi detectada.",
+    "unknown": "Desconhecido",
+    "default_label": "Padrão",
+    "use_default": "Usar padrão",
+    "thermal_detected": "Impressora térmica detectada",
+    "test_print": "Imprimir comprovante de teste"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "page": {
+    "moreMetrics": "Pronto habrá más métricas disponibles aquí."
+  },
+  "chart": {
+    "config": {
+      "sold": "Vendido"
+    },
+    "title": "Tendencia de ventas",
+    "description": "Ingresos totales por periodo seleccionado.",
+    "empty": "Sin datos para este periodo.",
+    "errors": {
+      "fetchTrendMetrics": "Error al cargar métricas de tendencia:"
+    },
+    "range": {
+      "placeholder": "Rango",
+      "threeMonths": "3 meses",
+      "thirtyDays": "30 días",
+      "sevenDays": "7 días",
+      "today": "Hoy",
+      "oneHour": "1 hora"
+    }
+  },
+  "summary": {
+    "na": "N/A",
+    "cards": {
+      "totalRevenue": "Ingresos totales",
+      "productsSold": "Productos vendidos",
+      "bestSeller": "Más vendido",
+      "totalProfit": "Ganancia total"
+    },
+    "errors": {
+      "loadMetrics": "No se pudieron cargar las métricas."
+    },
+    "codes": {
+      "SALES_UP": "Ventas subieron este mes",
+      "SALES_DOWN": "Ventas bajaron este mes",
+      "PRODUCTS_UP": "Se vendieron más productos",
+      "PRODUCTS_DOWN": "Se vendieron menos productos",
+      "BEST_SELLING_THIS_MONTH": "Producto más vendido del mes",
+      "PROFIT_UP": "Ganancia subió este mes",
+      "PROFIT_DOWN": "Ganancia bajó este mes",
+      "MONTH_COMPARISON": "Comparado con el mes pasado",
+      "HIGHEST_INVENTORY_TURNOVER": "Mayor rotación del inventario",
+      "PROFIT_MARGIN_COMPARISON": "Comparación de ganancia mensual",
+      "NO_SALES": "Sin ventas"
+    }
+  }
+}

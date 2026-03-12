@@ -1,0 +1,94 @@
+{
+  "actions": {
+    "saving": "Enregistrement...",
+    "saveChanges": "Enregistrer les modifications",
+    "cancel": "Annuler",
+    "saveLogo": "Enregistrer le logo",
+    "saveFiscalProfile": "Enregistrer le profil fiscal"
+  },
+  "states": {
+    "selectStore": "Selectionnez un magasin pour continuer.",
+    "loading": "Chargement..."
+  },
+  "page": {
+    "title": "Parametres du magasin",
+    "description": "Ajustez l'identite et les donnees operationnelles de votre magasin."
+  },
+  "errors": {
+    "updateLogoFailed": "Impossible de mettre a jour le logo",
+    "storeNameRequired": "Le nom est requis",
+    "saveStoreInfoFailed": "Impossible d'enregistrer les modifications",
+    "reviewFiscalFields": "Verifiez les champs fiscaux",
+    "invalidNit": "NIT invalide",
+    "completeFiscalRequired": "Completez la raison sociale, le NIT, le DV, l'e-mail fiscal, l'adresse et la municipalite.",
+    "saveFiscalProfileFailed": "Impossible d'enregistrer le profil fiscal"
+  },
+  "toasts": {
+    "logoUpdated": "Logo mis a jour",
+    "storeInfoUpdated": "Informations du magasin mises a jour",
+    "fiscalProfileUpdated": "Profil fiscal mis a jour"
+  },
+  "logo": {
+    "changeAriaLabel": "Changer le logo POS",
+    "alt": "Logo POS",
+    "changeButton": "Changer le logo",
+    "caption": "Logo visible dans le POS et les recus.",
+    "dialogTitle": "Changer le logo du magasin",
+    "dialogDescription": "Mettez a jour le logo affiche dans le POS et les recus."
+  },
+  "posData": {
+    "title": "Donnees POS",
+    "description": "Configurez l'identite commerciale visible par les clients et les employes dans le POS.",
+    "commercialNameLabel": "Nom commercial (POS)",
+    "commercialNamePlaceholder": "Saisissez le nom commercial",
+    "phoneLabel": "Telephone (POS)",
+    "phonePlaceholder": "Saisissez le telephone",
+    "addressLabel": "Adresse (POS)",
+    "addressPlaceholder": "Saisissez l'adresse"
+  },
+  "fiscal": {
+    "title": "Entreprise",
+    "description": "Donnees utilisees pour la facturation electronique DIAN.",
+    "noInvoiceRange": "Aucune plage de numerotation active pour la facture electronique (document 21). Vous devez synchroniser ou creer la plage dans `store_numbering_ranges`.",
+    "statusLabel": "Statut fiscal :",
+    "statusReady": "Configuration prete pour la facturation electronique",
+    "statusIncomplete": "Configuration incomplete",
+    "missingPrefix": "Elements manquants :",
+    "missingProfile": "profil fiscal",
+    "missingInvoiceRange": "plage facture (21)",
+    "missingCreditNoteRange": "plage note de credit (22)",
+    "fields": {
+      "legalName": "Raison sociale",
+      "legalNamePlaceholder": "Saisissez la raison sociale",
+      "nit": "NIT",
+      "nitPlaceholder": "Saisissez le NIT",
+      "dv": "Chiffre de verification (DV)",
+      "dvPlaceholder": "Calcule automatiquement",
+      "billingEmail": "E-mail fiscal",
+      "billingEmailPlaceholder": "Saisissez l'e-mail fiscal",
+      "billingPhone": "Telephone fiscal",
+      "billingPhonePlaceholder": "Saisissez le telephone fiscal",
+      "fiscalAddress": "Adresse fiscale",
+      "fiscalAddressPlaceholder": "Saisissez l'adresse fiscale",
+      "municipality": "Municipalite",
+      "municipalityIdFallback": "ID {{id}}",
+      "contributorType": "Type de contribuable",
+      "contributorTypePlaceholder": "Selectionnez le type",
+      "vatResponsibility": "Responsabilite TVA",
+      "vatResponsibilityPlaceholder": "Selectionnez la responsabilite"
+    },
+    "validation": {
+      "legalNameRequired": "La raison sociale est requise",
+      "billingEmailRequired": "L'e-mail fiscal est requis",
+      "billingEmailInvalid": "E-mail fiscal invalide",
+      "fiscalAddressRequired": "L'adresse fiscale est requise",
+      "municipalityRequired": "Selectionnez une municipalite fiscale"
+    },
+    "options": {
+      "person": "Personne physique",
+      "company": "Entreprise",
+      "ivaResponsible": "Responsable TVA",
+      "ivaNotResponsible": "Non responsable TVA"
+    }
+  }
+}

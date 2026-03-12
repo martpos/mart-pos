@@ -23,8 +23,10 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavCashRegister() {
+  const { t } = useTranslation("app-business-nav");
   const [openCreate, setOpenCreate] = useState(false);
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
@@ -42,14 +44,17 @@ export function HeaderNavCashRegister() {
   const showRegisterLimitReachedToast = () => {
     if (!registerLimit.hasLimit || !registerLimit.reached) return;
     toast.error(
-      `Límite de cajas alcanzado (${registerLimit.used} de ${registerLimit.limit}).`,
+      t("limits.registersReached", {
+        used: registerLimit.used,
+        limit: registerLimit.limit,
+      }),
     );
   };
 
   const handleCreate = async () => {
     if (!storeId || !currentEmployee?.id) return;
     if (!permissions.create) {
-      toast.error("No tienes permisos para crear cajas");
+      toast.error(t("cashRegisters.errors.noPermission"));
       return;
     }
     if (registerLimit.hasLimit && registerLimit.reached) {
@@ -58,11 +63,11 @@ export function HeaderNavCashRegister() {
     }
     const trimmedName = name.trim();
     if (!trimmedName) {
-      toast.error("El nombre es requerido");
+      toast.error(t("cashRegisters.errors.nameRequired"));
       return;
     }
     if (!/^\d{4}$/.test(pin)) {
-      toast.error("El PIN debe tener 4 dígitos");
+      toast.error(t("cashRegisters.errors.pinDigits"));
       return;
     }
     const prev =
@@ -92,10 +97,10 @@ export function HeaderNavCashRegister() {
     setIsSaving(false);
     if (error) {
       queryClient.setQueryData(["cash-registers", storeId], prev);
-      toast.error(error.message || "No se pudo crear la caja");
+      toast.error(error.message || t("cashRegisters.errors.create"));
       return;
     }
-    toast.success("Caja registradora creada");
+    toast.success(t("cashRegisters.success.created"));
     if (usageData) {
       setBillingUsage({
         ...usageData,
@@ -115,7 +120,7 @@ export function HeaderNavCashRegister() {
     ...(canCreate
       ? [
           {
-            title: "Crear caja",
+            title: t("cashRegisters.actions.create"),
             icon: "IconPlus" as const,
             isPrimary: true,
             separatorBefore: true,
@@ -130,7 +135,7 @@ export function HeaderNavCashRegister() {
         ]
       : []),
     {
-      title: "Ir a vender",
+      title: t("actions.goToSell"),
       icon: "IconShoppingCart" as const,
       href: "/sell",
     },
@@ -143,20 +148,22 @@ export function HeaderNavCashRegister() {
       <Dialog open={canCreate && openCreate} onOpenChange={setOpenCreate}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Crear caja registradora</DialogTitle>
+            <DialogTitle>{t("cashRegisters.dialog.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Nombre</div>
+              <div className="text-sm text-muted-foreground">
+                {t("cashRegisters.fields.name")}
+              </div>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Caja principal"
+                placeholder={t("cashRegisters.fields.namePlaceholder")}
               />
             </div>
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
-                PIN (4 dígitos)
+                {t("cashRegisters.fields.pin")}
               </div>
               <InputOTP maxLength={4} value={pin} onChange={setPin}>
                 <InputOTPGroup>
@@ -169,10 +176,12 @@ export function HeaderNavCashRegister() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setOpenCreate(false)}>
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button onClick={handleCreate} disabled={isSaving}>
-                {isSaving ? "Creando..." : "Crear"}
+                {isSaving
+                  ? t("cashRegisters.actions.creating")
+                  : t("cashRegisters.actions.confirmCreate")}
               </Button>
             </div>
           </div>

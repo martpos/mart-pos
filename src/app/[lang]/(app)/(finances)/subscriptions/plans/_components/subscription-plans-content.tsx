@@ -10,6 +10,7 @@ import {
 } from "@/hooks/use-billing-data";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createPlanCheckoutSession } from "../actions";
 
 interface SubscriptionPlansContentProps {
@@ -17,7 +18,7 @@ interface SubscriptionPlansContentProps {
   lang: string;
 }
 
-const PLAN_COPY: Record<
+type PlanCopyMap = Record<
   string,
   {
     subtitle: string;
@@ -27,64 +28,7 @@ const PLAN_COPY: Record<
       iconKey?: string;
     }>;
   }
-> = {
-  starter: {
-    subtitle:
-      "Empieza con lo esencial para validar tu operación en una sola tienda.",
-    cta: "Empezar gratis",
-    includes: [
-      { label: "Punto de venta completo", iconKey: "pos" },
-      { label: "Control básico de inventario", iconKey: "inventory" },
-      { label: "Acceso por PIN de empleado", iconKey: "pin" },
-      {
-        label: "Ventas y movimientos registrados en tiempo real",
-        iconKey: "realtime",
-      },
-    ],
-  },
-
-  business: {
-    subtitle:
-      "El plan recomendado para operar sin límites y con control total del equipo.",
-    cta: "Elegir Business",
-    includes: [
-      { label: "Ventas ilimitadas", iconKey: "unlimited_sales" },
-      { label: "Gestión de clientes", iconKey: "customers" },
-      { label: "Gestión de proveedores", iconKey: "suppliers" },
-      { label: "Roles y permisos por empleado", iconKey: "roles" },
-      { label: "Reportes de ventas y rendimiento", iconKey: "reports" },
-      {
-        label: "Historial completo de inventario",
-        iconKey: "inventory_history",
-      },
-      { label: "Fotos de empleados", iconKey: "employee_photos" },
-      { label: "Galería de imágenes de productos", iconKey: "product_gallery" },
-    ],
-  },
-
-  enterprise: {
-    subtitle:
-      "Infraestructura para múltiples tiendas con control central y mayor seguridad.",
-    cta: "Contactar ventas",
-    includes: [
-      { label: "Todo lo del plan Business, más:", iconKey: "crown" },
-      { label: "Ventas ilimitadas", iconKey: "unlimited_sales" },
-      { label: "Panel de control multi-tienda", iconKey: "multi_store" },
-      {
-        label: "Reportes consolidados por sucursal",
-        iconKey: "consolidated_reports",
-      },
-      {
-        label: "Gestión centralizada de clientes y proveedores",
-        iconKey: "centralized_control",
-      },
-      { label: "Auditoría y registros de actividad", iconKey: "audit_logs" },
-      { label: "Soporte prioritario", iconKey: "priority_support" },
-      { label: "Fotos de empleados", iconKey: "employee_photos" },
-      { label: "Galería de imágenes de productos", iconKey: "product_gallery" },
-    ],
-  },
-};
+>;
 
 const formatTierName = (value: string) =>
   value
@@ -127,18 +71,20 @@ function formatMoney(amount: number, currency: string) {
 function getIncludedItems(
   tierCode: string,
   entitlements: Record<string, unknown>,
+  t: (key: string) => string,
+  planCopyByCode: PlanCopyMap,
 ): Array<{ label: string; iconKey?: string }> {
-  const copyIncludes = PLAN_COPY[tierCode]?.includes;
+  const copyIncludes = planCopyByCode[tierCode]?.includes;
   if (copyIncludes?.length) return copyIncludes;
 
   const items: Array<{ label: string; iconKey?: string }> = [
-    { label: "Operación de ventas", iconKey: "pos" },
-    { label: "Inventario básico", iconKey: "inventory" },
-    { label: "Reportes esenciales", iconKey: "reports" },
+    { label: t("plans.fallback.salesOperation"), iconKey: "pos" },
+    { label: t("plans.fallback.basicInventory"), iconKey: "inventory" },
+    { label: t("plans.fallback.coreReports"), iconKey: "reports" },
   ];
   const featureLabels: Record<string, string> = {
-    employee_photos: "Employee photos",
-    product_image_gallery: "Product image gallery",
+    employee_photos: t("plans.fallback.employeePhotos"),
+    product_image_gallery: t("plans.fallback.productImageGallery"),
   };
 
   const features = entitlements.features as Record<string, unknown> | undefined;
@@ -159,15 +105,18 @@ function getIncludedItems(
   return deduped.slice(0, 6);
 }
 
-function getCapacityItems(entitlements: Record<string, unknown>): string[] {
+function getCapacityItems(
+  entitlements: Record<string, unknown>,
+  t: (key: string) => string,
+): string[] {
   const limits = (entitlements.limits || {}) as Record<string, unknown>;
   const labels: Record<string, string> = {
-    stores: "Stores",
-    employees: "Employees",
-    registers: "Registers",
-    products: "Products",
-    categories: "Categories",
-    sales_per_month: "Sales",
+    stores: t("plans.capacityLabels.stores"),
+    employees: t("plans.capacityLabels.employees"),
+    registers: t("plans.capacityLabels.registers"),
+    products: t("plans.capacityLabels.products"),
+    categories: t("plans.capacityLabels.categories"),
+    sales_per_month: t("plans.capacityLabels.sales"),
   };
   const order = [
     "stores",
@@ -180,11 +129,11 @@ function getCapacityItems(entitlements: Record<string, unknown>): string[] {
 
   return order.map((key) => {
     const value = limits[key];
-    const parsed =
+      const parsed =
       typeof value === "number"
         ? value.toLocaleString()
         : value === null
-          ? "Unlimited"
+          ? t("usage.unlimited")
           : "-";
     return `${labels[key]} ${parsed}`;
   });
@@ -194,7 +143,106 @@ export function SubscriptionPlansContent({
   country,
   lang,
 }: SubscriptionPlansContentProps) {
+  const { t } = useTranslation("app-subscriptions");
   const [processingPlanId, setProcessingPlanId] = useState<string | null>(null);
+  const planCopyByCode = useMemo<PlanCopyMap>(
+    () => ({
+      starter: {
+        subtitle: t("plans.copy.starter.subtitle"),
+        cta: t("plans.copy.starter.cta"),
+        includes: [
+          { label: t("plans.copy.starter.includes.pos"), iconKey: "pos" },
+          {
+            label: t("plans.copy.starter.includes.inventory"),
+            iconKey: "inventory",
+          },
+          { label: t("plans.copy.starter.includes.pin"), iconKey: "pin" },
+          {
+            label: t("plans.copy.starter.includes.realtime"),
+            iconKey: "realtime",
+          },
+        ],
+      },
+      business: {
+        subtitle: t("plans.copy.business.subtitle"),
+        cta: t("plans.copy.business.cta"),
+        includes: [
+          {
+            label: t("plans.copy.business.includes.unlimitedSales"),
+            iconKey: "unlimited_sales",
+          },
+          {
+            label: t("plans.copy.business.includes.customers"),
+            iconKey: "customers",
+          },
+          {
+            label: t("plans.copy.business.includes.suppliers"),
+            iconKey: "suppliers",
+          },
+          { label: t("plans.copy.business.includes.roles"), iconKey: "roles" },
+          {
+            label: t("plans.copy.business.includes.reports"),
+            iconKey: "reports",
+          },
+          {
+            label: t("plans.copy.business.includes.inventoryHistory"),
+            iconKey: "inventory_history",
+          },
+          {
+            label: t("plans.copy.business.includes.employeePhotos"),
+            iconKey: "employee_photos",
+          },
+          {
+            label: t("plans.copy.business.includes.productGallery"),
+            iconKey: "product_gallery",
+          },
+        ],
+      },
+      enterprise: {
+        subtitle: t("plans.copy.enterprise.subtitle"),
+        cta: t("plans.copy.enterprise.cta"),
+        includes: [
+          {
+            label: t("plans.copy.enterprise.includes.businessPlus"),
+            iconKey: "crown",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.unlimitedSales"),
+            iconKey: "unlimited_sales",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.multiStore"),
+            iconKey: "multi_store",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.branchReports"),
+            iconKey: "consolidated_reports",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.centralizedControl"),
+            iconKey: "centralized_control",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.auditLogs"),
+            iconKey: "audit_logs",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.prioritySupport"),
+            iconKey: "priority_support",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.employeePhotos"),
+            iconKey: "employee_photos",
+          },
+          {
+            label: t("plans.copy.enterprise.includes.productGallery"),
+            iconKey: "product_gallery",
+          },
+        ],
+      },
+    }),
+    [t],
+  );
 
   const employeeId = useUserBusinessStatus((state) => state.employee_id);
   const isLoaded = useUserBusinessStatus((state) => state.isLoaded);
@@ -254,7 +302,7 @@ export function SubscriptionPlansContent({
   const plans = useMemo<PlanProps[]>(() => {
     return (tiers || []).map((tier) => {
       const tierCode = tier.code.toLowerCase();
-      const planCopy = PLAN_COPY[tierCode];
+      const planCopy = planCopyByCode[tierCode];
       const rawPrice = (tier.price || {}) as Record<string, unknown>;
       const listPrice = getNumeric(rawPrice.list);
       const promoPrice = getNumeric(rawPrice.promo);
@@ -285,7 +333,14 @@ export function SubscriptionPlansContent({
 
       return {
         id: tier.id,
-        title: formatTierName(tier.name || tier.code),
+        title:
+          tierCode === "starter"
+            ? t("plans.tierNames.starter")
+            : tierCode === "business"
+              ? t("plans.tierNames.business")
+              : tierCode === "enterprise"
+                ? t("plans.tierNames.enterprise")
+                : formatTierName(tier.name || tier.code),
         description: planCopy?.subtitle || tier.description || "",
         monthlyPrice,
         yearlyPrice,
@@ -294,23 +349,26 @@ export function SubscriptionPlansContent({
           promoPrice !== null && resolvedListPrice > resolvedFinalPrice
             ? formatMoney(resolvedListPrice, currency)
             : undefined,
-        periodLabel: tier.billing_interval === "year" ? "año" : "mes",
-        includes: getIncludedItems(tierCode, entitlements),
-        capacity: getCapacityItems(entitlements),
+        periodLabel:
+          tier.billing_interval === "year"
+            ? t("plans.period.year")
+            : t("plans.period.month"),
+        includes: getIncludedItems(tierCode, entitlements, t, planCopyByCode),
+        capacity: getCapacityItems(entitlements, t),
         isFeatured: tierCode === "business",
         isCustom: isEnterprise,
         isCurrent,
         hideButton: false,
         disabled,
         buttonText: isEnterprise
-          ? "Próximamente"
+          ? t("plans.actions.comingSoon")
           : processingPlanId === tier.id
-            ? "Redirecting..."
+            ? t("plans.actions.redirecting")
             : isCurrent
-              ? "Plan activo"
+              ? t("plans.actions.activePlan")
               : hasLockedPaidPlan
-                ? "Plan bloqueado"
-                : planCopy?.cta || "Elegir plan",
+                ? t("plans.actions.lockedPlan")
+                : planCopy?.cta || t("plans.actions.selectPlan"),
         contactHref: undefined,
       };
     });
@@ -320,6 +378,8 @@ export function SubscriptionPlansContent({
     employeeId,
     hasUnfinishedPaidSubscription,
     processingPlanId,
+    planCopyByCode,
+    t,
   ]);
 
   const handlePlanSelect = async (planId: string) => {
@@ -349,7 +409,7 @@ export function SubscriptionPlansContent({
   if (error) {
     return (
       <div className="rounded-md border p-3 text-sm text-muted-foreground">
-        {error.message}
+        {error.message || t("plans.errors.loadFailed")}
       </div>
     );
   }

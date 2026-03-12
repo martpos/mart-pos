@@ -1,0 +1,73 @@
+{
+  "menu": {
+    "sell": "Sell",
+    "store": "Store",
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "stockMovements": "Stock movements",
+    "salesHistory": "Sales history",
+    "cashRegisters": "Cash registers",
+    "electronicInvoicing": "Electronic invoicing (DIAN)",
+    "employees": "Employees",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "settings": "Settings",
+    "subscription": "Subscription",
+    "usage": "Usage",
+    "invoices": "Invoices",
+    "plans": "Plans",
+    "ai": "Mart POS AI",
+    "generalSettings": "General settings"
+  },
+  "groups": {
+    "inventorySales": "Inventory & sales",
+    "people": "People",
+    "configuration": "Configuration",
+    "planUsage": "Plan usage",
+    "invoices": "Invoices",
+    "plans": "Plans"
+  },
+  "status": {
+    "coming": "Coming",
+    "openCash": "Open register"
+  },
+  "command": {
+    "openAriaLabel": "Open command menu",
+    "search": "Search",
+    "inputPlaceholder": "Search routes, pages, or commands...",
+    "empty": "No results found.",
+    "groups": {
+      "operations": "Operations",
+      "store": "Store",
+      "business": "Business",
+      "system": "System",
+      "support": "Support"
+    },
+    "routes": {
+      "sell": "Sell",
+      "storeDashboard": "Store Dashboard",
+      "storeProducts": "Store Products",
+      "stockMovements": "Stock Movements",
+      "salesHistory": "Sales History",
+      "cashRegisters": "Cash Registers",
+      "employees": "Employees",
+      "storeSettings": "Store Settings",
+      "electronicInvoicing": "Electronic Invoicing",
+      "subscriptionsUsage": "Subscriptions Usage",
+      "subscriptionsInvoices": "Subscriptions Invoices",
+      "subscriptionsPlans": "Subscriptions Plans",
+      "generalSettings": "General Settings",
+      "usersSettings": "Users Settings",
+      "taxesSettings": "Taxes Settings",
+      "printersSettings": "Printers Settings",
+      "ai": "Mart POS AI",
+      "reportBug": "Report Bug"
+    }
+  },
+  "context": {
+    "storeLogoAlt": "Store logo",
+    "employee": "Employee",
+    "switchEmployee": "Switch employee",
+    "selectBusiness": "Select your business"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "common": {
+    "poweredBy": "Powered by"
+  },
+  "search": {
+    "title": "Invoice lookup",
+    "description": "This portal only allows lookup of electronic invoices issued through Mart POS software. Enter the sale number or CUFE to continue.",
+    "inputPlaceholder": "Sale number or CUFE"
+  },
+  "actions": {
+    "search": "Search",
+    "searchAnotherInvoice": "Search another invoice",
+    "downloadPdf": "Download PDF",
+    "copyCufe": "Copy CUFE",
+    "viewInDian": "View in DIAN"
+  },
+  "result": {
+    "errorTitle": "Could not query sale",
+    "notFoundTitle": "Not found",
+    "notFoundDescription": "No sale/invoice exists for the queried value.",
+    "saleTitle": "Sale #{{number}}",
+    "productsTitle": "Products ({{count}})",
+    "noProducts": "No products."
+  },
+  "fields": {
+    "customer": "Customer",
+    "company": "Company",
+    "date": "Date",
+    "paymentMethod": "Payment method",
+    "validatedInDian": "Validated in DIAN",
+    "cufe": "CUFE"
+  },
+  "table": {
+    "product": "Product",
+    "quantity": "Qty",
+    "price": "Price",
+    "tax": "Tax",
+    "total": "Total",
+    "code": "Code"
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "taxes": "Taxes",
+    "discount": "Discount",
+    "total": "Total"
+  },
+  "status": {
+    "completed": "Completed",
+    "canceled": "Canceled",
+    "returned": "Returned"
+  },
+  "paymentMethods": {
+    "cash": "Cash",
+    "card": "Card",
+    "transfer": "Transfer"
+  },
+  "labels": {
+    "none": "None",
+    "electronicInvoice": "Electronic invoice",
+    "sale": "sale"
+  },
+  "toasts": {
+    "pdfGenerated": "PDF generated",
+    "cufeCopied": "CUFE copied"
+  },
+  "errors": {
+    "pdfGenerationFailed": "Could not generate PDF",
+    "copyCufeFailed": "Could not copy CUFE"
+  },
+  "pdf": {
+    "invoiceTitle": "ELECTRONIC SALES INVOICE",
+    "saleTitle": "SALE #{{number}}",
+    "businessData": "Business data",
+    "customerData": "Customer data",
+    "number": "Number",
+    "legalName": "Legal name",
+    "currency": "Currency",
+    "customer": "Customer",
+    "date": "Date",
+    "method": "Method",
+    "productsCount": "Products - {{count}}",
+    "code": "Code",
+    "dianData": "DIAN data",
+    "poweredBy": "Powered by martpos.app — POS and Electronic Invoicing System",
+    "table": {
+      "product": "Product",
+      "unitValue": "Unit value",
+      "quantity": "Qty",
+      "discount": "Disc.",
+      "vat": "VAT",
+      "itemValue": "Item value"
+    },
+    "summary": {
+      "grossValue": "Gross value",
+      "taxableBase": "Taxable base",
+      "vat": "VAT",
+      "invoiceTotal": "Invoice total"
+    }
+  }
+}

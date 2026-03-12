@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { IconBackspace, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
@@ -13,6 +14,7 @@ export function POSLockOverlay({
 }: {
   currentEmployee?: { id?: string } | null;
 }) {
+  const { t } = useTranslation("app-sell");
   const {
     unlockWithPin,
     currentEmployee: sessionEmployee,
@@ -206,10 +208,10 @@ export function POSLockOverlay({
             <motion.div animate={controls}>
               <div className="space-y-2 text-center">
                 <div className="text-md font-semibold tracking-tight">
-                  Ingresa tu PIN
+                  {t("lockOverlay.title")}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Ingresa el PIN de empleado para continuar
+                  {t("lockOverlay.description")}
                 </p>
               </div>
 
@@ -253,7 +255,7 @@ export function POSLockOverlay({
                     setPin("");
                     if (isDesktop) inputRef.current?.focus();
                   }}
-                  aria-label="Limpiar PIN"
+                  aria-label={t("lockOverlay.clearPin")}
                   className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
                 >
                   <IconTrash className="mx-auto size-4" />
@@ -274,7 +276,7 @@ export function POSLockOverlay({
                     setPin((prev) => prev.slice(0, -1));
                     if (isDesktop) inputRef.current?.focus();
                   }}
-                  aria-label="Borrar último dígito"
+                  aria-label={t("lockOverlay.deleteLastDigit")}
                   className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
                 >
                   <IconBackspace className="mx-auto size-4" />

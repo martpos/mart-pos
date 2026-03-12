@@ -31,19 +31,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardMetris } from "@/actions/dashboard";
 import { useDashboard } from "@/hooks/pos/use-dashboard";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
-
-const chartConfig = {
-  total: {
-    label: "Sold",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig;
+import { useTranslation } from "react-i18next";
 
 export function ChartAreaInteractive() {
+  const { t, i18n } = useTranslation("app-store-dashboard");
   const isMobile = useIsMobile();
   const { activeStore, isLoaded, _hasHydrated, fetchStores } = useStore();
   const { currentEmployee } = usePOSSession();
   const { trends, setTrend } = useDashboard();
+  const chartConfig = {
+    total: {
+      label: t("chart.config.sold"),
+      color: "var(--chart-1)",
+    },
+  } satisfies ChartConfig;
 
   const [timeRange, setTimeRange] = React.useState("3m");
 
@@ -85,7 +86,7 @@ export function ChartAreaInteractive() {
         }
       } catch (error) {
         if (!isIgnorableNavigationError(error)) {
-          console.error("Error fetching trend metrics:", error);
+          console.error(t("chart.errors.fetchTrendMetrics"), error);
         }
       } finally {
         if (active) {
@@ -108,7 +109,8 @@ export function ChartAreaInteractive() {
   const formatXAxisLabel = (value: string) => {
     if (["1h", "1d"].includes(timeRange)) return value;
     const date = new Date(value);
-    return date.toLocaleDateString(undefined, {
+    const locale = i18n.resolvedLanguage === "en" ? "en-US" : "es-CO";
+    return date.toLocaleDateString(locale, {
       month: "short",
       day: "numeric",
     });
@@ -119,9 +121,9 @@ export function ChartAreaInteractive() {
   return (
     <Card className="@container/card shadow-none">
       <CardHeader>
-        <CardTitle>Tendencia de Ventas</CardTitle>
+        <CardTitle>{t("chart.title")}</CardTitle>
         <CardDescription>
-          Ingresos totales por periodo seleccionado.
+          {t("chart.description")}
         </CardDescription>
         <CardAction>
           <ToggleGroup
@@ -140,14 +142,14 @@ export function ChartAreaInteractive() {
 
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger className="flex w-40 @[767px]/card:hidden" size="sm">
-              <SelectValue placeholder="Rango" />
+              <SelectValue placeholder={t("chart.range.placeholder")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="3m">3 Meses</SelectItem>
-              <SelectItem value="30d">30 Días</SelectItem>
-              <SelectItem value="7d">7 Días</SelectItem>
-              <SelectItem value="1d">Hoy</SelectItem>
-              <SelectItem value="1h">1 Hora</SelectItem>
+              <SelectItem value="3m">{t("chart.range.threeMonths")}</SelectItem>
+              <SelectItem value="30d">{t("chart.range.thirtyDays")}</SelectItem>
+              <SelectItem value="7d">{t("chart.range.sevenDays")}</SelectItem>
+              <SelectItem value="1d">{t("chart.range.today")}</SelectItem>
+              <SelectItem value="1h">{t("chart.range.oneHour")}</SelectItem>
             </SelectContent>
           </Select>
         </CardAction>
@@ -157,7 +159,7 @@ export function ChartAreaInteractive() {
           <Skeleton className="h-62.5 w-full rounded-lg" />
         ) : !cachedData || cachedData.length === 0 ? (
           <div className="h-62.5 flex items-center justify-center border border-dashed rounded-lg text-muted-foreground text-sm">
-            Sin datos para este periodo.
+            {t("chart.empty")}
           </div>
         ) : (
           <ChartContainer

@@ -1,0 +1,39 @@
+{
+  "comingSoon": {
+    "title": "Mart POS AI",
+    "description": "Your intelligent assistant for sales, inventory, and operational decisions.",
+    "features": {
+      "predictive": {
+        "title": "Predictive sales and stockout analysis",
+        "description": "Daily models to anticipate stockout risk."
+      },
+      "recommendations": {
+        "title": "Smart purchasing recommendations",
+        "description": "Suggestions based on turnover, margin, and seasonality."
+      },
+      "chat": {
+        "title": "Interactive chat with POS context",
+        "description": "Direct queries using real-time operational data."
+      }
+    }
+  },
+  "panel": {
+    "title": "MartPOS Copilot",
+    "caption": "Real-time assistant",
+    "online": "Online",
+    "question": "What should I restock today?",
+    "answer": "Prioritize high-turnover beverages, bakery, and snacks.",
+    "inputPlaceholder": "Ask MartPOS AI...",
+    "send": "Send"
+  },
+  "signals": {
+    "title": "Today's signals",
+    "stockRisk": "Stockout risk",
+    "stockRiskValue": "5 products",
+    "avgMargin": "Average margin",
+    "avgMarginValue": "28.7%",
+    "suggestedActions": "Suggested actions",
+    "suggestedActionsValue": "3 pending",
+    "searchPlaceholder": "Search insights..."
+  }
+}

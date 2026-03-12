@@ -36,8 +36,10 @@ import {
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getPOSContextAction } from "@/actions/sales";
+import { useTranslation } from "react-i18next";
 
 export default function RegistersPage() {
+  const { t } = useTranslation("app-store-cash-registers");
   const activeStoreId = useStore((state) => state.activeStore?.id);
 
   const {
@@ -117,7 +119,7 @@ export default function RegistersPage() {
 
   const handleSelectRegister = (reg: any) => {
     setRegister({ id: reg.id, name: reg.name });
-    toast.success(`Caja "${reg.name}" seleccionada para este dispositivo`);
+    toast.success(t("messages.registerSelected", { name: reg.name }));
   };
 
   const refreshRegisters = () => {
@@ -143,16 +145,16 @@ export default function RegistersPage() {
   const handleEditName = async () => {
     if (!editingRegister) return;
     if (!permissions.update) {
-      toast.error("No tienes permisos para editar cajas");
+      toast.error(t("errors.noEditPermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.employeeNotFound"));
       return;
     }
     const trimmedName = nameValue.trim();
     if (!trimmedName) {
-      toast.error("El nombre es requerido");
+      toast.error(t("errors.nameRequired"));
       return;
     }
     const prev = getRegistersCache();
@@ -170,10 +172,10 @@ export default function RegistersPage() {
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
-      toast.error(error.message || "No se pudo actualizar la caja");
+      toast.error(error.message || t("errors.updateRegister"));
       return;
     }
-    toast.success("Nombre actualizado");
+    toast.success(t("messages.nameUpdated"));
     if (selectedRegister?.id === editingRegister.id) {
       setRegister({ id: editingRegister.id, name: trimmedName });
     }
@@ -185,15 +187,15 @@ export default function RegistersPage() {
   const handleChangePin = async () => {
     if (!pinRegister) return;
     if (!permissions.changePin) {
-      toast.error("No tienes permisos para cambiar el PIN");
+      toast.error(t("errors.noPinPermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.employeeNotFound"));
       return;
     }
     if (!/^\d{4}$/.test(pinValue)) {
-      toast.error("El PIN debe tener 4 dígitos");
+      toast.error(t("errors.pinDigits"));
       return;
     }
     const prev = getRegistersCache();
@@ -213,10 +215,10 @@ export default function RegistersPage() {
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
-      toast.error(error.message || "No se pudo cambiar el PIN");
+      toast.error(error.message || t("errors.updatePin"));
       return;
     }
-    toast.success("PIN actualizado");
+    toast.success(t("messages.pinUpdated"));
     setPinRegister(null);
     setPinValue("");
     refreshRegisters();
@@ -224,11 +226,11 @@ export default function RegistersPage() {
 
   const handleToggle = async (reg: any, nextActive: boolean) => {
     if (!permissions.deactivate) {
-      toast.error("No tienes permisos para activar o desactivar cajas");
+      toast.error(t("errors.noTogglePermission"));
       return;
     }
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("errors.employeeNotFound"));
       return;
     }
     const prev = getRegistersCache();
@@ -244,10 +246,12 @@ export default function RegistersPage() {
     setIsSaving(false);
     if (error) {
       setRegistersCache(prev);
-      toast.error(error.message || "No se pudo actualizar el estado");
+      toast.error(error.message || t("errors.updateStatus"));
       return;
     }
-    toast.success(nextActive ? "Caja activada" : "Caja desactivada");
+    toast.success(
+      nextActive ? t("messages.registerActivated") : t("messages.registerDeactivated"),
+    );
     if (!nextActive && selectedRegister?.id === reg.id) {
       clearRegister();
     }
@@ -266,7 +270,7 @@ export default function RegistersPage() {
     return (
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-          Tu rol no tiene permisos para ver cajas registradoras.
+          {t("errors.noViewPermission")}
         </div>
       </div>
     );
@@ -280,7 +284,8 @@ export default function RegistersPage() {
         mainInfo={{
           title: (item) => item.name,
           subtitle: () => "",
-          mobileSubtitle: (item) => (item.is_active ? "Activa" : "Inactiva"),
+          mobileSubtitle: (item) =>
+            item.is_active ? t("status.active") : t("status.inactive"),
           showImageContainer: true,
           fallbackIcon: (
             <IconDeviceDesktop className="size-5 text-muted-foreground" />
@@ -290,8 +295,8 @@ export default function RegistersPage() {
           {
             label: (item) =>
               selectedRegister?.id === item.id
-                ? "Caja seleccionada"
-                : "Seleccionar",
+                ? t("actions.registerSelected")
+                : t("actions.select"),
             icon: (item) =>
               selectedRegister?.id === item.id ? (
                 <IconCheck className="size-4 text-green-500" />
@@ -301,7 +306,7 @@ export default function RegistersPage() {
             onClick: (item) => handleSelectRegister(item),
           },
           {
-            label: () => "Editar nombre",
+            label: () => t("actions.editName"),
             icon: () => <IconEdit className="size-4" />,
             onClick: (item) => {
               setEditingRegister(item);
@@ -310,7 +315,7 @@ export default function RegistersPage() {
             hidden: () => !permissions.update,
           },
           {
-            label: () => "Cambiar PIN",
+            label: () => t("actions.changePin"),
             icon: () => <IconKey className="size-4" />,
             onClick: (item) => {
               setPinRegister(item);
@@ -319,7 +324,8 @@ export default function RegistersPage() {
             hidden: () => !permissions.changePin,
           },
           {
-            label: (item) => (item.is_active ? "Desactivar" : "Activar"),
+            label: (item) =>
+              item.is_active ? t("actions.deactivate") : t("actions.activate"),
             icon: () => <IconPower className="size-4" />,
             variant: (item) => (item.is_active ? "destructive" : "default"),
             onClick: (item) => {
@@ -334,7 +340,7 @@ export default function RegistersPage() {
         ]}
         columns={[
           {
-            label: "Actual",
+            label: t("list.columns.current"),
             render: (item) => (
               <div className="flex items-center gap-2">
                 <div
@@ -345,18 +351,20 @@ export default function RegistersPage() {
                       : "bg-transparent",
                   )}
                 />
-                <span>{selectedRegister?.id === item.id ? "Sí" : "No"}</span>
+                <span>
+                  {selectedRegister?.id === item.id ? t("common.yes") : t("common.no")}
+                </span>
               </div>
             ),
           },
           {
-            label: "Sesión",
+            label: t("list.columns.session"),
             render: (item) => (
               <span>
                 {activeStoreId &&
                 sessionsByKey[`${activeStoreId}:${item.id}`]?.status === "open"
-                  ? "Abierta"
-                  : "Cerrada"}
+                  ? t("session.open")
+                  : t("session.closed")}
               </span>
             ),
           },
@@ -364,24 +372,25 @@ export default function RegistersPage() {
         detailGroups={[
           {
             items: [
-              { label: "Nombre de Caja", render: (item) => item.name },
+              { label: t("list.details.registerName"), render: (item) => item.name },
               {
-                label: "Estado",
-                render: (item) => (item.is_active ? "Activa" : "Inactiva"),
+                label: t("list.details.status"),
+                render: (item) =>
+                  item.is_active ? t("status.active") : t("status.inactive"),
               },
             ],
           },
           {
             items: [
               {
-                label: "Fecha de Creación",
+                label: t("list.details.createdAt"),
                 render: (item) =>
                   canViewFullPII
                     ? new Date(item.created_at).toLocaleDateString()
                     : "••/••/••••",
               },
               {
-                label: "Última Modificación",
+                label: t("list.details.updatedAt"),
                 render: (item) =>
                   canViewFullPII
                     ? new Date(item.updated_at).toLocaleDateString()
@@ -392,7 +401,7 @@ export default function RegistersPage() {
         ]}
         statusBadge={(item) => (
           <Badge variant={item.is_active ? "default" : "secondary"}>
-            {item.is_active ? "Activa" : "Inactiva"}
+            {item.is_active ? t("status.active") : t("status.inactive")}
           </Badge>
         )}
       />
@@ -401,8 +410,7 @@ export default function RegistersPage() {
         <div className="bg-orange-500/10 border border-orange-500/20 p-4 rounded-lg flex items-center gap-3">
           <IconLock className="size-5 text-orange-500" />
           <p className="text-sm text-orange-700 dark:text-orange-400 font-medium">
-            No has seleccionado una caja para este dispositivo. Selecciona una
-            para poder realizar ventas.
+            {t("messages.noRegisterSelected")}
           </p>
         </div>
       )}
@@ -413,15 +421,17 @@ export default function RegistersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Editar caja registradora</DialogTitle>
+            <DialogTitle>{t("dialogs.editTitle")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Nombre</div>
+              <div className="text-sm text-muted-foreground">
+                {t("fields.name")}
+              </div>
               <Input
                 value={nameValue}
                 onChange={(e) => setNameValue(e.target.value)}
-                placeholder="Nombre de la caja"
+                placeholder={t("fields.namePlaceholder")}
               />
             </div>
             <div className="flex justify-end gap-2">
@@ -429,10 +439,10 @@ export default function RegistersPage() {
                 variant="outline"
                 onClick={() => setEditingRegister(null)}
               >
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button onClick={handleEditName} disabled={isSaving}>
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             </div>
           </div>
@@ -445,12 +455,12 @@ export default function RegistersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cambiar PIN</DialogTitle>
+            <DialogTitle>{t("dialogs.changePinTitle")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
-                Nuevo PIN (4 dígitos)
+                {t("fields.newPin")}
               </div>
               <InputOTP maxLength={4} value={pinValue} onChange={setPinValue}>
                 <InputOTPGroup>
@@ -463,10 +473,10 @@ export default function RegistersPage() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setPinRegister(null)}>
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button onClick={handleChangePin} disabled={isSaving}>
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             </div>
           </div>
@@ -479,16 +489,15 @@ export default function RegistersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Desactivar caja</DialogTitle>
+            <DialogTitle>{t("dialogs.deactivateTitle")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
             <p>
-              ¿Estás seguro de desactivar la caja &rsquo;{toggleRegister?.name}
-              &rsquo;?
+              {t("dialogs.deactivateDescription", { name: toggleRegister?.name })}
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setToggleRegister(null)}>
-                Cancelar
+                {t("actions.cancel")}
               </Button>
               <Button
                 variant="destructive"
@@ -497,7 +506,7 @@ export default function RegistersPage() {
                 }
                 disabled={isSaving}
               >
-                {isSaving ? "Desactivando..." : "Desactivar"}
+                {isSaving ? t("actions.deactivating") : t("actions.deactivate")}
               </Button>
             </div>
           </div>

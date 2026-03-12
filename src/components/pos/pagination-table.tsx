@@ -7,6 +7,7 @@ import {
   PaginationItem,
 } from "@/components/ui/pagination";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 type PaginationProps = {
   currentPage: number;
@@ -21,7 +22,7 @@ export default function PaginationTable({
   onPageChange,
   isLoading,
 }: PaginationProps) {
-  // Evitar renderizar si solo hay una página (opcional)
+  const { t } = useTranslation("app-common");
   if (totalPages <= 1) return null;
 
   return (
@@ -34,7 +35,9 @@ export default function PaginationTable({
             size="icon"
             disabled={currentPage === 1 || isLoading}
             onClick={() => onPageChange && onPageChange(currentPage - 1)}
-            aria-label="Ir a la página anterior"
+            aria-label={t("pagination.previousAria", {
+              defaultValue: "Go to previous page",
+            })}
             className="h-9 w-9"
           >
             <ChevronLeftIcon size={16} />
@@ -44,9 +47,10 @@ export default function PaginationTable({
         {/* Texto de información */}
         <PaginationItem>
           <p aria-live="polite" className="text-muted-foreground text-sm">
-            Página{" "}
+            {t("pagination.page", { defaultValue: "Page" })}{" "}
             <span className="text-foreground font-medium">{currentPage}</span>{" "}
-            de <span className="text-foreground font-medium">{totalPages}</span>
+            {t("pagination.of", { defaultValue: "of" })}{" "}
+            <span className="text-foreground font-medium">{totalPages}</span>
           </p>
         </PaginationItem>
 
@@ -57,7 +61,9 @@ export default function PaginationTable({
             size="icon"
             disabled={currentPage === totalPages || isLoading}
             onClick={() => onPageChange && onPageChange(currentPage + 1)}
-            aria-label="Ir a la página siguiente"
+            aria-label={t("pagination.nextAria", {
+              defaultValue: "Go to next page",
+            })}
             className="h-9 w-9"
           >
             <ChevronRightIcon size={16} />

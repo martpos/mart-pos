@@ -114,6 +114,7 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="en" href={`${urlBase}/en`} />
         <link rel="alternate" hrefLang="es" href={`${urlBase}/es`} />
         <link rel="alternate" hrefLang="es-CO" href={`${urlBase}/es-CO`} />
+        <link rel="alternate" hrefLang="pt" href={`${urlBase}/pt`} />
         <link rel="alternate" hrefLang="x-default" href={`${urlBase}/en`} />
         <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
         <link rel="shortcut icon" href="/favicon.ico" />

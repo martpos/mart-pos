@@ -1,0 +1,39 @@
+{
+  "comingSoon": {
+    "title": "Mart POS AI",
+    "description": "Tu asistente inteligente para ventas, inventario y decisiones operativas.",
+    "features": {
+      "predictive": {
+        "title": "Análisis predictivo de ventas y agotados",
+        "description": "Modelos diarios para anticipar riesgo de quiebre."
+      },
+      "recommendations": {
+        "title": "Recomendaciones inteligentes de compra",
+        "description": "Sugerencias por rotación, margen y estacionalidad."
+      },
+      "chat": {
+        "title": "Chat interactivo con contexto del POS",
+        "description": "Consultas directas con datos operativos en tiempo real."
+      }
+    }
+  },
+  "panel": {
+    "title": "Copiloto MartPOS",
+    "caption": "Asistente en tiempo real",
+    "online": "En línea",
+    "question": "¿Qué debo reponer hoy?",
+    "answer": "Prioriza bebidas, panadería y snacks de alta rotación.",
+    "inputPlaceholder": "Pregunta a MartPOS AI...",
+    "send": "Enviar"
+  },
+  "signals": {
+    "title": "Señales de hoy",
+    "stockRisk": "Riesgo de agotado",
+    "stockRiskValue": "5 productos",
+    "avgMargin": "Margen promedio",
+    "avgMarginValue": "28.7%",
+    "suggestedActions": "Acciones sugeridas",
+    "suggestedActionsValue": "3 pendientes",
+    "searchPlaceholder": "Buscar insight..."
+  }
+}

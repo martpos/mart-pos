@@ -1,0 +1,140 @@
+{
+  "messages": {
+    "selectStore": "Selecciona una tienda para ver la facturación electrónica.",
+    "loadHistoryError": "Error al cargar el historial de facturas electrónicas."
+  },
+  "status": {
+    "draft": "Borrador",
+    "submitted": "Enviado",
+    "validated": "Validado",
+    "failed": "Fallido",
+    "processing": "Procesando",
+    "pending": "Pendiente"
+  },
+  "paymentForms": {
+    "cash": "Contado",
+    "credit": "Crédito"
+  },
+  "paymentMethods": {
+    "cash": "Efectivo",
+    "card": "Tarjeta"
+  },
+  "toasts": {
+    "retrySuccess": "Factura reenviada correctamente a DIAN.",
+    "retryError": "No se pudo reenviar la factura.",
+    "deleteSuccess": "Factura eliminada correctamente en Factus.",
+    "deleteError": "No se pudo eliminar la factura en Factus.",
+    "deleteNotFoundInFactus": "La factura ya no existe en Factus.",
+    "downloadStarted": "Descarga iniciada.",
+    "downloadError": "No se pudo descargar el archivo.",
+    "pdfGenerated": "PDF generado correctamente.",
+    "pdfGenerationError": "No se pudo generar el PDF.",
+    "emailSent": "Factura enviada por correo.",
+    "emailError": "No se pudo enviar el correo.",
+    "dianLinkCopied": "Enlace de DIAN copiado.",
+    "copyError": "No se pudo copiar al portapapeles.",
+    "cufeCopied": "CUFE copiado.",
+    "saleNumberCopied": "Número de venta copiado.",
+    "consecutiveCopied": "Consecutivo copiado."
+  },
+  "empty": {
+    "noFiscalProfile": {
+      "title": "No tienes un perfil de empresa configurado",
+      "description": "Configura los datos fiscales de tu empresa para habilitar la facturación electrónica.",
+      "goToSettings": "Ir a configuración"
+    },
+    "noMatches": "Sin coincidencias",
+    "noInvoicesForStatus": "No hay facturas en estado {{status}}",
+    "noInvoices": "No hay facturas electrónicas",
+    "searchDescription": "No encontramos facturas que coincidan con \"{{query}}\".",
+    "filterDescription": "No hay facturas en estado {{status}} para este periodo.",
+    "noInvoicesDescription": "Cuando emitas facturas electrónicas aparecerán aquí."
+  },
+  "actions": {
+    "clearFilters": "Limpiar filtros",
+    "downloadPdf": "Descargar PDF",
+    "downloadXml": "Descargar XML",
+    "viewInDian": "Ver en DIAN",
+    "copyDianLink": "Copiar enlace DIAN",
+    "copyCufe": "Copiar CUFE",
+    "copySaleId": "Copiar número de venta",
+    "sendByEmail": "Enviar por correo",
+    "viewOnline": "Ver en línea",
+    "sendToDian": "Reenviar a DIAN",
+    "deleteUnvalidated": "Eliminar en Factus",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "sendEmail": "Enviar correo"
+  },
+  "list": {
+    "noNumber": "Sin número",
+    "cufePrefix": "CUFE: {{cufe}}",
+    "columns": {
+      "customer": "Cliente",
+      "document": "Documento",
+      "total": "Total"
+    }
+  },
+  "details": {
+    "consecutive": "Consecutivo",
+    "sale": "Venta",
+    "cufe": "CUFE",
+    "dianStatus": "Estado DIAN",
+    "issueDate": "Fecha de emisión",
+    "validatedAt": "Fecha de validación",
+    "paymentForm": "Forma de pago",
+    "paymentMethod": "Medio de pago",
+    "totalItems": "Ítems",
+    "creditNotes": "Notas crédito",
+    "employee": "Empleado",
+    "register": "Caja"
+  },
+  "dialogs": {
+    "delete": {
+      "title": "¿Eliminar factura no validada?",
+      "description": "Esta acción intentará eliminar la factura en Factus."
+    },
+    "email": {
+      "title": "Enviar factura por correo",
+      "descriptionPrefix": "La factura será enviada a"
+    }
+  },
+  "pdf": {
+    "invoiceTitle": "FACTURA ELECTRÓNICA DE VENTA",
+    "businessData": "Datos del negocio",
+    "customerData": "Datos del cliente",
+    "productsTitle": "Productos",
+    "table": {
+      "product": "Producto",
+      "unitValue": "Val. unit",
+      "quantity": "Cant.",
+      "discount": "Desc.",
+      "vat": "IVA",
+      "itemValue": "Val. item",
+      "code": "Cod"
+    },
+    "observations": "Observaciones",
+    "noObservations": "Sin observaciones",
+    "grossValue": "Valor bruto",
+    "taxableBase": "Base imponible",
+    "vat": "IVA",
+    "globalDiscount": "Descuento global(-)",
+    "globalSurcharge": "Recargo global(+)",
+    "totalInvoice": "Total factura",
+    "operationType": "Tipo de operación",
+    "paymentForm": "Forma de pago",
+    "paymentMethod": "Medio de pago",
+    "dianData": "Datos DIAN",
+    "economicActivity": "Actividad económica",
+    "resolutionNumber": "Resolución No.",
+    "prefix": "Prefijo",
+    "range": "Rango",
+    "validity": "Vigencia",
+    "poweredBy": "Powered by martpos.app - Sistema POS y Facturación Electrónica",
+    "pageOneOfOne": "Página 1 de 1",
+    "standardOperation": "Estándar",
+    "cashPaymentForm": "Pago de contado",
+    "cashPaymentMethod": "Efectivo",
+    "noNumber": "Sin número"
+  }
+}

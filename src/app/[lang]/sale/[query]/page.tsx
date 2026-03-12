@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/typography";
 import Link from "next/link";
 import { PublicSaleResult } from "../_components/public-sale-result";
+import initTranslations from "@/i18n";
 
 interface PageProps {
   params: Promise<{ lang: string; query: string }>;
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PublicSaleByQueryPage({ params }: PageProps) {
   const { lang, query } = await params;
+  const { t } = await initTranslations(lang, ["app-sale"]);
   const decodedQuery = decodeURIComponent(query ?? "").trim();
   const supabase = await createServer();
 
@@ -31,7 +33,7 @@ export default async function PublicSaleByQueryPage({ params }: PageProps) {
           <Card className="border-red-500/30 bg-red-500/5">
             <CardHeader>
               <CardTitle className="text-base text-red-700">
-                No se pudo consultar la venta
+                {t("result.errorTitle")}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-red-700">
@@ -41,10 +43,10 @@ export default async function PublicSaleByQueryPage({ params }: PageProps) {
         ) : !found ? (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">No encontrado</CardTitle>
+              <CardTitle className="text-base">{t("result.notFoundTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              No existe una venta/factura para el valor consultado.
+              {t("result.notFoundDescription")}
             </CardContent>
           </Card>
         ) : (
@@ -55,7 +57,7 @@ export default async function PublicSaleByQueryPage({ params }: PageProps) {
       <footer className="mt-auto pt-4 text-center">
         <Text asChild variant="caption" className="inline-block">
           <span>
-            Powered by{" "}
+            {t("common.poweredBy")}{" "}
             <Link
               href={`/${lang}`}
               className="cursor-pointer underline-offset-2 hover:underline"

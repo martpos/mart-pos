@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "title": "Planos mensais",
+    "description": "Comece sem compromisso. Ative um teste grátis de 30 dias sem cartão e pague mês a mês enquanto escala sua loja com Mart POS.",
+    "actions": {
+      "compare": "Comparar planos",
+      "yearly": "Ver planos anuais"
+    }
+  },
+  "context": {
+    "title": "Para quem é o plano mensal?",
+    "description": "O modelo mensal é pensado para negócios que valorizam flexibilidade e querem crescer sem compromissos de longo prazo.",
+    "list": [
+      "Lojas novas ou em fase de validação",
+      "Negócios que preferem flexibilidade",
+      "Minimercados e lojas de bairro",
+      "Supermercados pequenos em crescimento"
+    ]
+  }
+}

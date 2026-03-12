@@ -1,0 +1,67 @@
+{
+  "actions": {
+    "createProduct": "Créer un produit",
+    "createCustomer": "Créer un client",
+    "newEmployee": "Nouvel employé",
+    "goToSell": "Aller vendre",
+    "cancel": "Annuler",
+    "clearSearch": "Effacer la recherche"
+  },
+  "limits": {
+    "productsReached": "Limite de produits atteinte ({{used}} sur {{limit}}).",
+    "customersReached": "Limite de clients atteinte ({{used}} sur {{limit}}).",
+    "employeesReached": "Limite d'employés atteinte ({{used}} sur {{limit}}).",
+    "registersReached": "Limite de caisses atteinte ({{used}} sur {{limit}})."
+  },
+  "search": {
+    "customers": "Rechercher par nom, téléphone, e-mail ou document",
+    "salesHistory": "Rechercher par n° de vente, facture, référence, CUFE, client, e-mail ou caissier...",
+    "electronicInvoicing": "Rechercher par numéro de vente, numéro de facture, CUFE, client, caissier ou erreur..."
+  },
+  "stock": {
+    "placeholder": "Type de mouvement",
+    "all": "Tous les mouvements",
+    "entry": "Entrée (+)",
+    "exit": "Sortie (-)",
+    "adjustment": "Ajustement"
+  },
+  "salesStatus": {
+    "placeholder": "Statut de vente",
+    "all": "Toutes les ventes",
+    "completed": "Terminées",
+    "returned": "Retours",
+    "canceled": "Annulées"
+  },
+  "electronicInvoicing": {
+    "status": "Statut",
+    "all": "Tous",
+    "draft": "Brouillon",
+    "submitted": "Envoyée",
+    "validated": "Validée",
+    "failed": "Échouée"
+  },
+  "cashRegisters": {
+    "actions": {
+      "create": "Créer une caisse",
+      "creating": "Création...",
+      "confirmCreate": "Créer"
+    },
+    "dialog": {
+      "title": "Créer une caisse"
+    },
+    "fields": {
+      "name": "Nom",
+      "namePlaceholder": "Caisse principale",
+      "pin": "PIN (4 chiffres)"
+    },
+    "errors": {
+      "noPermission": "Vous n'avez pas la permission de créer des caisses",
+      "nameRequired": "Le nom est requis",
+      "pinDigits": "Le PIN doit contenir 4 chiffres",
+      "create": "Impossible de créer la caisse"
+    },
+    "success": {
+      "created": "Caisse créée"
+    }
+  }
+}

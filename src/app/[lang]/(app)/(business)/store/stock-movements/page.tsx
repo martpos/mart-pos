@@ -30,8 +30,10 @@ import {
   IconHistoryOff,
   IconPlus,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function InventoryAdjustmentsPage() {
+  const { t } = useTranslation("app-store-stock-movements");
   const [page, setPage] = useState(1);
   const [mounted, setMounted] = useState(false);
 
@@ -62,11 +64,18 @@ export default function InventoryAdjustmentsPage() {
     );
   }
 
+  const getTypeLabel = (value: string) => {
+    if (value === "in") return t("types.in");
+    if (value === "out") return t("types.out");
+    if (value === "adjust" || value === "addition") return t("types.adjust");
+    return value;
+  };
+
   if (isError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] text-destructive">
         <IconHistoryOff className="size-12 mb-2 opacity-20" />
-        <p>Error al cargar el historial de stock.</p>
+        <p>{t("errors.loadHistory")}</p>
       </div>
     );
   }
@@ -97,17 +106,17 @@ export default function InventoryAdjustmentsPage() {
             </EmptyMedia>
             <EmptyTitle>
               {isSearching
-                ? "Sin coincidencias"
+                ? t("empty.noMatches")
                 : isFiltered
-                  ? `Sin movimientos tipo "${type}"`
-                  : "No hay actividad"}
+                  ? t("empty.noTypeMovements", { type: getTypeLabel(type) })
+                  : t("empty.noActivity")}
             </EmptyTitle>
             <EmptyDescription>
               {isSearching
-                ? `No encontramos movimientos que coincidan con "${search}".`
+                ? t("empty.searchDescription", { query: search })
                 : isFiltered
-                  ? `No se registraron movimientos de tipo ${type} en este periodo.`
-                  : "Esta tienda aún no tiene registros de entradas o salidas de inventario."}
+                  ? t("empty.filterDescription", { type: getTypeLabel(type) })
+                  : t("empty.noRecords")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -119,11 +128,11 @@ export default function InventoryAdjustmentsPage() {
                   setFilter("search", "");
                 }}
               >
-                Limpiar filtros
+                {t("actions.clearFilters")}
               </Button>
             ) : (
               <Button variant="outline" className="gap-2">
-                <IconPlus className="size-4" /> Registrar primer ajuste
+                <IconPlus className="size-4" /> {t("actions.registerFirst")}
               </Button>
             )}
           </EmptyContent>
@@ -143,8 +152,9 @@ export default function InventoryAdjustmentsPage() {
         items={movements}
         identifier={(item) => item.id}
         mainInfo={{
-          title: (item) => `Movimiento de Inventario`,
-          subtitle: (item) => `Producto ID: ${item.product_id.slice(0, 8)}...`,
+          title: () => t("list.main.title"),
+          subtitle: (item) =>
+            t("list.main.productId", { id: item.product_id.slice(0, 8) }),
           mobileSubtitle: (item) => item.reason,
           showImageContainer: false,
           fallbackIcon: (
@@ -153,7 +163,7 @@ export default function InventoryAdjustmentsPage() {
         }}
         columns={[
           {
-            label: "Cantidad",
+            label: t("list.columns.quantity"),
             render: (item) => (
               <div
                 className={cn(
@@ -168,15 +178,15 @@ export default function InventoryAdjustmentsPage() {
             ),
           },
           {
-            label: "Tipo",
+            label: t("list.columns.type"),
             render: (item) => (
               <span className="text-sm text-muted-foreground capitalize">
-                {item.type}
+                {getTypeLabel(item.type)}
               </span>
             ),
           },
           {
-            label: "Fecha",
+            label: t("list.columns.date"),
             render: (item) => new Date(item.created_at).toLocaleDateString(),
           },
         ]}
@@ -184,26 +194,26 @@ export default function InventoryAdjustmentsPage() {
           {
             items: [
               {
-                label: "Motivo del Ajuste",
-                render: (item) => item.reason || "Sin motivo",
+                label: t("list.details.adjustReason"),
+                render: (item) => item.reason || t("list.details.noReason"),
               },
               {
-                label: "Referencia",
+                label: t("list.details.reference"),
                 render: (item) =>
                   item.ref_table
                     ? `${item.ref_table} (${item.ref_id?.slice(0, 8)})`
-                    : "N/A",
+                    : t("list.details.na"),
               },
             ],
           },
           {
             items: [
               {
-                label: "Registrado por",
+                label: t("list.details.registeredBy"),
                 render: (item) => item.created_by.slice(0, 8),
               },
               {
-                label: "Fecha y Hora",
+                label: t("list.details.dateTime"),
                 render: (item) => new Date(item.created_at).toLocaleString(),
               },
             ],
@@ -231,7 +241,7 @@ export default function InventoryAdjustmentsPage() {
               ) : (
                 <IconTrendingDown className="size-3 mr-1" />
               )}
-              {item.type}
+              {getTypeLabel(item.type)}
             </Badge>
           );
         }}

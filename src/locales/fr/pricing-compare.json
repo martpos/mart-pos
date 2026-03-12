@@ -1,0 +1,27 @@
+{
+  "section": {
+    "title": "Tarifs",
+    "subtitle": "Comparaison des plans",
+    "description": "Comparez les fonctionnalités et les limites de chaque plan Mart POS pour choisir la meilleure option selon la taille et les besoins de votre entreprise."
+  },
+  "actions": {
+    "monthly": "Voir les plans mensuels",
+    "yearly": "Voir les plans annuels"
+  },
+  "table": {
+    "feature": "Fonctionnalité",
+    "rows": {
+      "max_stores": "Magasins",
+      "max_cash_registers": "Caisses",
+      "max_employees": "Employés",
+      "max_products": "Produits",
+      "max_sales_per_month": "Ventes par mois",
+      "employee_photo": "Photo des employés",
+      "product_image": "Image des produits",
+      "employee_cards": "Carte employé",
+      "watermark_free_receipts": "Reçus sans filigrane",
+      "support_level": "Niveau de support"
+    },
+    "unlimited": "Illimité"
+  }
+}

@@ -72,6 +72,7 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useTranslation } from "react-i18next";
 
 interface SaleDetailItem {
   id: string;
@@ -1173,6 +1174,7 @@ async function buildSaleDetailPdf(input: {
 }
 
 export default function PaymentsPage() {
+  const { t } = useTranslation("app-store-sales-history");
   const [page, setPage] = useState(1);
   const [saleDetailOpen, setSaleDetailOpen] = useState(false);
   const [saleDetail, setSaleDetail] = useState<SaleDetailPayload | null>(null);
@@ -1202,6 +1204,22 @@ export default function PaymentsPage() {
     limit: 20,
   });
 
+  const formatPaymentMethodLabel = (method?: string | null) => {
+    const normalized = String(method || "").toLowerCase();
+    if (normalized === "cash") return t("paymentMethods.cash");
+    if (normalized === "card") return t("paymentMethods.card");
+    if (normalized === "transfer") return t("paymentMethods.transfer");
+    return method || "-";
+  };
+
+  const formatStatusLabel = (status?: string | null) => {
+    const normalized = String(status || "").toLowerCase();
+    if (normalized === "completed") return t("status.completed");
+    if (normalized === "returned") return t("status.returned");
+    if (normalized === "canceled") return t("status.canceled");
+    return status || "-";
+  };
+
   if (!hasHydrated || !isReady) {
     return (
       <div className="p-4">
@@ -1216,11 +1234,11 @@ export default function PaymentsPage() {
     newStatus: "returned" | "canceled",
   ) => {
     if (newStatus === "returned" && !salesPermissions.refund) {
-      toast.error("No tienes permisos para reembolsar ventas");
+      toast.error(t("errors.noRefundPermission"));
       return;
     }
     if (newStatus === "canceled" && !salesPermissions.cancel) {
-      toast.error("No tienes permisos para anular ventas");
+      toast.error(t("errors.noCancelPermission"));
       return;
     }
 
@@ -1233,15 +1251,15 @@ export default function PaymentsPage() {
     });
 
     toast.promise(promise, {
-      loading: "Actualizando estado...",
-      success: "Venta actualizada correctamente",
-      error: (err) => `Error: ${err}`,
+      loading: t("toasts.updatingStatus"),
+      success: t("toasts.statusUpdated"),
+      error: (err) => `${t("errors.genericPrefix")}: ${err}`,
     });
   };
 
   const handleOpenSaleDetail = async (item: SaleListItem) => {
     if (!activeStore?.id || !currentEmployee?.id) {
-      toast.error("No hay contexto de tienda o empleado");
+      toast.error(t("errors.missingContext"));
       return;
     }
 
@@ -1262,13 +1280,13 @@ export default function PaymentsPage() {
       }
 
       if (!result.data?.found) {
-        toast.error("No se encontró el detalle de la venta");
+        toast.error(t("errors.saleDetailNotFound"));
         return;
       }
 
       setSaleDetail(result.data as SaleDetailPayload);
     } catch {
-      toast.error("No se pudo cargar el detalle de la venta");
+      toast.error(t("errors.loadSaleDetailFailed"));
     } finally {
       setLoadingSaleDetail(false);
     }
@@ -1308,7 +1326,7 @@ export default function PaymentsPage() {
     return (
       <div className="p-4">
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-          Tu rol no tiene permisos para ver historial de ventas.
+          {t("permissions.viewHistoryDenied")}
         </div>
       </div>
     );
@@ -1338,17 +1356,17 @@ export default function PaymentsPage() {
             </EmptyMedia>
             <EmptyTitle>
               {isSearching
-                ? "Sin coincidencias"
+                ? t("empty.noMatches")
                 : isFiltered
-                  ? `Sin ventas con estado "${status}"`
-                  : "No hay ventas"}
+                  ? t("empty.noSalesForStatus", { status })
+                  : t("empty.noSales")}
             </EmptyTitle>
             <EmptyDescription>
               {isSearching
-                ? `No encontramos ventas que coincidan con "${search}".`
+                ? t("empty.searchDescription", { query: search })
                 : isFiltered
-                  ? `No se registraron ventas con estado ${status} en este periodo.`
-                  : "Esta tienda aún no tiene ventas registradas."}
+                  ? t("empty.filterDescription", { status })
+                  : t("empty.noSalesDescription")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -1360,7 +1378,7 @@ export default function PaymentsPage() {
                   setFilter("search", "");
                 }}
               >
-                Limpiar filtros
+                {t("actions.clearFilters")}
               </Button>
             )}
           </EmptyContent>
@@ -1382,9 +1400,10 @@ export default function PaymentsPage() {
           identifier={(item) => item.sale_id}
           mainInfo={{
             title: (item) => `${item.sale_number ?? item.sale_id.slice(0, 8)}`,
-            subtitle: (item) => `$${item.total.toLocaleString() || "Cajero"}`,
+            subtitle: (item) =>
+              `$${item.total.toLocaleString() || t("columns.cashier")}`,
             mobileSubtitle: (item) =>
-              `Total: $${item.total.toLocaleString("es-CO")}`,
+              `${t("labels.totalPrefix")}: $${item.total.toLocaleString("es-CO")}`,
             showImageContainer: false,
             fallbackIcon: (
               <IconUserCircle className="size-5 text-muted-foreground" />
@@ -1392,40 +1411,40 @@ export default function PaymentsPage() {
           }}
           actions={[
             {
-              label: () => "Copiar ID Venta",
+              label: () => t("actions.copySaleId"),
               icon: () => <IconCopy className="size-4" />,
               onClick: async (item) => {
                 try {
                   const saleNumber = item.sale_number ?? item.sale_id;
                   await navigator.clipboard.writeText(String(saleNumber));
-                  toast.success("Número copiado");
+                  toast.success(t("toasts.saleNumberCopied"));
                 } catch {
-                  toast.error("No se pudo copiar el número");
+                  toast.error(t("errors.copySaleNumberFailed"));
                 }
               },
             },
             {
-              label: () => "Copiar CUFE",
+              label: () => t("actions.copyCufe"),
               icon: () => <IconCopy className="size-4" />,
               onClick: async (item) => {
                 if (!item.cufe) return;
                 try {
                   await navigator.clipboard.writeText(String(item.cufe));
-                  toast.success("CUFE copiado");
+                  toast.success(t("toasts.cufeCopied"));
                 } catch {
-                  toast.error("No se pudo copiar el CUFE");
+                  toast.error(t("errors.copyCufeFailed"));
                 }
               },
               hidden: (item) => !item.has_electronic_invoice || !item.cufe,
             },
             {
-              label: () => "Descargar PDF",
+              label: () => t("actions.downloadPdf"),
               icon: () => <IconFileTypePdf className="size-4" />,
               onClick: async (item) => {
                 try {
                   const invoice = await getInvoiceBySale(item.sale_id);
                   if (!invoice?.invoice_number) {
-                    toast.error("Factura electrónica sin número para descarga");
+                    toast.error(t("errors.invoiceMissingNumber"));
                     return;
                   }
                   const [invoiceDetailResult, fiscalProfileResult] =
@@ -1453,21 +1472,21 @@ export default function PaymentsPage() {
                     fallbackCompanyAddress:
                       fiscalProfileResult.data?.address || null,
                   });
-                  toast.success("PDF generado con plantilla Mart POS");
+                  toast.success(t("toasts.pdfGeneratedWithTemplate"));
                 } catch (error: any) {
-                  toast.error(error?.message || "No se pudo descargar el PDF");
+                  toast.error(error?.message || t("errors.downloadPdfFailed"));
                 }
               },
               hidden: (item) => !item.has_electronic_invoice,
             },
             {
-              label: () => "Descargar XML",
+              label: () => t("actions.downloadXml"),
               icon: () => <IconFileDescription className="size-4" />,
               onClick: async (item) => {
                 try {
                   const invoice = await getInvoiceBySale(item.sale_id);
                   if (!invoice?.invoice_number) {
-                    toast.error("Factura electrónica sin número para descarga");
+                    toast.error(t("errors.invoiceMissingNumber"));
                     return;
                   }
                   const file = await downloadElectronicInvoiceFromFactusAction({
@@ -1481,15 +1500,15 @@ export default function PaymentsPage() {
                     file.fileName || `factura-${invoice.invoice_number}.xml`,
                     file.mimeType || "application/xml",
                   );
-                  toast.success("XML descargado");
+                  toast.success(t("toasts.xmlDownloaded"));
                 } catch (error: any) {
-                  toast.error(error?.message || "No se pudo descargar el XML");
+                  toast.error(error?.message || t("errors.downloadXmlFailed"));
                 }
               },
               hidden: (item) => !item.has_electronic_invoice,
             },
             {
-              label: () => "Enviar Factura Por Correo",
+              label: () => t("actions.sendInvoiceByEmail"),
               icon: () => <IconMail className="size-4" />,
               onClick: async (item) => {
                 if (!item.customer_email) return;
@@ -1498,33 +1517,33 @@ export default function PaymentsPage() {
               hidden: (item) => !item.customer_email,
             },
             {
-              label: () => "Ver En DIAN",
+              label: () => t("actions.viewInDian"),
               icon: () => <IconExternalLink className="size-4" />,
               onClick: async (item) => {
                 try {
                   const invoice = await getInvoiceBySale(item.sale_id);
                   const cufe = invoice?.cufe || item.cufe;
                   if (!cufe) {
-                    toast.error("Factura electrónica sin CUFE");
+                    toast.error(t("errors.invoiceMissingCufe"));
                     return;
                   }
                   const dianUrl = buildDianDocumentUrl(cufe, invoice?.environment);
                   window.open(dianUrl, "_blank", "noopener,noreferrer");
                 } catch (error: any) {
-                  toast.error(error?.message || "No se pudo abrir DIAN");
+                  toast.error(error?.message || t("errors.openDianFailed"));
                 }
               },
               hidden: (item) => !item.has_electronic_invoice || !item.cufe,
             },
             {
-              label: () => "Ver Venta Completa",
+              label: () => t("actions.viewFullSale"),
               icon: () => <IconReceipt className="size-4" />,
               onClick: async (item) => {
                 await handleOpenSaleDetail(item);
               },
             },
             {
-              label: () => "Ver Factura Online",
+              label: () => t("actions.viewInvoiceOnline"),
               icon: () => <IconExternalLink className="size-4" />,
               onClick: (item) => {
                 if (!item.sale_number) return;
@@ -1534,7 +1553,7 @@ export default function PaymentsPage() {
               hidden: (item) => !item.sale_number,
             },
             {
-              label: () => "Descargar Resumen",
+              label: () => t("actions.downloadSummary"),
               icon: () => <IconFileTypePdf className="size-4" />,
               onClick: async (item) => {
                 try {
@@ -1542,14 +1561,14 @@ export default function PaymentsPage() {
                     sale: item,
                     storeName: activeStore?.name || "Mart POS",
                   });
-                  toast.success("PDF generado");
+                  toast.success(t("toasts.summaryPdfGenerated"));
                 } catch {
-                  toast.error("No se pudo generar el PDF");
+                  toast.error(t("errors.generatePdfFailed"));
                 }
               },
             },
             {
-              label: () => "Reembolsar Venta",
+              label: () => t("actions.refundSale"),
               icon: () => <IconRotateClockwise className="size-4" />,
               onClick: (item) => {
                 setPendingAction({
@@ -1562,7 +1581,7 @@ export default function PaymentsPage() {
                 !salesPermissions.refund || item.status !== "completed",
             },
             {
-              label: () => "Anular Venta",
+              label: () => t("actions.cancelSale"),
               icon: () => <IconX className="size-4" />,
               onClick: (item) => {
                 setPendingAction({
@@ -1578,13 +1597,15 @@ export default function PaymentsPage() {
           ]}
           columns={[
             {
-              label: "Cliente",
-              render: (item) => item.customer_name || "Ninguno",
+              label: t("columns.customer"),
+              render: (item) => item.customer_name || t("labels.none"),
             },
             {
-              label: "Método",
+              label: t("columns.method"),
               render: (item) => (
-                <span className="capitalize">{item.payment_method}</span>
+                <span className="capitalize">
+                  {formatPaymentMethodLabel(item.payment_method)}
+                </span>
               ),
             },
           ]}
@@ -1592,15 +1613,15 @@ export default function PaymentsPage() {
             {
               items: [
                 {
-                  label: "Subtotal",
+                  label: t("columns.subtotal"),
                   render: (item) => `$${item.subtotal.toLocaleString("es-CO")}`,
                 },
                 {
-                  label: "Impuestos",
+                  label: t("columns.taxes"),
                   render: (item) => `$${item.tax.toLocaleString("es-CO")}`,
                 },
                 {
-                  label: "Descuento",
+                  label: t("columns.discount"),
                   render: (item) => (
                     <span className={item.discount > 0 ? "text-red-500" : ""}>
                       -${item.discount.toLocaleString("es-CO")}
@@ -1608,7 +1629,7 @@ export default function PaymentsPage() {
                   ),
                 },
                 {
-                  label: "Pago",
+                  label: t("columns.payment"),
                   render: (item) =>
                     `$${(item.payment_amount ?? item.total).toLocaleString("es-CO")}`,
                 },
@@ -1616,20 +1637,20 @@ export default function PaymentsPage() {
             },
             {
               items: [
-                { label: "Caja", render: (item) => item.cash_register_name },
+                { label: t("columns.register"), render: (item) => item.cash_register_name },
                 {
-                  label: "Cajero",
+                  label: t("columns.cashier"),
                   render: (item) => item.employee_name || "-",
                 },
                 {
-                  label: "Cambio",
+                  label: t("columns.change"),
                   render: (item) =>
                     item.change_amount !== null
                       ? `$${item.change_amount.toLocaleString("es-CO")}`
                       : "-",
                 },
                 {
-                  label: "Fecha",
+                  label: t("columns.date"),
                   render: (item) =>
                     new Date(item.sale_date || item.created_at).toLocaleString(
                       [],
@@ -1644,23 +1665,23 @@ export default function PaymentsPage() {
             {
               items: [
                 {
-                  label: "Factura electrónica",
-                  render: (item) => (item.has_electronic_invoice ? "Sí" : "No"),
+                  label: t("columns.electronicInvoice"),
+                  render: (item) => (item.has_electronic_invoice ? t("labels.yes") : t("labels.no")),
                 },
                 {
-                  label: "CUFE",
+                  label: t("columns.cufe"),
                   render: (item) => item.cufe || "-",
                   hidden: (item) => !item.has_electronic_invoice || !item.cufe,
                 },
                 {
-                  label: "Estado DIAN",
+                  label: t("columns.dianStatus"),
                   render: (item) => item.electronic_invoice_status || "-",
                   hidden: (item) =>
                     !item.has_electronic_invoice ||
                     !item.electronic_invoice_status,
                 },
                 {
-                  label: "Notas",
+                  label: t("columns.notes"),
                   render: (item) => item.notes || "-",
                 },
               ],
@@ -1668,9 +1689,9 @@ export default function PaymentsPage() {
           ]}
           statusBadge={(item) => {
             const statusMap: Record<string, { label: string; variant: any }> = {
-              completed: { label: "Completado", variant: "default" },
-              returned: { label: "Devuelto", variant: "secondary" },
-              canceled: { label: "Anulado", variant: "destructive" },
+              completed: { label: t("status.completed"), variant: "default" },
+              returned: { label: t("status.returned"), variant: "secondary" },
+              canceled: { label: t("status.canceled"), variant: "destructive" },
             };
             const config = statusMap[item.status] || {
               label: item.status,
@@ -1705,10 +1726,12 @@ export default function PaymentsPage() {
         >
           <SheetHeader>
             <SheetTitle>
-              Detalle de venta #{saleDetail?.sale?.sale_number ?? "-"}
+              {t("sheet.saleDetailTitle", {
+                saleNumber: saleDetail?.sale?.sale_number ?? "-",
+              })}
             </SheetTitle>
             <SheetDescription>
-              Resumen completo de la venta, productos y estado fiscal.
+              {t("sheet.saleDetailDescription")}
             </SheetDescription>
           </SheetHeader>
 
@@ -1716,16 +1739,16 @@ export default function PaymentsPage() {
             {!saleDetail ? (
               <div className="text-sm text-muted-foreground">
                 {loadingSaleDetail
-                  ? "Cargando detalle de venta..."
-                  : "No hay detalle disponible."}
+                  ? t("sheet.loadingSaleDetail")
+                  : t("sheet.noDetail")}
               </div>
             ) : (
               <>
                 {saleDetail.has_electronic_invoice && (
                   <div className="space-y-1 text-sm">
-                    <Text>Factura electrónica</Text>
+                    <Text>{t("sheet.electronicInvoiceTitle")}</Text>
                     <Text>
-                      <span className="text-muted-foreground">Estado: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.status")}: </span>
                       {loadingSaleDetail ? (
                         <Skeleton className="inline-flex h-4 w-20 align-middle" />
                       ) : (
@@ -1733,7 +1756,7 @@ export default function PaymentsPage() {
                       )}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Consecutivo: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.sequence")}: </span>
                       {loadingSaleDetail ? (
                         <Skeleton className="inline-flex h-4 w-28 align-middle" />
                       ) : (
@@ -1741,7 +1764,7 @@ export default function PaymentsPage() {
                       )}
                     </Text>
                     <Text className="break-all">
-                      <span className="text-muted-foreground">CUFE: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.cufe")}: </span>
                       {loadingSaleDetail ? (
                         <Skeleton className="inline-flex h-4 w-56 align-middle" />
                       ) : (
@@ -1753,39 +1776,39 @@ export default function PaymentsPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2 pt-1">
                   <div className="space-y-1 text-sm">
-                    <Text>Datos de venta</Text>
+                    <Text>{t("sheet.saleDataTitle")}</Text>
                     <Text>
-                      <span className="text-muted-foreground">Número de venta: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.saleNumber")}: </span>
                       #{saleDetail.sale.sale_number ?? "-"}
                     </Text>
                     <Text className="capitalize">
-                      <span className="text-muted-foreground">Método pago: </span>
-                      {saleDetail.sale.payment_method || "-"}
+                      <span className="text-muted-foreground">{t("sheet.labels.paymentMethod")}: </span>
+                      {formatPaymentMethodLabel(saleDetail.sale.payment_method)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Fecha: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.date")}: </span>
                       {new Date(
                         saleDetail.sale.sale_date || saleDetail.sale.created_at,
                       ).toLocaleString("es-CO")}
                     </Text>
                     <Text className="capitalize">
-                      <span className="text-muted-foreground">Estado: </span>
-                      {saleDetail.sale.status || "-"}
+                      <span className="text-muted-foreground">{t("sheet.labels.saleStatus")}: </span>
+                      {formatStatusLabel(saleDetail.sale.status)}
                     </Text>
                   </div>
 
                   <div className="space-y-1 text-sm">
-                    <Text>Datos de atención</Text>
+                    <Text>{t("sheet.serviceDataTitle")}</Text>
                     <Text>
-                      <span className="text-muted-foreground">Cliente: </span>
-                      {saleDetail.sale.customer_name || "Ninguno"}
+                      <span className="text-muted-foreground">{t("sheet.labels.customer")}: </span>
+                      {saleDetail.sale.customer_name || t("labels.none")}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Cajero: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.cashier")}: </span>
                       {saleDetail.sale.employee_name || "-"}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Caja: </span>
+                      <span className="text-muted-foreground">{t("sheet.labels.register")}: </span>
                       {saleDetail.sale.cash_register_name || "-"}
                     </Text>
                   </div>
@@ -1793,7 +1816,7 @@ export default function PaymentsPage() {
 
                 <div className="space-y-2">
                   <SectionTitle className="font-medium">
-                    Productos ({saleDetail.items.length})
+                    {t("sheet.productsTitle", { count: saleDetail.items.length })}
                   </SectionTitle>
                   {loadingSaleDetail && saleDetail.items.length === 0 ? (
                     <div className="space-y-2">
@@ -1822,18 +1845,18 @@ export default function PaymentsPage() {
                     </div>
                   ) : saleDetail.items.length === 0 ? (
                     <div className="py-2 text-sm text-muted-foreground">
-                      Sin productos.
+                      {t("sheet.noProducts")}
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[760px] text-sm">
                         <thead>
                           <tr className="border-b text-muted-foreground font-normal">
-                            <th className="py-2 text-left">Producto</th>
-                            <th className="py-2 text-right">Cant.</th>
-                            <th className="py-2 text-right">Unit.</th>
-                            <th className="py-2 text-right">Desc.</th>
-                            <th className="py-2 text-right">Total</th>
+                            <th className="py-2 text-left">{t("sheet.table.product")}</th>
+                            <th className="py-2 text-right">{t("sheet.table.quantity")}</th>
+                            <th className="py-2 text-right">{t("sheet.table.unit")}</th>
+                            <th className="py-2 text-right">{t("sheet.table.discount")}</th>
+                            <th className="py-2 text-right">{t("sheet.table.total")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1863,27 +1886,27 @@ export default function PaymentsPage() {
                 <div className="flex">
                   <div className="ml-auto w-full max-w-xs space-y-1 text-sm text-right">
                     <Text>
-                      <span className="text-muted-foreground">Subtotal: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.subtotal")}: </span>
                       {formatMoney(saleDetail.sale.subtotal)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Impuestos: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.taxes")}: </span>
                       {formatMoney(saleDetail.sale.tax_total)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Descuento: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.discount")}: </span>
                       {formatMoney(saleDetail.sale.discount_total)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Recibido: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.received")}: </span>
                       {formatMoney(saleDetail.sale.money_received ?? 0)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">Cambio: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.change")}: </span>
                       {formatMoney(saleDetail.sale.change_amount ?? 0)}
                     </Text>
                     <Text className="text-base font-semibold">
-                      <span className="text-muted-foreground">Total: </span>
+                      <span className="text-muted-foreground">{t("sheet.summary.total")}: </span>
                       {formatMoney(saleDetail.sale.grand_total)}
                     </Text>
                   </div>
@@ -1901,7 +1924,7 @@ export default function PaymentsPage() {
                 setSaleDetail(null);
               }}
             >
-              Cerrar
+              {t("actions.close")}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -1917,18 +1940,18 @@ export default function PaymentsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {pendingAction?.action === "returned"
-                ? "Confirmar reembolso"
-                : "Confirmar anulación"}
+                ? t("dialogs.statusChange.refundTitle")
+                : t("dialogs.statusChange.cancelTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pendingAction?.action === "returned"
-                ? "¿Deseas reembolsar esta venta?"
-                : "¿Deseas anular esta venta?"}
+                ? t("dialogs.statusChange.refundDescription")
+                : t("dialogs.statusChange.cancelDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setPendingAction(null)}>
-              Cancelar
+              {t("actions.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={async () => {
@@ -1942,7 +1965,7 @@ export default function PaymentsPage() {
                 refetch();
               }}
             >
-              Confirmar
+              {t("actions.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1955,9 +1978,9 @@ export default function PaymentsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Enviar factura por correo</AlertDialogTitle>
+            <AlertDialogTitle>{t("dialogs.email.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Deseas enviar esta factura a{" "}
+              {t("dialogs.email.description")}{" "}
               <span className="font-medium">
                 {maskEmail(pendingEmailSale?.customer_email)}
               </span>
@@ -1966,7 +1989,7 @@ export default function PaymentsPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setPendingEmailSale(null)}>
-              Cancelar
+              {t("actions.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={async () => {
@@ -1976,7 +1999,7 @@ export default function PaymentsPage() {
                     pendingEmailSale.cufe || pendingEmailSale.sale_number || "",
                   );
                   if (!documentId) {
-                    toast.error("No hay identificador de factura para compartir");
+                    toast.error(t("errors.missingInvoiceIdentifier"));
                     return;
                   }
                   await sendInvoiceByEmailAction({
@@ -1989,7 +2012,7 @@ export default function PaymentsPage() {
                     totalAmount: pendingEmailSale.total,
                     issuedAt:
                       pendingEmailSale.sale_date || pendingEmailSale.created_at,
-                    paymentMethod: formatSalePaymentMethod(
+                    paymentMethod: formatPaymentMethodLabel(
                       pendingEmailSale.payment_method,
                     ),
                     subtotal: pendingEmailSale.subtotal,
@@ -1999,14 +2022,14 @@ export default function PaymentsPage() {
                     employeeName: pendingEmailSale.employee_name,
                     cashRegisterName: pendingEmailSale.cash_register_name,
                   });
-                  toast.success("Factura enviada por correo");
+                  toast.success(t("toasts.invoiceSentByEmail"));
                   setPendingEmailSale(null);
                 } catch (error: any) {
-                  toast.error(error?.message || "No se pudo enviar el correo");
+                  toast.error(error?.message || t("errors.sendEmailFailed"));
                 }
               }}
             >
-              Enviar correo
+              {t("actions.sendEmail")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

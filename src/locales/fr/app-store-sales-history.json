@@ -1,0 +1,141 @@
+{
+  "paymentMethods": {
+    "cash": "Especes",
+    "card": "Carte",
+    "transfer": "Virement"
+  },
+  "permissions": {
+    "viewHistoryDenied": "Votre role n'a pas la permission de voir l'historique des ventes."
+  },
+  "errors": {
+    "genericPrefix": "Erreur",
+    "noRefundPermission": "Vous n'avez pas la permission de rembourser des ventes",
+    "noCancelPermission": "Vous n'avez pas la permission d'annuler des ventes",
+    "missingContext": "Contexte magasin ou employe manquant",
+    "saleDetailNotFound": "Le detail de la vente est introuvable",
+    "loadSaleDetailFailed": "Impossible de charger le detail de la vente",
+    "copySaleNumberFailed": "Impossible de copier le numero de vente",
+    "copyCufeFailed": "Impossible de copier le CUFE",
+    "invoiceMissingNumber": "La facture electronique n'a pas de numero pour le telechargement",
+    "downloadPdfFailed": "Impossible de telecharger le PDF",
+    "downloadXmlFailed": "Impossible de telecharger le XML",
+    "invoiceMissingCufe": "La facture electronique n'a pas de CUFE",
+    "openDianFailed": "Impossible d'ouvrir la DIAN",
+    "generatePdfFailed": "Impossible de generer le PDF",
+    "missingInvoiceIdentifier": "Aucun identifiant de facture disponible pour le partage",
+    "sendEmailFailed": "Impossible d'envoyer l'e-mail"
+  },
+  "toasts": {
+    "updatingStatus": "Mise a jour du statut...",
+    "statusUpdated": "Vente mise a jour avec succes",
+    "saleNumberCopied": "Numero de vente copie",
+    "cufeCopied": "CUFE copie",
+    "pdfGeneratedWithTemplate": "PDF genere avec le modele Mart POS",
+    "xmlDownloaded": "XML telecharge",
+    "summaryPdfGenerated": "PDF genere",
+    "invoiceSentByEmail": "Facture envoyee par e-mail"
+  },
+  "empty": {
+    "noMatches": "Aucun resultat",
+    "noSalesForStatus": "Aucune vente avec le statut \"{{status}}\"",
+    "noSales": "Aucune vente",
+    "searchDescription": "Nous n'avons pas trouve de ventes correspondant a \"{{query}}\".",
+    "filterDescription": "Aucune vente n'a ete enregistree avec le statut {{status}} sur cette periode.",
+    "noSalesDescription": "Ce magasin n'a pas encore de ventes enregistrees."
+  },
+  "labels": {
+    "totalPrefix": "Total",
+    "yes": "Oui",
+    "no": "Non",
+    "none": "Aucun"
+  },
+  "actions": {
+    "clearFilters": "Effacer les filtres",
+    "copySaleId": "Copier l'ID de vente",
+    "copyCufe": "Copier le CUFE",
+    "downloadPdf": "Telecharger le PDF",
+    "downloadXml": "Telecharger le XML",
+    "sendInvoiceByEmail": "Envoyer la facture par e-mail",
+    "viewInDian": "Voir dans la DIAN",
+    "viewFullSale": "Voir la vente complete",
+    "viewInvoiceOnline": "Voir la facture en ligne",
+    "downloadSummary": "Telecharger le resume",
+    "refundSale": "Rembourser la vente",
+    "cancelSale": "Annuler la vente",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "sendEmail": "Envoyer l'e-mail"
+  },
+  "columns": {
+    "customer": "Client",
+    "method": "Methode",
+    "subtotal": "Sous-total",
+    "taxes": "Taxes",
+    "discount": "Remise",
+    "payment": "Paiement",
+    "register": "Caisse",
+    "cashier": "Caissier",
+    "change": "Monnaie",
+    "date": "Date",
+    "electronicInvoice": "Facture electronique",
+    "cufe": "CUFE",
+    "dianStatus": "Statut DIAN",
+    "notes": "Notes"
+  },
+  "status": {
+    "completed": "Terminee",
+    "returned": "Retournee",
+    "canceled": "Annulee"
+  },
+  "sheet": {
+    "saleDetailTitle": "Detail de vente #{{saleNumber}}",
+    "saleDetailDescription": "Resume complet de la vente, des produits et du statut fiscal.",
+    "loadingSaleDetail": "Chargement du detail de vente...",
+    "noDetail": "Aucun detail disponible.",
+    "electronicInvoiceTitle": "Facture electronique",
+    "saleDataTitle": "Donnees de vente",
+    "serviceDataTitle": "Données de service",
+    "productsTitle": "Produits ({{count}})",
+    "noProducts": "Aucun produit.",
+    "labels": {
+      "status": "Statut",
+      "sequence": "Consecutif",
+      "cufe": "CUFE",
+      "saleNumber": "Numero de vente",
+      "paymentMethod": "Methode de paiement",
+      "date": "Date",
+      "saleStatus": "Statut",
+      "customer": "Client",
+      "cashier": "Caissier",
+      "register": "Caisse"
+    },
+    "table": {
+      "product": "Produit",
+      "quantity": "Qte",
+      "unit": "Unit.",
+      "discount": "Rem.",
+      "total": "Total"
+    },
+    "summary": {
+      "subtotal": "Sous-total",
+      "taxes": "Taxes",
+      "discount": "Remise",
+      "received": "Recu",
+      "change": "Monnaie",
+      "total": "Total"
+    }
+  },
+  "dialogs": {
+    "statusChange": {
+      "refundTitle": "Confirmer le remboursement",
+      "cancelTitle": "Confirmer l'annulation",
+      "refundDescription": "Voulez-vous rembourser cette vente ?",
+      "cancelDescription": "Voulez-vous annuler cette vente ?"
+    },
+    "email": {
+      "title": "Envoyer la facture par e-mail",
+      "description": "Voulez-vous envoyer cette facture a"
+    }
+  }
+}

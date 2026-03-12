@@ -1,0 +1,82 @@
+{
+  "landing": {
+    "title": "Mart POS | Système de caisse cloud pour magasins",
+    "description": "Gérez votre magasin avec Mart POS : un système de caisse moderne, contrôle des stocks en temps réel, ventes rapides et prise en charge de plusieurs magasins. Sans installation ni configuration technique.",
+    "ogTitle": "Mart POS - Système de caisse moderne pour magasins",
+    "ogDescription": "Contrôlez les ventes, les stocks, les employés et les magasins depuis n'importe quel appareil. Un POS simple, rapide et prêt à l'emploi.",
+    "twitterTitle": "Mart POS | POS moderne et facile à utiliser pour magasins",
+    "twitterDescription": "Vendez plus et gérez mieux avec un système de caisse cloud. Rapide, sécurisé et sans installation."
+  },
+  "login": {
+    "title": "Connexion | Mart POS",
+    "description": "Accédez à votre compte et gérez vos ventes, vos stocks et vos magasins depuis n'importe quel appareil. Mart POS est votre système POS cloud, rapide et facile à utiliser.",
+    "ogTitle": "Accédez à votre compte | Mart POS",
+    "ogDescription": "Connectez-vous pour gérer les ventes, les stocks, les employés et plus encore. Tout est centralisé dans un POS moderne et flexible.",
+    "twitterTitle": "Connexion | Mart POS",
+    "twitterDescription": "Accédez à votre tableau de bord et gérez votre activité avec Mart POS, le système POS cloud conçu pour grandir avec vous."
+  },
+  "signup": {
+    "title": "Créer un compte | Mart POS",
+    "description": "Créez votre compte et commencez à gérer les ventes, les stocks et les magasins avec Mart POS, le système POS cloud rapide et facile à utiliser.",
+    "ogTitle": "Créez votre compte | Mart POS",
+    "ogDescription": "Inscrivez-vous et gérez ventes, stocks, employés et plus encore depuis n'importe quel appareil grâce à un POS moderne et flexible.",
+    "twitterTitle": "Créer un compte | Mart POS",
+    "twitterDescription": "Créez votre compte et accédez au tableau de bord Mart POS, le système POS cloud conçu pour développer votre entreprise."
+  },
+  "reset_password": {
+    "title": "Réinitialiser le mot de passe | Mart POS",
+    "description": "Réinitialisez le mot de passe de votre compte et récupérez l'accès à votre entreprise sur Mart POS de manière rapide et sécurisée.",
+    "ogTitle": "Réinitialisez votre mot de passe | Mart POS",
+    "ogDescription": "Changez votre mot de passe et retrouvez l'accès à votre tableau de bord ventes, stocks et magasins dans un POS moderne et sécurisé.",
+    "twitterTitle": "Réinitialiser le mot de passe | Mart POS",
+    "twitterDescription": "Réinitialisez votre mot de passe et continuez à gérer votre entreprise avec Mart POS, le système POS cloud."
+  },
+  "update_password": {
+    "title": "Mettre à jour le mot de passe | Mart POS",
+    "description": "Mettez à jour le mot de passe de votre compte pour sécuriser vos informations et continuer à gérer votre activité sans interruption.",
+    "ogTitle": "Mettez à jour votre mot de passe | Mart POS",
+    "ogDescription": "Modifiez votre mot de passe en toute sécurité et continuez à gérer ventes, stocks et magasins avec un POS moderne et fiable.",
+    "twitterTitle": "Mettre à jour le mot de passe | Mart POS",
+    "twitterDescription": "Mettez à jour votre mot de passe et maintenez la sécurité de votre compte pendant que vous gérez votre activité avec Mart POS."
+  },
+  "mpcore": {
+    "title": "MPOS-Core - Connecteur local pour imprimantes USB",
+    "description": "MPOS-Core est l'application officielle qui permet à Mart POS d'imprimer des tickets et des factures via des imprimantes USB locales. Rapide, sécurisé et facile à utiliser.",
+    "ogTitle": "MPOS-Core - Impression locale pour Mart POS",
+    "ogDescription": "Connectez Mart POS à vos imprimantes USB et activez l'impression locale automatique avec MPOS-Core.",
+    "twitterTitle": "MPOS-Core - Connecteur d'impression pour Mart POS",
+    "twitterDescription": "Imprimez tickets et factures depuis Mart POS en quelques secondes avec MPOS-Core et vos imprimantes USB locales."
+  },
+  "pricing": {
+    "title": "Plans et tarifs | Mart POS",
+    "description": "Découvrez les plans et tarifs de Mart POS. Options mensuelles et annuelles pour magasins, minimarkets et supermarchés. Essai gratuit de 30 jours sans carte bancaire.",
+    "ogTitle": "Plans et tarifs Mart POS",
+    "ogDescription": "Choisissez le plan Mart POS qui correspond le mieux à votre activité. Plans mensuels et annuels avec essai gratuit de 30 jours.",
+    "twitterTitle": "Tarifs Mart POS",
+    "twitterDescription": "Tarification flexible Mart POS pour magasins et supermarchés. Essayez gratuitement pendant 30 jours, sans carte bancaire."
+  },
+  "pricing_yearly": {
+    "title": "Plans annuels | Mart POS",
+    "description": "Plans annuels Mart POS pour magasins, minimarkets et supermarchés. Économisez avec le paiement annuel et commencez avec un essai gratuit de 30 jours sans carte bancaire.",
+    "ogTitle": "Plans annuels Mart POS",
+    "ogDescription": "Économisez avec les plans annuels Mart POS. Accès complet au système avec essai gratuit de 30 jours et tarifs préférentiels.",
+    "twitterTitle": "Tarifs annuels Mart POS",
+    "twitterDescription": "Économisez en payant à l'année avec Mart POS. Plans annuels avec essai gratuit de 30 jours sans carte bancaire."
+  },
+  "pricing_monthly": {
+    "title": "Plans mensuels | Mart POS",
+    "description": "Plans mensuels Mart POS pour magasins, minimarkets et supermarchés. Payez mois par mois sans engagement et commencez avec un essai gratuit de 30 jours sans carte bancaire.",
+    "ogTitle": "Plans mensuels Mart POS",
+    "ogDescription": "Commencez sans engagement avec les plans mensuels Mart POS. Accès complet au système et essai gratuit de 30 jours.",
+    "twitterTitle": "Tarifs mensuels Mart POS",
+    "twitterDescription": "Plans mensuels Mart POS pour magasins et supermarchés. Essayez gratuitement pendant 30 jours, sans carte bancaire."
+  },
+  "pricing_compare": {
+    "title": "Comparaison des plans | Mart POS",
+    "description": "Comparez les plans Mart POS et choisissez le meilleur système POS pour votre magasin, minimarket ou supermarché. Analysez les fonctionnalités, limites et niveau de support.",
+    "ogTitle": "Comparaison des plans Mart POS",
+    "ogDescription": "Analysez les différences entre les plans Mart POS et choisissez l'option idéale selon la taille et les besoins de votre activité.",
+    "twitterTitle": "Comparer les plans Mart POS",
+    "twitterDescription": "Comparez les fonctionnalités et les limites des plans Mart POS et prenez la meilleure décision pour votre entreprise."
+  }
+}

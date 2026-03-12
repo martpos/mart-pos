@@ -3,17 +3,11 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
 import { useBillingSubscriptionQuery } from "@/hooks/use-billing-data";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
-import {
-  IconCalendarClock,
-  IconCheck,
-  IconClockHour4,
-  IconCreditCard,
-  IconX,
-} from "@tabler/icons-react";
-import { format, formatDistanceToNowStrict } from "date-fns";
+import { cn } from "@/lib/utils";
+import { IconCheck, IconClockHour4, IconCreditCard, IconX } from "@tabler/icons-react";
+import { format } from "date-fns";
 import { enUS, es } from "date-fns/locale";
 import type { Locale } from "date-fns";
 import { useEffect } from "react";
@@ -27,16 +21,13 @@ const statusBadge: Record<string, string> = {
   canceled: "bg-slate-500/10 text-slate-700 border-slate-500/30",
 };
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
-function formatDate(date: Date | null, locale: Locale) {
-  if (!date) return "N/A";
+function formatDate(date: Date | null, locale: Locale, notAvailable: string) {
+  if (!date) return notAvailable;
   return format(date, "dd MMM yyyy", { locale });
 }
 
 export function CurrentPlanCard() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation("app-subscriptions");
   const locale = i18n.language.startsWith("es") ? es : enUS;
 
   const employeeId = useUserBusinessStatus((state) => state.employee_id);
@@ -69,7 +60,7 @@ export function CurrentPlanCard() {
       <>
         <Card className="border-rose-300/50 bg-rose-50/60">
           <CardContent className="py-5 text-sm text-rose-700">
-            {error?.message || "No se pudo cargar la suscripción."}
+            {error?.message || t("currentPlan.errors.loadFailed")}
           </CardContent>
         </Card>
         <div className="py-4">
@@ -79,12 +70,24 @@ export function CurrentPlanCard() {
     );
   }
 
-  const planName = (data.tier.name || data.tier.code || "-").replaceAll("_", " ");
+  const notAvailable = t("currentPlan.common.notAvailable");
+  const tierCode = (data.tier.code || "").toLowerCase();
+  const planName =
+    tierCode === "starter"
+      ? t("plans.tierNames.starter")
+      : tierCode === "business"
+        ? t("plans.tierNames.business")
+        : tierCode === "enterprise"
+          ? t("plans.tierNames.enterprise")
+          : (data.tier.name || data.tier.code || "-").replaceAll("_", " ");
   const status = data.subscription.status || "-";
+  const billingInterval =
+    data.tier.billing_interval === "year"
+      ? t("plans.period.year")
+      : data.tier.billing_interval === "month"
+        ? t("plans.period.month")
+        : data.tier.billing_interval || notAvailable;
 
-  const trialStart = data.subscription.trial_start
-    ? new Date(data.subscription.trial_start)
-    : null;
   const trialEnd = data.subscription.trial_end
     ? new Date(data.subscription.trial_end)
     : null;
@@ -99,31 +102,13 @@ export function CurrentPlanCard() {
     : null;
 
   const isTrial =
-    status === "trialing" ||
-    (!!trialStart && !!trialEnd && trialEnd.getTime() > Date.now());
-
-  const trialProgress =
-    isTrial && trialStart && trialEnd
-      ? clamp(
-          ((Date.now() - trialStart.getTime()) /
-            (trialEnd.getTime() - trialStart.getTime())) *
-            100,
-          0,
-          100,
-        )
-      : 0;
-
-  const trialRemaining =
-    isTrial && trialEnd
-      ? formatDistanceToNowStrict(trialEnd, { addSuffix: true, locale })
-      : null;
+    status === "trialing" || (!!trialEnd && trialEnd.getTime() > Date.now());
 
   const isCancelScheduled = Boolean(
     data.subscription.cancel_at_period_end || cancelAt,
   );
 
   const nextRelevantDate = trialEnd || cancelAt || periodEnd || canceledAt || null;
-
   const badgeClass = statusBadge[status] || "bg-muted text-foreground border-border";
 
   return (
@@ -138,11 +123,11 @@ export function CurrentPlanCard() {
                   {planName}
                 </CardTitle>
                 <Badge variant="outline" className="capitalize">
-                  {data.tier.billing_interval || "N/A"}
+                  {billingInterval}
                 </Badge>
                 {isTrial && (
                   <Badge className="border border-amber-500/30 bg-amber-500/10 text-amber-700">
-                    Trial
+                    {t("currentPlan.common.trial")}
                   </Badge>
                 )}
               </div>
@@ -160,27 +145,35 @@ export function CurrentPlanCard() {
         <CardContent className="pt-0">
           <div className="grid gap-3">
             <div>
-              <p className="text-sm font-medium">Ciclo de facturación</p>
+              <p className="text-sm font-medium">
+                {t("currentPlan.billingCycle.title")}
+              </p>
               <div className="mt-3 space-y-2 text-sm">
                 {isTrial && trialEnd && (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">Fin del trial</span>
-                    <span className="font-medium">{formatDate(trialEnd, locale)}</span>
+                    <span className="text-muted-foreground">
+                      {t("currentPlan.billingCycle.trialEnd")}
+                    </span>
+                    <span className="font-medium">
+                      {formatDate(trialEnd, locale, notAvailable)}
+                    </span>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Renovación automática</span>
+                  <span className="text-muted-foreground">
+                    {t("currentPlan.billingCycle.autoRenewal")}
+                  </span>
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     {isCancelScheduled ? (
                       <>
                         <IconX className="h-4 w-4 text-rose-500" />
-                        Desactivada
+                        {t("currentPlan.billingCycle.disabled")}
                       </>
                     ) : (
                       <>
                         <IconCheck className="h-4 w-4 text-emerald-500" />
-                        Activa
+                        {t("currentPlan.billingCycle.active")}
                       </>
                     )}
                   </span>
@@ -188,25 +181,33 @@ export function CurrentPlanCard() {
 
                 {isCancelScheduled ? (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">Cancelación</span>
+                    <span className="text-muted-foreground">
+                      {t("currentPlan.billingCycle.cancellation")}
+                    </span>
                     <span className="font-medium">
                       {data.subscription.cancel_at_period_end && periodEnd
-                        ? formatDate(periodEnd, locale)
-                        : formatDate(cancelAt, locale)}
+                        ? formatDate(periodEnd, locale, notAvailable)
+                        : formatDate(cancelAt, locale, notAvailable)}
                     </span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">Próxima renovación</span>
-                    <span className="font-medium">{formatDate(periodEnd, locale)}</span>
+                    <span className="text-muted-foreground">
+                      {t("currentPlan.billingCycle.nextRenewal")}
+                    </span>
+                    <span className="font-medium">
+                      {formatDate(periodEnd, locale, notAvailable)}
+                    </span>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Fin estimado</span>
+                  <span className="text-muted-foreground">
+                    {t("currentPlan.billingCycle.estimatedEnd")}
+                  </span>
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     <IconClockHour4 className="h-4 w-4 text-muted-foreground" />
-                    {formatDate(nextRelevantDate, locale)}
+                    {formatDate(nextRelevantDate, locale, notAvailable)}
                   </span>
                 </div>
               </div>

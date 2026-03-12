@@ -1,0 +1,49 @@
+{
+  "page": {
+    "moreMetrics": "More metrics will be available here soon."
+  },
+  "chart": {
+    "config": {
+      "sold": "Sold"
+    },
+    "title": "Sales trend",
+    "description": "Total revenue by selected period.",
+    "empty": "No data for this period.",
+    "errors": {
+      "fetchTrendMetrics": "Error fetching trend metrics:"
+    },
+    "range": {
+      "placeholder": "Range",
+      "threeMonths": "3 months",
+      "thirtyDays": "30 days",
+      "sevenDays": "7 days",
+      "today": "Today",
+      "oneHour": "1 hour"
+    }
+  },
+  "summary": {
+    "na": "N/A",
+    "cards": {
+      "totalRevenue": "Total revenue",
+      "productsSold": "Products sold",
+      "bestSeller": "Best seller",
+      "totalProfit": "Total profit"
+    },
+    "errors": {
+      "loadMetrics": "Could not load metrics."
+    },
+    "codes": {
+      "SALES_UP": "Sales increased this month",
+      "SALES_DOWN": "Sales decreased this month",
+      "PRODUCTS_UP": "More products were sold",
+      "PRODUCTS_DOWN": "Fewer products were sold",
+      "BEST_SELLING_THIS_MONTH": "Best selling product this month",
+      "PROFIT_UP": "Profit increased this month",
+      "PROFIT_DOWN": "Profit decreased this month",
+      "MONTH_COMPARISON": "Compared to last month",
+      "HIGHEST_INVENTORY_TURNOVER": "Highest inventory turnover",
+      "PROFIT_MARGIN_COMPARISON": "Monthly profit comparison",
+      "NO_SALES": "No sales"
+    }
+  }
+}

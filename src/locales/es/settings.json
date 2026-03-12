@@ -62,7 +62,9 @@
     "options": {
       "es": "Español",
       "en": "Inglés",
-      "es-CO": "Español Colombia"
+      "es-CO": "Español Colombia",
+      "pt": "Portugués",
+      "fr": "Francés"
     },
     "messages": {
       "changed": "Idioma cambiado correctamente",

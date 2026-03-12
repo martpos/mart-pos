@@ -10,8 +10,10 @@ import {
 import POSNav from "@/components/pos/pos-nav";
 import { useStockFilters } from "@/hooks/pos/use-stock-movements";
 import POSHeader from "@/components/pos/pos-header";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavStock() {
+  const { t } = useTranslation("app-business-nav");
   const { type, setFilter } = useStockFilters();
 
   return (
@@ -19,7 +21,7 @@ export function HeaderNavStock() {
       <POSHeader
         buttons={[
           {
-            title: "Ir a Vender",
+            title: t("actions.goToSell"),
             icon: "IconShoppingCart",
             href: "/sell",
             isPrimary: true,
@@ -40,13 +42,15 @@ export function HeaderNavStock() {
                 onValueChange={(val) => setFilter("type", val as any)}
               >
                 <SelectTrigger className="h-10! w-full">
-                  <SelectValue placeholder="Movement Type" />
+                  <SelectValue placeholder={t("stock.placeholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Movements</SelectItem>
-                  <SelectItem value="in">Entry (+)</SelectItem>
-                  <SelectItem value="out">Exit (-)</SelectItem>
-                  <SelectItem value="adjust">Adjustment</SelectItem>
+                  <SelectItem value="all">{t("stock.all")}</SelectItem>
+                  <SelectItem value="in">{t("stock.entry")}</SelectItem>
+                  <SelectItem value="out">{t("stock.exit")}</SelectItem>
+                  <SelectItem value="adjust">
+                    {t("stock.adjustment")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             ),

@@ -1,0 +1,59 @@
+{
+  "comingSoon": {
+    "title": "Gestão de fornecedores",
+    "description": "Centralize e controle as informações dos seus fornecedores para otimizar compras, pagamentos e relações comerciais.",
+    "features": {
+      "management": {
+        "title": "Cadastro e gerenciação de fornecedores",
+        "description": "Perfil completo de contato, status e condições."
+      },
+      "history": {
+        "title": "Histórico de compras e pedidos",
+        "description": "Acompanhamento de pedidos por fornecedor e frequência."
+      },
+      "payments": {
+        "title": "Controle de pagamentos e saldos pendentes",
+        "description": "Visibilidade de contas a pagar e vencimentos."
+      }
+    }
+  },
+  "preview": {
+    "columns": {
+      "contact": "Contato",
+      "phone": "Telefone",
+      "category": "Categoria"
+    },
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo"
+    },
+    "details": {
+      "id": "ID",
+      "supplier": "Fornecedor",
+      "city": "Cidade",
+      "paymentTerm": "Condição",
+      "phone": "Telefone",
+      "email": "E-mail"
+    },
+    "paymentTerm": {
+      "cash": "À vista",
+      "days": "{{count}} dias"
+    },
+    "categories": {
+      "snacks": "Snacks",
+      "beverages": "Bebidas",
+      "packaging": "Embalagens",
+      "bakery": "Padaria",
+      "frozen": "Congelados",
+      "supplies": "Insumos"
+    },
+    "cities": {
+      "caracas": "Caracas, Venezuela",
+      "bogota": "Bogotá, Colômbia",
+      "miami": "Miami, Estados Unidos",
+      "mexicoCity": "Cidade do México, México",
+      "lima": "Lima, Peru",
+      "buenosAires": "Buenos Aires, Argentina"
+    }
+  }
+}

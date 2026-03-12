@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "title": "Plans mensuels",
+    "description": "Commencez sans engagement. Activez un essai gratuit de 30 jours sans carte bancaire et payez au mois pendant que votre magasin évolue avec Mart POS.",
+    "actions": {
+      "compare": "Comparer les plans",
+      "yearly": "Voir les plans annuels"
+    }
+  },
+  "context": {
+    "title": "À qui s'adresse le plan mensuel ?",
+    "description": "Le modèle mensuel est conçu pour les entreprises qui privilégient la flexibilité et veulent grandir sans engagement à long terme.",
+    "list": [
+      "Magasins nouveaux ou en phase de validation",
+      "Entreprises qui préfèrent la flexibilité",
+      "Minimarkets et commerces de quartier",
+      "Petits supermarchés en croissance"
+    ]
+  }
+}

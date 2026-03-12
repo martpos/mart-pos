@@ -34,6 +34,8 @@ export default async function Home({
     ES: "es",
     US: "en",
     CA: "en",
+    BR: "pt",
+    PT: "pt",
   };
 
   const recommendedLang = countryToLang[country ?? "US"];

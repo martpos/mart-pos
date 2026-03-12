@@ -1,0 +1,141 @@
+{
+  "paymentMethods": {
+    "cash": "Cash",
+    "card": "Card",
+    "transfer": "Transfer"
+  },
+  "permissions": {
+    "viewHistoryDenied": "Your role does not have permission to view sales history."
+  },
+  "errors": {
+    "genericPrefix": "Error",
+    "noRefundPermission": "You do not have permission to refund sales",
+    "noCancelPermission": "You do not have permission to cancel sales",
+    "missingContext": "Missing store or employee context",
+    "saleDetailNotFound": "Sale detail was not found",
+    "loadSaleDetailFailed": "Could not load sale detail",
+    "copySaleNumberFailed": "Could not copy sale number",
+    "copyCufeFailed": "Could not copy CUFE",
+    "invoiceMissingNumber": "Electronic invoice has no number for download",
+    "downloadPdfFailed": "Could not download PDF",
+    "downloadXmlFailed": "Could not download XML",
+    "invoiceMissingCufe": "Electronic invoice has no CUFE",
+    "openDianFailed": "Could not open DIAN",
+    "generatePdfFailed": "Could not generate PDF",
+    "missingInvoiceIdentifier": "No invoice identifier available to share",
+    "sendEmailFailed": "Could not send email"
+  },
+  "toasts": {
+    "updatingStatus": "Updating status...",
+    "statusUpdated": "Sale updated successfully",
+    "saleNumberCopied": "Sale number copied",
+    "cufeCopied": "CUFE copied",
+    "pdfGeneratedWithTemplate": "PDF generated with Mart POS template",
+    "xmlDownloaded": "XML downloaded",
+    "summaryPdfGenerated": "PDF generated",
+    "invoiceSentByEmail": "Invoice sent by email"
+  },
+  "empty": {
+    "noMatches": "No matches",
+    "noSalesForStatus": "No sales with status \"{{status}}\"",
+    "noSales": "No sales",
+    "searchDescription": "We could not find sales matching \"{{query}}\".",
+    "filterDescription": "No sales were recorded with status {{status}} in this period.",
+    "noSalesDescription": "This store has no recorded sales yet."
+  },
+  "labels": {
+    "totalPrefix": "Total",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None"
+  },
+  "actions": {
+    "clearFilters": "Clear filters",
+    "copySaleId": "Copy sale ID",
+    "copyCufe": "Copy CUFE",
+    "downloadPdf": "Download PDF",
+    "downloadXml": "Download XML",
+    "sendInvoiceByEmail": "Send invoice by email",
+    "viewInDian": "View in DIAN",
+    "viewFullSale": "View full sale",
+    "viewInvoiceOnline": "View invoice online",
+    "downloadSummary": "Download summary",
+    "refundSale": "Refund sale",
+    "cancelSale": "Cancel sale",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "sendEmail": "Send email"
+  },
+  "columns": {
+    "customer": "Customer",
+    "method": "Method",
+    "subtotal": "Subtotal",
+    "taxes": "Taxes",
+    "discount": "Discount",
+    "payment": "Payment",
+    "register": "Register",
+    "cashier": "Cashier",
+    "change": "Change",
+    "date": "Date",
+    "electronicInvoice": "Electronic invoice",
+    "cufe": "CUFE",
+    "dianStatus": "DIAN status",
+    "notes": "Notes"
+  },
+  "status": {
+    "completed": "Completed",
+    "returned": "Returned",
+    "canceled": "Canceled"
+  },
+  "sheet": {
+    "saleDetailTitle": "Sale detail #{{saleNumber}}",
+    "saleDetailDescription": "Full summary of the sale, products, and fiscal status.",
+    "loadingSaleDetail": "Loading sale detail...",
+    "noDetail": "No detail available.",
+    "electronicInvoiceTitle": "Electronic invoice",
+    "saleDataTitle": "Sale data",
+    "serviceDataTitle": "Service data",
+    "productsTitle": "Products ({{count}})",
+    "noProducts": "No products.",
+    "labels": {
+      "status": "Status",
+      "sequence": "Sequence",
+      "cufe": "CUFE",
+      "saleNumber": "Sale number",
+      "paymentMethod": "Payment method",
+      "date": "Date",
+      "saleStatus": "Status",
+      "customer": "Customer",
+      "cashier": "Cashier",
+      "register": "Register"
+    },
+    "table": {
+      "product": "Product",
+      "quantity": "Qty",
+      "unit": "Unit",
+      "discount": "Disc.",
+      "total": "Total"
+    },
+    "summary": {
+      "subtotal": "Subtotal",
+      "taxes": "Taxes",
+      "discount": "Discount",
+      "received": "Received",
+      "change": "Change",
+      "total": "Total"
+    }
+  },
+  "dialogs": {
+    "statusChange": {
+      "refundTitle": "Confirm refund",
+      "cancelTitle": "Confirm cancellation",
+      "refundDescription": "Do you want to refund this sale?",
+      "cancelDescription": "Do you want to cancel this sale?"
+    },
+    "email": {
+      "title": "Send invoice by email",
+      "description": "Do you want to send this invoice to"
+    }
+  }
+}

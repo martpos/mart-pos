@@ -21,8 +21,10 @@ import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
 } from "@/hooks/pos/use-electronic-invoicing-filters";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavElectronicInvoicing() {
+  const { t } = useTranslation("app-business-nav");
   const { status, search, setSearch, setStatus } =
     useElectronicInvoicingFilters();
 
@@ -31,7 +33,7 @@ export function HeaderNavElectronicInvoicing() {
       <POSHeader
         buttons={[
           {
-            title: "Go to sell",
+            title: t("actions.goToSell"),
             icon: "IconShoppingCart",
             href: "/sell",
             isPrimary: true,
@@ -53,14 +55,24 @@ export function HeaderNavElectronicInvoicing() {
                 }
               >
                 <SelectTrigger className="h-10! w-full">
-                  <SelectValue placeholder="Estado" />
+                  <SelectValue placeholder={t("electronicInvoicing.status")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="submitted">Submitted</SelectItem>
-                  <SelectItem value="validated">Validated</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="all">
+                    {t("electronicInvoicing.all")}
+                  </SelectItem>
+                  <SelectItem value="draft">
+                    {t("electronicInvoicing.draft")}
+                  </SelectItem>
+                  <SelectItem value="submitted">
+                    {t("electronicInvoicing.submitted")}
+                  </SelectItem>
+                  <SelectItem value="validated">
+                    {t("electronicInvoicing.validated")}
+                  </SelectItem>
+                  <SelectItem value="failed">
+                    {t("electronicInvoicing.failed")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             ),
@@ -78,7 +90,7 @@ export function HeaderNavElectronicInvoicing() {
                   </InputGroupText>
                 </InputGroupAddon>
                 <InputGroupInput
-                  placeholder="Buscar por número de venta, número de factura, CUFE, cliente, cajero o error..."
+                  placeholder={t("search.electronicInvoicing")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   className="text-base"
@@ -87,7 +99,7 @@ export function HeaderNavElectronicInvoicing() {
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       size="icon-sm"
-                      aria-label="Limpiar búsqueda"
+                      aria-label={t("actions.clearSearch")}
                       onClick={() => setSearch("")}
                     >
                       <IconX className="size-4" />

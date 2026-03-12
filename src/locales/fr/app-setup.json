@@ -1,0 +1,125 @@
+{
+  "guard": {
+    "loading": "Chargement..."
+  },
+  "hero": {
+    "title": "Configuration initiale",
+    "description": "Complétez les étapes suivantes pour laisser votre magasin prêt à fonctionner.",
+    "finalizingTitle": "Création de votre magasin",
+    "finalizingDescription": "Nous appliquons votre configuration. Cela prendra quelques secondes."
+  },
+  "common": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "steps": {
+    "meta": {
+      "mainData": {
+        "title": "Données principales",
+        "subtitle": "La base pour configurer votre magasin et votre compte owner"
+      },
+      "businessProfile": {
+        "title": "Profil de l'entreprise",
+        "subtitle": "Définissez votre activité et le type de magasin"
+      },
+      "pos": {
+        "title": "POS",
+        "subtitle": "Si vous venez d'un autre système, nous vous aidons à mieux démarrer"
+      }
+    }
+  },
+  "step1": {
+    "storeName": {
+      "label": "Nom de votre magasin",
+      "placeholder": "Nom du magasin"
+    },
+    "employeeName": {
+      "label": "Votre nom complet",
+      "placeholder": "Nom complet"
+    },
+    "city": {
+      "label": "Ville",
+      "autoDetectedHint": "Nous avons détecté votre ville automatiquement. Vous pouvez la changer.",
+      "selectOrSearch": "Sélectionnez ou recherchez une ville",
+      "searchPlaceholder": "Rechercher une ville...",
+      "clear": "Effacer la ville",
+      "noResults": "Aucune ville trouvée.",
+      "suggestions": "Suggestions",
+      "useCustom": "Utiliser : {{city}}"
+    }
+  },
+  "step2": {
+    "storeType": {
+      "label": "Type de magasin"
+    },
+    "employeeCount": {
+      "label": "Nombre d'employés",
+      "placeholder": "Sélectionnez une plage"
+    }
+  },
+  "step3": {
+    "usesOtherPos": {
+      "label": "Utilisez-vous actuellement un autre POS ?",
+      "description": "Cela nous aide à importer des données ou à suggérer une configuration plus rapide."
+    },
+    "previousPos": {
+      "label": "Quel POS utilisez-vous actuellement ?",
+      "placeholder": "Nom du système",
+      "description": "Écrivez le nom du système que vous utilisez aujourd'hui pour vous aider avec une migration plus rapide."
+    }
+  },
+  "storeTypes": {
+    "grocery": {
+      "label": "Magasins de quartier et minimarkets",
+      "description": "Opération agile pour les ventes quotidiennes et le contrôle du stock."
+    },
+    "small_supermarket": {
+      "label": "Petits supermarchés",
+      "description": "Gestion à fort volume avec contrôle par catégories."
+    },
+    "stationery": {
+      "label": "Papeteries",
+      "description": "Catalogue large avec rotation constante des produits."
+    },
+    "hardware": {
+      "label": "Quincaillerie",
+      "description": "Contrôle précis de l'inventaire par unité et type."
+    },
+    "pharmacy": {
+      "label": "Pharmacies",
+      "description": "Suivi clair de l'inventaire et des ventes sensibles."
+    },
+    "clothing": {
+      "label": "Magasins de vêtements et chaussures",
+      "description": "Organisez les variantes de produits et les ventes saisonnières."
+    }
+  },
+  "finalizing": {
+    "stages": {
+      "creatingStore": "Création de votre magasin",
+      "creatingRegister": "Création de votre caisse",
+      "validatingInfo": "Validation de vos informations",
+      "configuringPos": "Configuration de votre POS"
+    }
+  },
+  "actions": {
+    "back": "Retour",
+    "continue": "Continuer",
+    "creating": "Création...",
+    "finish": "Finaliser"
+  },
+  "toasts": {
+    "demoCompleted": {
+      "title": "Démo terminée",
+      "description": "Aucune donnée n'a été envoyée et aucun magasin n'a été créé (mode test)."
+    },
+    "storeReady": {
+      "title": "Votre magasin est prêt",
+      "description": "Nous préparons votre accès au POS."
+    },
+    "setupError": {
+      "title": "Impossible de terminer la configuration",
+      "description": "Veuillez réessayer."
+    }
+  }
+}

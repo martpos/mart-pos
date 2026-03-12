@@ -1,0 +1,67 @@
+{
+  "actions": {
+    "createProduct": "Create product",
+    "createCustomer": "Create customer",
+    "newEmployee": "New employee",
+    "goToSell": "Go to sell",
+    "cancel": "Cancel",
+    "clearSearch": "Clear search"
+  },
+  "limits": {
+    "productsReached": "Product limit reached ({{used}} of {{limit}}).",
+    "customersReached": "Customer limit reached ({{used}} of {{limit}}).",
+    "employeesReached": "Employee limit reached ({{used}} of {{limit}}).",
+    "registersReached": "Register limit reached ({{used}} of {{limit}})."
+  },
+  "search": {
+    "customers": "Search by name, phone, email, or document",
+    "salesHistory": "Search by sale #, invoice, reference, CUFE, customer, email, or cashier...",
+    "electronicInvoicing": "Search by sale number, invoice number, CUFE, customer, cashier, or error..."
+  },
+  "stock": {
+    "placeholder": "Movement type",
+    "all": "All movements",
+    "entry": "Entry (+)",
+    "exit": "Exit (-)",
+    "adjustment": "Adjustment"
+  },
+  "salesStatus": {
+    "placeholder": "Sale status",
+    "all": "All sales",
+    "completed": "Completed",
+    "returned": "Returns",
+    "canceled": "Canceled"
+  },
+  "electronicInvoicing": {
+    "status": "Status",
+    "all": "All",
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "validated": "Validated",
+    "failed": "Failed"
+  },
+  "cashRegisters": {
+    "actions": {
+      "create": "Create register",
+      "creating": "Creating...",
+      "confirmCreate": "Create"
+    },
+    "dialog": {
+      "title": "Create cash register"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Main register",
+      "pin": "PIN (4 digits)"
+    },
+    "errors": {
+      "noPermission": "You do not have permission to create registers",
+      "nameRequired": "Name is required",
+      "pinDigits": "PIN must have 4 digits",
+      "create": "Unable to create register"
+    },
+    "success": {
+      "created": "Cash register created"
+    }
+  }
+}

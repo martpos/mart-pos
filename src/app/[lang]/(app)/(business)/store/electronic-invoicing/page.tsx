@@ -60,6 +60,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 function statusBadgeClass(status: string) {
   if (status === "validated") return "bg-emerald-500/10 text-emerald-700";
@@ -325,6 +326,42 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   fallbackCompanyPhone?: string | null;
   fallbackCompanyEmail?: string | null;
   fallbackCompanyAddress?: string | null;
+  texts: {
+    invoiceTitle: string;
+    businessData: string;
+    customerData: string;
+    productsTitle: string;
+    tableProduct: string;
+    tableUnitValue: string;
+    tableQuantity: string;
+    tableDiscount: string;
+    tableVat: string;
+    tableItemValue: string;
+    tableCode: string;
+    observations: string;
+    noObservations: string;
+    grossValue: string;
+    taxableBase: string;
+    vat: string;
+    globalDiscount: string;
+    globalSurcharge: string;
+    totalInvoice: string;
+    operationType: string;
+    paymentForm: string;
+    paymentMethod: string;
+    dianData: string;
+    economicActivity: string;
+    resolutionNumber: string;
+    prefix: string;
+    range: string;
+    validity: string;
+    poweredBy: string;
+    pageOneOfOne: string;
+    standardOperation: string;
+    cashPaymentForm: string;
+    cashPaymentMethod: string;
+    noNumber: string;
+  };
 }) {
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([595.28, 841.89]); // A4
@@ -429,9 +466,12 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     input.factusPayload?.establishment ?? invoice?.establishment ?? {};
   const customer = input.factusPayload?.customer ?? invoice?.customer ?? {};
   const numberingRange = input.factusPayload?.numbering_range ?? {};
-  const operationType = invoice?.operation_type?.name ?? "Estándar";
-  const paymentForm = invoice?.payment_form?.name ?? "Pago de contado";
-  const paymentMethod = invoice?.payment_method?.name ?? "Efectivo";
+  const operationType =
+    invoice?.operation_type?.name ?? input.texts.standardOperation;
+  const paymentForm =
+    invoice?.payment_form?.name ?? input.texts.cashPaymentForm;
+  const paymentMethod =
+    invoice?.payment_method?.name ?? input.texts.cashPaymentMethod;
 
   const logoData = await loadMartPosLogoDataUrl();
   try {
@@ -475,10 +515,10 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     invoice?.number ??
     invoice?.invoice_number ??
     input.fallbackInvoiceNumber ??
-    "Sin número";
+    input.texts.noNumber;
   const cufe = invoice?.cufe ?? "-";
   const validatedAt = invoice?.validated ?? invoice?.validated_at ?? "-";
-  const observation = invoice?.observation ?? "Sin observaciones";
+  const observation = invoice?.observation ?? input.texts.noObservations;
   const companyName =
     input.fallbackCompanyName ??
     company?.graphic_representation_name ??
@@ -560,7 +600,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const headerGapTitle = 13;
   const headerBlockGap = 9;
   const headerBlockSize = TYPE.body;
-  const titleText = "FACTURA ELECTRONICA DE VENTA";
+  const titleText = input.texts.invoiceTitle;
 
   y -= 6;
   drawText(titleText, margin, y, TYPE.title, true);
@@ -572,8 +612,8 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const leftX = margin;
   const rightX = margin + blockWidth + blockGapX;
 
-  drawText("Datos del negocio", leftX, blocksTopY, TYPE.section, true);
-  drawText("Datos del cliente", rightX, blocksTopY, TYPE.section, true);
+  drawText(input.texts.businessData, leftX, blocksTopY, TYPE.section, true);
+  drawText(input.texts.customerData, rightX, blocksTopY, TYPE.section, true);
 
   const companyHeaderLines = [
     `Numero: ${invoiceNumber}`,
@@ -616,7 +656,13 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const totalProductsLabel = Number.isInteger(totalProductsByQuantity)
     ? String(totalProductsByQuantity)
     : totalProductsByQuantity.toFixed(2);
-  drawText(`Productos - ${totalProductsLabel}`, margin, y, TYPE.title, true);
+  drawText(
+    `${input.texts.productsTitle} - ${totalProductsLabel}`,
+    margin,
+    y,
+    TYPE.title,
+    true,
+  );
   y -= 28;
 
   const xIndex = margin;
@@ -644,12 +690,12 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   };
 
   drawText("#", xIndex, y, tableHeaderSize, true);
-  drawText("Producto", xProduct, y, tableHeaderSize, true);
-  drawTextRight("Val. Unit", xUnit, y, tableHeaderSize, true);
-  drawTextRight("Cant.", xQty, y, tableHeaderSize, true);
-  drawTextRight("Desc.", xDiscount, y, tableHeaderSize, true);
-  drawTextRight("IVA", xIva, y, tableHeaderSize, true);
-  drawTextRight("Val. Item", xItemTotal, y, tableHeaderSize, true);
+  drawText(input.texts.tableProduct, xProduct, y, tableHeaderSize, true);
+  drawTextRight(input.texts.tableUnitValue, xUnit, y, tableHeaderSize, true);
+  drawTextRight(input.texts.tableQuantity, xQty, y, tableHeaderSize, true);
+  drawTextRight(input.texts.tableDiscount, xDiscount, y, tableHeaderSize, true);
+  drawTextRight(input.texts.tableVat, xIva, y, tableHeaderSize, true);
+  drawTextRight(input.texts.tableItemValue, xItemTotal, y, tableHeaderSize, true);
   y -= 7;
   page.drawLine({
     start: { x: margin, y },
@@ -689,7 +735,14 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     drawTextRight(formatPriceWithSymbol(itemTotal), xItemTotal, y, TYPE.body);
 
     y -= 8;
-    drawText(`Cod: ${itemCode}`, xProduct, y, TYPE.small, false, mutedColor);
+    drawText(
+      `${input.texts.tableCode}: ${itemCode}`,
+      xProduct,
+      y,
+      TYPE.small,
+      false,
+      mutedColor,
+    );
     y -= 7;
     itemDesc.slice(1, 2).forEach((lineText: string) => {
       drawText(lineText, xProduct, y, TYPE.small, false, mutedColor);
@@ -713,7 +766,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   }
   y -= 8;
 
-  drawText("Observaciones", margin, y, TYPE.section, true);
+  drawText(input.texts.observations, margin, y, TYPE.section, true);
   y -= 7;
   drawText(
     clampText(String(observation), 90),
@@ -725,23 +778,36 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   );
   y -= 8;
 
-  drawRightPair("Valor Bruto", formatMoney(grossValue), TYPE.body);
-  drawRightPair("Base Imponible", formatMoney(taxableValue), TYPE.body);
-  drawRightPair("IVA", formatMoney(taxValue), TYPE.body);
-  drawRightPair("Descuento global(-)", formatMoney(discountValue), TYPE.body);
-  drawRightPair("Recargo global(+)", formatMoney(surchargeValue), TYPE.body);
-  drawRightPair("Total Factura", formatMoney(total), TYPE.totalHighlight, true);
+  drawRightPair(input.texts.grossValue, formatMoney(grossValue), TYPE.body);
+  drawRightPair(input.texts.taxableBase, formatMoney(taxableValue), TYPE.body);
+  drawRightPair(input.texts.vat, formatMoney(taxValue), TYPE.body);
+  drawRightPair(
+    input.texts.globalDiscount,
+    formatMoney(discountValue),
+    TYPE.body,
+  );
+  drawRightPair(
+    input.texts.globalSurcharge,
+    formatMoney(surchargeValue),
+    TYPE.body,
+  );
+  drawRightPair(
+    input.texts.totalInvoice,
+    formatMoney(total),
+    TYPE.totalHighlight,
+    true,
+  );
 
   y -= 6;
-  drawText("Tipo de operacion", margin, y, TYPE.section, true);
+  drawText(input.texts.operationType, margin, y, TYPE.section, true);
   y -= 8;
   drawText(String(operationType), margin, y, TYPE.body);
   y -= 9;
-  drawText("Forma de pago", margin, y, TYPE.section, true);
+  drawText(input.texts.paymentForm, margin, y, TYPE.section, true);
   y -= 8;
   drawText(String(paymentForm), margin, y, TYPE.body);
   y -= 9;
-  drawText("Medio de pago", margin, y, TYPE.section, true);
+  drawText(input.texts.paymentMethod, margin, y, TYPE.section, true);
   y -= 8;
   drawText(String(paymentMethod), margin, y, TYPE.body);
   const footerStartY = 92;
@@ -749,16 +815,16 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const footerTextSize = 6.6;
   const footerMaxWidth = pageWidth - margin * 2;
   let footerY = footerStartY;
-  drawText("Datos DIAN", margin, footerY, footerTextSize, false, mutedColor);
+  drawText(input.texts.dianData, margin, footerY, footerTextSize, false, mutedColor);
   footerY -= footerLineGap;
 
   const footerLines = [
     `CUFE: ${clampText(String(cufe), 120)}`,
-    `Actividad economica: ${company?.economic_activity ?? "-"}`,
-    `Resolucion No. ${numberingRange?.resolution_number ?? "-"}`,
-    `Prefijo: ${numberingRange?.prefix ?? "-"}`,
-    `Rango: ${numberingRange?.from ?? "-"} - ${numberingRange?.to ?? "-"}`,
-    `Vigencia: ${numberingRange?.start_date ?? "-"} a ${numberingRange?.end_date ?? "-"}`,
+    `${input.texts.economicActivity}: ${company?.economic_activity ?? "-"}`,
+    `${input.texts.resolutionNumber} ${numberingRange?.resolution_number ?? "-"}`,
+    `${input.texts.prefix}: ${numberingRange?.prefix ?? "-"}`,
+    `${input.texts.range}: ${numberingRange?.from ?? "-"} - ${numberingRange?.to ?? "-"}`,
+    `${input.texts.validity}: ${numberingRange?.start_date ?? "-"} a ${numberingRange?.end_date ?? "-"}`,
   ];
 
   footerLines.forEach((lineText) => {
@@ -770,8 +836,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   });
   footerY -= 14;
   {
-    const poweredByText =
-      "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+    const poweredByText = input.texts.poweredBy;
     const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
     drawText(
       poweredByText,
@@ -783,7 +848,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     );
   }
   drawText(
-    "Pagina 1 de 1",
+    input.texts.pageOneOfOne,
     pageWidth - margin - 56,
     24,
     TYPE.small,
@@ -805,12 +870,84 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 }
 
 export default function ElectronicInvoicingPage() {
+  const { t } = useTranslation("app-store-electronic-invoicing");
   const [page, setPage] = useState(1);
   const storeId = useStore((state) => state.activeStore?.id);
   const storesHydrated = useStore((state) => state._hasHydrated);
   const storesLoaded = useStore((state) => state.isLoaded);
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const locale = lang === "en" ? "en-US" : "es-CO";
+  const formatLocalDateTimeByLocale = (value?: string | null) => {
+    if (!value) return "-";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value);
+    return parsed.toLocaleString(locale);
+  };
+  const formatPaymentFormLabel = (value?: string | null) => {
+    const code = String(value ?? "").trim();
+    if (code === "1") return t("paymentForms.cash");
+    if (code === "2") return t("paymentForms.credit");
+    return code || "-";
+  };
+  const formatPaymentMethodLabel = (
+    methodCode?: string | null,
+    salePaymentMethod?: string | null,
+  ) => {
+    const normalizedSale = String(salePaymentMethod ?? "").toLowerCase();
+    if (normalizedSale === "cash") return t("paymentMethods.cash");
+    if (normalizedSale === "card") return t("paymentMethods.card");
+    const code = String(methodCode ?? "").trim();
+    if (code === "10") return t("paymentMethods.cash");
+    if (code === "48") return t("paymentMethods.card");
+    return code || "-";
+  };
+  const formatStatusLabel = (status?: string | null) => {
+    const normalized = String(status ?? "").toLowerCase();
+    if (normalized === "draft") return t("status.draft");
+    if (normalized === "submitted") return t("status.submitted");
+    if (normalized === "validated") return t("status.validated");
+    if (normalized === "failed") return t("status.failed");
+    if (normalized === "processing") return t("status.processing");
+    if (normalized === "pending") return t("status.pending");
+    return status || "-";
+  };
+  const pdfTexts = {
+    invoiceTitle: t("pdf.invoiceTitle"),
+    businessData: t("pdf.businessData"),
+    customerData: t("pdf.customerData"),
+    productsTitle: t("pdf.productsTitle"),
+    tableProduct: t("pdf.table.product"),
+    tableUnitValue: t("pdf.table.unitValue"),
+    tableQuantity: t("pdf.table.quantity"),
+    tableDiscount: t("pdf.table.discount"),
+    tableVat: t("pdf.table.vat"),
+    tableItemValue: t("pdf.table.itemValue"),
+    tableCode: t("pdf.table.code"),
+    observations: t("pdf.observations"),
+    noObservations: t("pdf.noObservations"),
+    grossValue: t("pdf.grossValue"),
+    taxableBase: t("pdf.taxableBase"),
+    vat: t("pdf.vat"),
+    globalDiscount: t("pdf.globalDiscount"),
+    globalSurcharge: t("pdf.globalSurcharge"),
+    totalInvoice: t("pdf.totalInvoice"),
+    operationType: t("pdf.operationType"),
+    paymentForm: t("pdf.paymentForm"),
+    paymentMethod: t("pdf.paymentMethod"),
+    dianData: t("pdf.dianData"),
+    economicActivity: t("pdf.economicActivity"),
+    resolutionNumber: t("pdf.resolutionNumber"),
+    prefix: t("pdf.prefix"),
+    range: t("pdf.range"),
+    validity: t("pdf.validity"),
+    poweredBy: t("pdf.poweredBy"),
+    pageOneOfOne: t("pdf.pageOneOfOne"),
+    standardOperation: t("pdf.standardOperation"),
+    cashPaymentForm: t("pdf.cashPaymentForm"),
+    cashPaymentMethod: t("pdf.cashPaymentMethod"),
+    noNumber: t("pdf.noNumber"),
+  };
   const { status, search, setSearch, setStatus } =
     useElectronicInvoicingFilters();
   const queryClient = useQueryClient();
@@ -860,13 +997,13 @@ export default function ElectronicInvoicingPage() {
       return retryElectronicInvoiceAction({ storeId, invoiceId });
     },
     onSuccess: () => {
-      toast.success("Factura enviada a DIAN para validación");
+      toast.success(t("toasts.retrySuccess"));
       queryClient.invalidateQueries({
         queryKey: ["electronic-invoices", storeId],
       });
     },
     onError: (error: any) => {
-      toast.error(error?.message || "No se pudo reintentar");
+      toast.error(error?.message || t("toasts.retryError"));
     },
   });
 
@@ -881,7 +1018,7 @@ export default function ElectronicInvoicingPage() {
       });
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Factura eliminada en Factus");
+      toast.success(result.message || t("toasts.deleteSuccess"));
       queryClient.invalidateQueries({
         queryKey: ["electronic-invoices", storeId],
       });
@@ -893,11 +1030,11 @@ export default function ElectronicInvoicingPage() {
         message.toLowerCase().includes("not found")
       ) {
         toast.error(
-          "La factura no existe en Factus para eliminar. Probablemente no fue enviada aún.",
+          t("toasts.deleteNotFoundInFactus"),
         );
         return;
       }
-      toast.error(message || "No se pudo eliminar la factura");
+      toast.error(message || t("toasts.deleteError"));
     },
   });
 
@@ -917,10 +1054,10 @@ export default function ElectronicInvoicingPage() {
     },
     onSuccess: (file) => {
       downloadBase64File(file.base64Content, file.fileName, file.mimeType);
-      toast.success("Descarga iniciada");
+      toast.success(t("toasts.downloadStarted"));
     },
     onError: (error: any) => {
-      toast.error(error?.message || "No se pudo descargar el documento");
+      toast.error(error?.message || t("toasts.downloadError"));
     },
   });
 
@@ -954,11 +1091,12 @@ export default function ElectronicInvoicingPage() {
         fallbackCompanyPhone: fiscalProfile?.phone || null,
         fallbackCompanyEmail: fiscalProfile?.email || null,
         fallbackCompanyAddress: fiscalProfile?.address || null,
+        texts: pdfTexts,
       });
-      toast.success("PDF generado con plantilla Mart POS");
+      toast.success(t("toasts.pdfGenerated"));
     },
     onError: (error: any) => {
-      toast.error(error?.message || "No se pudo generar el PDF");
+      toast.error(error?.message || t("toasts.pdfGenerationError"));
     },
   });
   const sendEmailMutation = useMutation({
@@ -976,7 +1114,7 @@ export default function ElectronicInvoicingPage() {
         invoiceNumber: item.invoice_number,
         totalAmount: item.total_amount ?? item.sale_total,
         issuedAt: item.issue_date || item.created_at,
-        paymentMethod: formatPaymentMethod(
+        paymentMethod: formatPaymentMethodLabel(
           item.payment_method_code,
           item.sale_payment_method,
         ),
@@ -990,11 +1128,11 @@ export default function ElectronicInvoicingPage() {
       });
     },
     onSuccess: () => {
-      toast.success("Factura enviada por correo");
+      toast.success(t("toasts.emailSent"));
       setInvoiceToEmail(null);
     },
     onError: (error: any) => {
-      toast.error(error?.message || "No se pudo enviar el correo");
+      toast.error(error?.message || t("toasts.emailError"));
     },
   });
 
@@ -1013,7 +1151,7 @@ export default function ElectronicInvoicingPage() {
   if (!storeId) {
     return (
       <div className="p-4 text-sm text-muted-foreground">
-        Selecciona una tienda para ver facturas electrónicas.
+        {t("messages.selectStore")}
       </div>
     );
   }
@@ -1034,15 +1172,16 @@ export default function ElectronicInvoicingPage() {
             <EmptyMedia>
               <IconReceipt className="size-12 text-muted-foreground/50" />
             </EmptyMedia>
-            <EmptyTitle>No tienes un perfil de empresa configurado</EmptyTitle>
+            <EmptyTitle>{t("empty.noFiscalProfile.title")}</EmptyTitle>
             <EmptyDescription>
-              Configura los datos fiscales de la empresa para habilitar la
-              facturación electrónica.
+              {t("empty.noFiscalProfile.description")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href={`/${lang}/store/settings`}>Ir a configurarlo</Link>
+              <Link href={`/${lang}/store/settings`}>
+                {t("empty.noFiscalProfile.goToSettings")}
+              </Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -1057,7 +1196,7 @@ export default function ElectronicInvoicingPage() {
           <GenericListSkeleton rows={6} columnsCount={4} />
         ) : query.isError ? (
           <div className="rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700">
-            No se pudo cargar el historial de facturas electrónicas.
+            {t("messages.loadHistoryError")}
           </div>
         ) : list.length === 0 ? (
           <Empty>
@@ -1073,17 +1212,21 @@ export default function ElectronicInvoicingPage() {
               </EmptyMedia>
               <EmptyTitle>
                 {search.trim()
-                  ? "Sin coincidencias"
+                  ? t("empty.noMatches")
                   : status !== "all"
-                    ? `Sin facturas "${status}"`
-                    : "No hay facturas electrónicas"}
+                    ? t("empty.noInvoicesForStatus", {
+                        status: formatStatusLabel(status),
+                      })
+                    : t("empty.noInvoices")}
               </EmptyTitle>
               <EmptyDescription>
                 {search.trim()
-                  ? `No encontramos facturas que coincidan con "${search}".`
+                  ? t("empty.searchDescription", { query: search })
                   : status !== "all"
-                    ? `No se registraron facturas con estado ${status} para este filtro.`
-                    : "Esta tienda aún no tiene facturas electrónicas registradas."}
+                    ? t("empty.filterDescription", {
+                        status: formatStatusLabel(status),
+                      })
+                    : t("empty.noInvoicesDescription")}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -1095,7 +1238,7 @@ export default function ElectronicInvoicingPage() {
                     setSearch("");
                   }}
                 >
-                  Limpiar filtros
+                  {t("actions.clearFilters")}
                 </Button>
               )}
             </EmptyContent>
@@ -1105,22 +1248,22 @@ export default function ElectronicInvoicingPage() {
             items={list}
             identifier={(item) => item.id}
             mainInfo={{
-              title: (item) => item.invoice_number || "Sin número",
-              subtitle: (item) => `CUFE: ${item.cufe || "-"}`,
+              title: (item) => item.invoice_number || t("list.noNumber"),
+              subtitle: (item) => t("list.cufePrefix", { cufe: item.cufe || "-" }),
               mobileSubtitle: (item) => item.customer_name || item.sale_id,
               showImageContainer: false,
             }}
             columns={[
               {
-                label: "Cliente",
+                label: t("list.columns.customer"),
                 render: (item) => item.customer_name || "-",
               },
               {
-                label: "Documento",
+                label: t("list.columns.document"),
                 render: (item) => item.customer_document || "-",
               },
               {
-                label: "Total",
+                label: t("list.columns.total"),
                 render: (item) =>
                   item.total_amount !== null && item.total_amount !== undefined
                     ? formatMoney(item.total_amount)
@@ -1131,18 +1274,18 @@ export default function ElectronicInvoicingPage() {
               <Badge
                 className={cn("capitalize", statusBadgeClass(item.status))}
               >
-                {item.status}
+                {formatStatusLabel(item.status)}
               </Badge>
             )}
             actions={[
               {
-                label: () => "Descargar PDF",
+                label: () => t("actions.downloadPdf"),
                 icon: () => <IconFileTypePdf className="size-4" />,
                 onClick: (item) => martPdfMutation.mutate(item),
                 hidden: (item) => !item.invoice_number,
               },
               {
-                label: () => "Descargar XML",
+                label: () => t("actions.downloadXml"),
                 icon: () => <IconFileDescription className="size-4" />,
                 onClick: (item) =>
                   downloadMutation.mutate({
@@ -1153,7 +1296,7 @@ export default function ElectronicInvoicingPage() {
                 hidden: (item) => !item.invoice_number,
               },
               {
-                label: () => "Ver en DIAN",
+                label: () => t("actions.viewInDian"),
                 icon: () => <IconReceipt className="size-4" />,
                 onClick: (item) => {
                   if (!item.cufe) return;
@@ -1166,7 +1309,7 @@ export default function ElectronicInvoicingPage() {
                 hidden: (item) => !item.cufe,
               },
               {
-                label: () => "Copiar Enlace DIAN",
+                label: () => t("actions.copyDianLink"),
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
                   if (!item.cufe) return;
@@ -1176,29 +1319,29 @@ export default function ElectronicInvoicingPage() {
                       item.environment,
                     );
                     await navigator.clipboard.writeText(dianUrl);
-                    toast.success("Enlace DIAN copiado");
+                    toast.success(t("toasts.dianLinkCopied"));
                   } catch {
-                    toast.error("No se pudo copiar el enlace DIAN");
+                    toast.error(t("toasts.copyError"));
                   }
                 },
                 hidden: (item) => !item.cufe,
               },
               {
-                label: () => "Copiar CUFE",
+                label: () => t("actions.copyCufe"),
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
                   if (!item.cufe) return;
                   try {
                     await navigator.clipboard.writeText(item.cufe);
-                    toast.success("CUFE copiado");
+                    toast.success(t("toasts.cufeCopied"));
                   } catch {
-                    toast.error("No se pudo copiar el CUFE");
+                    toast.error(t("toasts.copyError"));
                   }
                 },
                 hidden: (item) => !item.cufe,
               },
               {
-                label: () => "Copiar ID Venta",
+                label: () => t("actions.copySaleId"),
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
                   if (
@@ -1210,16 +1353,16 @@ export default function ElectronicInvoicingPage() {
                     await navigator.clipboard.writeText(
                       String(item.sale_number),
                     );
-                    toast.success("Sale number copiado");
+                    toast.success(t("toasts.saleNumberCopied"));
                   } catch {
-                    toast.error("No se pudo copiar el sale number");
+                    toast.error(t("toasts.copyError"));
                   }
                 },
                 hidden: (item) =>
                   item.sale_number === null || item.sale_number === undefined,
               },
               {
-                label: () => "Enviar Factura Por Correo",
+                label: () => t("actions.sendByEmail"),
                 icon: () => <IconMail className="size-4" />,
                 onClick: (item) => {
                   if (!item.customer_email) return;
@@ -1228,7 +1371,7 @@ export default function ElectronicInvoicingPage() {
                 hidden: (item) => !item.customer_email,
               },
               {
-                label: () => "Ver Factura Online",
+                label: () => t("actions.viewOnline"),
                 icon: () => <IconExternalLink className="size-4" />,
                 onClick: (item) => {
                   if (!item.cufe) return;
@@ -1238,13 +1381,13 @@ export default function ElectronicInvoicingPage() {
                 hidden: (item) => !item.cufe,
               },
               {
-                label: () => "Enviar a DIAN",
+                label: () => t("actions.sendToDian"),
                 icon: () => <IconSend className="size-4" />,
                 onClick: (item) => retryMutation.mutate(item.id),
                 hidden: (item) => !canRetryInvoice(item.status),
               },
               {
-                label: () => "Eliminar No Validada",
+                label: () => t("actions.deleteUnvalidated"),
                 icon: () => <IconTrash className="size-4" />,
                 variant: "destructive",
                 onClick: (item) => setInvoiceToDelete(item),
@@ -1255,7 +1398,7 @@ export default function ElectronicInvoicingPage() {
               {
                 items: [
                   {
-                    label: "Consecutivo",
+                    label: t("details.consecutive"),
                     render: (item) => {
                       const consecutive =
                         item.invoice_number || item.reference_code || null;
@@ -1266,8 +1409,8 @@ export default function ElectronicInvoicingPage() {
                           onClick={() => {
                             navigator.clipboard
                               .writeText(String(consecutive))
-                              .then(() => toast.success("Consecutivo copiado"))
-                              .catch(() => toast.error("No se pudo copiar"));
+                              .then(() => toast.success(t("toasts.consecutiveCopied")))
+                              .catch(() => toast.error(t("toasts.copyError")));
                           }}
                           className="text-primary hover:underline underline-offset-2 cursor-pointer"
                         >
@@ -1277,7 +1420,7 @@ export default function ElectronicInvoicingPage() {
                     },
                   },
                   {
-                    label: "Venta",
+                    label: t("details.sale"),
                     render: (item) => {
                       if (
                         item.sale_number === null ||
@@ -1291,9 +1434,9 @@ export default function ElectronicInvoicingPage() {
                             navigator.clipboard
                               .writeText(String(item.sale_number))
                               .then(() =>
-                                toast.success("Número de venta copiado"),
+                                toast.success(t("toasts.saleNumberCopied")),
                               )
-                              .catch(() => toast.error("No se pudo copiar"));
+                              .catch(() => toast.error(t("toasts.copyError")));
                           }}
                           className="text-primary hover:underline underline-offset-2 cursor-pointer"
                         >
@@ -1303,7 +1446,7 @@ export default function ElectronicInvoicingPage() {
                     },
                   },
                   {
-                    label: "CUFE",
+                    label: t("details.cufe"),
                     render: (item) => {
                       if (!item.cufe) return "-";
                       return (
@@ -1312,8 +1455,8 @@ export default function ElectronicInvoicingPage() {
                           onClick={() => {
                             navigator.clipboard
                               .writeText(String(item.cufe))
-                              .then(() => toast.success("CUFE copiado"))
-                              .catch(() => toast.error("No se pudo copiar"));
+                              .then(() => toast.success(t("toasts.cufeCopied")))
+                              .catch(() => toast.error(t("toasts.copyError")));
                           }}
                           className="text-primary text-nowrap text-ellipsis overflow-hidden hover:underline underline-offset-2 cursor-pointer"
                         >
@@ -1325,7 +1468,7 @@ export default function ElectronicInvoicingPage() {
                     },
                   },
                   {
-                    label: "Estado DIAN",
+                    label: t("details.dianStatus"),
                     render: (item) => item.dian_status || "-",
                   },
                 ],
@@ -1333,21 +1476,21 @@ export default function ElectronicInvoicingPage() {
               {
                 items: [
                   {
-                    label: "Fecha emisión",
-                    render: (item) => formatLocalDateTime(item.issue_date),
+                    label: t("details.issueDate"),
+                    render: (item) => formatLocalDateTimeByLocale(item.issue_date),
                   },
                   {
-                    label: "Validada en",
-                    render: (item) => formatLocalDateTime(item.validated_at),
+                    label: t("details.validatedAt"),
+                    render: (item) => formatLocalDateTimeByLocale(item.validated_at),
                   },
                   {
-                    label: "Forma de pago",
-                    render: (item) => formatPaymentForm(item.payment_form),
+                    label: t("details.paymentForm"),
+                    render: (item) => formatPaymentFormLabel(item.payment_form),
                   },
                   {
-                    label: "Método de pago",
+                    label: t("details.paymentMethod"),
                     render: (item) =>
-                      formatPaymentMethod(
+                      formatPaymentMethodLabel(
                         item.payment_method_code,
                         item.sale_payment_method,
                       ),
@@ -1357,19 +1500,19 @@ export default function ElectronicInvoicingPage() {
               {
                 items: [
                   {
-                    label: "Cantidad de productos",
+                    label: t("details.totalItems"),
                     render: (item) => item.total_items_quantity ?? "-",
                   },
                   {
-                    label: "Notas crédito",
+                    label: t("details.creditNotes"),
                     render: (item) => item.credit_notes_count ?? 0,
                   },
                   {
-                    label: "Cajero/Vendedor",
+                    label: t("details.employee"),
                     render: (item) => item.sale_employee_name || "-",
                   },
                   {
-                    label: "Caja",
+                    label: t("details.register"),
                     render: (item) => item.cash_register_name || "-",
                   },
                 ],
@@ -1396,14 +1539,14 @@ export default function ElectronicInvoicingPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar factura no validada</AlertDialogTitle>
+            <AlertDialogTitle>{t("dialogs.delete.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción eliminará la factura en Factus. ¿Deseas continuar?
+              {t("dialogs.delete.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>
-              Cancelar
+              {t("actions.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
@@ -1412,7 +1555,7 @@ export default function ElectronicInvoicingPage() {
                 setInvoiceToDelete(null);
               }}
             >
-              Eliminar
+              {t("actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1425,9 +1568,9 @@ export default function ElectronicInvoicingPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Enviar factura por correo</AlertDialogTitle>
+            <AlertDialogTitle>{t("dialogs.email.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Deseas enviar esta factura a{" "}
+              {t("dialogs.email.descriptionPrefix")}{" "}
               <span className="font-medium">
                 {maskEmail(invoiceToEmail?.customer_email)}
               </span>
@@ -1436,7 +1579,7 @@ export default function ElectronicInvoicingPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setInvoiceToEmail(null)}>
-              Cancelar
+              {t("actions.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
@@ -1444,7 +1587,7 @@ export default function ElectronicInvoicingPage() {
                 sendEmailMutation.mutate(invoiceToEmail);
               }}
             >
-              Enviar correo
+              {t("actions.sendEmail")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

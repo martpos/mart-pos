@@ -10,8 +10,10 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNav() {
+  const { t } = useTranslation("app-business-nav");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
@@ -21,7 +23,10 @@ export function HeaderNav() {
     if (!productPermissions.create) return;
     if (productLimit.hasLimit && productLimit.reached) {
       toast.error(
-        `Límite de productos alcanzado (${productLimit.used} de ${productLimit.limit}).`,
+        t("limits.productsReached", {
+          used: productLimit.used,
+          limit: productLimit.limit,
+        }),
       );
       return;
     }
@@ -32,7 +37,7 @@ export function HeaderNav() {
     ...(productPermissions.create
       ? [
           {
-            title: "Crear Producto",
+            title: t("actions.createProduct"),
             icon: "IconPlus" as const,
             isPrimary: true,
             separatorBefore: true,
@@ -41,7 +46,7 @@ export function HeaderNav() {
         ]
       : []),
     {
-      title: "Ir a Vender",
+      title: t("actions.goToSell"),
       icon: "IconShoppingCart" as const,
       href: "/sell",
     },

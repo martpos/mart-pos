@@ -45,3 +45,42 @@ For PRs:
 - Never commit secrets; keep credentials in `.env.local`.
 - Update `.env.example` when adding required variables.
 - Validate external integrations (Supabase/Stripe) in both localized and POS flows before merge.
+
+## Translation Workflow Rules
+Follow these rules when continuing app translations:
+
+1. Use the correct i18n pattern by component type:
+- Server components/pages: `const { t } = await initTranslations(lang, ["namespace"])`
+- Client components: `const { t } = useTranslation("namespace")`
+
+2. Load namespaces at route layout level:
+- Add needed namespaces in the route `layout.tsx` using `RouteTranslationsProvider`.
+- Do not rely on ad-hoc loading inside random children when route-level loading is possible.
+
+3. Namespace convention:
+- Create route/domain namespaces (example: `app-store-suppliers`, `app-setup`, `app-employee`).
+- Keep keys structured and predictable: `actions.*`, `sections.*`, `toasts.*`, `empty.*`, `list.*`, etc.
+
+4. Locale files required for each new namespace:
+- `src/locales/es/<namespace>.json` (reference/base)
+- `src/locales/es-CO/<namespace>.json`
+- `src/locales/en/<namespace>.json`
+
+5. No hardcoded UI strings:
+- Replace visible text everywhere: titles, labels, tabs, placeholders, buttons, dialogs, toasts, empty states, loading messages, aria labels.
+- Include secondary generated UI text too (for example PDF labels, helper UI text, confirmation copy).
+
+6. Dynamic values and enums:
+- Use interpolation for dynamic strings: `t("key", { value })`.
+- Map statuses/roles/types through translation keys (example: `status.*`, `roles.*`) instead of inline literals.
+
+7. Safety/quality constraints:
+- Do not change business logic unless required to support translation wiring.
+- Do not revert unrelated user changes in dirty worktrees.
+- Avoid duplicate object keys or mixed old/new string props during refactors.
+
+8. Required validation before closing a translation task:
+- Ensure route `layout.tsx` includes all new namespaces.
+- Ensure all used keys exist in `es`, `es-CO`, and `en`.
+- Run `pnpm lint` and fix errors introduced by the change.
+- Run a targeted `rg` check in touched routes/components to detect remaining hardcoded strings.

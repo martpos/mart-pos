@@ -17,8 +17,10 @@ import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavCustomers() {
+  const { t } = useTranslation("app-business-nav");
   const [openCreate, setOpenCreate] = useState(false);
   const queryClient = useQueryClient();
   const searchValue = useCustomerSearchStore((state) => state.search);
@@ -32,7 +34,7 @@ export function HeaderNavCustomers() {
     () => (
       <InputGroup>
         <InputGroupInput
-          placeholder="Buscar por nombre, teléfono, email o documento"
+          placeholder={t("search.customers")}
           value={searchValue}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -41,7 +43,7 @@ export function HeaderNavCustomers() {
         </InputGroupAddon>
       </InputGroup>
     ),
-    [searchValue, setSearch],
+    [searchValue, setSearch, t],
   );
 
   const canCreate = Boolean(
@@ -52,14 +54,17 @@ export function HeaderNavCustomers() {
     ...(canCreate
       ? [
           {
-            title: "Crear cliente",
+            title: t("actions.createCustomer"),
             icon: "IconUserPlus" as const,
             isPrimary: true,
             separatorBefore: true,
             onClick: () => {
               if (customerLimit.hasLimit && customerLimit.reached) {
                 toast.error(
-                  `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+                  t("limits.customersReached", {
+                    used: customerLimit.used,
+                    limit: customerLimit.limit,
+                  }),
                 );
                 return;
               }
@@ -69,7 +74,7 @@ export function HeaderNavCustomers() {
         ]
       : []),
     {
-      title: "Ir a vender",
+      title: t("actions.goToSell"),
       icon: "IconShoppingCart" as const,
       href: "/sell",
     },

@@ -10,12 +10,14 @@ import {
 import { IconSearch } from "@tabler/icons-react";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface SaleSearchFormProps {
   initialValue?: string;
 }
 
 export function SaleSearchForm({ initialValue = "" }: SaleSearchFormProps) {
+  const { t } = useTranslation("app-sale");
   const router = useRouter();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
@@ -39,7 +41,7 @@ export function SaleSearchForm({ initialValue = "" }: SaleSearchFormProps) {
         <InputGroupInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Número de venta o CUFE"
+          placeholder={t("search.inputPlaceholder")}
           className="h-10"
         />
         <InputGroupAddon align="inline-end">
@@ -49,7 +51,7 @@ export function SaleSearchForm({ initialValue = "" }: SaleSearchFormProps) {
             size="sm"
             className="h-8 cursor-pointer"
           >
-            Buscar
+            {t("actions.search")}
           </Button>
         </InputGroupAddon>
       </InputGroup>

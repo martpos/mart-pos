@@ -1,0 +1,172 @@
+{
+  "actions": {
+    "activate": "Activate",
+    "addStock": "Add stock",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "deactivate": "Deactivate",
+    "discard": "Discard",
+    "edit": "Edit",
+    "processing": "Processing...",
+    "removeStock": "Remove stock",
+    "retry": "Retry",
+    "saveChanges": "Save changes",
+    "saveProduct": "Save product",
+    "saving": "Saving..."
+  },
+  "search": {
+    "placeholder": "Search by name, SKU or code..."
+  },
+  "filters": {
+    "status": {
+      "placeholder": "Status",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "toggleStatus": {
+    "titleDeactivate": "Deactivate product?",
+    "titleActivate": "Activate product?",
+    "descriptionDeactivatePrefix": "Product",
+    "descriptionDeactivateSuffix": "will no longer be shown at point of sale.",
+    "descriptionActivatePrefix": "Product",
+    "descriptionActivateSuffix": "will be shown again at point of sale.",
+    "confirmDeactivate": "Yes, deactivate",
+    "confirmActivate": "Yes, activate"
+  },
+  "sync": {
+    "failedTitle": "Sync failed",
+    "networkError": "Network error",
+    "pendingCount": "{{count}} pending"
+  },
+  "list": {
+    "actionsLabel": "Options",
+    "noCode": "No code",
+    "permissions": {
+      "viewDenied": "Your role does not have permission to view products."
+    },
+    "empty": {
+      "noMatches": "No matches",
+      "noProductsForStatus": "No {{status}} products",
+      "noProducts": "No products",
+      "searchDescription": "We did not find anything for \"{{query}}\".",
+      "filterDescription": "No products were found with status \"{{status}}\".",
+      "noProductsInStore": "There are no products in this store yet.",
+      "createFirst": "Create first product"
+    },
+    "columns": {
+      "price": "Price",
+      "stock": "Stock"
+    },
+    "status": {
+      "syncing": "Syncing...",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "details": {
+      "sku": "SKU",
+      "category": "Category",
+      "noCategory": "No category",
+      "cost": "Cost",
+      "finalPriceWithTax": "Final price (+Tax)",
+      "updated": "Updated"
+    }
+  },
+  "stockIn": {
+    "title": "Add stock",
+    "description": "Increase inventory for:",
+    "errors": {
+      "expirationRequired": "Expiration date is required for this product"
+    },
+    "fields": {
+      "quantity": "Quantity",
+      "unitCost": "Unit cost",
+      "expirationDate": "Expiration date"
+    },
+    "presets": {
+      "today": "Today",
+      "nextMonth": "Next month",
+      "threeMonths": "3 months",
+      "sixMonths": "6 months",
+      "eightMonths": "8 months",
+      "nextYear": "Next year"
+    },
+    "expiresAt": "Expires"
+  },
+  "stockOut": {
+    "title": "Remove stock",
+    "description": "Register inventory output for:",
+    "errors": {
+      "selectBatch": "Select a batch"
+    },
+    "fields": {
+      "selectBatch": "Select batch (FEFO)",
+      "selectBatchPlaceholder": "Select a batch",
+      "quantityToRemove": "Quantity to remove",
+      "reason": "Reason",
+      "reasonPlaceholder": "Example: damage waste, inventory adjustment..."
+    },
+    "labels": {
+      "expires": "Exp:",
+      "units": "{{count}} units",
+      "loadingBatches": "Loading available batches...",
+      "available": "{{count}} AVAIL.",
+      "expiredBatch": "Expired batch",
+      "expiresIn": "Expires",
+      "current": "Current"
+    },
+    "actions": {
+      "confirm": "Confirm output"
+    }
+  },
+  "form": {
+    "create": {
+      "title": "Create product",
+      "description": "Register a product to sell in your store"
+    },
+    "update": {
+      "title": "Update product",
+      "productLabel": "Product",
+      "noName": "No name"
+    },
+    "sections": {
+      "basicData": "Basic data",
+      "prices": "Prices",
+      "configuration": "Configuration"
+    },
+    "fields": {
+      "name": "Name",
+      "barcode": "Barcode",
+      "sku": "SKU",
+      "price": "Price",
+      "price2": "Price 2",
+      "price3": "Price 3",
+      "cost": "Cost",
+      "tax": "Tax",
+      "trackExpiration": "Track expiration",
+      "trackExpirationDescription": "Enable this if the product requires expiration date"
+    },
+    "actions": {
+      "addSecondPrice": "Add second price",
+      "addThirdPrice": "Add third price"
+    },
+    "summary": {
+      "title": "Price summary",
+      "includesTax": "Includes tax %"
+    },
+    "errors": {
+      "nameRequired": "Name is required",
+      "noCreatePermission": "You do not have permission to create products",
+      "noUpdatePermission": "You do not have permission to edit products",
+      "productsLimitReached": "Products limit reached ({{used}} of {{limit}})."
+    },
+    "messages": {
+      "created": "Product created successfully",
+      "createError": "An error occurred while creating product",
+      "updated": "Product updated",
+      "errorPrefix": "Error"
+    }
+  }
+}

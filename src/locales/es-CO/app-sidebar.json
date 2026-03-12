@@ -1,0 +1,73 @@
+{
+  "menu": {
+    "sell": "Vender",
+    "store": "Tienda",
+    "dashboard": "Dashboard",
+    "products": "Productos",
+    "stockMovements": "Movimientos de inventario",
+    "salesHistory": "Historial de ventas",
+    "cashRegisters": "Cajas",
+    "electronicInvoicing": "Facturación electrónica (DIAN)",
+    "employees": "Empleados",
+    "customers": "Clientes",
+    "suppliers": "Proveedores",
+    "settings": "Configuración",
+    "subscription": "Suscripción",
+    "usage": "Consumo",
+    "invoices": "Facturas",
+    "plans": "Planes",
+    "ai": "Mart POS AI",
+    "generalSettings": "Ajustes generales"
+  },
+  "groups": {
+    "inventorySales": "Inventario y ventas",
+    "people": "Personas",
+    "configuration": "Configuración",
+    "planUsage": "Uso del plan",
+    "invoices": "Facturas",
+    "plans": "Planes"
+  },
+  "status": {
+    "coming": "Próximamente",
+    "openCash": "Caja abierta"
+  },
+  "command": {
+    "openAriaLabel": "Abrir menú de comandos",
+    "search": "Buscar",
+    "inputPlaceholder": "Busca rutas, páginas o comandos...",
+    "empty": "No se encontraron resultados.",
+    "groups": {
+      "operations": "Operaciones",
+      "store": "Tienda",
+      "business": "Negocio",
+      "system": "Sistema",
+      "support": "Soporte"
+    },
+    "routes": {
+      "sell": "Vender",
+      "storeDashboard": "Dashboard de tienda",
+      "storeProducts": "Productos de tienda",
+      "stockMovements": "Movimientos de inventario",
+      "salesHistory": "Historial de ventas",
+      "cashRegisters": "Cajas",
+      "employees": "Empleados",
+      "storeSettings": "Configuración de tienda",
+      "electronicInvoicing": "Facturación electrónica",
+      "subscriptionsUsage": "Uso de suscripción",
+      "subscriptionsInvoices": "Facturas de suscripción",
+      "subscriptionsPlans": "Planes de suscripción",
+      "generalSettings": "Ajustes generales",
+      "usersSettings": "Ajustes de usuarios",
+      "taxesSettings": "Ajustes de impuestos",
+      "printersSettings": "Ajustes de impresoras",
+      "ai": "Mart POS AI",
+      "reportBug": "Reportar error"
+    }
+  },
+  "context": {
+    "storeLogoAlt": "Logo de la tienda",
+    "employee": "Empleado",
+    "switchEmployee": "Cambiar empleado",
+    "selectBusiness": "Selecciona tu negocio"
+  }
+}

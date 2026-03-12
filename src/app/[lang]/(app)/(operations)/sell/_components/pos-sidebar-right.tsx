@@ -98,6 +98,7 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { useTranslation } from "react-i18next";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
 
@@ -114,10 +115,21 @@ export function SidebarRight({
   canSell?: boolean;
   onSaleComplete?: () => void;
 }) {
+  const { t } = useTranslation("app-sell");
   const formatSalePaymentMethod = (value: "cash" | "card" | "transfer") => {
-    if (value === "cash") return "Efectivo";
-    if (value === "transfer") return "Transferencia";
-    return "Tarjeta";
+    if (value === "cash") return t("sidebar.payment.methods.cash");
+    if (value === "transfer") return t("sidebar.payment.methods.transfer");
+    return t("sidebar.payment.methods.card");
+  };
+  const formatSaleStatus = (status: string) => {
+    if (status === "synced") return t("sidebar.history.status.synced");
+    if (status === "completed") return t("sidebar.history.status.completed");
+    if (status === "pending") return t("sidebar.history.status.pending");
+    if (status === "syncing") return t("sidebar.history.status.syncing");
+    if (status === "failed") return t("sidebar.history.status.failed");
+    if (status === "canceled") return t("sidebar.history.status.canceled");
+    if (status === "returned") return t("sidebar.history.status.returned");
+    return status;
   };
 
   const paymentId = useId();
@@ -302,24 +314,33 @@ export function SidebarRight({
     if (!rawDate) return null;
     const parsed = new Date(rawDate);
     if (Number.isNaN(parsed.getTime())) return null;
-    return new Intl.DateTimeFormat("es-CO", {
+    return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-CO", {
       dateStyle: "long",
     }).format(parsed);
-  }, [usageData?.month_end]);
+  }, [lang, usageData?.month_end]);
 
   const showMonthlySalesLimitToast = () => {
     if (!isMonthlySalesLimitReached) return;
     const resetText = monthlySalesResetDateLabel
-      ? ` Este límite se reinicia el ${monthlySalesResetDateLabel}.`
-      : " Este límite se reinicia al iniciar el próximo ciclo mensual.";
+      ? t("sidebar.messages.monthlyLimitResetAt", {
+          date: monthlySalesResetDateLabel,
+        })
+      : t("sidebar.messages.monthlyLimitResetNextCycle");
     toast.warning(
-      `Has superado tu límite de ventas mensuales con tu plan (${monthlySalesLimit.used} de ${monthlySalesLimit.limit}). No podrás realizar nuevas ventas.${resetText}`,
+      t("sidebar.messages.monthlyLimitReached", {
+        used: monthlySalesLimit.used,
+        limit: monthlySalesLimit.limit,
+        resetText,
+      }),
     );
   };
   const showCustomersLimitToast = () => {
     if (!isCustomersLimitReached) return;
     toast.error(
-      `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+      t("sidebar.messages.customersLimitReached", {
+        used: customerLimit.used,
+        limit: customerLimit.limit,
+      }),
     );
   };
   const enteringItemIds = useMemo(() => {
@@ -467,7 +488,7 @@ export function SidebarRight({
 
   const handleSelectCustomer = (customer: Customer) => {
     if (!customer.is_active) {
-      toast.error("No puedes seleccionar un cliente inactivo");
+      toast.error(t("sidebar.messages.cannotSelectInactiveCustomer"));
       return;
     }
     setSelectedCustomer(customer);
@@ -477,33 +498,33 @@ export function SidebarRight({
   const handleConfirmSale = async () => {
     if (!selectedRegister || cartItems.length === 0 || !activeStore) return;
     if (!resolvedSessionId) {
-      toast.error("Debes abrir la caja para cobrar");
+      toast.error(t("sidebar.messages.openRegisterToCharge"));
       return;
     }
     if (method === "cash" && received === null) {
-      toast.error("Ingresa el monto recibido");
+      toast.error(t("sidebar.messages.enterReceivedAmount"));
       return;
     }
     const receivedValue = received ?? 0;
     if (method === "cash" && receivedValue < totalValue) {
-      toast.error("Monto insuficiente");
+      toast.error(t("sidebar.messages.insufficientAmount"));
       return;
     }
     if (selectedCustomer && !selectedCustomer.is_active) {
-      toast.error("No puedes cobrar con un cliente inactivo");
+      toast.error(t("sidebar.messages.cannotChargeInactiveCustomer"));
       return;
     }
     if (issueElectronicInvoice && !selectedCustomer) {
-      toast.error("Selecciona un cliente para emitir factura electrónica");
+      toast.error(t("sidebar.messages.selectCustomerForElectronicInvoice"));
       setActiveTab("customers");
       return;
     }
     if (issueElectronicInvoice && !hasFiscalCompanyProfile) {
-      toast.error("La tienda no tiene un perfil fiscal configurado");
+      toast.error(t("sidebar.messages.storeFiscalProfileMissing"));
       return;
     }
     if (issueElectronicInvoice && !selectedCustomer?.is_fiscal_complete) {
-      toast.error("El cliente seleccionado no tiene perfil fiscal completo");
+      toast.error(t("sidebar.messages.customerFiscalProfileMissing"));
       setActiveTab("customers");
       return;
     }
@@ -566,7 +587,7 @@ export function SidebarRight({
           saleId: sale.id,
           invoiceId: sale.invoiceId ?? null,
           format: "a4",
-          storeName: activeStore.name || "Venta",
+          storeName: activeStore.name || t("sidebar.header.sale"),
           createdAt: sale.saleDate || new Date().toISOString(),
           method: sale.method ?? "cash",
           items: (sale.items || []).map((i) => ({
@@ -581,7 +602,7 @@ export function SidebarRight({
           currencySymbol,
         });
       } catch {
-        toast.error("No se pudo generar el PDF");
+        toast.error(t("sidebar.messages.pdfGenerationError"));
       }
     }
 
@@ -626,9 +647,9 @@ export function SidebarRight({
             employeeName: currentEmployee?.full_name || null,
             cashRegisterName: selectedRegister.name || null,
           });
-          toast.success("Factura enviada por correo");
+          toast.success(t("sidebar.messages.invoiceSentByEmail"));
         } catch (error: any) {
-          toast.error(error?.message || "No se pudo enviar el correo");
+          toast.error(error?.message || t("sidebar.messages.emailSendError"));
         }
       })();
     }
@@ -656,7 +677,7 @@ export function SidebarRight({
     const requirePin = !!activeStore.requieres_pin_cash_register;
     const pin = requirePin ? Number(pinValue) : null;
     if (requirePin && (!pinValue || pinValue.length < 4)) {
-      toast.error("PIN requerido");
+      toast.error(t("sidebar.messages.pinRequired"));
       return;
     }
 
@@ -680,7 +701,7 @@ export function SidebarRight({
       return;
     }
 
-    toast.success("Estado actualizado");
+    toast.success(t("sidebar.messages.statusUpdated"));
     setStatusAction(null);
     setPinValue("");
     await refetchSales();
@@ -691,9 +712,13 @@ export function SidebarRight({
     label: string;
     icon: typeof IconCash;
   }> = [
-    { value: "cash", label: "Efectivo", icon: IconCash },
-    { value: "card", label: "Tarjeta", icon: IconCreditCard },
-    { value: "transfer", label: "Transferencia", icon: IconArrowsLeftRight },
+    { value: "cash", label: t("sidebar.payment.methods.cash"), icon: IconCash },
+    { value: "card", label: t("sidebar.payment.methods.card"), icon: IconCreditCard },
+    {
+      value: "transfer",
+      label: t("sidebar.payment.methods.transfer"),
+      icon: IconArrowsLeftRight,
+    },
   ];
 
   return (
@@ -705,14 +730,14 @@ export function SidebarRight({
         <div className="flex items-center justify-between">
           <div>
             <SectionTitle>
-              {isCashClosed ? "Caja cerrada" : "Venta"}
+              {isCashClosed ? t("sidebar.header.cashClosed") : t("sidebar.header.sale")}
             </SectionTitle>
             <Text variant="caption">
               {isCashClosed
-                ? (currentEmployee?.full_name ?? "Empleado actual")
+                ? (currentEmployee?.full_name ?? t("sidebar.header.currentEmployee"))
                 : selectedCustomer
                   ? selectedCustomer.full_name
-                  : "Cliente final"}
+                  : t("sidebar.header.finalCustomer")}
             </Text>
           </div>
 
@@ -723,7 +748,7 @@ export function SidebarRight({
                 className="text-muted-foreground cursor-pointer"
                 variant="ghost"
                 onClick={clearSelectedCustomer}
-                aria-label="Quitar cliente seleccionado"
+                aria-label={t("sidebar.aria.removeSelectedCustomer")}
               >
                 <IconUserX className="h-4 w-4" />
               </Button>
@@ -769,14 +794,14 @@ export function SidebarRight({
               value="checkout"
               disabled={isCashClosed}
             >
-              Cobrar
+              {t("sidebar.tabs.checkout")}
             </TabsTrigger>
             <TabsTrigger
               className="cursor-pointer pb-0"
               value="customers"
               disabled={isCashClosed || !canViewCustomers}
             >
-              Cliente
+              {t("sidebar.tabs.customers")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -800,9 +825,9 @@ export function SidebarRight({
                   className="p-6 h-full flex items-center justify-center text-center"
                 >
                   <div>
-                    Debes abrir la caja registradora
+                    {t("sidebar.empty.openRegisterLine1")}
                     <br />
-                    para comenzar a vender.
+                    {t("sidebar.empty.openRegisterLine2")}
                   </div>
                 </Text>
               ) : cartItems.length === 0 ? (
@@ -811,7 +836,7 @@ export function SidebarRight({
                   variant="muted"
                   className="p-6 flex-1 flex items-center justify-center h-full text-center"
                 >
-                  <div>Agrega un producto para iniciar una venta</div>
+                  <div>{t("sidebar.empty.addProduct")}</div>
                 </Text>
               ) : (
                 cartItems.map((item) => (
@@ -857,7 +882,7 @@ export function SidebarRight({
                         </Text>
                         {overstocked(item) && (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                            Sobre stock
+                            {t("sidebar.cart.overstock")}
                           </span>
                         )}
                       </div>
@@ -965,7 +990,7 @@ export function SidebarRight({
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <Text asChild variant="muted">
-                    <span>Productos</span>
+                    <span>{t("sidebar.summary.products")}</span>
                   </Text>
                   <Text asChild>
                     <span>{totalItems}</span>
@@ -974,7 +999,7 @@ export function SidebarRight({
 
                 <div className="flex justify-between">
                   <Text asChild variant="muted">
-                    <span>Subtotal</span>
+                    <span>{t("sidebar.summary.subtotal")}</span>
                   </Text>
                   <Text asChild>
                     <span>
@@ -989,7 +1014,7 @@ export function SidebarRight({
 
                 <div className="flex justify-between">
                   <Text asChild variant="muted">
-                    <span>Impuesto</span>
+                    <span>{t("sidebar.summary.tax")}</span>
                   </Text>
                   <Text asChild>
                     <span>
@@ -1004,7 +1029,7 @@ export function SidebarRight({
 
                 <div className="flex justify-between">
                   <Text asChild variant="muted">
-                    <span>Descuento</span>
+                    <span>{t("sidebar.summary.discount")}</span>
                   </Text>
                   <Text asChild>
                     <span>$0.00</span>
@@ -1015,7 +1040,7 @@ export function SidebarRight({
 
                 <div className="flex justify-between text-xl font-bold">
                   <Text asChild weight="semibold" className="text-xl">
-                    <span>Total</span>
+                    <span>{t("sidebar.summary.total")}</span>
                   </Text>
                   <Text asChild weight="semibold" className="text-xl">
                     <span>
@@ -1054,7 +1079,9 @@ export function SidebarRight({
                   : !canSell
               }
             >
-              {isCashClosed ? "Abrir caja" : "Cobrar"}
+              {isCashClosed
+                ? t("sidebar.actions.openRegister")
+                : t("sidebar.actions.charge")}
             </Button>
           </SidebarFooter>
         </TabsContent>
@@ -1068,7 +1095,7 @@ export function SidebarRight({
               <div className="flex items-center gap-2">
                 <InputGroup>
                   <InputGroupInput
-                    placeholder="Buscar cliente..."
+                    placeholder={t("sidebar.customers.searchPlaceholder")}
                     value={customerSearch}
                     onChange={(event) => setCustomerSearch(event.target.value)}
                   />
@@ -1087,7 +1114,7 @@ export function SidebarRight({
                     }
                     setOpenCustomerSheet(true);
                   }}
-                  aria-label="Crear cliente"
+                  aria-label={t("sidebar.customers.create")}
                   disabled={!canCreateCustomer || isCustomersLimitReached}
                 >
                   <IconUserPlus className="size-4" />
@@ -1104,7 +1131,7 @@ export function SidebarRight({
                 </div>
               ) : customers.length === 0 ? (
                 <Text asChild variant="muted" className="p-6 text-center">
-                  <div>No hay clientes activos para seleccionar.</div>
+                  <div>{t("sidebar.customers.empty")}</div>
                 </Text>
               ) : (
                 <div className="divide-y">
@@ -1156,7 +1183,7 @@ export function SidebarRight({
                               clearSelectedCustomer();
                             }}
                           >
-                            Quitar
+                            {t("sidebar.actions.remove")}
                           </Button>
                         ) : (
                           <span className="size-4" />
@@ -1198,17 +1225,17 @@ export function SidebarRight({
       <Dialog open={openHistory} onOpenChange={setOpenHistory}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Ventas recientes</DialogTitle>
+            <DialogTitle>{t("sidebar.history.title")}</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-wrap gap-2">
             <Input
               className="min-w-55 flex-1"
-              placeholder="Buscar por Invoice ID"
+              placeholder={t("sidebar.history.searchPlaceholder")}
               value={invoiceFilter}
               onChange={(e) => setInvoiceFilter(e.target.value)}
             />
-            <Button onClick={fetchRemoteSales}>Buscar</Button>
+            <Button onClick={fetchRemoteSales}>{t("actions.search")}</Button>
           </div>
           <div className="max-h-[52vh] overflow-auto space-y-3 pb-4 min-h-[52vh]">
             {loadingRemote ? (
@@ -1243,7 +1270,7 @@ export function SidebarRight({
               </div>
             ) : mergedSales.length === 0 ? (
               <div className="text-xs text-muted-foreground">
-                No hay ventas.
+                {t("sidebar.history.empty")}
               </div>
             ) : (
               mergedSales.map((sale) => (
@@ -1254,7 +1281,7 @@ export function SidebarRight({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                        Factura
+                        {t("sidebar.history.invoice")}
                       </div>
                       <div className="text-base font-semibold font-mono">
                         #{sale.invoiceId ?? "—"}
@@ -1281,27 +1308,15 @@ export function SidebarRight({
                           "bg-blue-500/10 text-blue-700",
                       )}
                     >
-                      {sale.status === "synced"
-                        ? "Sincronizada"
-                        : sale.status === "completed"
-                          ? "Completada"
-                          : sale.status === "pending"
-                            ? "Pendiente"
-                            : sale.status === "syncing"
-                              ? "Sincronizando"
-                              : sale.status === "failed"
-                                ? "Fallida"
-                                : sale.status === "canceled"
-                                  ? "Cancelada"
-                                  : sale.status === "returned"
-                                    ? "Devuelta"
-                                    : sale.status}
+                      {formatSaleStatus(sale.status)}
                     </Badge>
                   </div>
 
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="text-sm">
-                      <div className="text-xs text-muted-foreground">Total</div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("sidebar.summary.total")}
+                      </div>
                       <div className="font-semibold">
                         {currencySymbol}
                         {sale.total.toLocaleString()}
@@ -1309,7 +1324,7 @@ export function SidebarRight({
                     </div>
                     <div className="text-sm">
                       <div className="text-xs text-muted-foreground">
-                        Recibido
+                        {t("sidebar.summary.received")}
                       </div>
                       <div className="font-semibold">
                         {currencySymbol}
@@ -1320,13 +1335,13 @@ export function SidebarRight({
 
                   {sale.employeeName && (
                     <div className="text-xs text-muted-foreground">
-                      Cajero: {sale.employeeName}
+                      {t("sidebar.history.cashier")}: {sale.employeeName}
                     </div>
                   )}
 
                   {sale.status === "failed" && sale.error && (
                     <div className="text-xs text-red-600">
-                      Error: {sale.error}
+                      {t("sidebar.history.error")}: {sale.error}
                     </div>
                   )}
 
@@ -1334,12 +1349,12 @@ export function SidebarRight({
                     <div className="text-xs text-muted-foreground flex flex-wrap gap-2">
                       {sale.isOffline && (
                         <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-700">
-                          Offline
+                          {t("sidebar.history.offline")}
                         </span>
                       )}
                       {(sale.changeAmount ?? 0) > 0 && (
                         <span>
-                          Cambio: {currencySymbol}
+                          {t("sidebar.summary.change")}: {currencySymbol}
                           {(sale.changeAmount ?? 0).toLocaleString()}
                         </span>
                       )}
@@ -1354,7 +1369,7 @@ export function SidebarRight({
                       variant="outline"
                       onClick={() => openSaleDetails(sale)}
                     >
-                      Ver detalles
+                      {t("sidebar.history.viewDetails")}
                     </Button>
                     <Button
                       size="sm"
@@ -1365,7 +1380,7 @@ export function SidebarRight({
                           invoiceId: sale.invoiceId ?? null,
                           format:
                             sale.receiptType === "ticket" ? "ticket" : "a4",
-                          storeName: activeStore?.name || "Venta",
+                          storeName: activeStore?.name || t("sidebar.header.sale"),
                           createdAt: sale.saleDate,
                           method: sale.method ?? "cash",
                           items: (sale.items || []).map((i) => ({
@@ -1393,7 +1408,7 @@ export function SidebarRight({
                         sale.status !== "synced" && sale.status !== "completed"
                       }
                     >
-                      Ticket
+                      {t("sidebar.receipt.options.ticket")}
                     </Button>
                     {(sale.status === "pending" ||
                       sale.status === "failed") && (
@@ -1403,7 +1418,7 @@ export function SidebarRight({
                           sale.source === "local" && syncSale(sale.saleId)
                         }
                       >
-                        Reintentar
+                        {t("actions.retry")}
                       </Button>
                     )}
                   </div>
@@ -1423,7 +1438,7 @@ export function SidebarRight({
                   selectedRegister && syncPending(selectedRegister.id)
                 }
               >
-                Reintentar pendientes
+                {t("sidebar.history.retryPending")}
               </Button>
             </div>
           )}
@@ -1433,7 +1448,7 @@ export function SidebarRight({
       <Sheet open={openDetails} onOpenChange={setOpenDetails}>
         <SheetContent className="sm:max-w-lg gap-0! overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Detalle de venta</SheetTitle>
+            <SheetTitle>{t("sidebar.details.title")}</SheetTitle>
           </SheetHeader>
 
           {detailsSale && (
@@ -1442,7 +1457,7 @@ export function SidebarRight({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Factura
+                      {t("sidebar.history.invoice")}
                     </div>
                     <div className="text-lg font-semibold">
                       #{detailsSale.invoiceId ?? "—"}
@@ -1471,27 +1486,15 @@ export function SidebarRight({
                         "bg-blue-500/10 text-blue-700",
                     )}
                   >
-                    {detailsSale.status === "synced"
-                      ? "Sincronizada"
-                      : detailsSale.status === "completed"
-                        ? "Completada"
-                        : detailsSale.status === "pending"
-                          ? "Pendiente"
-                          : detailsSale.status === "syncing"
-                            ? "Sincronizando"
-                            : detailsSale.status === "failed"
-                              ? "Fallida"
-                              : detailsSale.status === "canceled"
-                                ? "Cancelada"
-                                : detailsSale.status === "returned"
-                                  ? "Devuelta"
-                                  : detailsSale.status}
+                    {formatSaleStatus(detailsSale.status)}
                   </Badge>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <div className="text-xs text-muted-foreground">Total</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.summary.total")}
+                    </div>
                     <div className="text-lg font-semibold">
                       {currencySymbol}
                       {detailsSale.total.toLocaleString()}
@@ -1499,7 +1502,7 @@ export function SidebarRight({
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">
-                      Recibido
+                      {t("sidebar.summary.received")}
                     </div>
                     <div className="text-lg font-semibold">
                       {currencySymbol}
@@ -1510,14 +1513,14 @@ export function SidebarRight({
 
                 <div className="mt-3 text-xs text-muted-foreground">
                   {detailsSale.employeeName
-                    ? `Cajero: ${detailsSale.employeeName}`
-                    : "Cajero: —"}
+                    ? `${t("sidebar.history.cashier")}: ${detailsSale.employeeName}`
+                    : `${t("sidebar.history.cashier")}: —`}
                 </div>
               </div>
 
               {detailsSale.items && detailsSale.items.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-sm font-medium">Items</div>
+                  <div className="text-sm font-medium">{t("sidebar.details.items")}</div>
                   <div className="space-y-2">
                     {detailsSale.items.map((i: any, idx: number) => (
                       <div
@@ -1543,14 +1546,18 @@ export function SidebarRight({
 
               <div className="rounded-lg border border-dashed bg-muted/5 p-3 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="text-muted-foreground">
+                    {t("sidebar.summary.subtotal")}
+                  </span>
                   <span className="font-medium">
                     {currencySymbol}
                     {(detailsSale.subtotal ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Impuesto</span>
+                  <span className="text-muted-foreground">
+                    {t("sidebar.summary.tax")}
+                  </span>
                   <span className="font-medium">
                     {currencySymbol}
                     {(detailsSale.tax ?? 0).toLocaleString()}
@@ -1558,7 +1565,7 @@ export function SidebarRight({
                 </div>
                 <div className="border-t border-dashed" />
                 <div className="flex justify-between text-base font-semibold">
-                  <span>Total</span>
+                  <span>{t("sidebar.summary.total")}</span>
                   <span>
                     {currencySymbol}
                     {detailsSale.total.toLocaleString()}
@@ -1568,22 +1575,24 @@ export function SidebarRight({
 
               <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
                 <div>
-                  Método de pago:{" "}
+                  {t("sidebar.payment.title")}:{" "}
                   <span className="text-foreground">
                     {(detailsSale.method ?? "cash") === "card"
-                      ? "Tarjeta"
-                      : "Efectivo"}
+                      ? t("sidebar.payment.methods.card")
+                      : t("sidebar.payment.methods.cash")}
                   </span>
                 </div>
                 <div>
-                  Recibo:{" "}
+                  {t("sidebar.receipt.title")}:{" "}
                   <span className="text-foreground">
-                    {detailsSale.receiptType === "pdf" ? "PDF" : "Ticket"}
+                    {detailsSale.receiptType === "pdf"
+                      ? t("sidebar.receipt.options.pdf")
+                      : t("sidebar.receipt.options.ticket")}
                   </span>
                 </div>
                 {(detailsSale.method ?? "cash") === "cash" && (
                   <div className="sm:col-span-2">
-                    Cambio:{" "}
+                    {t("sidebar.summary.change")}:{" "}
                     <span className="text-foreground">
                       {currencySymbol}
                       {(detailsSale.changeAmount ?? 0).toLocaleString()}
@@ -1602,7 +1611,7 @@ export function SidebarRight({
                       invoiceId: detailsSale.invoiceId ?? null,
                       format:
                         detailsSale.receiptType === "ticket" ? "ticket" : "a4",
-                      storeName: activeStore?.name || "Venta",
+                      storeName: activeStore?.name || t("sidebar.header.sale"),
                       createdAt: detailsSale.saleDate,
                       method: detailsSale.method ?? "cash",
                       items: (detailsSale.items || []).map((i: any) => ({
@@ -1621,7 +1630,7 @@ export function SidebarRight({
                   PDF
                 </Button>
                 <Button size="sm" variant="outline">
-                  Ticket
+                  {t("sidebar.receipt.options.ticket")}
                 </Button>
                 {detailsSale.status !== "synced" &&
                   detailsSale.status !== "canceled" &&
@@ -1632,14 +1641,14 @@ export function SidebarRight({
                         variant="outline"
                         onClick={() => setStatusAction("canceled")}
                       >
-                        Cancelar
+                        {t("actions.cancel")}
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setStatusAction("returned")}
                       >
-                        Devolver
+                        {t("sidebar.actions.return")}
                       </Button>
                     </>
                   )}
@@ -1649,7 +1658,7 @@ export function SidebarRight({
 
           <SheetFooter className="pt-4">
             <Button variant="outline" onClick={() => setOpenDetails(false)}>
-              Cerrar
+              {t("actions.close")}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -1668,21 +1677,23 @@ export function SidebarRight({
           <DialogHeader>
             <DialogTitle>
               {statusAction === "canceled"
-                ? "Cancelar factura"
-                : "Marcar como devuelta"}
+                ? t("sidebar.statusDialog.cancelTitle")
+                : t("sidebar.statusDialog.returnTitle")}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="text-sm text-muted-foreground">
               {statusAction === "canceled"
-                ? "Esta acción cancelará la factura y no podrá revertirse."
-                : "Esta acción marcará la factura como devuelta."}
+                ? t("sidebar.statusDialog.cancelDescription")
+                : t("sidebar.statusDialog.returnDescription")}
             </div>
 
             {!!activeStore?.requieres_pin_cash_register ? (
               <div className="space-y-2">
-                <div className="text-sm font-medium">PIN de autorización</div>
+                <div className="text-sm font-medium">
+                  {t("sidebar.statusDialog.authorizationPin")}
+                </div>
                 <InputOTP maxLength={4} value={pinValue} onChange={setPinValue}>
                   <InputOTPGroup>
                     <InputOTPSlot index={0} />
@@ -1694,7 +1705,7 @@ export function SidebarRight({
               </div>
             ) : (
               <div className="text-xs text-muted-foreground">
-                No se requiere PIN para esta acción.
+                {t("sidebar.statusDialog.noPinRequired")}
               </div>
             )}
           </div>
@@ -1707,13 +1718,13 @@ export function SidebarRight({
                 setPinValue("");
               }}
             >
-              Volver
+              {t("actions.back")}
             </Button>
             <Button
               onClick={handleUpdateStatus}
               className="bg-destructive text-destructive-foreground"
             >
-              Confirmar
+              {t("actions.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1722,9 +1733,9 @@ export function SidebarRight({
       <Dialog open={openSaleModal} onOpenChange={setOpenSaleModal}>
         <DialogContent className="max-w-md p-0">
           <DialogHeader className="px-4 pt-4">
-            <DialogTitle>Confirmar venta</DialogTitle>
+            <DialogTitle>{t("sidebar.saleModal.title")}</DialogTitle>
             <DialogDescription>
-              Revisa el comprobante, método de pago y total antes de finalizar.
+              {t("sidebar.saleModal.description")}
             </DialogDescription>
           </DialogHeader>
 
@@ -1732,20 +1743,22 @@ export function SidebarRight({
             <div className="space-y-2">
               <div className="space-y-2">
                 <Text variant="muted" className="text-muted-foreground">
-                  Comprobante
+                  {t("sidebar.receipt.title")}
                 </Text>
                 <Select
                   value={receiptUiType}
                   onValueChange={(value) => {
                     if (value === "email") {
                       if (!selectedCustomer?.email) {
-                        toast.error("Selecciona un cliente con email");
+                        toast.error(t("sidebar.saleModal.selectCustomerWithEmail"));
                         return;
                       }
                       setReceiptUiType("email");
                       setReceiptType("pdf");
                       toast.success(
-                        `Se enviará al correo ${maskEmail(selectedCustomer.email)}`,
+                        t("sidebar.saleModal.emailWillBeSent", {
+                          email: maskEmail(selectedCustomer.email),
+                        }),
                       );
                       return;
                     }
@@ -1757,16 +1770,22 @@ export function SidebarRight({
                     id={receiptId}
                     className="h-10! w-full cursor-pointer [&>span]:flex [&>span]:items-center [&>span]:gap-2"
                   >
-                    <SelectValue placeholder="Selecciona formato" />
+                    <SelectValue
+                      placeholder={t("sidebar.receipt.selectPlaceholder")}
+                    />
                   </SelectTrigger>
                   <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
                     <SelectItem value="ticket">
                       <IconPrinter aria-hidden="true" size={16} />
-                      <span className="truncate">Imprimir Recivo</span>
+                      <span className="truncate">
+                        {t("sidebar.receipt.options.printReceipt")}
+                      </span>
                     </SelectItem>
                     <SelectItem value="pdf">
                       <IconFileTypePdf aria-hidden="true" size={16} />
-                      <span className="truncate">Descargar PDF</span>
+                      <span className="truncate">
+                        {t("sidebar.receipt.options.downloadPdf")}
+                      </span>
                     </SelectItem>
                     <SelectItem
                       value="email"
@@ -1774,7 +1793,7 @@ export function SidebarRight({
                     >
                       <IconMail aria-hidden="true" size={16} />
                       <span className="truncate">
-                        Enviar al cliente por correo
+                        {t("sidebar.receipt.options.emailCustomer")}
                       </span>
                     </SelectItem>
                   </SelectContent>
@@ -1785,18 +1804,18 @@ export function SidebarRight({
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-sm font-medium">
-                      Facturación electrónica
+                      {t("sidebar.electronicInvoice.title")}
                     </div>
                     <Text variant="caption" className="text-muted-foreground">
                       {!hasFiscalCompanyProfile
-                        ? "Completa los datos de la empresa para habilitar esta opción."
+                        ? t("sidebar.electronicInvoice.companyDataRequired")
                         : issueElectronicInvoice
                           ? !selectedCustomer
-                            ? "Selecciona un cliente para emitirla."
+                            ? t("sidebar.electronicInvoice.selectCustomer")
                             : !selectedCustomer.is_fiscal_complete
-                              ? "El cliente no tiene datos fiscales completos."
-                              : "Se enviará a validación DIAN al sincronizar la venta."
-                          : "Actívala solo si el cliente requiere factura DIAN."}
+                              ? t("sidebar.electronicInvoice.customerDataMissing")
+                              : t("sidebar.electronicInvoice.willValidateOnSync")
+                          : t("sidebar.electronicInvoice.enableOnlyIfNeeded")}
                     </Text>
                   </div>
                   <Switch
@@ -1810,7 +1829,7 @@ export function SidebarRight({
 
             <div className="space-y-2">
               <Text variant="muted" className="text-muted-foreground">
-                Método de pago
+                {t("sidebar.payment.title")}
               </Text>
               <RadioGroup
                 className="grid grid-cols-3 gap-2"
@@ -1854,17 +1873,17 @@ export function SidebarRight({
             {method === "cash" && (
               <div className="space-y-2">
                 <CurrencyField
-                  label="Monto recibido"
+                  label={t("sidebar.payment.receivedAmount")}
                   value={received}
                   config={POS_COUNTRY_CONFIG[storeCountry]}
                   onChange={setReceived}
                   hasForm={false}
                   className="h-10"
-                  placeholder="Ingresa el monto recibido"
+                  placeholder={t("sidebar.payment.receivedAmountPlaceholder")}
                 />
                 {received !== null && received < totalValue && (
                   <div className="text-xs text-muted-foreground">
-                    Monto insuficiente
+                    {t("sidebar.messages.insufficientAmount")}
                   </div>
                 )}
               </div>
@@ -1874,19 +1893,25 @@ export function SidebarRight({
               <div className="space-y-1 rounded-md bg-muted p-2">
                 {selectedCustomer && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Cliente</span>
+                    <span className="text-muted-foreground">
+                      {t("sidebar.customers.customer")}
+                    </span>
                     <span>{selectedCustomer.full_name}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Total</span>
+                  <span className="text-muted-foreground">
+                    {t("sidebar.summary.total")}
+                  </span>
                   <span className="font-medium">
                     {currencySymbol}
                     {totalValue.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Cambio</span>
+                  <span className="text-muted-foreground">
+                    {t("sidebar.summary.change")}
+                  </span>
                   <span>
                     {currencySymbol}
                     {Math.max(0, (received ?? 0) - totalValue).toLocaleString()}
@@ -1903,7 +1928,7 @@ export function SidebarRight({
               className="cursor-pointer"
               onClick={() => setOpenSaleModal(false)}
             >
-              Cancelar
+              {t("actions.cancel")}
             </Button>
             <Button
               size={"lg"}
@@ -1923,7 +1948,7 @@ export function SidebarRight({
                 "disabled:bg-muted disabled:text-muted-foreground",
               )}
             >
-              Confirmar venta
+              {t("sidebar.saleModal.confirmSale")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1932,66 +1957,84 @@ export function SidebarRight({
       <Dialog open={openSaleSummary} onOpenChange={setOpenSaleSummary}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Venta completada</DialogTitle>
+            <DialogTitle>{t("sidebar.saleSummary.title")}</DialogTitle>
           </DialogHeader>
           {saleSummary && (
             <div className="space-y-4">
               <div className="rounded-lg border border-dashed bg-muted/10 p-4">
                 <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  Resumen
+                  {t("sidebar.saleSummary.summary")}
                 </div>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <div className="text-xs text-muted-foreground">Total</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.summary.total")}
+                    </div>
                     <div className="text-xl font-semibold text-emerald-700">
                       {currencySymbol}
                       {saleSummary.total.toLocaleString()}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">
-                      Recibido
-                    </div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("sidebar.summary.received")}
+                      </div>
                     <div className="text-base font-medium">
                       {currencySymbol}
                       {saleSummary.moneyReceived.toLocaleString()}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Cambio</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.summary.change")}
+                    </div>
                     <div className="text-base font-semibold text-emerald-700">
                       {currencySymbol}
                       {saleSummary.change.toLocaleString()}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Método</div>
-                    <div className="text-base font-medium">
-                      {saleSummary.method === "cash" ? "Efectivo" : "Tarjeta"}
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.saleSummary.method")}
                     </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">Recibo</div>
                     <div className="text-base font-medium">
-                      {saleSummary.receiptType === "ticket" ? "Ticket" : "PDF"}
+                      {saleSummary.method === "cash"
+                        ? t("sidebar.payment.methods.cash")
+                        : t("sidebar.payment.methods.card")}
                     </div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">
-                      Electrónica
+                      {t("sidebar.receipt.title")}
                     </div>
                     <div className="text-base font-medium">
-                      {saleSummary.issueElectronicInvoice ? "Sí" : "No"}
+                      {saleSummary.receiptType === "ticket"
+                        ? t("sidebar.receipt.options.ticket")
+                        : t("sidebar.receipt.options.pdf")}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Items</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.saleSummary.electronic")}
+                    </div>
+                    <div className="text-base font-medium">
+                      {saleSummary.issueElectronicInvoice
+                        ? t("common.yes")
+                        : t("common.no")}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.saleSummary.items")}
+                    </div>
                     <div className="text-base font-medium">
                       {saleSummary.items.toLocaleString()}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Factura</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.history.invoice")}
+                    </div>
                     <div className="text-base font-mono">
                       #{saleSummary.invoiceId}
                     </div>
@@ -1999,13 +2042,17 @@ export function SidebarRight({
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Se cerrará en {summaryCountdown}s</span>
+                <span>
+                  {t("sidebar.saleSummary.closesIn", {
+                    seconds: summaryCountdown,
+                  })}
+                </span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setOpenSaleSummary(false)}
                 >
-                  Cerrar ahora
+                  {t("actions.closeNow")}
                 </Button>
               </div>
             </div>
@@ -2019,13 +2066,15 @@ export function SidebarRight({
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Editar producto</DialogTitle>
+            <DialogTitle>{t("sidebar.editItem.title")}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">Cantidad</div>
+                <div className="text-sm text-muted-foreground">
+                  {t("sidebar.editItem.quantity")}
+                </div>
                 <Input
                   type="number"
                   min="1"
@@ -2035,11 +2084,13 @@ export function SidebarRight({
                   className={cn(isQtyInvalid(editQty) && "border-destructive")}
                 />
                 <div className="text-[11px] text-muted-foreground">
-                  Máximo {MAX_QTY} unidades
+                  {t("sidebar.editItem.maxUnits", { max: MAX_QTY })}
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">Precio</div>
+                <div className="text-sm text-muted-foreground">
+                  {t("sidebar.editItem.price")}
+                </div>
                 <Input
                   type="number"
                   min="0"
@@ -2071,9 +2122,9 @@ export function SidebarRight({
 
           <DialogFooter className="pt-4">
             <Button variant="outline" onClick={() => setEditingItemId(null)}>
-              Cancelar
+              {t("actions.cancel")}
             </Button>
-            <Button onClick={saveEdit}>Guardar</Button>
+            <Button onClick={saveEdit}>{t("actions.save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

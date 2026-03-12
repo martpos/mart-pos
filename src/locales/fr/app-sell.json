@@ -1,0 +1,285 @@
+{
+  "actions": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "clear": "Effacer",
+    "close": "Fermer",
+    "closeNow": "Fermer maintenant",
+    "confirm": "Confirmer",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "search": "Rechercher"
+  },
+  "common": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "empty": {
+    "scan": "Scannez un code-barres pour l'ajouter au panier.",
+    "search": "Effectuez une recherche et appuyez sur Entrée.",
+    "noResults": "Aucun résultat trouvé pour {{query}}"
+  },
+  "focusMode": {
+    "enabledSuccess": "Mode immersif activé",
+    "disabledSuccess": "Mode immersif désactivé",
+    "error": "Impossible de mettre à jour le mode immersif"
+  },
+  "lockOverlay": {
+    "title": "Saisissez votre PIN",
+    "description": "Saisissez le PIN employé pour continuer",
+    "clearPin": "Effacer le PIN",
+    "deleteLastDigit": "Supprimer le dernier chiffre"
+  },
+  "cashSession": {
+    "pin": "PIN",
+    "errors": {
+      "employeeNotFound": "Impossible d'identifier l'employé actuel",
+      "invalidOpeningCash": "Le montant d'ouverture doit être un nombre valide",
+      "invalidClosingCash": "Le montant de fermeture doit être valide",
+      "pinRequired": "Le PIN est obligatoire",
+      "openFailed": "Impossible d'ouvrir la caisse",
+      "closeFailed": "Impossible de fermer la caisse",
+      "noActiveSession": "Aucune session active à fermer"
+    },
+    "open": {
+      "title": "Ouvrir la caisse",
+      "description": "Saisissez le montant d'ouverture pour commencer à vendre.",
+      "placeholder": "Montant d'ouverture",
+      "loading": "Ouverture...",
+      "action": "Ouvrir la caisse"
+    },
+    "close": {
+      "title": "Fermer la caisse",
+      "description": "Saisissez le montant final pour fermer la caisse.",
+      "placeholder": "Montant de fermeture",
+      "loading": "Fermeture...",
+      "action": "Fermer la caisse"
+    }
+  },
+  "productCard": {
+    "errors": {
+      "qtyGreaterThanZero": "La quantité doit être supérieure à 0",
+      "maxQty": "La quantité maximale est 10"
+    },
+    "badges": {
+      "negativeStock": "Stock négatif ({{count}})",
+      "outOfStock": "Rupture de stock",
+      "stockInQueue": "Stock en file d'attente ({{count}})"
+    },
+    "noCode": "Sans code",
+    "actions": {
+      "retrySync": "Réessayer la synchronisation"
+    },
+    "stockModal": {
+      "title": "Ajouter du stock",
+      "description": "Augmenter l'inventaire pour :",
+      "quantity": "Quantité",
+      "maxUnits": "Maximum 10 unités",
+      "saving": "Enregistrement..."
+    }
+  },
+  "layout": {
+    "registers": "Caisses",
+    "noRegister": "Aucune caisse",
+    "closeRegister": "Fermer la caisse",
+    "searchPlaceholder": "Rechercher par nom, SKU ou code...",
+    "scanPlaceholder": "Scanner un code...",
+    "backToPanel": "Retour au panneau",
+    "messages": {
+      "productNotFound": "Produit non trouvé",
+      "fullscreenError": "Impossible de passer en plein écran"
+    },
+    "sessionStatus": {
+      "open": "Ouverte",
+      "closed": "Fermée",
+      "verifying": "Vérification..."
+    },
+    "focusMode": {
+      "disableToExit": "Désactivez le mode immersif pour revenir au panneau"
+    },
+    "aria": {
+      "options": "Options",
+      "changeEmployee": "Changer d'employé",
+      "focusModeCashier": "Mode immersif actif pour caissier",
+      "toggleFocusMode": "Activer le mode immersif",
+      "enterFullscreen": "Entrer en plein écran",
+      "exitFullscreen": "Quitter le plein écran"
+    },
+    "badges": {
+      "verifyingSession": "Vérification de session",
+      "registerOpen": "Caisse ouverte",
+      "salesActive": "Ventes actives",
+      "offlineSales": "Ventes hors ligne"
+    },
+    "popover": {
+      "pendingToSync": "En attente de synchronisation :",
+      "syncedProducts": "Produits synchronisés :",
+      "synced": "Synchronisés :",
+      "online": {
+        "title": "Ventes actives",
+        "description": "Recherche, scan et encaissement disponibles. Catalogue local prêt."
+      },
+      "offline": {
+        "title": "Ventes hors ligne",
+        "description": "Vous pouvez continuer à vendre. Tout est stocké localement et synchronisé au retour d'internet."
+      }
+    },
+    "shortcuts": {
+      "title": "Raccourcis clavier",
+      "open": "Raccourcis clavier",
+      "focusSearch": "Focaliser la recherche",
+      "scanMode": "Mode scan",
+      "searchMode": "Mode recherche",
+      "clearSearch": "Effacer la recherche",
+      "undoLastAction": "Annuler la dernière action",
+      "openHistory": "Ouvrir l'historique",
+      "viewShortcuts": "Voir les raccourcis",
+      "charge": "Encaisser"
+    }
+  },
+  "sidebar": {
+    "aria": {
+      "removeSelectedCustomer": "Retirer le client sélectionné"
+    },
+    "header": {
+      "cashClosed": "Caisse fermée",
+      "sale": "Vente",
+      "currentEmployee": "Employé actuel",
+      "finalCustomer": "Client final"
+    },
+    "tabs": {
+      "checkout": "Encaisser",
+      "customers": "Client"
+    },
+    "empty": {
+      "openRegisterLine1": "Vous devez ouvrir la caisse",
+      "openRegisterLine2": "pour commencer à vendre.",
+      "addProduct": "Ajoutez un produit pour démarrer une vente"
+    },
+    "cart": {
+      "overstock": "Surstock"
+    },
+    "summary": {
+      "products": "Produits",
+      "subtotal": "Sous-total",
+      "tax": "Taxe",
+      "discount": "Remise",
+      "total": "Total",
+      "received": "Reçu",
+      "change": "Rendu"
+    },
+    "actions": {
+      "openRegister": "Ouvrir la caisse",
+      "charge": "Encaisser",
+      "remove": "Retirer",
+      "return": "Retour"
+    },
+    "customers": {
+      "create": "Créer un client",
+      "searchPlaceholder": "Rechercher un client...",
+      "empty": "Aucun client actif à sélectionner.",
+      "customer": "Client"
+    },
+    "messages": {
+      "cannotSelectInactiveCustomer": "Vous ne pouvez pas sélectionner un client inactif",
+      "openRegisterToCharge": "Vous devez ouvrir la caisse pour encaisser",
+      "enterReceivedAmount": "Saisissez le montant reçu",
+      "insufficientAmount": "Montant insuffisant",
+      "cannotChargeInactiveCustomer": "Vous ne pouvez pas encaisser avec un client inactif",
+      "selectCustomerForElectronicInvoice": "Sélectionnez un client pour émettre une facture électronique",
+      "storeFiscalProfileMissing": "Le magasin n'a pas de profil fiscal configuré",
+      "customerFiscalProfileMissing": "Le client sélectionné n'a pas de profil fiscal complet",
+      "pdfGenerationError": "Impossible de générer le PDF",
+      "invoiceSentByEmail": "Facture envoyée par e-mail",
+      "emailSendError": "Impossible d'envoyer l'e-mail",
+      "pinRequired": "PIN requis",
+      "statusUpdated": "Statut mis à jour",
+      "customersLimitReached": "Limite de clients atteinte ({{used}} sur {{limit}}).",
+      "monthlyLimitResetAt": " Cette limite se réinitialise le {{date}}.",
+      "monthlyLimitResetNextCycle": " Cette limite se réinitialise au début du prochain cycle mensuel.",
+      "monthlyLimitReached": "Vous avez dépassé votre limite de ventes mensuelles de votre plan ({{used}} sur {{limit}}). Vous ne pourrez pas effectuer de nouvelles ventes.{{resetText}}"
+    },
+    "history": {
+      "title": "Ventes récentes",
+      "searchPlaceholder": "Rechercher par ID de facture",
+      "empty": "Aucune vente.",
+      "invoice": "Facture",
+      "cashier": "Caissier",
+      "error": "Erreur",
+      "offline": "Hors ligne",
+      "viewDetails": "Voir les détails",
+      "retryPending": "Réessayer les en attente",
+      "status": {
+        "synced": "Synchronisée",
+        "completed": "Terminée",
+        "pending": "En attente",
+        "syncing": "Synchronisation",
+        "failed": "Échouée",
+        "canceled": "Annulée",
+        "returned": "Retournée"
+      }
+    },
+    "details": {
+      "title": "Détail de vente",
+      "items": "Articles"
+    },
+    "statusDialog": {
+      "cancelTitle": "Annuler la facture",
+      "returnTitle": "Marquer comme retournée",
+      "cancelDescription": "Cette action annulera la facture et ne pourra pas être annulée.",
+      "returnDescription": "Cette action marquera la facture comme retournée.",
+      "authorizationPin": "PIN d'autorisation",
+      "noPinRequired": "Le PIN n'est pas requis pour cette action."
+    },
+    "saleModal": {
+      "title": "Confirmer la vente",
+      "description": "Vérifiez le reçu, le mode de paiement et le total avant de finaliser.",
+      "selectCustomerWithEmail": "Sélectionnez un client avec e-mail",
+      "emailWillBeSent": "Sera envoyé à {{email}}",
+      "confirmSale": "Confirmer la vente"
+    },
+    "saleSummary": {
+      "title": "Vente terminée",
+      "summary": "Résumé",
+      "method": "Méthode",
+      "electronic": "Électronique",
+      "items": "Articles",
+      "closesIn": "Se fermera dans {{seconds}}s"
+    },
+    "receipt": {
+      "title": "Reçu",
+      "selectPlaceholder": "Sélectionnez un format",
+      "options": {
+        "printReceipt": "Imprimer le reçu",
+        "downloadPdf": "Télécharger le PDF",
+        "emailCustomer": "Envoyer au client par e-mail",
+        "ticket": "Ticket",
+        "pdf": "PDF"
+      }
+    },
+    "electronicInvoice": {
+      "title": "Facturation électronique",
+      "companyDataRequired": "Complétez les données de l'entreprise pour activer cette option.",
+      "selectCustomer": "Sélectionnez un client pour l'émettre.",
+      "customerDataMissing": "Le client n'a pas de données fiscales complètes.",
+      "willValidateOnSync": "Elle sera envoyée à validation DIAN lors de la synchronisation de la vente.",
+      "enableOnlyIfNeeded": "Activez-la uniquement si le client a besoin d'une facture DIAN."
+    },
+    "payment": {
+      "title": "Méthode de paiement",
+      "receivedAmount": "Montant reçu",
+      "receivedAmountPlaceholder": "Saisissez le montant reçu",
+      "methods": {
+        "cash": "Espèces",
+        "card": "Carte",
+        "transfer": "Virement"
+      }
+    },
+    "editItem": {
+      "title": "Modifier le produit",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "maxUnits": "Maximum {{max}} unités"
+    }
+  }
+}

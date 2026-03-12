@@ -1,0 +1,172 @@
+{
+  "actions": {
+    "activate": "Ativar",
+    "addStock": "Adicionar estoque",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "deactivate": "Desativar",
+    "discard": "Descartar",
+    "edit": "Editar",
+    "processing": "Procesando...",
+    "removeStock": "Remover estoque",
+    "retry": "Tentar novamente",
+    "saveChanges": "Salvar cambios",
+    "saveProduct": "Salvar produto",
+    "saving": "Salvando..."
+  },
+  "search": {
+    "placeholder": "Buscar por nome, SKU ou código..."
+  },
+  "filters": {
+    "status": {
+      "placeholder": "Estado",
+      "all": "Todos",
+      "active": "Activos",
+      "inactive": "Inactivos"
+    }
+  },
+  "toggleStatus": {
+    "titleDeactivate": "Desativar produto?",
+    "titleActivate": "Ativar produto?",
+    "descriptionDeactivatePrefix": "El produto",
+    "descriptionDeactivateSuffix": "não será mais exibido no ponto de venda.",
+    "descriptionActivatePrefix": "El produto",
+    "descriptionActivateSuffix": "voltará a ser exibido no ponto de venda.",
+    "confirmDeactivate": "Sim, desativar",
+    "confirmActivate": "Sim, ativar"
+  },
+  "sync": {
+    "failedTitle": "Sincronização falhou",
+    "networkErro": "Erro de red",
+    "pendingCount": "{{count}} pendente(s)"
+  },
+  "list": {
+    "actionsLabel": "Opções",
+    "noCode": "Sem código",
+    "permissions": {
+      "viewDenied": "Seu rol no tiene permisos para ver produtos."
+    },
+    "empty": {
+      "noMatches": "Sem coincidencias",
+      "noProductsForStatus": "Sem produtos {{status}}",
+      "noProducts": "Não há produtos",
+      "searchDescription": "Não encontramos nada para \"{{query}}\".",
+      "filterDescription": "Não foram encontrados produtos com o status \"{{status}}\".",
+      "noProductsInStore": "Ainda não há produtos nesta loja.",
+      "createFirst": "Criar primeiro produto"
+    },
+    "columns": {
+      "price": "Preço",
+      "stock": "Stock"
+    },
+    "status": {
+      "syncing": "Sincronizando...",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "details": {
+      "sku": "SKU",
+      "category": "Categoría",
+      "noCategory": "Sem categoría",
+      "cost": "Costo",
+      "finalPriceWithTax": "Preço final (+Tax)",
+      "updated": "Actualizado"
+    }
+  },
+  "stockIn": {
+    "title": "Adicionar estoque",
+    "description": "Incrementar estoque para:",
+    "errors": {
+      "expirationRequired": "A data de vencimento é obrigatória para este produto"
+    },
+    "fields": {
+      "quantity": "Quantidade",
+      "unitCost": "Costo unitario",
+      "expirationDate": "Data de vencimiento"
+    },
+    "presets": {
+      "today": "Hoy",
+      "nextMonth": "Próx. mes",
+      "threeMonths": "3 meses",
+      "sixMonths": "6 meses",
+      "eightMonths": "8 meses",
+      "nextYear": "Próx. año"
+    },
+    "expiresAt": "Vence"
+  },
+  "stockOut": {
+    "title": "Remover estoque",
+    "description": "Registrar salida de estoque para:",
+    "errors": {
+      "selectBatch": "Selecione um lote"
+    },
+    "fields": {
+      "selectBatch": "Selecioner lote (FEFO)",
+      "selectBatchPlaceholder": "Selecione um lote",
+      "quantityToRemove": "Quantidade a quitar",
+      "reason": "Motivo / razón",
+      "reasonPlaceholder": "Ej: Merma por daño, ajuste de estoque..."
+    },
+    "labels": {
+      "expires": "Exp:",
+      "units": "{{count}} unidades",
+      "loadingBatches": "Cargando lotes disponibles...",
+      "available": "{{count}} DISP.",
+      "expiredBatch": "Lote caducado",
+      "expiresIn": "Vence",
+      "current": "Actual"
+    },
+    "actions": {
+      "confirm": "Confirmar salida"
+    }
+  },
+  "form": {
+    "create": {
+      "title": "Criar produto",
+      "description": "Registre um produto para vender na sua loja"
+    },
+    "update": {
+      "title": "Atualizar produto",
+      "productLabel": "Produto",
+      "noName": "Sem nome"
+    },
+    "sections": {
+      "basicData": "Datos básicos",
+      "prices": "Preços",
+      "configuration": "Configuração"
+    },
+    "fields": {
+      "name": "Nombre",
+      "barcode": "Código de barras",
+      "sku": "SKU",
+      "price": "Preço",
+      "price2": "Preço 2",
+      "price3": "Preço 3",
+      "cost": "Costo",
+      "tax": "Imposto",
+      "trackExpiration": "Controlar vencimiento",
+      "trackExpirationDescription": "Ative esta opção se o produto exigir data de vencimento"
+    },
+    "actions": {
+      "addSecondPrice": "Adicionar segundo preço",
+      "addThirdPrice": "Adicionar terceiro preço"
+    },
+    "summary": {
+      "title": "Resumo de precios",
+      "includesTax": "Inclui % de imposto"
+    },
+    "errors": {
+      "nameRequired": "O nome é obrigatório",
+      "noCrietePermission": "Você não tem permissão para criar produtos",
+      "noUpdatePermission": "Você não tem permissão para editar produtos",
+      "productsLimitReached": "Límite de produtos alcanzado ({{used}} de {{limit}})."
+    },
+    "messages": {
+      "created": "Produto creado correctamente",
+      "createErro": "Ocorreu um erro ao criar o produto",
+      "updated": "Produto actualizado",
+      "errorPrefix": "Erro"
+    }
+  }
+}

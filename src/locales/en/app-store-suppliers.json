@@ -1,0 +1,59 @@
+{
+  "comingSoon": {
+    "title": "Supplier management",
+    "description": "Centralize and control your supplier information to optimize purchasing, payments, and business relationships.",
+    "features": {
+      "management": {
+        "title": "Supplier registration and management",
+        "description": "Complete contact profile, status, and terms."
+      },
+      "history": {
+        "title": "Purchase and order history",
+        "description": "Track orders by supplier and frequency."
+      },
+      "payments": {
+        "title": "Payment and outstanding balance control",
+        "description": "Visibility into accounts payable and due dates."
+      }
+    }
+  },
+  "preview": {
+    "columns": {
+      "contact": "Contact",
+      "phone": "Phone",
+      "category": "Category"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "details": {
+      "id": "ID",
+      "supplier": "Supplier",
+      "city": "City",
+      "paymentTerm": "Terms",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "paymentTerm": {
+      "cash": "Cash",
+      "days": "{{count}} days"
+    },
+    "categories": {
+      "snacks": "Snacks",
+      "beverages": "Beverages",
+      "packaging": "Packaging",
+      "bakery": "Bakery",
+      "frozen": "Frozen",
+      "supplies": "Supplies"
+    },
+    "cities": {
+      "caracas": "Caracas, Venezuela",
+      "bogota": "Bogota, Colombia",
+      "miami": "Miami, United States",
+      "mexicoCity": "Mexico City, Mexico",
+      "lima": "Lima, Peru",
+      "buenosAires": "Buenos Aires, Argentina"
+    }
+  }
+}

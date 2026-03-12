@@ -25,6 +25,7 @@ import {
   type PendingStockUpdate,
 } from "@/hooks/pos/use-pos-stock-sync";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 interface ProductCardProps {
   product: Product;
@@ -47,6 +48,7 @@ export function ProductCardSearch({
   onAddToCart,
   storeCountry,
 }: ProductCardProps) {
+  const { t } = useTranslation("app-sell");
   const { addStock, isPending } = useProductStock();
   const { updateSearchProduct } = usePOSSearchStore();
   const pendingList = usePOSStockSync(
@@ -90,12 +92,12 @@ export function ProductCardSearch({
     const qty = Number(qtyValue);
 
     if (!Number.isFinite(qty) || qty <= 0) {
-      toast.error("La cantidad debe ser mayor a 0");
+      toast.error(t("productCard.errors.qtyGreaterThanZero"));
       return;
     }
 
     if (qty > 10) {
-      toast.error("La cantidad máxima es 10");
+      toast.error(t("productCard.errors.maxQty"));
       return;
     }
 
@@ -198,7 +200,9 @@ export function ProductCardSearch({
                     variant="destructive"
                     className="bg-destructive text-[10px] px-2 py-0.5"
                   >
-                    Stock negativo ({currentStock.toLocaleString()})
+                    {t("productCard.badges.negativeStock", {
+                      count: currentStock.toLocaleString(),
+                    })}
                   </Badge>
                 )}
                 {!isNegativeStock && isOutOfStock && (
@@ -206,13 +210,15 @@ export function ProductCardSearch({
                     variant="destructive"
                     className="bg-destructive text-[10px] px-2 py-0.5"
                   >
-                    {"Sin stock"}
+                    {t("productCard.badges.outOfStock")}
                   </Badge>
                 )}
 
                 {pendingForProduct.length > 0 && (
                   <Badge className="bg-blue-600 text-white text-[10px] px-2 py-0.5">
-                    Stock en cola ({pendingForProduct.length.toLocaleString()})
+                    {t("productCard.badges.stockInQueue", {
+                      count: pendingForProduct.length.toLocaleString(),
+                    })}
                   </Badge>
                 )}
               </div>
@@ -230,7 +236,7 @@ export function ProductCardSearch({
                 </h3>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-muted-foreground truncate">
-                    {product.barcode ?? "Sin código"}
+                    {product.barcode ?? t("productCard.noCode")}
                   </span>
                   {hasAltPrices ? (
                     <div className="inline-flex rounded-md border border-border/50 bg-background/80 p-0.5 gap-1">
@@ -300,7 +306,7 @@ export function ProductCardSearch({
                     retryPending(product.id);
                   }}
                 >
-                  Reintentar sincronización
+                  {t("productCard.actions.retrySync")}
                 </Button>
               )}
             </div>
@@ -316,7 +322,7 @@ export function ProductCardSearch({
                     retryPending(product.id);
                   }}
                 >
-                  Reintentar sincronización
+                  {t("productCard.actions.retrySync")}
                 </Button>
               )}
             </div>
@@ -343,16 +349,18 @@ export function ProductCardSearch({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Agregar Stock</DialogTitle>
+            <DialogTitle>{t("productCard.stockModal.title")}</DialogTitle>
             <DialogDescription>
-              Incrementar inventario para:{" "}
+              {t("productCard.stockModal.description")}{" "}
               <span className="text-foreground">{product.name}</span>
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Cantidad</div>
+              <div className="text-sm text-muted-foreground">
+                {t("productCard.stockModal.quantity")}
+              </div>
               <Input
                 type="number"
                 min="1"
@@ -361,7 +369,7 @@ export function ProductCardSearch({
                 onChange={(e) => setQtyValue(e.target.value)}
               />
               <div className="text-[11px] text-muted-foreground">
-                Máximo 10 unidades
+                {t("productCard.stockModal.maxUnits")}
               </div>
             </div>
           </div>
@@ -375,16 +383,16 @@ export function ProductCardSearch({
                 setOpenStockModal(false);
               }}
             >
-              Cancelar
+              {t("actions.cancel")}
             </Button>
             <Button onClick={handleAddStock} disabled={isPending}>
               {isPending ? (
                 <>
                   <IconLoader className="h-4 w-4 animate-spin mr-2" />
-                  Guardando...
+                  {t("productCard.stockModal.saving")}
                 </>
               ) : (
-                "Confirmar"
+                t("actions.confirm")
               )}
             </Button>
           </DialogFooter>

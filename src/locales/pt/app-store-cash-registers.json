@@ -1,0 +1,69 @@
+{
+  "common": {
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "status": {
+    "active": "Ativa",
+    "inactive": "Inativa"
+  },
+  "session": {
+    "open": "Aberta",
+    "closed": "Fechada"
+  },
+  "actions": {
+    "registerSelected": "Caixa selecionada",
+    "select": "Selecionar",
+    "editName": "Editar nome",
+    "changePin": "Alterar PIN",
+    "activate": "Ativar",
+    "deactivate": "Desativar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "deactivating": "Desativando..."
+  },
+  "errors": {
+    "employeeNotFound": "Não foi possível identificar o funcionário atual",
+    "noEditPermission": "Você não tem permissão para editar caixas",
+    "noPinPermission": "Você não tem permissão para alterar o PIN",
+    "noTogglePermission": "Você não tem permissão para ativar ou desativar caixas",
+    "noViewPermission": "Seu papel não tem permissão para ver caixas registradoras.",
+    "nameRequired": "O nome é obrigatório",
+    "pinDigits": "O PIN deve ter 4 dígitos",
+    "updateRegister": "Não foi possível atualizar a caixa",
+    "updatePin": "Não foi possível alterar o PIN",
+    "updateStatus": "Não foi possível atualizar o status"
+  },
+  "messages": {
+    "registerSelected": "Caixa \"{{name}}\" selecionada para este dispositivo",
+    "nameUpdated": "Nome atualizado",
+    "pinUpdated": "PIN atualizado",
+    "registerActivated": "Caixa ativada",
+    "registerDeactivated": "Caixa desativada",
+    "noRegisterSelected": "Você não selecionou uma caixa para este dispositivo. Selecione uma para poder realizar vendas."
+  },
+  "list": {
+    "columns": {
+      "current": "Atual",
+      "session": "Sessão"
+    },
+    "details": {
+      "registerName": "Nome da caixa",
+      "status": "Status",
+      "createdAt": "Data de criação",
+      "updatedAt": "Última modificação"
+    }
+  },
+  "dialogs": {
+    "editTitle": "Editar caixa registradora",
+    "changePinTitle": "Alterar PIN",
+    "deactivateTitle": "Desativar caixa",
+    "deactivateDescription": "Tem certeza de desativar a caixa '{{name}}'?"
+  },
+  "fields": {
+    "name": "Nome",
+    "namePlaceholder": "Nome da caixa",
+    "newPin": "Novo PIN (4 dígitos)"
+  }
+}

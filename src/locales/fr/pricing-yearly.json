@@ -1,0 +1,28 @@
+{
+  "hero": {
+    "title": "Plans annuels",
+    "description": "Économisez en payant à l'année. Activez un essai gratuit de 30 jours sans carte bancaire et obtenez un tarif préférentiel pour développer votre magasin avec Mart POS.",
+    "actions": {
+      "compare": "Comparer les plans",
+      "monthly": "Voir les plans mensuels"
+    }
+  },
+  "context": {
+    "title": "À qui s'adresse le plan annuel ?",
+    "description": "Le plan annuel est conçu pour les entreprises établies qui recherchent stabilité, économies et coûts prévisibles toute l'année.",
+    "list": [
+      "Magasins avec ventes constantes",
+      "Entreprises qui veulent réduire les coûts à long terme",
+      "Supermarchés et minimarkets en croissance",
+      "Entreprises avec plusieurs succursales"
+    ]
+  },
+  "seo": {
+    "title": "Plans annuels | Mart POS",
+    "description": "Choisissez un plan annuel Mart POS et économisez en payant à l'année. Idéal pour les entreprises en croissance qui recherchent de la stabilité.",
+    "ogTitle": "Plans annuels Mart POS",
+    "ogDescription": "Économisez davantage avec les plans annuels Mart POS. Pensés pour les magasins qui recherchent stabilité et croissance.",
+    "twitterTitle": "Plans annuels Mart POS",
+    "twitterDescription": "Plans POS annuels pour magasins et supermarchés en croissance."
+  }
+}

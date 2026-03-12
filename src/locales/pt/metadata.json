@@ -1,0 +1,82 @@
+{
+  "landing": {
+    "title": "Mart POS | Ponto de venda na nuvem para lojas físicas",
+    "description": "Gerencie sua loja com Mart POS: ponto de venda moderno, controle de estoque em tempo real, vendas rápidas e suporte para múltiplas filiais. Sem instalações nem configurações técnicas.",
+    "ogTitle": "Mart POS – Ponto de venda moderno para lojas físicas",
+    "ogDescription": "Controle vendas, estoque, funcionários e filiais de qualquer dispositivo. Um POS simples, rápido e pronto para usar desde o primeiro dia.",
+    "twitterTitle": "Mart POS | POS moderno e fácil de usar para lojas",
+    "twitterDescription": "Venda mais e gerencie melhor com um sistema de ponto de venda na nuvem. Rápido, seguro e sem instalações."
+  },
+  "login": {
+    "title": "Iniciar Sessão | Mart POS",
+    "description": "Acesse sua conta e gerencie suas vendas, estoque e lojas de qualquer dispositivo. Mart POS é seu sistema POS na nuvem, rápido e fácil de usar.",
+    "ogTitle": "Acesse sua conta | Mart POS",
+    "ogDescription": "Inicie sessão para gerenciar vendas, estoque, funcionários e mais. Tudo centralizado em um POS moderno e flexível.",
+    "twitterTitle": "Iniciar Sessão | Mart POS",
+    "twitterDescription": "Accede a seu panel e gerencie seu negócio com Mart POS, o sistema POS na nuvem feito para crescer com você."
+  },
+  "signup": {
+    "title": "Criar Conta | Mart POS",
+    "description": "Crie sua conta e comece a gerenciar vendas, estoque e lojas com Mart POS, o sistema POS na nuvem fácil e rápido de usar.",
+    "ogTitle": "Crie sua Conta | Mart POS",
+    "ogDescription": "Cadastre-se e gerencie vendas, estoque, funcionários e mais de qualquer dispositivo com um POS moderno e flexível.",
+    "twitterTitle": "Criar Conta | Mart POS",
+    "twitterDescription": "Crie sua conta e acesse o painel da Mart POS, o sistema POS na nuvem projetado para fazer seu negócio crescer."
+  },
+  "reset_password": {
+    "title": "Redefinir Senha | Mart POS",
+    "description": "Redefina a senha da sua conta e recupere o acesso a seu negócio en Mart POS de forma segura e rápida.",
+    "ogTitle": "Redefina sua Senha | Mart POS",
+    "ogDescription": "Cambia seu senha e volte a acessar a seu panel de vendas, estoques e lojas em um POS moderno e seguro.",
+    "twitterTitle": "Redefinir Senha | Mart POS",
+    "twitterDescription": "Redefina sua senha e continue gerenciando seu negócio com Mart POS, o sistema POS na nuvem."
+  },
+  "update_password": {
+    "title": "Atualizar Senha | Mart POS",
+    "description": "Atualize a senha da sua conta para manter suas informações seguras e continuar gerenciando seu negócio sem interrupções.",
+    "ogTitle": "Atualize sua Senha | Mart POS",
+    "ogDescription": "Modifique sua senha de forma segura e continue gerenciando vendas, estoque e lojas com um POS moderno e confiável.",
+    "twitterTitle": "Atualizar Senha | Mart POS",
+    "twitterDescription": "Atualize sua senha e mantenha a segurança da sua conta enquanto gerencia seu negócio com Mart POS."
+  },
+  "mpcore": {
+    "title": "MPOS-Core – Conector local para impresoras USB",
+    "description": "MPOS-Core es o aplicativo oficial que permite à Mart POS imprimir recibos e faturas mediante impresoras USB locales. Rápido, seguro e fácil de usar.",
+    "ogTitle": "MPOS-Core – Impresión local para Mart POS",
+    "ogDescription": "Conecte a Mart POS com suas impressoras USB e habilite impressão local automática mediante MPOS-Core.",
+    "twitterTitle": "MPOS-Core – Conector de impressão para Mart POS",
+    "twitterDescription": "Imprime tickets e faturas desde Mart POS em segundos com MPOS-Core e suas impressoras USB locais."
+  },
+  "pricing": {
+    "title": "Planos e preços | Mart POS",
+    "description": "Conheça os planos e preços de Mart POS. Opções mensuales e anuales para lojas, minimarkets e supermercados. Teste grátis de 30 dias sem cartão.",
+    "ogTitle": "Planos e preços de Mart POS",
+    "ogDescription": "Escolha o plano de Mart POS que melhor se adapte a seu negócio. Planos mensais e anuais com teste grátis de 30 dias.",
+    "twitterTitle": "Planos e preços de Mart POS",
+    "twitterDescription": "Planes flexibles de Mart POS para lojas e supermercados. Teste grátis por 30 dias, sem cartão."
+  },
+  "pricing_yearly": {
+    "title": "Planos anuais | Mart POS",
+    "description": "Planos anuais de Mart POS para lojas, minimarkets e supermercados. Economize pagando por ano e comece com um teste grátis de 30 dias sem cartão.",
+    "ogTitle": "Planos anuais de Mart POS",
+    "ogDescription": "Economize com os planos anuais da Mart POS. Acesso completo ao sistema com teste grátis de 30 dias e preços preferenciais.",
+    "twitterTitle": "Planos anuais Mart POS",
+    "twitterDescription": "Economize pagando por ano com Mart POS. Planos anuais com teste grátis de 30 dias sem cartão."
+  },
+  "pricing_monthly": {
+    "title": "Planos mensais | Mart POS",
+    "description": "Planos mensais de Mart POS para lojas, minimarkets e supermercados. Pague mês a mês sem contratos e comece com um teste grátis de 30 dias sem cartão.",
+    "ogTitle": "Planos mensais de Mart POS",
+    "ogDescription": "Comece sem compromisso com os planos mensais de Mart POS. Acesso completo ao sistema e teste grátis de 30 dias.",
+    "twitterTitle": "Planos mensais Mart POS",
+    "twitterDescription": "Planos mensais de Mart POS para lojas e supermercados. Teste grátis por 30 dias, sem cartão."
+  },
+  "pricing_compare": {
+    "title": "Compareção de planos | Mart POS",
+    "description": "Compare os planos de Mart POS e escolha o melhor sistema POS para sua loja, minimarket o supermercado. Revise funções, limites e suporte.",
+    "ogTitle": "Compareção de planos de Mart POS",
+    "ogDescription": "Analise as diferenças entre os planos da Mart POS e escolha a opção ideal conforme o tamanho e as necessidades do seu negócio.",
+    "twitterTitle": "Comparar planos Mart POS",
+    "twitterDescription": "Compare funções e limites dos planos da Mart POS e tome a melhor decisão para seu negócio."
+  }
+}

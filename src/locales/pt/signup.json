@@ -1,0 +1,23 @@
+{
+  "header": {
+    "title": "Criar nova conta",
+    "subtitle": "Digite seu e-mail para criar sua conta"
+  },
+  "form": {
+    "email_label": "E-mail",
+    "email_placeholder": "m@exemplo.com",
+    "password_label": "Senha",
+    "password_placeholder": "********",
+    "button_creating": "Criando...",
+    "button_create": "Criar conta"
+  },
+  "footer": {
+    "have_account": "Já tem uma conta?",
+    "login": "Entrar"
+  },
+  "sidebar": {
+    "your_name": "Seu nome",
+    "visitor": "Visitante",
+    "you": "Você"
+  }
+}

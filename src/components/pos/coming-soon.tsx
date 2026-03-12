@@ -7,6 +7,7 @@ import { CardTitle, PageTitle, Text } from "@/components/typography";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 
 type FeatureItem = {
   title: string;
@@ -24,11 +25,12 @@ interface ComingSoonProps {
 
 export function ComingSoon({
   title,
-  description = "Esta funcionalidad estará disponible próximamente.",
+  description,
   features = [],
   storeUrl = "/store/dashboard",
   children,
 }: ComingSoonProps) {
+  const { t } = useTranslation("app-common");
   const normalizedFeatures: FeatureItem[] = features.map((feature) =>
     typeof feature === "string" ? { title: feature } : feature,
   );
@@ -42,7 +44,10 @@ export function ComingSoon({
               <div className="max-w-2xl">
                 <PageTitle className="text-2xl leading-9">{title}</PageTitle>
                 <Text variant="muted" className="mt-3">
-                  {description}
+                  {description ||
+                    t("comingSoon.defaultDescription", {
+                      defaultValue: "This feature will be available soon.",
+                    })}
                 </Text>
               </div>
               <div className="mt-6">
@@ -53,7 +58,7 @@ export function ComingSoon({
                 >
                   <Link href={storeUrl}>
                     <ArrowLeft className="h-4 w-4" />
-                    Volver
+                    {t("comingSoon.back", { defaultValue: "Back" })}
                   </Link>
                 </Button>
               </div>
@@ -85,7 +90,9 @@ export function ComingSoon({
                           <CardTitle>{feature.title}</CardTitle>
                           <Text variant="caption" className="mt-2">
                             {feature.description ||
-                              "Próximamente en esta sección."}
+                              t("comingSoon.defaultFeatureDescription", {
+                                defaultValue: "Coming soon in this section.",
+                              })}
                           </Text>
                         </div>
                       </div>

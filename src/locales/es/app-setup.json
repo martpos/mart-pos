@@ -1,0 +1,125 @@
+{
+  "guard": {
+    "loading": "Cargando..."
+  },
+  "hero": {
+    "title": "Configuración inicial",
+    "description": "Completa los siguientes pasos para dejar tu tienda lista para operar.",
+    "finalizingTitle": "Creando tu tienda",
+    "finalizingDescription": "Estamos aplicando tu configuración. Esto tomará unos segundos."
+  },
+  "common": {
+    "yes": "Sí",
+    "no": "No"
+  },
+  "steps": {
+    "meta": {
+      "mainData": {
+        "title": "Datos principales",
+        "subtitle": "La base para configurar tu tienda y cuenta owner"
+      },
+      "businessProfile": {
+        "title": "Perfil del negocio",
+        "subtitle": "Define tu operación y el tipo de tienda"
+      },
+      "pos": {
+        "title": "POS",
+        "subtitle": "Si vienes de otro sistema, te ayudamos a empezar mejor"
+      }
+    }
+  },
+  "step1": {
+    "storeName": {
+      "label": "Nombre de tu tienda",
+      "placeholder": "Nombre de tienda"
+    },
+    "employeeName": {
+      "label": "Tu nombre completo",
+      "placeholder": "Nombre completo"
+    },
+    "city": {
+      "label": "Ciudad",
+      "autoDetectedHint": "Hemos detectado tu ciudad automáticamente. Puedes cambiarla.",
+      "selectOrSearch": "Selecciona o busca ciudad",
+      "searchPlaceholder": "Buscar ciudad...",
+      "clear": "Limpiar ciudad",
+      "noResults": "No se encontraron ciudades.",
+      "suggestions": "Sugerencias",
+      "useCustom": "Usar: {{city}}"
+    }
+  },
+  "step2": {
+    "storeType": {
+      "label": "Tipo de tienda"
+    },
+    "employeeCount": {
+      "label": "Número de empleados",
+      "placeholder": "Selecciona un rango"
+    }
+  },
+  "step3": {
+    "usesOtherPos": {
+      "label": "¿Usas otro POS actualmente?",
+      "description": "Esto nos ayuda a importar datos o sugerir un setup más rápido."
+    },
+    "previousPos": {
+      "label": "¿Cuál POS utilizas actualmente?",
+      "placeholder": "Nombre del sistema",
+      "description": "Escribe el nombre del sistema que usas hoy para ayudarte con una migración más rápida."
+    }
+  },
+  "storeTypes": {
+    "grocery": {
+      "label": "Tiendas de barrio y minimercados",
+      "description": "Operación ágil para ventas diarias y control de stock."
+    },
+    "small_supermarket": {
+      "label": "Supermercados pequeños",
+      "description": "Gestión de alto volumen con control por categorías."
+    },
+    "stationery": {
+      "label": "Papelerías",
+      "description": "Catálogo amplio con rotación constante de productos."
+    },
+    "hardware": {
+      "label": "Ferretería",
+      "description": "Control preciso de inventario por unidad y tipo."
+    },
+    "pharmacy": {
+      "label": "Farmacias",
+      "description": "Seguimiento claro de inventario y ventas sensibles."
+    },
+    "clothing": {
+      "label": "Tiendas de ropa y calzado",
+      "description": "Organiza variantes de producto y ventas por temporada."
+    }
+  },
+  "finalizing": {
+    "stages": {
+      "creatingStore": "Creando tu tienda",
+      "creatingRegister": "Creando tu caja registradora",
+      "validatingInfo": "Validando tu información",
+      "configuringPos": "Configurando tu POS"
+    }
+  },
+  "actions": {
+    "back": "Atrás",
+    "continue": "Continuar",
+    "creating": "Creando...",
+    "finish": "Finalizar"
+  },
+  "toasts": {
+    "demoCompleted": {
+      "title": "Demo completada",
+      "description": "No se enviaron datos ni se creó ninguna tienda (modo prueba)."
+    },
+    "storeReady": {
+      "title": "Tu tienda está lista",
+      "description": "Estamos preparando tu acceso al POS."
+    },
+    "setupError": {
+      "title": "No se pudo completar el setup",
+      "description": "Intenta nuevamente."
+    }
+  }
+}

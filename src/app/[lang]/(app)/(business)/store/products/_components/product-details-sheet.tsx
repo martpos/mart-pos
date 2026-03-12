@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "react-i18next";
 
 function normalizeSkuInput(value: string) {
   return String(value || "")
@@ -110,6 +111,7 @@ export function ProductDetailsSheet({
   onClose: () => void;
   storeCountry: string;
 }) {
+  const { t } = useTranslation("app-store-products");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [showPrice2, setShowPrice2] = useState(false);
@@ -127,7 +129,7 @@ export function ProductDetailsSheet({
   const [imageWasRemoved, setImageWasRemoved] = useState(false);
 
   const productSchema = z.object({
-    name: z.string().min(2, "El nombre es obligatorio"),
+    name: z.string().min(2, t("form.errors.nameRequired")),
     sku: z.string().optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
@@ -219,7 +221,7 @@ export function ProductDetailsSheet({
   async function onSubmit(values: ProductFormValues) {
     if (!product) return;
     if (!productPermissions.update) {
-      toast.error("No tienes permisos para editar productos");
+      toast.error(t("form.errors.noUpdatePermission"));
       return;
     }
 
@@ -243,10 +245,10 @@ export function ProductDetailsSheet({
     );
 
     if (result.success) {
-      toast.success("Producto actualizado");
+      toast.success(t("form.messages.updated"));
     } else {
       console.log(result.error);
-      toast.error(`Error: ${result.error}`);
+      toast.error(`${t("form.messages.errorPrefix")}: ${result.error}`);
     }
 
     form.reset();
@@ -323,9 +325,10 @@ export function ProductDetailsSheet({
           className="flex flex-col gap-0 p-0 h-dvh max-w-125!"
         >
           <SheetHeader>
-            <SheetTitle>Actualizar Producto</SheetTitle>
+            <SheetTitle>{t("form.update.title")}</SheetTitle>
             <SheetDescription>
-              Producto: {product?.name || "Sin nombre"}
+              {t("form.update.productLabel")}:{" "}
+              {product?.name || t("form.update.noName")}
             </SheetDescription>
           </SheetHeader>
           <div className="grid flex-1 overflow-y-auto auto-rows-min gap-6 px-4 pb-4">
@@ -336,7 +339,7 @@ export function ProductDetailsSheet({
               >
                 <section className="space-y-4">
                   <h4 className="text-sm font-medium text-muted-foreground">
-                    {"Datos básicos"}
+                    {t("form.sections.basicData")}
                   </h4>
 
                   <FormItem>
@@ -367,14 +370,14 @@ export function ProductDetailsSheet({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{"Nombre"}</FormLabel>
+                        <FormLabel>{t("form.fields.name")}</FormLabel>
                         <FormControl>
                           <InputGroup>
                             <InputGroupAddon>
                               <Package2 className="size-4" />
                             </InputGroupAddon>
                             <InputGroupInput
-                              placeholder="Nombre"
+                              placeholder={t("form.fields.name")}
                               value={field.value}
                               onChange={(event) => {
                                 const nextName = event.target.value;
@@ -404,14 +407,14 @@ export function ProductDetailsSheet({
                       name="sku"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{"SKU"}</FormLabel>
+                          <FormLabel>{t("form.fields.sku")}</FormLabel>
                           <FormControl>
                             <InputGroup>
                               <InputGroupAddon>
                                 <Tag className="size-4" />
                               </InputGroupAddon>
                               <InputGroupInput
-                                placeholder="SKU"
+                                placeholder={t("form.fields.sku")}
                                 value={field.value ?? ""}
                                 onChange={(event) => {
                                   const nextSku = normalizeSkuInput(
@@ -436,14 +439,14 @@ export function ProductDetailsSheet({
                       name="barcode"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{"Código de barras"}</FormLabel>
+                          <FormLabel>{t("form.fields.barcode")}</FormLabel>
                           <FormControl>
                             <InputGroup>
                               <InputGroupAddon>
                                 <Barcode className="size-4" />
                               </InputGroupAddon>
                               <InputGroupInput
-                                placeholder="Código de barras"
+                                placeholder={t("form.fields.barcode")}
                                 value={field.value ?? ""}
                                 onChange={field.onChange}
                                 onBlur={field.onBlur}
@@ -463,7 +466,7 @@ export function ProductDetailsSheet({
             ─────────────────────── */}
                 <section className="space-y-4">
                   <h4 className="text-sm font-medium text-muted-foreground">
-                    {"Precios"}
+                    {t("form.sections.prices")}
                   </h4>
 
                   <FormField
@@ -471,7 +474,7 @@ export function ProductDetailsSheet({
                     name="price"
                     render={({ field }) => (
                       <CurrencyField
-                        label={"Precio"}
+                        label={t("form.fields.price")}
                         value={
                           typeof field.value === "number" ? field.value : null
                         }
@@ -492,7 +495,7 @@ export function ProductDetailsSheet({
                         form.setValue("price_2", 0);
                       }}
                     >
-                      + {"Agregar segundo precio"}
+                      + {t("form.actions.addSecondPrice")}
                     </Button>
                   )}
 
@@ -513,7 +516,7 @@ export function ProductDetailsSheet({
                         name="price_2"
                         render={({ field }) => (
                           <CurrencyField
-                            label={"Precio 2"}
+                            label={t("form.fields.price2")}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -535,7 +538,7 @@ export function ProductDetailsSheet({
                             form.setValue("price_3", 0);
                           }}
                         >
-                          + {"Agregar tercer precio"}
+                          + {t("form.actions.addThirdPrice")}
                         </Button>
                       )}
                     </div>
@@ -558,7 +561,7 @@ export function ProductDetailsSheet({
                         name="price_3"
                         render={({ field }) => (
                           <CurrencyField
-                            label={"Precio 3"}
+                            label={t("form.fields.price3")}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -580,7 +583,7 @@ export function ProductDetailsSheet({
                         name="cost_price"
                         render={({ field }) => (
                           <CurrencyField
-                            label={"Costo"}
+                            label={t("form.fields.cost")}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -598,7 +601,7 @@ export function ProductDetailsSheet({
                       name="tax"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{"Impuesto"}</FormLabel>
+                          <FormLabel>{t("form.fields.tax")}</FormLabel>
                           <FormControl>
                             <Input
                               type="text"
@@ -618,14 +621,14 @@ export function ProductDetailsSheet({
 
                 <section className="space-y-3 rounded-md border bg-muted/30 p-4">
                   <h5 className="text-sm font-medium">
-                    {"Resumen de precios"}
+                    {t("form.summary.title")}
                   </h5>
 
                   <div className="space-y-2 text-sm">
                     {/* Precio principal */}
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
-                        {"Precio"}
+                        {t("form.fields.price")}
                       </span>
                       <span className="font-medium">
                         {formatSummary(Number(price))} →{" "}
@@ -637,7 +640,7 @@ export function ProductDetailsSheet({
                     {price2 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          {"Precio 2"}
+                          {t("form.fields.price2")}
                         </span>
                         <span className="font-medium">
                           {formatSummary(price2)} →{" "}
@@ -650,7 +653,7 @@ export function ProductDetailsSheet({
                     {price3 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          {"Precio 3"}
+                          {t("form.fields.price3")}
                         </span>
                         <span className="font-medium">
                           {formatSummary(price3)} →{" "}
@@ -662,7 +665,7 @@ export function ProductDetailsSheet({
 
                   {tax > 0 && (
                     <p className="text-xs text-muted-foreground">
-                      {`Incluye % de impuesto`}
+                      {t("form.summary.includesTax")}
                     </p>
                   )}
                 </section>
@@ -674,10 +677,10 @@ export function ProductDetailsSheet({
                     variant="secondary"
                     disabled={loading}
                   >
-                    Cerrar
+                    {t("actions.close")}
                   </Button>
                   <Button type="submit" disabled={loading}>
-                    Guardar Cambios
+                    {t("actions.saveChanges")}
                   </Button>
                 </div>
               </form>

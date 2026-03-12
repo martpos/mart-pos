@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+import { useTranslation } from "react-i18next";
 
 export function SetupGuard({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation("app-setup");
   const router = useRouter();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
@@ -28,7 +30,7 @@ export function SetupGuard({ children }: { children: React.ReactNode }) {
   if (!_hasHydrated || !isLoaded || (has_business && has_employee)) {
     return (
       <div className="min-h-[100vh] flex items-center justify-center text-sm text-muted-foreground">
-        Cargando...
+        {t("guard.loading")}
       </div>
     );
   }

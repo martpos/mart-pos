@@ -1,0 +1,41 @@
+{
+  "types": {
+    "in": "Entrada",
+    "out": "Salida",
+    "adjust": "Ajuste"
+  },
+  "errors": {
+    "loadHistory": "Error al cargar el historial de stock."
+  },
+  "empty": {
+    "noMatches": "Sin coincidencias",
+    "noTypeMovements": "Sin movimientos tipo \"{{type}}\"",
+    "noActivity": "No hay actividad",
+    "searchDescription": "No encontramos movimientos que coincidan con \"{{query}}\".",
+    "filterDescription": "No se registraron movimientos de tipo {{type}} en este periodo.",
+    "noRecords": "Esta tienda aún no tiene registros de entradas o salidas de inventario."
+  },
+  "actions": {
+    "clearFilters": "Limpiar filtros",
+    "registerFirst": "Registrar primer ajuste"
+  },
+  "list": {
+    "main": {
+      "title": "Movimiento de inventario",
+      "productId": "Producto ID: {{id}}..."
+    },
+    "columns": {
+      "quantity": "Cantidad",
+      "type": "Tipo",
+      "date": "Fecha"
+    },
+    "details": {
+      "adjustReason": "Motivo del ajuste",
+      "noReason": "Sin motivo",
+      "reference": "Referencia",
+      "na": "N/A",
+      "registeredBy": "Registrado por",
+      "dateTime": "Fecha y hora"
+    }
+  }
+}

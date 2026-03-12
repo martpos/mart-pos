@@ -5,6 +5,7 @@ import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { Metadata } from "next";
 import { ReactNode } from "react";
 import { HeaderNavSubscriptions } from "./_components/header-nav-subscriptions";
+import RouteTranslationsProvider from "@/components/route-translations-provider";
 
 export const metadata: Metadata = {
   title: "Mart POS",
@@ -12,19 +13,24 @@ export const metadata: Metadata = {
 
 export default async function LayoutBusiness({
   children,
+  params,
 }: {
   children: ReactNode;
+  params: Promise<{ lang: string }>;
 }) {
+  const { lang } = await params;
   const { data: activeStore } = await getActiveStoreSessionAction();
+  const namespaces = ["app-common", "app-subscriptions", "app-sidebar"];
 
   return (
-    <SidebarProviderApp>
-      <POSSidebar activeStore={activeStore} />
-      <SidebarInset>
-        <HeaderNavSubscriptions />
-
-        {children}
-      </SidebarInset>
-    </SidebarProviderApp>
+    <RouteTranslationsProvider lang={lang} namespaces={namespaces}>
+      <SidebarProviderApp>
+        <POSSidebar activeStore={activeStore} />
+        <SidebarInset>
+          <HeaderNavSubscriptions />
+          {children}
+        </SidebarInset>
+      </SidebarProviderApp>
+    </RouteTranslationsProvider>
   );
 }

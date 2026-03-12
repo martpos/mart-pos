@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Download, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 export interface InvoiceItem {
   id: string;
@@ -45,6 +46,7 @@ export function InvoiceHistory({
   invoices,
   onDownload,
 }: InvoiceHistoryProps) {
+  const { t } = useTranslation("app-subscriptions");
   if (!invoices) return null;
 
   const statusBadge = (status: InvoiceItem["status"]) => {
@@ -52,15 +54,15 @@ export function InvoiceHistory({
       case "paid":
         return (
           <Badge className="border-emerald-700/40 bg-emerald-600 text-emerald-50">
-            Paid
+            {t("invoices.status.paid")}
           </Badge>
         );
       case "refunded":
-        return <Badge variant="secondary">Refunded</Badge>;
+        return <Badge variant="secondary">{t("invoices.status.refunded")}</Badge>;
       case "open":
-        return <Badge variant="outline">Open</Badge>;
+        return <Badge variant="outline">{t("invoices.status.open")}</Badge>;
       case "void":
-        return <Badge variant="outline">Void</Badge>;
+        return <Badge variant="outline">{t("invoices.status.void")}</Badge>;
     }
   };
 
@@ -83,16 +85,15 @@ export function InvoiceHistory({
       <CardContent>
         <Table>
           <TableCaption className="sr-only">
-            List of past invoices with dates, amounts, status and download
-            actions
+            {t("invoices.table.caption")}
           </TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[120px]">Date</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Status</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              <TableHead className="w-[120px]">{t("invoices.table.date")}</TableHead>
+              <TableHead>{t("invoices.table.description")}</TableHead>
+              <TableHead className="text-right">{t("invoices.table.amount")}</TableHead>
+              <TableHead className="text-right">{t("invoices.table.status")}</TableHead>
+              <TableHead className="text-right">{t("invoices.table.action")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -102,7 +103,7 @@ export function InvoiceHistory({
                   colSpan={5}
                   className="text-muted-foreground h-24 text-center"
                 >
-                  No invoices yet
+                  {t("invoices.table.empty")}
                 </TableCell>
               </TableRow>
             )}
@@ -117,9 +118,9 @@ export function InvoiceHistory({
                 <TableCell className="max-w-[320px]">
                   <div
                     className="truncate"
-                    title={inv.description || "Invoice"}
+                    title={inv.description || t("invoices.table.invoiceFallback")}
                   >
-                    {inv.description || "Invoice"}
+                    {inv.description || t("invoices.table.invoiceFallback")}
                   </div>
                 </TableCell>
                 <TableCell className="text-right font-medium">
@@ -145,7 +146,7 @@ export function InvoiceHistory({
                     aria-label={`Download invoice ${inv.id}`}
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Download
+                    {t("invoices.table.download")}
                   </Button>
                 </TableCell>
               </TableRow>

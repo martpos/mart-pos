@@ -1,0 +1,150 @@
+{
+  "currentPlan": {
+    "errors": {
+      "loadFailed": "No se pudo cargar la suscripción."
+    },
+    "common": {
+      "notAvailable": "No disponible",
+      "trial": "Periodo de prueba"
+    },
+    "billingCycle": {
+      "title": "Ciclo de facturación",
+      "trialEnd": "Fin del periodo de prueba",
+      "autoRenewal": "Renovación automática",
+      "disabled": "Desactivada",
+      "active": "Activa",
+      "cancellation": "Cancelación",
+      "nextRenewal": "Próxima renovación",
+      "estimatedEnd": "Fin estimado"
+    }
+  },
+  "usage": {
+    "title": "Consumo mensual de recursos",
+    "unlimited": "Ilimitado",
+    "errors": {
+      "loadFailed": "No se pudieron cargar los datos de consumo"
+    },
+    "rows": {
+      "stores": "Tiendas",
+      "registers": "Cajas",
+      "employees": "Empleados",
+      "customers": "Clientes",
+      "categories": "Categorías",
+      "products": "Productos",
+      "salesPerMonth": "Ventas mensuales"
+    }
+  },
+  "plans": {
+    "tierNames": {
+      "starter": "Starter",
+      "business": "Business",
+      "enterprise": "Enterprise"
+    },
+    "hero": {
+      "title": "Vende mejor.",
+      "subtitle": "Controla todo. Escala sin límites."
+    },
+    "sections": {
+      "includes": "Lo que incluye",
+      "capacity": "Capacidad"
+    },
+    "period": {
+      "default": "mensual",
+      "year": "anual",
+      "month": "mensual"
+    },
+    "actions": {
+      "contactSales": "Contactar ventas",
+      "selectPlan": "Elegir plan",
+      "comingSoon": "Próximamente",
+      "redirecting": "Redirigiendo...",
+      "activePlan": "Plan activo",
+      "lockedPlan": "Plan bloqueado"
+    },
+    "errors": {
+      "loadFailed": "No se pudieron cargar los planes"
+    },
+    "copy": {
+      "starter": {
+        "subtitle": "Empieza con lo esencial para validar tu operación en una sola tienda.",
+        "cta": "Empezar gratis",
+        "includes": {
+          "pos": "Punto de venta completo",
+          "inventory": "Control básico de inventario",
+          "pin": "Acceso por PIN de empleado",
+          "realtime": "Ventas y movimientos registrados en tiempo real"
+        }
+      },
+      "business": {
+        "subtitle": "El plan recomendado para operar sin límites y con control total del equipo.",
+        "cta": "Elegir Business",
+        "includes": {
+          "unlimitedSales": "Ventas ilimitadas",
+          "customers": "Gestión de clientes",
+          "suppliers": "Gestión de proveedores",
+          "roles": "Roles y permisos por empleado",
+          "reports": "Reportes de ventas y rendimiento",
+          "inventoryHistory": "Historial completo de inventario",
+          "employeePhotos": "Fotos de empleados",
+          "productGallery": "Galería de imágenes de productos"
+        }
+      },
+      "enterprise": {
+        "subtitle": "Infraestructura para múltiples tiendas con control central y mayor seguridad.",
+        "cta": "Contactar ventas",
+        "includes": {
+          "businessPlus": "Todo lo del plan Business, más:",
+          "unlimitedSales": "Ventas ilimitadas",
+          "multiStore": "Panel de control multi-tienda",
+          "branchReports": "Reportes consolidados por sucursal",
+          "centralizedControl": "Gestión centralizada de clientes y proveedores",
+          "auditLogs": "Auditoría y registros de actividad",
+          "prioritySupport": "Soporte prioritario",
+          "employeePhotos": "Fotos de empleados",
+          "productGallery": "Galería de imágenes de productos"
+        }
+      }
+    },
+    "fallback": {
+      "salesOperation": "Operación de ventas",
+      "basicInventory": "Inventario básico",
+      "coreReports": "Reportes esenciales",
+      "employeePhotos": "Fotos de empleados",
+      "productImageGallery": "Galería de imágenes de productos"
+    },
+    "capacityLabels": {
+      "stores": "Tiendas",
+      "employees": "Empleados",
+      "registers": "Cajas",
+      "products": "Productos",
+      "categories": "Categorías",
+      "sales": "Ventas"
+    }
+  },
+  "invoices": {
+    "errors": {
+      "loadFailed": "No se pudieron cargar las facturas"
+    },
+    "history": {
+      "title": "Historial de facturas",
+      "description": "Tus facturas y recibos de pago anteriores."
+    },
+    "status": {
+      "paid": "Pagada",
+      "refunded": "Reembolsada",
+      "open": "Abierta",
+      "void": "Anulada"
+    },
+    "table": {
+      "caption": "Listado de facturas con fechas, montos, estado y acciones de descarga",
+      "date": "Fecha",
+      "description": "Descripción",
+      "amount": "Monto",
+      "status": "Estado",
+      "action": "Acción",
+      "empty": "No hay facturas todavía",
+      "invoiceFallback": "Factura",
+      "download": "Descargar"
+    }
+  }
+}

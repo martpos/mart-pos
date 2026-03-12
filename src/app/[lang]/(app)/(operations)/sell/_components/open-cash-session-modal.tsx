@@ -20,6 +20,7 @@ import { openCashSessionAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useTranslation } from "react-i18next";
 
 export function OpenCashSessionModal({
   open,
@@ -36,6 +37,7 @@ export function OpenCashSessionModal({
   requirePin: boolean;
   onOpened: () => void;
 }) {
+  const { t } = useTranslation("app-sell");
   const [openingCash, setOpeningCash] = useState("");
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,23 +46,20 @@ export function OpenCashSessionModal({
 
   const handleSubmit = async () => {
     if (!currentEmployee?.id) {
-      toast.error("No se pudo identificar el empleado actual");
+      toast.error(t("cashSession.errors.employeeNotFound"));
       return;
     }
 
     const value = Number(openingCash);
     if (!Number.isFinite(value) || value < 0) {
-      toast.error("El efectivo inicial debe ser un numero valido");
+      toast.error(t("cashSession.errors.invalidOpeningCash"));
       return;
     }
 
     if (requirePin && pin.length < 4) {
-      toast.error("El PIN es obligatorio");
+      toast.error(t("cashSession.errors.pinRequired"));
       return;
     }
-
-    console.log(pin);
-    console.log(requirePin);
 
     setLoading(true);
     const { error } = await openCashSessionAction({
@@ -72,7 +71,7 @@ export function OpenCashSessionModal({
     setLoading(false);
 
     if (error) {
-      toast.error("No se pudo abrir la caja");
+      toast.error(t("cashSession.errors.openFailed"));
       return;
     }
 
@@ -89,9 +88,9 @@ export function OpenCashSessionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Abrir caja</DialogTitle>
+          <DialogTitle>{t("cashSession.open.title")}</DialogTitle>
           <DialogDescription>
-            Ingresa el efectivo inicial para comenzar a vender.
+            {t("cashSession.open.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -99,14 +98,16 @@ export function OpenCashSessionModal({
           <Input
             type="number"
             min={0}
-            placeholder="Efectivo inicial"
+            placeholder={t("cashSession.open.placeholder")}
             value={openingCash}
             onChange={(e) => setOpeningCash(e.target.value)}
           />
 
           {currentEmployee?.requieres_pin_cash_register && (
             <div>
-              <div className="text-sm text-muted-foreground mb-2">PIN</div>
+              <div className="text-sm text-muted-foreground mb-2">
+                {t("cashSession.pin")}
+              </div>
               <InputOTP
                 maxLength={4}
                 value={pin}
@@ -125,10 +126,12 @@ export function OpenCashSessionModal({
 
         <DialogFooter className="pt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("actions.cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
-            {loading ? "Abriendo..." : "Abrir caja"}
+            {loading
+              ? t("cashSession.open.loading")
+              : t("cashSession.open.action")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/select";
 import { useProductsStore } from "@/hooks/pos/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "react-i18next";
 
 export function StatusFilter() {
+  const { t } = useTranslation("app-store-products");
   const { status, setStatus } = useProductsStore();
   const [mounted, setMounted] = React.useState(false);
 
@@ -29,12 +31,12 @@ export function StatusFilter() {
   return (
     <Select value={status} onValueChange={handleChange}>
       <SelectTrigger className="h-10! w-full">
-        <SelectValue placeholder="Estado" />
+        <SelectValue placeholder={t("filters.status.placeholder")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">Todos</SelectItem>
-        <SelectItem value="active">Activos</SelectItem>
-        <SelectItem value="inactive">Inactivos</SelectItem>
+        <SelectItem value="all">{t("filters.status.all")}</SelectItem>
+        <SelectItem value="active">{t("filters.status.active")}</SelectItem>
+        <SelectItem value="inactive">{t("filters.status.inactive")}</SelectItem>
       </SelectContent>
     </Select>
   );

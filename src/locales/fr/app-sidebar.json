@@ -1,0 +1,73 @@
+{
+  "menu": {
+    "sell": "Vendre",
+    "store": "Magasin",
+    "dashboard": "Tableau de bord",
+    "products": "Produits",
+    "stockMovements": "Mouvements de stock",
+    "salesHistory": "Historique des ventes",
+    "cashRegisters": "Caisses",
+    "electronicInvoicing": "Facturation électronique (DIAN)",
+    "employees": "Employés",
+    "customers": "Clients",
+    "suppliers": "Fournisseurs",
+    "settings": "Configuration",
+    "subscription": "Abonnement",
+    "usage": "Consommation",
+    "invoices": "Factures",
+    "plans": "Plans",
+    "ai": "Mart POS AI",
+    "generalSettings": "Paramètres généraux"
+  },
+  "groups": {
+    "inventorySales": "Inventaire et ventes",
+    "people": "Personnes",
+    "configuration": "Configuration",
+    "planUsage": "Utilisation du plan",
+    "invoices": "Factures",
+    "plans": "Plans"
+  },
+  "status": {
+    "coming": "Bientôt",
+    "openCash": "Caisse ouverte"
+  },
+  "command": {
+    "openAriaLabel": "Ouvrir le menu de commandes",
+    "search": "Rechercher",
+    "inputPlaceholder": "Recherchez des routes, pages ou commandes...",
+    "empty": "Aucun résultat trouvé.",
+    "groups": {
+      "operations": "Opérations",
+      "store": "Magasin",
+      "business": "Entreprise",
+      "system": "Système",
+      "support": "Support"
+    },
+    "routes": {
+      "sell": "Vendre",
+      "storeDashboard": "Tableau de bord du magasin",
+      "storeProducts": "Produits du magasin",
+      "stockMovements": "Mouvements de stock",
+      "salesHistory": "Historique des ventes",
+      "cashRegisters": "Caisses",
+      "employees": "Employés",
+      "storeSettings": "Configuration du magasin",
+      "electronicInvoicing": "Facturation électronique",
+      "subscriptionsUsage": "Utilisation de l'abonnement",
+      "subscriptionsInvoices": "Factures d'abonnement",
+      "subscriptionsPlans": "Plans d'abonnement",
+      "generalSettings": "Paramètres généraux",
+      "usersSettings": "Paramètres utilisateurs",
+      "taxesSettings": "Paramètres des taxes",
+      "printersSettings": "Paramètres des imprimantes",
+      "ai": "Mart POS AI",
+      "reportBug": "Signaler un bug"
+    }
+  },
+  "context": {
+    "storeLogoAlt": "Logo du magasin",
+    "employee": "Employé",
+    "switchEmployee": "Changer d'employé",
+    "selectBusiness": "Sélectionnez votre entreprise"
+  }
+}

@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { useTranslation } from "react-i18next";
 import {
   Form,
   FormControl,
@@ -101,6 +102,7 @@ export function CustomerFormSheet({
   customer,
   onCompleted,
 }: CustomerFormSheetProps) {
+  const { t } = useTranslation("app-store-customers");
   const isEdit = Boolean(customer);
   const createCustomerMutation = useCreateCustomerMutation(
     storeId,
@@ -214,7 +216,10 @@ export function CustomerFormSheet({
     if (!storeId || !actorEmployeeId) return;
     if (!isEdit && customerLimit.hasLimit && customerLimit.reached) {
       toast.error(
-        `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+        t("form.limitReached", {
+          used: customerLimit.used,
+          limit: customerLimit.limit,
+        }),
       );
       return;
     }
@@ -291,7 +296,9 @@ export function CustomerFormSheet({
         }
       }
 
-      toast.success(isEdit ? "Cliente actualizado" : "Cliente creado");
+      toast.success(
+        isEdit ? t("form.toasts.updated") : t("form.toasts.created"),
+      );
       onCompleted?.();
       closeAndReset();
     } catch (error) {
@@ -325,11 +332,13 @@ export function CustomerFormSheet({
     >
       <SheetContent className="sm:max-w-lg max-h-screen overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Editar cliente" : "Crear cliente"}</SheetTitle>
+          <SheetTitle>
+            {isEdit ? t("form.titleEdit") : t("form.titleCreate")}
+          </SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Actualiza los datos del cliente para próximas ventas."
-              : "Registra un cliente para asociarlo a ventas del POS."}
+              ? t("form.descriptionEdit")
+              : t("form.descriptionCreate")}
           </SheetDescription>
         </SheetHeader>
 
@@ -337,31 +346,37 @@ export function CustomerFormSheet({
           <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-1 space-y-5">
           <section className="space-y-3">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              Datos del cliente
+              {t("form.sections.customerData")}
             </div>
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">Nombre completo</div>
+              <div className="text-sm text-muted-foreground">
+                {t("form.fields.fullName")}
+              </div>
               <Input
-                placeholder="Ingresa el nombre completo"
+                placeholder={t("form.placeholders.fullName")}
                 {...register("fullName", {
                   validate: (value) =>
-                    value.trim().length > 0 || "El nombre es obligatorio",
+                    value.trim().length > 0 || t("form.validation.nameRequired"),
                 })}
               />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">Teléfono</div>
+                <div className="text-sm text-muted-foreground">
+                  {t("form.fields.phone")}
+                </div>
                 <Input
-                  placeholder="Ingresa el teléfono"
+                  placeholder={t("form.placeholders.phone")}
                   {...register("phone", {
                     validate: (value) =>
-                      value.trim().length > 0 || "El teléfono es obligatorio",
+                      value.trim().length > 0 || t("form.validation.phoneRequired"),
                   })}
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">Email</div>
+                <div className="text-sm text-muted-foreground">
+                  {t("form.fields.email")}
+                </div>
                 <FormField
                   control={control}
                   name="email"
@@ -369,10 +384,10 @@ export function CustomerFormSheet({
                     validate: (value) => {
                       const email = String(value || "").trim();
                       if (values.requiresElectronicInvoice && !email) {
-                        return "El email es obligatorio para factura electrónica";
+                        return t("form.validation.emailRequiredForInvoice");
                       }
                       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                        return "Email inválido";
+                        return t("form.validation.invalidEmail");
                       }
                       return true;
                     },
@@ -382,7 +397,7 @@ export function CustomerFormSheet({
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="Ingresa el email"
+                          placeholder={t("form.placeholders.email")}
                           value={field.value ?? ""}
                           onChange={field.onChange}
                         />
@@ -399,10 +414,10 @@ export function CustomerFormSheet({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Datos fiscales
+                  {t("form.sections.fiscalData")}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Activa esta sección solo si el cliente requiere factura electrónica.
+                  {t("form.sections.fiscalDescription")}
                 </div>
               </div>
               <Switch
@@ -423,13 +438,15 @@ export function CustomerFormSheet({
                   }`}
                 >
                   {fiscalReady
-                    ? "Cliente listo para factura electrónica"
-                    : "Faltan datos fiscales"}
+                    ? t("form.fiscal.ready")
+                    : t("form.fiscal.missing")}
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">Tipo documento</div>
+                    <div className="text-sm text-muted-foreground">
+                      {t("form.fields.documentType")}
+                    </div>
                     <FormField
                       control={control}
                       name="documentTypeCode"
@@ -437,7 +454,7 @@ export function CustomerFormSheet({
                         validate: (value) =>
                           !values.requiresElectronicInvoice ||
                           String(value || "").trim().length > 0 ||
-                          "Selecciona tipo de documento",
+                          t("form.validation.documentTypeRequired"),
                       }}
                       render={({ field }) => (
                         <FormItem className="gap-1">
@@ -450,7 +467,7 @@ export function CustomerFormSheet({
                               }}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Selecciona tipo" />
+                                <SelectValue placeholder={t("form.placeholders.documentType")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {IDENTIFICATION_DOCUMENT_OPTIONS.map((option) => (
@@ -468,7 +485,9 @@ export function CustomerFormSheet({
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">No. documento</div>
+                    <div className="text-sm text-muted-foreground">
+                      {t("form.fields.documentNumber")}
+                    </div>
                     <FormField
                       control={control}
                       name="documentNumber"
@@ -476,14 +495,15 @@ export function CustomerFormSheet({
                         validate: (value) => {
                           if (!values.requiresElectronicInvoice) return true;
                           const rawValue = String(value || "").trim();
-                          if (!rawValue) return "El número de documento es obligatorio";
+                          if (!rawValue)
+                            return t("form.validation.documentNumberRequired");
                           const validation = validateFiscalDocumentByType({
                             documentTypeCode: values.documentTypeCode,
                             documentNumber: rawValue,
                           });
                           return validation.isValid
                             ? true
-                            : validation.error || "Documento fiscal inválido";
+                            : validation.error || t("form.validation.invalidDocument");
                         },
                       }}
                       render={({ field }) => (
@@ -491,7 +511,7 @@ export function CustomerFormSheet({
                           <FormControl>
                             <Input
                               value={field.value ?? ""}
-                              placeholder="Ingresa el número de documento"
+                              placeholder={t("form.placeholders.documentNumber")}
                               onChange={(event) =>
                                 field.onChange(
                                   normalizeFiscalDocumentByType(
@@ -513,17 +533,21 @@ export function CustomerFormSheet({
 
                 {isNit && (
                   <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">DV (solo NIT)</div>
+                    <div className="text-sm text-muted-foreground">
+                      {t("form.fields.dv")}
+                    </div>
                     <Input
                       value={values.dv}
                       readOnly
-                      placeholder="Calculado automáticamente"
+                      placeholder={t("form.placeholders.dv")}
                     />
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <div className="text-sm text-muted-foreground">Dirección</div>
+                  <div className="text-sm text-muted-foreground">
+                    {t("form.fields.address")}
+                  </div>
                   <FormField
                     control={control}
                     name="address"
@@ -531,7 +555,7 @@ export function CustomerFormSheet({
                       validate: (value) =>
                         !values.requiresElectronicInvoice ||
                         String(value || "").trim().length > 0 ||
-                        "La dirección fiscal es obligatoria",
+                        t("form.validation.addressRequired"),
                     }}
                     render={({ field }) => (
                       <FormItem className="gap-1">
@@ -539,7 +563,7 @@ export function CustomerFormSheet({
                           <Input
                             value={field.value ?? ""}
                             onChange={field.onChange}
-                            placeholder="Ingresa la dirección fiscal"
+                            placeholder={t("form.placeholders.address")}
                           />
                         </FormControl>
                         <FormMessage className="text-xs" />
@@ -549,7 +573,9 @@ export function CustomerFormSheet({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-sm text-muted-foreground">Municipio</div>
+                  <div className="text-sm text-muted-foreground">
+                    {t("form.fields.municipality")}
+                  </div>
                   <FormField
                     control={control}
                     name="municipalityId"
@@ -557,7 +583,7 @@ export function CustomerFormSheet({
                       validate: (value) =>
                         !values.requiresElectronicInvoice ||
                         String(value || "").trim().length > 0 ||
-                        "Selecciona un municipio fiscal",
+                        t("form.validation.municipalityRequired"),
                     }}
                     render={() => (
                       <FormItem className="gap-1">
@@ -597,7 +623,7 @@ export function CustomerFormSheet({
               </>
             ) : (
               <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                Se guardará solo la información básica del cliente para el POS.
+                {t("form.fiscal.basicInfoOnly")}
               </div>
             )}
           </section>
@@ -607,7 +633,7 @@ export function CustomerFormSheet({
         <SheetFooter>
           <div className="flex w-full items-center justify-end gap-2">
             <Button type="button" variant="outline" onClick={closeAndReset}>
-              Cancelar
+              {t("actions.cancel")}
             </Button>
             <Button
               type="button"
@@ -616,11 +642,11 @@ export function CustomerFormSheet({
             >
               {isSubmitting
                 ? isEdit
-                  ? "Guardando..."
-                  : "Creando..."
+                  ? t("form.actions.saving")
+                  : t("form.actions.creating")
                 : isEdit
-                  ? "Guardar"
-                  : "Crear cliente"}
+                  ? t("form.actions.save")
+                  : t("form.actions.create")}
             </Button>
           </div>
         </SheetFooter>

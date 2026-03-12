@@ -19,9 +19,12 @@ import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-stor
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 export function LogoutSessionButton() {
+  const { t } = useTranslation("app-general-settings");
+  const { t: tCommon } = useTranslation("app-common");
   const [isLoading, setIsLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -41,13 +44,13 @@ export function LogoutSessionButton() {
 
       await supabase.auth.signOut();
 
-      toast.success("Sesion cerrada correctamente");
+      toast.success(t("logout.success"));
       setOpen(false);
       router.replace("/login");
       router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);
-      toast.error("No se pudo cerrar la sesion");
+      toast.error(t("logout.error"));
     } finally {
       setIsLoading(false);
     }
@@ -60,23 +63,25 @@ export function LogoutSessionButton() {
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Cerrando...
+              {t("logout.loading")}
             </>
           ) : (
-            "Cerrar sesión"
+            t("logout.action")
           )}
         </Button>
       </AlertDialogTrigger>
 
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+          <AlertDialogTitle>{t("logout.confirmTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Se cerrará tu sesión y se limpiarán los datos locales del POS en este dispositivo.
+            {t("logout.confirmDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoading}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={isLoading}>
+            {tCommon("actions.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={(event) => {
               event.preventDefault();
@@ -88,10 +93,10 @@ export function LogoutSessionButton() {
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Cerrando...
+                {t("logout.loading")}
               </>
             ) : (
-              "Cerrar sesión"
+              t("logout.action")
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

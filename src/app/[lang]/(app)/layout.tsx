@@ -5,6 +5,7 @@ import { getStoresAction } from "@/actions/store/get-store";
 import { checkUserBusinessStatusAction } from "@/actions/business";
 import { QueryProvider } from "@/providers/query-provider";
 import { redirect } from "next/navigation";
+import RouteTranslationsProvider from "@/components/route-translations-provider";
 
 export const metadata: Metadata = {
   title: "Mart POS",
@@ -36,8 +37,10 @@ export default async function Layout({
   }
 
   return (
-    <QueryProvider>
-      <AppLayoutClient activeStore={activeStore}>{children}</AppLayoutClient>
-    </QueryProvider>
+    <RouteTranslationsProvider lang={lang} namespaces={["app-common", "app-sidebar"]}>
+      <QueryProvider>
+        <AppLayoutClient activeStore={activeStore}>{children}</AppLayoutClient>
+      </QueryProvider>
+    </RouteTranslationsProvider>
   );
 }

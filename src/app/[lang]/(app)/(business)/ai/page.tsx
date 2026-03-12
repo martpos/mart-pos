@@ -5,26 +5,34 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CardTitle, Text } from "@/components/typography";
 import { IconBrain, IconRobot, IconSend } from "@tabler/icons-react";
+import initTranslations from "@/i18n";
 
-export default function Page() {
+interface Props {
+  params: Promise<{ lang: string }>;
+}
+
+export default async function Page({ params }: Props) {
+  const { lang } = await params;
+  const { t } = await initTranslations(lang, ["app-ai"]);
+
   return (
     <ComingSoon
-      title="Mart POS AI"
-      description="Tu asistente inteligente para ventas, inventario y decisiones operativas."
+      title={t("comingSoon.title")}
+      description={t("comingSoon.description")}
       features={[
         {
-          title: "Análisis predictivo de ventas y agotados",
-          description: "Modelos diarios para anticipar riesgo de quiebre.",
+          title: t("comingSoon.features.predictive.title"),
+          description: t("comingSoon.features.predictive.description"),
           icon: "IconTrendingUp",
         },
         {
-          title: "Recomendaciones inteligentes de compra",
-          description: "Sugerencias por rotación, margen y estacionalidad.",
+          title: t("comingSoon.features.recommendations.title"),
+          description: t("comingSoon.features.recommendations.description"),
           icon: "IconShoppingBag",
         },
         {
-          title: "Chat interactivo con contexto del POS",
-          description: "Consultas directas con datos operativos en tiempo real.",
+          title: t("comingSoon.features.chat.title"),
+          description: t("comingSoon.features.chat.description"),
           icon: "IconMessageCircle",
         },
       ]}
@@ -34,32 +42,32 @@ export default function Page() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Copiloto MartPOS</CardTitle>
-                <Text variant="caption">Asistente en tiempo real</Text>
+                <CardTitle>{t("panel.title")}</CardTitle>
+                <Text variant="caption">{t("panel.caption")}</Text>
               </div>
               <Badge variant="secondary" className="gap-1">
                 <IconRobot className="size-3.5" />
-                Online
+                {t("panel.online")}
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="rounded-md border p-3">
-              <Text weight="medium">¿Qué debo reponer hoy?</Text>
+              <Text weight="medium">{t("panel.question")}</Text>
             </div>
             <div className="rounded-md border p-3">
               <Text variant="muted">
-                Prioriza bebidas, panadería y snacks de alta rotación.
+                {t("panel.answer")}
               </Text>
             </div>
             <Textarea
-              placeholder="Pregunta a MartPOS AI..."
+              placeholder={t("panel.inputPlaceholder")}
               className="min-h-24"
             />
             <div className="flex justify-end">
               <Badge className="gap-1">
                 <IconSend className="size-3.5" />
-                Enviar
+                {t("panel.send")}
               </Badge>
             </div>
           </CardContent>
@@ -69,23 +77,23 @@ export default function Page() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <IconBrain className="size-4" />
-              <CardTitle>Señales de hoy</CardTitle>
+              <CardTitle>{t("signals.title")}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="rounded-md border p-3">
-              <Text variant="caption">Riesgo de agotado</Text>
-              <Text weight="semibold">5 productos</Text>
+              <Text variant="caption">{t("signals.stockRisk")}</Text>
+              <Text weight="semibold">{t("signals.stockRiskValue")}</Text>
             </div>
             <div className="rounded-md border p-3">
-              <Text variant="caption">Margen promedio</Text>
-              <Text weight="semibold">28.7%</Text>
+              <Text variant="caption">{t("signals.avgMargin")}</Text>
+              <Text weight="semibold">{t("signals.avgMarginValue")}</Text>
             </div>
             <div className="rounded-md border p-3">
-              <Text variant="caption">Acciones sugeridas</Text>
-              <Text weight="semibold">3 pendientes</Text>
+              <Text variant="caption">{t("signals.suggestedActions")}</Text>
+              <Text weight="semibold">{t("signals.suggestedActionsValue")}</Text>
             </div>
-            <Input placeholder="Buscar insight..." />
+            <Input placeholder={t("signals.searchPlaceholder")} />
           </CardContent>
         </Card>
       </div>

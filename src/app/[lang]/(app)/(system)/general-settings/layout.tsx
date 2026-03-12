@@ -5,6 +5,8 @@ import { POSSidebar } from "@/components/pos/pos-sidebar";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { Metadata } from "next";
 import { ReactNode } from "react";
+import RouteTranslationsProvider from "@/components/route-translations-provider";
+import initTranslations from "@/i18n";
 
 export const metadata: Metadata = {
   title: "Mart POS",
@@ -12,27 +14,34 @@ export const metadata: Metadata = {
 
 export default async function LayoutBusiness({
   children,
+  params,
 }: {
   children: ReactNode;
+  params: Promise<{ lang: string }>;
 }) {
+  const { lang } = await params;
   const { data: activeStore } = await getActiveStoreSessionAction();
+  const namespaces = ["app-common", "app-general-settings", "app-sidebar"];
+  const { t } = await initTranslations(lang, namespaces);
 
   return (
-    <SidebarProviderApp>
-      <POSSidebar activeStore={activeStore} />
-      <SidebarInset>
-        <POSHeader
-          buttons={[
-            {
-              title: "Ir a store",
-              icon: "IconBuildingStore",
-              href: "/store/dashboard",
-              isPrimary: true,
-            },
-          ]}
-        />
-        {children}
-      </SidebarInset>
-    </SidebarProviderApp>
+    <RouteTranslationsProvider lang={lang} namespaces={namespaces}>
+      <SidebarProviderApp>
+        <POSSidebar activeStore={activeStore} />
+        <SidebarInset>
+          <POSHeader
+            buttons={[
+              {
+                title: t("actions.goToStore"),
+                icon: "IconBuildingStore",
+                href: "/store/dashboard",
+                isPrimary: true,
+              },
+            ]}
+          />
+          {children}
+        </SidebarInset>
+      </SidebarProviderApp>
+    </RouteTranslationsProvider>
   );
 }

@@ -1,0 +1,150 @@
+{
+  "currentPlan": {
+    "errors": {
+      "loadFailed": "Could not load subscription."
+    },
+    "common": {
+      "notAvailable": "Not available",
+      "trial": "Trial"
+    },
+    "billingCycle": {
+      "title": "Billing cycle",
+      "trialEnd": "Trial end",
+      "autoRenewal": "Auto renewal",
+      "disabled": "Disabled",
+      "active": "Active",
+      "cancellation": "Cancellation",
+      "nextRenewal": "Next renewal",
+      "estimatedEnd": "Estimated end"
+    }
+  },
+  "usage": {
+    "title": "Monthly resource consumption",
+    "unlimited": "Unlimited",
+    "errors": {
+      "loadFailed": "Unable to load usage data"
+    },
+    "rows": {
+      "stores": "Stores",
+      "registers": "Cash registers",
+      "employees": "Employees",
+      "customers": "Customers",
+      "categories": "Categories",
+      "products": "Products",
+      "salesPerMonth": "Monthly sales"
+    }
+  },
+  "plans": {
+    "tierNames": {
+      "starter": "Starter",
+      "business": "Business",
+      "enterprise": "Enterprise"
+    },
+    "hero": {
+      "title": "Sell better.",
+      "subtitle": "Control everything. Scale without limits."
+    },
+    "sections": {
+      "includes": "What's included",
+      "capacity": "Capacity"
+    },
+    "period": {
+      "default": "monthly",
+      "year": "yearly",
+      "month": "monthly"
+    },
+    "actions": {
+      "contactSales": "Contact sales",
+      "selectPlan": "Choose plan",
+      "comingSoon": "Coming soon",
+      "redirecting": "Redirecting...",
+      "activePlan": "Active plan",
+      "lockedPlan": "Locked plan"
+    },
+    "errors": {
+      "loadFailed": "Could not load plans"
+    },
+    "copy": {
+      "starter": {
+        "subtitle": "Start with the essentials to validate your operation in a single store.",
+        "cta": "Start free",
+        "includes": {
+          "pos": "Complete point of sale",
+          "inventory": "Basic inventory control",
+          "pin": "Employee PIN access",
+          "realtime": "Sales and stock movements tracked in real time"
+        }
+      },
+      "business": {
+        "subtitle": "The recommended plan to operate without limits and with full team control.",
+        "cta": "Choose Business",
+        "includes": {
+          "unlimitedSales": "Unlimited sales",
+          "customers": "Customer management",
+          "suppliers": "Supplier management",
+          "roles": "Employee roles and permissions",
+          "reports": "Sales and performance reports",
+          "inventoryHistory": "Complete inventory history",
+          "employeePhotos": "Employee photos",
+          "productGallery": "Product image gallery"
+        }
+      },
+      "enterprise": {
+        "subtitle": "Infrastructure for multiple stores with centralized control and stronger security.",
+        "cta": "Contact sales",
+        "includes": {
+          "businessPlus": "Everything in Business, plus:",
+          "unlimitedSales": "Unlimited sales",
+          "multiStore": "Multi-store control panel",
+          "branchReports": "Consolidated branch reports",
+          "centralizedControl": "Centralized customer and supplier management",
+          "auditLogs": "Audit and activity logs",
+          "prioritySupport": "Priority support",
+          "employeePhotos": "Employee photos",
+          "productGallery": "Product image gallery"
+        }
+      }
+    },
+    "fallback": {
+      "salesOperation": "Sales operation",
+      "basicInventory": "Basic inventory",
+      "coreReports": "Core reports",
+      "employeePhotos": "Employee photos",
+      "productImageGallery": "Product image gallery"
+    },
+    "capacityLabels": {
+      "stores": "Stores",
+      "employees": "Employees",
+      "registers": "Registers",
+      "products": "Products",
+      "categories": "Categories",
+      "sales": "Sales"
+    }
+  },
+  "invoices": {
+    "errors": {
+      "loadFailed": "Could not load invoices"
+    },
+    "history": {
+      "title": "Invoice history",
+      "description": "Your past invoices and payment receipts."
+    },
+    "status": {
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "open": "Open",
+      "void": "Void"
+    },
+    "table": {
+      "caption": "List of invoices with dates, amounts, status, and download actions",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "status": "Status",
+      "action": "Action",
+      "empty": "No invoices yet",
+      "invoiceFallback": "Invoice",
+      "download": "Download"
+    }
+  }
+}

@@ -8,8 +8,10 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { CreateEmployeeModal } from "./create-employee-modal";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export function HeaderNavEmployee() {
+  const { t } = useTranslation("app-business-nav");
   const [openCreate, setOpenCreate] = useState(false);
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
@@ -24,7 +26,10 @@ export function HeaderNavEmployee() {
   const showEmployeeLimitReachedToast = () => {
     if (!employeeLimit.hasLimit || !employeeLimit.reached) return;
     toast.error(
-      `Límite de empleados alcanzado (${employeeLimit.used} de ${employeeLimit.limit}).`,
+      t("limits.employeesReached", {
+        used: employeeLimit.used,
+        limit: employeeLimit.limit,
+      }),
     );
   };
 
@@ -32,7 +37,7 @@ export function HeaderNavEmployee() {
     ...(canCreate
       ? [
           {
-            title: "Nuevo empleado",
+            title: t("actions.newEmployee"),
             icon: "IconUserPlus" as const,
             isPrimary: true,
             separatorBefore: true,
@@ -47,7 +52,7 @@ export function HeaderNavEmployee() {
         ]
       : []),
     {
-      title: "Ir a vender",
+      title: t("actions.goToSell"),
       icon: "IconShoppingCart" as const,
       href: "/sell",
     },

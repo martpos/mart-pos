@@ -32,116 +32,128 @@ import {
   IconUsers,
   type Icon,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 type CommandRoute = {
-  title: string;
+  titleKey: string;
   href: string;
-  group: string;
+  groupKey: string;
   icon: Icon;
 };
 
 const COMMAND_ROUTES: CommandRoute[] = [
-  { title: "Sell", href: "/sell", group: "Operations", icon: IconShoppingCart },
   {
-    title: "Store Dashboard",
+    titleKey: "command.routes.sell",
+    href: "/sell",
+    groupKey: "command.groups.operations",
+    icon: IconShoppingCart,
+  },
+  {
+    titleKey: "command.routes.storeDashboard",
     href: "/store/dashboard",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconLayoutDashboard,
   },
   {
-    title: "Store Products",
+    titleKey: "command.routes.storeProducts",
     href: "/store/products",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconPackage,
   },
   {
-    title: "Stock Movements",
+    titleKey: "command.routes.stockMovements",
     href: "/store/stock-movements",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconBuildingWarehouse,
   },
   {
-    title: "Sales History",
+    titleKey: "command.routes.salesHistory",
     href: "/store/sales-history",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconChartLine,
   },
   {
-    title: "Cash Registers",
+    titleKey: "command.routes.cashRegisters",
     href: "/store/cash-registers",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconCashRegister,
   },
   {
-    title: "Employees",
+    titleKey: "command.routes.employees",
     href: "/store/employees",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconUsers,
   },
   {
-    title: "Store Settings",
+    titleKey: "command.routes.storeSettings",
     href: "/store/settings",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconSettings,
   },
   {
-    title: "Electronic Invoicing",
+    titleKey: "command.routes.electronicInvoicing",
     href: "/store/electronic-invoicing",
-    group: "Store",
+    groupKey: "command.groups.store",
     icon: IconReceipt,
   },
   {
-    title: "Subscriptions Usage",
+    titleKey: "command.routes.subscriptionsUsage",
     href: "/subscriptions/usage",
-    group: "Business",
+    groupKey: "command.groups.business",
     icon: IconCreditCard,
   },
   {
-    title: "Subscriptions Invoices",
+    titleKey: "command.routes.subscriptionsInvoices",
     href: "/subscriptions/invoices",
-    group: "Business",
+    groupKey: "command.groups.business",
     icon: IconFileInvoice,
   },
   {
-    title: "Subscriptions Plans",
+    titleKey: "command.routes.subscriptionsPlans",
     href: "/subscriptions/plans",
-    group: "Business",
+    groupKey: "command.groups.business",
     icon: IconPackage,
   },
   {
-    title: "General Settings",
+    titleKey: "command.routes.generalSettings",
     href: "/general-settings",
-    group: "System",
+    groupKey: "command.groups.system",
     icon: IconSettings,
   },
   {
-    title: "Users Settings",
+    titleKey: "command.routes.usersSettings",
     href: "/settings/users",
-    group: "System",
+    groupKey: "command.groups.system",
     icon: IconUsers,
   },
   {
-    title: "Taxes Settings",
+    titleKey: "command.routes.taxesSettings",
     href: "/settings/taxes",
-    group: "System",
+    groupKey: "command.groups.system",
     icon: IconReceipt,
   },
   {
-    title: "Printers Settings",
+    titleKey: "command.routes.printersSettings",
     href: "/settings/printers",
-    group: "System",
+    groupKey: "command.groups.system",
     icon: IconPrinter,
   },
-  { title: "Mart POS AI", href: "/ai", group: "Business", icon: IconRobot },
   {
-    title: "Report Bug",
+    titleKey: "command.routes.ai",
+    href: "/ai",
+    groupKey: "command.groups.business",
+    icon: IconRobot,
+  },
+  {
+    titleKey: "command.routes.reportBug",
     href: "/support/report-bug",
-    group: "Support",
+    groupKey: "command.groups.support",
     icon: IconBug,
   },
 ];
 
 export function CommandMenu({ role }: { role?: string | null }) {
+  const { t } = useTranslation("app-sidebar");
   const [open, setOpen] = React.useState(false);
   const [isMac, setIsMac] = React.useState(false);
   const router = useRouter();
@@ -188,8 +200,8 @@ export function CommandMenu({ role }: { role?: string | null }) {
   const groupedRoutes = React.useMemo(() => {
     return allowedRoutes.reduce<Record<string, CommandRoute[]>>(
       (acc, route) => {
-        if (!acc[route.group]) acc[route.group] = [];
-        acc[route.group].push(route);
+        if (!acc[route.groupKey]) acc[route.groupKey] = [];
+        acc[route.groupKey].push(route);
         return acc;
       },
       {},
@@ -202,12 +214,12 @@ export function CommandMenu({ role }: { role?: string | null }) {
         variant="secondary"
         className="w-full h-10 px-3 border justify-between"
         onClick={() => setOpen(true)}
-        aria-label="Open command menu"
+        aria-label={t("command.openAriaLabel")}
         size="lg"
       >
         <div className="flex items-center gap-2">
           <Search className="h-4 w-4 opacity-70" />
-          <span className="text-muted-foreground">Search</span>
+          <span className="text-muted-foreground">{t("command.search")}</span>
         </div>
 
         <div className="hidden md:flex text-muted-foreground items-center">
@@ -228,11 +240,11 @@ export function CommandMenu({ role }: { role?: string | null }) {
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Search routes, pages, or commands…" />
+        <CommandInput placeholder={t("command.inputPlaceholder")} />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty>{t("command.empty")}</CommandEmpty>
           {Object.entries(groupedRoutes).map(([groupName, routes]) => (
-            <CommandGroup key={groupName} heading={groupName}>
+            <CommandGroup key={groupName} heading={t(groupName)}>
               {routes.map((route) => {
                 const isActive = pathname === `/${lang}${route.href}`;
                 return (
@@ -245,7 +257,7 @@ export function CommandMenu({ role }: { role?: string | null }) {
                     className={isActive ? "bg-accent" : undefined}
                   >
                     <route.icon className="size-4" />
-                    <span>{route.title}</span>
+                    <span>{t(route.titleKey)}</span>
                   </CommandItem>
                 );
               })}

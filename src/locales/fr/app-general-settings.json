@@ -1,0 +1,53 @@
+{
+  "common": {
+    "notAvailable": "Non disponible"
+  },
+  "page": {
+    "title": "Parametres generaux",
+    "description": "Gerez votre compte, la langue, l'apparence et la session."
+  },
+  "account": {
+    "title": "Compte d'authentification",
+    "description": "Gerez les informations de base de votre compte",
+    "email": "Adresse e-mail",
+    "lastSignIn": "Derniere connexion",
+    "provider": "Fournisseur",
+    "createdAt": "Compte cree",
+    "verificationStatus": "Statut de verification",
+    "verified": "Verifie",
+    "unverified": "Non verifie"
+  },
+  "language": {
+    "title": "Langue",
+    "description": "Selectionnez votre langue preferee pour l'application",
+    "placeholder": "Selectionner la langue",
+    "english": "Anglais",
+    "options": {
+      "es": "Espagnol",
+      "es-CO": "Espagnol (Colombie)",
+      "en": "Anglais",
+      "pt": "Portugais",
+      "fr": "Français"
+    }
+  },
+  "appearance": {
+    "title": "Apparence",
+    "description": "Personnalisez les couleurs et le theme de l'application"
+  },
+  "theme": {
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "session": {
+    "title": "Session",
+    "description": "Fermez votre session en toute securite"
+  },
+  "logout": {
+    "action": "Se deconnecter",
+    "loading": "Deconnexion...",
+    "success": "Session fermée avec succès",
+    "error": "Impossible de fermer la session",
+    "confirmTitle": "Se deconnecter ?",
+    "confirmDescription": "Votre session sera fermee et les donnees locales du POS sur cet appareil seront effacees."
+  }
+}

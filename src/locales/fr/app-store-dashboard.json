@@ -1,0 +1,49 @@
+{
+  "page": {
+    "moreMetrics": "Bientôt, plus de métriques seront disponibles ici."
+  },
+  "chart": {
+    "config": {
+      "sold": "Vendu"
+    },
+    "title": "Tendance des ventes",
+    "description": "Revenus totaux sur la période sélectionnée.",
+    "empty": "Aucune donnée pour cette période.",
+    "errors": {
+      "fetchTrendMetrics": "Erreur lors du chargement des métriques de tendance :"
+    },
+    "range": {
+      "placeholder": "Plage",
+      "threeMonths": "3 mois",
+      "thirtyDays": "30 jours",
+      "sevenDays": "7 jours",
+      "today": "Aujourd'hui",
+      "oneHour": "1 heure"
+    }
+  },
+  "summary": {
+    "na": "N/A",
+    "cards": {
+      "totalRevenue": "Revenus totaux",
+      "productsSold": "Produits vendus",
+      "bestSeller": "Meilleure vente",
+      "totalProfit": "Profit total"
+    },
+    "errors": {
+      "loadMetrics": "Impossible de charger les métriques."
+    },
+    "codes": {
+      "SALES_UP": "Les ventes ont augmenté ce mois-ci",
+      "SALES_DOWN": "Les ventes ont baissé ce mois-ci",
+      "PRODUCTS_UP": "Plus de produits ont été vendus",
+      "PRODUCTS_DOWN": "Moins de produits ont été vendus",
+      "BEST_SELLING_THIS_MONTH": "Produit le plus vendu du mois",
+      "PROFIT_UP": "Le profit a augmenté ce mois-ci",
+      "PROFIT_DOWN": "Le profit a baissé ce mois-ci",
+      "MONTH_COMPARISON": "Comparé au mois dernier",
+      "HIGHEST_INVENTORY_TURNOVER": "Rotation des stocks la plus élevée",
+      "PROFIT_MARGIN_COMPARISON": "Comparaison du profit mensuel",
+      "NO_SALES": "Aucune vente"
+    }
+  }
+}

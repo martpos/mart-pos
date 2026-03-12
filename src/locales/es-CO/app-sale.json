@@ -1,0 +1,100 @@
+{
+  "common": {
+    "poweredBy": "Powered by"
+  },
+  "search": {
+    "title": "Consulta de facturas",
+    "description": "Este portal permite consultar únicamente facturas electrónicas emitidas mediante el software Mart POS. Ingresa el número de venta o el CUFE para continuar.",
+    "inputPlaceholder": "Número de venta o CUFE"
+  },
+  "actions": {
+    "search": "Buscar",
+    "searchAnotherInvoice": "Buscar otra factura",
+    "downloadPdf": "Descargar PDF",
+    "copyCufe": "Copiar CUFE",
+    "viewInDian": "Ver en DIAN"
+  },
+  "result": {
+    "errorTitle": "No se pudo consultar la venta",
+    "notFoundTitle": "No encontrado",
+    "notFoundDescription": "No existe una venta/factura para el valor consultado.",
+    "saleTitle": "Venta #{{number}}",
+    "productsTitle": "Productos ({{count}})",
+    "noProducts": "No hay productos."
+  },
+  "fields": {
+    "customer": "Cliente",
+    "company": "Empresa",
+    "date": "Fecha",
+    "paymentMethod": "Método de pago",
+    "validatedInDian": "Validada en DIAN",
+    "cufe": "CUFE"
+  },
+  "table": {
+    "product": "Producto",
+    "quantity": "Cant.",
+    "price": "Precio",
+    "tax": "Impuesto",
+    "total": "Total",
+    "code": "Cod"
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "taxes": "Impuestos",
+    "discount": "Descuento",
+    "total": "Total"
+  },
+  "status": {
+    "completed": "Completado",
+    "canceled": "Anulado",
+    "returned": "Devuelto"
+  },
+  "paymentMethods": {
+    "cash": "Efectivo",
+    "card": "Tarjeta",
+    "transfer": "Transferencia"
+  },
+  "labels": {
+    "none": "Ninguno",
+    "electronicInvoice": "Factura electrónica",
+    "sale": "venta"
+  },
+  "toasts": {
+    "pdfGenerated": "PDF generado",
+    "cufeCopied": "CUFE copiado"
+  },
+  "errors": {
+    "pdfGenerationFailed": "No se pudo generar el PDF",
+    "copyCufeFailed": "No se pudo copiar el CUFE"
+  },
+  "pdf": {
+    "invoiceTitle": "FACTURA ELECTRÓNICA DE VENTA",
+    "saleTitle": "VENTA #{{number}}",
+    "businessData": "Datos del negocio",
+    "customerData": "Datos del cliente",
+    "number": "Número",
+    "legalName": "Razón social",
+    "currency": "Moneda",
+    "customer": "Cliente",
+    "date": "Fecha",
+    "method": "Método",
+    "productsCount": "Productos - {{count}}",
+    "code": "Cod",
+    "dianData": "Datos DIAN",
+    "poweredBy": "Powered by martpos.app — Sistema POS y Facturación Electrónica",
+    "table": {
+      "product": "Producto",
+      "unitValue": "Val. Unit",
+      "quantity": "Cant.",
+      "discount": "Desc.",
+      "vat": "IVA",
+      "itemValue": "Val. Item"
+    },
+    "summary": {
+      "grossValue": "Valor bruto",
+      "taxableBase": "Base imponible",
+      "vat": "IVA",
+      "invoiceTotal": "Total factura"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 interface PublicSaleItem {
   description: string;
@@ -108,20 +109,27 @@ function formatDate(value?: string | null) {
   return date.toLocaleString("es-CO");
 }
 
-function normalizeCustomerName(value?: string | null) {
+function normalizeCustomerName(value?: string | null, noneLabel = "-") {
   const text = String(value || "").trim();
-  if (!text) return "Ninguno";
-  if (text.toLowerCase() === "cliente") return "Ninguno";
+  if (!text) return noneLabel;
+  if (text.toLowerCase() === "cliente") return noneLabel;
   return text;
 }
 
-function formatPaymentMethod(value?: string | null) {
+function formatPaymentMethod(
+  value?: string | null,
+  labels?: {
+    cash: string;
+    card: string;
+    transfer: string;
+  },
+) {
   const method = String(value || "")
     .toLowerCase()
     .trim();
-  if (method === "cash") return "Efectivo";
-  if (method === "card") return "Tarjeta";
-  if (method === "transfer") return "Transferencia";
+  if (method === "cash") return labels?.cash || "Cash";
+  if (method === "card") return labels?.card || "Card";
+  if (method === "transfer") return labels?.transfer || "Transfer";
   return value || "-";
 }
 
@@ -183,7 +191,11 @@ async function createQrDataUrl(value: string) {
   });
 }
 
-async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
+async function downloadPublicSalePdf(
+  data: PublicSalePayload,
+  lang: string,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) {
   const [{ PDFDocument, StandardFonts, rgb }, fontkit] = await Promise.all([
     import("pdf-lib"),
     import("@pdf-lib/fontkit").then((mod) => mod.default),
@@ -334,8 +346,8 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
 
   const documentTitle =
     data.has_dian_data && cufeFromPayload(data)
-      ? "FACTURA ELECTRONICA DE VENTA"
-      : `VENTA #${data.sale.sale_number ?? "-"}`;
+      ? t("pdf.invoiceTitle")
+      : t("pdf.saleTitle", { number: data.sale.sale_number ?? "-" });
   drawText(documentTitle, margin, y, TYPE.title, true);
   y -= 20;
 
@@ -343,20 +355,24 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   const blockGapX = 26;
   const blockWidth = (pageWidth - margin * 2 - blockGapX) / 2;
   const rightX = margin + blockWidth + blockGapX;
-  drawText("Datos del negocio", leftX, y, TYPE.section, true);
-  drawText("Datos del cliente", rightX, y, TYPE.section, true);
+  drawText(t("pdf.businessData"), leftX, y, TYPE.section, true);
+  drawText(t("pdf.customerData"), rightX, y, TYPE.section, true);
   y -= 9;
 
   const companyLines = [
-    `Numero: ${data.sale.sale_number ?? "-"}`,
-    `Razon social: ${data.sale.company_name || "-"}`,
-    `Moneda: ${data.sale.currency_code || "COP"}`,
+    `${t("pdf.number")}: ${data.sale.sale_number ?? "-"}`,
+    `${t("pdf.legalName")}: ${data.sale.company_name || "-"}`,
+    `${t("pdf.currency")}: ${data.sale.currency_code || "COP"}`,
   ];
   const saleDate = formatDate(data.sale.sale_date);
   const customerLines = [
-    `Cliente: ${normalizeCustomerName(data.sale.customer_name)}`,
-    `Fecha: ${saleDate}`,
-    `Metodo: ${formatPaymentMethod(data.sale.payment_method)}`,
+    `${t("pdf.customer")}: ${normalizeCustomerName(data.sale.customer_name, t("labels.none"))}`,
+    `${t("pdf.date")}: ${saleDate}`,
+    `${t("pdf.method")}: ${formatPaymentMethod(data.sale.payment_method, {
+      cash: t("paymentMethods.cash"),
+      card: t("paymentMethods.card"),
+      transfer: t("paymentMethods.transfer"),
+    })}`,
   ];
 
   let leftY = y;
@@ -373,7 +389,13 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
 
   y = Math.min(leftY, rightY) - 16;
 
-  drawText(`Productos - ${data.items.length}`, margin, y, TYPE.title, true);
+  drawText(
+    t("pdf.productsCount", { count: data.items.length }),
+    margin,
+    y,
+    TYPE.title,
+    true,
+  );
   y -= 18;
 
   const xIndex = margin;
@@ -385,12 +407,12 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   const xUnit = xQty - 68;
 
   drawText("#", xIndex, y, 6.9, true);
-  drawText("Producto", xProduct, y, 6.9, true);
-  drawTextRight("Val. Unit", xUnit, y, 6.9, true);
-  drawTextRight("Cant.", xQty, y, 6.9, true);
-  drawTextRight("Desc.", xDiscount, y, 6.9, true);
-  drawTextRight("IVA", xIva, y, 6.9, true);
-  drawTextRight("Val. Item", xTotal, y, 6.9, true);
+  drawText(t("pdf.table.product"), xProduct, y, 6.9, true);
+  drawTextRight(t("pdf.table.unitValue"), xUnit, y, 6.9, true);
+  drawTextRight(t("pdf.table.quantity"), xQty, y, 6.9, true);
+  drawTextRight(t("pdf.table.discount"), xDiscount, y, 6.9, true);
+  drawTextRight(t("pdf.table.vat"), xIva, y, 6.9, true);
+  drawTextRight(t("pdf.table.itemValue"), xTotal, y, 6.9, true);
   y -= 7;
   line(y);
   y -= 10;
@@ -426,7 +448,7 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
     );
     y -= 8;
     drawText(
-      `Cod: ${item.code_reference || "-"}`,
+      `${t("pdf.code")}: ${item.code_reference || "-"}`,
       xProduct,
       y,
       TYPE.small,
@@ -447,16 +469,16 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   });
 
   y -= 18;
-  drawRightPair("Valor Bruto", formatMoney(data.sale.subtotal), TYPE.body);
-  drawRightPair("Base Imponible", formatMoney(data.sale.subtotal), TYPE.body);
-  drawRightPair("IVA", formatMoney(data.sale.tax_total), TYPE.body);
-  drawRightPair("Total Factura", formatMoney(data.sale.grand_total), 9, true);
+  drawRightPair(t("pdf.summary.grossValue"), formatMoney(data.sale.subtotal), TYPE.body);
+  drawRightPair(t("pdf.summary.taxableBase"), formatMoney(data.sale.subtotal), TYPE.body);
+  drawRightPair(t("pdf.summary.vat"), formatMoney(data.sale.tax_total), TYPE.body);
+  drawRightPair(t("pdf.summary.invoiceTotal"), formatMoney(data.sale.grand_total), 9, true);
 
   const footerStartY = 92;
   let footerY = footerStartY;
 
   if (data.has_dian_data && cufeFromPayload(data)) {
-    drawText("Datos DIAN", margin, footerY, 7, false, mutedColor);
+    drawText(t("pdf.dianData"), margin, footerY, 7, false, mutedColor);
     footerY -= 8;
     drawText(
       `CUFE: ${cufeFromPayload(data)}`,
@@ -469,7 +491,7 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   }
 
   const poweredByText =
-    "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+    t("pdf.poweredBy");
   const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
   drawText(
     poweredByText,
@@ -487,7 +509,7 @@ async function downloadPublicSalePdf(data: PublicSalePayload, lang: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `factura-martpos-${data.sale.sale_number ?? "sale"}.pdf`;
+  a.download = `factura-martpos-${data.sale.sale_number ?? t("labels.sale")}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -499,13 +521,23 @@ function cufeFromPayload(data: PublicSalePayload) {
 }
 
 export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
+  const { t } = useTranslation("app-sale");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
-  const currency = data.sale.currency_code || "COP";
   const cufe = cufeFromPayload(data);
   const canViewDian = data.actions.can_view_dian && Boolean(cufe);
   const canCopyCufe = data.actions.can_copy_cufe && Boolean(cufe);
   const showDianSection = data.has_dian_data && Boolean(cufe);
+  const paymentMethodLabels = {
+    cash: t("paymentMethods.cash"),
+    card: t("paymentMethods.card"),
+    transfer: t("paymentMethods.transfer"),
+  };
+  const statusMap: Record<string, string> = {
+    completed: t("status.completed"),
+    canceled: t("status.canceled"),
+    returned: t("status.returned"),
+  };
 
   return (
     <div className="space-y-4">
@@ -519,7 +551,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           >
             <Link href={`/${lang}/sale`}>
               <IconChevronLeft className="mr-1 size-4" />
-              Buscar otra factura
+              {t("actions.searchAnotherInvoice")}
             </Link>
           </Button>
           <Icons.logo className="h-6 w-6" />
@@ -528,7 +560,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <PageTitle className="text-xl">
-              Venta #{data.sale.sale_number ?? "-"}
+              {t("result.saleTitle", { number: data.sale.sale_number ?? "-" })}
             </PageTitle>
             <div className="flex items-center gap-2">
               <Badge
@@ -537,10 +569,12 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                 }
                 className="capitalize"
               >
-                {data.sale.status || "-"}
+                {statusMap[String(data.sale.status || "").toLowerCase()] ||
+                  data.sale.status ||
+                  "-"}
               </Badge>
               {data.has_electronic_invoice && (
-                <Badge variant="secondary">Factura electrónica</Badge>
+                <Badge variant="secondary">{t("labels.electronicInvoice")}</Badge>
               )}
             </div>
           </div>
@@ -552,14 +586,14 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
               className="cursor-pointer"
               onClick={async () => {
                 try {
-                  await downloadPublicSalePdf(data, lang);
-                  toast.success("PDF generado");
+                  await downloadPublicSalePdf(data, lang, t);
+                  toast.success(t("toasts.pdfGenerated"));
                 } catch {
-                  toast.error("No se pudo generar el PDF");
+                  toast.error(t("errors.pdfGenerationFailed"));
                 }
               }}
             >
-              Descargar PDF
+              {t("actions.downloadPdf")}
             </Button>
             {showDianSection && (
               <Button
@@ -570,14 +604,14 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                   if (!canCopyCufe) return;
                   try {
                     await navigator.clipboard.writeText(cufe);
-                    toast.success("CUFE copiado");
+                    toast.success(t("toasts.cufeCopied"));
                   } catch {
-                    toast.error("No se pudo copiar el CUFE");
+                    toast.error(t("errors.copyCufeFailed"));
                   }
                 }}
                 disabled={!canCopyCufe}
               >
-                Copiar CUFE
+                {t("actions.copyCufe")}
               </Button>
             )}
             {showDianSection && (
@@ -596,7 +630,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                 disabled={!canViewDian}
               >
                 <IconExternalLink className="mr-2 size-4" />
-                Ver en DIAN
+                {t("actions.viewInDian")}
               </Button>
             )}
           </div>
@@ -604,30 +638,30 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
 
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <Text variant="caption">Cliente</Text>
-            <Text>{normalizeCustomerName(data.sale.customer_name)}</Text>
+            <Text variant="caption">{t("fields.customer")}</Text>
+            <Text>{normalizeCustomerName(data.sale.customer_name, t("labels.none"))}</Text>
           </div>
           <div>
-            <Text variant="caption">Empresa</Text>
+            <Text variant="caption">{t("fields.company")}</Text>
             <Text>{data.sale.company_name || "-"}</Text>
           </div>
           <div>
-            <Text variant="caption">Fecha</Text>
+            <Text variant="caption">{t("fields.date")}</Text>
             <Text>{formatDate(data.sale.sale_date)}</Text>
           </div>
           <div>
-            <Text variant="caption">Método de pago</Text>
-            <Text>{formatPaymentMethod(data.sale.payment_method)}</Text>
+            <Text variant="caption">{t("fields.paymentMethod")}</Text>
+            <Text>{formatPaymentMethod(data.sale.payment_method, paymentMethodLabels)}</Text>
           </div>
           {showDianSection && (
             <div>
-              <Text variant="caption">Validada en DIAN</Text>
+              <Text variant="caption">{t("fields.validatedInDian")}</Text>
               <Text>{formatDate(data.invoice.validated_at)}</Text>
             </div>
           )}
           {showDianSection && (
             <div className="sm:col-span-2 lg:col-span-3">
-              <Text variant="caption">CUFE</Text>
+              <Text variant="caption">{t("fields.cufe")}</Text>
               <Text className="break-all">{cufe}</Text>
             </div>
           )}
@@ -635,20 +669,20 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
 
         <div className="space-y-2">
           <SectionTitle className="font-medium">
-            Productos ({data.items.length})
+            {t("result.productsTitle", { count: data.items.length })}
           </SectionTitle>
           {data.items.length === 0 ? (
-            <Text variant="muted">No hay productos.</Text>
+            <Text variant="muted">{t("result.noProducts")}</Text>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b text-muted-foreground font-normal">
-                    <th className="py-2 text-left">Producto</th>
-                    <th className="py-2 text-right">Cant.</th>
-                    <th className="py-2 text-right">Precio</th>
-                    <th className="py-2 text-right">Impuesto</th>
-                    <th className="py-2 text-right">Total</th>
+                    <th className="py-2 text-left">{t("table.product")}</th>
+                    <th className="py-2 text-right">{t("table.quantity")}</th>
+                    <th className="py-2 text-right">{t("table.price")}</th>
+                    <th className="py-2 text-right">{t("table.tax")}</th>
+                    <th className="py-2 text-right">{t("table.total")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -661,7 +695,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                         <div className="flex flex-col">
                           <span>{item.description || "-"}</span>
                           <span className="text-xs text-muted-foreground">
-                            Cod: {item.code_reference || "-"}
+                            {t("table.code")}: {item.code_reference || "-"}
                           </span>
                         </div>
                       </td>
@@ -686,7 +720,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
         <div className="ml-auto w-full max-w-xs space-y-2 text-right">
           <div className="space-y-0.5">
             <Text asChild variant="muted">
-              <span>Subtotal:</span>
+              <span>{t("summary.subtotal")}:</span>
             </Text>
             <Text asChild>
               <span>{formatMoney(data.sale.subtotal)}</span>
@@ -694,7 +728,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           </div>
           <div className="space-y-0.5">
             <Text asChild variant="muted">
-              <span>Impuestos:</span>
+              <span>{t("summary.taxes")}:</span>
             </Text>
             <Text asChild>
               <span>{formatMoney(data.sale.tax_total)}</span>
@@ -702,7 +736,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           </div>
           <div className="space-y-0.5">
             <Text asChild variant="muted">
-              <span>Descuento:</span>
+              <span>{t("summary.discount")}:</span>
             </Text>
             <Text asChild>
               <span>{formatMoney(data.sale.discount_total)}</span>
@@ -715,7 +749,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
               className="text-base"
               weight="semibold"
             >
-              <span>Total:</span>
+              <span>{t("summary.total")}:</span>
             </Text>
             <Text asChild className="text-base" weight="semibold">
               <span>{formatMoney(data.sale.grand_total)}</span>

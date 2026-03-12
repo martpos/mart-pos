@@ -33,6 +33,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getPOSContextAction } from "@/actions/sales";
+import { useTranslation } from "react-i18next";
 
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
@@ -113,6 +114,7 @@ export default function SellLayoutClient({
   const [openFooterMenu, setOpenFooterMenu] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const router = useRouter();
+  const { t } = useTranslation("app-sell");
 
   const lang = useCurrentLocale(i18nConfig);
 
@@ -388,7 +390,7 @@ export default function SellLayoutClient({
         const bStock = b.on_hand ?? 0;
         if (aStock !== bStock) return bStock - aStock;
 
-        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+        return a.name.localeCompare(b.name, lang, { sensitivity: "base" });
       });
 
       if (sortedResults.length === 1) {
@@ -422,7 +424,7 @@ export default function SellLayoutClient({
       if (fromRemote) {
         setSearchQuery(value);
         setSearchResults([]);
-        toast.error("Producto no encontrado");
+        toast.error(t("layout.messages.productNotFound"));
         clearScanTimeoutRef.current = window.setTimeout(() => {
           setScanValue("");
         }, 300);
@@ -466,7 +468,7 @@ export default function SellLayoutClient({
       }
       await document.documentElement.requestFullscreen();
     } catch {
-      toast.error("No se pudo cambiar a pantalla completa");
+      toast.error(t("layout.messages.fullscreenError"));
     }
   };
 
@@ -540,7 +542,7 @@ export default function SellLayoutClient({
                               {storeActive?.name}
                             </div>
                             <div className="text-xs text-muted-foreground truncate">
-                              {selectedRegister?.name ?? "Sin caja"}
+                              {selectedRegister?.name ?? t("layout.noRegister")}
                             </div>
                           </>
                         )}
@@ -553,7 +555,7 @@ export default function SellLayoutClient({
                     sideOffset={10}
                   >
                     <DropdownMenuLabel className="text-xs text-muted-foreground">
-                      Cajas
+                      {t("layout.registers")}
                     </DropdownMenuLabel>
                     {loadingRegisters ? (
                       <div className="p-2 space-y-2">
@@ -569,10 +571,10 @@ export default function SellLayoutClient({
                               ?.status;
                           const sessionLabel =
                             status === "open"
-                              ? "Abierta"
+                              ? t("layout.sessionStatus.open")
                               : status === "closed"
-                                ? "Cerrada"
-                                : "Verificando...";
+                                ? t("layout.sessionStatus.closed")
+                                : t("layout.sessionStatus.verifying");
 
                           return (
                             <DropdownMenuItem
@@ -638,7 +640,9 @@ export default function SellLayoutClient({
                 disabled={cashSessionLoading}
               >
                 <div className="flex-1 text-right max-md:hidden">
-                  <div className="text-sm font-medium">Cerrar caja</div>
+                  <div className="text-sm font-medium">
+                    {t("layout.closeRegister")}
+                  </div>
                   <div className="text-xs text-muted-foreground">
                     {displayEmployee?.full_name} • {displayEmployee?.role}
                   </div>
@@ -697,8 +701,8 @@ export default function SellLayoutClient({
                   }}
                   placeholder={
                     searchMode === "search"
-                      ? "Buscar por nombre, SKU o código..."
-                      : "Escanear código..."
+                      ? t("layout.searchPlaceholder")
+                      : t("layout.scanPlaceholder")
                   }
                   disabled={isSearching || !cachedOpen}
                 />
@@ -726,7 +730,7 @@ export default function SellLayoutClient({
                       onClick={() => searchValue.trim() && handleSearch()}
                       disabled={!cachedOpen}
                     >
-                      Buscar
+                      {t("actions.search")}
                     </InputGroupButton>
                   </InputGroupAddon>
                 )}
@@ -737,7 +741,7 @@ export default function SellLayoutClient({
                       onClick={clearSearch}
                       disabled={!cachedOpen}
                     >
-                      Limpiar
+                      {t("actions.clear")}
                     </InputGroupButton>
                   </InputGroupAddon>
                 )}
@@ -760,7 +764,7 @@ export default function SellLayoutClient({
                   size="icon-lg"
                   variant="ghost"
                   className="text-muted-foreground"
-                  aria-label="Opciones"
+                  aria-label={t("layout.aria.options")}
                 >
                   <IconDots className="size-4" />
                 </Button>
@@ -774,7 +778,7 @@ export default function SellLayoutClient({
                   }}
                 >
                   <IconKeyboard className="size-4 mr-2" />
-                  Atajos de teclado
+                  {t("layout.shortcuts.open")}
                 </DropdownMenuItem>
                 {isPanelNavigationLocked ? (
                   <Tooltip>
@@ -787,12 +791,12 @@ export default function SellLayoutClient({
                           }}
                         >
                           <IconChevronLeft className="size-4 mr-2" />
-                          Volver al Panel
+                          {t("layout.backToPanel")}
                         </DropdownMenuItem>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="right" sideOffset={8}>
-                      Desactiva el modo inmersivo para salir al panel
+                      {t("layout.focusMode.disableToExit")}
                     </TooltipContent>
                   </Tooltip>
                 ) : (
@@ -804,7 +808,7 @@ export default function SellLayoutClient({
                     }}
                   >
                     <IconChevronLeft className="size-4 mr-2" />
-                    Volver al Panel
+                    {t("layout.backToPanel")}
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -816,7 +820,7 @@ export default function SellLayoutClient({
                   size="icon-lg"
                   variant="ghost"
                   className="text-muted-foreground"
-                  aria-label="Cambiar empleado"
+                  aria-label={t("layout.aria.changeEmployee")}
                   onClick={() => {
                     clearEmployee();
                     router.refresh();
@@ -836,7 +840,7 @@ export default function SellLayoutClient({
                         "text-muted-foreground",
                         isFocusModeEnabled && "text-foreground",
                       )}
-                      aria-label="Modo inmersivo activo para cajero"
+                      aria-label={t("layout.aria.focusModeCashier")}
                       disabled
                     >
                       {isFocusModeEnabled ? (
@@ -853,7 +857,7 @@ export default function SellLayoutClient({
                         "text-muted-foreground",
                         isFocusModeEnabled && "text-foreground",
                       )}
-                      aria-label="Activar modo inmersivo"
+                      aria-label={t("layout.aria.toggleFocusMode")}
                       onClick={toggleFocusMode}
                       disabled={isTogglingFocusMode}
                     >
@@ -872,8 +876,8 @@ export default function SellLayoutClient({
               className="text-muted-foreground"
               aria-label={
                 isFullscreen
-                  ? "Salir de pantalla completa"
-                  : "Entrar a pantalla completa"
+                  ? t("layout.aria.exitFullscreen")
+                  : t("layout.aria.enterFullscreen")
               }
               onClick={toggleFullscreen}
             >
@@ -895,8 +899,8 @@ export default function SellLayoutClient({
                 )}
               >
                 {badgeState === "verifying"
-                  ? "Verificando sesion"
-                  : "Caja abierta"}
+                  ? t("layout.badges.verifyingSession")
+                  : t("layout.badges.registerOpen")}
               </Badge>
             )}
             {hasMounted ? (
@@ -910,29 +914,30 @@ export default function SellLayoutClient({
                         : "bg-orange-500/10 text-orange-700 hover:bg-orange-500/20",
                     )}
                   >
-                    {isOnline ? "Ventas activas" : "Ventas sin conexión"}
+                    {isOnline
+                      ? t("layout.badges.salesActive")
+                      : t("layout.badges.offlineSales")}
                   </Badge>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 p-3 text-sm">
                   {isOnline ? (
                     <>
                       <div className="mt-1 text-sm font-medium">
-                        Ventas activas
+                        {t("layout.popover.online.title")}
                       </div>
                       <div className="mt-2 text-sm text-muted-foreground">
-                        Búsqueda, escaneo y cobro disponibles. Catálogo local
-                        listo.
+                        {t("layout.popover.online.description")}
                       </div>
                       {pendingSalesCount > 0 && (
                         <div className="mt-2 text-xs text-amber-700">
-                          Pendientes por sincronizar:{" "}
+                          {t("layout.popover.pendingToSync")}{" "}
                           <span className="font-medium">
                             {pendingSalesCount.toLocaleString()}
                           </span>
                         </div>
                       )}
                       <div className="mt-3 text-xs text-muted-foreground">
-                        Productos Sincronizados:{" "}
+                        {t("layout.popover.syncedProducts")}{" "}
                         <span className="font-medium text-foreground">
                           {allProducts.length.toLocaleString()}
                         </span>
@@ -950,22 +955,21 @@ export default function SellLayoutClient({
                   ) : (
                     <>
                       <div className="mt-1 text-sm font-medium">
-                        Ventas sin conexión
+                        {t("layout.popover.offline.title")}
                       </div>
                       <div className="mt-2 text-sm text-muted-foreground">
-                        Puedes seguir vendiendo. Todo se guarda localmente y se
-                        sincroniza al volver internet.
+                        {t("layout.popover.offline.description")}
                       </div>
                       {pendingSalesCount > 0 && (
                         <div className="mt-2 text-xs text-amber-700">
-                          Pendientes por sincronizar:{" "}
+                          {t("layout.popover.pendingToSync")}{" "}
                           <span className="font-medium">
                             {pendingSalesCount.toLocaleString()}
                           </span>
                         </div>
                       )}
                       <div className="mt-3 text-xs text-muted-foreground">
-                        Sincronizados:{" "}
+                        {t("layout.popover.synced")}{" "}
                         <span className="font-medium text-foreground">
                           {allProducts.length.toLocaleString()}
                         </span>
@@ -991,7 +995,9 @@ export default function SellLayoutClient({
                     : "bg-orange-500/10 text-orange-700",
                 )}
               >
-                {isOnline ? "Ventas activas" : "Ventas sin conexión"}
+                {isOnline
+                  ? t("layout.badges.salesActive")
+                  : t("layout.badges.offlineSales")}
               </Badge>
             )}
           </div>
@@ -1000,11 +1006,11 @@ export default function SellLayoutClient({
         <Dialog open={openShortcuts} onOpenChange={setOpenShortcuts}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Atajos de teclado</DialogTitle>
+              <DialogTitle>{t("layout.shortcuts.title")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
-                <span>Enfocar búsqueda</span>
+                <span>{t("layout.shortcuts.focusSearch")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>
@@ -1012,7 +1018,7 @@ export default function SellLayoutClient({
                 </KbdGroup>
               </div>
               <div className="flex items-center justify-between">
-                <span>Modo scan</span>
+                <span>{t("layout.shortcuts.scanMode")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>
@@ -1020,7 +1026,7 @@ export default function SellLayoutClient({
                 </KbdGroup>
               </div>
               <div className="flex items-center justify-between">
-                <span>Modo búsqueda</span>
+                <span>{t("layout.shortcuts.searchMode")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>
@@ -1028,13 +1034,13 @@ export default function SellLayoutClient({
                 </KbdGroup>
               </div>
               <div className="flex items-center justify-between">
-                <span>Limpiar búsqueda</span>
+                <span>{t("layout.shortcuts.clearSearch")}</span>
                 <KbdGroup>
                   <Kbd>Esc</Kbd>
                 </KbdGroup>
               </div>
               <div className="flex items-center justify-between">
-                <span>Deshacer última acción</span>
+                <span>{t("layout.shortcuts.undoLastAction")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>
@@ -1043,7 +1049,7 @@ export default function SellLayoutClient({
               </div>
               {cachedOpen && (
                 <div className="flex items-center justify-between">
-                  <span>Abrir historial</span>
+                  <span>{t("layout.shortcuts.openHistory")}</span>
                   <KbdGroup>
                     <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                     <span>+</span>
@@ -1052,7 +1058,7 @@ export default function SellLayoutClient({
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span>Ver atajos</span>
+                <span>{t("layout.shortcuts.viewShortcuts")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>
@@ -1060,7 +1066,7 @@ export default function SellLayoutClient({
                 </KbdGroup>
               </div>
               <div className="flex items-center justify-between">
-                <span>Cobrar</span>
+                <span>{t("layout.shortcuts.charge")}</span>
                 <KbdGroup>
                   <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <span>+</span>

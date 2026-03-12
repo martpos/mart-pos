@@ -1,0 +1,191 @@
+{
+  "hero": {
+    "pill": {
+      "text": "Presentamos Mart POS"
+    },
+    "titles": {
+      "line1": "Sistema POS para Lojas",
+      "line2": "Rápido e fácil de usar"
+    },
+    "description": "Un POS moderno para gerencier vendas e estoque em tempo real. Rápido, intuitivo e sencillo de usar.",
+    "buttons": {
+      "startTrial": "Começar grátis",
+      "login": "Entrar"
+    },
+    "form": {
+      "placeholder": "Digite seu e-mail",
+      "button": {
+        "default": "Obtener acceso anticipado",
+        "loading": "Registrando..."
+      },
+      "success": "Você entrou com sucesso na lista de espera!",
+      "already": "Você já está na lista de espera.",
+      "error": "Houve um erro ao se cadastrar.",
+      "invalid_email": "Por favor, digite um e-mail válido"
+    },
+    "footer_note": "Comece a vender hoje. Acesso completo ao plano Pro por 30 dias. Sem cartão de crédito.",
+    "image_alt": "Vista previa del panel de Mart POS"
+  },
+  "problem": {
+    "title": "POS tradicionais já não funcionam para lojas modernas",
+    "subtitle": "Demasiado complejos, lentos o difíciles de usar",
+    "description": "Muitos sistemas POS são feitos para restaurantes ou negócios muito específicos. Mart POS foi desenvolvido exclusivamente para lojas, comércios e negócios que precisam de uma solução clara e fácil de usar.",
+    "problems": [
+      {
+        "title": "Instalaciones complicadas",
+        "description": "Muitos POS exigem técnicos, servidores ou hardware especial. Mart POS funciona 100% na nuvem: abra o navegador e comece a vender."
+      },
+      {
+        "title": "Estoque difícil de manejar",
+        "description": "Los sistemas antiguos complican tareas básicas como agregar produtos o revisar stock. Mart POS lo hace rápido, claro e em tempo real."
+      },
+      {
+        "title": "Pouca clareza para a equipe",
+        "description": "Sem funções claras nem segurança, erros são comuns. Mart POS inclui funções, permissões e PINs para proteger operações importantes."
+      }
+    ]
+  },
+  "solution": {
+    "title": "Tudo o que seu negócio precisa para operar bien",
+    "subtitle": "Simple, claro e hecho para lojas",
+    "description": "Desde o primeiro dia você terá controle total de vendas, estoque, funcionários e caixas, tudo sincronizado automaticamente.",
+    "features": [
+      {
+        "title": "Estoque organizado",
+        "description": "Crie produtos, categorias, controle estoque e revise o histórico completo de movimentos."
+      },
+      {
+        "title": "Vendas rápidas e seguras",
+        "description": "Busque, escaneie e cobre em segundos. Imprima recibos e fatura com QR para ver o comprovante online."
+      },
+      {
+        "title": "Control de funcionários",
+        "description": "Crie funcionários com funções como proprietário, gerente e operador de caixa. Ative PIN para ações sensíveis."
+      },
+      {
+        "title": "Múltiples lojas e cajas",
+        "description": "Gerencie várias unidades, cada uma com seu estoque e caixas sincronizados."
+      }
+    ]
+  },
+  "how-it-works": {
+    "0": {
+      "title": "1. Configura seu loja",
+      "content": "Defina informações básicas, moeda, país e impostos. Tudo em um só lugar.",
+      "imageAlt": "Configuração de loja"
+    },
+    "1": {
+      "title": "2. Adicione seus produtos",
+      "content": "Crie produtos, categorias e ajuste o estoque inicial em segundos.",
+      "imageAlt": "Estoque"
+    },
+    "2": {
+      "title": "3. Abra seu caixa e comece a vender",
+      "content": "Acesse o POS, registre vendas e entregue comprovantes com QR aos seus clientes.",
+      "imageAlt": "Ponto de venda"
+    },
+    "title": "Empieza a vender hoy",
+    "subtitle": "Configura seu POS en minutos",
+    "description": "Criar sua loja e começar a operar nunca foi tão fácil."
+  },
+  "features": {
+    "0": {
+      "title": "Estoque completo",
+      "content": "Produtos, categorias, ajustes de estoque e movimentos registrados automaticamente."
+    },
+    "1": {
+      "title": "Funcionários e roles",
+      "content": "Proprietário, gerente e operador de caixa com permissões claras e controladas."
+    },
+    "2": {
+      "title": "Cajas e sesiones",
+      "content": "Ative sessões, proteja ações sensíveis com PIN e registre tudo no histórico."
+    },
+    "3": {
+      "title": "Vendas rápidas",
+      "content": "Busque, escaneie, cobre e entregue recibos com QR para ver a fatura online."
+    },
+    "title": "Funciones principales",
+    "subtitle": "Lo esencial para operar seu negócio"
+  },
+  "pricing": {
+    "title": "Planos e preços",
+    "subtitle": "Para negócios de todos os tamanhos",
+    "toggle": {
+      "monthly": "Mensal",
+      "yearly": "Anual 20% OFF"
+    },
+    "duration": {
+      "month": "mes",
+      "year": "año",
+      "monthlyEquivalent": "≈ {{value}} / mes"
+    },
+    "billing": {
+      "monthly": "cobrado mensalmente",
+      "annually": "cobrado anualmente"
+    },
+    "buttons": {
+      "getStarted": "Começar",
+      "manageTrial": "Gerenciar teste",
+      "goToBilling": "Ir para faturamento",
+      "startTrial": "Começar grátis",
+      "upgrade": "Atualizar plano",
+      "contactUs": "Fale conosco"
+    },
+    "trial": {
+      "active": "Seu teste grátis está activa."
+    },
+    "features": {
+      "stores": "Hasta {{value}} lojas",
+      "registers": "Hasta {{value}} caixas registradoras",
+      "employees": "Hasta {{value}} funcionários",
+      "categories": "Até {{value}} categorias",
+      "products": "Hasta {{value}} produtos",
+      "products_unlimited": "Produtos ilimitados",
+      "stockMovements": "Até {{value}} movimentos de estoque",
+      "stockMovements_unlimited": "Movimientos ilimitados",
+      "sales": "Hasta {{value}} vendas por mes",
+      "sales_unlimited": "Vendas ilimitadas",
+      "employeePhoto": "Fotos de funcionários",
+      "productImage": "Galería de imágenes de produtos",
+      "employeeCards": "Cartões de funcionário com QR",
+      "watermarkFreeReceipts": "Recibos sin marca de agua"
+    }
+  },
+  "testimonial": {
+    "0": {
+      "quote": "Mart POS está siendo creado para negócios reales: rápido de implementar, fácil de usar e lo suficientemente flexible para ajustarse a seu forma de trabajar.",
+      "author": "Muy pronto",
+      "role": "Primer usuario de Mart POS",
+      "company": "Mart POS"
+    },
+    "title": "Opinión destacada",
+    "subtitle": "Lo que dicen nuestros primeros usuarios"
+  },
+  "cta": {
+    "title": "Seja um dos primeiros a testar Mart POS",
+    "subtitle": "Comece gratis por 30 dias",
+    "description": "Sem tarjetas, sin instalaciones, sin complicaciones.",
+    "buttons": {
+      "startTrial": "Começar grátis",
+      "login": "Entrar"
+    }
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "subtitle": "Tudo o que precisas saber sobre Mart POS",
+    "description": "Ajudamos com as dúvidas mais comuns.",
+    "contact": "Si precisas soporte, contáctanos en",
+    "footer": {
+      "text": "Não encontrou o que procura?",
+      "cta": "Fale com suporte"
+    }
+  },
+  "header": {
+    "cta": "Únete ahora",
+    "buttons": {
+      "tryItNow": "Probar ahora",
+      "login": "Entrar"
+    }
+  }
+}

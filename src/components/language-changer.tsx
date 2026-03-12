@@ -52,6 +52,8 @@ export function LanguageChanger() {
         <SelectItem value="es">{t("language.options.es")}</SelectItem>
         <SelectItem value="es-CO">{t("language.options.es-CO")}</SelectItem>
         <SelectItem value="en">{t("language.options.en")}</SelectItem>
+        <SelectItem value="pt">{t("language.options.pt")}</SelectItem>
+        <SelectItem value="fr">{t("language.options.fr")}</SelectItem>
       </SelectContent>
     </Select>
   );

@@ -13,8 +13,10 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { IconBarcode, IconSearch } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function POSPage() {
+  const { t } = useTranslation("app-sell");
   const {
     searchQuery,
     searchResults,
@@ -69,8 +71,8 @@ export default function POSPage() {
             </EmptyMedia>
             <EmptyDescription>
               {searchMode === "scan"
-                ? "Escanea un código de barras para agregarlo al carrito."
-                : "Realiza una búsqueda y presiona Enter."}
+                ? t("empty.scan")
+                : t("empty.search")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -87,7 +89,7 @@ export default function POSPage() {
               <IconSearch className="text-muted-foreground/50" />
             </EmptyMedia>
             <EmptyDescription>
-              No se encontraron resultados para {searchQuery}
+              {t("empty.noResults", { query: searchQuery })}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

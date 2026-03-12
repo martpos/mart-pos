@@ -1,0 +1,132 @@
+{
+  "roles": {
+    "owner": "Propietario",
+    "admin": "Admin",
+    "cashier": "Cajero"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "fired": "Despedido",
+    "pendingActivation": "Pendiente de activación",
+    "current": "Vigente"
+  },
+  "labels": {
+    "yes": "Sí",
+    "no": "No"
+  },
+  "permissions": {
+    "viewDenied": "Tu rol no tiene permisos para ver empleados."
+  },
+  "posLock": {
+    "title": "Bloqueo POS",
+    "enabled": "El POS está protegido por PIN.",
+    "disabled": "Protege el acceso al POS pidiendo PIN para identificar quién usa la caja. Se activa automáticamente cuando hay 2 o más empleados activos. Con 1 empleado activo, se mantiene desactivado."
+  },
+  "columns": {
+    "role": "Rol",
+    "phone": "Teléfono",
+    "email": "Email",
+    "access": "Acceso",
+    "employmentStatus": "Estado laboral",
+    "secondPhone": "Segundo Tel.",
+    "requiresPin": "Requiere PIN",
+    "internalId": "ID interno",
+    "assignedPin": "PIN asignado",
+    "lastConnection": "Última conexión",
+    "entryDate": "Fecha ingreso"
+  },
+  "actions": {
+    "editEmployee": "Editar empleado",
+    "resendInvitation": "Reenviar invitación",
+    "deleteInvitation": "Eliminar invitación",
+    "changeRole": "Cambiar rol",
+    "changePin": "Cambiar PIN",
+    "deactivate": "Desactivar",
+    "activate": "Activar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "deactivating": "Desactivando...",
+    "deleting": "Eliminando...",
+    "delete": "Eliminar",
+    "creating": "Creando...",
+    "createEmployee": "Crear empleado"
+  },
+  "toasts": {
+    "employeeUpdated": "Empleado actualizado",
+    "roleUpdated": "Rol actualizado",
+    "employeeActivated": "Empleado activado",
+    "employeeDeactivated": "Empleado desactivado",
+    "invitationResent": "Invitación reenviada",
+    "invitationResentDescription": "Se envió un nuevo enlace a {{email}}",
+    "invitationDeleted": "Invitación eliminada",
+    "pinUpdated": "PIN actualizado"
+  },
+  "errors": {
+    "noEditPermission": "No tienes permisos para editar empleados",
+    "currentEmployeeNotIdentified": "No se pudo identificar el empleado actual",
+    "nameRequired": "El nombre es requerido",
+    "updateEmployeeFailed": "No se pudo actualizar el empleado",
+    "noChangeRolePermission": "No tienes permisos para cambiar el rol",
+    "updateRoleFailed": "No se pudo actualizar el rol",
+    "noTogglePermission": "No tienes permisos para activar o desactivar empleados",
+    "updateStatusFailed": "No se pudo actualizar el estado",
+    "resendFailed": "No se pudo reenviar",
+    "tryAgain": "Intenta nuevamente.",
+    "noDeleteInvitationPermission": "No tienes permisos para eliminar invitaciones",
+    "deleteInvitationFailed": "No se pudo eliminar la invitación",
+    "noChangePinPermission": "No tienes permisos para cambiar el PIN",
+    "pinMustBe6Digits": "El PIN debe completar 6 dígitos",
+    "pinPrefixGenerationFailed": "No se pudo generar el prefijo del PIN",
+    "changePinFailed": "No se pudo cambiar el PIN"
+  },
+  "dialogs": {
+    "edit": {
+      "title": "Editar empleado",
+      "fullName": "Nombre completo",
+      "phone": "Teléfono",
+      "secondPhone": "Segundo teléfono",
+      "requiresPin": "Requiere PIN para caja"
+    },
+    "role": {
+      "title": "Cambiar rol",
+      "label": "Rol",
+      "placeholder": "Selecciona un rol"
+    },
+    "deactivate": {
+      "title": "Desactivar empleado",
+      "description": "¿Estás seguro de desactivar a {{name}}?"
+    },
+    "pin": {
+      "title": "Cambiar PIN",
+      "description": "Nuevo PIN para {{name}}",
+      "hint": "Los primeros 2 dígitos son predefinidos."
+    },
+    "deleteInvitation": {
+      "title": "Eliminar invitación pendiente",
+      "description": "¿Eliminar la invitación pendiente de {{name}}?",
+      "warning": "Esta acción no se puede deshacer."
+    }
+  },
+  "create": {
+    "title": "Nuevo empleado",
+    "description": "Crea la invitación y el empleado quedará listo para activarse.",
+    "fullName": "Nombre completo",
+    "fullNamePlaceholder": "Ej. Laura Martínez",
+    "email": "Email",
+    "emailPlaceholder": "correo@tienda.com",
+    "role": "Rol",
+    "rolePlaceholder": "Selecciona un rol",
+    "pinLabel": "PIN (6 dígitos)",
+    "pinHintFirst": "Los primeros 2 dígitos se asignan automáticamente.",
+    "pinHintLast": "Los últimos 2 dígitos se asignan automáticamente.",
+    "limitReached": "Límite de empleados alcanzado ({{used}} de {{limit}}).",
+    "completeRequired": "Completa los campos requeridos",
+    "employeeCreated": "Empleado creado",
+    "invitationNotSent": "La invitación no pudo enviarse. Puedes reintentar desde el correo.",
+    "invitationSent": "La invitación fue enviada y quedará pendiente.",
+    "creationFailed": "No se pudo crear el empleado"
+  }
+}
