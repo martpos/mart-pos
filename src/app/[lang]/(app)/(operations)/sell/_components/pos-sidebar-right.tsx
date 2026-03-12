@@ -1,5 +1,5 @@
 "use client";
-import { useCartStore } from "@/hooks/pos/use-cart-checkout";
+import { useCartStore, type CartItem } from "@/hooks/pos/use-cart-checkout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -97,6 +97,8 @@ import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 
+const EMPTY_CART_ITEMS: CartItem[] = [];
+
 export function SidebarRight({
   highlightId,
   sessionId,
@@ -123,7 +125,6 @@ export function SidebarRight({
   const queryClient = useQueryClient();
   const { selectedRegister } = useCashRegisterStore();
   const {
-    getItems,
     removeItem,
     updateQuantity,
     updatePrice,
@@ -233,9 +234,16 @@ export function SidebarRight({
     item.quantity > item.on_hand;
 
   const selectedRegisterId = selectedRegister?.id;
-  const cartItems = useMemo(
-    () => (selectedRegisterId ? getItems(selectedRegisterId) : []),
-    [getItems, selectedRegisterId],
+  const activeStoreId = activeStore?.id;
+  const cartKey = selectedRegisterId
+    ? `${activeStoreId ?? "global"}:${selectedRegisterId}`
+    : null;
+  const cartItems = useCartStore((state) =>
+    cartKey
+      ? (state.items[cartKey] ??
+        state.items[selectedRegisterId as string] ??
+        EMPTY_CART_ITEMS)
+      : EMPTY_CART_ITEMS,
   );
   const subtotalValue = selectedRegister ? subtotal(selectedRegister.id) : 0;
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
@@ -499,6 +507,32 @@ export function SidebarRight({
     });
 
     addSale(sale);
+
+    if (receiptUiType === "pdf") {
+      try {
+        await downloadSalePdf({
+          saleId: sale.id,
+          invoiceId: sale.invoiceId ?? null,
+          format: "a4",
+          storeName: activeStore.name || "Venta",
+          createdAt: sale.saleDate || new Date().toISOString(),
+          method: sale.method ?? "cash",
+          items: (sale.items || []).map((i) => ({
+            name: i.name,
+            qty: i.qty,
+            price: i.unit_price,
+            total: i.unit_price * i.qty,
+          })),
+          subtotal: sale.subtotal || 0,
+          tax: sale.tax || 0,
+          total: sale.total,
+          currencySymbol,
+        });
+      } catch {
+        toast.error("No se pudo generar el PDF");
+      }
+    }
+
     setSaleSummary({
       total: totalValue,
       change: changeAmount,

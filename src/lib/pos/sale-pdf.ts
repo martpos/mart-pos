@@ -1,6 +1,7 @@
 "use client";
 
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 
 export interface SalePdfData {
   saleId: string;
@@ -22,8 +23,52 @@ export interface SalePdfData {
   currencySymbol: string;
 }
 
+async function loadBlackSvgAsPngDataUrl(path: string) {
+  const response = await fetch(path);
+  const svgRaw = await response.text();
+  const svgBlack = svgRaw
+    .replace(/fill:\s*#fff\s*;/gi, "fill: #000;")
+    .replace(/fill:\s*white\s*;/gi, "fill: #000;")
+    .replace(/fill=\"#fff\"/gi, 'fill="#000"')
+    .replace(/fill=\"white\"/gi, 'fill="#000"');
+
+  const encodedSvg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    svgBlack,
+  )}`;
+
+  return await new Promise<string>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width || 1024;
+      canvas.height = img.height || 1024;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("LOGO_CANVAS_CONTEXT_FAILED"));
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => reject(new Error("LOGO_READ_FAILED"));
+    img.src = encodedSvg;
+  });
+}
+
+function formatMoney(value: unknown) {
+  const numeric =
+    typeof value === "number" ? value : Number(String(value ?? 0)) || 0;
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 2,
+  }).format(numeric);
+}
+
 export async function downloadSalePdf(data: SalePdfData) {
   const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
   const isTicket = data.format === "ticket";
   const ticketWidth = 226.8; // ~80mm
   const ticketHeight =
@@ -31,8 +76,19 @@ export async function downloadSalePdf(data: SalePdfData) {
   const page = pdfDoc.addPage(
     isTicket ? [ticketWidth, ticketHeight] : [595.28, 841.89],
   ); // A4 / 80mm ticket
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  let font: PDFFont;
+  let bold: PDFFont;
+  try {
+    const [regularBytes, semiboldBytes] = await Promise.all([
+      fetch("/fonts/Geist-Regular.ttf").then((r) => r.arrayBuffer()),
+      fetch("/fonts/Geist-SemiBold.ttf").then((r) => r.arrayBuffer()),
+    ]);
+    font = await pdfDoc.embedFont(regularBytes);
+    bold = await pdfDoc.embedFont(semiboldBytes);
+  } catch {
+    font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  }
 
   const margin = isTicket ? 16 : 40;
   const pageWidth = page.getWidth();
@@ -40,8 +96,8 @@ export async function downloadSalePdf(data: SalePdfData) {
   if (isTicket) y = page.getHeight() - 20;
 
   const colorText = rgb(0.1, 0.1, 0.1);
-  const colorMuted = rgb(0.45, 0.45, 0.45);
-  const lineColor = rgb(0.85, 0.85, 0.85);
+  const colorMuted = rgb(0.4, 0.4, 0.4);
+  const lineColor = rgb(0.9, 0.9, 0.9);
 
   const drawText = (
     text: string,
@@ -64,8 +120,9 @@ export async function downloadSalePdf(data: SalePdfData) {
     page.drawLine({
       start: { x: margin, y: yPos },
       end: { x: pageWidth - margin, y: yPos },
-      thickness: 1,
+      thickness: 0.55,
       color: lineColor,
+      opacity: 0.4,
     });
   };
 
@@ -86,8 +143,24 @@ export async function downloadSalePdf(data: SalePdfData) {
     return lines.length ? lines : [text];
   };
 
-  // Header
-  if (data.logoDataUrl) {
+  // Header logo (same style as sales history)
+  if (!isTicket) {
+    try {
+      const logoDataUrl = await loadBlackSvgAsPngDataUrl("/logo-light.svg");
+      const logoBytes = await fetch(logoDataUrl).then((r) => r.arrayBuffer());
+      const logo = await pdfDoc.embedPng(logoBytes);
+      const logoWidth = 34;
+      const logoHeight = (logo.height / logo.width) * logoWidth;
+      page.drawImage(logo, {
+        x: pageWidth - margin - logoWidth,
+        y: y - logoHeight,
+        width: logoWidth,
+        height: logoHeight,
+      });
+    } catch {
+      // ignore logo errors
+    }
+  } else if (data.logoDataUrl) {
     try {
       const logoBytes = await fetch(data.logoDataUrl).then((r) =>
         r.arrayBuffer(),
@@ -95,7 +168,7 @@ export async function downloadSalePdf(data: SalePdfData) {
       const logo = data.logoDataUrl.includes("png")
         ? await pdfDoc.embedPng(logoBytes)
         : await pdfDoc.embedJpg(logoBytes);
-      const logoWidth = isTicket ? 60 : 90;
+      const logoWidth = 60;
       const logoHeight = (logo.height / logo.width) * logoWidth;
       page.drawImage(logo, {
         x: margin,
@@ -109,34 +182,60 @@ export async function downloadSalePdf(data: SalePdfData) {
     }
   }
 
-  const titleSize = isTicket ? 14 : 18;
-  drawText(data.storeName || "Venta", margin, y, titleSize, true);
-  y -= titleSize + 6;
   const invoiceLabel =
     data.invoiceId != null ? String(data.invoiceId) : data.saleId;
-  drawText(`Factura #${invoiceLabel}`, margin, y, 9, false, colorMuted);
-  y -= 12;
-  drawText(
-    `Fecha: ${new Date(data.createdAt).toLocaleString()}`,
-    margin,
-    y,
-    9,
-    false,
-    colorMuted,
-  );
-  y -= 12;
-  drawText(
-    `Metodo: ${data.method === "cash" ? "Efectivo" : "Tarjeta"}`,
-    margin,
-    y,
-    9,
-    false,
-    colorMuted,
-  );
-  y -= isTicket ? 16 : 22;
-
-  line(y);
-  y -= 14;
+  if (!isTicket) {
+    drawText(`VENTA #${invoiceLabel}`, margin, y - 6, 11, true);
+    y -= 26;
+    const leftX = margin;
+    drawText("Datos de la venta", leftX, y, 7.4, true);
+    y -= 9;
+    drawText(`Negocio: ${data.storeName || "Mart POS"}`, leftX, y, 7.4);
+    y -= 9;
+    drawText("Cliente: Ninguno", leftX, y, 7.4);
+    y -= 9;
+    drawText(
+      `Fecha: ${new Date(data.createdAt).toLocaleString("es-CO")}`,
+      leftX,
+      y,
+      7.4,
+    );
+    y -= 9;
+    drawText(
+      `Metodo: ${data.method === "cash" ? "Efectivo" : "Tarjeta"}`,
+      leftX,
+      y,
+      7.4,
+    );
+    y -= 11;
+    y -= 8;
+  } else {
+    const titleSize = 14;
+    drawText(data.storeName || "Venta", margin, y, titleSize, true);
+    y -= titleSize + 6;
+    drawText(`Factura #${invoiceLabel}`, margin, y, 9, false, colorMuted);
+    y -= 12;
+    drawText(
+      `Fecha: ${new Date(data.createdAt).toLocaleString()}`,
+      margin,
+      y,
+      9,
+      false,
+      colorMuted,
+    );
+    y -= 12;
+    drawText(
+      `Metodo: ${data.method === "cash" ? "Efectivo" : "Tarjeta"}`,
+      margin,
+      y,
+      9,
+      false,
+      colorMuted,
+    );
+    y -= 16;
+    line(y);
+    y -= 14;
+  }
 
   // Table header
   const colQty = margin;
@@ -194,40 +293,36 @@ export async function downloadSalePdf(data: SalePdfData) {
     y -= size + 8;
   };
 
-  drawRight(
-    "Subtotal",
-    `${data.currencySymbol}${data.subtotal.toLocaleString()}`,
-    10,
-  );
-  drawRight(
-    "Impuesto",
-    `${data.currencySymbol}${data.tax.toLocaleString()}`,
-    10,
-  );
-  drawRight(
-    "Total",
-    `${data.currencySymbol}${data.total.toLocaleString()}`,
-    12,
-    true,
-  );
+  drawRight("Subtotal", formatMoney(data.subtotal), 10);
+  drawRight("Impuestos", formatMoney(data.tax), 10);
+  drawRight("Total", formatMoney(data.total), 12, true);
 
-  y -= 8;
-  line(y);
   y -= 16;
 
-  // Footer
-  const footer = "Gracias por su compra";
-  const footerWidth = font.widthOfTextAtSize(footer, 10);
-  drawText(
-    footer,
-    margin + (pageWidth - margin * 2 - footerWidth) / 2,
-    y,
-    10,
-    false,
-    colorMuted,
-  );
-  y -= 12;
-  drawText("Conserve este comprobante", margin, y, 9, false, colorMuted);
+  if (!isTicket) {
+    const poweredByText =
+      "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+    const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
+    drawText(
+      poweredByText,
+      (pageWidth - poweredByWidth) / 2,
+      26,
+      5.8,
+      false,
+      colorMuted,
+    );
+  } else {
+    const footer = "Gracias por su compra";
+    const footerWidth = font.widthOfTextAtSize(footer, 10);
+    drawText(
+      footer,
+      margin + (pageWidth - margin * 2 - footerWidth) / 2,
+      y,
+      10,
+      false,
+      colorMuted,
+    );
+  }
 
   const pdfBytes = await pdfDoc.save();
   const blob = new Blob([pdfBytes as any], { type: "application/pdf" });
