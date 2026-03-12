@@ -5,7 +5,6 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { IconTag, IconLoader } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "react-i18next";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CountryCode } from "@/lib/geo/country-config";
 import { Product } from "@/hooks/pos/use-products";
@@ -48,7 +47,6 @@ export function ProductCardSearch({
   onAddToCart,
   storeCountry,
 }: ProductCardProps) {
-  const { t } = useTranslation("checkout", { keyPrefix: "productCard" });
   const { addStock, isPending } = useProductStock();
   const { updateSearchProduct } = usePOSSearchStore();
   const pendingList = usePOSStockSync(
@@ -208,7 +206,7 @@ export function ProductCardSearch({
                     variant="destructive"
                     className="bg-destructive text-[10px] px-2 py-0.5"
                   >
-                    {t("labels.outOfStock")}
+                    {"Sin stock"}
                   </Badge>
                 )}
 
@@ -232,7 +230,7 @@ export function ProductCardSearch({
                 </h3>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-muted-foreground truncate">
-                    {product.barcode ?? t("labels.noBarcode")}
+                    {product.barcode ?? "Sin código"}
                   </span>
                   {hasAltPrices ? (
                     <div className="inline-flex rounded-md border border-border/50 bg-background/80 p-0.5 gap-1">

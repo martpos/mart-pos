@@ -26,6 +26,8 @@ import { useCreateEmployee } from "@/hooks/pos/use-create-employee";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 
 interface CreateEmployeeModalProps {
   storeId: string;
@@ -47,6 +49,9 @@ export function CreateEmployeeModal({
   const [userPin, setUserPin] = useState("");
   const [fixedMode, setFixedMode] = useState<"first" | "last">("first");
   const { currentEmployee } = usePOSSession();
+  const employeeLimit = usePlanLimit("employees");
+  const usageData = useBillingUsageStore((state) => state.usage);
+  const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
   const [fixedDigits, setFixedDigits] = useState("");
 
   const { createEmployee, isPending } = useCreateEmployee();
@@ -96,6 +101,12 @@ export function CreateEmployeeModal({
   }, [open]);
 
   async function handleSubmit() {
+    if (employeeLimit.hasLimit && employeeLimit.reached) {
+      toast.error(
+        `Límite de empleados alcanzado (${employeeLimit.used} de ${employeeLimit.limit}).`,
+      );
+      return;
+    }
     if (!isValid) {
       toast.error("Completa los campos requeridos");
       return;
@@ -119,6 +130,15 @@ export function CreateEmployeeModal({
       } else {
         toast.success("Empleado creado", {
           description: "La invitación fue enviada y quedará pendiente.",
+        });
+      }
+      if (usageData) {
+        setBillingUsage({
+          ...usageData,
+          usage: {
+            ...usageData.usage,
+            employees: usageData.usage.employees + 1,
+          },
         });
       }
       setOpen(false);

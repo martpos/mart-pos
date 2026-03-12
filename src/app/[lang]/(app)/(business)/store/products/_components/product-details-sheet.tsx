@@ -33,7 +33,6 @@ import { IconX } from "@tabler/icons-react";
 import { Barcode, Package2, Percent, Tag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { useUpdateProduct } from "@/hooks/pos/use-update-product";
 import { toast } from "sonner";
@@ -111,7 +110,6 @@ export function ProductDetailsSheet({
   onClose: () => void;
   storeCountry: string;
 }) {
-  const { t } = useTranslation("store-products");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [showPrice2, setShowPrice2] = useState(false);
@@ -129,7 +127,7 @@ export function ProductDetailsSheet({
   const [imageWasRemoved, setImageWasRemoved] = useState(false);
 
   const productSchema = z.object({
-    name: z.string().min(2, t("create.messages.name_required")),
+    name: z.string().min(2, "El nombre es obligatorio"),
     sku: z.string().optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
@@ -338,7 +336,7 @@ export function ProductDetailsSheet({
               >
                 <section className="space-y-4">
                   <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("create.sections.basic")}
+                    {"Datos básicos"}
                   </h4>
 
                   <FormItem>
@@ -369,7 +367,7 @@ export function ProductDetailsSheet({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("create.fields.name")}</FormLabel>
+                        <FormLabel>{"Nombre"}</FormLabel>
                         <FormControl>
                           <InputGroup>
                             <InputGroupAddon>
@@ -406,7 +404,7 @@ export function ProductDetailsSheet({
                       name="sku"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t("create.fields.sku")}</FormLabel>
+                          <FormLabel>{"SKU"}</FormLabel>
                           <FormControl>
                             <InputGroup>
                               <InputGroupAddon>
@@ -438,7 +436,7 @@ export function ProductDetailsSheet({
                       name="barcode"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t("create.fields.barcode")}</FormLabel>
+                          <FormLabel>{"Código de barras"}</FormLabel>
                           <FormControl>
                             <InputGroup>
                               <InputGroupAddon>
@@ -465,7 +463,7 @@ export function ProductDetailsSheet({
             ─────────────────────── */}
                 <section className="space-y-4">
                   <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("create.sections.pricing")}
+                    {"Precios"}
                   </h4>
 
                   <FormField
@@ -473,7 +471,7 @@ export function ProductDetailsSheet({
                     name="price"
                     render={({ field }) => (
                       <CurrencyField
-                        label={t("create.fields.price")}
+                        label={"Precio"}
                         value={
                           typeof field.value === "number" ? field.value : null
                         }
@@ -494,7 +492,7 @@ export function ProductDetailsSheet({
                         form.setValue("price_2", 0);
                       }}
                     >
-                      + {t("create.fields.add_second_price")}
+                      + {"Agregar segundo precio"}
                     </Button>
                   )}
 
@@ -515,7 +513,7 @@ export function ProductDetailsSheet({
                         name="price_2"
                         render={({ field }) => (
                           <CurrencyField
-                            label={t("create.fields.price2")}
+                            label={"Precio 2"}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -537,7 +535,7 @@ export function ProductDetailsSheet({
                             form.setValue("price_3", 0);
                           }}
                         >
-                          + {t("create.fields.add_third_price")}
+                          + {"Agregar tercer precio"}
                         </Button>
                       )}
                     </div>
@@ -560,7 +558,7 @@ export function ProductDetailsSheet({
                         name="price_3"
                         render={({ field }) => (
                           <CurrencyField
-                            label={t("create.fields.price3")}
+                            label={"Precio 3"}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -582,7 +580,7 @@ export function ProductDetailsSheet({
                         name="cost_price"
                         render={({ field }) => (
                           <CurrencyField
-                            label={t("create.fields.cost")}
+                            label={"Costo"}
                             value={
                               typeof field.value === "number"
                                 ? field.value
@@ -600,7 +598,7 @@ export function ProductDetailsSheet({
                       name="tax"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t("create.fields.tax")}</FormLabel>
+                          <FormLabel>{"Impuesto"}</FormLabel>
                           <FormControl>
                             <Input
                               type="text"
@@ -620,14 +618,14 @@ export function ProductDetailsSheet({
 
                 <section className="space-y-3 rounded-md border bg-muted/30 p-4">
                   <h5 className="text-sm font-medium">
-                    {t("create.sections.price_summary")}
+                    {"Resumen de precios"}
                   </h5>
 
                   <div className="space-y-2 text-sm">
                     {/* Precio principal */}
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
-                        {t("create.fields.price")}
+                        {"Precio"}
                       </span>
                       <span className="font-medium">
                         {formatSummary(Number(price))} →{" "}
@@ -639,7 +637,7 @@ export function ProductDetailsSheet({
                     {price2 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          {t("create.fields.price_2")}
+                          {"Precio 2"}
                         </span>
                         <span className="font-medium">
                           {formatSummary(price2)} →{" "}
@@ -652,7 +650,7 @@ export function ProductDetailsSheet({
                     {price3 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          {t("create.fields.price_3")}
+                          {"Precio 3"}
                         </span>
                         <span className="font-medium">
                           {formatSummary(price3)} →{" "}
@@ -664,7 +662,7 @@ export function ProductDetailsSheet({
 
                   {tax > 0 && (
                     <p className="text-xs text-muted-foreground">
-                      {t("create.descriptions.price_summary", { tax })}
+                      {`Incluye % de impuesto`}
                     </p>
                   )}
                 </section>

@@ -1,5 +1,6 @@
 import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
+import { TranslationsProvider } from "@/components/translation-provider";
 import initTranslations from "@/i18n";
 import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import {
@@ -63,12 +64,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Layout({ children, params }: Props) {
   const { lang } = await params;
+  const namespaces = ["landing", "settings", "mp-core-page"];
+  const { resources } = await initTranslations(lang, namespaces);
 
   return (
-    <>
+    <TranslationsProvider
+      namespaces={namespaces}
+      locale={lang}
+      resources={resources}
+    >
       <Header />
       <main>{children}</main>
       <Footer lang={lang} />
-    </>
+    </TranslationsProvider>
   );
 }

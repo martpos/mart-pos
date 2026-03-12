@@ -51,6 +51,7 @@ export interface PlanUsageRpcResult {
     stores: number;
     registers: number;
     employees: number;
+    customers: number;
     categories: number | null;
     products: number | null;
     sales_per_month: number;
@@ -60,6 +61,7 @@ export interface PlanUsageRpcResult {
     stores: boolean;
     registers: boolean;
     employees: boolean;
+    customers: boolean;
     categories: boolean;
     products: boolean;
     sales_per_month: boolean;

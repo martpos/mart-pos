@@ -41,6 +41,8 @@ import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import {
   Form,
   FormControl,
@@ -108,6 +110,9 @@ export function CustomerFormSheet({
     storeId,
     actorEmployeeId,
   );
+  const customerLimit = usePlanLimit("customers");
+  const usageData = useBillingUsageStore((state) => state.usage);
+  const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
 
   const form = useForm<CustomerFormValues>({
     defaultValues: buildDefaults(customer),
@@ -207,6 +212,12 @@ export function CustomerFormSheet({
 
   const onSubmit = async (raw: CustomerFormValues) => {
     if (!storeId || !actorEmployeeId) return;
+    if (!isEdit && customerLimit.hasLimit && customerLimit.reached) {
+      toast.error(
+        `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+      );
+      return;
+    }
 
     const nameValue = raw.fullName.trim();
     const phoneValue = raw.phone.trim();
@@ -269,6 +280,15 @@ export function CustomerFormSheet({
         });
       } else {
         await createCustomerMutation.mutateAsync(payload);
+        if (usageData) {
+          setBillingUsage({
+            ...usageData,
+            usage: {
+              ...usageData.usage,
+              customers: usageData.usage.customers + 1,
+            },
+          });
+        }
       }
 
       toast.success(isEdit ? "Cliente actualizado" : "Cliente creado");

@@ -12,9 +12,11 @@ import POSNav from "@/components/pos/pos-nav";
 import POSHeader from "@/components/pos/pos-header";
 import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 export function HeaderNavCustomers() {
   const [openCreate, setOpenCreate] = useState(false);
@@ -24,6 +26,7 @@ export function HeaderNavCustomers() {
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
   const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
+  const customerLimit = usePlanLimit("customers");
 
   const customerSearchInput = useMemo(
     () => (
@@ -53,7 +56,15 @@ export function HeaderNavCustomers() {
             icon: "IconUserPlus" as const,
             isPrimary: true,
             separatorBefore: true,
-            onClick: () => setOpenCreate(true),
+            onClick: () => {
+              if (customerLimit.hasLimit && customerLimit.reached) {
+                toast.error(
+                  `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+                );
+                return;
+              }
+              setOpenCreate(true);
+            },
           },
         ]
       : []),

@@ -63,6 +63,13 @@ export function SubscriptionUsageContent() {
       over: usageData.overages.employees,
     },
     {
+      key: "customers",
+      name: "Customers",
+      used: usageData.usage.customers,
+      limit: usageData.limits.customers ?? usageData.limits.max_customers ?? null,
+      over: usageData.overages.customers,
+    },
+    {
       key: "categories",
       name: "Categories",
       used: usageData.usage.categories ?? 0,

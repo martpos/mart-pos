@@ -8,14 +8,23 @@ import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { toast } from "sonner";
 
 export function HeaderNav() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
+  const productLimit = usePlanLimit("products");
 
   const openCreateProduct = () => {
     if (!productPermissions.create) return;
+    if (productLimit.hasLimit && productLimit.reached) {
+      toast.error(
+        `Límite de productos alcanzado (${productLimit.used} de ${productLimit.limit}).`,
+      );
+      return;
+    }
     setIsCreateModalOpen(true);
   };
 

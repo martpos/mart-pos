@@ -21,6 +21,8 @@ import {
 import { useCreateCashRegister } from "@/hooks/pos/use-create-cash-register";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 
 export function HeaderNavCashRegister() {
   const [openCreate, setOpenCreate] = useState(false);
@@ -32,12 +34,26 @@ export function HeaderNavCashRegister() {
   const { createRegister } = useCreateCashRegister();
   const { currentEmployee } = usePOSSession();
   const permissions = getRolePermissionPolicy(currentEmployee?.role).cashRegisters;
+  const registerLimit = usePlanLimit("registers");
+  const usageData = useBillingUsageStore((state) => state.usage);
+  const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
   const canCreate = Boolean(storeId && currentEmployee?.id && permissions.create);
+
+  const showRegisterLimitReachedToast = () => {
+    if (!registerLimit.hasLimit || !registerLimit.reached) return;
+    toast.error(
+      `Límite de cajas alcanzado (${registerLimit.used} de ${registerLimit.limit}).`,
+    );
+  };
 
   const handleCreate = async () => {
     if (!storeId || !currentEmployee?.id) return;
     if (!permissions.create) {
       toast.error("No tienes permisos para crear cajas");
+      return;
+    }
+    if (registerLimit.hasLimit && registerLimit.reached) {
+      showRegisterLimitReachedToast();
       return;
     }
     const trimmedName = name.trim();
@@ -80,6 +96,15 @@ export function HeaderNavCashRegister() {
       return;
     }
     toast.success("Caja registradora creada");
+    if (usageData) {
+      setBillingUsage({
+        ...usageData,
+        usage: {
+          ...usageData.usage,
+          registers: usageData.usage.registers + 1,
+        },
+      });
+    }
     setOpenCreate(false);
     setName("");
     setPin("");
@@ -94,7 +119,13 @@ export function HeaderNavCashRegister() {
             icon: "IconPlus" as const,
             isPrimary: true,
             separatorBefore: true,
-            onClick: () => setOpenCreate(true),
+            onClick: () => {
+              if (registerLimit.hasLimit && registerLimit.reached) {
+                showRegisterLimitReachedToast();
+                return;
+              }
+              setOpenCreate(true);
+            },
           },
         ]
       : []),

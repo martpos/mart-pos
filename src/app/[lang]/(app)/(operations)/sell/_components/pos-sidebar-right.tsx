@@ -96,6 +96,8 @@ import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
 
@@ -123,6 +125,8 @@ export function SidebarRight({
   const knownCartIdsRef = useRef<Set<string>>(new Set());
   const cartIdsReadyRef = useRef(false);
   const queryClient = useQueryClient();
+  const usageData = useBillingUsageStore((state) => state.usage);
+  const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
   const { selectedRegister } = useCashRegisterStore();
   const {
     removeItem,
@@ -185,6 +189,8 @@ export function SidebarRight({
   const [openHistory, setOpenHistory] = useState(false);
   const [invoiceFilter, setInvoiceFilter] = useState("");
   const { currentEmployee } = usePOSSession();
+  const monthlySalesLimit = usePlanLimit("sales_per_month");
+  const customerLimit = usePlanLimit("customers");
   const [activeTab, setActiveTab] = useState("checkout");
   const [openCustomerSheet, setOpenCustomerSheet] = useState(false);
   const [openCashModal, setOpenCashModal] = useState(false);
@@ -288,6 +294,34 @@ export function SidebarRight({
   const canCreateCustomer = customerPermissions.create;
   const canViewFullCustomerPII = customerPermissions.viewFullPII;
   const canUndoAction = selectedRegister ? canUndo(selectedRegister.id) : false;
+  const isMonthlySalesLimitReached =
+    monthlySalesLimit.hasLimit && monthlySalesLimit.reached;
+  const isCustomersLimitReached = customerLimit.hasLimit && customerLimit.reached;
+  const monthlySalesResetDateLabel = useMemo(() => {
+    const rawDate = usageData?.month_end;
+    if (!rawDate) return null;
+    const parsed = new Date(rawDate);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return new Intl.DateTimeFormat("es-CO", {
+      dateStyle: "long",
+    }).format(parsed);
+  }, [usageData?.month_end]);
+
+  const showMonthlySalesLimitToast = () => {
+    if (!isMonthlySalesLimitReached) return;
+    const resetText = monthlySalesResetDateLabel
+      ? ` Este límite se reinicia el ${monthlySalesResetDateLabel}.`
+      : " Este límite se reinicia al iniciar el próximo ciclo mensual.";
+    toast.warning(
+      `Has superado tu límite de ventas mensuales con tu plan (${monthlySalesLimit.used} de ${monthlySalesLimit.limit}). No podrás realizar nuevas ventas.${resetText}`,
+    );
+  };
+  const showCustomersLimitToast = () => {
+    if (!isCustomersLimitReached) return;
+    toast.error(
+      `Límite de clientes alcanzado (${customerLimit.used} de ${customerLimit.limit}).`,
+    );
+  };
   const enteringItemIds = useMemo(() => {
     if (!cartIdsReadyRef.current) return new Set<string>();
 
@@ -328,7 +362,12 @@ export function SidebarRight({
       const isMeta = event.metaKey || event.ctrlKey;
       if (isMeta && event.key === "Enter" && canSell) {
         event.preventDefault();
-        if (!isEditable) setOpenSaleModal(true);
+        if (isEditable) return;
+        if (isMonthlySalesLimitReached) {
+          showMonthlySalesLimitToast();
+          return;
+        }
+        setOpenSaleModal(true);
       }
     },
   ]);
@@ -468,6 +507,10 @@ export function SidebarRight({
       setActiveTab("customers");
       return;
     }
+    if (isMonthlySalesLimitReached) {
+      showMonthlySalesLimitToast();
+      return;
+    }
 
     const moneyReceived =
       method === "cash" && received !== null ? received : totalValue;
@@ -507,6 +550,15 @@ export function SidebarRight({
     });
 
     addSale(sale);
+    if (usageData) {
+      setBillingUsage({
+        ...usageData,
+        usage: {
+          ...usageData.usage,
+          sales_per_month: usageData.usage.sales_per_month + 1,
+        },
+      });
+    }
 
     if (receiptUiType === "pdf") {
       try {
@@ -990,9 +1042,17 @@ export function SidebarRight({
                   setOpenCashModal(true);
                   return;
                 }
+                if (isMonthlySalesLimitReached) {
+                  showMonthlySalesLimitToast();
+                  return;
+                }
                 setOpenSaleModal(true);
               }}
-              disabled={isCashClosed ? !selectedRegister : !canSell}
+              disabled={
+                isCashClosed
+                  ? !selectedRegister
+                  : !canSell
+              }
             >
               {isCashClosed ? "Abrir caja" : "Cobrar"}
             </Button>
@@ -1020,9 +1080,15 @@ export function SidebarRight({
                   variant="outline"
                   size="icon"
                   className="cursor-pointer"
-                  onClick={() => setOpenCustomerSheet(true)}
+                  onClick={() => {
+                    if (isCustomersLimitReached) {
+                      showCustomersLimitToast();
+                      return;
+                    }
+                    setOpenCustomerSheet(true);
+                  }}
                   aria-label="Crear cliente"
-                  disabled={!canCreateCustomer}
+                  disabled={!canCreateCustomer || isCustomersLimitReached}
                 >
                   <IconUserPlus className="size-4" />
                 </Button>
@@ -1845,6 +1911,7 @@ export function SidebarRight({
               disabled={
                 !selectedRegister ||
                 cartItems.length === 0 ||
+                isMonthlySalesLimitReached ||
                 (issueElectronicInvoice &&
                   (!selectedCustomer ||
                     !selectedCustomer.is_fiscal_complete)) ||
