@@ -97,10 +97,7 @@ export default async function RootLayout({
     ? allParams.lang
     : i18nConfig.defaultLocale;
 
-  const namespaces = [
-    "landing",
-    "settings",
-  ];
+  const namespaces = ["landing", "settings"];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";
 
@@ -119,9 +116,7 @@ export default async function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
-      <body
-        className={cn("min-h-screen antialiased w-full mx-auto scroll-smooth")}
-      >
+      <body className={cn("min-h-screen antialiased w-full scroll-smooth")}>
         <TranslationsProvider
           namespaces={namespaces}
           locale={lang}

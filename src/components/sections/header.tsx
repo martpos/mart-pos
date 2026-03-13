@@ -34,10 +34,10 @@ export default function Header() {
   return (
     <header
       className={cn(
-        "sticky w-full top-0 z-20 py-2 h-16 flex items-center justify-between transition-all bg-background/0 backdrop-blur-none",
+        "sticky w-full  top-0 z-50! py-2 h-16 flex items-center justify-between transition-all bg-background/0 backdrop-blur-none",
         {
           "bg-background/50 transition-all backdrop-blur-sm": addBorder,
-        }
+        },
       )}
     >
       <div className="flex w-full px-3 md:px-22 justify-between items-center">
@@ -78,7 +78,7 @@ export default function Header() {
       <hr
         className={cn(
           "absolute w-full bottom-0 transition-opacity duration-300 ease-in-out",
-          addBorder ? "opacity-100" : "opacity-0"
+          addBorder ? "opacity-100" : "opacity-0",
         )}
       />
     </header>
