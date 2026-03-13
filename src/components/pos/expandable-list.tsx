@@ -49,11 +49,17 @@ interface DetailGroup<T> {
 interface GenericExpandableListProps<T> {
   items: T[];
   identifier: (item: T) => string;
+  initialExpandedId?: string | null;
+  expandedId?: string | null;
+  onExpandedIdChange?: (id: string | null) => void;
+  isStatic?: boolean;
+  isStactic?: boolean;
   mainInfo: {
     title: (item: T) => string;
     subtitle: (item: T) => string;
     mobileSubtitle: (item: T) => string;
     image?: (item: T) => string | null | undefined;
+    imageContainerClassName?: string;
     showImageContainer?: boolean;
     fallbackIcon?: ReactNode;
   };
@@ -67,6 +73,11 @@ interface GenericExpandableListProps<T> {
 export default function GenericExpandableList<T>({
   items,
   identifier,
+  initialExpandedId,
+  expandedId,
+  onExpandedIdChange,
+  isStatic,
+  isStactic,
   mainInfo,
   columns,
   detailGroups,
@@ -74,13 +85,23 @@ export default function GenericExpandableList<T>({
   actions = undefined,
   actionsLabel = "Acciones",
 }: GenericExpandableListProps<T>) {
-  const [expandedId, setExpandedId] = useState<string | null>(
-    items.length <= 2 && items.length > 0 ? identifier(items[0]) : null,
+  const [internalExpandedId, setInternalExpandedId] = useState<string | null>(
+    initialExpandedId ??
+      (items.length <= 2 && items.length > 0 ? identifier(items[0]) : null),
   );
   const [copiedText, setCopiedText] = useState<string | null>(null);
+  const resolvedExpandedId =
+    expandedId !== undefined ? expandedId : internalExpandedId;
+  const isStaticMode = isStatic ?? isStactic ?? false;
 
   const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
+    const nextValue = resolvedExpandedId === id ? null : id;
+    if (expandedId !== undefined) {
+      onExpandedIdChange?.(nextValue);
+      return;
+    }
+    setInternalExpandedId(nextValue);
+    onExpandedIdChange?.(nextValue);
   };
 
   const handleCopy = (text: string) => {
@@ -145,7 +166,7 @@ export default function GenericExpandableList<T>({
       <div className="border bg-card rounded-md overflow-hidden">
         {items.map((item) => {
           const id = identifier(item);
-          const isExpanded = expandedId === id;
+          const isExpanded = resolvedExpandedId === id;
 
           return (
             <div key={id} className="border-b group last:border-0">
@@ -153,11 +174,18 @@ export default function GenericExpandableList<T>({
                 onClick={() => toggleExpand(id)}
                 className={cn(
                   "flex flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50",
-                  "lg:grid lg:grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] lg:items-center lg:gap-4 lg:p-2",
+                  isStaticMode
+                    ? "grid grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] items-center gap-4 p-2"
+                    : "lg:grid lg:grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] lg:items-center lg:gap-4 lg:p-2",
                   isExpanded && "bg-muted hover:bg-muted!",
                 )}
               >
-                <div className="flex h-10 md:h-12 justify-between w-full">
+                <div
+                  className={cn(
+                    "flex justify-between w-full",
+                    isStaticMode ? "h-12" : "h-10 md:h-12",
+                  )}
+                >
                   {(() => {
                     const visibleActionsCount =
                       actions?.filter((action) => !action.hidden?.(item))
@@ -174,7 +202,12 @@ export default function GenericExpandableList<T>({
                             />
                           </span>
                           {mainInfo.showImageContainer !== false && (
-                            <div className="w-10 h-10 shrink-0 flex items-center justify-center bg-secondary border rounded-md overflow-hidden">
+                            <div
+                              className={cn(
+                                "w-10 h-10 shrink-0 flex items-center justify-center bg-secondary border rounded-md overflow-hidden",
+                                mainInfo.imageContainerClassName,
+                              )}
+                            >
                               {mainInfo.image?.(item) ? (
                                 <Image
                                   src={mainInfo.image(item)!}
@@ -201,7 +234,12 @@ export default function GenericExpandableList<T>({
                         </div>
 
                         {visibleActionsCount > 0 && (
-                          <div className="md:hidden flex items-center">
+                          <div
+                            className={cn(
+                              "flex items-center",
+                              isStaticMode ? "hidden" : "md:hidden",
+                            )}
+                          >
                             <ActionsDropdown item={item} />
                           </div>
                         )}
@@ -216,7 +254,12 @@ export default function GenericExpandableList<T>({
                   return (
                     <div
                       key={idx}
-                      className="flex max-md:hidden justify-between group/col w-full! lg:w-auto lg:flex-col shrink-0"
+                      className={cn(
+                        "flex justify-between group/col shrink-0",
+                        isStaticMode
+                          ? "w-auto flex-col"
+                          : "max-md:hidden w-full! lg:w-auto lg:flex-col",
+                      )}
                     >
                       <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                         {col.label}
@@ -243,7 +286,12 @@ export default function GenericExpandableList<T>({
                   );
                 })}
 
-                <div className="hidden lg:flex justify-start px-2">
+                <div
+                  className={cn(
+                    "justify-start px-2",
+                    isStaticMode ? "flex" : "hidden lg:flex",
+                  )}
+                >
                   {statusBadge(item)}
                 </div>
 
@@ -251,7 +299,12 @@ export default function GenericExpandableList<T>({
                 {actions &&
                   actions.filter((action) => !action.hidden?.(item)).length >
                     0 && (
-                    <div className="hidden md:flex justify-self-end">
+                    <div
+                      className={cn(
+                        "justify-self-end",
+                        isStaticMode ? "flex" : "hidden md:flex",
+                      )}
+                    >
                       <ActionsDropdown item={item} />
                     </div>
                   )}
@@ -262,7 +315,9 @@ export default function GenericExpandableList<T>({
                   <div
                     className={cn(
                       "grid gap-6",
-                      "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+                      isStaticMode
+                        ? "grid-cols-3"
+                        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
                     )}
                   >
                     {detailGroups.map((group, gIdx) => (

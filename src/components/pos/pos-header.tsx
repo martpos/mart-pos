@@ -22,7 +22,7 @@ interface BreadcrumbLinkType {
 
 interface ButtonType {
   title: string;
-  icon: keyof typeof Icons;
+  icon?: keyof typeof Icons;
   isPrimary?: boolean;
   href?: string;
   onClick?: () => void;
@@ -33,11 +33,19 @@ interface ButtonType {
 interface POSHeaderProps {
   links?: BreadcrumbLinkType[];
   buttons?: ButtonType[];
+  isStatic?: boolean;
+  isStactic?: boolean;
 }
 
-export default function POSHeader({ links, buttons }: POSHeaderProps) {
+export default function POSHeader({
+  links,
+  buttons,
+  isStatic,
+  isStactic,
+}: POSHeaderProps) {
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
+  const isStaticMode = isStatic ?? isStactic ?? false;
 
   const defaultLinks: BreadcrumbLinkType[] = pathname
     .split("/")
@@ -54,7 +62,8 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
 
   const breadcrumbLinks = links || defaultLinks;
 
-  const renderIcon = (iconName: keyof typeof Icons) => {
+  const renderIcon = (iconName?: keyof typeof Icons) => {
+    if (!iconName) return null;
     const IconComponent = Icons[
       iconName
     ] as unknown as React.ComponentType<any>;
@@ -73,9 +82,15 @@ export default function POSHeader({ links, buttons }: POSHeaderProps) {
             {breadcrumbLinks.map((link, index) => (
               <React.Fragment key={link.title + index}>
                 {index !== 0 && (
-                  <BreadcrumbSeparator className="hidden md:block" />
+                  <BreadcrumbSeparator
+                    className={isStaticMode ? "block" : "hidden md:block"}
+                  />
                 )}
-                <BreadcrumbItem className="hidden capitalize md:block">
+                <BreadcrumbItem
+                  className={
+                    isStaticMode ? "block capitalize" : "hidden capitalize md:block"
+                  }
+                >
                   {index === breadcrumbLinks.length - 1 ? (
                     <BreadcrumbPage>{link.title}</BreadcrumbPage>
                   ) : (

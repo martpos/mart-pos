@@ -33,6 +33,7 @@ import {
   IconInvoice,
   IconLayoutDashboard,
   IconPackage,
+  IconReceipt,
   IconSearch,
   IconSettings,
   IconSlash,
@@ -44,13 +45,13 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { Search } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-type DemoTab = "sell" | "products" | "employees";
+type DemoTab = "sell" | "products" | "employees" | "sales";
 
 type DemoFlow = {
   route: string;
@@ -79,7 +80,30 @@ type EmployeeDemo = {
   status: "active" | "inactive";
 };
 
-const TAB_ORDER: DemoTab[] = ["sell", "products", "employees"];
+type SaleHistoryDemo = {
+  sale_id: string;
+  sale_number: number;
+  customer_name: string | null;
+  employee_name: string;
+  cash_register_name: string | null;
+  payment_method: "cash" | "card" | "transfer";
+  payment_amount: number;
+  money_received: number | null;
+  change_amount: number | null;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  status: "completed" | "returned" | "canceled";
+  has_electronic_invoice: boolean;
+  electronic_invoice_status?: string | null;
+  cufe?: string | null;
+  notes?: string | null;
+  sale_date: string;
+  created_at: string;
+};
+
+const TAB_ORDER: DemoTab[] = ["sell", "products", "employees", "sales"];
 
 const DEMO_FLOWS: Record<DemoTab, DemoFlow> = {
   sell: {
@@ -113,6 +137,17 @@ const DEMO_FLOWS: Record<DemoTab, DemoFlow> = {
       "Seleccionar a Laura Sánchez",
       "Cambiar rol y estado",
       "Guardar configuración",
+    ],
+  },
+  sales: {
+    route: "/store/sales-history",
+    title: "Historial de ventas",
+    status: "Resumen actualizado",
+    steps: [
+      "Buscar venta #100231",
+      "Ver método de pago y estado",
+      "Revisar detalle de la venta",
+      "Descargar resumen",
     ],
   },
 };
@@ -258,6 +293,56 @@ const PRODUCTS_DEMO: ProductDemo[] = [
     status: "active",
     image_url: "/demo/niches/barrio-minimercado.svg",
   },
+  {
+    id: "p21",
+    name: "Pack Tornillería Mixta",
+    barcode: "7701230021001",
+    price: 17900,
+    stock: 31,
+    category: "Ferretería",
+    status: "active",
+    image_url: "/demo/niches/ferreteria.svg",
+  },
+  {
+    id: "p22",
+    name: "Kit Escolar Primaria",
+    barcode: "7701230022001",
+    price: 24900,
+    stock: 22,
+    category: "Papelería",
+    status: "active",
+    image_url: "/demo/niches/papeleria.svg",
+  },
+  {
+    id: "p23",
+    name: "Set Vitaminas Diario",
+    barcode: "7701230023001",
+    price: 31900,
+    stock: 13,
+    category: "Farmacia",
+    status: "active",
+    image_url: "/demo/niches/farmacia.svg",
+  },
+  {
+    id: "p24",
+    name: "Combo Deportivo Urbano",
+    barcode: "7701230024001",
+    price: 89900,
+    stock: 8,
+    category: "Ropa y calzado",
+    status: "active",
+    image_url: "/demo/niches/ropa-calzado.svg",
+  },
+  {
+    id: "p25",
+    name: "Mercado Básico Semanal",
+    barcode: "7701230025001",
+    price: 63900,
+    stock: 16,
+    category: "Supermercado pequeño",
+    status: "active",
+    image_url: "/demo/niches/supermercado.svg",
+  },
 ];
 
 const EMPLOYEES_DEMO: EmployeeDemo[] = [
@@ -309,6 +394,259 @@ const EMPLOYEES_DEMO: EmployeeDemo[] = [
     phone: "+57 *** *** 6611",
     status: "inactive",
   },
+  {
+    id: "e7",
+    name: "Paula Castillo",
+    role: "cashier",
+    email: "p***a@tienda-demo.com",
+    phone: "+57 *** *** 9922",
+    status: "active",
+  },
+  {
+    id: "e8",
+    name: "Andrés Mejía",
+    role: "cashier",
+    email: "a****s@tienda-demo.com",
+    phone: "+57 *** *** 4477",
+    status: "active",
+  },
+  {
+    id: "e9",
+    name: "Diana Cárdenas",
+    role: "admin",
+    email: "d***a@tienda-demo.com",
+    phone: "+57 *** *** 5512",
+    status: "active",
+  },
+  {
+    id: "e10",
+    name: "Felipe Torres",
+    role: "cashier",
+    email: "f****e@tienda-demo.com",
+    phone: "+57 *** *** 2276",
+    status: "inactive",
+  },
+  {
+    id: "e11",
+    name: "Natalia Cruz",
+    role: "cashier",
+    email: "n****a@tienda-demo.com",
+    phone: "+57 *** *** 8804",
+    status: "active",
+  },
+];
+
+const SALES_HISTORY_DEMO: SaleHistoryDemo[] = [
+  {
+    sale_id: "s1",
+    sale_number: 100231,
+    customer_name: "María Gómez",
+    employee_name: "Laura Sánchez",
+    cash_register_name: "Caja Principal",
+    payment_method: "card",
+    payment_amount: 58900,
+    money_received: null,
+    change_amount: null,
+    subtotal: 49500,
+    discount: 1500,
+    tax: 10900,
+    total: 58900,
+    status: "completed",
+    has_electronic_invoice: true,
+    electronic_invoice_status: "Validada DIAN",
+    cufe: "a6f4c1e9-1c53-4d95-9e16-1010231",
+    notes: "Entrega inmediata",
+    sale_date: "2026-03-10T15:22:00.000Z",
+    created_at: "2026-03-10T15:22:00.000Z",
+  },
+  {
+    sale_id: "s2",
+    sale_number: 100232,
+    customer_name: "Cliente final",
+    employee_name: "Carlos Mena",
+    cash_register_name: "Caja Principal",
+    payment_method: "cash",
+    payment_amount: 32800,
+    money_received: 35000,
+    change_amount: 2200,
+    subtotal: 27500,
+    discount: 0,
+    tax: 5300,
+    total: 32800,
+    status: "completed",
+    has_electronic_invoice: false,
+    notes: null,
+    sale_date: "2026-03-10T17:41:00.000Z",
+    created_at: "2026-03-10T17:41:00.000Z",
+  },
+  {
+    sale_id: "s3",
+    sale_number: 100233,
+    customer_name: "Distribuciones Norte SAS",
+    employee_name: "María Pardo",
+    cash_register_name: "Caja 2",
+    payment_method: "transfer",
+    payment_amount: 129900,
+    money_received: null,
+    change_amount: null,
+    subtotal: 110000,
+    discount: 3000,
+    tax: 22900,
+    total: 129900,
+    status: "returned",
+    has_electronic_invoice: true,
+    electronic_invoice_status: "Aceptada",
+    cufe: "b4d7f92c-6cb6-4a3a-9aac-1010233",
+    notes: "Devolución parcial por producto defectuoso",
+    sale_date: "2026-03-11T09:08:00.000Z",
+    created_at: "2026-03-11T09:08:00.000Z",
+  },
+  {
+    sale_id: "s4",
+    sale_number: 100234,
+    customer_name: "Ana Molina",
+    employee_name: "Julián Rojas",
+    cash_register_name: "Caja Principal",
+    payment_method: "card",
+    payment_amount: 21900,
+    money_received: null,
+    change_amount: null,
+    subtotal: 18400,
+    discount: 0,
+    tax: 3500,
+    total: 21900,
+    status: "canceled",
+    has_electronic_invoice: false,
+    notes: "Cobro duplicado anulado",
+    sale_date: "2026-03-11T12:14:00.000Z",
+    created_at: "2026-03-11T12:14:00.000Z",
+  },
+  {
+    sale_id: "s5",
+    sale_number: 100235,
+    customer_name: "Cliente final",
+    employee_name: "Sergio León",
+    cash_register_name: "Caja 2",
+    payment_method: "cash",
+    payment_amount: 45800,
+    money_received: 50000,
+    change_amount: 4200,
+    subtotal: 38500,
+    discount: 1200,
+    tax: 8500,
+    total: 45800,
+    status: "completed",
+    has_electronic_invoice: false,
+    notes: "Pago en efectivo",
+    sale_date: "2026-03-11T18:05:00.000Z",
+    created_at: "2026-03-11T18:05:00.000Z",
+  },
+  {
+    sale_id: "s6",
+    sale_number: 100236,
+    customer_name: "Luis Herrera",
+    employee_name: "Paula Castillo",
+    cash_register_name: "Caja 2",
+    payment_method: "card",
+    payment_amount: 74200,
+    money_received: null,
+    change_amount: null,
+    subtotal: 62300,
+    discount: 2100,
+    tax: 14000,
+    total: 74200,
+    status: "completed",
+    has_electronic_invoice: true,
+    electronic_invoice_status: "Validada DIAN",
+    cufe: "c8b2f1f0-2f19-47da-b3bc-1010236",
+    notes: "Venta normal",
+    sale_date: "2026-03-12T09:22:00.000Z",
+    created_at: "2026-03-12T09:22:00.000Z",
+  },
+  {
+    sale_id: "s7",
+    sale_number: 100237,
+    customer_name: "Cliente final",
+    employee_name: "Andrés Mejía",
+    cash_register_name: "Caja Principal",
+    payment_method: "cash",
+    payment_amount: 19800,
+    money_received: 20000,
+    change_amount: 200,
+    subtotal: 16600,
+    discount: 0,
+    tax: 3200,
+    total: 19800,
+    status: "completed",
+    has_electronic_invoice: false,
+    notes: null,
+    sale_date: "2026-03-12T11:14:00.000Z",
+    created_at: "2026-03-12T11:14:00.000Z",
+  },
+  {
+    sale_id: "s8",
+    sale_number: 100238,
+    customer_name: "Colegio San José",
+    employee_name: "Diana Cárdenas",
+    cash_register_name: "Caja 3",
+    payment_method: "transfer",
+    payment_amount: 156300,
+    money_received: null,
+    change_amount: null,
+    subtotal: 132000,
+    discount: 5000,
+    tax: 29300,
+    total: 156300,
+    status: "returned",
+    has_electronic_invoice: true,
+    electronic_invoice_status: "Aceptada",
+    cufe: "f1a7de48-31ec-4f58-99d8-1010238",
+    notes: "Devolución por ajuste de pedido",
+    sale_date: "2026-03-12T13:47:00.000Z",
+    created_at: "2026-03-12T13:47:00.000Z",
+  },
+  {
+    sale_id: "s9",
+    sale_number: 100239,
+    customer_name: "Cliente final",
+    employee_name: "Felipe Torres",
+    cash_register_name: "Caja Principal",
+    payment_method: "card",
+    payment_amount: 26700,
+    money_received: null,
+    change_amount: null,
+    subtotal: 22400,
+    discount: 0,
+    tax: 4300,
+    total: 26700,
+    status: "canceled",
+    has_electronic_invoice: false,
+    notes: "Anulada por error en ítem",
+    sale_date: "2026-03-12T16:03:00.000Z",
+    created_at: "2026-03-12T16:03:00.000Z",
+  },
+  {
+    sale_id: "s10",
+    sale_number: 100240,
+    customer_name: "Martha Quintana",
+    employee_name: "Natalia Cruz",
+    cash_register_name: "Caja 2",
+    payment_method: "cash",
+    payment_amount: 88400,
+    money_received: 90000,
+    change_amount: 1600,
+    subtotal: 74300,
+    discount: 1900,
+    tax: 16000,
+    total: 88400,
+    status: "completed",
+    has_electronic_invoice: true,
+    electronic_invoice_status: "Validada DIAN",
+    cufe: "d0c6db7b-8fef-470f-9e1e-1010240",
+    notes: "Compra mixta",
+    sale_date: "2026-03-12T18:28:00.000Z",
+    created_at: "2026-03-12T18:28:00.000Z",
+  },
 ];
 
 function HeroTitles() {
@@ -331,7 +669,7 @@ function HeroTitles() {
           />
 
           <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
-            <span>Rápido, simple y confiable</span>
+            <span>Ágil, claro y confiable</span>
             <IconChevronRight className="size-3!" />
           </span>
         </Button>
@@ -353,7 +691,7 @@ function HeroTitles() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6, duration: 0.8 }}
       >
-        Mart POS: el POS para tu negocio.
+        Ventas, inventario y equipo en un solo lugar.
       </motion.p>
     </div>
   );
@@ -390,6 +728,7 @@ function HeroCTA() {
 function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
   const isProducts = activeTab === "products";
   const isEmployees = activeTab === "employees";
+  const isSales = activeTab === "sales";
 
   const storeItems = [
     {
@@ -414,7 +753,7 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
       id: "sales-history",
       label: "Historial de Ventas",
       icon: IconHistory,
-      active: false,
+      active: isSales,
     },
     {
       id: "cash-registers",
@@ -449,14 +788,14 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
 
   return (
     <aside className="z-20 flex h-full flex-col gap-0 border-r bg-sidebar text-sidebar-foreground">
-      <SidebarHeader className="gap-2 space-y-0 border-b pb-2">
+      <SidebarHeader className="h-[120px] justify-center gap-2 space-y-0 border-b py-2">
         <div className="flex items-center gap-2 py-1">
-          <div className="flex size-12 items-center justify-center overflow-hidden rounded-md bg-sidebar-accent/30">
+          <div className="flex size-8 items-center justify-center overflow-hidden rounded-md bg-sidebar-accent/30">
             <StoreLogoSvg />
           </div>
           <div>
             <p className="text-sm font-semibold leading-tight">
-              Store Demo Centro
+              Mi Tienda
             </p>
             <p className="text-[11px] text-sidebar-foreground/70 leading-tight">
               Laura Sánchez · Admin
@@ -470,7 +809,7 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
         >
           <div className="flex items-center gap-2">
             <Search className="h-4 w-4 opacity-70" />
-            <span className="text-muted-foreground">Buscar comando...</span>
+            <span className="text-muted-foreground">Buscar</span>
           </div>
           <div className="hidden md:flex items-center text-muted-foreground">
             <KbdGroup>
@@ -594,22 +933,34 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
 
 function StoreLogoSvg() {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      className="size-11"
+    <motion.div
+      className="size-full rounded-md"
+      style={{
+        backgroundImage:
+          "linear-gradient(140deg, #60a5fa 0%, #6366f1 35%, #8b5cf6 65%, #34d399 100%)",
+        backgroundSize: "180% 180%",
+      }}
+      animate={{
+        backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+      }}
+      transition={{
+        duration: 6,
+        ease: "easeInOut",
+        repeat: Number.POSITIVE_INFINITY,
+      }}
       aria-label="Store logo"
       role="img"
-    >
-      <rect x="8" y="8" width="48" height="48" rx="14" fill="#0f172a" />
-      <rect x="16" y="18" width="32" height="8" rx="3" fill="#2563eb" />
-      <rect x="16" y="26" width="32" height="5" rx="2.5" fill="#60a5fa" />
-      <rect x="18" y="31.5" width="28" height="14.5" rx="4" fill="#e2e8f0" />
-      <rect x="28.5" y="35" width="7" height="11" rx="2" fill="#1e293b" />
-    </svg>
+    />
   );
 }
 
-function SellSession({ stepIndex }: { stepIndex: number }) {
+function SellSession({
+  stepIndex,
+  isVisible,
+}: {
+  stepIndex: number;
+  isVisible: boolean;
+}) {
   type SellProduct = {
     id: string;
     name: string;
@@ -717,6 +1068,37 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
   const [typingPause, setTypingPause] = useState(0);
   const [showCursor, setShowCursor] = useState(true);
   const [scriptStep, setScriptStep] = useState(0);
+  const sellContainerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.05,
+      },
+    },
+    exit: {
+      opacity: 0,
+      transition: {
+        staggerChildren: 0.05,
+        staggerDirection: -1,
+      },
+    },
+  };
+
+  const sellItemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.22, ease: "easeOut" },
+    },
+    exit: {
+      opacity: 0,
+      y: -8,
+      transition: { duration: 0.16, ease: "easeInOut" },
+    },
+  };
 
   const subtotal = lineItems.reduce(
     (acc, item) => acc + item.qty * item.price,
@@ -773,6 +1155,8 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
   };
 
   useEffect(() => {
+    if (!isVisible) return;
+
     const currentTarget = typingTargets[typingTargetIndex] ?? "";
     const typingSpeed = isDeleting ? 70 : 110;
     const timer = window.setTimeout(() => {
@@ -800,16 +1184,27 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
     }, typingSpeed);
 
     return () => window.clearTimeout(timer);
-  }, [isDeleting, typedQuery, typingPause, typingTargetIndex, typingTargets]);
+  }, [
+    isDeleting,
+    typedQuery,
+    typingPause,
+    typingTargetIndex,
+    typingTargets,
+    isVisible,
+  ]);
 
   useEffect(() => {
+    if (!isVisible) return;
+
     const cursorTimer = window.setInterval(() => {
       setShowCursor((prev) => !prev);
     }, 500);
     return () => window.clearInterval(cursorTimer);
-  }, []);
+  }, [isVisible]);
 
   useEffect(() => {
+    if (!isVisible) return;
+
     const action = scriptActions[scriptStep];
     if (!action) return;
 
@@ -845,13 +1240,19 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
     }, 1600);
 
     return () => window.clearTimeout(nextTimer);
-  }, [products, scriptActions, scriptStep]);
+  }, [products, scriptActions, scriptStep, isVisible]);
 
   return (
-    <div className="grid min-h-[560px] grid-cols-[1fr_370px] overflow-hidden">
-      <div className="flex min-h-0 flex-col border-r">
-        <div className="sticky top-0 z-20 border-b bg-background">
-          <div className="flex h-14 items-center justify-between px-4">
+    <motion.div
+      className="grid h-full grid-cols-[1fr_370px] overflow-hidden"
+      variants={sellContainerVariants}
+      initial="hidden"
+      animate="show"
+      exit="exit"
+    >
+      <motion.div className="flex min-h-0 flex-col border-r" variants={sellItemVariants}>
+        <motion.div className="sticky top-0 z-20 bg-background" variants={sellItemVariants}>
+          <motion.div className="flex h-14 items-center justify-between border-b px-4" variants={sellItemVariants}>
             <div className="flex items-center gap-1 text-sm">
               <Image
                 src="/logo-light.svg"
@@ -862,11 +1263,11 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
               />
               <IconSlash className="size-3.5 text-muted-foreground/40" />
               <div className="flex items-center gap-1 rounded-md bg-sidebar-accent/20 px-1.5 py-1">
-                <div className="flex size-9 items-center justify-center overflow-hidden rounded-md bg-sidebar-accent/30">
+                <div className="flex size-8 items-center justify-center overflow-hidden rounded-md bg-sidebar-accent/30">
                   <StoreLogoSvg />
                 </div>
                 <div>
-                  <p className="font-medium leading-none">Tienda Centro</p>
+                  <p className="font-medium leading-none">Mi Tienda</p>
                   <p className="text-xs text-muted-foreground">
                     Caja Principal
                   </p>
@@ -884,8 +1285,8 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
                 <IconX className="size-4" />
               </div>
             </Button>
-          </div>
-          <div className="flex h-16 items-center gap-3 border-t px-4">
+          </motion.div>
+          <motion.div className="flex h-16 items-center gap-3 border-b px-4" variants={sellItemVariants}>
             <div className="relative w-full">
               <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -895,10 +1296,10 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
                 className="h-10 pl-9 shadow-none"
               />
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <motion.div className="min-h-0 flex-1 overflow-y-auto p-4" variants={sellItemVariants}>
           <div className="grid grid-cols-4 gap-4">
             {products.map((product) => (
               <div
@@ -934,38 +1335,46 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      <aside className="flex h-full flex-col">
-        <div className="flex h-14 flex-col items-start justify-center border-b px-4">
-          <p className="text-sm font-medium">Venta</p>
-          <p className="text-xs text-muted-foreground">Cliente final</p>
-        </div>
-        <div className="flex h-16 items-end border-b px-4">
-          <Tabs
-            value={activeSidebarTab}
-            onValueChange={(value) =>
-              setActiveSidebarTab(value as "checkout" | "customers")
-            }
-            className="w-full gap-0"
+      <motion.aside className="flex h-full flex-col" variants={sellItemVariants}>
+        <motion.div className="sticky top-0 z-20 bg-background" variants={sellItemVariants}>
+          <motion.div className="flex h-14 flex-col items-start justify-center border-b px-4" variants={sellItemVariants}>
+            <p className="text-sm font-medium">Venta</p>
+            <p className="text-xs text-muted-foreground">Cliente final</p>
+          </motion.div>
+          <motion.div
+            className="relative flex h-16 items-end border-b px-4 pb-0"
+            variants={sellItemVariants}
           >
-            <TabsList variant="line" className="w-fit p-0 grid grid-cols-2">
-              <TabsTrigger
-                className="cursor-pointer pb-0 after:bottom-[-1px]"
-                value="checkout"
+            <Tabs
+              value={activeSidebarTab}
+              onValueChange={(value) =>
+                setActiveSidebarTab(value as "checkout" | "customers")
+              }
+              className="relative w-full gap-0"
+            >
+              <TabsList
+                variant="line"
+                className="relative bottom-[2px] w-fit p-0 grid grid-cols-2"
               >
-                Checkout
-              </TabsTrigger>
-              <TabsTrigger
-                className="cursor-pointer pb-0 after:bottom-[-1px]"
-                value="customers"
-              >
-                Clientes
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+                <TabsTrigger
+                  className="cursor-pointer pb-0 after:bottom-[-1px]"
+                  value="checkout"
+                >
+                  Checkout
+                </TabsTrigger>
+                <TabsTrigger
+                  className="cursor-pointer pb-0 after:bottom-[-1px]"
+                  value="customers"
+                >
+                  Clientes
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </motion.div>
+        </motion.div>
 
         {activeSidebarTab === "checkout" ? (
           <>
@@ -1068,17 +1477,20 @@ function SellSession({ stepIndex }: { stepIndex: number }) {
             </div>
           </div>
         )}
-      </aside>
-    </div>
+      </motion.aside>
+    </motion.div>
   );
 }
 
-function ProductsSession() {
+function ProductsSession({ expandedId }: { expandedId: string | null }) {
   return (
     <div className="p-4">
       <GenericExpandableList<ProductDemo>
-        items={PRODUCTS_DEMO}
+        items={PRODUCTS_DEMO.slice(0, 6)}
         identifier={(item) => item.id}
+        initialExpandedId={PRODUCTS_DEMO[0]?.id ?? null}
+        expandedId={expandedId}
+        isStatic
         actionsLabel="Acciones"
         actions={[
           {
@@ -1095,6 +1507,7 @@ function ProductsSession() {
           subtitle: (item) => item.barcode,
           mobileSubtitle: (item) => `$${item.price.toLocaleString()}`,
           image: (item) => item.image_url,
+          imageContainerClassName: "bg-transparent border-transparent",
           fallbackIcon: (
             <IconPackage className="size-4 text-muted-foreground/60" />
           ),
@@ -1132,12 +1545,15 @@ function ProductsSession() {
   );
 }
 
-function EmployeesSession() {
+function EmployeesSession({ expandedId }: { expandedId: string | null }) {
   return (
     <div className="p-4">
       <GenericExpandableList<EmployeeDemo>
-        items={EMPLOYEES_DEMO}
+        items={EMPLOYEES_DEMO.slice(0, 6)}
         identifier={(item) => item.id}
+        initialExpandedId={EMPLOYEES_DEMO[0]?.id ?? null}
+        expandedId={expandedId}
+        isStatic
         actionsLabel="Acciones"
         actions={[
           {
@@ -1190,7 +1606,267 @@ function EmployeesSession() {
   );
 }
 
-function AppSessions({ activeTab }: { activeTab: "products" | "employees" }) {
+function SalesSession({ expandedId }: { expandedId: string | null }) {
+  const formatPaymentMethodLabel = (
+    method: SaleHistoryDemo["payment_method"],
+  ) => {
+    if (method === "cash") return "Efectivo";
+    if (method === "card") return "Tarjeta";
+    return "Transferencia";
+  };
+
+  return (
+    <div className="p-4">
+      <GenericExpandableList<SaleHistoryDemo>
+        items={SALES_HISTORY_DEMO.slice(0, 6)}
+        identifier={(item) => item.sale_id}
+        initialExpandedId={SALES_HISTORY_DEMO[0]?.sale_id ?? null}
+        expandedId={expandedId}
+        isStatic
+        actionsLabel="Acciones"
+        actions={[
+          {
+            label: () => "Ver detalle",
+            onClick: () => undefined,
+          },
+          {
+            label: () => "Descargar resumen",
+            onClick: () => undefined,
+          },
+        ]}
+        mainInfo={{
+          title: (item) => `${item.sale_number}`,
+          subtitle: (item) => `$${item.total.toLocaleString("es-CO")}`,
+          mobileSubtitle: (item) =>
+            `Total: $${item.total.toLocaleString("es-CO")}`,
+          showImageContainer: false,
+          fallbackIcon: (
+            <IconReceipt className="size-5 text-muted-foreground" />
+          ),
+        }}
+        columns={[
+          {
+            label: "Cliente",
+            render: (item) => item.customer_name || "Ninguno",
+          },
+          {
+            label: "Método",
+            render: (item) => formatPaymentMethodLabel(item.payment_method),
+          },
+        ]}
+        detailGroups={[
+          {
+            items: [
+              {
+                label: "Subtotal",
+                render: (item) => `$${item.subtotal.toLocaleString("es-CO")}`,
+              },
+              {
+                label: "Impuestos",
+                render: (item) => `$${item.tax.toLocaleString("es-CO")}`,
+              },
+              {
+                label: "Descuento",
+                render: (item) => `-$${item.discount.toLocaleString("es-CO")}`,
+              },
+              {
+                label: "Pago",
+                render: (item) =>
+                  `$${item.payment_amount.toLocaleString("es-CO")}`,
+              },
+            ],
+          },
+          {
+            items: [
+              {
+                label: "Caja",
+                render: (item) => item.cash_register_name || "-",
+              },
+              {
+                label: "Cajero",
+                render: (item) => item.employee_name || "-",
+              },
+              {
+                label: "Cambio",
+                render: (item) =>
+                  item.change_amount !== null
+                    ? `$${item.change_amount.toLocaleString("es-CO")}`
+                    : "-",
+              },
+              {
+                label: "Fecha",
+                render: (item) =>
+                  new Date(item.sale_date || item.created_at).toLocaleString(
+                    "es-CO",
+                    {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    },
+                  ),
+              },
+            ],
+          },
+          {
+            items: [
+              {
+                label: "Factura electrónica",
+                render: (item) => (item.has_electronic_invoice ? "Sí" : "No"),
+              },
+              {
+                label: "CUFE",
+                render: (item) => item.cufe || "-",
+                hidden: (item) => !item.has_electronic_invoice || !item.cufe,
+              },
+              {
+                label: "Estado DIAN",
+                render: (item) => item.electronic_invoice_status || "-",
+                hidden: (item) =>
+                  !item.has_electronic_invoice ||
+                  !item.electronic_invoice_status,
+              },
+              {
+                label: "Notas",
+                render: (item) => item.notes || "-",
+              },
+            ],
+          },
+        ]}
+        statusBadge={(item) => {
+          const statusMap: Record<
+            SaleHistoryDemo["status"],
+            { label: string; variant: "default" | "secondary" | "destructive" }
+          > = {
+            completed: { label: "Completada", variant: "default" },
+            returned: { label: "Devuelta", variant: "secondary" },
+            canceled: { label: "Cancelada", variant: "destructive" },
+          };
+          const config = statusMap[item.status];
+          return <Badge variant={config.variant}>{config.label}</Badge>;
+        }}
+      />
+    </div>
+  );
+}
+
+function AppSessions({
+  activeTab,
+  isVisible,
+}: {
+  activeTab: "products" | "employees" | "sales";
+  isVisible: boolean;
+}) {
+  const [typedQuery, setTypedQuery] = useState("");
+  const [typingTargetIndex, setTypingTargetIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [typingPause, setTypingPause] = useState(0);
+  const [showCursor, setShowCursor] = useState(true);
+
+  const typingTargets = useMemo(() => {
+    if (activeTab === "products") {
+      return [
+        "Combo Aseo Hogar",
+        "Kit Cuaderno + Esferos",
+        "Set Herramientas Básicas",
+        "Botiquín Hogar Completo",
+      ];
+    }
+
+    if (activeTab === "employees") {
+      return ["Laura Sánchez", "Carlos Mena", "María Pardo", "Sergio León"];
+    }
+
+    return ["Venta 100231", "Cliente final", "Tarjeta", "Caja Principal"];
+  }, [activeTab]);
+
+  useEffect(() => {
+    setTypedQuery("");
+    setTypingTargetIndex(0);
+    setIsDeleting(false);
+    setTypingPause(0);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const currentTarget = typingTargets[typingTargetIndex] ?? "";
+    const typingSpeed = isDeleting ? 70 : 110;
+    const timer = window.setTimeout(() => {
+      if (!isDeleting) {
+        if (typedQuery.length < currentTarget.length) {
+          setTypedQuery(currentTarget.slice(0, typedQuery.length + 1));
+          return;
+        }
+        if (typingPause < 10) {
+          setTypingPause((prev) => prev + 1);
+          return;
+        }
+        setIsDeleting(true);
+        setTypingPause(0);
+        return;
+      }
+
+      if (typedQuery.length > 0) {
+        setTypedQuery((prev) => prev.slice(0, -1));
+        return;
+      }
+
+      setIsDeleting(false);
+      setTypingTargetIndex((prev) => (prev + 1) % typingTargets.length);
+    }, typingSpeed);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    isDeleting,
+    typedQuery,
+    typingPause,
+    typingTargetIndex,
+    typingTargets,
+    isVisible,
+  ]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const cursorTimer = window.setInterval(() => {
+      setShowCursor((prev) => !prev);
+    }, 500);
+    return () => window.clearInterval(cursorTimer);
+  }, [isVisible]);
+
+  const autoExpandSequence = useMemo(() => {
+    const ids =
+      activeTab === "products"
+        ? PRODUCTS_DEMO.slice(0, 3).map((item) => item.id)
+        : activeTab === "employees"
+          ? EMPLOYEES_DEMO.slice(0, 3).map((item) => item.id)
+          : SALES_HISTORY_DEMO.slice(0, 3).map((item) => item.sale_id);
+
+    if (ids.length < 3) return [ids[0] ?? null];
+    return [null, ids[2], null, ids[1], null, ids[2], null, ids[0]];
+  }, [activeTab]);
+
+  const [autoExpandStep, setAutoExpandStep] = useState(0);
+  const [autoExpandedId, setAutoExpandedId] = useState<string | null>(
+    autoExpandSequence[0] ?? null,
+  );
+
+  useEffect(() => {
+    setAutoExpandStep(0);
+    setAutoExpandedId(autoExpandSequence[0] ?? null);
+  }, [autoExpandSequence]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const timer = window.setTimeout(() => {
+      const nextStep = (autoExpandStep + 1) % autoExpandSequence.length;
+      setAutoExpandStep(nextStep);
+      setAutoExpandedId(autoExpandSequence[nextStep] ?? null);
+    }, 3200);
+
+    return () => window.clearTimeout(timer);
+  }, [autoExpandStep, autoExpandSequence, isVisible]);
+
   const navItems: POSNavItem[] = [
     {
       id: "demo-search",
@@ -1198,46 +1874,87 @@ function AppSessions({ activeTab }: { activeTab: "products" | "employees" }) {
       region: "left",
       order: 1,
       component: (
-        <div className="w-full flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground">
-          <IconSearch className="size-4" />
-          {activeTab === "products"
-            ? "Buscar en catálogo..."
-            : "Buscar empleado..."}
+        <div className="relative w-full">
+          <IconSearch className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={`${typedQuery}${showCursor ? "|" : ""}`}
+            readOnly
+            placeholder={
+              activeTab === "products"
+                ? "Buscar en catálogo..."
+                : activeTab === "employees"
+                  ? "Buscar empleado..."
+                  : "Buscar venta..."
+            }
+            className="h-10 pl-9 pr-3 shadow-none"
+          />
         </div>
       ),
     },
   ];
 
-  const headerButtons =
-    activeTab === "products"
-      ? [
-          {
-            title: "Nuevo producto",
-            icon: "IconPlus" as const,
-            isPrimary: true,
-          },
-        ]
-      : [
-          {
-            title: "Nuevo empleado",
-            icon: "IconUserPlus" as const,
-            isPrimary: true,
-          },
-        ];
+  const headerButtons = (() => {
+    if (activeTab === "products") {
+      return [
+        {
+          title: "Ir a vender",
+          icon: "IconShoppingCart" as const,
+          href: "/sell",
+        },
+        {
+          title: "Nuevo producto",
+          icon: "IconPlus" as const,
+          isPrimary: true,
+        },
+      ];
+    }
+
+    if (activeTab === "employees") {
+      return [
+        {
+          title: "Ir a vender",
+          icon: "IconShoppingCart" as const,
+          href: "/sell",
+        },
+        {
+          title: "Nuevo empleado",
+          icon: "IconUserPlus" as const,
+          isPrimary: true,
+        },
+      ];
+    }
+
+    return [
+      {
+        title: "Ir a vender",
+        icon: "IconShoppingCart" as const,
+        href: "/sell",
+        isPrimary: true,
+      },
+    ];
+  })();
 
   return (
-    <div className="grid min-h-[560px] grid-cols-[300px_1fr]">
+    <div className="grid h-full grid-cols-[300px_1fr] overflow-hidden">
       <DemoSidebar activeTab={activeTab} />
       <div className="min-w-0 bg-background">
         <div className="sticky top-0 z-10">
           <POSHeader
+            isStatic
             links={[
               {
-                title: activeTab === "products" ? "Productos" : "Empleados",
+                title:
+                  activeTab === "products"
+                    ? "Productos"
+                    : activeTab === "employees"
+                      ? "Empleados"
+                      : "Sales",
                 href:
                   activeTab === "products"
                     ? "/store/products"
-                    : "/store/employees",
+                    : activeTab === "employees"
+                      ? "/store/employees"
+                      : "/store/sales-history",
               },
             ]}
             buttons={headerButtons}
@@ -1251,12 +1968,17 @@ function AppSessions({ activeTab }: { activeTab: "products" | "employees" }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -14 }}
             transition={{ duration: 0.2 }}
+            className="h-[calc(100%-109px)] overflow-y-auto"
           >
             {activeTab === "products" ? (
-              <ProductsSession />
-            ) : (
-              <EmployeesSession />
-            )}
+              <ProductsSession expandedId={autoExpandedId} />
+            ) : null}
+            {activeTab === "employees" ? (
+              <EmployeesSession expandedId={autoExpandedId} />
+            ) : null}
+            {activeTab === "sales" ? (
+              <SalesSession expandedId={autoExpandedId} />
+            ) : null}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -1267,6 +1989,8 @@ function AppSessions({ activeTab }: { activeTab: "products" | "employees" }) {
 function HeroInteractiveDemo() {
   const [activeTab, setActiveTab] = useState<DemoTab>("products");
   const [stepIndex, setStepIndex] = useState(0);
+  const demoInViewRef = useRef<HTMLDivElement | null>(null);
+  const isDemoInView = useInView(demoInViewRef, { amount: 0.25 });
   const scaleHostRef = useRef<HTMLDivElement | null>(null);
   const [demoScale, setDemoScale] = useState(1);
 
@@ -1280,12 +2004,29 @@ function HeroInteractiveDemo() {
   }, [activeTab]);
 
   useEffect(() => {
+    if (!isDemoInView) return;
+
     const timer = setInterval(() => {
       setStepIndex((prev) => (prev >= flow.steps.length - 1 ? 0 : prev + 1));
     }, 1500);
 
     return () => clearInterval(timer);
-  }, [flow.steps.length]);
+  }, [flow.steps.length, isDemoInView]);
+
+  useEffect(() => {
+    if (!isDemoInView) return;
+
+    const TAB_DURATION_MS = 7000;
+    const autoSwitchTimer = window.setTimeout(() => {
+      setActiveTab((prev) => {
+        const currentIndex = TAB_ORDER.indexOf(prev);
+        const nextIndex = (currentIndex + 1) % TAB_ORDER.length;
+        return TAB_ORDER[nextIndex];
+      });
+    }, TAB_DURATION_MS);
+
+    return () => window.clearTimeout(autoSwitchTimer);
+  }, [activeTab, isDemoInView]);
 
   useEffect(() => {
     const host = scaleHostRef.current;
@@ -1311,6 +2052,7 @@ function HeroInteractiveDemo() {
 
   return (
     <motion.div
+      ref={demoInViewRef}
       className="select-none relative flex items-center flex-col w-full"
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
@@ -1326,27 +2068,99 @@ function HeroInteractiveDemo() {
             <TabsList className="grid border-x border-border w-full grid-cols-4 gap-x-px rounded-none bg-border  h-12! p-0 shadow-none">
               <TabsTrigger
                 value="sell"
-                className="relative shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 Vender
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-[2px]",
+                    activeTab === "sell" ? "bg-border/70" : "bg-transparent",
+                  )}
+                >
+                  <motion.span
+                    className="block h-full bg-primary"
+                    initial={{ width: "0%" }}
+                    animate={{ width: activeTab === "sell" ? "100%" : "0%" }}
+                    transition={{
+                      duration: activeTab === "sell" ? 7 : 0.2,
+                      ease: "linear",
+                    }}
+                  />
+                </span>
               </TabsTrigger>
               <TabsTrigger
                 value="products"
-                className="relative shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 Productos
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-[2px]",
+                    activeTab === "products"
+                      ? "bg-border/70"
+                      : "bg-transparent",
+                  )}
+                >
+                  <motion.span
+                    className="block h-full bg-primary"
+                    initial={{ width: "0%" }}
+                    animate={{
+                      width: activeTab === "products" ? "100%" : "0%",
+                    }}
+                    transition={{
+                      duration: activeTab === "products" ? 7 : 0.2,
+                      ease: "linear",
+                    }}
+                  />
+                </span>
               </TabsTrigger>
               <TabsTrigger
                 value="employees"
-                className="relative shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 Empleados
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-[2px]",
+                    activeTab === "employees"
+                      ? "bg-border/70"
+                      : "bg-transparent",
+                  )}
+                >
+                  <motion.span
+                    className="block h-full bg-primary"
+                    initial={{ width: "0%" }}
+                    animate={{
+                      width: activeTab === "employees" ? "100%" : "0%",
+                    }}
+                    transition={{
+                      duration: activeTab === "employees" ? 7 : 0.2,
+                      ease: "linear",
+                    }}
+                  />
+                </span>
               </TabsTrigger>
               <TabsTrigger
-                value="employees"
-                className="relative shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                value="sales"
+                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 Sales
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-[2px]",
+                    activeTab === "sales" ? "bg-border/70" : "bg-transparent",
+                  )}
+                >
+                  <motion.span
+                    className="block h-full bg-primary"
+                    initial={{ width: "0%" }}
+                    animate={{ width: activeTab === "sales" ? "100%" : "0%" }}
+                    transition={{
+                      duration: activeTab === "sales" ? 7 : 0.2,
+                      ease: "linear",
+                    }}
+                  />
+                </span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1361,20 +2175,42 @@ function HeroInteractiveDemo() {
           className="absolute left-1/2 px-10 top-0"
           style={{
             width: `${DEMO_BASE_WIDTH}px`,
+            height: `${DEMO_BASE_HEIGHT}px`,
             transform: `translateX(-50%) scale(${demoScale})`,
             transformOrigin: "top center",
           }}
         >
-          <div className="rounded-3xl bg-muted/90 p-1.5">
-            <div className="overflow-hidden rounded-2xl border-2 border-border bg-background">
-              <div className="pointer-events-none select-none">
-                {activeTab === "sell" ? (
-                  <SellSession stepIndex={stepIndex} />
-                ) : (
-                  <AppSessions
-                    activeTab={activeTab as "products" | "employees"}
-                  />
-                )}
+          <div className="h-full rounded-3xl bg-muted/90 p-1.5">
+            <div className="h-full overflow-hidden rounded-2xl border-2 border-border bg-background">
+              <div className="pointer-events-none h-full select-none">
+                <AnimatePresence mode="wait">
+                  {activeTab === "sell" ? (
+                    <motion.div
+                      key="demo-sell"
+                      className="h-full"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <SellSession stepIndex={stepIndex} isVisible={isDemoInView} />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={`demo-app-${activeTab}`}
+                      className="h-full"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <AppSessions
+                        activeTab={activeTab as "products" | "employees" | "sales"}
+                        isVisible={isDemoInView}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <div className="border-t px-6 py-3 text-xs text-muted-foreground">
                   Simulación visual del flujo real de Mart POS. Datos ficticios.
@@ -1384,6 +2220,7 @@ function HeroInteractiveDemo() {
           </div>
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
     </motion.div>
   );
 }
@@ -1391,13 +2228,12 @@ function HeroInteractiveDemo() {
 export default function Hero2() {
   return (
     <section id="hero">
-      <div className="relative flex w-full justify-center items-center flex-col pt-20 sm:pt-24 md:pt-20">
-        <div className="min-h-[45dvh]">
+      <div className="relative flex w-full space-y-20 justify-center items-center flex-col pt-20 sm:pt-24 md:pt-20">
+        <div>
           <HeroTitles />
           <HeroCTA />
         </div>
         <HeroInteractiveDemo />
-        <div className="pointer-events-none absolute inset-x-0 -bottom-12 z-50 h-1/5 bg-linear-to-t from-background via-background to-transparent lg:h-1/5"></div>
       </div>
     </section>
   );
