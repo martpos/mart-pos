@@ -20,14 +20,14 @@ export default function Section({
     <section id={id || sectionId}>
       <div className={className}>
         <div className="relative container mx-auto px-4 py-16 max-w-7xl">
-          <div className="text-center space-y-4 pb-6 mx-auto">
+          <div className="text-center space-y-2 pb-6 mx-auto">
             {title && (
-              <h2 className="text-sm text-primary font-mono font-medium tracking-wider uppercase">
+              <h2 className="text-xs text-muted-foreground font-mono font-medium tracking-wider uppercase">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <h3 className="mx-auto text-balance mt-4 max-w-xs text-3xl font-semibold sm:max-w-none sm:text-4xl md:text-5xl md:max-w-5xl">
+              <h3 className="mx-auto text-balance mt-4 max-w-xs text-3xl font-semibold sm:max-w-none sm:text-3xl md:text-4xl md:max-w-3xl">
                 {subtitle}
               </h3>
             )}

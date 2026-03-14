@@ -8,6 +8,7 @@ import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
 import Hero from "@/components/sections/hero";
 import HowItWorks from "@/components/sections/how-it-works";
+import HowItWorksCta from "@/components/sections/how-it-works-cta";
 import PricingSection from "@/components/sections/pricing";
 import Problem from "@/components/sections/problem";
 import Solution from "@/components/sections/solution";
@@ -62,6 +63,7 @@ export default async function Home({
         <Problem />
         <Solution />
         <HowItWorks />
+        <HowItWorksCta />
         <Features />
         <Suspense fallback={<>cargandos</>}>
           <PricingSection country={country || "US"} billing="yearly" />

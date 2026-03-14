@@ -3,16 +3,14 @@
 import Section from "@/components/section";
 import { cn } from "@/lib/utils";
 import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import {
+  BaseEdge,
   Background,
+  getSmoothStepPath,
   MarkerType,
   Position,
   type Edge,
+  type EdgeProps,
+  type EdgeTypes,
   type Node,
   ReactFlow,
 } from "@xyflow/react";
@@ -25,9 +23,109 @@ import {
   IconSparkles,
   IconUsersGroup,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import "@xyflow/react/dist/style.css";
+import { Separator } from "../ui/separator";
+
+function LightTrailEdge({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  markerEnd,
+  style,
+  data,
+}: EdgeProps) {
+  const inventoryGreen = "#86efac";
+  const [edgePath] = getSmoothStepPath({
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    sourcePosition,
+    targetPosition,
+    borderRadius: 10,
+  });
+
+  const pathId = `edge-path-${id}`;
+  const edgeMeta =
+    (data as
+      | {
+          delay?: number;
+          variant?: "default" | "ai" | "inventory";
+        }
+      | undefined) ?? {};
+  const delay = Number(edgeMeta.delay ?? 0);
+  const isAiVariant = edgeMeta.variant === "ai";
+  const isInventoryVariant = edgeMeta.variant === "inventory";
+  const duration = 2.4;
+  const gradientId = `edge-gradient-${id}`;
+
+  if (isInventoryVariant) {
+    return (
+      <>
+        <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />
+        <circle
+          cx={sourceX}
+          cy={sourceY}
+          r="4.5"
+          className="fill-background"
+          stroke={inventoryGreen}
+          strokeWidth="1"
+        />
+        <circle
+          cx={targetX}
+          cy={targetY}
+          r="4.5"
+          className="fill-background"
+          stroke={inventoryGreen}
+          strokeWidth="1"
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />
+      {isAiVariant ? (
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#8b5cf6" />
+          </linearGradient>
+        </defs>
+      ) : null}
+      <path
+        id={pathId}
+        d={edgePath}
+        fill="none"
+        stroke={isAiVariant ? `url(#${gradientId})` : "#22c55e"}
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeDasharray="20 220"
+        opacity={0.85}
+      >
+        <animate
+          attributeName="stroke-dashoffset"
+          from="240"
+          to="0"
+          dur={`${duration}s`}
+          repeatCount="indefinite"
+          begin={`${delay}s`}
+        />
+      </path>
+    </>
+  );
+}
+
+const edgeTypes: EdgeTypes = {
+  lightTrail: LightTrailEdge,
+};
 
 export default function Component() {
   const features = [
@@ -105,6 +203,7 @@ function FlowCard({
   labelB = "operativo",
   questionOnly = false,
   tone = "sky",
+  borderClassName = "border-border/80",
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
@@ -114,91 +213,80 @@ function FlowCard({
   labelB?: string;
   questionOnly?: boolean;
   tone?: "sky" | "violet" | "amber" | "rose" | "emerald";
+  borderClassName?: string;
 }) {
   const Icon = icon;
   const toneMap = {
     sky: {
       iconWrap:
-        "border-sky-200/80 from-sky-50 to-blue-50 dark:border-sky-900/50 dark:from-sky-950/30 dark:to-blue-950/20",
+        "from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/20",
       icon: "text-sky-600 dark:text-blue-400",
-      badge:
-        "border-emerald-200 text-emerald-700 dark:border-emerald-900/60 dark:text-emerald-300",
+      badge: "text-emerald-700 dark:text-emerald-300",
       dot: "bg-emerald-500",
     },
     violet: {
       iconWrap:
-        "border-violet-200/80 from-violet-50 to-fuchsia-50 dark:border-violet-900/50 dark:from-violet-950/30 dark:to-fuchsia-950/20",
+        "from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/20",
       icon: "text-violet-600 dark:text-violet-400",
-      badge:
-        "border-violet-200 text-violet-700 dark:border-violet-900/60 dark:text-violet-300",
+      badge: "text-violet-700 dark:text-violet-300",
       dot: "bg-violet-500",
     },
     amber: {
       iconWrap:
-        "border-amber-200/80 from-amber-50 to-orange-50 dark:border-amber-900/50 dark:from-amber-950/30 dark:to-orange-950/20",
+        "from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20",
       icon: "text-amber-600 dark:text-amber-400",
-      badge:
-        "border-amber-200 text-amber-700 dark:border-amber-900/60 dark:text-amber-300",
+      badge: "text-amber-700 dark:text-amber-300",
       dot: "bg-amber-500",
     },
     rose: {
       iconWrap:
-        "border-rose-200/80 from-rose-50 to-pink-50 dark:border-rose-900/50 dark:from-rose-950/30 dark:to-pink-950/20",
+        "from-rose-50 to-pink-50 dark:from-rose-950/30 dark:to-pink-950/20",
       icon: "text-rose-600 dark:text-rose-400",
-      badge:
-        "border-rose-200 text-rose-700 dark:border-rose-900/60 dark:text-rose-300",
+      badge: "text-rose-700 dark:text-rose-300",
       dot: "bg-rose-500",
     },
     emerald: {
       iconWrap:
-        "border-emerald-200/80 from-emerald-50 to-lime-50 dark:border-emerald-900/50 dark:from-emerald-950/30 dark:to-lime-950/20",
+        "from-emerald-50 to-lime-50 dark:from-emerald-950/30 dark:to-lime-950/20",
       icon: "text-emerald-600 dark:text-emerald-400",
-      badge:
-        "border-emerald-200 text-emerald-700 dark:border-emerald-900/60 dark:text-emerald-300",
+      badge: "text-emerald-700 dark:text-emerald-300",
       dot: "bg-emerald-500",
     },
   } as const;
   const styles = toneMap[tone];
 
   return (
-    <div className="relative min-w-[280px] overflow-visible rounded-xl border bg-background px-4 py-3 shadow-sm">
-      {!questionOnly ? (
-        <span
-          className={cn(
-            "absolute -top-2.5 right-3 inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-[10px] font-medium lowercase first-letter:uppercase",
-            styles.badge,
-          )}
-        >
-          <span className={cn("size-1.5 rounded-full", styles.dot)} />
-          {badge}
-        </span>
-      ) : null}
-
+    <div
+      className={cn(
+        "relative min-w-[280px] overflow-visible rounded-xl border bg-background px-3 py-3",
+        borderClassName,
+      )}
+    >
       <div
-        className={`mt-1 inline-flex items-center gap-2 text-sm font-medium ${questionOnly ? "whitespace-nowrap" : ""}`}
+        className={`inline-flex items-center w-full justify-start gap-2 text-sm font-medium ${questionOnly ? "whitespace-nowrap" : ""}`}
       >
         <span
           className={cn(
-            "inline-flex rounded-md border bg-gradient-to-br p-1.5",
+            "inline-flex rounded-md bg-gradient-to-br p-1.5",
             styles.iconWrap,
           )}
         >
-          <Icon className={cn("size-4", styles.icon)} />
+          <Icon className={cn("size-3!", styles.icon)} />
         </span>
         {title}
       </div>
+      {subtitle && !questionOnly && <Separator className="mt-2" />}
       {subtitle && !questionOnly ? (
-        <p className="mt-1 text-xs text-muted-foreground lowercase first-letter:uppercase">
+        <p className="mt-2 text-xs text-start text-muted-foreground lowercase first-letter:uppercase">
           {subtitle}
         </p>
       ) : null}
-
       {!questionOnly ? (
         <div className="mt-3 flex items-center gap-1.5">
-          <span className="inline-flex rounded-md border border-border/80 bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground lowercase first-letter:uppercase">
+          <span className="inline-flex rounded-md bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground lowercase first-letter:uppercase">
             {labelA}
           </span>
-          <span className="inline-flex rounded-md border border-border/80 bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground lowercase first-letter:uppercase">
+          <span className="inline-flex rounded-md bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground lowercase first-letter:uppercase">
             {labelB}
           </span>
         </div>
@@ -225,6 +313,7 @@ function TreeFlow({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
       <ReactFlow
         nodes={nodes}
         edges={edges}
+        edgeTypes={edgeTypes}
         fitView
         fitViewOptions={{ padding: 0.2 }}
         proOptions={{ hideAttribution: true }}
@@ -295,19 +384,32 @@ function createParentNode(
   };
 }
 
-function createEdge(id: string, source: string, target: string, delay = 0): Edge {
+function createEdge(
+  id: string,
+  source: string,
+  target: string,
+  delay = 0,
+  withArrow = true,
+  variant: "default" | "ai" | "inventory" = "default",
+): Edge {
+  const isInventoryVariant = variant === "inventory";
   return {
     id,
     source,
     target,
-    type: "smoothstep",
+    type: "lightTrail",
     animated: false,
-    style: { stroke: "rgba(34, 197, 94, 0.55)", strokeWidth: 2 },
-    markerEnd: {
-      type: MarkerType.Arrow,
-      color: "rgba(34, 197, 94, 0.55)",
+    style: {
+      stroke: isInventoryVariant ? "#86efac" : "rgba(113, 113, 122, 0.16)",
+      strokeWidth: 1.2,
     },
-    data: { delay },
+    markerEnd: withArrow
+      ? {
+          type: MarkerType.Arrow,
+          color: isInventoryVariant ? "#86efac" : "rgba(113, 113, 122, 0.16)",
+        }
+      : undefined,
+    data: { delay, variant },
   };
 }
 
@@ -327,6 +429,7 @@ function InventoryDiagram() {
         labelA="alta rápida"
         labelB="orden inicial"
         tone="sky"
+        borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
     ),
     createNode(
@@ -341,6 +444,7 @@ function InventoryDiagram() {
         labelA="cambios"
         labelB="control total"
         tone="amber"
+        borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
     ),
     createNode(
@@ -355,6 +459,7 @@ function InventoryDiagram() {
         labelA="limpieza"
         labelB="catálogo"
         tone="rose"
+        borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
     ),
     createNode(
@@ -369,78 +474,102 @@ function InventoryDiagram() {
         labelA="trazabilidad"
         labelB="visibilidad"
         tone="emerald"
+        borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
     ),
   ];
 
   const edges: Edge[] = [
-    createEdge("e1", "p", "c1"),
-    createEdge("e2", "p", "c2", 0.15),
-    createEdge("e3", "p", "c3", 0.3),
+    createEdge("e1", "p", "c1", 0, false, "inventory"),
+    createEdge("e2", "p", "c2", 0.15, false, "inventory"),
+    createEdge("e3", "p", "c3", 0.3, false, "inventory"),
   ];
 
   return <TreeFlow nodes={nodes} edges={edges} />;
 }
 
 const salesProgressData = [
-  { month: "ene", value: 10000 },
-  { month: "feb", value: 20000 },
-  { month: "mar", value: 35000 },
-  { month: "abr", value: 50000 },
-  { month: "may", value: 70000 },
-  { month: "jun", value: 90000 },
-  { month: "jul", value: 110000 },
-  { month: "ago", value: 140000 },
-  { month: "sep", value: 170000 },
-  { month: "oct", value: 210000 },
-  { month: "nov", value: 250000 },
-  { month: "dic", value: 300000 },
+  { month: "ene", valueA: 10000, valueB: 13000 },
+  { month: "feb", valueA: 20000, valueB: 24000 },
+  { month: "mar", valueA: 35000, valueB: 39000 },
+  { month: "abr", valueA: 50000, valueB: 54000 },
+  { month: "may", valueA: 70000, valueB: 76000 },
+  { month: "jun", valueA: 90000, valueB: 98000 },
+  { month: "jul", valueA: 110000, valueB: 118000 },
+  { month: "ago", valueA: 140000, valueB: 148000 },
+  { month: "sep", valueA: 170000, valueB: 182000 },
+  { month: "oct", valueA: 210000, valueB: 225000 },
+  { month: "nov", valueA: 250000, valueB: 268000 },
+  { month: "dic", valueA: 300000, valueB: 320000 },
 ];
 
-const salesProgressConfig = {
-  value: {
-    label: "Ventas",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
-
 function SalesAreaChart() {
-  const formatK = (value: number) => `${Math.round(value / 1000)}k`;
+  const chartRef = useRef<HTMLDivElement | null>(null);
+  const isChartInView = useInView(chartRef, { amount: 0.4 });
+  const [chartRunId, setChartRunId] = useState(0);
+
+  useEffect(() => {
+    if (isChartInView) {
+      setChartRunId((prev) => prev + 1);
+    }
+  }, [isChartInView]);
+
+  const visibleSalesData = isChartInView ? salesProgressData : [];
+  const maxValue = Math.max(
+    ...salesProgressData.flatMap((item) => [item.valueA, item.valueB]),
+  );
 
   return (
-    <div className="w-full px-4 py-6 md:px-6 md:py-8">
+    <div ref={chartRef} className="w-full px-4 py-6 md:px-6 md:py-8">
       <p className="mb-1 text-sm font-medium">Ritmo de ventas</p>
       <p className="mb-4 text-xs text-muted-foreground">
         Tendencia semanal del progreso en caja
       </p>
-      <ChartContainer config={salesProgressConfig} className="h-[180px] w-full">
-        <BarChart data={salesProgressData}>
-          <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.35} />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            width={38}
-            tickFormatter={formatK}
-          />
-          <ChartTooltip
-            cursor={false}
-            content={
-              <ChartTooltipContent
-                indicator="dot"
-                formatter={(value) => formatK(Number(value))}
-              />
-            }
-          />
-          <Bar
-            dataKey="value"
-            fill="var(--color-value)"
-            radius={[6, 6, 0, 0]}
-            barSize={26}
-          />
-        </BarChart>
-      </ChartContainer>
+      <div className="h-[180px] w-full">
+        <div className="flex h-[146px] items-end gap-1.5 border-b border-border/70 pb-2">
+          {visibleSalesData.map((item, index) => {
+            const barHeightA = Math.max(8, (item.valueA / maxValue) * 120);
+            const barHeightB = Math.max(8, (item.valueB / maxValue) * 120);
+            return (
+              <div
+                key={`${item.month}-${chartRunId}`}
+                className="flex flex-1 items-end justify-center gap-1"
+              >
+                <motion.div
+                  className="h-0 w-[38%] rounded-t-sm bg-emerald-400"
+                  initial={{ height: 0, opacity: 0.38 }}
+                  animate={{ height: barHeightA, opacity: 1 }}
+                  transition={{
+                    duration: 0.38,
+                    delay: index * 0.09,
+                    ease: "easeOut",
+                  }}
+                />
+                <motion.div
+                  className="h-0 w-[38%] rounded-t-sm bg-emerald-600"
+                  initial={{ height: 0, opacity: 0.38 }}
+                  animate={{ height: barHeightB, opacity: 1 }}
+                  transition={{
+                    duration: 0.38,
+                    delay: index * 0.09 + 0.04,
+                    ease: "easeOut",
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-2 grid grid-cols-12 gap-1.5">
+          {visibleSalesData.map((item) => (
+            <span
+              key={item.month}
+              className="text-center text-[10px] text-muted-foreground"
+            >
+              {item.month}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -451,14 +580,41 @@ function EmployeesDiagram() {
       "p",
       PARENT_CENTER_X,
       20,
-      <FlowCard icon={IconUsersGroup} title="Panel de empleados" subtitle="roles y permisos" tone="violet" />,
+      <FlowCard
+        icon={IconUsersGroup}
+        title="Panel de empleados"
+        subtitle="roles y permisos"
+        tone="violet"
+      />,
     ),
-    createNode("c1", 80, 220, <FlowCard icon={IconCircleCheck} title="Propietario" subtitle="control total" badge="activo" labelA="acceso total" labelB="seguridad" tone="emerald" />, { sourcePosition: Position.Bottom, targetPosition: Position.Top }),
+    createNode(
+      "c1",
+      80,
+      220,
+      <FlowCard
+        icon={IconCircleCheck}
+        title="Propietario"
+        subtitle="control total"
+        badge="activo"
+        labelA="acceso total"
+        labelB="seguridad"
+        tone="emerald"
+      />,
+      { sourcePosition: Position.Bottom, targetPosition: Position.Top },
+    ),
     createNode(
       "c2",
       420,
       220,
-      <FlowCard icon={IconCircleCheck} title="Administrador" subtitle="gestión diaria" badge="activo" labelA="operación" labelB="supervisión" tone="sky" />,
+      <FlowCard
+        icon={IconCircleCheck}
+        title="Administrador"
+        subtitle="gestión diaria"
+        badge="activo"
+        labelA="operación"
+        labelB="supervisión"
+        tone="sky"
+      />,
       { sourcePosition: Position.Left, targetPosition: Position.Top },
     ),
     createNode(
@@ -561,11 +717,11 @@ function AiDiagram() {
   ];
 
   const edges: Edge[] = [
-    createEdge("e1", "p", "c1"),
-    createEdge("e2", "p", "c2", 0.15),
-    createEdge("e3", "p", "c3", 0.3),
-    createEdge("e4", "p", "c4", 0.45),
-    createEdge("e5", "p", "c5", 0.6),
+    createEdge("e1", "p", "c1", 0, false, "ai"),
+    createEdge("e2", "p", "c2", 0.15, false, "ai"),
+    createEdge("e3", "p", "c3", 0.3, false, "ai"),
+    createEdge("e4", "p", "c4", 0.45, false, "ai"),
+    createEdge("e5", "p", "c5", 0.6, false, "ai"),
   ];
 
   return <TreeFlow nodes={nodes} edges={edges} />;
@@ -585,19 +741,19 @@ function RightStack({
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">SKU:</span>
-                <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-300">
+                <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-950/30 dark:text-sky-300">
                   PRD-10231
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Stock:</span>
-                <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
+                <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
                   42
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Categoría:</span>
-                <span className="inline-flex rounded-full border border-zinc-300 bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                <span className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
                   Despensa
                 </span>
               </div>
@@ -606,15 +762,15 @@ function RightStack({
         </div>
         <div className="pt-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
               <IconPackage className="size-3.5" />
               +12 unidades por compra
             </div>
-            <div className="inline-flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300">
+            <div className="inline-flex items-center gap-2 rounded-md bg-rose-50 px-2 py-1 text-xs text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
               <IconPackage className="size-3.5" />
               -3 unidades por venta
             </div>
-            <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
               <IconPackage className="size-3.5" />
               +8 unidades por ajuste
             </div>
@@ -656,32 +812,57 @@ function RightStack({
 
   if (featureId === "employees") {
     const employees = [
-      { initials: "LS", name: "Laura Sánchez", role: "Administrador", pin: "PIN activo" },
+      {
+        initials: "LS",
+        name: "Laura Sánchez",
+        role: "Administrador",
+        pin: "PIN activo",
+      },
       { initials: "JP", name: "Juan Pérez", role: "Cajero", pin: "PIN activo" },
-      { initials: "MG", name: "María Gómez", role: "Propietario", pin: "PIN activo" },
-      { initials: "CR", name: "Carlos Rojas", role: "Cajero", pin: "PIN activo" },
-      { initials: "AN", name: "Ana Núñez", role: "Supervisor", pin: "PIN activo" },
+      {
+        initials: "MG",
+        name: "María Gómez",
+        role: "Propietario",
+        pin: "PIN activo",
+      },
+      {
+        initials: "CR",
+        name: "Carlos Rojas",
+        role: "Cajero",
+        pin: "PIN activo",
+      },
+      {
+        initials: "AN",
+        name: "Ana Núñez",
+        role: "Supervisor",
+        pin: "PIN activo",
+      },
     ] as const;
     const employeeToneClasses = [
       {
-        avatar: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-300",
-        role: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-300",
+        avatar:
+          "bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300",
+        role: "bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300",
       },
       {
-        avatar: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300",
-        role: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300",
+        avatar:
+          "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300",
+        role: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300",
       },
       {
-        avatar: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300",
-        role: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300",
+        avatar:
+          "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300",
+        role: "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300",
       },
       {
-        avatar: "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-900/60 dark:bg-cyan-950/30 dark:text-cyan-300",
-        role: "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-900/60 dark:bg-cyan-950/30 dark:text-cyan-300",
+        avatar:
+          "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300",
+        role: "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-300",
       },
       {
-        avatar: "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-300",
-        role: "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-300",
+        avatar:
+          "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300",
+        role: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300",
       },
     ] as const;
 
@@ -694,7 +875,7 @@ function RightStack({
                 <div
                   key={employee.name}
                   className={cn(
-                    "rounded-xl border bg-background p-3 transition-opacity",
+                    "rounded-xl bg-background p-3 transition-opacity",
                     index === 0 || index === employees.length - 1
                       ? "opacity-45"
                       : index === 1 || index === employees.length - 2
@@ -705,24 +886,26 @@ function RightStack({
                   <div className="flex items-start gap-3">
                     <span
                       className={cn(
-                        "inline-flex size-9 items-center justify-center rounded-full border text-sm font-semibold",
+                        "inline-flex size-9 items-center justify-center rounded-full text-sm font-semibold",
                         employeeToneClasses[index].avatar,
                       )}
                     >
                       {employee.initials}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{employee.name}</p>
+                      <p className="truncate text-sm font-semibold">
+                        {employee.name}
+                      </p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                         <span
                           className={cn(
-                            "inline-flex rounded-full border px-2 py-0.5 font-medium",
+                            "inline-flex rounded-full px-2 py-0.5 font-medium",
                             employeeToneClasses[index].role,
                           )}
                         >
                           {employee.role}
                         </span>
-                        <span className="inline-flex rounded-full border border-zinc-300 bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                        <span className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
                           {employee.pin}
                         </span>
                       </div>
@@ -742,43 +925,37 @@ function RightStack({
   return (
     <div className="grid divide-y px-4 py-6 md:px-6 md:py-8">
       <div className="pb-5">
-        <div className="rounded-xl border bg-background p-3">
-          <div className="mb-3 flex items-center justify-between border-b border-dashed pb-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 via-violet-500 to-emerald-500" />
-              <span className="text-xs font-medium">Mart POS AI</span>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 px-2 py-0.5 text-[10px] text-emerald-700 dark:border-emerald-900/60 dark:text-emerald-300">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              en línea
-            </span>
+        <div className="h-[420px] rounded-xl bg-background p-3">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 via-violet-500 to-emerald-500" />
+            <span className="text-xs font-medium">Mart POS AI</span>
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="ml-auto flex max-w-[94%] items-start gap-2">
-              <span className="mt-0.5 inline-flex size-5 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-300">
-                <IconMessageCircleQuestion className="size-3" />
-              </span>
-              <div className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-sky-700 dark:border-sky-900/50 dark:bg-sky-950/20 dark:text-sky-300">
-                ¿Qué productos debo promocionar hoy?
-              </div>
+            <div className="ml-auto max-w-[95%] rounded-lg bg-sky-50 px-2.5 py-1.5 text-sky-700 dark:bg-sky-950/20 dark:text-sky-300">
+              crea un producto: galletas de avena 200g, precio $4.900
             </div>
-            <div className="flex max-w-[96%] items-start gap-2">
-              <span className="mt-0.5 inline-flex size-5 items-center justify-center rounded-full border border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-300">
-                <IconSparkles className="size-3" />
-              </span>
-              <div className="rounded-lg border border-border bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
-                Te recomiendo promocionar arroz premium, café molido y aceite vegetal
-                por su alta rotación de la última semana.
-              </div>
+            <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
+              Listo. Producto creado en snacks con stock inicial de 24 unidades.
+            </div>
+            <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
+              También puedo crear promociones o revisar tus ventas de hoy.
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 rounded-lg border px-2 py-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+              crear promoción
+            </span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+              ventas de hoy
+            </span>
+          </div>
+
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/40 px-2 py-1.5">
             <IconMessageCircleQuestion className="size-3.5 text-muted-foreground" />
-            <span className="text-[11px] text-muted-foreground">Preguntar a AI...</span>
-            <span className="ml-auto inline-flex rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-              Enter
+            <span className="text-[11px] text-muted-foreground">
+              Preguntar a AI...
             </span>
           </div>
         </div>
