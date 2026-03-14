@@ -24,7 +24,9 @@ export default async function Home({
     lang: string;
   }>;
 }) {
-  const country = (await headers()).get("x-vercel-ip-country");
+  const requestHeaders = await headers();
+  const country = requestHeaders.get("x-vercel-ip-country");
+  const city = requestHeaders.get("x-vercel-ip-city");
 
   const countryToLang: Record<string, string> = {
     MX: "es",
@@ -64,10 +66,11 @@ export default async function Home({
         <Solution />
         <HowItWorks />
         <HowItWorksCta />
-        <Features />
-        <Suspense fallback={<>cargandos</>}>
-          <PricingSection country={country || "US"} billing="yearly" />
-        </Suspense>
+        <Features
+          userLocation={
+            city && country ? `${city}, ${country}` : country ?? undefined
+          }
+        />
         <FAQ lang={lang} />
         <BlogSection lang={lang} />
         <CTA />
