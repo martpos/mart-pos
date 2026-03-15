@@ -21,6 +21,8 @@ const privateRoutes = [
   "setup",
 ];
 
+const authRoutes = ["login", "signup"];
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -50,8 +52,13 @@ export async function proxy(request: NextRequest) {
     "i",
   );
   const isPrivate = regex.test(request.nextUrl.pathname);
+  const authRegex = new RegExp(
+    `^(/(${i18nConfig.locales.join("|")})/(${authRoutes.join("|")}))/?.*?$`,
+    "i",
+  );
+  const isAuthRoute = authRegex.test(request.nextUrl.pathname);
 
-  if (isPrivate) {
+  if (isPrivate || isAuthRoute) {
     response = await updateSession(request);
   }
 

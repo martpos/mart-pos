@@ -37,6 +37,7 @@ export default function SignUpPage() {
   const [state, formAction, isPending] = useActionState(signup, initialState);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const navigation = useRouter();
   const supabase = createClient();
@@ -58,9 +59,15 @@ export default function SignUpPage() {
         data: { user },
       } = await supabase.auth.getUser();
       setUser(user);
+      setAuthChecked(true);
     }
-    checkUser();
+    void checkUser();
   }, [supabase]);
+
+  useEffect(() => {
+    if (!authChecked || !user) return;
+    navigation.replace("/store/dashboard");
+  }, [authChecked, navigation, user]);
 
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
@@ -114,6 +121,10 @@ export default function SignUpPage() {
     completeStep,
     trackNetworkEvent,
   ]);
+
+  if (authChecked && user) {
+    return null;
+  }
 
   function maskEmail(email?: string | null) {
     if (!email) return "";

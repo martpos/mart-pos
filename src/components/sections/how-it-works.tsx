@@ -1,6 +1,5 @@
 "use client";
 
-import GenericExpandableList from "@/components/pos/expandable-list";
 import {
   Accordion,
   AccordionContent,
@@ -10,38 +9,67 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   IconBuildingStore,
-  IconCashRegister,
-  IconCreditCard,
-  IconPackage,
-  IconShoppingCart,
-  IconUser,
+  IconCheck,
+  IconHistory,
+  IconLoader2,
+  IconMail,
+  IconMapPin,
+  IconPhone,
+  IconSearch,
 } from "@tabler/icons-react";
-import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { MoreHorizontalIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CartesianGrid, Line, LineChart, Pie, PieChart, XAxis } from "recharts";
+import { SectionTitle, Text } from "../typography";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "../ui/input-group";
+import { Label } from "../ui/label";
 
 const steps = [
   {
     id: "setup",
     order: "Paso 1",
-    title: "Configura tu tienda",
-    description:
-      "Define lo esencial y deja la operación lista desde el primer día.",
+    title: "Configurando Store",
+    description: "Completando datos base de la tienda.",
   },
   {
     id: "products",
     order: "Paso 2",
-    title: "Agrega tus productos",
-    description:
-      "Carga catálogo, precios y stock con un flujo simple y rápido.",
+    title: "Creando Productos",
+    description: "Cargando catálogo, precios y stock.",
   },
   {
     id: "sell",
     order: "Paso 3",
-    title: "Abre la caja y vende",
-    description:
-      "Revisa ventas y prepárate para cobrar con el flujo real de caja.",
+    title: "Creando Venta",
+    description: "Simulando carrito y cobro en caja.",
   },
 ] as const;
 
@@ -140,54 +168,135 @@ const salesItems: SaleItem[] = [
   },
 ];
 
+const previewStagger = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.04,
+    },
+  },
+} as const;
+
+const previewItem = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: "easeOut" } },
+} as const;
+
 export default function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState<StepId>("setup");
+  const [activePhase, setActivePhase] = useState<"running" | "completed">(
+    "running",
+  );
+  const [completedSteps, setCompletedSteps] = useState<StepId[]>([]);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInView = useInView(sectionRef, { amount: 0.35 });
 
   const active = useMemo(
     () => steps.find((step) => step.id === activeStep) ?? steps[0],
     [activeStep],
   );
 
-  return (
-    <section id="how-it-works">
-      <div className="container mx-auto max-w-7xl px-4 pb-10 pt-16 lg:pb-16 xl:pb-24">
-        <div className="border-border lg:pt-16">
-          <div className="grid grid-cols-12 gap-x-6 gap-y-8 pb-14 lg:pb-20">
-            <div className="col-span-12 lg:col-span-6">
-              <h2 className="text-pretty text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                Empieza A Vender
-                <br />
-                <span className="text-muted-foreground">Sin Complicaciones</span>
-              </h2>
-            </div>
-            <p className="col-span-12 text-base text-muted-foreground sm:text-lg lg:col-span-5 lg:col-start-8">
-              Configura tu operación, publica tu catálogo y cobra con un flujo
-              claro para todo el equipo.
-            </p>
-          </div>
+  useEffect(() => {
+    if (!isInView) return;
+    const currentIndex = steps.findIndex((step) => step.id === activeStep);
+    const runningMs = 4200;
+    const completedMs = 800;
 
-          <div className="grid grid-cols-12 gap-x-6 gap-y-10">
-            <div className="col-span-12 lg:col-span-5 xl:col-span-4">
+    const runningTimer = window.setTimeout(() => {
+      setActivePhase("completed");
+      setCompletedSteps((prev) =>
+        prev.includes(activeStep) ? prev : [...prev, activeStep],
+      );
+
+      const completedTimer = window.setTimeout(() => {
+        const nextIndex = (currentIndex + 1) % steps.length;
+        const nextStep = steps[nextIndex].id;
+
+        if (nextIndex === 0) {
+          setCompletedSteps([]);
+        }
+
+        setActiveStep(nextStep);
+        setActivePhase("running");
+      }, completedMs);
+
+      return () => window.clearTimeout(completedTimer);
+    }, runningMs);
+
+    return () => window.clearTimeout(runningTimer);
+  }, [activeStep, isInView]);
+
+  const runningLabel: Record<StepId, string> = {
+    setup: "Configurando Store",
+    products: "Creando Productos",
+    sell: "Vendiendo Productos",
+  };
+
+  return (
+    <section id="how-it-works" ref={sectionRef}>
+      <div className="container mx-auto max-w-7xl px-4 py-14 lg:py-20 xl:py-24">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 lg:gap-10">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,550px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+            <div className="space-y-7 lg:space-y-8">
+              <div className="grid gap-4">
+                <h2 className="text-pretty font-semibold tracking-tight text-3xl sm:text-3xl md:text-4xl ">
+                  Configura Tu POS
+                  <br />
+                  <span className="text-muted-foreground">En Minutos</span>
+                </h2>
+                <p className="max-w-md text-sm text-muted-foreground sm:text-base">
+                  Sigue un flujo guiado para dejar tu tienda lista, crear
+                  productos y empezar a cobrar sin fricción.
+                </p>
+              </div>
+
               <Accordion
                 type="single"
                 value={active.id}
-                onValueChange={(value) => {
-                  if (value) setActiveStep(value as StepId);
-                }}
-                className="border-border border-t"
+                className="border-border mt-1 border-t"
               >
                 {steps.map((step) => (
                   <AccordionItem
                     key={step.id}
                     value={step.id}
-                    className="border-border border-b py-1"
+                    className="border-border border-b py-0.5"
                   >
-                    <AccordionTrigger className="group rounded-xl px-2 py-2 text-left text-base font-medium hover:no-underline">
-                      <span className="inline-flex items-center gap-3">
-                        <Badge className="border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                          {step.order}
-                        </Badge>
-                        <span>{step.title}</span>
+                    <AccordionTrigger className="group rounded-xl px-2 py-2.5 text-left text-base font-medium hover:no-underline">
+                      <span className="flex flex-col items-start gap-2">
+                        <span>
+                          {step.id === active.id &&
+                          activePhase === "running" ? (
+                            <Badge className="border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                              <IconLoader2 className="size-3.5! animate-spin" />
+                              {runningLabel[step.id]}
+                            </Badge>
+                          ) : step.id === active.id &&
+                            activePhase === "completed" ? (
+                            <Badge className="border-0 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                              <IconCheck className="size-3.5!" />
+                              Completado
+                            </Badge>
+                          ) : completedSteps.includes(step.id) ? (
+                            <Badge className="border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                              <IconCheck className="size-3.5!" />
+                              Completado
+                            </Badge>
+                          ) : (
+                            <Badge className="border-0 bg-muted text-muted-foreground">
+                              {step.order}
+                            </Badge>
+                          )}
+                        </span>
+                        <span
+                          className={
+                            step.id === active.id
+                              ? "text-foreground"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {step.title}
+                        </span>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent className="px-2 pb-3 text-sm text-muted-foreground">
@@ -198,22 +307,30 @@ export default function HowItWorksSection() {
               </Accordion>
             </div>
 
-            <div className="col-span-12 lg:col-span-7 xl:col-span-6 xl:col-start-6">
-              <div className="relative min-h-[380px] overflow-hidden rounded-3xl bg-muted/30 p-4 sm:min-h-[420px] sm:p-6">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={active.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -14 }}
-                    transition={{ duration: 0.28, ease: "easeOut" }}
-                    className="h-full pointer-events-none select-none"
-                  >
-                    {active.id === "setup" ? <SetupPreview /> : null}
-                    {active.id === "products" ? <ProductsPreview /> : null}
-                    {active.id === "sell" ? <SellPreview /> : null}
-                  </motion.div>
-                </AnimatePresence>
+            <div className="flex w-full justify-center lg:justify-end lg:pt-1">
+              <div className="bg-secondary p-1 rounded-[25px]">
+                <div className="relative border select-none border-border h-[430px] w-full max-w-[450px] overflow-hidden rounded-3xl bg-background p-4 md:h-[450px]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={active.id}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -14 }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                      className="h-full pointer-events-none select-none"
+                    >
+                      {active.id === "setup" ? (
+                        <SetupPreview animate={isInView} />
+                      ) : null}
+                      {active.id === "products" ? (
+                        <ProductsPreview animate={isInView} />
+                      ) : null}
+                      {active.id === "sell" ? (
+                        <SellPreview animate={isInView} />
+                      ) : null}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>
@@ -223,223 +340,428 @@ export default function HowItWorksSection() {
   );
 }
 
-function SetupPreview() {
+const chartData = [
+  { month: "January", desktop: 186, mobile: 80 },
+  { month: "February", desktop: 305, mobile: 200 },
+  { month: "March", desktop: 237, mobile: 120 },
+  { month: "April", desktop: 73, mobile: 190 },
+  { month: "May", desktop: 209, mobile: 130 },
+  { month: "June", desktop: 214, mobile: 140 },
+];
+const chartConfig = {
+  desktop: {
+    label: "Desktop",
+    color: "var(--chart-1)",
+  },
+  mobile: {
+    label: "Mobile",
+    color: "var(--chart-2)",
+  },
+} satisfies ChartConfig;
+
+function SetupPreview({ animate }: { animate: boolean }) {
+  const storeName = useTypewriter("Mi Tienda Centro", 0, animate);
+  const phone = useTypewriter("+57 300 123 4567", 700, animate);
+  const address = useTypewriter("Calle 45 #12-33", 1400, animate);
+  const email = useTypewriter("admin@mitienda.com", 2100, animate);
+
   return (
-    <div className="relative grid h-full min-h-[340px] max-h-[340px] grid-cols-3 gap-2 overflow-hidden">
-      <div className="relative col-span-2 overflow-hidden rounded-xl bg-background/85 p-3">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-medium">Mi Tienda</p>
-          <Badge className="h-6 border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-            Activa
-          </Badge>
+    <motion.div
+      className="space-y-5"
+      variants={previewStagger}
+      initial="hidden"
+      animate="show"
+    >
+      <motion.div className="space-y-5" variants={previewItem}>
+        <motion.div variants={previewItem}>
+          <SectionTitle>Informacion</SectionTitle>
+          <Text variant={"muted"}>
+            Completa los datos básicos de tu tienda.
+          </Text>
+        </motion.div>
+        <div className="grid grid-cols-2 gap-5">
+          <motion.div className="space-y-2" variants={previewItem}>
+            <Label>Name Store</Label>
+            <InputGroup>
+              <InputGroupAddon align="inline-start">
+                <IconBuildingStore className="size-4! text-muted-foreground" />
+              </InputGroupAddon>
+              <InputGroupInput
+                placeholder="Nombre de tienda"
+                value={storeName}
+                readOnly
+              />
+            </InputGroup>
+          </motion.div>
+          <motion.div className="space-y-2" variants={previewItem}>
+            <Label>Telefono</Label>
+            <InputGroup>
+              <InputGroupAddon align="inline-start">
+                <IconPhone className="size-4! text-muted-foreground" />
+              </InputGroupAddon>
+              <InputGroupInput
+                placeholder="Número de contacto"
+                value={phone}
+                readOnly
+              />
+            </InputGroup>
+          </motion.div>
+          <motion.div className="space-y-2" variants={previewItem}>
+            <Label>Direccion</Label>
+            <InputGroup>
+              <InputGroupAddon align="inline-start">
+                <IconMapPin className="size-4! text-muted-foreground" />
+              </InputGroupAddon>
+              <InputGroupInput
+                placeholder="Dirección principal"
+                value={address}
+                readOnly
+              />
+            </InputGroup>
+          </motion.div>
+          <motion.div className="space-y-2" variants={previewItem}>
+            <Label>Email</Label>
+            <InputGroup>
+              <InputGroupAddon align="inline-start">
+                <IconMail className="size-4! text-muted-foreground" />
+              </InputGroupAddon>
+              <InputGroupInput
+                placeholder="Correo del negocio"
+                value={email}
+                readOnly
+              />
+            </InputGroup>
+          </motion.div>
         </div>
-        <div className="space-y-2.5 text-xs text-muted-foreground">
-          <p className="inline-flex items-center gap-2">
-            <IconBuildingStore className="size-3.5!" />
-            Store: Principal
-          </p>
-          <p className="inline-flex items-center gap-2">
-            <IconUser className="size-3.5!" />
-            Encargado: Owner
-          </p>
-          <p className="inline-flex items-center gap-2">
-            <IconCashRegister className="size-3.5!" />
-            Cajas activas: 3
-          </p>
-        </div>
-
-      </div>
-
-      <div className="relative overflow-hidden rounded-xl bg-background/85 p-3">
-        <p className="mb-2 text-xs text-muted-foreground">Estado general</p>
-        <div className="space-y-2">
-          <div className="rounded-lg bg-emerald-500/15 p-2">
-            <p className="text-[10px] text-muted-foreground">Caja</p>
-            <p className="text-xs font-medium">Abierta</p>
-          </div>
-          <div className="rounded-lg bg-cyan-500/15 p-2">
-            <p className="text-[10px] text-muted-foreground">Inventario</p>
-            <p className="text-xs font-medium">Sincronizado</p>
-          </div>
-          <div className="rounded-lg bg-fuchsia-500/15 p-2">
-            <p className="text-[10px] text-muted-foreground">Equipo</p>
-            <p className="text-xs font-medium">En turno</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative col-span-3 overflow-hidden rounded-xl bg-background/85 p-3">
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg bg-muted/60 p-2">
-            <p className="text-[10px] text-muted-foreground">Productos</p>
-            <p className="text-sm font-semibold">156 activos</p>
-          </div>
-          <div className="rounded-lg bg-muted/60 p-2">
-            <p className="text-[10px] text-muted-foreground">Empleados</p>
-            <p className="text-sm font-semibold">5 en turno</p>
-          </div>
-          <div className="rounded-lg bg-muted/60 p-2">
-          <p className="text-[10px] text-muted-foreground">Ventas hoy</p>
-          <p className="text-sm font-semibold">$1.248.000</p>
-          </div>
-        </div>
-      </div>
-      <BentoCellFade />
-      <FadeOverlay />
-    </div>
+      </motion.div>
+      <motion.div variants={previewItem}>
+        <ChartContainer config={chartConfig}>
+          <LineChart
+            accessibilityLayer
+            data={chartData}
+            margin={{
+              left: 12,
+              right: 12,
+            }}
+          >
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tickFormatter={(value) => value.slice(0, 3)}
+            />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <Line
+              dataKey="desktop"
+              type="monotone"
+              stroke="var(--color-desktop)"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              dataKey="mobile"
+              type="monotone"
+              stroke="var(--color-mobile)"
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
+        </ChartContainer>
+      </motion.div>
+    </motion.div>
   );
 }
 
-function ProductsPreview() {
+const chartDataProduct = [
+  { browser: "chrome", visitors: 200, fill: "#D4D4D8" },
+  {
+    browser: "safari",
+    visitors: 400,
+    fill: "#404040",
+  },
+  {
+    browser: "firefox",
+    visitors: 400,
+    fill: "#171717",
+  },
+];
+
+const chartConfigProduct = {
+  visitors: {
+    label: "Visitors",
+  },
+  chrome: {
+    label: "Chrome",
+    color: "var(--chart-1)",
+  },
+  safari: {
+    label: "Safari",
+    color: "var(--chart-2)",
+  },
+  firefox: {
+    label: "Firefox",
+    color: "var(--chart-3)",
+  },
+  edge: {
+    label: "Edge",
+    color: "var(--chart-4)",
+  },
+  other: {
+    label: "Other",
+    color: "var(--chart-5)",
+  },
+} satisfies ChartConfig;
+
+function ProductsPreview({ animate }: { animate: boolean }) {
+  const [rowsVisible, setRowsVisible] = useState(1);
+  const productRows = [
+    ["Atún 170g", "$4.900"],
+    ["Galletas", "$3.500"],
+    ["Leche 1L", "$4.200"],
+  ] as const;
+
+  useEffect(() => {
+    if (!animate) {
+      setRowsVisible(productRows.length);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setRowsVisible((prev) => (prev >= productRows.length ? 1 : prev + 1));
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [productRows.length, animate]);
+
   return (
-    <div className="relative grid h-full min-h-[340px] max-h-[340px] grid-cols-3 gap-2 overflow-hidden">
-      <div className="relative col-span-2 overflow-hidden rounded-xl bg-background/85 p-2">
-        <GenericExpandableList<ProductItem>
-          isStatic
-          items={productItems}
-          identifier={(item) => item.id}
-          initialExpandedId="prd-1"
-          mainInfo={{
-            title: (item) => item.name,
-            subtitle: (item) => item.sku,
-            mobileSubtitle: (item) => item.sku,
-            showImageContainer: false,
-            fallbackIcon: <IconPackage className="size-3.5!" />,
-          }}
-          columns={[
-            { label: "Precio", render: (item) => item.price },
-            { label: "Stock", render: (item) => String(item.stock) },
-            { label: "Categoría", render: (item) => item.category },
-            { label: "Estado", render: (item) => (item.status === "active" ? "Activo" : "Bajo") },
-          ]}
-          detailGroups={[
-            {
-              items: [
-                { label: "SKU", render: (item) => item.sku },
-                { label: "Categoría", render: (item) => item.category },
-                { label: "Stock", render: (item) => `${item.stock} unidades` },
-                { label: "Precio", render: (item) => item.price },
-              ],
-            },
-          ]}
-          statusBadge={(item) => (
-            <Badge
-              className={
-                item.status === "active"
-                  ? "h-6 border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "h-6 border-0 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-              }
-            >
-              {item.status === "active" ? "Activo" : "Stock Bajo"}
-            </Badge>
-          )}
-        />
-      </div>
-
-      <div className="relative space-y-2 overflow-hidden rounded-xl bg-background/85 p-3">
-        <div className="rounded-lg bg-muted/60 p-2">
-          <p className="text-[10px] text-muted-foreground">Activos</p>
-          <p className="text-sm font-semibold">156</p>
-        </div>
-        <div className="rounded-lg bg-muted/60 p-2">
-          <p className="text-[10px] text-muted-foreground">Stock bajo</p>
-          <p className="text-sm font-semibold">11</p>
-        </div>
-        <div className="rounded-lg bg-muted/60 p-2">
-          <p className="text-[10px] text-muted-foreground">Categorías</p>
-          <p className="text-sm font-semibold">23</p>
-        </div>
-      </div>
-
-      <div className="relative col-span-3 overflow-hidden rounded-xl bg-background/85 p-3">
-        <div className="flex items-end gap-1">
-          <span className="h-4 w-full rounded-md bg-emerald-500/45" />
-          <span className="h-7 w-full rounded-md bg-emerald-500/60" />
-          <span className="h-10 w-full rounded-md bg-emerald-500/80" />
-          <span className="h-6 w-full rounded-md bg-emerald-500/50" />
-          <span className="h-8 w-full rounded-md bg-emerald-500/65" />
-          <span className="h-5 w-full rounded-md bg-emerald-500/55" />
-        </div>
-      </div>
-      <BentoCellFade />
-      <FadeOverlay />
-    </div>
+    <motion.div
+      className="h-full grid grid-rows-2"
+      variants={previewStagger}
+      initial="hidden"
+      animate="show"
+    >
+      <motion.div variants={previewItem}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead>Price</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {productRows.slice(0, rowsVisible).map((row) => (
+              <TableRow key={row[0]}>
+                <TableCell className="font-medium">{row[0]}</TableCell>
+                <TableCell>{row[1]}</TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="size-8">
+                        <MoreHorizontalIcon />
+                        <span className="sr-only">Open menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive">
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </motion.div>
+      <motion.div className="grid w-full h-full grid-cols-2" variants={previewItem}>
+        <motion.div className="" variants={previewItem}>
+          <ChartContainer
+            config={chartConfigProduct}
+            className="mx-auto -rotate-[55deg] aspect-square"
+          >
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Pie
+                data={chartDataProduct}
+                dataKey="visitors"
+                nameKey="browser"
+              />
+            </PieChart>
+          </ChartContainer>
+        </motion.div>
+        <motion.div className="h-full space-y-3" variants={previewStagger}>
+          <motion.div variants={previewItem}>
+            <Button className="w-full shadow-none" variant={"outline"}>
+              Agregar Stock
+            </Button>
+          </motion.div>
+          <motion.div variants={previewItem}>
+            <Button className="w-full" variant={"destructive"}>
+              Desactivar Producto
+            </Button>
+          </motion.div>
+          <motion.div variants={previewItem}>
+            <Button className="w-full" variant={"secondary"}>
+              Editar Producto
+            </Button>
+          </motion.div>
+          <motion.div variants={previewItem}>
+            <Button className="w-full" variant={"default"}>
+              Crear Producto
+            </Button>
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 }
 
-function SellPreview() {
-  return (
-    <div className="relative grid h-full min-h-[340px] max-h-[340px] grid-cols-3 gap-2 overflow-hidden">
-      <div className="relative col-span-2 overflow-hidden rounded-xl bg-background/85 p-2">
-        <div className="mb-2 flex items-center justify-between px-2 pt-1">
-          <p className="text-xs text-muted-foreground">Historial de ventas</p>
-          <Button asChild size="sm" className="h-7 rounded-lg px-2.5 text-xs">
-            <Link href="/sell">Ir a vender</Link>
-          </Button>
-        </div>
+function SellPreview({ animate }: { animate: boolean }) {
+  const cartProducts = [
+    { name: "Atún 170g", price: 4900 },
+    { name: "Galletas", price: 3500 },
+    { name: "Jugo 1L", price: 6200 },
+    { name: "Papel x4", price: 12900 },
+  ];
+  const [saleProgress, setSaleProgress] = useState(1);
+  const searchValue = useTypewriter(
+    cartProducts[saleProgress - 1]?.name ?? "",
+    0,
+    animate,
+  );
 
-        <div className="max-h-[270px] space-y-1.5 overflow-hidden px-1 pb-1">
-          {salesItems.map((item) => (
-            <div
-              key={item.id}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg bg-muted/50 px-2.5 py-2"
-            >
-              <span className="inline-flex h-6 min-w-14 items-center justify-center rounded-md bg-background text-[10px] font-medium text-muted-foreground">
-                {item.saleNumber}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium">{item.customer}</p>
-                <p className="truncate text-[10px] text-muted-foreground">
-                  {item.payment} • {item.employee} • {item.date}
-                </p>
-              </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className="text-xs font-semibold">{item.total}</span>
-                <Badge
-                  className={
-                    item.status === "completed"
-                      ? "h-5 border-0 bg-emerald-500/15 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-300"
-                      : "h-5 border-0 bg-amber-500/15 px-1.5 text-[10px] text-amber-700 dark:text-amber-300"
-                  }
-                >
-                  {item.status === "completed" ? "ok" : "pend"}
-                </Badge>
-              </div>
-            </div>
+  useEffect(() => {
+    if (!animate) {
+      setSaleProgress(cartProducts.length);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSaleProgress((prev) => (prev >= cartProducts.length ? 1 : prev + 1));
+    }, 1300);
+    return () => window.clearInterval(timer);
+  }, [cartProducts.length, animate]);
+
+  const total = cartProducts
+    .slice(0, saleProgress)
+    .reduce((acc, item) => acc + item.price, 0);
+
+  return (
+    <motion.div
+      className="grid h-full min-h-0 grid-cols-2 gap-4"
+      variants={previewStagger}
+      initial="hidden"
+      animate="show"
+    >
+      <motion.div
+        className="flex min-h-0 flex-col space-y-3 rounded-xl bg-background/70 p-3"
+        variants={previewItem}
+      >
+        <motion.div variants={previewItem}>
+          <InputGroup className="bg-background/80">
+            <InputGroupAddon align="inline-start">
+              <IconSearch className="size-4! text-muted-foreground" />
+            </InputGroupAddon>
+            <InputGroupInput
+              placeholder="Buscar producto..."
+              value={searchValue}
+              readOnly
+            />
+          </InputGroup>
+        </motion.div>
+        <motion.div
+          className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1"
+          variants={previewStagger}
+        >
+          {Array.from({ length: 9 }).map((_, idx) => (
+            <motion.div key={idx} variants={previewItem}>
+              <Skeleton className="h-10 w-full rounded-md"></Skeleton>
+            </motion.div>
           ))}
-        </div>
-      </div>
-
-      <div className="relative space-y-2 overflow-hidden rounded-xl bg-background/85 p-3">
-        <p className="text-xs text-muted-foreground">Métodos de pago</p>
-        <MiniPieChart cash={55} card={30} transfer={15} />
-        <div className="space-y-1 text-[11px]">
-          <Legend label="Efectivo" color="bg-emerald-500" value="55%" icon={<IconCashRegister className="size-3!" />} />
-          <Legend label="Tarjeta" color="bg-cyan-500" value="30%" icon={<IconCreditCard className="size-3!" />} />
-          <Legend label="Transfer" color="bg-fuchsia-500" value="15%" icon={<IconPackage className="size-3!" />} />
-        </div>
-      </div>
-
-      <div className="relative col-span-3 overflow-hidden rounded-xl bg-background/85 p-3">
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg bg-muted/60 p-2">
-            <p className="text-[10px] text-muted-foreground">Subtotal</p>
-            <p className="text-sm font-semibold">$43.900</p>
+        </motion.div>
+      </motion.div>
+      <motion.div
+        className="flex h-full min-h-0 flex-col rounded-xl bg-background/70 px-4 py-3"
+        variants={previewItem}
+      >
+        <motion.div
+          className="mb-4 flex items-center justify-between"
+          variants={previewItem}
+        >
+          <div>
+            <SectionTitle>Venta</SectionTitle>
+            <Text variant={"muted"}>Cliente Final</Text>
           </div>
-          <div className="rounded-lg bg-muted/60 p-2">
-            <p className="text-[10px] text-muted-foreground">Impuestos</p>
-            <p className="text-sm font-semibold">$8.300</p>
+          <div>
+            <IconHistory className="text-muted-foreground size-4!" />
           </div>
-          <div className="rounded-lg bg-muted/60 p-2">
-            <p className="text-[10px] text-muted-foreground">Total</p>
-            <p className="text-sm font-semibold">$52.200</p>
-          </div>
-        </div>
-      </div>
-      <BentoCellFade />
-      <FadeOverlay />
-    </div>
+        </motion.div>
+        <motion.div
+          className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1"
+          variants={previewStagger}
+        >
+          {cartProducts.slice(0, saleProgress).map((p, i) => {
+            return (
+              <motion.div
+                className="flex h-8 w-full items-center justify-between rounded-md bg-background/70"
+                key={i}
+                variants={previewItem}
+              >
+                <Text variant={"default"}>{p.name}</Text>
+                <Text variant={"muted"}>${p.price.toLocaleString()}</Text>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+        <motion.div
+          className="mt-2 flex items-center justify-between text-sm"
+          variants={previewItem}
+        >
+          <Text variant={"muted"}>Total</Text>
+          <Text variant={"default"}>${total.toLocaleString("es-CO")}</Text>
+        </motion.div>
+        <motion.div className="shrink-0 pt-3" variants={previewItem}>
+          <Button className="w-full bg-blue-500 text-white hover:bg-blue-600">
+            {saleProgress === cartProducts.length ? "Venta creada" : "Cobrar"}
+          </Button>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
+}
+
+function useTypewriter(text: string, delay = 0, enabled = true) {
+  const [value, setValue] = useState("");
+
+  useEffect(() => {
+    if (!enabled) {
+      setValue(text);
+      return;
+    }
+    setValue("");
+    let timer: number | undefined;
+    const start = window.setTimeout(() => {
+      let idx = 0;
+      timer = window.setInterval(() => {
+        idx += 1;
+        setValue(text.slice(0, idx));
+        if (idx >= text.length) window.clearInterval(timer);
+      }, 45);
+    }, delay);
+
+    return () => {
+      window.clearTimeout(start);
+      if (timer) window.clearInterval(timer);
+    };
+  }, [text, delay, enabled]);
+
+  return value;
 }
 
 function BentoCellFade() {

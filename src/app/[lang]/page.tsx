@@ -68,11 +68,10 @@ export default async function Home({
         <HowItWorksCta />
         <Features
           userLocation={
-            city && country ? `${city}, ${country}` : country ?? undefined
+            city && country ? `${city}, ${country}` : (country ?? undefined)
           }
         />
         <FAQ lang={lang} />
-        <BlogSection lang={lang} />
         <CTA />
         <Footer lang={lang} />
       </div>

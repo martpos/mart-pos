@@ -3,12 +3,12 @@
 import GenericExpandableList from "@/components/pos/expandable-list";
 import POSHeader from "@/components/pos/pos-header";
 import POSNav, { type POSNavItem } from "@/components/pos/pos-nav";
-import { BorderBeam } from "@/components/ui/border-beam";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   SidebarContent,
   SidebarFooter,
@@ -22,12 +22,11 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
-  IconBarcode,
   IconBuildingWarehouse,
-  IconChartLine,
-  IconChevronRight,
   IconCashRegister,
-  IconCreditCard,
+  IconChartLine,
+  IconChevronLeft,
+  IconChevronRight,
   IconFileInvoice,
   IconHistory,
   IconInvoice,
@@ -38,14 +37,12 @@ import {
   IconSettings,
   IconSlash,
   IconTruck,
-  IconChevronLeft,
   IconUserSquare,
   IconUsers,
-  IconUserPlus,
   IconX,
 } from "@tabler/icons-react";
-import { Search } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
+import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -794,9 +791,7 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
             <StoreLogoSvg />
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight">
-              Mi Tienda
-            </p>
+            <p className="text-sm font-semibold leading-tight">Mi Tienda</p>
             <p className="text-[11px] text-sidebar-foreground/70 leading-tight">
               Laura Sánchez · Admin
             </p>
@@ -1250,9 +1245,18 @@ function SellSession({
       animate="show"
       exit="exit"
     >
-      <motion.div className="flex min-h-0 flex-col border-r" variants={sellItemVariants}>
-        <motion.div className="sticky top-0 z-20 bg-background" variants={sellItemVariants}>
-          <motion.div className="flex h-14 items-center justify-between border-b px-4" variants={sellItemVariants}>
+      <motion.div
+        className="flex min-h-0 flex-col border-r"
+        variants={sellItemVariants}
+      >
+        <motion.div
+          className="sticky top-0 z-20 bg-background"
+          variants={sellItemVariants}
+        >
+          <motion.div
+            className="flex h-14 items-center justify-between border-b px-4"
+            variants={sellItemVariants}
+          >
             <div className="flex items-center gap-1 text-sm">
               <Image
                 src="/logo-light.svg"
@@ -1286,7 +1290,10 @@ function SellSession({
               </div>
             </Button>
           </motion.div>
-          <motion.div className="flex h-16 items-center gap-3 border-b px-4" variants={sellItemVariants}>
+          <motion.div
+            className="flex h-16 items-center gap-3 border-b px-4"
+            variants={sellItemVariants}
+          >
             <div className="relative w-full">
               <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -1299,7 +1306,10 @@ function SellSession({
           </motion.div>
         </motion.div>
 
-        <motion.div className="min-h-0 flex-1 overflow-y-auto p-4" variants={sellItemVariants}>
+        <motion.div
+          className="min-h-0 flex-1 overflow-y-auto p-4"
+          variants={sellItemVariants}
+        >
           <div className="grid grid-cols-4 gap-4">
             {products.map((product) => (
               <div
@@ -1338,9 +1348,18 @@ function SellSession({
         </motion.div>
       </motion.div>
 
-      <motion.aside className="flex h-full flex-col" variants={sellItemVariants}>
-        <motion.div className="sticky top-0 z-20 bg-background" variants={sellItemVariants}>
-          <motion.div className="flex h-14 flex-col items-start justify-center border-b px-4" variants={sellItemVariants}>
+      <motion.aside
+        className="flex h-full flex-col"
+        variants={sellItemVariants}
+      >
+        <motion.div
+          className="sticky top-0 z-20 bg-background"
+          variants={sellItemVariants}
+        >
+          <motion.div
+            className="flex h-14 flex-col items-start justify-center border-b px-4"
+            variants={sellItemVariants}
+          >
             <p className="text-sm font-medium">Venta</p>
             <p className="text-xs text-muted-foreground">Cliente final</p>
           </motion.div>
@@ -2193,7 +2212,10 @@ function HeroInteractiveDemo() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <SellSession stepIndex={stepIndex} isVisible={isDemoInView} />
+                      <SellSession
+                        stepIndex={stepIndex}
+                        isVisible={isDemoInView}
+                      />
                     </motion.div>
                   ) : (
                     <motion.div
@@ -2205,7 +2227,9 @@ function HeroInteractiveDemo() {
                       transition={{ duration: 0.2 }}
                     >
                       <AppSessions
-                        activeTab={activeTab as "products" | "employees" | "sales"}
+                        activeTab={
+                          activeTab as "products" | "employees" | "sales"
+                        }
                         isVisible={isDemoInView}
                       />
                     </motion.div>
@@ -2220,7 +2244,7 @@ function HeroInteractiveDemo() {
           </div>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[40] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
     </motion.div>
   );
 }

@@ -71,7 +71,13 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import Image from "next/image";
-import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 type DemoTab = "sell" | "products" | "employees" | "sales";
 
@@ -899,16 +905,16 @@ function StoreLogoSvg() {
 }
 
 const CONTACT_DEMO = {
-  name: "Minimercado Aurora",
+  name: "Minimercado Castillo",
   title: "Tienda de barrio operando con Mart POS",
-  email: "aurora@martpos-demo.com",
+  email: "castillo@mp.com",
   company: "Mart POS",
   lastInteraction: "Caja abierta hace 6 horas",
 };
 
 const HIGHLIGHTS_DEMO = {
   summary:
-    "Minimercado Aurora vende en caja, controla inventario, registra clientes y genera comprobantes desde una sola interfaz. El equipo puede cobrar rapido, revisar stock por producto y mantener historial local y remoto por sesion.",
+    "Minimercado Castillo vende en caja, controla inventario, registra clientes y genera comprobantes desde una sola interfaz. El equipo puede cobrar rapido, revisar stock por producto y mantener historial local y remoto por sesion.",
   linkedin: "martpos.co",
   upcoming: {
     title: "Cierre de caja",
@@ -917,7 +923,7 @@ const HIGHLIGHTS_DEMO = {
     dayLabel: "JUE",
   },
   company: {
-    name: "Minimercado Aurora",
+    name: "Minimercado Castillo",
     location: "1 tienda, 2 cajas activas",
   },
   salesOutreach: {
@@ -981,7 +987,7 @@ function DetailRow({
       {isLink ? (
         <a
           href={`mailto:${value}`}
-          className="rounded bg-blue-50 px-2 py-0.5 text-blue-600 hover:underline"
+          className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-500 hover:underline"
         >
           {value}
         </a>
@@ -1015,13 +1021,16 @@ function ActivityRow({
         isActive && "bg-muted/40",
       )}
     >
-      <Avatar className="size-7 bg-linear-to-br from-sky-500 via-cyan-500 to-emerald-500 text-white">
+      <Avatar className="size-7 text-white">
         <AvatarFallback>{activity.user.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1 text-sm">
         <span className="font-medium text-foreground">{activity.user}</span>{" "}
         <span className="text-muted-foreground">{activity.action}</span>{" "}
-        <a href="#" className="text-foreground underline hover:text-foreground/80">
+        <a
+          href="#"
+          className="text-foreground underline hover:text-foreground/80"
+        >
           {activity.link}
         </a>
       </div>
@@ -1038,7 +1047,8 @@ function SellSession({
   userLocation?: string;
 }) {
   const activeActivityId =
-    ACTIVITIES_DEMO[stepIndex % ACTIVITIES_DEMO.length]?.id ?? ACTIVITIES_DEMO[0].id;
+    ACTIVITIES_DEMO[stepIndex % ACTIVITIES_DEMO.length]?.id ??
+    ACTIVITIES_DEMO[0].id;
   const storeLocation = userLocation ?? "Medellin, CO";
 
   return (
@@ -1056,7 +1066,7 @@ function SellSession({
         transition={{ duration: 0.25 }}
       >
         <div className="mb-6">
-          <Avatar className="mb-4 size-16 bg-linear-to-br from-sky-500 via-indigo-500 to-emerald-500 text-white ring-4 ring-muted/50">
+          <Avatar className="mb-4 size-16">
             <AvatarFallback>MP</AvatarFallback>
           </Avatar>
           <h1 className="text-xl font-semibold text-foreground">
@@ -1106,11 +1116,7 @@ function SellSession({
               value={CONTACT_DEMO.email}
               isLink
             />
-            <DetailRow
-              icon={MapPin}
-              label="Ubicacion"
-              value={storeLocation}
-            />
+            <DetailRow icon={MapPin} label="Ubicacion" value={storeLocation} />
             <DetailRow
               icon={Building2}
               label="Sistema"
@@ -1127,20 +1133,21 @@ function SellSession({
       </motion.aside>
 
       <motion.div
-        className="flex min-w-0 flex-col bg-[linear-gradient(180deg,rgba(248,250,252,0.95)_0%,rgba(255,255,255,1)_18%)] p-6"
+        className="flex min-w-0 flex-col  p-6"
         initial={{ opacity: 0, x: 14 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.25, delay: 0.05 }}
       >
         <div className="mb-6 flex items-center gap-2">
-          <LayoutGrid className="size-5 text-muted-foreground" />
           <h2 className="text-lg font-semibold text-foreground">Resumen</h2>
         </div>
 
         <div className="mb-6 grid grid-cols-3 gap-4">
           <div className="col-span-2 rounded-2xl border border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Vista general</span>
+              <span className="text-sm text-muted-foreground">
+                Vista general
+              </span>
               <Sparkles className="size-4 text-muted-foreground" />
             </div>
             <p className="text-sm leading-relaxed text-foreground">
@@ -1151,11 +1158,14 @@ function SellSession({
           <div className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Sitio</span>
-              <div className="rounded-full bg-blue-50 p-1 text-blue-600">
-                <UsersIcon className="size-4" />
+              <div className="rounded-full bg-blue-500/10 p-2 text-blue-500">
+                <UsersIcon className="size-4!" />
               </div>
             </div>
-            <a href="#" className="text-sm font-medium text-blue-600 hover:underline">
+            <a
+              href="#"
+              className="text-sm font-medium text-blue-500 hover:underline"
+            >
               {HIGHLIGHTS_DEMO.linkedin}
             </a>
           </div>
@@ -1164,7 +1174,9 @@ function SellSession({
         <div className="mb-8 grid grid-cols-3 gap-4">
           <div className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Próximo paso</span>
+              <span className="text-sm text-muted-foreground">
+                Próximo paso
+              </span>
               <Calendar className="size-4 text-muted-foreground" />
             </div>
             <div className="flex items-center justify-between">
@@ -1209,9 +1221,7 @@ function SellSession({
 
           <div className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
-                Activación
-              </span>
+              <span className="text-sm text-muted-foreground">Activación</span>
               <Send className="size-4 text-muted-foreground" />
             </div>
             <p className="text-sm text-foreground">
@@ -1238,9 +1248,6 @@ function SellSession({
 
         <div className="mb-4">
           <button className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-foreground/80">
-            <div className="rounded-full bg-muted p-1">
-              <Sparkles className="size-3 text-muted-foreground" />
-            </div>
             Actividad
             <ChevronRight className="size-4 text-muted-foreground" />
           </button>
@@ -1899,16 +1906,12 @@ function HeroInteractiveDemo({ userLocation }: { userLocation?: string }) {
           </div>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[40] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
     </motion.div>
   );
 }
 
-export default function Hero2({
-  userLocation,
-}: {
-  userLocation?: string;
-}) {
+export default function Hero2({ userLocation }: { userLocation?: string }) {
   return (
     <Section
       id="hero"

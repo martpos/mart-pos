@@ -53,6 +53,7 @@ function LoginInner() {
   const [state, formAction, isPending] = useActionState(login, initialState);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [isBannerVisible, setIsBannerVisible] = useState(true);
   const { setRegisterId, setStoreId } = useCheckoutStore();
   const router = useRouter();
@@ -69,9 +70,15 @@ function LoginInner() {
         data: { user },
       } = await supabase.auth.getUser();
       setUser(user);
+      setAuthChecked(true);
     }
-    checkUser();
+    void checkUser();
   }, [supabase]);
+
+  useEffect(() => {
+    if (!authChecked || !user) return;
+    router.replace("/store/dashboard");
+  }, [authChecked, router, user]);
 
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
@@ -116,6 +123,10 @@ function LoginInner() {
     trackDeviceLog,
     trackNetworkEvent,
   ]);
+
+  if (authChecked && user) {
+    return null;
+  }
 
   return (
     <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">

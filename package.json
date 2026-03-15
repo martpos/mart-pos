@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",
+    "@floating-ui/react": "^0.27.19",
     "@formatjs/intl-localematcher": "^0.8.1",
     "@hookform/resolvers": "^5.0.1",
     "@origin-space/image-cropper": "^0.1.9",
