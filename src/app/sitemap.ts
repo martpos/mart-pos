@@ -23,9 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ========================= */
   const globalSlugs = [
     "pricing",
-    "pricing/monthly",
-    "pricing/yearly",
-    "pricing/compare",
     "mpos-core",
     "login",
   ];
@@ -39,12 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   /* =========================
      COLOMBIA-ONLY PAGES
   ========================= */
-  const colombiaRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/es-CO/facturacion-electronica-dian`,
-      lastModified: now,
-    },
-  ];
+  const colombiaRoutes: MetadataRoute.Sitemap = [];
 
   /* =========================
      LEGAL (ALL LANGS)

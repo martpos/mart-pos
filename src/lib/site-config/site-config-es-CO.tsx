@@ -246,19 +246,14 @@ export const siteConfig = {
           text: "MPOS-Core",
         },
         {
-          href: "/es-CO/facturacion-electronica-dian",
+          href: "/blog/facturacion-electronica-dian",
           text: "Facturación Electrónica DIAN",
         },
       ],
     },
     {
       title: "Precios",
-      links: [
-        { href: "/pricing", text: "Planes y precios" },
-        { href: "/pricing/monthly", text: "Planes mensuales" },
-        { href: "/pricing/yearly", text: "Planes anuales" },
-        { href: "/pricing/compare", text: "Comparar planes" },
-      ],
+      links: [{ href: "/pricing", text: "Planes y precios" }],
     },
 
     {

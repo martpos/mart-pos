@@ -1,0 +1,60 @@
+{
+  "labels": {
+    "title": "Preguntas frecuentes",
+    "description": "Aquí encuentras respuestas rápidas a las preguntas más comunes sobre Mart POS.",
+    "supportPrefix": "¿No encuentras lo que buscas?",
+    "supportCta": "Habla con soporte",
+    "searchPlaceholder": "Buscar una pregunta",
+    "categories": {
+      "all": "Todos los temas",
+      "getting-started": "Primeros pasos",
+      "features": "Funciones",
+      "billing": "Planes",
+      "support": "Soporte"
+    }
+  },
+  "items": [
+    {
+      "id": "faq-1",
+      "category": "getting-started",
+      "title": "¿Qué es Mart POS?",
+      "content": "Mart POS es un sistema de punto de venta en la nube para negocios que necesitan vender más rápido, controlar inventario y operar con más claridad."
+    },
+    {
+      "id": "faq-2",
+      "category": "getting-started",
+      "title": "¿Qué tan rápido puedo empezar a usarlo?",
+      "content": "Puedes crear tu cuenta, configurar tu tienda, agregar productos y empezar a vender en minutos."
+    },
+    {
+      "id": "faq-3",
+      "category": "features",
+      "title": "¿Puedo manejar inventario y cajas en un solo lugar?",
+      "content": "Sí. Mart POS centraliza productos, movimientos de stock, sesiones de caja e historial de ventas dentro del mismo flujo."
+    },
+    {
+      "id": "faq-4",
+      "category": "features",
+      "title": "¿Puedo usar Mart POS con mi equipo?",
+      "content": "Sí. Puedes crear empleados, asignar roles, proteger acciones con PIN y controlar qué puede ver o hacer cada persona."
+    },
+    {
+      "id": "faq-5",
+      "category": "features",
+      "title": "¿Incluye comprobantes y facturación electrónica?",
+      "content": "Sí. Puedes generar comprobantes de venta, exportar PDFs y manejar flujos de facturación electrónica desde la plataforma."
+    },
+    {
+      "id": "faq-6",
+      "category": "billing",
+      "title": "¿Puedo empezar con una prueba gratis?",
+      "content": "Sí. Puedes probar Mart POS antes de pasar a un plan pago y luego elegir la opción que mejor se ajuste a tu negocio."
+    },
+    {
+      "id": "faq-7",
+      "category": "support",
+      "title": "¿Qué pasa si necesito ayuda?",
+      "content": "Puedes contactar soporte si necesitas ayuda con la configuración, la facturación o el uso diario del sistema."
+    }
+  ]
+}

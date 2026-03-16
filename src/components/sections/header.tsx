@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { DesktopNav } from "@/components/desktop-nav";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 export function Header() {
   const scrolled = useScroll(10);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const params = useParams<{ lang: string }>();
+  const lang = params?.lang ?? "es";
 
   useEffect(() => {
     const supabase = createClient();
@@ -49,7 +52,7 @@ export function Header() {
         <div className="flex items-center gap-5">
           <Link
             className="rounded-lg px-3 py-2.5 hover:bg-muted dark:hover:bg-muted/50"
-            href="/"
+            href={`/${lang}`}
           >
             <Logo className="h-4" />
           </Link>
@@ -58,12 +61,16 @@ export function Header() {
 
         <div className="hidden items-center gap-2 md:flex">
           <Button asChild variant="outline">
-            <Link href={isAuthenticated ? "/store/dashboard" : "/login"}>
+            <Link
+              href={
+                isAuthenticated ? `/${lang}/store/dashboard` : `/${lang}/login`
+              }
+            >
               {isAuthenticated ? "Entrar" : "Iniciar sesion"}
             </Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Comenzar gratis</Link>
+            <Link href={`/${lang}/signup`}>Comenzar gratis</Link>
           </Button>
         </div>
 

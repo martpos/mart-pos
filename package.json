@@ -14,6 +14,7 @@
     "@floating-ui/react": "^0.27.19",
     "@formatjs/intl-localematcher": "^0.8.1",
     "@hookform/resolvers": "^5.0.1",
+    "@number-flow/react": "^0.6.0",
     "@origin-space/image-cropper": "^0.1.9",
     "@pdf-lib/fontkit": "^1.1.1",
     "@radix-ui/react-accordion": "^1.2.10",

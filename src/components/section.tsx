@@ -22,7 +22,7 @@ export default function Section({
         <div className="relative container mx-auto px-4 py-16 max-w-7xl">
           <div className="text-center space-y-2 pb-6 mx-auto">
             {title && (
-              <h2 className="text-xs text-muted-foreground font-mono font-medium tracking-wider uppercase">
+              <h2 className="text-xs text-blue-500 font-mono font-medium tracking-wider uppercase">
                 {title}
               </h2>
             )}

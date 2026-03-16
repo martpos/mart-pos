@@ -1,0 +1,149 @@
+{
+  "ui": {
+    "updated": "Ultima actualizacion"
+  },
+  "documents": {
+    "terms": {
+      "title": "Terminos y condiciones",
+      "description": "Estos terminos regulan el acceso y uso de Mart POS como plataforma SaaS para ventas, inventario y operacion comercial.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "acceptance",
+          "title": "Aceptacion del servicio",
+          "paragraphs": [
+            "Al crear una cuenta o usar Mart POS, aceptas estos terminos y las politicas relacionadas publicadas en la plataforma.",
+            "Si usas Mart POS en nombre de un negocio, declaras que tienes autorizacion para aceptar estas condiciones en representacion de esa entidad."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Acceso y cuentas",
+          "paragraphs": [
+            "Eres responsable de mantener la seguridad de tus credenciales, PIN, dispositivos autorizados y usuarios internos vinculados a tu cuenta.",
+            "Mart POS puede suspender temporalmente accesos cuando detecte actividad anomala, riesgos de seguridad o uso contrario a estos terminos."
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Uso permitido",
+          "paragraphs": [
+            "Puedes usar Mart POS para operar ventas, inventario, cajas, empleados, clientes y procesos relacionados con tu negocio dentro de los limites de tu plan.",
+            "No esta permitido usar la plataforma para actividades ilicitas, vulnerar sistemas, extraer datos sin autorizacion o revender el servicio sin acuerdo expreso."
+          ]
+        },
+        {
+          "id": "billing",
+          "title": "Planes, pagos y renovaciones",
+          "paragraphs": [
+            "El acceso a funciones pagas depende del plan contratado, su periodo de facturacion y el cumplimiento de tus obligaciones de pago.",
+            "Las suscripciones pueden renovarse segun la configuracion del plan. Si un pago falla, Mart POS puede limitar funciones hasta regularizar la cuenta."
+          ]
+        },
+        {
+          "id": "electronic-invoicing",
+          "title": "Facturacion electronica en Colombia",
+          "paragraphs": [
+            "Si usas funciones de facturacion electronica, eres responsable de contar con la habilitacion, resoluciones, rangos de numeracion y demas requisitos exigidos por la DIAN o la normativa colombiana aplicable.",
+            "Mart POS ofrece herramientas para apoyar la emision y gestion documental, pero la veracidad de la informacion fiscal, los datos del adquirente, impuestos, consecutivos y obligaciones tributarias siguen siendo responsabilidad del negocio emisor."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Datos del negocio",
+          "paragraphs": [
+            "Tus datos operativos siguen perteneciendo a tu negocio. Mart POS los procesa para prestar el servicio, mantener sincronizacion, seguridad y soporte.",
+            "Debes asegurarte de que la informacion que cargas, incluyendo productos, clientes y datos fiscales, sea exacta y este autorizada para su tratamiento."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Disponibilidad y cambios",
+          "paragraphs": [
+            "Mart POS busca alta disponibilidad, pero no puede garantizar funcionamiento ininterrumpido en todo momento por mantenimiento, terceros o eventos fuera de control razonable.",
+            "Podemos mejorar, modificar o descontinuar funciones cuando sea necesario para evolucionar el producto, cumplir requisitos legales o reforzar la seguridad."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Responsabilidad",
+          "paragraphs": [
+            "Mart POS es una herramienta para la operacion del negocio. Las decisiones comerciales, administrativas y de cumplimiento siguen siendo responsabilidad del negocio usuario.",
+            "En la medida permitida por la ley aplicable, Mart POS no responde por danos indirectos, lucro cesante o perdidas derivadas de configuraciones incorrectas, mal uso o integraciones de terceros."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politica de privacidad",
+      "description": "Esta politica explica como Mart POS recopila, usa, almacena y protege la informacion de usuarios y negocios que usan la plataforma.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "collected-information",
+          "title": "Informacion que recopilamos",
+          "paragraphs": [
+            "Podemos recopilar datos de cuenta, informacion del negocio, usuarios internos, datos operativos como ventas, inventario y registros tecnicos necesarios para prestar el servicio.",
+            "Tambien recopilamos informacion de uso, dispositivo, navegador y eventos de seguridad para prevenir fraude, investigar incidentes y mejorar la confiabilidad de la plataforma."
+          ]
+        },
+        {
+          "id": "use-of-information",
+          "title": "Como usamos la informacion",
+          "paragraphs": [
+            "Usamos la informacion para crear y administrar cuentas, procesar operaciones, sincronizar datos entre dispositivos, habilitar funciones del producto y brindar soporte.",
+            "Tambien la usamos para analitica interna, prevencion de abuso, comunicaciones operativas y mejoras del servicio, siempre dentro de fines legitimos relacionados con Mart POS."
+          ]
+        },
+        {
+          "id": "electronic-invoicing-data",
+          "title": "Datos de facturacion electronica",
+          "paragraphs": [
+            "Cuando habilitas facturacion electronica, Mart POS puede tratar datos fiscales y comerciales necesarios para generar, transmitir, consultar o conservar documentos electronicos y sus eventos asociados.",
+            "Esto puede incluir identificacion tributaria, razon social, direccion, correo, impuestos, detalles de venta y otros datos requeridos por la normativa colombiana o por integraciones tecnicas vinculadas al proceso de facturacion."
+          ]
+        },
+        {
+          "id": "sharing",
+          "title": "Comparticion de datos",
+          "paragraphs": [
+            "Podemos compartir informacion con proveedores que apoyan el funcionamiento de Mart POS, como hosting, autenticacion, analitica, soporte o procesamiento de pagos.",
+            "No vendemos datos personales. Solo compartimos informacion cuando es necesario para operar el servicio, cumplir obligaciones legales o proteger derechos y seguridad."
+          ]
+        },
+        {
+          "id": "security-retention",
+          "title": "Seguridad y conservacion",
+          "paragraphs": [
+            "Aplicamos medidas tecnicas y organizativas razonables para proteger la informacion frente a accesos no autorizados, perdida, alteracion o divulgacion indebida.",
+            "Conservamos la informacion durante el tiempo necesario para prestar el servicio, cumplir obligaciones legales, resolver disputas y mantener continuidad operativa."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Tus derechos",
+          "paragraphs": [
+            "Segun la ley aplicable, puedes solicitar acceso, correccion, actualizacion o eliminacion de ciertos datos personales, asi como ejercer otros derechos de privacidad.",
+            "Si deseas ejercer estos derechos, puedes contactarnos por los canales oficiales de soporte y evaluaremos la solicitud conforme a la normativa correspondiente."
+          ]
+        },
+        {
+          "id": "cookies-session",
+          "title": "Cookies y sesion",
+          "paragraphs": [
+            "Mart POS puede usar cookies y tecnologias similares para mantener sesiones activas, recordar preferencias, medir rendimiento y proteger el acceso a la cuenta.",
+            "Algunas cookies son esenciales para el funcionamiento del producto y otras ayudan a entender el uso de la plataforma para mejorar la experiencia."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Cambios a esta politica",
+          "paragraphs": [
+            "Podemos actualizar esta politica cuando cambien funciones, requisitos legales o practicas de tratamiento de datos.",
+            "Cuando los cambios sean relevantes, publicaremos la version actualizada en la plataforma con su fecha de vigencia."
+          ]
+        }
+      ]
+    }
+  }
+}

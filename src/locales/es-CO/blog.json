@@ -1,0 +1,11 @@
+{
+  "listing": {
+    "title": "Blog",
+    "description": "Ideas, mejoras y notas sobre producto, ventas, inventario y operacion comercial con Mart POS.",
+    "empty": "Aun no hay articulos publicados."
+  },
+  "meta": {
+    "by": "Por",
+    "readTime": "{{count}} min de lectura"
+  }
+}

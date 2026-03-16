@@ -46,9 +46,10 @@ function getNavLinks(lang: string) {
       label: "POS",
     },
     { href: `/${lang}/blog`, label: "Blog" },
-    { href: "#faq", label: "Documentacion" },
-
+    { href: `/${lang}/faqs`, label: "FAQ" },
     { href: `/${lang}/pricing`, label: "Precios" },
+    { href: `/${lang}/terms`, label: "Términos" },
+    { href: `/${lang}/privacy`, label: "Privacidad" },
   ];
 }
 

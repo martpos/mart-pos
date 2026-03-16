@@ -230,12 +230,7 @@ export const siteConfig = {
     },
     {
       title: "Pricing",
-      links: [
-        { href: "/pricing", text: "Plans & pricing" },
-        { href: "/pricing/monthly", text: "Monthly plans" },
-        { href: "/pricing/yearly", text: "Annual plans" },
-        { href: "/pricing/compare", text: "Compare plans" },
-      ],
+      links: [{ href: "/pricing", text: "Plans & pricing" }],
     },
 
     {

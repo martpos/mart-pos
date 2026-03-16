@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { MenuIcon, XIcon } from "lucide-react";
+import { useParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Portal, PortalBackdrop } from "@/components/ui/portal";
@@ -14,6 +15,8 @@ export function MobileNav({
   isAuthenticated?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
+  const params = useParams<{ lang: string }>();
+  const lang = params?.lang ?? "es";
 
   React.useEffect(() => {
     if (!open) return;
@@ -69,7 +72,7 @@ export function MobileNav({
             <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border bg-background p-4">
               <div className="flex w-full flex-col gap-y-2">
                 <Link
-                  href="#pricing"
+                  href={`/${lang}/pricing`}
                   className="rounded-lg p-2 text-sm active:bg-muted dark:active:bg-muted/50"
                   onClick={() => setOpen(false)}
                 >
@@ -80,14 +83,18 @@ export function MobileNav({
               <div className="mt-5 flex flex-col gap-2">
                 <Button asChild className="w-full" variant="outline">
                   <Link
-                    href={isAuthenticated ? "/store/dashboard" : "/login"}
+                    href={
+                      isAuthenticated
+                        ? `/${lang}/store/dashboard`
+                        : `/${lang}/login`
+                    }
                     onClick={() => setOpen(false)}
                   >
                     {isAuthenticated ? "Entrar" : "Iniciar sesion"}
                   </Link>
                 </Button>
                 <Button asChild className="w-full">
-                  <Link href="/signup" onClick={() => setOpen(false)}>
+                  <Link href={`/${lang}/signup`} onClick={() => setOpen(false)}>
                     Comenzar gratis
                   </Link>
                 </Button>

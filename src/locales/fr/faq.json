@@ -1,0 +1,60 @@
+{
+  "labels": {
+    "title": "Questions frequentes",
+    "description": "Vous trouverez ici des reponses rapides aux questions les plus frequentes sur Mart POS.",
+    "supportPrefix": "Vous ne trouvez pas ce que vous cherchez ?",
+    "supportCta": "Contacter le support",
+    "searchPlaceholder": "Rechercher une question",
+    "categories": {
+      "all": "Tous les sujets",
+      "getting-started": "Demarrage",
+      "features": "Fonctionnalites",
+      "billing": "Facturation",
+      "support": "Support"
+    }
+  },
+  "items": [
+    {
+      "id": "faq-1",
+      "category": "getting-started",
+      "title": "Qu est-ce que Mart POS ?",
+      "content": "Mart POS est un systeme de point de vente dans le cloud pour les commerces qui doivent vendre plus vite, controler le stock et mieux gerer leurs operations."
+    },
+    {
+      "id": "faq-2",
+      "category": "getting-started",
+      "title": "En combien de temps puis-je commencer ?",
+      "content": "Vous pouvez creer votre compte, configurer votre boutique, ajouter des produits et commencer a vendre en quelques minutes."
+    },
+    {
+      "id": "faq-3",
+      "category": "features",
+      "title": "Puis-je gerer le stock et les caisses au meme endroit ?",
+      "content": "Oui. Mart POS centralise les produits, les mouvements de stock, les sessions de caisse et l historique des ventes dans le meme flux."
+    },
+    {
+      "id": "faq-4",
+      "category": "features",
+      "title": "Puis-je utiliser Mart POS avec mon equipe ?",
+      "content": "Oui. Vous pouvez creer des employes, attribuer des roles, proteger des actions avec un PIN et controler ce que chaque personne peut voir ou faire."
+    },
+    {
+      "id": "faq-5",
+      "category": "features",
+      "title": "Prend-il en charge les recus et la facturation ?",
+      "content": "Oui. Vous pouvez generer des recus de vente, exporter des PDF et gerer des flux de facturation electronique depuis la plateforme."
+    },
+    {
+      "id": "faq-6",
+      "category": "billing",
+      "title": "Puis-je commencer avec un essai gratuit ?",
+      "content": "Oui. Vous pouvez essayer Mart POS avant de passer a une formule payante, puis choisir l option adaptee a votre entreprise."
+    },
+    {
+      "id": "faq-7",
+      "category": "support",
+      "title": "Que se passe-t-il si j ai besoin d aide ?",
+      "content": "Vous pouvez contacter le support si vous avez besoin d aide pour la configuration, la facturation ou l utilisation quotidienne."
+    }
+  ]
+}

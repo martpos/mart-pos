@@ -1,0 +1,133 @@
+{
+  "ui": {
+    "updated": "Last updated"
+  },
+  "documents": {
+    "terms": {
+      "title": "Terms and conditions",
+      "description": "These terms govern access to and use of Mart POS as a SaaS platform for sales, inventory, and store operations.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "acceptance",
+          "title": "Acceptance of the service",
+          "paragraphs": [
+            "By creating an account or using Mart POS, you agree to these terms and any related policies published on the platform.",
+            "If you use Mart POS on behalf of a business, you represent that you are authorized to accept these terms for that entity."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Access and accounts",
+          "paragraphs": [
+            "You are responsible for keeping credentials, PINs, authorized devices, and internal user access secure.",
+            "Mart POS may temporarily suspend access if unusual activity, security risks, or misuse of the service is detected."
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Permitted use",
+          "paragraphs": [
+            "You may use Mart POS to manage sales, inventory, cash registers, employees, customers, and related store workflows within the limits of your plan.",
+            "You may not use the service for unlawful activity, unauthorized data extraction, attacks against systems, or resale of the service without express authorization."
+          ]
+        },
+        {
+          "id": "billing",
+          "title": "Plans, billing, and renewals",
+          "paragraphs": [
+            "Access to paid features depends on the subscribed plan, billing cycle, and fulfillment of payment obligations.",
+            "Subscriptions may renew according to the selected plan. If payment fails, Mart POS may restrict access to paid features until the account is settled."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Business data",
+          "paragraphs": [
+            "Your operational data remains your business data. Mart POS processes it to provide the service, keep records synced, improve reliability, and deliver support.",
+            "You are responsible for ensuring that the data you upload, including product, customer, and tax-related information, is accurate and properly authorized."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Availability and changes",
+          "paragraphs": [
+            "Mart POS aims for high availability but cannot guarantee uninterrupted service at all times due to maintenance, third-party incidents, or events outside reasonable control.",
+            "We may improve, modify, or discontinue features when needed to evolve the product, comply with legal requirements, or strengthen security."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Liability",
+          "paragraphs": [
+            "Mart POS is a tool for business operations. Commercial, administrative, and compliance decisions remain the responsibility of the business using the platform.",
+            "To the extent allowed by applicable law, Mart POS is not liable for indirect damages, lost profits, or losses arising from incorrect configuration, misuse, or third-party integrations."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "This policy explains how Mart POS collects, uses, stores, and protects information related to users and businesses using the platform.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "collected-information",
+          "title": "Information we collect",
+          "paragraphs": [
+            "We may collect account data, business information, internal user details, operational records such as sales and inventory, and technical logs required to provide the service.",
+            "We also collect usage, device, browser, and security event information to prevent fraud, investigate incidents, and improve platform reliability."
+          ]
+        },
+        {
+          "id": "use-of-information",
+          "title": "How we use information",
+          "paragraphs": [
+            "We use information to create and manage accounts, process operations, sync records across devices, enable product features, and provide support.",
+            "We also use it for internal analytics, abuse prevention, operational communications, and service improvements within legitimate purposes related to Mart POS."
+          ]
+        },
+        {
+          "id": "sharing",
+          "title": "Data sharing",
+          "paragraphs": [
+            "We may share information with providers that support Mart POS operations, such as hosting, authentication, analytics, support, or payment processing vendors.",
+            "We do not sell personal data. We only share information when necessary to operate the service, comply with legal obligations, or protect rights and security."
+          ]
+        },
+        {
+          "id": "security-retention",
+          "title": "Security and retention",
+          "paragraphs": [
+            "We apply reasonable technical and organizational measures to protect information against unauthorized access, loss, alteration, or improper disclosure.",
+            "We retain information for as long as needed to provide the service, comply with legal obligations, resolve disputes, and maintain operational continuity."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Your rights",
+          "paragraphs": [
+            "Depending on applicable law, you may request access to, correction of, updating of, or deletion of certain personal data, and exercise other privacy rights.",
+            "If you want to exercise these rights, you may contact us through official support channels and we will review the request under the applicable legal framework."
+          ]
+        },
+        {
+          "id": "cookies-session",
+          "title": "Cookies and session",
+          "paragraphs": [
+            "Mart POS may use cookies and similar technologies to keep sessions active, remember preferences, measure performance, and protect account access.",
+            "Some cookies are essential for the product to function and others help us understand platform usage to improve the experience."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to this policy",
+          "paragraphs": [
+            "We may update this policy when product features, legal requirements, or data handling practices change.",
+            "When changes are material, we will publish the updated version on the platform with its effective date."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -9,12 +9,25 @@
     "close_banner": "Cerrar aviso"
   },
   "card": {
-    "title": "Bienvenido de nuevo",
-    "description": "Ingresa tu correo y contraseña para iniciar sesión"
+    "kicker": "Acceso seguro",
+    "title": "Inicia sesión o entra ahora",
+    "description": "Accede a tu POS para gestionar ventas, caja e inventario."
+  },
+  "hero": {
+    "badge": "Mart POS",
+    "eyebrow": "Acceso para tu operación",
+    "title": "Un inicio de sesión pensado para volver al punto de venta sin fricción.",
+    "description": "Entra con tus credenciales y retoma tu operación, inventario y caja desde el mismo flujo seguro de Supabase.",
+    "quote": "Desde que usamos este POS, cobramos más rápido, controlamos mejor la caja y el inventario siempre está al día.",
+    "author": "Paula Viloria"
   },
   "form": {
+    "back_home": "Inicio",
+    "divider": "O",
+    "credentials_title": "Accede con tu cuenta",
+    "credentials_hint": "Ingresa tu correo electrónico y contraseña para iniciar sesión.",
     "email_label": "Correo electrónico",
-    "email_placeholder": "m@ejemplo.com",
+    "email_placeholder": "tu.correo@ejemplo.com",
     "password_label": "Contraseña",
     "password_placeholder": "********",
     "forgot_password": "¿Olvidaste tu contraseña?",
@@ -22,6 +35,11 @@
     "button_loading": "Iniciando...",
     "no_account": "¿No tienes una cuenta?",
     "sign_up": "Regístrate"
+  },
+  "social": {
+    "google": "Continuar con Google",
+    "apple": "Continuar con Apple",
+    "github": "Continuar con GitHub"
   },
   "legal": {
     "tos_prefix": "Al continuar, aceptas nuestros",

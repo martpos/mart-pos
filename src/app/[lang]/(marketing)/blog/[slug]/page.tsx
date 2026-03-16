@@ -1,15 +1,29 @@
 /* eslint-disable prefer-const */
-import Author from "@/components/blog-author";
 import CtaSection from "@/components/sections/cta";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Button } from "@/components/ui/button";
 import { getPost } from "@/lib/content/blog";
 import { siteConfig } from "@/lib/site-config/site-config-en";
-import { formatDate } from "@/lib/utils";
+import { Clock3Icon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Streamdown } from "streamdown";
-import { ThemeAwareImage } from "../_components/theme-aware-image";
+import { CopyLinkButton } from "../_components/copy-link-button";
+
+function getReadingTime(source: string) {
+  const plainText = source.replace(/<[^>]+>/g, " ");
+  const words = plainText.trim().split(/\s+/).filter(Boolean).length;
+
+  return Math.max(1, Math.ceil(words / 220));
+}
+
+function formatPostDate(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 export async function generateMetadata({
   params,
@@ -30,7 +44,6 @@ export async function generateMetadata({
     title,
     publishedAt: publishedTime,
     summary: description,
-    image,
   } = post.metadata;
 
   return {
@@ -42,17 +55,6 @@ export async function generateMetadata({
       type: "article",
       publishedTime,
       url: `${siteConfig.url}/${allParams.lang}/blog/${post.slug}`,
-      images: [
-        {
-          url: `/blog/${post.slug}/${allParams.lang.replaceAll("-CO", "")}/dark.png`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
     },
   };
 }
@@ -71,6 +73,9 @@ export default async function Blog({
   if (!post) {
     notFound();
   }
+  const readTime = getReadingTime(post.source);
+  const postUrl = `${siteConfig.url}/${allParams.lang}/blog/${post.slug}`;
+
   return (
     <section id="blog">
       <script
@@ -84,9 +89,6 @@ export default async function Blog({
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
-            image: post.metadata.image
-              ? `${siteConfig.url}${post.metadata.image}`
-              : `${siteConfig.url}/blog/${post.slug}/opengraph-image`,
             url: `${siteConfig.url}/blog/${post.slug}`,
             author: {
               "@type": "Person",
@@ -95,49 +97,35 @@ export default async function Blog({
           }),
         }}
       />
-      <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 lg:px-8 space-y-4 my-12">
-        <Suspense
-          fallback={
-            <div className="mb-8 w-full h-64 bg-gray-200 animate-pulse rounded-lg"></div>
-          }
-        >
-          {post.metadata.image && (
-            <div className="mb-8">
-              <AspectRatio ratio={1200 / 600} className="bg-muted rounded-lg">
-                <ThemeAwareImage
-                  slug={post.slug}
-                  lang={allParams.lang.replaceAll("-CO", "")}
-                  alt={post.metadata.title}
-                />
-              </AspectRatio>
-            </div>
-          )}
-        </Suspense>
-        <div className="flex flex-col">
-          <h1 className="title font-medium text-3xl tracking-tighter">
+      <div className="mx-auto my-12 w-full max-w-[800px] space-y-10 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <Button asChild className="px-0 text-muted-foreground" variant="link">
+            <Link href={`/${allParams.lang}/blog`}>Blog</Link>
+          </Button>
+          <h1 className="max-w-3xl text-balance text-3xl font-semibold tracking-tight md:text-5xl">
             {post.metadata.title}
           </h1>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+            <span>{post.metadata.author}</span>
+          </div>
         </div>
-        <div className="flex justify-between items-center text-sm">
-          <Suspense fallback={<p className="h-5" />}>
-            <div className="flex items-center space-x-2">
-              <time
-                dateTime={post.metadata.publishedAt}
-                className="text-sm text-neutral-500"
-              >
-                {formatDate(post.metadata.publishedAt)}
-              </time>
+        <div className="space-y-10">
+          <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Clock3Icon className="size-4" />
+                <span>{readTime} min read</span>
+              </div>
+              <CopyLinkButton url={postUrl} />
             </div>
-          </Suspense>
+            <time dateTime={post.metadata.publishedAt}>
+              {formatPostDate(post.metadata.publishedAt)}
+            </time>
+          </div>
+          <div className="[&_ol]:pl-6 [&_ul]:pl-6 [&_li]:pl-1 [&_hr]:hidden">
+            <Streamdown>{post.source}</Streamdown>
+          </div>
         </div>
-        <div className="flex items-center space-x-2">
-          <Author
-            twitterUsername={post.metadata.author}
-            name={post.metadata.author}
-            image={"/author.jpg"}
-          />
-        </div>
-        <Streamdown>{post.source}</Streamdown>
       </div>
       <CtaSection />
     </section>

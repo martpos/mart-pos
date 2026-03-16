@@ -1,19 +1,20 @@
 import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
 
-type Props = {
-  params: Promise<{ lang: string }>;
+export default async function LegalLayout({
+  children,
+  params,
+}: {
   children: React.ReactNode;
-};
-
-export default async function Layout({ children, params }: Props) {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
 
   return (
-    <main>
+    <>
       <Header />
-      {children}
+      <main>{children}</main>
       <Footer lang={lang} />
-    </main>
+    </>
   );
 }

@@ -1,0 +1,60 @@
+{
+  "labels": {
+    "title": "Frequently Asked Questions",
+    "description": "Here are the answers to the most common questions about Mart POS.",
+    "supportPrefix": "Can’t find what you’re looking for?",
+    "supportCta": "Talk to support",
+    "searchPlaceholder": "Search a question",
+    "categories": {
+      "all": "All Topics",
+      "getting-started": "Getting Started",
+      "features": "Features",
+      "billing": "Billing",
+      "support": "Support"
+    }
+  },
+  "items": [
+    {
+      "id": "faq-1",
+      "category": "getting-started",
+      "title": "What is Mart POS?",
+      "content": "Mart POS is a cloud point of sale system for stores that need faster sales, inventory control, and a clearer daily operation."
+    },
+    {
+      "id": "faq-2",
+      "category": "getting-started",
+      "title": "How fast can I start using it?",
+      "content": "You can create your account, configure your store, add products, and start selling in minutes."
+    },
+    {
+      "id": "faq-3",
+      "category": "features",
+      "title": "Can I manage inventory and cash registers in one place?",
+      "content": "Yes. Mart POS centralizes products, stock movements, cash sessions, and sales history in the same workflow."
+    },
+    {
+      "id": "faq-4",
+      "category": "features",
+      "title": "Can I use Mart POS with my team?",
+      "content": "Yes. You can create employees, assign roles, protect actions with PINs, and control what each person can access."
+    },
+    {
+      "id": "faq-5",
+      "category": "features",
+      "title": "Does it support invoices and receipts?",
+      "content": "Yes. You can generate sale receipts, export PDFs, and manage electronic invoicing flows from the platform."
+    },
+    {
+      "id": "faq-6",
+      "category": "billing",
+      "title": "Can I start with a free trial?",
+      "content": "Yes. You can try Mart POS before committing to a paid plan and then choose the option that fits your business."
+    },
+    {
+      "id": "faq-7",
+      "category": "support",
+      "title": "What if I need help?",
+      "content": "You can contact support if you need help with setup, billing, or day-to-day usage."
+    }
+  ]
+}

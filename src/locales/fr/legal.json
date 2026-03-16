@@ -1,0 +1,133 @@
+{
+  "ui": {
+    "updated": "Derniere mise a jour"
+  },
+  "documents": {
+    "terms": {
+      "title": "Conditions generales",
+      "description": "Ces conditions regissent l acces et l utilisation de Mart POS en tant que plateforme SaaS pour les ventes, l inventaire et les operations du magasin.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "acceptance",
+          "title": "Acceptation du service",
+          "paragraphs": [
+            "En creant un compte ou en utilisant Mart POS, vous acceptez ces conditions ainsi que les politiques associees publiees sur la plateforme.",
+            "Si vous utilisez Mart POS au nom d une entreprise, vous declarez etre autorise a accepter ces conditions pour cette entite."
+          ]
+        },
+        {
+          "id": "access",
+          "title": "Acces et comptes",
+          "paragraphs": [
+            "Vous etes responsable de la securite de vos identifiants, codes PIN, appareils autorises et acces des utilisateurs internes.",
+            "Mart POS peut suspendre temporairement l acces si une activite inhabituelle, des risques de securite ou un usage abusif du service sont detectes."
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Utilisation autorisee",
+          "paragraphs": [
+            "Vous pouvez utiliser Mart POS pour gerer les ventes, l inventaire, les caisses, les employes, les clients et les flux associes dans les limites de votre abonnement.",
+            "Il est interdit d utiliser le service pour des activites illegales, l extraction non autorisee de donnees, des attaques contre des systemes ou la revente du service sans autorisation expresse."
+          ]
+        },
+        {
+          "id": "billing",
+          "title": "Abonnements, paiements et renouvellements",
+          "paragraphs": [
+            "L acces aux fonctionnalites payantes depend de l abonnement souscrit, du cycle de facturation et du respect des obligations de paiement.",
+            "Les abonnements peuvent etre renouveles selon le plan choisi. En cas d echec de paiement, Mart POS peut limiter l acces aux fonctionnalites payantes jusqu a regularisation."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Donnees de l entreprise",
+          "paragraphs": [
+            "Vos donnees operationnelles restent les donnees de votre entreprise. Mart POS les traite pour fournir le service, maintenir la synchronisation, la fiabilite et l assistance.",
+            "Vous etes responsable de l exactitude et de l autorisation des donnees chargees, y compris les produits, les clients et les informations fiscales."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Disponibilite et changements",
+          "paragraphs": [
+            "Mart POS vise une haute disponibilite, mais ne peut garantir un service ininterrompu en raison de la maintenance, d incidents tiers ou d evenements hors de controle raisonnable.",
+            "Nous pouvons ameliorer, modifier ou supprimer des fonctionnalites lorsque cela est necessaire pour faire evoluer le produit, respecter les exigences legales ou renforcer la securite."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Responsabilite",
+          "paragraphs": [
+            "Mart POS est un outil pour les operations commerciales. Les decisions commerciales, administratives et de conformite restent sous la responsabilite de l entreprise utilisatrice.",
+            "Dans la mesure permise par la loi applicable, Mart POS n est pas responsable des dommages indirects, pertes de profits ou pertes decoulant d une mauvaise configuration, d un usage abusif ou d integrations tierces."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politique de confidentialite",
+      "description": "Cette politique explique comment Mart POS collecte, utilise, stocke et protege les informations des utilisateurs et des entreprises qui utilisent la plateforme.",
+      "updatedAt": "2026-03-15",
+      "sections": [
+        {
+          "id": "collected-information",
+          "title": "Informations que nous collectons",
+          "paragraphs": [
+            "Nous pouvons collecter des donnees de compte, des informations sur l entreprise, des details d utilisateurs internes, des donnees operationnelles comme les ventes et l inventaire, ainsi que des journaux techniques necessaires pour fournir le service.",
+            "Nous collectons egalement des informations d utilisation, d appareil, de navigateur et d evenements de securite afin de prevenir la fraude, enqueter sur les incidents et ameliorer la fiabilite de la plateforme."
+          ]
+        },
+        {
+          "id": "use-of-information",
+          "title": "Comment nous utilisons les informations",
+          "paragraphs": [
+            "Nous utilisons les informations pour creer et gerer les comptes, traiter les operations, synchroniser les donnees entre appareils, activer les fonctionnalites du produit et fournir une assistance.",
+            "Nous les utilisons aussi pour l analyse interne, la prevention des abus, les communications operationnelles et l amelioration du service dans le cadre de finalites legitimes liees a Mart POS."
+          ]
+        },
+        {
+          "id": "sharing",
+          "title": "Partage des donnees",
+          "paragraphs": [
+            "Nous pouvons partager des informations avec des fournisseurs qui soutiennent le fonctionnement de Mart POS, comme l hebergement, l authentification, l analyse, l assistance ou le traitement des paiements.",
+            "Nous ne vendons pas de donnees personnelles. Nous partageons des informations uniquement lorsque cela est necessaire pour exploiter le service, respecter des obligations legales ou proteger les droits et la securite."
+          ]
+        },
+        {
+          "id": "security-retention",
+          "title": "Securite et conservation",
+          "paragraphs": [
+            "Nous appliquons des mesures techniques et organisationnelles raisonnables pour proteger les informations contre l acces non autorise, la perte, l alteration ou la divulgation indebue.",
+            "Nous conservons les informations aussi longtemps que necessaire pour fournir le service, respecter les obligations legales, resoudre les litiges et maintenir la continuite operationnelle."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Vos droits",
+          "paragraphs": [
+            "Selon la loi applicable, vous pouvez demander l acces, la correction, la mise a jour ou la suppression de certaines donnees personnelles, ainsi que l exercice d autres droits a la vie privee.",
+            "Si vous souhaitez exercer ces droits, vous pouvez nous contacter via les canaux officiels d assistance et nous examinerons la demande selon le cadre juridique applicable."
+          ]
+        },
+        {
+          "id": "cookies-session",
+          "title": "Cookies et session",
+          "paragraphs": [
+            "Mart POS peut utiliser des cookies et des technologies similaires pour maintenir les sessions actives, memoriser les preferences, mesurer les performances et proteger l acces au compte.",
+            "Certains cookies sont essentiels au fonctionnement du produit et d autres nous aident a comprendre l utilisation de la plateforme afin d ameliorer l experience."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Modifications de cette politique",
+          "paragraphs": [
+            "Nous pouvons mettre a jour cette politique lorsque les fonctionnalites du produit, les exigences legales ou les pratiques de traitement des donnees evoluent.",
+            "Lorsque les modifications sont importantes, nous publierons la version mise a jour sur la plateforme avec sa date d entree en vigueur."
+          ]
+        }
+      ]
+    }
+  }
+}

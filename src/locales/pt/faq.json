@@ -1,0 +1,60 @@
+{
+  "labels": {
+    "title": "Perguntas frequentes",
+    "description": "Aqui voce encontra respostas rapidas para as perguntas mais comuns sobre o Mart POS.",
+    "supportPrefix": "Nao encontrou o que procura?",
+    "supportCta": "Fale com o suporte",
+    "searchPlaceholder": "Buscar uma pergunta",
+    "categories": {
+      "all": "Todos os temas",
+      "getting-started": "Primeiros passos",
+      "features": "Recursos",
+      "billing": "Planos",
+      "support": "Suporte"
+    }
+  },
+  "items": [
+    {
+      "id": "faq-1",
+      "category": "getting-started",
+      "title": "O que e Mart POS?",
+      "content": "Mart POS e um sistema de ponto de venda na nuvem para negocios que precisam vender mais rapido, controlar estoque e operar com mais clareza."
+    },
+    {
+      "id": "faq-2",
+      "category": "getting-started",
+      "title": "Quao rapido posso comecar a usar?",
+      "content": "Voce pode criar sua conta, configurar sua loja, adicionar produtos e comecar a vender em minutos."
+    },
+    {
+      "id": "faq-3",
+      "category": "features",
+      "title": "Posso gerenciar estoque e caixas em um so lugar?",
+      "content": "Sim. O Mart POS centraliza produtos, movimentacoes de estoque, sessoes de caixa e historico de vendas no mesmo fluxo."
+    },
+    {
+      "id": "faq-4",
+      "category": "features",
+      "title": "Posso usar o Mart POS com minha equipe?",
+      "content": "Sim. Voce pode criar funcionarios, atribuir funcoes, proteger acoes com PIN e controlar o que cada pessoa pode acessar."
+    },
+    {
+      "id": "faq-5",
+      "category": "features",
+      "title": "Ele inclui recibos e faturamento?",
+      "content": "Sim. Voce pode gerar comprovantes de venda, exportar PDFs e gerenciar fluxos de faturamento eletronico pela plataforma."
+    },
+    {
+      "id": "faq-6",
+      "category": "billing",
+      "title": "Posso comecar com um teste gratuito?",
+      "content": "Sim. Voce pode testar o Mart POS antes de contratar um plano pago e depois escolher a opcao mais adequada para o seu negocio."
+    },
+    {
+      "id": "faq-7",
+      "category": "support",
+      "title": "E se eu precisar de ajuda?",
+      "content": "Voce pode entrar em contato com o suporte se precisar de ajuda com configuracao, cobranca ou uso diario do sistema."
+    }
+  ]
+}

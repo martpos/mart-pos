@@ -1,0 +1,11 @@
+{
+  "listing": {
+    "title": "Blog",
+    "description": "Notes produit, mises a jour et idees concretes autour des ventes, du stock et des operations quotidiennes avec Mart POS.",
+    "empty": "Aucun article n a encore ete publie."
+  },
+  "meta": {
+    "by": "Par",
+    "readTime": "{{count}} min de lecture"
+  }
+}

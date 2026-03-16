@@ -1,32 +1,39 @@
 "use client";
 
+import { clearPosEmployeeSessionAction } from "@/actions/employees";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { FloatingPaths } from "@/components/floating-paths";
 import { Icons } from "@/components/icons";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
+import i18nConfig from "@/i18n-config";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { IconUser, IconX } from "@tabler/icons-react";
+import {
+  IconEye,
+  IconEyeOff,
+  IconLock,
+  IconUser,
+  IconX,
+} from "@tabler/icons-react";
+import { useCurrentLocale } from "next-i18n-router/client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AtSignIcon, ChevronLeftIcon } from "lucide-react";
 import { Suspense, useActionState, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { login, LoginState } from "./actions";
-import { useCurrentLocale } from "next-i18n-router/client";
-import i18nConfig from "@/i18n-config";
 
 function maskEmail(email?: string | null) {
   if (!email) return "";
@@ -55,6 +62,7 @@ function LoginInner() {
   const [user, setUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [isBannerVisible, setIsBannerVisible] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const { setRegisterId, setStoreId } = useCheckoutStore();
   const router = useRouter();
   const { trackDeviceLog } = useDeviceLogStore();
@@ -129,19 +137,18 @@ function LoginInner() {
   }
 
   return (
-    <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-      {/* Logged-in banner */}
+    <main className="relative w-full overflow-hidden bg-background lg:grid lg:min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
       {user && isBannerVisible && (
-        <div className="bg-muted absolute flex items-center justify-center top-0 w-full border-b border-border px-4 py-3 text-foreground animate-in fade-in slide-in-from-top duration-300">
-          <div className="flex gap-10 md:items-center">
-            <div className="flex gap-3 items-center">
+        <div className="absolute inset-x-0 top-0 z-30 flex justify-center border-b border-border/70 bg-background/90 px-4 py-3 text-foreground backdrop-blur">
+          <div className="flex w-full max-w-5xl gap-4 md:items-center md:justify-between">
+            <div className="flex items-center gap-3">
               <div
                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15"
                 aria-hidden="true"
               >
-                <IconUser className="opacity-80 text-primary" size={16} />
+                <IconUser className="text-primary opacity-80" size={16} />
               </div>
-              <div className="flex grow flex-col justify-between gap-10 md:flex-row md:items-center">
+              <div className="flex grow flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="space-y-0.5">
                   <p className="text-sm font-medium">
                     {t("banner.logged_in_as", { email: maskEmail(user.email) })}
@@ -152,12 +159,7 @@ function LoginInner() {
                 </div>
 
                 <div className="flex gap-2 max-md:flex-wrap">
-                  <Button
-                    size="sm"
-                    className="text-sm"
-                    variant="outline"
-                    asChild
-                  >
+                  <Button size="sm" className="text-sm" variant="outline" asChild>
                     <Link href={"/store"}>{t("banner.go_to_pos")}</Link>
                   </Button>
                   <Button
@@ -186,7 +188,7 @@ function LoginInner() {
 
             <Button
               variant="ghost"
-              className="group -my-1.5 -me-2 size-8 shrink-0 p-0 hover:bg-transparent"
+              className="group size-8 shrink-0 p-0 hover:bg-transparent"
               onClick={() => setIsBannerVisible(false)}
               aria-label={t("banner.close_banner")}
             >
@@ -200,119 +202,144 @@ function LoginInner() {
         </div>
       )}
 
-      {/* Login Card */}
-      <div className="flex w-full max-w-sm flex-col gap-6 mt-16">
-        <Link
-          href="/"
-          className="flex items-center self-center gap-2 font-medium"
-        >
-          <Icons.logo className="w-auto h-8.75" />
-          <Icons.logotipo className="w-auto h-5" />
-        </Link>
-
-        <div className="flex flex-col gap-6">
-          <Card className="shadow-none transition-all duration-200">
-            <CardHeader className="text-center">
-              <CardTitle className="text-xl">{t("card.title")}</CardTitle>
-              <CardDescription>{t("card.description")}</CardDescription>
-            </CardHeader>
-
-            <CardContent>
-              <form
-                action={(fd) => {
-                  setHasSubmitted(true);
-                  clearClientPOSData();
-                  formAction(fd);
-                }}
-              >
-                <div className="grid gap-6">
-                  {/* Email */}
-                  <div className="grid gap-3">
-                    <Label htmlFor="email">{t("form.email_label")}</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder={t("form.email_placeholder") || ""}
-                      disabled={isPending}
-                    />
-                  </div>
-
-                  {/* Password */}
-                  <div className="grid gap-3">
-                    <div className="flex items-center">
-                      <Label htmlFor="password">
-                        {t("form.password_label")}
-                      </Label>
-                      <Link
-                        href="/password_reset"
-                        className="ml-auto text-sm underline-offset-4 hover:underline"
-                      >
-                        {t("form.forgot_password")}
-                      </Link>
-                    </div>
-
-                    <Input
-                      name="password"
-                      id="password"
-                      type="password"
-                      placeholder={t("form.password_placeholder") || ""}
-                      disabled={isPending}
-                    />
-                  </div>
-
-                  {/* Login Button */}
-                  <Button
-                    type="submit"
-                    className="w-full flex items-center justify-center gap-2"
-                    disabled={isPending}
-                  >
-                    {isPending ? (
-                      <>
-                        <Icons.spinner className="h-4 w-4 animate-spin" />
-                        {t("form.button_loading")}
-                      </>
-                    ) : (
-                      t("form.button_login")
-                    )}
-                  </Button>
-
-                  {/* Signup link */}
-                  <div className="text-center text-sm">
-                    {t("form.no_account")}{" "}
-                    <Link
-                      href="/signup"
-                      className="underline underline-offset-4 hover:text-primary"
-                    >
-                      {t("form.sign_up")}
-                    </Link>
-                  </div>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Legal */}
-          <div className="text-muted-foreground text-center text-xs text-balance">
-            {t("legal.tos_prefix")}{" "}
-            <Link
-              href="/legal/terms"
-              className="underline underline-offset-4 hover:text-primary"
-            >
-              {t("legal.terms")}
-            </Link>{" "}
-            {t("legal.and")}{" "}
-            <Link
-              href="/legal/privacy"
-              className="underline underline-offset-4 hover:text-primary"
-            >
-              {t("legal.privacy")}
-            </Link>
-            .
-          </div>
+      <section className="relative hidden h-full select-none flex-col border-r bg-secondary p-10 dark:bg-secondary/20 lg:flex">
+        <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-background" />
+        <div className="absolute inset-0">
+          <FloatingPaths position={1} />
+          <FloatingPaths position={-1} />
         </div>
-      </div>
-    </div>
+        <Logo className="z-10 mr-auto h-4.5" />
+        <div className="z-10 mt-auto">
+          <blockquote className="space-y-2">
+            <p className="text-xl">&ldquo;{t("hero.quote")}&rdquo;</p>
+            <footer className="font-mono font-semibold text-sm">
+              ~ {t("hero.author")}
+            </footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <section className="relative flex min-h-screen flex-col justify-center px-8">
+        <div
+          aria-hidden
+          className="absolute inset-0 isolate -z-10 opacity-60 contain-strict"
+        >
+          <div className="absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,--theme(--color-foreground/.06)_0,hsla(0,0%,55%,.02)_50%,--theme(--color-foreground/.01)_80%)]" />
+          <div className="absolute top-0 right-0 h-320 w-60 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] [translate:5%_-50%]" />
+          <div className="absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)]" />
+        </div>
+
+        <Button
+          asChild
+          variant="ghost"
+          className="absolute top-7 left-5"
+        >
+          <Link href="/">
+            <ChevronLeftIcon data-icon="inline-start" />
+            {t("form.back_home")}
+          </Link>
+        </Button>
+
+        <div className="mx-auto space-y-4 sm:w-sm">
+          <Logo className="h-4.5 lg:hidden" />
+          <div className="flex flex-col space-y-1">
+            <h1 className="font-bold text-2xl tracking-wide">
+              {t("card.title")}
+            </h1>
+            <p className="text-base text-muted-foreground">
+              {t("card.description")}
+            </p>
+          </div>
+
+          <form
+            className="space-y-4"
+            action={(fd) => {
+              setHasSubmitted(true);
+              clearClientPOSData();
+              formAction(fd);
+            }}
+          >
+            <Label htmlFor="email">{t("form.email_label")}</Label>
+            <InputGroup>
+              <InputGroupInput
+                id="email"
+                name="email"
+                placeholder={t("form.email_placeholder") || ""}
+                type="email"
+                maxLength={50}
+                autoComplete="email"
+                disabled={isPending}
+              />
+              <InputGroupAddon align="inline-start">
+                <AtSignIcon />
+              </InputGroupAddon>
+            </InputGroup>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">{t("form.password_label")}</Label>
+                <Link
+                  href="/password_reset"
+                  className="ml-auto text-sm underline-offset-4 hover:underline"
+                >
+                  {t("form.forgot_password")}
+                </Link>
+              </div>
+              <div className="relative">
+                <IconLock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  name="password"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder={t("form.password_placeholder") || ""}
+                  maxLength={50}
+                  autoComplete="current-password"
+                  disabled={isPending}
+                  className="pl-9 pr-10"
+                />
+                <button
+                  type="button"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground transition hover:text-foreground disabled:cursor-not-allowed"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
+                  disabled={isPending}
+                >
+                  {showPassword ? (
+                    <IconEyeOff className="size-4" />
+                  ) : (
+                    <IconEye className="size-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <Button
+              className="w-full cursor-pointer"
+              type="submit"
+              disabled={isPending}
+            >
+              {isPending ? (
+                <>
+                  <Icons.spinner className="h-4 w-4 animate-spin" />
+                  {t("form.button_loading")}
+                </>
+              ) : (
+                t("form.button_login")
+              )}
+            </Button>
+          </form>
+          <p className="text-center text-sm">
+            {t("form.no_account")}{" "}
+            <Link
+              href="/signup"
+              className="underline underline-offset-4 hover:text-primary"
+            >
+              {t("form.sign_up")}
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -320,23 +347,24 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="relative w-full flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-sm flex-col gap-6 mt-16">
-            <Link
-              href="/"
-              className="flex items-center self-center gap-2 font-medium"
-            >
-              <Icons.logo className="w-auto h-8.75" />
-              <Icons.logotipo className="w-auto h-5" />
-            </Link>
-            <Card className="shadow-none transition-all duration-200">
-              <CardHeader className="text-center">
-                <CardTitle className="text-xl">Iniciar sesión</CardTitle>
-                <CardDescription>Validando acceso…</CardDescription>
-              </CardHeader>
-            </Card>
+        <main className="flex min-h-screen w-full items-center justify-center bg-background px-6">
+          <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-background/85 p-7 shadow-[0_24px_90px_-55px_rgba(15,23,42,0.85)] backdrop-blur">
+            <div className="space-y-6">
+              <Logo className="h-5 [&_img:first-child]:h-10 [&_img:last-child]:h-6" />
+              <div className="space-y-3">
+                <div className="h-3 w-24 rounded-full bg-muted" />
+                <div className="h-9 w-52 rounded-full bg-muted" />
+                <div className="h-4 w-full rounded-full bg-muted" />
+                <div className="h-4 w-4/5 rounded-full bg-muted" />
+              </div>
+              <div className="space-y-3">
+                <div className="h-11 w-full rounded-xl bg-muted" />
+                <div className="h-11 w-full rounded-xl bg-muted" />
+                <div className="h-11 w-full rounded-xl bg-muted" />
+              </div>
+            </div>
           </div>
-        </div>
+        </main>
       }
     >
       <LoginInner />

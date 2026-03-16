@@ -28,13 +28,14 @@ const schema = zod.object({
   email: z
     .string()
     .min(1, "Email is required.")
+    .max(50, "Email is too long.")
     .email("Please enter valid email."),
   password: z
     .string({
       message: "Password is required",
     })
     .min(6, "Password is too short, Please enter password.")
-    .max(80),
+    .max(50, "Password is too long."),
 });
 
 export async function login(

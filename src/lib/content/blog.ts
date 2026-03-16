@@ -13,6 +13,7 @@ export type Post = {
   publishedAt: string;
   summary: string;
   author: string;
+  category: string;
   slug: string;
   image?: string;
 };

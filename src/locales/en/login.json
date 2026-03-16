@@ -9,12 +9,25 @@
     "close_banner": "Close banner"
   },
   "card": {
-    "title": "Welcome back",
-    "description": "Enter your email and password to sign in"
+    "kicker": "Secure access",
+    "title": "Sign In or Join Now!",
+    "description": "Access your POS to manage sales, cash register, and inventory."
+  },
+  "hero": {
+    "badge": "Mart POS",
+    "eyebrow": "Access for your operation",
+    "title": "A sign-in built to get you back to the point of sale without friction.",
+    "description": "Use your credentials to resume operations, inventory, and register flows through the same secure Supabase login.",
+    "quote": "Since we started using this POS, checkout is faster, cash control is clearer, and inventory stays up to date.",
+    "author": "Paula Viloria"
   },
   "form": {
+    "back_home": "Home",
+    "divider": "OR",
+    "credentials_title": "Sign in with your account",
+    "credentials_hint": "Enter your email address and password to sign in.",
     "email_label": "Email",
-    "email_placeholder": "m@example.com",
+    "email_placeholder": "your.email@example.com",
     "password_label": "Password",
     "password_placeholder": "********",
     "forgot_password": "Forgot your password?",
@@ -22,6 +35,11 @@
     "button_loading": "Logging in...",
     "no_account": "Don't have an account?",
     "sign_up": "Sign up"
+  },
+  "social": {
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "github": "Continue with GitHub"
   },
   "legal": {
     "tos_prefix": "By clicking continue, you agree to our",

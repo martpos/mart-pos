@@ -650,9 +650,9 @@ function HeroTitles() {
   return (
     <div className="flex w-full max-w-204.5 justify-center items-center flex-col space-y-2 overflow-hidden">
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
+        initial={{ opacity: 0, scale: 0.88, y: 6 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ delay: 0.62, duration: 0.22, ease: "easeOut" }}
       >
         <Button
           variant="outline"
@@ -675,7 +675,7 @@ function HeroTitles() {
         className="text-4xl text-center font-semibold leading-tight text-foreground  sm:text-5xl md:text-6xl"
         initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
-        transition={{ duration: 1, staggerChildren: 0.2 }}
+        transition={{ delay: 0.05, duration: 0.32 }}
       >
         <span className="block text-balance max-w-3xl">Sistema POS</span>
         <span className="block text-balance max-w-3xl">
@@ -686,7 +686,7 @@ function HeroTitles() {
         className="max-w-2xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.8 }}
+        transition={{ delay: 0.16, duration: 0.24 }}
       >
         Ventas, inventario y equipo en un solo lugar.
       </motion.p>
@@ -695,7 +695,8 @@ function HeroTitles() {
 }
 
 function HeroCTA() {
-  const toastT = useTranslation("landing", { keyPrefix: "hero" }).t;
+  const { i18n, t: toastT } = useTranslation("landing", { keyPrefix: "hero" });
+  const lang = i18n.language;
 
   return (
     <div className="flex w-full justify-center items-center flex-col ">
@@ -703,17 +704,17 @@ function HeroCTA() {
         className="flex w-full sm:flex-row sm:space-x-4 sm:space-y-0"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 0.8 }}
+        transition={{ delay: 0.24, duration: 0.24 }}
       >
         <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full flex gap-4 justify-center items-center">
             <Button className="rounded-lg" asChild>
-              <Link href="/signup?plan=trial">
+              <Link href={`/${lang}/signup`}>
                 {toastT("buttons.startTrial")}
               </Link>
             </Button>
             <Button className="rounded-lg" variant={"outline"}>
-              <Link href="/login">{toastT("buttons.login")}</Link>
+              <Link href={`/${lang}/login`}>{toastT("buttons.login")}</Link>
             </Button>
           </div>
         </div>
@@ -1068,30 +1069,30 @@ function SellSession({
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.08,
-        delayChildren: 0.05,
+        staggerChildren: 0.02,
+        delayChildren: 0,
       },
     },
     exit: {
       opacity: 0,
       transition: {
-        staggerChildren: 0.05,
+        staggerChildren: 0.02,
         staggerDirection: -1,
       },
     },
   };
 
   const sellItemVariants = {
-    hidden: { opacity: 0, y: 10 },
+    hidden: { opacity: 0, y: 4 },
     show: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.22, ease: "easeOut" },
+      transition: { duration: 0.14, ease: "easeOut" },
     },
     exit: {
       opacity: 0,
-      y: -8,
-      transition: { duration: 0.16, ease: "easeInOut" },
+      y: -4,
+      transition: { duration: 0.12, ease: "easeInOut" },
     },
   };
 
@@ -2073,11 +2074,16 @@ function HeroInteractiveDemo() {
     <motion.div
       ref={demoInViewRef}
       className="select-none relative flex items-center flex-col w-full"
-      initial={{ opacity: 0, y: 50 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.1, duration: 0.8 }}
+      transition={{ delay: 0.34, duration: 0.24, ease: "easeOut" }}
     >
-      <div className="pointer-events-auto w-full flex justify-center items-center mb-4 border-y sm:px-0">
+      <motion.div
+        className="pointer-events-auto w-full flex justify-center items-center mb-4 border-y sm:px-0"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.38, duration: 0.2, ease: "easeOut" }}
+      >
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as DemoTab)}
@@ -2184,10 +2190,13 @@ function HeroInteractiveDemo() {
             </TabsList>
           </div>
         </Tabs>
-      </div>
-      <div
+      </motion.div>
+      <motion.div
         ref={scaleHostRef}
         className="relative p-5! w-full"
+        initial={{ opacity: 0, y: 14, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.46, duration: 0.24, ease: "easeOut" }}
         style={{ height: `${DEMO_BASE_HEIGHT * demoScale}px` }}
       >
         <div
@@ -2243,7 +2252,7 @@ function HeroInteractiveDemo() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[40] h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
     </motion.div>
   );
