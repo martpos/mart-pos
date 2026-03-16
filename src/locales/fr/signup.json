@@ -1,19 +1,35 @@
 {
   "header": {
-    "title": "Créer un nouveau compte",
+    "title": "Créez votre compte pour commencer.",
     "subtitle": "Saisissez votre e-mail pour créer votre compte"
   },
   "form": {
     "email_label": "E-mail",
-    "email_placeholder": "m@exemple.com",
+    "email_placeholder": "Saisissez votre adresse e-mail",
     "password_label": "Mot de passe",
     "password_placeholder": "********",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
     "button_creating": "Création...",
     "button_create": "Créer un compte"
   },
   "footer": {
     "have_account": "Vous avez déjà un compte ?",
     "login": "Se connecter"
+  },
+  "legal": {
+    "prefix": "En continuant, vous acceptez nos",
+    "terms": "conditions générales",
+    "and": "et la",
+    "privacy": "politique de confidentialité"
+  },
+  "showcase": {
+    "title": "Prêt à rejoindre Mart POS ?",
+    "description": "Rejoignez les équipes qui gèrent ventes, stock et caisse depuis une seule interface prête pour la production.",
+    "brand": "Mart POS",
+    "quote": "est la raison pour laquelle notre opération quotidienne est plus rapide, plus claire et plus fiable.",
+    "author": "Mendoza Bohorques",
+    "role": "Responsable du magasin"
   },
   "sidebar": {
     "your_name": "Votre nom",

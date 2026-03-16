@@ -1,27 +1,32 @@
 "use client";
 
+import { clearPosEmployeeSessionAction } from "@/actions/employees";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
 import { Icons } from "@/components/icons";
-import { BorderBeam } from "@/components/ui/border-beam";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { CometCard } from "@/components/ui/comet-card";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RainbowButton } from "@/components/ui/rainbow-button";
-import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
-import { IconUserFilled } from "@tabler/icons-react";
-import Link from "next/link";
-import { useRouter, useSearchParams, useParams } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
-import { toast } from "sonner";
-import { signup, SingUpState } from "./actions";
-import { useTranslation } from "react-i18next";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useOnboardingStep } from "@/hooks/use-onboarding-step";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+import { IconEye, IconEyeOff, IconLock } from "@tabler/icons-react";
+import { AtSignIcon } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { signup, SingUpState } from "./actions";
 
 const initialState: SingUpState = {
   data: { user: null, session: null },
@@ -38,6 +43,7 @@ export default function SignUpPage() {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigation = useRouter();
   const supabase = createClient();
@@ -73,6 +79,7 @@ export default function SignUpPage() {
     if (!hasSubmitted || isPending) return;
 
     const run = async () => {
+      setHasSubmitted(false);
       await clearClientPOSData();
       await supabase.auth.signOut();
       setUser(null);
@@ -126,200 +133,207 @@ export default function SignUpPage() {
     return null;
   }
 
-  function maskEmail(email?: string | null) {
-    if (!email) return "";
-    const [name, domain] = email.split("@");
-    if (!domain) return email;
-    const maskedName =
-      name.length > 2 ? name.slice(0, 2) + "*".repeat(name.length - 6) : name;
-    const maskedDomain =
-      domain.length > 5
-        ? domain.slice(0, 2) + "..." + domain.slice(-3)
-        : domain;
-    return `${maskedName}@${maskedDomain}`;
-  }
-
   return (
-    <div className="grid min-h-svh w-full lg:grid-cols-2">
-      {/* LEFT SIDE FORM */}
-      <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex justify-center gap-2 md:justify-start">
-          <Link href="/" className="flex items-center gap-2 font-medium">
-            <Icons.logo className="w-auto h-8.75" />
-            <Icons.logotipo className="w-auto h-5" />
+    <div className="relative grid min-h-screen w-full md:grid-cols-2 lg:grid-cols-[1fr_0.55fr]">
+      <div className="h-full place-content-center p-8">
+        <div className="mx-auto flex h-full flex-col items-center justify-center gap-6 sm:w-xs">
+          <Link
+            href="/"
+            className="z-10 block w-max rounded-md p-2 transition hover:bg-muted"
+          >
+            <Logo className="h-4.5" />
           </Link>
-        </div>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-8">
-          <div className="w-full max-w-xs">
-            <form
-              action={(fd) => {
-                setHasSubmitted(true);
-                if (plan) fd.set("plan", plan);
-                fd.set("lang", lang);
-                void clearClientPOSData();
-                formAction(fd);
-              }}
-              className={cn("flex flex-col gap-6")}
-            >
-              {/* HEADER */}
-              <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-semibold">{t("header.title")}</h1>
-                <p className="text-muted-foreground text-sm text-balance">
-                  {t("header.subtitle")}
-                </p>
-              </div>
+          <h1 className="text-center font-semibold text-xl">
+            {t("header.title")}
+          </h1>
 
-              {/* FORM FIELDS */}
-              <div className="grid gap-6">
-                {/* Email */}
-                <div className="grid gap-3">
-                  <Label htmlFor="email">{t("form.email_label")}</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    placeholder={t("form.email_placeholder") || ""}
-                    disabled={isPending}
-                  />
-                </div>
+          <form
+            action={(fd) => {
+              setHasSubmitted(true);
+              if (plan) fd.set("plan", plan);
+              fd.set("lang", lang);
+              void clearClientPOSData();
+              formAction(fd);
+            }}
+            className="w-full space-y-3"
+          >
+            <div className="space-y-2">
+              <Label htmlFor="email">{t("form.email_label")}</Label>
+              <InputGroup>
+                <InputGroupInput
+                  id="email"
+                  type="email"
+                  name="email"
+                  placeholder={t("form.email_placeholder") || ""}
+                  disabled={isPending}
+                  autoComplete="email"
+                />
+                <InputGroupAddon align="inline-start">
+                  <AtSignIcon />
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
 
-                {/* Password */}
-                <div className="grid gap-3">
-                  <Label htmlFor="password">{t("form.password_label")}</Label>
-                  <Input
-                    name="password"
-                    id="password"
-                    type="password"
-                    placeholder={t("form.password_placeholder") || ""}
-                    minLength={6}
-                    required
-                    disabled={isPending}
-                  />
-                </div>
-
-                {/* BUTTONS */}
-                {plan === "trial" ? (
-                  <RainbowButton disabled={isPending}>
-                    {isPending ? (
-                      <>
-                        <Icons.spinner className="h-4 w-4 animate-spin" />
-                        {t("form.button_creating")}
-                      </>
-                    ) : (
-                      t("form.button_create")
-                    )}
-                  </RainbowButton>
-                ) : (
-                  <Button
-                    type="submit"
-                    className="w-full flex items-center justify-center gap-2"
-                    disabled={isPending}
-                  >
-                    {isPending ? (
-                      <>
-                        <Icons.spinner className="h-4 w-4 animate-spin" />
-                        {t("form.button_creating")}
-                      </>
-                    ) : (
-                      t("form.button_create")
-                    )}
-                  </Button>
-                )}
-              </div>
-
-              {/* FOOTER */}
-              <div className="text-center text-sm">
-                {t("footer.have_account")}{" "}
-                <Link
-                  href="/login"
-                  className="underline underline-offset-4 hover:text-primary"
+            <div className="space-y-2">
+              <Label htmlFor="password">{t("form.password_label")}</Label>
+              <div className="relative">
+                <IconLock className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  name="password"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder={t("form.password_placeholder") || ""}
+                  minLength={6}
+                  required
+                  disabled={isPending}
+                  autoComplete="new-password"
+                  className="pl-9 pr-10"
+                />
+                <button
+                  type="button"
+                  className="absolute top-1/2 right-3 z-10 -translate-y-1/2 cursor-pointer text-muted-foreground transition hover:text-foreground disabled:cursor-not-allowed"
+                  onClick={() => setShowPassword((current) => !current)}
+                  disabled={isPending}
+                  aria-label={
+                    showPassword
+                      ? t("form.hide_password")
+                      : t("form.show_password")
+                  }
                 >
-                  {t("footer.login")}
-                </Link>
+                  {showPassword ? (
+                    <IconEyeOff className="size-4" />
+                  ) : (
+                    <IconEye className="size-4" />
+                  )}
+                </button>
               </div>
-            </form>
+            </div>
+
+            {plan === "trial" ? (
+              <RainbowButton disabled={isPending} className="w-full">
+                {isPending ? (
+                  <>
+                    <Icons.spinner className="h-4 w-4 animate-spin" />
+                    {t("form.button_creating")}
+                  </>
+                ) : (
+                  t("form.button_create")
+                )}
+              </RainbowButton>
+            ) : (
+              <Button
+                type="submit"
+                className="w-full cursor-pointer"
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Icons.spinner className="h-4 w-4 animate-spin" />
+                    {t("form.button_creating")}
+                  </>
+                ) : (
+                  t("form.button_create")
+                )}
+              </Button>
+            )}
+          </form>
+
+          <p className="w-full text-center text-muted-foreground text-xs">
+            {t("legal.prefix")}{" "}
+            <Link
+              href="/legal/terms"
+              className="underline underline-offset-4 hover:text-primary"
+            >
+              {t("legal.terms")}
+            </Link>{" "}
+            {t("legal.and")}{" "}
+            <Link
+              href="/legal/privacy"
+              className="underline underline-offset-4 hover:text-primary"
+            >
+              {t("legal.privacy")}
+            </Link>
+            .
+          </p>
+
+          <div className="text-center text-sm">
+            {t("footer.have_account")}{" "}
+            <Link
+              href="/login"
+              className="underline underline-offset-4 hover:text-primary"
+            >
+              {t("footer.login")}
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* RIGHT SIDE CARD */}
-      <div className="bg-neutral-200 dark:bg-neutral-900 flex items-center w-full justify-center relative max-lg:hidden">
-        <CometCard className="w-fit relative shadow-none">
-          <div
-            className="my-10 flex w-80 flex-col items-stretch rounded-2xl dark:bg-neutral-950 bg-neutral-100 p-4"
-            style={{ transformStyle: "preserve-3d" }}
-          >
-            <div className="mx-2 flex-1">
-              <div className="relative mt-2 aspect-3/4 w-full flex items-center justify-center">
-                <IconUserFilled className="fill-neutral-500 dark:fill-neutral-700 w-40 h-40" />
-              </div>
+      <div className="hidden size-full flex-col overflow-hidden border-l md:flex">
+        <div className="px-10 pt-16 text-center">
+          <h2 className="text-balance font-bold text-2xl">
+            {t("showcase.title")}
+          </h2>
+          <p className="mt-4 text-pretty text-muted-foreground">
+            {t("showcase.description")}
+          </p>
+        </div>
+
+        <div className="relative size-full overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-background via-background/75 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-background via-background/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-background via-background/70 to-transparent" />
+
+          <div className="absolute -inset-x-[50%] grid grid-cols-3 gap-4 overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]">
+            <div className="space-y-4 pt-8">
+              <SkeletonTile className="h-44 bg-foreground/4" />
+              <SkeletonTile className="h-52 bg-foreground/2" />
+              <SkeletonTile className="h-44 bg-foreground/4" />
+              <SkeletonTile className="h-52 bg-foreground/2" />
             </div>
 
-            <div className="mt-2 flex shrink-0 items-center justify-between p-4 font-mono text-primary">
-              <div className="text-xs">
-                {user ? maskEmail(user.email) : t("sidebar.your_name")}
-              </div>
-              <div className="text-xs text-primary opacity-50">
-                {user ? t("sidebar.you") : t("sidebar.visitor")}
-              </div>
+            <div className="space-y-4 pt-16">
+              <SkeletonTile className="h-30 bg-foreground/4" />
+              <figure className="relative overflow-hidden rounded-xl border border-border/70 bg-background px-6 py-8 dark:border-white/15 dark:ring-1 dark:ring-white/8">
+                <div className="pointer-events-none absolute top-0 left-0 hidden h-36 w-36 -translate-x-8 -translate-y-8 rounded-full blur-3xl dark:block dark:bg-[radial-gradient(circle,rgba(255,255,255,0.3),rgba(255,255,255,0.1)_40%,transparent_76%)]" />
+                <div className="pointer-events-none absolute inset-0 hidden rounded-[inherit] dark:block dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.08),transparent_22%,transparent_72%,rgba(255,255,255,0.04))]" />
+                <blockquote className="text-xl leading-tight">
+                  &quot;
+                  <span className="font-medium">
+                    {t("showcase.brand")}
+                  </span>{" "}
+                  {t("showcase.quote")}&quot;
+                </blockquote>
+                <figcaption className="mt-6">
+                  <div className="space-y-0.5">
+                    <cite className="font-medium text-foreground text-sm not-italic">
+                      {t("showcase.author")}
+                    </cite>
+                    <div className="text-muted-foreground text-xs">
+                      {t("showcase.role")}
+                    </div>
+                  </div>
+                </figcaption>
+              </figure>
+              <SkeletonTile className="h-44 bg-foreground/4" />
+              <SkeletonTile className="h-60 bg-foreground/4" />
+              <SkeletonTile className="h-36 bg-foreground/4" />
+            </div>
+
+            <div className="space-y-4 pt-10">
+              <SkeletonTile className="h-52 bg-foreground/4" />
+              <SkeletonTile className="h-44 bg-foreground/2" />
+              <SkeletonTile className="h-60 bg-foreground/4" />
+              <SkeletonTile className="h-44 bg-foreground/2" />
             </div>
           </div>
-
-          {/* Rainbow animation only for trial */}
-          {plan === "trial" && (
-            <>
-              <BorderBeam
-                duration={6}
-                size={400}
-                className="from-transparent via-red-500/50 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={1}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-orange-500/20 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={2}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-yellow-400/20 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={3}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-green-500/20 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={4}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-cyan-400/20 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={5}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-blue-500/20 to-transparent"
-              />
-              <BorderBeam
-                duration={6}
-                delay={6}
-                size={400}
-                borderWidth={2}
-                className="from-transparent via-violet-500/20 to-transparent"
-              />
-            </>
-          )}
-        </CometCard>
+        </div>
       </div>
     </div>
   );
+}
+
+function SkeletonTile({ className }: { className?: string }) {
+  return <div className={cn("rounded-xl", className)} />;
 }

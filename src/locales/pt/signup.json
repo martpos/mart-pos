@@ -1,19 +1,35 @@
 {
   "header": {
-    "title": "Criar nova conta",
+    "title": "Crie sua conta para começar.",
     "subtitle": "Digite seu e-mail para criar sua conta"
   },
   "form": {
     "email_label": "E-mail",
-    "email_placeholder": "m@exemplo.com",
+    "email_placeholder": "Digite seu endereço de e-mail",
     "password_label": "Senha",
     "password_placeholder": "********",
+    "show_password": "Mostrar senha",
+    "hide_password": "Ocultar senha",
     "button_creating": "Criando...",
     "button_create": "Criar conta"
   },
   "footer": {
     "have_account": "Já tem uma conta?",
     "login": "Entrar"
+  },
+  "legal": {
+    "prefix": "Ao continuar, você concorda com nossos",
+    "terms": "termos e condições",
+    "and": "e com a",
+    "privacy": "política de privacidade"
+  },
+  "showcase": {
+    "title": "Pronto para entrar no Mart POS?",
+    "description": "Junte-se às equipes que gerenciam vendas, estoque e caixa em uma única interface pronta para produção.",
+    "brand": "Mart POS",
+    "quote": "é a razão pela qual nossa operação diária ficou mais rápida, clara e confiável.",
+    "author": "Mendoza Bohorques",
+    "role": "Gerente da loja"
   },
   "sidebar": {
     "your_name": "Seu nome",

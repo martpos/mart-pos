@@ -1,19 +1,35 @@
 {
   "header": {
-    "title": "Create new account",
+    "title": "Create your account to get started.",
     "subtitle": "Enter your email below to create your account"
   },
   "form": {
     "email_label": "Email",
-    "email_placeholder": "m@example.com",
+    "email_placeholder": "Enter your email address",
     "password_label": "Password",
     "password_placeholder": "********",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
     "button_creating": "Creating...",
     "button_create": "Create Account"
   },
   "footer": {
     "have_account": "Already have an account?",
     "login": "Login"
+  },
+  "legal": {
+    "prefix": "By continuing, you agree to our",
+    "terms": "terms and conditions",
+    "and": "and",
+    "privacy": "privacy policy"
+  },
+  "showcase": {
+    "title": "Ready to join Mart POS?",
+    "description": "Join teams shipping a faster sales, inventory, and register workflow from one production-ready interface.",
+    "brand": "Mart POS",
+    "quote": "is why our daily operation feels faster, clearer, and far more reliable.",
+    "author": "Mendoza Bohorques",
+    "role": "Store Manager"
   },
   "sidebar": {
     "your_name": "Your Name",
