@@ -1,11 +1,11 @@
 {
   "hero": {
-    "pill": { "text": "Découvrez Mart POS" },
+    "pill": { "text": "Rapide, clair et fiable" },
     "titles": {
-      "line1": "Système POS pour magasins",
-      "line2": "Rapide et facile à utiliser"
+      "line1": "Système POS",
+      "line2": "Conçu pour votre entreprise"
     },
-    "description": "Un POS moderne pour gérer les ventes et les stocks en temps réel. Rapide, intuitif et simple à utiliser.",
+    "description": "Ventes, inventaire et équipe au même endroit.",
     "buttons": {
       "startTrial": "Commencer gratuitement",
       "login": "Se connecter"
@@ -14,103 +14,689 @@
       "placeholder": "Entrez votre adresse e-mail",
       "button": {
         "default": "Obtenir un accès anticipé",
-        "loading": "Inscription en cours..."
+        "loading": "Inscription..."
       },
       "success": "Vous avez rejoint la liste d'attente avec succès !",
       "already": "Vous êtes déjà sur la liste d'attente.",
-      "error": "Une erreur est survenue lors de l'inscription.",
-      "invalid_email": "Veuillez saisir une adresse e-mail valide"
+      "error": "Une erreur est survenue lors de l'inscription à la liste d'attente.",
+      "invalid_email": "Veuillez saisir un e-mail valide"
     },
-    "footer_note": "Commencez à vendre dès aujourd'hui. Accès complet au plan Pro pendant 30 jours. Sans carte bancaire.",
-    "image_alt": "Aperçu du tableau de bord Mart POS"
+    "footer_note": "Activez votre boutique aujourd'hui. Essayez le plan Pro gratuitement pendant 30 jours. Sans carte bancaire.",
+    "image_alt": "Aperçu du tableau de bord Mart POS",
+    "demo": {
+      "tabs": {
+        "sell": "Vendre",
+        "products": "Produits",
+        "employees": "Employés",
+        "sales": "Ventes"
+      },
+      "footer": "Simulation visuelle du flux réel de Mart POS. Données fictives.",
+      "flows": {
+        "sell": {
+          "title": "Encaissement rapide",
+          "status": "Vente créée",
+          "steps": [
+            "Rechercher un produit : Riz 500g",
+            "Ajouter 2 unités au panier",
+            "Sélectionner le paiement par carte",
+            "Encaisser et terminer la vente"
+          ]
+        },
+        "products": {
+          "title": "Gestion de l'inventaire",
+          "status": "Produits synchronisés",
+          "steps": [
+            "Ouvrir le module produits",
+            "Rechercher un produit : Soda 1,5L",
+            "Mettre à jour le prix et le stock",
+            "Enregistrer les modifications"
+          ]
+        },
+        "employees": {
+          "title": "Gestion des employés",
+          "status": "Autorisations mises à jour",
+          "steps": [
+            "Ouvrir le module employés",
+            "Sélectionner Laura Martin",
+            "Modifier le rôle et le statut",
+            "Enregistrer la configuration"
+          ]
+        },
+        "sales": {
+          "title": "Historique des ventes",
+          "status": "Résumé mis à jour",
+          "steps": [
+            "Rechercher la vente #100231",
+            "Vérifier le moyen de paiement et le statut",
+            "Consulter le détail de la vente",
+            "Télécharger le résumé"
+          ]
+        }
+      },
+      "sidebar": {
+        "store": {
+          "name": "Ma Boutique",
+          "user": "Laura Martin · Admin"
+        },
+        "search": "Rechercher",
+        "backToStore": "Boutique",
+        "groups": {
+          "inventorySales": "Inventaire et ventes",
+          "people": "Personnes",
+          "settings": "Paramètres",
+          "subscription": "Abonnement"
+        },
+        "items": {
+          "dashboard": "Tableau de bord",
+          "products": "Produits",
+          "stockMovements": "Mouv. de stock",
+          "salesHistory": "Historique des ventes",
+          "cashRegisters": "Caisses",
+          "electronicInvoicing": "Facturation électronique",
+          "employees": "Employés",
+          "customers": "Clients",
+          "suppliers": "Fournisseurs",
+          "settings": "Paramètres",
+          "usage": "Utilisation",
+          "invoices": "Factures",
+          "plans": "Plans"
+        }
+      },
+      "sellSession": {
+        "store": {
+          "name": "Ma Boutique",
+          "register": "Caisse principale"
+        },
+        "searchPlaceholder": "Rechercher un produit par nom ou code",
+        "summary": {
+          "title": "Vente",
+          "defaultCustomer": "Client comptoir"
+        },
+        "tabs": {
+          "checkout": "Encaissement",
+          "customers": "Clients"
+        },
+        "empty": "Ajoutez des produits pour démarrer la vente.",
+        "totals": {
+          "subtotal": "Sous-total",
+          "tax": "Taxes",
+          "total": "Total"
+        },
+        "actions": {
+          "closeRegister": "Fermer la caisse",
+          "currentUser": "Jefferson Lopez • owner",
+          "saleCompleted": "Vente terminée",
+          "charge": "Encaisser",
+          "clearCart": "Vider le panier"
+        },
+        "customers": {
+          "finalCustomer": "Client comptoir"
+        }
+      },
+      "productsSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "edit": "Modifier",
+          "updateStock": "Mettre à jour le stock"
+        },
+        "columns": {
+          "price": "Prix",
+          "stock": "Stock",
+          "category": "Catégorie"
+        },
+        "detail": {
+          "product": "Produit",
+          "code": "Code",
+          "status": "Statut"
+        }
+      },
+      "employeesSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "edit": "Modifier l'employé",
+          "changeRole": "Changer le rôle"
+        },
+        "columns": {
+          "role": "Rôle",
+          "phone": "Téléphone",
+          "status": "Statut"
+        },
+        "detail": {
+          "name": "Nom",
+          "email": "E-mail",
+          "phone": "Téléphone"
+        }
+      },
+      "salesSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "viewDetail": "Voir le détail",
+          "downloadSummary": "Télécharger le résumé"
+        },
+        "totalPrefix": "Total :",
+        "noCustomer": "Aucun",
+        "registers": {
+          "main": "Caisse principale",
+          "second": "Caisse 2",
+          "third": "Caisse 3"
+        },
+        "invoiceStatus": {
+          "validated": "Validée par la DIAN",
+          "accepted": "Acceptée"
+        },
+        "notes": {
+          "immediateDelivery": "Livraison immédiate",
+          "partialReturn": "Retour partiel pour produit défectueux",
+          "duplicateCharge": "Annulée pour double encaissement",
+          "cashPayment": "Paiement en espèces",
+          "regularSale": "Vente normale",
+          "orderAdjustment": "Retour pour ajustement de commande",
+          "itemError": "Annulée pour erreur sur l'article",
+          "mixedPurchase": "Achat mixte"
+        },
+        "columns": {
+          "customer": "Client",
+          "method": "Méthode"
+        },
+        "detail": {
+          "subtotal": "Sous-total",
+          "tax": "Taxes",
+          "discount": "Remise",
+          "payment": "Paiement",
+          "register": "Caisse",
+          "cashier": "Caissier",
+          "change": "Monnaie",
+          "date": "Date",
+          "electronicInvoice": "Facture électronique",
+          "cufe": "CUFE",
+          "dianStatus": "Statut DIAN",
+          "notes": "Notes"
+        }
+      },
+      "appSessions": {
+        "search": {
+          "products": "Rechercher dans le catalogue...",
+          "employees": "Rechercher un employé...",
+          "sales": "Rechercher une vente..."
+        },
+        "buttons": {
+          "goToSell": "Aller vendre",
+          "newProduct": "Nouveau produit",
+          "newEmployee": "Nouvel employé"
+        }
+      },
+      "datasets": {
+        "products": [
+          { "name": "Pack ménage maison", "category": "Épicerie de quartier et mini-marché" },
+          { "name": "Pack famille 24 pcs", "category": "Petit supermarché" },
+          { "name": "Kit cahier + stylos", "category": "Papeterie" },
+          { "name": "Jeu d'outils de base", "category": "Quincaillerie" },
+          { "name": "Trousse complète de premiers secours", "category": "Pharmacie" },
+          { "name": "Pack t-shirt + baskets", "category": "Vêtements et chaussures" },
+          { "name": "Pack bonbons comptoir", "category": "Épicerie de quartier et mini-marché" },
+          { "name": "Ramette bureau x500", "category": "Papeterie" },
+          { "name": "Perceuse à percussion 1/2", "category": "Quincaillerie" },
+          { "name": "Kit soins personnels", "category": "Pharmacie" },
+          { "name": "Panier famille économique", "category": "Petit supermarché" },
+          { "name": "Kit rentrée scolaire", "category": "Papeterie" },
+          { "name": "Bottes sécurité Pro", "category": "Vêtements et chaussures" },
+          { "name": "Pack nettoyage express", "category": "Épicerie de quartier et mini-marché" },
+          { "name": "Pack visserie mixte", "category": "Quincaillerie" },
+          { "name": "Kit école primaire", "category": "Papeterie" },
+          { "name": "Kit vitamines quotidien", "category": "Pharmacie" },
+          { "name": "Pack sport urbain", "category": "Vêtements et chaussures" },
+          { "name": "Panier de base hebdomadaire", "category": "Petit supermarché" }
+        ],
+        "employees": [
+          { "name": "Laura Martin", "email": "l***a@boutique-demo.com", "phone": "+33 * ** ** ** 67" },
+          { "name": "Carlos Mena", "email": "c****s@boutique-demo.com", "phone": "+33 * ** ** ** 43" },
+          { "name": "Anna Molina", "email": "a**@boutique-demo.com", "phone": "+33 * ** ** ** 88" },
+          { "name": "Julien Rojas", "email": "j****n@boutique-demo.com", "phone": "+33 * ** ** ** 44" },
+          { "name": "Marie Pardo", "email": "m***e@boutique-demo.com", "phone": "+33 * ** ** ** 33" },
+          { "name": "Sergio Leon", "email": "s****o@boutique-demo.com", "phone": "+33 * ** ** ** 11" },
+          { "name": "Paula Castillo", "email": "p***a@boutique-demo.com", "phone": "+33 * ** ** ** 22" },
+          { "name": "André Mejia", "email": "a****e@boutique-demo.com", "phone": "+33 * ** ** ** 77" },
+          { "name": "Diana Cardenas", "email": "d***a@boutique-demo.com", "phone": "+33 * ** ** ** 12" },
+          { "name": "Philippe Torres", "email": "f****e@boutique-demo.com", "phone": "+33 * ** ** ** 76" },
+          { "name": "Nathalie Cruz", "email": "n****e@boutique-demo.com", "phone": "+33 * ** ** ** 04" }
+        ],
+        "sales": [
+          { "customer": "Marie Gomez", "employee": "Laura Martin", "register": "Caisse principale", "invoiceStatus": "Validée par la DIAN", "note": "Livraison immédiate" },
+          { "customer": "Client comptoir", "employee": "Carlos Mena", "register": "Caisse principale" },
+          { "customer": "Distributions Nord SAS", "employee": "Marie Pardo", "register": "Caisse 2", "invoiceStatus": "Acceptée", "note": "Retour partiel pour produit défectueux" },
+          { "customer": "Anna Molina", "employee": "Julien Rojas", "register": "Caisse principale", "note": "Annulée pour double encaissement" },
+          { "customer": "Client comptoir", "employee": "Sergio Leon", "register": "Caisse 2", "note": "Paiement en espèces" },
+          { "customer": "Luis Herrera", "employee": "Paula Castillo", "register": "Caisse 2", "invoiceStatus": "Validée par la DIAN", "note": "Vente normale" },
+          { "customer": "Client comptoir", "employee": "André Mejia", "register": "Caisse principale" },
+          { "customer": "École Saint-Joseph", "employee": "Diana Cardenas", "register": "Caisse 3", "invoiceStatus": "Acceptée", "note": "Retour pour ajustement de commande" },
+          { "customer": "Client comptoir", "employee": "Philippe Torres", "register": "Caisse principale", "note": "Annulée pour erreur sur l'article" },
+          { "customer": "Marthe Quintana", "employee": "Nathalie Cruz", "register": "Caisse 2", "invoiceStatus": "Validée par la DIAN", "note": "Achat mixte" }
+        ]
+      },
+      "common": {
+        "yes": "Oui",
+        "no": "Non",
+        "status": {
+          "active": "Actif",
+          "inactive": "Inactif"
+        },
+        "roles": {
+          "owner": "Owner",
+          "admin": "Admin",
+          "cashier": "Caissier"
+        },
+        "paymentMethods": {
+          "cash": "Espèces",
+          "card": "Carte",
+          "transfer": "Virement"
+        },
+        "categories": {
+          "cornerStore": "Épicerie de quartier et mini-marché",
+          "smallSupermarket": "Petit supermarché",
+          "stationery": "Papeterie",
+          "hardware": "Quincaillerie",
+          "pharmacy": "Pharmacie",
+          "apparel": "Vêtements et chaussures"
+        },
+        "saleStatus": {
+          "completed": "Terminée",
+          "returned": "Retournée",
+          "canceled": "Annulée"
+        }
+      }
+    }
   },
-
   "problem": {
-    "title": "Les POS traditionnels ne répondent plus aux besoins des magasins modernes",
-    "subtitle": "Trop complexes, lents ou difficiles à utiliser",
-    "description": "De nombreux systèmes POS sont conçus pour les restaurants ou des activités très spécifiques. Mart POS est pensé pour les magasins et commerces qui recherchent une solution claire et simple.",
+    "title": "Le problème actuel",
+    "subtitle": "Des systèmes de point de vente traditionnels qui ralentissent l'activité",
+    "description": "La plupart des systèmes sont encore locaux, sans vraie sauvegarde et difficiles à faire évoluer.",
     "problems": [
       {
-        "title": "Installations compliquées",
-        "description": "Beaucoup de POS exigent des techniciens, des serveurs ou du matériel spécial. Mart POS fonctionne à 100 % dans le cloud : ouvrez votre navigateur et commencez à vendre."
+        "title": "Ils ne sont pas dans le cloud",
+        "description": "Beaucoup de systèmes de point de vente sont encore installés sur un seul ordinateur et ne peuvent pas être utilisés depuis n'importe où."
       },
       {
-        "title": "Gestion des stocks difficile",
-        "description": "Les anciens systèmes compliquent des tâches simples comme ajouter des produits ou vérifier le stock. Mart POS rend tout plus rapide, clair et en temps réel."
+        "title": "Pas de sauvegarde fiable",
+        "description": "Si l'équipement tombe en panne ou se casse, les ventes, l'inventaire et les clients peuvent être perdus car tout reste en local."
       },
       {
-        "title": "Manque de clarté pour l'équipe",
-        "description": "Sans rôles clairs ni sécurité, les erreurs sont fréquentes. Mart POS inclut rôles, permissions et PIN pour protéger les opérations sensibles."
+        "title": "Barrière d'entrée élevée",
+        "description": "Beaucoup de systèmes sont difficiles à utiliser, demandent trop d'étapes et créent une mauvaise expérience pour l'équipe."
       }
-    ]
+    ],
+    "visuals": {
+      "manualSteps": "Étapes manuelles",
+      "duplicateData": "Dupliquer les données",
+      "editOneByOne": "Modifier un par un",
+      "frequentErrors": "Erreurs fréquentes"
+    }
   },
-
   "solution": {
-    "title": "Tout ce dont votre entreprise a besoin pour bien fonctionner",
-    "subtitle": "Simple, clair et pensé pour le commerce",
-    "description": "Dès le premier jour, vous avez un contrôle total sur les ventes, les stocks, les employés et les caisses, le tout synchronisé automatiquement.",
+    "title": "Système complet pour votre boutique",
+    "subtitle": "Simple et conçu pour votre activité",
+    "description": "Contrôlez ventes, inventaire, employés et caisses dès le premier jour, sans installation.",
     "features": [
       {
-        "title": "Stock organisé",
-        "description": "Créez des produits, des catégories, contrôlez le stock et consultez l'historique complet des mouvements."
+        "title": "Inventaire complet",
+        "description": "Gérez les produits avec images, stock, dates d'expiration, FEFO, pertes et mouvements. Ajoutez, modifiez, activez ou désactivez les produits sans perdre la traçabilité."
       },
       {
-        "title": "Ventes rapides et sécurisées",
-        "description": "Recherchez, scannez et encaissez en quelques secondes. Imprimez des tickets et partagez une facture avec QR."
+        "title": "POS et ventes quotidiennes",
+        "description": "Recherchez produits et clients, créez des clients sur place, enregistrez des ventes, téléchargez un PDF, imprimez des reçus et envoyez la facture par e-mail depuis le POS."
       },
       {
-        "title": "Gestion des employés",
-        "description": "Créez des employés avec des rôles comme propriétaire, administrateur et caissier. Activez un PIN pour les actions sensibles."
+        "title": "Employés et caisses",
+        "description": "Créez, modifiez, désactivez ou mettez fin aux employés. Configurez les caisses avec un PIN à 4 chiffres pour une administration sécurisée, visible uniquement pour les rôles owner ou admin."
       },
       {
-        "title": "Plusieurs magasins et caisses",
-        "description": "Gérez plusieurs emplacements, chacun avec son stock et ses caisses synchronisés."
+        "title": "Clients et historique des ventes",
+        "description": "Gérez les clients, consultez l'historique des ventes, renvoyez les reçus par e-mail, téléchargez un PDF, annulez les ventes, marquez les retours et partagez la facture en ligne."
       }
-    ]
+    ],
+    "inventoryDiagram": {
+      "start": {
+        "title": "Créer et organiser les produits",
+        "subtitle": "ajouter images, catégories et stock initial",
+        "badge": "prêt",
+        "labelA": "catalogue",
+        "labelB": "ajout rapide"
+      },
+      "stock": {
+        "title": "Contrôler le stock et les expirations",
+        "subtitle": "ajouter ou retirer des unités, appliquer FEFO et enregistrer les pertes",
+        "badge": "en cours",
+        "labelA": "stock",
+        "labelB": "expirations"
+      },
+      "edit": {
+        "title": "Modifier ou désactiver sans perdre le contrôle",
+        "subtitle": "conserver l'historique des mouvements et les produits inactifs",
+        "badge": "sécurisé",
+        "labelA": "historique",
+        "labelB": "traçabilité"
+      },
+      "audit": {
+        "title": "Mouvements prêts pour l'audit",
+        "subtitle": "consulter entrées, sorties, ajustements et pertes par produit",
+        "badge": "terminé",
+        "labelA": "audit",
+        "labelB": "visibilité"
+      }
+    },
+    "salesChart": {
+      "title": "Rythme des ventes",
+      "description": "POS avec recherche, vente rapide, PDF et facture par e-mail",
+      "months": ["jan", "fév", "mar", "avr", "mai", "jun", "jul", "aoû", "sep", "oct", "nov", "déc"]
+    },
+    "employeesDiagram": {
+      "main": {
+        "title": "Équipe et caisses sécurisées",
+        "subtitle": "employés, rôles, PIN et caisses"
+      },
+      "owner": {
+        "title": "Owner ou admin",
+        "subtitle": "crée des caisses, change le PIN et supervise les accès",
+        "badge": "actif",
+        "labelA": "accès complet",
+        "labelB": "sécurité"
+      },
+      "staff": {
+        "title": "Gestion du personnel",
+        "subtitle": "créer, modifier, désactiver ou licencier des employés",
+        "badge": "actif",
+        "labelA": "employés",
+        "labelB": "opérations"
+      },
+      "cashier": {
+        "title": "Caissier avec PIN",
+        "subtitle": "utilise son accès sans connaître le PIN maître de la caisse",
+        "badge": "protégé",
+        "labelA": "pin",
+        "labelB": "audit"
+      }
+    },
+    "customersDiagram": {
+      "main": {
+        "title": "Clients et après-vente",
+        "subtitle": "suivi client et actions sur chaque vente",
+        "badge": "actif",
+        "labelA": "clients",
+        "labelB": "historique"
+      },
+      "items": [
+        "Créer, modifier ou désactiver des clients",
+        "Envoyer un reçu ou une facture par e-mail",
+        "Télécharger un PDF ou voir la facture sur /sale/:id",
+        "Annuler la vente ou la marquer comme retournée",
+        "Consulter l'historique complet des ventes"
+      ]
+    },
+    "rightStack": {
+      "inventory": {
+        "productName": "Riz Premium 500g",
+        "labels": {
+          "sku": "SKU :",
+          "stock": "Stock :",
+          "expires": "Expire :",
+          "category": "Catégorie :"
+        },
+        "categoryValue": "Épicerie",
+        "movements": [
+          "+12 unités suite à un achat",
+          "-3 unités suite à une vente",
+          "FEFO appliqué au lot qui expire le plus tôt"
+        ]
+      },
+      "sales": {
+        "ticketTitle": "vente POS",
+        "labels": {
+          "customer": "Client :",
+          "subtotal": "Sous-total :",
+          "tax": "Taxes :",
+          "total": "Total :"
+        },
+        "customerValue": "Ana Torres",
+        "footer": "PDF prêt à imprimer ou à envoyer par e-mail"
+      },
+      "employees": {
+        "names": [
+          "Laura Martin",
+          "Jean Perez",
+          "Marie Gomez",
+          "Carlos Rojas",
+          "Anna Nunez"
+        ],
+        "roles": [
+          "Admin",
+          "Caissier",
+          "Owner",
+          "Caissier",
+          "Admin"
+        ],
+        "pins": [
+          "PIN à 4 chiffres",
+          "PIN personnel",
+          "PIN à 4 chiffres",
+          "PIN personnel",
+          "PIN à 4 chiffres"
+        ]
+      },
+      "history": {
+        "title": "Historique des ventes",
+        "messages": [
+          "Vente #S-1042 terminée pour Ana Torres",
+          "Vous pouvez télécharger le PDF, imprimer le reçu ou le renvoyer par e-mail.",
+          "Vous pouvez aussi annuler la vente, marquer un retour ou voir la facture en ligne."
+        ],
+        "tags": [
+          "renvoyer le reçu",
+          "voir /sale/:id"
+        ],
+        "footer": "Historique prêt pour le suivi après-vente"
+      }
+    }
   },
-
   "how-it-works": {
-    "title": "Commencez à vendre aujourd'hui",
-    "subtitle": "Configurez votre POS en quelques minutes",
-    "description": "Créer votre magasin et commencer à opérer n'a jamais été aussi simple.",
-    "0": {
-      "title": "1. Configurez votre magasin",
-      "content": "Définissez les informations de base, la devise, le pays et les taxes. Tout au même endroit.",
-      "imageAlt": "Configuration du magasin"
+    "title": {
+      "line1": "Configurez Votre POS",
+      "line2": "En Quelques Minutes"
     },
-    "1": {
-      "title": "2. Ajoutez vos produits",
-      "content": "Créez des produits, des catégories et ajustez le stock initial en quelques secondes.",
-      "imageAlt": "Inventaire"
+    "description": "Suivez un flux guidé pour préparer votre boutique, créer des produits et commencer à encaisser sans friction.",
+    "completed": "Terminé",
+    "running": {
+      "setup": "Configuration de la boutique",
+      "products": "Création des produits",
+      "sell": "Vente des produits"
     },
-    "2": {
-      "title": "3. Ouvrez votre caisse et commencez à vendre",
-      "content": "Accédez au POS, enregistrez les ventes et remettez des reçus QR à vos clients.",
-      "imageAlt": "Point de vente"
+    "steps": [
+      {
+        "order": "Étape 1",
+        "title": "Configuration de la boutique",
+        "description": "Compléter les informations de base de la boutique."
+      },
+      {
+        "order": "Étape 2",
+        "title": "Création des produits",
+        "description": "Chargement du catalogue, des prix et du stock."
+      },
+      {
+        "order": "Étape 3",
+        "title": "Création de la vente",
+        "description": "Simulation du panier et de l'encaissement."
+      }
+    ],
+    "preview": {
+      "setup": {
+        "title": "Informations",
+        "description": "Renseignez les données de base de votre boutique.",
+        "demoValues": {
+          "storeName": "Boutique Démo",
+          "phone": "+00 000 000 0000",
+          "address": "Rue ** n° **-**",
+          "email": "co*****@demo.com"
+        },
+        "fields": {
+          "storeName": {
+            "label": "Nom de la boutique",
+            "placeholder": "Nom de la boutique"
+          },
+          "phone": {
+            "label": "Téléphone",
+            "placeholder": "Numéro de contact"
+          },
+          "address": {
+            "label": "Adresse",
+            "placeholder": "Adresse principale"
+          },
+          "email": {
+            "label": "E-mail",
+            "placeholder": "E-mail de l'entreprise"
+          }
+        },
+        "chartMonths": ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin"],
+        "chartLabels": {
+          "desktop": "Desktop",
+          "mobile": "Mobile"
+        }
+      },
+      "products": {
+        "rows": [
+          { "name": "Thon 170g", "price": "$4.900" },
+          { "name": "Biscuits", "price": "$3.500" },
+          { "name": "Lait 1L", "price": "$4.200" }
+        ],
+        "table": {
+          "product": "Produit",
+          "price": "Prix",
+          "actions": "Actions",
+          "openMenu": "Ouvrir le menu",
+          "menu": {
+            "edit": "Modifier",
+            "duplicate": "Dupliquer",
+            "delete": "Supprimer"
+          }
+        },
+        "buttons": [
+          "Ajouter du stock",
+          "Désactiver le produit",
+          "Modifier le produit",
+          "Créer un produit"
+        ],
+        "chartLabels": {
+          "visitors": "Visiteurs",
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "other": "Autre"
+        }
+      },
+      "sell": {
+        "products": [
+          { "name": "Thon 170g" },
+          { "name": "Biscuits" },
+          { "name": "Jus 1L" },
+          { "name": "Papier x4" }
+        ],
+        "searchPlaceholder": "Rechercher un produit...",
+        "title": "Vente",
+        "customer": "Client final",
+        "total": "Total",
+        "buttons": {
+          "completed": "Vente créée",
+          "charge": "Encaisser"
+        }
+      }
     }
   },
-
+  "how-it-works-cta": {
+    "title": {
+      "line1": "Essayez Mart POS",
+      "line2": "Commencez Aujourd'hui Et Vendez Dès Le Premier Jour"
+    },
+    "description": "Configurez votre boutique, chargez votre catalogue et commencez à encaisser en quelques minutes.",
+    "button": "Commencer Maintenant"
+  },
   "features": {
-    "title": "Fonctionnalités clés",
-    "subtitle": "L'essentiel pour faire tourner votre activité",
-    "0": {
-      "title": "Inventaire complet",
-      "content": "Produits, catégories, ajustements de stock et mouvements enregistrés automatiquement."
-    },
-    "1": {
-      "title": "Employés et rôles",
-      "content": "Propriétaire, administrateur et caissier avec des permissions claires et contrôlées."
-    },
-    "2": {
-      "title": "Caisses et sessions",
-      "content": "Ouvrez des sessions, protégez les actions sensibles avec PIN et tracez tout l'historique."
-    },
-    "3": {
-      "title": "Ventes rapides",
-      "content": "Recherchez, scannez, encaissez et remettez des tickets QR pour consulter la facture en ligne."
+    "title": "Système POS",
+    "subtitle": "Tout ce dont votre entreprise a besoin",
+    "description": "Ventes, inventaire et équipe au même endroit.",
+    "footer": "Simulation visuelle du flux réel de Mart POS. Données fictives.",
+    "sellSession": {
+      "contact": {
+        "name": "Supérette Château",
+        "title": "Commerce de quartier fonctionnant avec Mart POS",
+        "email": "c******u@martpos.co",
+        "company": "Mart POS",
+        "lastInteraction": "Caisse ouverte il y a 6 heures",
+        "locationFallback": "Paris, FR"
+      },
+      "actions": {
+        "sendInvoice": "Envoyer la facture",
+        "quickCustomer": "Client rapide",
+        "viewCustomers": "Voir les clients",
+        "openRegister": "Ouvrir la caisse",
+        "salesHistory": "Historique des ventes"
+      },
+      "detailsTitle": "Détails",
+      "detailLabels": {
+        "store": "Boutique",
+        "operation": "Opération",
+        "email": "E-mail",
+        "location": "Localisation",
+        "system": "Système",
+        "lastActivity": "Dern. act."
+      },
+      "summaryTitle": "Résumé",
+      "labels": {
+        "overview": "Vue d'ensemble",
+        "site": "Site",
+        "nextStep": "Prochaine étape",
+        "product": "Produit",
+        "activation": "Activation"
+      },
+      "highlights": {
+        "summary": "La Supérette Château vend en caisse, contrôle l'inventaire, suit les clients et émet des reçus depuis une seule interface. L'équipe peut encaisser rapidement, vérifier le stock par produit et garder un historique local et distant par session.",
+        "website": "martpos.co",
+        "upcoming": {
+          "title": "Clôture de caisse",
+          "date": "28 nov., 20:00",
+          "day": "28",
+          "dayLabel": "JEU"
+        },
+        "company": {
+          "name": "Supérette Château",
+          "location": "1 boutique, 2 caisses actives"
+        },
+        "salesOutreach": {
+          "step": "3",
+          "stepLabel": "Étape {{step}}",
+          "status": "Facturation active"
+        }
+      },
+      "activityTitle": "Activité",
+      "activities": [
+        {
+          "user": "Caisse principale",
+          "action": "a enregistré une",
+          "link": "vente par carte",
+          "time": "Il y a 6 heures"
+        },
+        {
+          "user": "Inventaire",
+          "action": "a programmé un",
+          "link": "réapprovisionnement de stock",
+          "time": "Il y a 2 jours"
+        },
+        {
+          "user": "Administrateur",
+          "action": "a effectué une",
+          "link": "clôture de caisse",
+          "time": "Il y a 4 jours"
+        }
+      ]
     }
   },
-
   "pricing": {
     "title": "Plans et tarifs",
     "subtitle": "Pour les entreprises de toutes tailles",
@@ -118,90 +704,114 @@
       "monthly": "Mensuel",
       "yearly": "Annuel 20% OFF"
     },
-
     "duration": {
       "month": "mois",
       "year": "an",
       "monthlyEquivalent": "≈ {{value}} / mois"
     },
-
     "billing": {
       "monthly": "facturé mensuellement",
       "annually": "facturé annuellement"
     },
-
     "buttons": {
       "getStarted": "Commencer",
       "manageTrial": "Gérer l'essai",
       "goToBilling": "Aller à la facturation",
       "startTrial": "Commencer gratuitement",
-      "upgrade": "Mettre à niveau",
+      "upgrade": "Changer de plan",
       "contactUs": "Nous contacter"
     },
-
     "trial": {
       "active": "Votre essai gratuit est actif."
     },
-
     "features": {
-      "stores": "Jusqu'à {{value}} magasins",
+      "stores": "Jusqu'à {{value}} boutiques",
       "registers": "Jusqu'à {{value}} caisses",
       "employees": "Jusqu'à {{value}} employés",
       "categories": "Jusqu'à {{value}} catégories",
-
       "products": "Jusqu'à {{value}} produits",
       "products_unlimited": "Produits illimités",
-
-      "stockMovements": "Jusqu'à {{value}} mouvements de stock",
+      "stockMovements": "Jusqu'à {{value}} mouvements d'inventaire",
       "stockMovements_unlimited": "Mouvements illimités",
-
       "sales": "Jusqu'à {{value}} ventes par mois",
       "sales_unlimited": "Ventes illimitées",
-
       "employeePhoto": "Photos des employés",
       "productImage": "Galerie d'images produits",
-      "employeeCards": "Cartes employés avec QR",
+      "employeeCards": "Cartes employé avec QR",
       "watermarkFreeReceipts": "Reçus sans filigrane"
     }
   },
-
   "testimonial": {
     "title": "Témoignage mis en avant",
     "subtitle": "Ce que disent nos premiers utilisateurs",
     "0": {
-      "quote": "Mart POS est conçu pour les vrais commerces : rapide à mettre en place, facile à utiliser et assez flexible pour s'adapter à votre façon de travailler.",
-      "author": "Très bientôt",
+      "quote": "Mart POS est conçu pour les vrais commerces : rapide à configurer, facile à utiliser et assez flexible pour s'adapter à votre manière de travailler.",
+      "author": "Bientôt",
       "role": "Premier utilisateur de Mart POS",
       "company": "Mart POS"
     }
   },
-
   "cta": {
-    "title": "Faites partie des premiers à essayer Mart POS",
-    "subtitle": "Essayez gratuitement pendant 30 jours",
-    "description": "Sans carte, sans installation, sans complications.",
+    "title": "Commencez avec Mart POS",
+    "subtitle": "Vendez dès le premier jour",
+    "description": "Rapide, simple et prêt pour votre activité.",
     "buttons": {
       "startTrial": "Commencer gratuitement",
       "login": "Se connecter"
     }
   },
-
   "faq": {
     "title": "Questions fréquentes",
     "subtitle": "Tout ce que vous devez savoir sur Mart POS",
     "description": "Nous vous aidons avec les questions les plus courantes.",
     "contact": "Si vous avez besoin d'aide, contactez-nous à",
     "footer": {
-      "text": "Vous n'avez pas trouvé ce que vous cherchez ?",
+      "text": "Vous n'avez pas trouvé ce que vous cherchiez ?",
       "cta": "Parler au support"
     }
   },
-
   "header": {
-    "cta": "Rejoindre maintenant",
+    "mobile": {
+      "toggleMenu": "Ouvrir le menu"
+    },
     "buttons": {
-      "tryItNow": "Essayer maintenant",
-      "login": "Se connecter"
+      "pricing": "Tarifs",
+      "enter": "Entrer",
+      "login": "Se connecter",
+      "startFree": "Commencer gratuitement"
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Derniers articles"
+  },
+  "footer": {
+    "language": {
+      "ariaLabel": "Changer de langue"
+    },
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "localeNames": {
+      "en": "Anglais",
+      "es": "Espagnol",
+      "esCO": "Espagnol (Colombie)",
+      "pt": "Portugais",
+      "fr": "Français"
+    },
+    "links": {
+      "pos": "POS",
+      "blog": "Blog",
+      "faq": "FAQ",
+      "pricing": "Tarifs",
+      "terms": "Conditions",
+      "privacy": "Confidentialité"
+    },
+    "builtFor": {
+      "prefix": "Conçu pour",
+      "highlight": "le retail moderne"
     }
   }
 }

@@ -23,6 +23,7 @@ import {
 } from "@tabler/icons-react";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import "@xyflow/react/dist/style.css";
 import { Separator } from "../ui/separator";
 
@@ -126,38 +127,35 @@ const edgeTypes: EdgeTypes = {
 };
 
 export default function Component() {
+  const { t } = useTranslation("landing", { keyPrefix: "solution" });
   const features = [
     {
       id: "inventory",
-      title: "Inventario completo",
-      description:
-        "Administra productos con imágenes, stock, fechas de vencimiento, FEFO, merma y movimientos. Agrega, edita, activa o desactiva productos sin perder trazabilidad.",
+      title: t("features.0.title"),
+      description: t("features.0.description"),
     },
     {
       id: "sales",
-      title: "POS y ventas diarias",
-      description:
-        "Busca productos y clientes, crea clientes al momento, registra ventas, descarga PDF, imprime comprobantes y envía la factura por correo desde el POS.",
+      title: t("features.1.title"),
+      description: t("features.1.description"),
     },
     {
       id: "employees",
-      title: "Empleados y cajas registradoras",
-      description:
-        "Crea, edita, desactiva o despide empleados. Configura cajas registradoras con PIN de 4 dígitos para administración segura, visible solo para roles owner o admin.",
+      title: t("features.2.title"),
+      description: t("features.2.description"),
     },
     {
       id: "ai",
-      title: "Clientes e historial de ventas",
-      description:
-        "Gestiona clientes, consulta el historial de ventas, reenvía recibos por correo, descarga PDF, cancela ventas, marca retornos y comparte la factura online.",
+      title: t("features.3.title"),
+      description: t("features.3.description"),
     },
   ] as const;
 
   return (
     <Section
-      title="Sistema completo para tu tienda"
-      subtitle="Simple y hecho para tu negocio"
-      description="Controla ventas, inventario, empleados y cajas desde el primer día, sin instalaciones."
+      title={t("title")}
+      subtitle={t("subtitle")}
+      description={t("description")}
       className="bg-card"
     >
       <div className="mx-auto max-w-6xl">
@@ -256,7 +254,7 @@ function FlowCard({
   return (
     <div
       className={cn(
-        "relative min-w-[280px] overflow-visible rounded-xl border bg-background px-3 py-3",
+        "relative min-w-70 overflow-visible rounded-xl border bg-background px-3 py-3",
         borderClassName,
       )}
     >
@@ -265,7 +263,7 @@ function FlowCard({
       >
         <span
           className={cn(
-            "inline-flex rounded-md bg-gradient-to-br p-1.5",
+            "inline-flex rounded-md bg-linear-to-br p-1.5",
             styles.iconWrap,
           )}
         >
@@ -295,7 +293,7 @@ function FlowCard({
 
 function TreeFlow({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   return (
-    <div className="h-[640px] w-full overflow-hidden">
+    <div className="h-160 w-full overflow-hidden">
       <style jsx>{`
         :global(.react-flow__handle) {
           opacity: 0 !important;
@@ -414,6 +412,7 @@ function createEdge(
 const PARENT_CENTER_X = 220;
 
 function InventoryDiagram() {
+  const { t } = useTranslation("landing", { keyPrefix: "solution.inventoryDiagram" });
   const nodes: Node[] = [
     createParentNode(
       "p",
@@ -421,11 +420,11 @@ function InventoryDiagram() {
       20,
       <FlowCard
         icon={IconArrowsTransferDown}
-        title="Crea y organiza productos"
-        subtitle="agrega imágenes, categorías y stock inicial"
-        badge="listo"
-        labelA="catálogo"
-        labelB="alta rápida"
+        title={t("start.title")}
+        subtitle={t("start.subtitle")}
+        badge={t("start.badge")}
+        labelA={t("start.labelA")}
+        labelB={t("start.labelB")}
         tone="sky"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -436,11 +435,11 @@ function InventoryDiagram() {
       160,
       <FlowCard
         icon={IconPackage}
-        title="Controla stock y vencimientos"
-        subtitle="agrega o remueve unidades, aplica FEFO y registra merma"
-        badge="en curso"
-        labelA="stock"
-        labelB="vencimientos"
+        title={t("stock.title")}
+        subtitle={t("stock.subtitle")}
+        badge={t("stock.badge")}
+        labelA={t("stock.labelA")}
+        labelB={t("stock.labelB")}
         tone="amber"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -451,11 +450,11 @@ function InventoryDiagram() {
       300,
       <FlowCard
         icon={IconCircleCheck}
-        title="Edita o desactiva sin perder control"
-        subtitle="mantén historial de movimientos y productos inactivos"
-        badge="seguro"
-        labelA="historial"
-        labelB="trazabilidad"
+        title={t("edit.title")}
+        subtitle={t("edit.subtitle")}
+        badge={t("edit.badge")}
+        labelA={t("edit.labelA")}
+        labelB={t("edit.labelB")}
         tone="rose"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -466,11 +465,11 @@ function InventoryDiagram() {
       440,
       <FlowCard
         icon={IconCircleCheck}
-        title="Movimientos listos para auditar"
-        subtitle="consulta entradas, salidas, ajustes y merma por producto"
-        badge="completado"
-        labelA="auditoría"
-        labelB="visibilidad"
+        title={t("audit.title")}
+        subtitle={t("audit.subtitle")}
+        badge={t("audit.badge")}
+        labelA={t("audit.labelA")}
+        labelB={t("audit.labelB")}
         tone="emerald"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -486,22 +485,22 @@ function InventoryDiagram() {
   return <TreeFlow nodes={nodes} edges={edges} />;
 }
 
-const salesProgressData = [
-  { month: "ene", valueA: 10000, valueB: 13000 },
-  { month: "feb", valueA: 20000, valueB: 24000 },
-  { month: "mar", valueA: 35000, valueB: 39000 },
-  { month: "abr", valueA: 50000, valueB: 54000 },
-  { month: "may", valueA: 70000, valueB: 76000 },
-  { month: "jun", valueA: 90000, valueB: 98000 },
-  { month: "jul", valueA: 110000, valueB: 118000 },
-  { month: "ago", valueA: 140000, valueB: 148000 },
-  { month: "sep", valueA: 170000, valueB: 182000 },
-  { month: "oct", valueA: 210000, valueB: 225000 },
-  { month: "nov", valueA: 250000, valueB: 268000 },
-  { month: "dic", valueA: 300000, valueB: 320000 },
-];
-
 function SalesAreaChart() {
+  const { t } = useTranslation("landing", { keyPrefix: "solution.salesChart" });
+  const salesProgressData = [
+    { month: t("months.0"), valueA: 10000, valueB: 13000 },
+    { month: t("months.1"), valueA: 20000, valueB: 24000 },
+    { month: t("months.2"), valueA: 35000, valueB: 39000 },
+    { month: t("months.3"), valueA: 50000, valueB: 54000 },
+    { month: t("months.4"), valueA: 70000, valueB: 76000 },
+    { month: t("months.5"), valueA: 90000, valueB: 98000 },
+    { month: t("months.6"), valueA: 110000, valueB: 118000 },
+    { month: t("months.7"), valueA: 140000, valueB: 148000 },
+    { month: t("months.8"), valueA: 170000, valueB: 182000 },
+    { month: t("months.9"), valueA: 210000, valueB: 225000 },
+    { month: t("months.10"), valueA: 250000, valueB: 268000 },
+    { month: t("months.11"), valueA: 300000, valueB: 320000 },
+  ];
   const chartRef = useRef<HTMLDivElement | null>(null);
   const isChartInView = useInView(chartRef, { amount: 0.4 });
   const [chartRunId, setChartRunId] = useState(0);
@@ -519,11 +518,9 @@ function SalesAreaChart() {
 
   return (
     <div ref={chartRef} className="w-full px-4 py-6 md:px-6 md:py-8">
-      <p className="mb-1 text-sm font-medium">Ritmo de ventas</p>
-      <p className="mb-4 text-xs text-muted-foreground">
-        POS con búsqueda, venta rápida, PDF e invoice por correo
-      </p>
-      <div className="h-[180px] w-full">
+      <p className="mb-1 text-sm font-medium">{t("title")}</p>
+      <p className="mb-4 text-xs text-muted-foreground">{t("description")}</p>
+      <div className="h-45 w-full">
         <div className="flex h-[146px] items-end gap-1.5 border-b border-border/70 pb-2">
           {visibleSalesData.map((item, index) => {
             const barHeightA = Math.max(8, (item.valueA / maxValue) * 120);
@@ -573,6 +570,7 @@ function SalesAreaChart() {
 }
 
 function EmployeesDiagram() {
+  const { t } = useTranslation("landing", { keyPrefix: "solution.employeesDiagram" });
   const nodes: Node[] = [
     createParentNode(
       "p",
@@ -580,8 +578,8 @@ function EmployeesDiagram() {
       20,
       <FlowCard
         icon={IconUsersGroup}
-        title="Equipo y cajas seguras"
-        subtitle="empleados, roles, pines y cajas registradoras"
+        title={t("main.title")}
+        subtitle={t("main.subtitle")}
         tone="violet"
       />,
     ),
@@ -591,11 +589,11 @@ function EmployeesDiagram() {
       220,
       <FlowCard
         icon={IconCircleCheck}
-        title="Owner o administrador"
-        subtitle="crea cajas, cambia PIN y supervisa accesos"
-        badge="activo"
-        labelA="acceso total"
-        labelB="seguridad"
+        title={t("owner.title")}
+        subtitle={t("owner.subtitle")}
+        badge={t("owner.badge")}
+        labelA={t("owner.labelA")}
+        labelB={t("owner.labelB")}
         tone="emerald"
       />,
       { sourcePosition: Position.Bottom, targetPosition: Position.Top },
@@ -606,11 +604,11 @@ function EmployeesDiagram() {
       220,
       <FlowCard
         icon={IconCircleCheck}
-        title="Gestión del personal"
-        subtitle="crea, edita, desactiva o despide empleados"
-        badge="activo"
-        labelA="empleados"
-        labelB="operación"
+        title={t("staff.title")}
+        subtitle={t("staff.subtitle")}
+        badge={t("staff.badge")}
+        labelA={t("staff.labelA")}
+        labelB={t("staff.labelB")}
         tone="sky"
       />,
       { sourcePosition: Position.Left, targetPosition: Position.Top },
@@ -621,11 +619,11 @@ function EmployeesDiagram() {
       450,
       <FlowCard
         icon={IconShieldLock}
-        title="Cajero con PIN"
-        subtitle="usa su acceso sin conocer el PIN maestro de caja"
-        badge="protegido"
-        labelA="pin"
-        labelB="auditoría"
+        title={t("cashier.title")}
+        subtitle={t("cashier.subtitle")}
+        badge={t("cashier.badge")}
+        labelA={t("cashier.labelA")}
+        labelB={t("cashier.labelB")}
         tone="amber"
       />,
       { sourcePosition: Position.Right, targetPosition: Position.Top },
@@ -642,6 +640,7 @@ function EmployeesDiagram() {
 }
 
 function AiDiagram() {
+  const { t } = useTranslation("landing", { keyPrefix: "solution.customersDiagram" });
   const nodes: Node[] = [
     createParentNode(
       "p",
@@ -649,11 +648,11 @@ function AiDiagram() {
       20,
       <FlowCard
         icon={IconUsersGroup}
-        title="Clientes y postventa"
-        subtitle="seguimiento de clientes y acciones sobre cada venta"
-        badge="activo"
-        labelA="clientes"
-        labelB="historial"
+        title={t("main.title")}
+        subtitle={t("main.subtitle")}
+        badge={t("main.badge")}
+        labelA={t("main.labelA")}
+        labelB={t("main.labelB")}
         tone="violet"
       />,
     ),
@@ -663,7 +662,7 @@ function AiDiagram() {
       180,
       <FlowCard
         icon={IconCircleCheck}
-        title="Crear, editar o desactivar clientes"
+        title={t("items.0")}
         questionOnly
         tone="sky"
       />,
@@ -674,7 +673,7 @@ function AiDiagram() {
       265,
       <FlowCard
         icon={IconCircleCheck}
-        title="Enviar recibo o invoice por correo"
+        title={t("items.1")}
         questionOnly
         tone="rose"
       />,
@@ -685,7 +684,7 @@ function AiDiagram() {
       350,
       <FlowCard
         icon={IconCircleCheck}
-        title="Descargar PDF o ver factura en /sale/:id"
+        title={t("items.2")}
         questionOnly
         tone="emerald"
       />,
@@ -696,7 +695,7 @@ function AiDiagram() {
       435,
       <FlowCard
         icon={IconCircleCheck}
-        title="Cancelar venta o marcarla como retornada"
+        title={t("items.3")}
         questionOnly
         tone="amber"
       />,
@@ -707,7 +706,7 @@ function AiDiagram() {
       520,
       <FlowCard
         icon={IconCircleCheck}
-        title="Consultar historial completo de ventas"
+        title={t("items.4")}
         questionOnly
         tone="violet"
       />,
@@ -730,35 +729,36 @@ function RightStack({
 }: {
   featureId: "inventory" | "sales" | "employees" | "ai";
 }) {
+  const { t } = useTranslation("landing", { keyPrefix: "solution.rightStack" });
   if (featureId === "inventory") {
     return (
       <div className="grid divide-y px-4 py-6 md:px-6 md:py-8">
         <div className="pb-5">
           <div className="rounded-xl border bg-background p-3">
-            <p className="mb-3 text-sm font-semibold">Arroz Premium 500g</p>
+            <p className="mb-3 text-sm font-semibold">{t("inventory.productName")}</p>
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">SKU:</span>
+                <span className="text-muted-foreground">{t("inventory.labels.sku")}</span>
                 <span className="inline-flex rounded-full bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-950/30 dark:text-sky-300">
                   PRD-10231
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Stock:</span>
+                <span className="text-muted-foreground">{t("inventory.labels.stock")}</span>
                 <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
                   42
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Vence:</span>
+                <span className="text-muted-foreground">{t("inventory.labels.expires")}</span>
                 <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
                   14/10/2025
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Categoría:</span>
+                <span className="text-muted-foreground">{t("inventory.labels.category")}</span>
                 <span className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-                  Despensa
+                  {t("inventory.categoryValue")}
                 </span>
               </div>
             </div>
@@ -768,15 +768,15 @@ function RightStack({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
               <IconPackage className="size-3.5" />
-              +12 unidades por compra
+              {t("inventory.movements.0")}
             </div>
             <div className="inline-flex items-center gap-2 rounded-md bg-rose-50 px-2 py-1 text-xs text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
               <IconPackage className="size-3.5" />
-              -3 unidades por venta
+              {t("inventory.movements.1")}
             </div>
             <div className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
               <IconPackage className="size-3.5" />
-              FEFO aplicado al lote más próximo a vencer
+              {t("inventory.movements.2")}
             </div>
           </div>
         </div>
@@ -791,29 +791,29 @@ function RightStack({
           <div className="relative rounded-xl border border-dashed bg-background p-3 font-mono text-xs shadow-[0_10px_22px_-16px_rgba(0,0,0,0.45)]">
             <div className="pointer-events-none absolute -top-3 left-1/2 h-3 w-[78%] -translate-x-1/2 rounded-t-md border border-b-0 bg-muted/35" />
             <p className="mb-2 border-b border-dotted pb-2 text-center text-[11px] text-muted-foreground">
-              venta POS
+              {t("sales.ticketTitle")}
             </p>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Cliente:</span>
-                <span>Ana Torres</span>
+                <span className="text-muted-foreground">{t("sales.labels.customer")}</span>
+                <span>{t("sales.customerValue")}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Subtotal:</span>
+                <span className="text-muted-foreground">{t("sales.labels.subtotal")}</span>
                 <span>$43.900</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Impuestos:</span>
+                <span className="text-muted-foreground">{t("sales.labels.tax")}</span>
                 <span>$8.300</span>
               </div>
             </div>
             <div className="my-2 border-t border-dotted" />
             <div className="flex items-center justify-between text-sm font-semibold">
-              <span>Total:</span>
+              <span>{t("sales.labels.total")}</span>
               <span>$52.200</span>
             </div>
             <div className="mt-2 text-center text-[10px] text-muted-foreground">
-              PDF listo para imprimir o enviar por correo
+              {t("sales.footer")}
             </div>
           </div>
         </div>
@@ -825,28 +825,33 @@ function RightStack({
     const employees = [
       {
         initials: "LS",
-        name: "Laura Sánchez",
-        role: "Administrador",
-        pin: "PIN 4 dígitos",
+        name: t("employees.names.0"),
+        role: t("employees.roles.0"),
+        pin: t("employees.pins.0"),
       },
-      { initials: "JP", name: "Juan Pérez", role: "Cajero", pin: "PIN personal" },
+      {
+        initials: "JP",
+        name: t("employees.names.1"),
+        role: t("employees.roles.1"),
+        pin: t("employees.pins.1"),
+      },
       {
         initials: "MG",
-        name: "María Gómez",
-        role: "Owner",
-        pin: "PIN 4 dígitos",
+        name: t("employees.names.2"),
+        role: t("employees.roles.2"),
+        pin: t("employees.pins.2"),
       },
       {
         initials: "CR",
-        name: "Carlos Rojas",
-        role: "Cajero",
-        pin: "PIN personal",
+        name: t("employees.names.3"),
+        role: t("employees.roles.3"),
+        pin: t("employees.pins.3"),
       },
       {
         initials: "AN",
-        name: "Ana Núñez",
-        role: "Administrador",
-        pin: "PIN 4 dígitos",
+        name: t("employees.names.4"),
+        role: t("employees.roles.4"),
+        pin: t("employees.pins.4"),
       },
     ] as const;
     const employeeToneClasses = [
@@ -880,7 +885,7 @@ function RightStack({
     return (
       <div className="grid divide-y px-4 py-6 md:px-6 md:py-8">
         <div className="pb-5">
-          <div className="relative max-h-[360px] overflow-hidden">
+          <div className="relative max-h-90 overflow-hidden">
             <div className="space-y-2">
               {employees.map((employee, index) => (
                 <div
@@ -925,8 +930,8 @@ function RightStack({
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-linear-to-b from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-background to-transparent" />
           </div>
         </div>
       </div>
@@ -936,37 +941,37 @@ function RightStack({
   return (
     <div className="grid divide-y px-4 py-6 md:px-6 md:py-8">
       <div className="pb-5">
-        <div className="h-[420px] rounded-xl bg-background p-3">
+        <div className="h-105 rounded-xl bg-background p-3">
           <div className="mb-3 flex items-center gap-2">
-            <span className="inline-flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 via-violet-500 to-emerald-500" />
-            <span className="text-xs font-medium">Historial de ventas</span>
+            <span className="inline-flex size-5 items-center justify-center rounded-md bg-linear-to-br from-sky-500 via-violet-500 to-emerald-500" />
+            <span className="text-xs font-medium">{t("history.title")}</span>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="ml-auto max-w-[95%] rounded-lg bg-sky-50 px-2.5 py-1.5 text-sky-700 dark:bg-sky-950/20 dark:text-sky-300">
-              Venta #S-1042 completada para Ana Torres
+              {t("history.messages.0")}
             </div>
             <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
-              Puedes descargar el PDF, imprimir el recibo o reenviarlo por correo.
+              {t("history.messages.1")}
             </div>
             <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
-              También puedes cancelar la venta, marcar retorno o ver la factura online.
+              {t("history.messages.2")}
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-              reenviar recibo
+              {t("history.tags.0")}
             </span>
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-              ver /sale/:id
+              {t("history.tags.1")}
             </span>
           </div>
 
           <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/40 px-2 py-1.5">
             <IconCircleCheck className="size-3.5 text-muted-foreground" />
             <span className="text-[11px] text-muted-foreground">
-              Historial listo para seguimiento postventa
+              {t("history.footer")}
             </span>
           </div>
         </div>

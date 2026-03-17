@@ -2,17 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { useTranslation } from "react-i18next";
 import { acceptEmployeeInvitationAction } from "@/actions/employees";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
 import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
 
 export default function AcceptInvitationPage() {
+  const { t } = useTranslation("accept-invitation");
   const router = useRouter();
   const params = useParams();
-  const supabase = createClient();
   const [status, setStatus] = useState<
     "checking" | "accepting" | "success" | "error"
   >("checking");
@@ -37,6 +38,7 @@ export default function AcceptInvitationPage() {
         return;
       }
 
+      const supabase = createClient();
       const { data } = await supabase.auth.getUser();
 
       if (!data?.user) {
@@ -50,28 +52,25 @@ export default function AcceptInvitationPage() {
       setStatus("accepting");
       const result = await acceptEmployeeInvitationAction(employeeId);
 
-      console.log(result);
-
       const message = result?.error?.message as string | undefined;
       if (message === "INVITATION_NOT_FOUND_OR_ALREADY_ACCEPTED") {
         setStatus("error");
-        toast.error("Invitación no válida", {
-          description:
-            "Este enlace ya fue utilizado o no es válido. Solicita un reenvío al administrador.",
+        toast.error(t("toasts.invalid.title"), {
+          description: t("toasts.invalid.description"),
         });
         return;
       }
       if (message === "EMAIL_MISMATCH") {
         setStatus("error");
-        toast.error("Invitación no válida", {
-          description: "El correo no coincide con la invitación.",
+        toast.error(t("toasts.invalid.title"), {
+          description: t("toasts.emailMismatch.description"),
         });
         return;
       }
 
       setStatus("success");
-      toast.success("Bienvenido/a al equipo", {
-        description: "Tu acceso al POS está listo. Empecemos.",
+      toast.success(t("toasts.success.title"), {
+        description: t("toasts.success.description"),
       });
       router.replace(`/${lang}/store/dashboard`);
     }
@@ -81,7 +80,7 @@ export default function AcceptInvitationPage() {
     return () => {
       mounted = false;
     };
-  }, [employeeId, router, supabase]);
+  }, [employeeId, lang, router, t]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -92,23 +91,23 @@ export default function AcceptInvitationPage() {
             <Icons.logotipo className="h-4 w-auto" />
           </div>
           <CardTitle className="text-lg">
-            Activando tu cuenta de empleado
+            {t("card.title")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">
-          {status === "checking" && <p>Verificando tu sesión…</p>}
-          {status === "accepting" && <p>Confirmando la invitación…</p>}
+          {status === "checking" && <p>{t("status.checking")}</p>}
+          {status === "accepting" && <p>{t("status.accepting")}</p>}
           {status === "success" && (
-            <p>Listo. Puedes comenzar a trabajar en el POS.</p>
+            <p>{t("status.success")}</p>
           )}
           {status === "error" && (
             <div className="space-y-3">
-              <p>No pudimos validar esta invitación.</p>
+              <p>{t("status.error")}</p>
               <Button
                 variant="outline"
                 onClick={() => router.replace(`/${lang}/login`)}
               >
-                Ir a iniciar sesión
+                {t("actions.goToLogin")}
               </Button>
             </div>
           )}

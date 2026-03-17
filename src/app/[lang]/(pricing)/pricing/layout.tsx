@@ -10,7 +10,7 @@ export default async function PricingLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const namespaces = ["app-subscriptions"];
+  const namespaces = ["app-subscriptions", "landing"];
 
   return (
     <RouteTranslationsProvider lang={lang} namespaces={namespaces}>

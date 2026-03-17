@@ -97,7 +97,7 @@ export default async function Blog({
           }),
         }}
       />
-      <div className="mx-auto my-12 w-full max-w-[800px] space-y-10 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto my-12 w-full max-w-200 space-y-10 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-2 text-center">
           <Button asChild className="px-0 text-muted-foreground" variant="link">
             <Link href={`/${allParams.lang}/blog`}>Blog</Link>

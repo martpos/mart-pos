@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { DesktopNav } from "@/components/desktop-nav";
 import { Logo } from "@/components/logo";
@@ -13,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 export function Header() {
+  const { t } = useTranslation("landing", { keyPrefix: "header" });
   const scrolled = useScroll(10);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const params = useParams<{ lang: string }>();
@@ -48,7 +50,7 @@ export function Header() {
           scrolled,
       })}
     >
-      <nav className="mx-auto flex h-14 w-full max-w-[1220px] items-center justify-between px-4">
+      <nav className="mx-auto flex h-14 w-full max-w-305 items-center justify-between px-4">
         <div className="flex items-center gap-5">
           <Link
             className="rounded-lg px-3 py-2.5 hover:bg-muted dark:hover:bg-muted/50"
@@ -66,11 +68,11 @@ export function Header() {
                 isAuthenticated ? `/${lang}/store/dashboard` : `/${lang}/login`
               }
             >
-              {isAuthenticated ? "Entrar" : "Iniciar sesion"}
+              {isAuthenticated ? t("buttons.enter") : t("buttons.login")}
             </Link>
           </Button>
           <Button asChild>
-            <Link href={`/${lang}/signup`}>Comenzar gratis</Link>
+            <Link href={`/${lang}/signup`}>{t("buttons.startFree")}</Link>
           </Button>
         </div>
 

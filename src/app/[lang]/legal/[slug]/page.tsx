@@ -95,7 +95,7 @@ export default async function Blog({
           }),
         }}
       />
-      <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 lg:px-8 space-y-4 my-12">
+      <div className="mx-auto my-12 w-full max-w-200 space-y-4 px-4 sm:px-6 lg:px-8">
         <Streamdown>{post.source}</Streamdown>
       </div>
       <CtaSection />

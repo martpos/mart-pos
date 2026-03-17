@@ -130,9 +130,9 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
           {plans.map((plan, index) => (
             <div
               key={plan.id}
-              className={`relative mx-auto w-full max-w-[22rem] rounded-3xl border bg-gradient-to-b p-6 transition-all duration-300 ${
+              className={`relative mx-auto w-full max-w-88 rounded-3xl border bg-linear-to-b p-6 transition-all duration-300 ${
                 gradientFrom[index] || gradientFrom[gradientFrom.length - 1]
-              } via-primary-foreground/10 to-primary-foreground from-[0%] via-[40%] to-[100%] ${
+              } via-primary-foreground/10 to-primary-foreground from-0% via-40% to-100% ${
                 plan.isFeatured ? "border-border scale-[1.02]" : "border-border"
               }`}
             >
@@ -219,7 +219,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
                     const Icon = resolveIncludeIcon(item.iconKey, idx);
                     return (
                       <li key={idx} className="flex items-start">
-                        <Icon className="text-foreground mt-0.5 mr-3 h-4 w-4 flex-shrink-0" />
+                        <Icon className="text-foreground mt-0.5 mr-3 h-4 w-4 shrink-0" />
                         <span className="text-foreground text-sm leading-relaxed">
                           {item.label}
                         </span>
@@ -238,7 +238,7 @@ export function PricingTableSix({ plans, onPlanSelect }: PricingTableSixProps) {
                 <ul className="space-y-2">
                   {plan.capacity.map((item, idx) => (
                     <li key={idx} className="flex items-start">
-                      <IconCheck className="text-foreground mt-0.5 mr-3 h-4 w-4 flex-shrink-0" />
+                      <IconCheck className="text-foreground mt-0.5 mr-3 h-4 w-4 shrink-0" />
                       <span className="text-foreground text-sm leading-relaxed">
                         {item}
                       </span>

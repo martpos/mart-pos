@@ -1,11 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IconArrowRight, IconMail } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 export default function HowItWorksCta() {
+  const { t } = useTranslation("landing", { keyPrefix: "how-it-works-cta" });
+  const params = useParams<{ lang: string }>();
+  const lang = params?.lang ?? "es";
+
   return (
     <section className="bg-secondary/35">
       <div className="container mx-auto max-w-7xl px-4">
@@ -16,22 +22,21 @@ export default function HowItWorksCta() {
             <div className="col-span-12 lg:col-span-6">
               <div className="px-6 py-12 sm:px-10 lg:px-12 lg:py-14">
                 <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:leading-tight">
-                  Prueba Mart POS
+                  {t("title.line1")}
                   <br />
                   <span className="font-medium tracking-normal text-muted-foreground">
-                    Empieza Hoy Y Vende Desde El Primer Día
+                    {t("title.line2")}
                   </span>
                 </h2>
 
                 <p className="mt-5 max-w-lg text-sm text-muted-foreground sm:text-base">
-                  Configura tu tienda, carga tu catálogo y empieza a cobrar en
-                  minutos.
+                  {t("description")}
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Button asChild>
-                    <Link href="/signup">
-                      Empezar Ahora
+                    <Link href={`/${lang}/signup`}>
+                      {t("button")}
                       <IconArrowRight className="size-4!" />
                     </Link>
                   </Button>
@@ -40,7 +45,7 @@ export default function HowItWorksCta() {
             </div>
 
             <div className="col-span-12 p-4 sm:p-6 lg:col-span-6 lg:p-8">
-              <div className="relative flex h-[280px] items-center justify-center overflow-hidden">
+              <div className="relative flex h-70 items-center justify-center overflow-hidden">
                 <FlowGraphic />
               </div>
             </div>
@@ -107,7 +112,7 @@ function FlowGraphic() {
   return (
     <svg
       viewBox="0 0 560 220"
-      className="relative z-10 h-auto w-full max-w-[520px] [--wave-primary:hsl(var(--foreground))] [--wave-secondary:hsl(var(--muted-foreground))] dark:[--wave-primary:#fff] dark:[--wave-secondary:#fff]"
+      className="relative z-10 h-auto w-full max-w-130 [--wave-primary:hsl(var(--foreground))] [--wave-secondary:hsl(var(--muted-foreground))] dark:[--wave-primary:#fff] dark:[--wave-secondary:#fff]"
       fill="none"
       aria-hidden="true"
     >

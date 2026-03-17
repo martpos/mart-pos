@@ -280,12 +280,12 @@ export default function SignUpPage() {
         </div>
 
         <div className="relative size-full overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-background via-background/75 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-background via-background/80 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-background via-background/70 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-background via-background/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-linear-to-b from-background via-background/75 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-background via-background/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-linear-to-r from-background via-background/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-linear-to-l from-background via-background/70 to-transparent" />
 
-          <div className="absolute -inset-x-[50%] grid grid-cols-3 gap-4 overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]">
+          <div className="absolute -inset-x-[50%] grid grid-cols-3 gap-4 overflow-hidden px-4 mask-[linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]">
             <div className="space-y-4 pt-8">
               <SkeletonTile className="h-44 bg-foreground/4" />
               <SkeletonTile className="h-52 bg-foreground/2" />

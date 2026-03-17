@@ -73,7 +73,7 @@ export default function InventoryAdjustmentsPage() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] text-destructive">
+      <div className="flex min-h-100 flex-col items-center justify-center text-destructive">
         <IconHistoryOff className="size-12 mb-2 opacity-20" />
         <p>{t("errors.loadHistory")}</p>
       </div>

@@ -49,8 +49,10 @@ export function usePOSSalesHistory({
 }) {
   const { getSales } = usePOSSales();
   const { currentEmployee } = usePOSSession();
-  const localSales =
-    cashRegisterId ? getSales(cashRegisterId, cashSessionId) : [];
+  const localSales = useMemo(
+    () => (cashRegisterId ? getSales(cashRegisterId, cashSessionId) : []),
+    [cashRegisterId, cashSessionId, getSales],
+  );
 
   const invoiceId =
     invoiceFilter.trim() !== "" ? Number(invoiceFilter) : null;

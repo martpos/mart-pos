@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { MenuIcon, XIcon } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Portal, PortalBackdrop } from "@/components/ui/portal";
@@ -14,6 +15,7 @@ export function MobileNav({
 }: {
   isAuthenticated?: boolean;
 }) {
+  const { t } = useTranslation("landing", { keyPrefix: "header" });
   const [open, setOpen] = React.useState(false);
   const params = useParams<{ lang: string }>();
   const lang = params?.lang ?? "es";
@@ -31,7 +33,7 @@ export function MobileNav({
       <Button
         aria-controls="mobile-menu"
         aria-expanded={open}
-        aria-label="Toggle menu"
+        aria-label={t("mobile.toggleMenu")}
         className="md:hidden"
         onClick={() => setOpen((prev) => !prev)}
         size="icon"
@@ -76,7 +78,7 @@ export function MobileNav({
                   className="rounded-lg p-2 text-sm active:bg-muted dark:active:bg-muted/50"
                   onClick={() => setOpen(false)}
                 >
-                  Precios
+                  {t("buttons.pricing")}
                 </Link>
               </div>
 
@@ -90,12 +92,12 @@ export function MobileNav({
                     }
                     onClick={() => setOpen(false)}
                   >
-                    {isAuthenticated ? "Entrar" : "Iniciar sesion"}
+                    {isAuthenticated ? t("buttons.enter") : t("buttons.login")}
                   </Link>
                 </Button>
                 <Button asChild className="w-full">
                   <Link href={`/${lang}/signup`} onClick={() => setOpen(false)}>
-                    Comenzar gratis
+                    {t("buttons.startFree")}
                   </Link>
                 </Button>
               </div>

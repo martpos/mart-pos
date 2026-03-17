@@ -47,8 +47,8 @@ export default function ResetPasswordPage() {
           href="/"
           className="flex w-full items-center self-center gap-2 font-medium"
         >
-          <Icons.logo className="w-auto h-[35px]" />
-          <Icons.logotipo className="w-auto h-[20px]" />
+          <Icons.logo className="h-8.75 w-auto" />
+          <Icons.logotipo className="h-5 w-auto" />
         </Link>
 
         {/* Header */}

@@ -8,7 +8,13 @@ interface MarketingLayoutProps {
 
 export default async function Layout({ children, params }: MarketingLayoutProps) {
   const { lang } = await params;
-  const namespaces = ["login", "signup", "password_reset", "update_password"];
+  const namespaces = [
+    "login",
+    "signup",
+    "password_reset",
+    "update_password",
+    "accept-invitation",
+  ];
   const { resources } = await initTranslations(lang, namespaces);
 
   return (

@@ -1849,7 +1849,7 @@ export default function PaymentsPage() {
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[760px] text-sm">
+                      <table className="w-full min-w-190 text-sm">
                         <thead>
                           <tr className="border-b text-muted-foreground font-normal">
                             <th className="py-2 text-left">{t("sheet.table.product")}</th>

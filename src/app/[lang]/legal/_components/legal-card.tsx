@@ -23,7 +23,7 @@ export default function LegalCard({
             priority={priority}
           />
         )}
-        {!data.image && <div className="bg-gray-200 h-[180px] mb-4 rounded" />}
+        {!data.image && <div className="bg-gray-200 h-45 mb-4 rounded" />}
         <p className="mb-2">
           <time
             dateTime={data.publishedAt}

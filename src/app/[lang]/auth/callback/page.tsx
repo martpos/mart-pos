@@ -2,16 +2,15 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams, useParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
 
 function AuthCallbackInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams();
-  const supabase = createClient();
   const [status, setStatus] = useState<"checking" | "error">("checking");
 
   const lang = Array.isArray(params?.lang)
@@ -39,6 +38,7 @@ function AuthCallbackInner() {
         return;
       }
 
+      const supabase = createClient();
       const { error } = await supabase.auth.setSession({
         access_token,
         refresh_token,
@@ -63,7 +63,7 @@ function AuthCallbackInner() {
     return () => {
       mounted = false;
     };
-  }, [next, router, supabase]);
+  }, [lang, next, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">

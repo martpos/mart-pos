@@ -348,7 +348,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <main className="flex min-h-screen w-full items-center justify-center bg-background px-6">
-          <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-background/85 p-7 shadow-[0_24px_90px_-55px_rgba(15,23,42,0.85)] backdrop-blur">
+          <div className="w-full max-w-md rounded-4xl border border-border/70 bg-background/85 p-7 shadow-[0_24px_90px_-55px_rgba(15,23,42,0.85)] backdrop-blur">
             <div className="space-y-6">
               <Logo className="h-5 [&_img:first-child]:h-10 [&_img:last-child]:h-6" />
               <div className="space-y-3">

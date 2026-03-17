@@ -40,7 +40,7 @@ export function ComingSoon({
       <header className="border-b border-border/70">
         <div className="mx-auto w-full max-w-6xl px-6 py-10">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-            <div className="flex min-h-[150px] flex-col justify-between">
+            <div className="flex min-h-37.5 flex-col justify-between">
               <div className="max-w-2xl">
                 <PageTitle className="text-2xl leading-9">{title}</PageTitle>
                 <Text variant="muted" className="mt-3">
@@ -77,7 +77,7 @@ export function ComingSoon({
                     return (
                       <div
                         key={`${feature.title}-${index}`}
-                        className="w-80 min-h-[150px] rounded-lg border bg-background p-5"
+                        className="w-80 min-h-37.5 rounded-lg border bg-background p-5"
                       >
                         <div className="flex h-full flex-col">
                           <div className="mb-4">
@@ -108,7 +108,7 @@ export function ComingSoon({
       <div className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="relative">
           <div className="opacity-75">{children}</div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background/85 via-background/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background/85 via-background/45 to-transparent" />
           <div className="pointer-events-none absolute inset-0 bg-background/5" />
         </div>
       </div>

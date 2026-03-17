@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 import {
   NavigationMenu,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/navigation-menu";
 
 export function DesktopNav() {
+  const { t } = useTranslation("landing", { keyPrefix: "header" });
   const params = useParams<{ lang: string }>();
   const lang = params?.lang ?? "es";
 
@@ -23,7 +25,7 @@ export function DesktopNav() {
               className="rounded-md p-2 hover:bg-accent"
               href={`/${lang}/pricing`}
             >
-              Precios
+              {t("buttons.pricing")}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>

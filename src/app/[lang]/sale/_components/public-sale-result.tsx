@@ -547,7 +547,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
             asChild
             variant="link"
             size="sm"
-            className="h-auto !px-0 !py-0"
+            className="h-auto px-0! py-0!"
           >
             <Link href={`/${lang}/sale`}>
               <IconChevronLeft className="mr-1 size-4" />
@@ -675,7 +675,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
             <Text variant="muted">{t("result.noProducts")}</Text>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-190 text-sm">
                 <thead>
                   <tr className="border-b text-muted-foreground font-normal">
                     <th className="py-2 text-left">{t("table.product")}</th>

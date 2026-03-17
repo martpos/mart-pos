@@ -140,8 +140,6 @@ export async function getBillingTiersAction(countryCode: string): Promise<{
     p_environment: environment,
   });
 
-  console.log(data);
-
   if (error) {
     return { data: [], error: error.message };
   }

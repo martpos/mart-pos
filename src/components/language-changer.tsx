@@ -45,7 +45,7 @@ export function LanguageChanger() {
 
   return (
     <Select onValueChange={handleChange} value={currentLocale}>
-      <SelectTrigger className="w-[180px]">
+      <SelectTrigger className="w-45">
         <SelectValue placeholder={t("language.placeholder")} />
       </SelectTrigger>
       <SelectContent>

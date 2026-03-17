@@ -89,7 +89,7 @@ export function InvoiceHistory({
           </TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[120px]">{t("invoices.table.date")}</TableHead>
+              <TableHead className="w-30">{t("invoices.table.date")}</TableHead>
               <TableHead>{t("invoices.table.description")}</TableHead>
               <TableHead className="text-right">{t("invoices.table.amount")}</TableHead>
               <TableHead className="text-right">{t("invoices.table.status")}</TableHead>
@@ -115,7 +115,7 @@ export function InvoiceHistory({
                     {inv.date}
                   </div>
                 </TableCell>
-                <TableCell className="max-w-[320px]">
+                <TableCell className="max-w-80">
                   <div
                     className="truncate"
                     title={inv.description || t("invoices.table.invoiceFallback")}

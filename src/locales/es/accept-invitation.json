@@ -1,0 +1,27 @@
+{
+  "card": {
+    "title": "Activando tu cuenta de empleado"
+  },
+  "status": {
+    "checking": "Verificando tu sesión...",
+    "accepting": "Confirmando la invitación...",
+    "success": "Listo. Puedes comenzar a trabajar en el POS.",
+    "error": "No pudimos validar esta invitación."
+  },
+  "actions": {
+    "goToLogin": "Ir a iniciar sesión"
+  },
+  "toasts": {
+    "invalid": {
+      "title": "Invitación no válida",
+      "description": "Este enlace ya fue utilizado o no es válido. Solicita un reenvío al administrador."
+    },
+    "emailMismatch": {
+      "description": "El correo no coincide con la invitación."
+    },
+    "success": {
+      "title": "Bienvenido/a al equipo",
+      "description": "Tu acceso al POS está listo. Empecemos."
+    }
+  }
+}

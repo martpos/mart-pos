@@ -43,6 +43,7 @@ import {
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { MoreHorizontalIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CartesianGrid, Line, LineChart, Pie, PieChart, XAxis } from "recharts";
 import { SectionTitle, Text } from "../typography";
 import {
@@ -52,28 +53,7 @@ import {
 } from "../ui/input-group";
 import { Label } from "../ui/label";
 
-const steps = [
-  {
-    id: "setup",
-    order: "Paso 1",
-    title: "Configurando Store",
-    description: "Completando datos base de la tienda.",
-  },
-  {
-    id: "products",
-    order: "Paso 2",
-    title: "Creando Productos",
-    description: "Cargando catálogo, precios y stock.",
-  },
-  {
-    id: "sell",
-    order: "Paso 3",
-    title: "Creando Venta",
-    description: "Simulando carrito y cobro en caja.",
-  },
-] as const;
-
-type StepId = (typeof steps)[number]["id"];
+type StepId = "setup" | "products" | "sell";
 
 type ProductItem = {
   id: string;
@@ -90,83 +70,11 @@ type SaleItem = {
   saleNumber: string;
   customer: string;
   total: string;
-  payment: "Efectivo" | "Tarjeta" | "Transferencia";
+  payment: "cash" | "card" | "transfer";
   employee: string;
   status: "completed" | "pending";
   date: string;
 };
-
-const productItems: ProductItem[] = [
-  {
-    id: "prd-1",
-    name: "Arroz 500g",
-    sku: "PRD-10231",
-    price: "$3.500",
-    stock: 42,
-    category: "Despensa",
-    status: "active",
-  },
-  {
-    id: "prd-2",
-    name: "Aceite 900ml",
-    sku: "PRD-10232",
-    price: "$11.800",
-    stock: 8,
-    category: "Despensa",
-    status: "low",
-  },
-  {
-    id: "prd-3",
-    name: "Leche 1L",
-    sku: "PRD-10233",
-    price: "$4.200",
-    stock: 26,
-    category: "Lácteos",
-    status: "active",
-  },
-  {
-    id: "prd-4",
-    name: "Atún 170g",
-    sku: "PRD-10234",
-    price: "$4.900",
-    stock: 17,
-    category: "Enlatados",
-    status: "active",
-  },
-];
-
-const salesItems: SaleItem[] = [
-  {
-    id: "sale-1",
-    saleNumber: "#10321",
-    customer: "Cliente Mostrador",
-    total: "$52.200",
-    payment: "Efectivo",
-    employee: "Laura",
-    status: "completed",
-    date: "Hoy 10:34",
-  },
-  {
-    id: "sale-2",
-    saleNumber: "#10320",
-    customer: "Cliente Frecuente",
-    total: "$21.800",
-    payment: "Tarjeta",
-    employee: "Juan",
-    status: "completed",
-    date: "Hoy 10:10",
-  },
-  {
-    id: "sale-3",
-    saleNumber: "#10319",
-    customer: "Cliente Online",
-    total: "$67.400",
-    payment: "Transferencia",
-    employee: "Ana",
-    status: "pending",
-    date: "Hoy 09:42",
-  },
-];
 
 const previewStagger = {
   hidden: {},
@@ -184,6 +92,31 @@ const previewItem = {
 } as const;
 
 export default function HowItWorksSection() {
+  const { t } = useTranslation("landing", { keyPrefix: "how-it-works" });
+  const steps = useMemo(
+    () =>
+      [
+        {
+          id: "setup" as const,
+          order: t("steps.0.order"),
+          title: t("steps.0.title"),
+          description: t("steps.0.description"),
+        },
+        {
+          id: "products" as const,
+          order: t("steps.1.order"),
+          title: t("steps.1.title"),
+          description: t("steps.1.description"),
+        },
+        {
+          id: "sell" as const,
+          order: t("steps.2.order"),
+          title: t("steps.2.title"),
+          description: t("steps.2.description"),
+        },
+      ] as const,
+    [t],
+  );
   const [activeStep, setActiveStep] = useState<StepId>("setup");
   const [activePhase, setActivePhase] = useState<"running" | "completed">(
     "running",
@@ -191,11 +124,7 @@ export default function HowItWorksSection() {
   const [completedSteps, setCompletedSteps] = useState<StepId[]>([]);
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, { amount: 0.35 });
-
-  const active = useMemo(
-    () => steps.find((step) => step.id === activeStep) ?? steps[0],
-    [activeStep],
-  );
+  const active = steps.find((step) => step.id === activeStep) ?? steps[0];
 
   useEffect(() => {
     if (!isInView) return;
@@ -225,12 +154,12 @@ export default function HowItWorksSection() {
     }, runningMs);
 
     return () => window.clearTimeout(runningTimer);
-  }, [activeStep, isInView]);
+  }, [activeStep, isInView, steps]);
 
   const runningLabel: Record<StepId, string> = {
-    setup: "Configurando Store",
-    products: "Creando Productos",
-    sell: "Vendiendo Productos",
+    setup: t("running.setup"),
+    products: t("running.products"),
+    sell: t("running.sell"),
   };
 
   return (
@@ -241,13 +170,14 @@ export default function HowItWorksSection() {
             <div className="space-y-7 lg:space-y-8">
               <div className="grid gap-4">
                 <h2 className="text-pretty font-semibold tracking-tight text-3xl sm:text-3xl md:text-4xl ">
-                  Configura Tu POS
+                  {t("title.line1")}
                   <br />
-                  <span className="text-muted-foreground">En Minutos</span>
+                  <span className="text-muted-foreground">
+                    {t("title.line2")}
+                  </span>
                 </h2>
                 <p className="max-w-md text-sm text-muted-foreground sm:text-base">
-                  Sigue un flujo guiado para dejar tu tienda lista, crear
-                  productos y empezar a cobrar sin fricción.
+                  {t("description")}
                 </p>
               </div>
 
@@ -275,12 +205,12 @@ export default function HowItWorksSection() {
                             activePhase === "completed" ? (
                             <Badge className="border-0 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                               <IconCheck className="size-3.5!" />
-                              Completado
+                              {t("completed")}
                             </Badge>
                           ) : completedSteps.includes(step.id) ? (
                             <Badge className="border-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                               <IconCheck className="size-3.5!" />
-                              Completado
+                              {t("completed")}
                             </Badge>
                           ) : (
                             <Badge className="border-0 bg-muted text-muted-foreground">
@@ -309,7 +239,7 @@ export default function HowItWorksSection() {
 
             <div className="flex w-full justify-center lg:justify-end lg:pt-1">
               <div className="bg-secondary p-0.5 rounded-[25px]">
-                <div className="relative border select-none border-border h-[430px] w-full max-w-[450px] overflow-hidden rounded-3xl bg-background p-4 md:h-[450px]">
+                <div className="relative h-107.5 w-full max-w-112.5 select-none overflow-hidden rounded-3xl border border-border bg-background p-4 md:h-112.5">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={active.id}
@@ -340,30 +270,32 @@ export default function HowItWorksSection() {
   );
 }
 
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-];
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "var(--chart-1)",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
-
 function SetupPreview({ animate }: { animate: boolean }) {
-  const storeName = useTypewriter("Mi Tienda Centro", 0, animate);
-  const phone = useTypewriter("+57 300 123 4567", 700, animate);
-  const address = useTypewriter("Calle 45 #12-33", 1400, animate);
-  const email = useTypewriter("admin@mitienda.com", 2100, animate);
+  const { t } = useTranslation("landing", {
+    keyPrefix: "how-it-works.preview.setup",
+  });
+  const chartData = [
+    { month: t("chartMonths.0"), desktop: 186, mobile: 80 },
+    { month: t("chartMonths.1"), desktop: 305, mobile: 200 },
+    { month: t("chartMonths.2"), desktop: 237, mobile: 120 },
+    { month: t("chartMonths.3"), desktop: 73, mobile: 190 },
+    { month: t("chartMonths.4"), desktop: 209, mobile: 130 },
+    { month: t("chartMonths.5"), desktop: 214, mobile: 140 },
+  ];
+  const chartConfig = {
+    desktop: {
+      label: t("chartLabels.desktop"),
+      color: "var(--chart-1)",
+    },
+    mobile: {
+      label: t("chartLabels.mobile"),
+      color: "var(--chart-2)",
+    },
+  } satisfies ChartConfig;
+  const storeName = useTypewriter(t("demoValues.storeName"), 0, animate);
+  const phone = useTypewriter(t("demoValues.phone"), 700, animate);
+  const address = useTypewriter(t("demoValues.address"), 1400, animate);
+  const email = useTypewriter(t("demoValues.email"), 2100, animate);
 
   return (
     <motion.div
@@ -374,59 +306,57 @@ function SetupPreview({ animate }: { animate: boolean }) {
     >
       <motion.div className="space-y-5" variants={previewItem}>
         <motion.div variants={previewItem}>
-          <SectionTitle>Informacion</SectionTitle>
-          <Text variant={"muted"}>
-            Completa los datos básicos de tu tienda.
-          </Text>
+          <SectionTitle>{t("title")}</SectionTitle>
+          <Text variant={"muted"}>{t("description")}</Text>
         </motion.div>
         <div className="grid grid-cols-2 gap-5">
           <motion.div className="space-y-2" variants={previewItem}>
-            <Label>Name Store</Label>
+            <Label>{t("fields.storeName.label")}</Label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <IconBuildingStore className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Nombre de tienda"
+                placeholder={t("fields.storeName.placeholder")}
                 value={storeName}
                 readOnly
               />
             </InputGroup>
           </motion.div>
           <motion.div className="space-y-2" variants={previewItem}>
-            <Label>Telefono</Label>
+            <Label>{t("fields.phone.label")}</Label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <IconPhone className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Número de contacto"
+                placeholder={t("fields.phone.placeholder")}
                 value={phone}
                 readOnly
               />
             </InputGroup>
           </motion.div>
           <motion.div className="space-y-2" variants={previewItem}>
-            <Label>Direccion</Label>
+            <Label>{t("fields.address.label")}</Label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <IconMapPin className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Dirección principal"
+                placeholder={t("fields.address.placeholder")}
                 value={address}
                 readOnly
               />
             </InputGroup>
           </motion.div>
           <motion.div className="space-y-2" variants={previewItem}>
-            <Label>Email</Label>
+            <Label>{t("fields.email.label")}</Label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <IconMail className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Correo del negocio"
+                placeholder={t("fields.email.placeholder")}
                 value={email}
                 readOnly
               />
@@ -474,52 +404,45 @@ function SetupPreview({ animate }: { animate: boolean }) {
   );
 }
 
-const chartDataProduct = [
-  { browser: "chrome", visitors: 200, fill: "#D4D4D8" },
-  {
-    browser: "safari",
-    visitors: 400,
-    fill: "#404040",
-  },
-  {
-    browser: "firefox",
-    visitors: 400,
-    fill: "#171717",
-  },
-];
-
-const chartConfigProduct = {
-  visitors: {
-    label: "Visitors",
-  },
-  chrome: {
-    label: "Chrome",
-    color: "var(--chart-1)",
-  },
-  safari: {
-    label: "Safari",
-    color: "var(--chart-2)",
-  },
-  firefox: {
-    label: "Firefox",
-    color: "var(--chart-3)",
-  },
-  edge: {
-    label: "Edge",
-    color: "var(--chart-4)",
-  },
-  other: {
-    label: "Other",
-    color: "var(--chart-5)",
-  },
-} satisfies ChartConfig;
-
 function ProductsPreview({ animate }: { animate: boolean }) {
+  const { t } = useTranslation("landing", {
+    keyPrefix: "how-it-works.preview.products",
+  });
+  const chartDataProduct = [
+    { browser: "chrome", visitors: 200, fill: "#D4D4D8" },
+    { browser: "safari", visitors: 400, fill: "#404040" },
+    { browser: "firefox", visitors: 400, fill: "#171717" },
+  ];
+  const chartConfigProduct = {
+    visitors: {
+      label: t("chartLabels.visitors"),
+    },
+    chrome: {
+      label: t("chartLabels.chrome"),
+      color: "var(--chart-1)",
+    },
+    safari: {
+      label: t("chartLabels.safari"),
+      color: "var(--chart-2)",
+    },
+    firefox: {
+      label: t("chartLabels.firefox"),
+      color: "var(--chart-3)",
+    },
+    edge: {
+      label: t("chartLabels.edge"),
+      color: "var(--chart-4)",
+    },
+    other: {
+      label: t("chartLabels.other"),
+      color: "var(--chart-5)",
+    },
+  } satisfies ChartConfig;
   const [rowsVisible, setRowsVisible] = useState(1);
   const productRows = [
-    ["Atún 170g", "$4.900"],
-    ["Galletas", "$3.500"],
-    ["Leche 1L", "$4.200"],
+    [t("rows.0.name"), t("rows.0.price")],
+    [t("rows.1.name"), t("rows.1.price")],
+    [t("rows.2.name"), t("rows.2.price")],
   ] as const;
 
   useEffect(() => {
@@ -544,9 +467,9 @@ function ProductsPreview({ animate }: { animate: boolean }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Product</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t("table.product")}</TableHead>
+              <TableHead>{t("table.price")}</TableHead>
+              <TableHead className="text-right">{t("table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -559,15 +482,19 @@ function ProductsPreview({ animate }: { animate: boolean }) {
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="size-8">
                         <MoreHorizontalIcon />
-                        <span className="sr-only">Open menu</span>
+                        <span className="sr-only">{t("table.openMenu")}</span>
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                      <DropdownMenuItem>
+                        {t("table.menu.edit")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        {t("table.menu.duplicate")}
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive">
-                        Delete
+                        {t("table.menu.delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -584,7 +511,7 @@ function ProductsPreview({ animate }: { animate: boolean }) {
         <motion.div className="" variants={previewItem}>
           <ChartContainer
             config={chartConfigProduct}
-            className="mx-auto -rotate-[55deg] aspect-square"
+            className="mx-auto -rotate-55 aspect-square"
           >
             <PieChart>
               <ChartTooltip
@@ -602,22 +529,22 @@ function ProductsPreview({ animate }: { animate: boolean }) {
         <motion.div className="h-full space-y-3" variants={previewStagger}>
           <motion.div variants={previewItem}>
             <Button className="w-full shadow-none" variant={"outline"}>
-              Agregar Stock
+              {t("buttons.0")}
             </Button>
           </motion.div>
           <motion.div variants={previewItem}>
             <Button className="w-full" variant={"destructive"}>
-              Desactivar Producto
+              {t("buttons.1")}
             </Button>
           </motion.div>
           <motion.div variants={previewItem}>
             <Button className="w-full" variant={"secondary"}>
-              Editar Producto
+              {t("buttons.2")}
             </Button>
           </motion.div>
           <motion.div variants={previewItem}>
             <Button className="w-full" variant={"default"}>
-              Crear Producto
+              {t("buttons.3")}
             </Button>
           </motion.div>
         </motion.div>
@@ -627,11 +554,14 @@ function ProductsPreview({ animate }: { animate: boolean }) {
 }
 
 function SellPreview({ animate }: { animate: boolean }) {
+  const { t } = useTranslation("landing", {
+    keyPrefix: "how-it-works.preview.sell",
+  });
   const cartProducts = [
-    { name: "Atún 170g", price: 4900 },
-    { name: "Galletas", price: 3500 },
-    { name: "Jugo 1L", price: 6200 },
-    { name: "Papel x4", price: 12900 },
+    { name: t("products.0.name"), price: 4900 },
+    { name: t("products.1.name"), price: 3500 },
+    { name: t("products.2.name"), price: 6200 },
+    { name: t("products.3.name"), price: 12900 },
   ];
   const [saleProgress, setSaleProgress] = useState(1);
   const searchValue = useTypewriter(
@@ -672,7 +602,7 @@ function SellPreview({ animate }: { animate: boolean }) {
               <IconSearch className="size-4! text-muted-foreground" />
             </InputGroupAddon>
             <InputGroupInput
-              placeholder="Buscar producto..."
+              placeholder={t("searchPlaceholder")}
               value={searchValue}
               readOnly
             />
@@ -698,8 +628,8 @@ function SellPreview({ animate }: { animate: boolean }) {
           variants={previewItem}
         >
           <div>
-            <SectionTitle>Venta</SectionTitle>
-            <Text variant={"muted"}>Cliente Final</Text>
+            <SectionTitle>{t("title")}</SectionTitle>
+            <Text variant={"muted"}>{t("customer")}</Text>
           </div>
           <div>
             <IconHistory className="text-muted-foreground size-4!" />
@@ -726,12 +656,14 @@ function SellPreview({ animate }: { animate: boolean }) {
           className="mt-2 flex items-center justify-between text-sm"
           variants={previewItem}
         >
-          <Text variant={"muted"}>Total</Text>
+          <Text variant={"muted"}>{t("total")}</Text>
           <Text variant={"default"}>${total.toLocaleString("es-CO")}</Text>
         </motion.div>
         <motion.div className="shrink-0 pt-3" variants={previewItem}>
           <Button className="w-full bg-blue-500 text-white hover:bg-blue-600">
-            {saleProgress === cartProducts.length ? "Venta creada" : "Cobrar"}
+            {saleProgress === cartProducts.length
+              ? t("buttons.completed")
+              : t("buttons.charge")}
           </Button>
         </motion.div>
       </motion.div>

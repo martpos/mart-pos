@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
 
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,14 @@ const LOCALE_TO_COUNTRY: Record<string, string> = {
 };
 
 const LOCALE_LABELS: Record<string, string> = {
+  en: "localeNames.en",
+  es: "localeNames.es",
+  "es-CO": "localeNames.esCO",
+  pt: "localeNames.pt",
+  fr: "localeNames.fr",
+};
+
+const LOCALE_LABEL_FALLBACKS: Record<string, string> = {
   en: "English",
   es: "Español",
   "es-CO": "Español (Colombia)",
@@ -33,27 +42,25 @@ const LOCALE_LABELS: Record<string, string> = {
   fr: "Français",
 };
 
-const THEME_OPTIONS = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
-
-function getNavLinks(lang: string) {
+function getNavLinks(
+  lang: string,
+  t: (key: string) => string,
+) {
   return [
     {
       href: `/${lang}/login?next=${encodeURIComponent(`/${lang}/store/dashboard`)}`,
-      label: "POS",
+      label: t("links.pos"),
     },
-    { href: `/${lang}/blog`, label: "Blog" },
-    { href: `/${lang}/faqs`, label: "FAQ" },
-    { href: `/${lang}/pricing`, label: "Precios" },
-    { href: `/${lang}/terms`, label: "Términos" },
-    { href: `/${lang}/privacy`, label: "Privacidad" },
+    { href: `/${lang}/blog`, label: t("links.blog") },
+    { href: `/${lang}/faqs`, label: t("links.faq") },
+    { href: `/${lang}/pricing`, label: t("links.pricing") },
+    { href: `/${lang}/terms`, label: t("links.terms") },
+    { href: `/${lang}/privacy`, label: t("links.privacy") },
   ];
 }
 
 function FooterLanguageSelect({ lang }: { lang: string }) {
+  const { t } = useTranslation("landing", { keyPrefix: "footer" });
   const router = useRouter();
   const pathname = usePathname();
   const localeOptions = i18nConfig.locales.map((locale) => ({
@@ -62,7 +69,9 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
       LOCALE_TO_COUNTRY[locale] ??
       locale.split("-").at(-1)?.toLowerCase() ??
       "us",
-    label: LOCALE_LABELS[locale] ?? locale,
+    label: t(LOCALE_LABELS[locale] ?? "", {
+      defaultValue: LOCALE_LABEL_FALLBACKS[locale] ?? locale,
+    }),
   }));
 
   const selectedCountry =
@@ -90,8 +99,8 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
   return (
     <Select onValueChange={handleChange} value={lang}>
       <SelectTrigger
-        aria-label="Change language"
-        className="w-auto border-none min-w-[148px] focus-visible:ring-0 bg-none bg-transparent! ring-0  cursor-pointer gap-2"
+        aria-label={t("language.ariaLabel")}
+        className="w-auto min-w-37 cursor-pointer gap-2 border-none bg-none bg-transparent! focus-visible:ring-0 ring-0"
       >
         <span
           className={cn("fi rounded-xs shrink-0", `fi-${selectedCountry}`)}
@@ -117,8 +126,14 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
 }
 
 function FooterThemeToggle() {
+  const { t } = useTranslation("landing", { keyPrefix: "footer" });
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const themeOptions = [
+    { value: "light", label: t("theme.light"), icon: Sun },
+    { value: "dark", label: t("theme.dark"), icon: Moon },
+    { value: "system", label: t("theme.system"), icon: Monitor },
+  ] as const;
 
   useEffect(() => {
     setMounted(true);
@@ -127,7 +142,7 @@ function FooterThemeToggle() {
   if (!mounted) {
     return (
       <div className="inline-flex items-center rounded-xl border p-1">
-        {THEME_OPTIONS.map((option) => {
+        {themeOptions.map((option) => {
           const Icon = option.icon;
 
           return (
@@ -149,7 +164,7 @@ function FooterThemeToggle() {
 
   return (
     <div className="inline-flex items-center rounded-xl border border-background/15 p-1">
-      {THEME_OPTIONS.map((option) => {
+      {themeOptions.map((option) => {
         const Icon = option.icon;
         const isActive = (theme ?? "system") === option.value;
 
@@ -172,10 +187,11 @@ function FooterThemeToggle() {
 }
 
 export default function Footer({ lang }: { lang: string }) {
-  const navLinks = useMemo(() => getNavLinks(lang), [lang]);
+  const { t } = useTranslation("landing", { keyPrefix: "footer" });
+  const navLinks = useMemo(() => getNavLinks(lang, t), [lang, t]);
 
   return (
-    <footer className="mx-auto max-w-[1220px] px-4 md:px-6">
+    <footer className="mx-auto max-w-305 px-4 md:px-6">
       <div className="flex flex-col gap-6 py-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -204,8 +220,8 @@ export default function Footer({ lang }: { lang: string }) {
         <p>&copy; {new Date().getFullYear()} Mart POS</p>
 
         <p className="inline-flex items-center gap-1">
-          <span>Built for</span>
-          <span className="text-foreground/80">modern retail</span>
+          <span>{t("builtFor.prefix")}</span>
+          <span className="text-foreground/80">{t("builtFor.highlight")}</span>
         </p>
       </div>
     </footer>

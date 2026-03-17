@@ -1,0 +1,27 @@
+{
+  "card": {
+    "title": "Ativando sua conta de funcionário"
+  },
+  "status": {
+    "checking": "Verificando sua sessão...",
+    "accepting": "Confirmando o convite...",
+    "success": "Pronto. Você já pode começar a trabalhar no POS.",
+    "error": "Não foi possível validar este convite."
+  },
+  "actions": {
+    "goToLogin": "Ir para o login"
+  },
+  "toasts": {
+    "invalid": {
+      "title": "Convite inválido",
+      "description": "Este link já foi usado ou não é válido. Peça ao administrador para reenviá-lo."
+    },
+    "emailMismatch": {
+      "description": "O e-mail não corresponde ao convite."
+    },
+    "success": {
+      "title": "Bem-vindo(a) à equipe",
+      "description": "Seu acesso ao POS está pronto. Vamos começar."
+    }
+  }
+}

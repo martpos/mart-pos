@@ -75,7 +75,7 @@ function MockAppCard() {
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-2xl border border-border bg-[#EEEFF1] shadow-[0_18px_45px_-30px_rgba(15,23,42,0.45)]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background/80 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-background/80 to-transparent" />
       <div
         className="relative grid h-full w-full gap-px"
         style={{ gridTemplateColumns: "320px 1fr", gridTemplateRows: "auto 1fr" }}
@@ -83,7 +83,7 @@ function MockAppCard() {
         <div className="relative flex flex-col bg-background p-4">
           <div className="absolute -right-14 -top-14 size-36 rounded-full bg-primary/8 blur-2xl" />
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-full bg-gradient-to-br from-cyan-500/70 via-blue-500/60 to-indigo-500/70" />
+            <div className="size-10 rounded-full bg-linear-to-br from-cyan-500/70 via-blue-500/60 to-indigo-500/70" />
             <div>
               <p className="text-sm font-semibold text-foreground">Mi Tienda</p>
               <p className="text-xs text-muted-foreground">Administrador • Caja Principal</p>

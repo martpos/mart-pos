@@ -1,0 +1,27 @@
+{
+  "card": {
+    "title": "Activating your employee account"
+  },
+  "status": {
+    "checking": "Checking your session...",
+    "accepting": "Confirming the invitation...",
+    "success": "Done. You can start working in the POS.",
+    "error": "We could not validate this invitation."
+  },
+  "actions": {
+    "goToLogin": "Go to login"
+  },
+  "toasts": {
+    "invalid": {
+      "title": "Invalid invitation",
+      "description": "This link has already been used or is not valid. Ask the administrator to resend it."
+    },
+    "emailMismatch": {
+      "description": "The email does not match the invitation."
+    },
+    "success": {
+      "title": "Welcome to the team",
+      "description": "Your POS access is ready. Let's get started."
+    }
+  }
+}

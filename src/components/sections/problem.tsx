@@ -12,34 +12,33 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import type { ComponentType } from "react";
-
-const problems = [
-  {
-    title: "No están en la nube",
-    description:
-      "Muchos puntos de venta siguen instalados en un solo computador y no se pueden operar desde cualquier lugar.",
-    visual: <ConnectivityVisual />,
-  },
-  {
-    title: "Sin respaldo confiable",
-    description:
-      "Si el equipo falla o se daña, ventas, inventario y clientes pueden perderse porque todo queda local.",
-    visual: <AnalyticsVisual />,
-  },
-  {
-    title: "Alta barrera de entrada",
-    description:
-      "Muchos puntos de venta son difíciles de usar, requieren muchos pasos y generan mala experiencia para el equipo.",
-    visual: <WorkflowVisual />,
-  },
-] as const;
+import { useTranslation } from "react-i18next";
 
 export default function Component() {
+  const { t } = useTranslation("landing", { keyPrefix: "problem" });
+  const problems = [
+    {
+      title: t("problems.0.title"),
+      description: t("problems.0.description"),
+      visual: <ConnectivityVisual />,
+    },
+    {
+      title: t("problems.1.title"),
+      description: t("problems.1.description"),
+      visual: <AnalyticsVisual />,
+    },
+    {
+      title: t("problems.2.title"),
+      description: t("problems.2.description"),
+      visual: <WorkflowVisual />,
+    },
+  ] as const;
+
   return (
     <Section
-      title="El problema actual"
-      subtitle="Puntos de venta tradicionales que frenan el negocio"
-      description="La mayoría de sistemas siguen siendo locales, sin respaldo real y difíciles de escalar."
+      title={t("title")}
+      subtitle={t("subtitle")}
+      description={t("description")}
     >
       <div className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-lg border md:mt-14">
         <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-3">
@@ -67,7 +66,7 @@ export default function Component() {
 
 function ConnectivityVisual() {
   return (
-    <div className="grid size-full place-content-center gap-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+    <div className="grid size-full place-content-center gap-1 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
       <div className="flex -translate-x-6 items-center gap-1 transition-transform duration-700 ease-out group-hover:translate-x-1">
         <DashCell />
         <DashCell />
@@ -92,7 +91,7 @@ function ConnectivityVisual() {
 function AnalyticsVisual() {
   return (
     <div className="flex size-full flex-col items-start justify-end pb-4">
-      <div className="flex h-24 w-full items-end gap-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <div className="flex h-24 w-full items-end gap-1 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
         <Bar className="h-10 group-hover:h-3" />
         <Bar className="h-12 group-hover:h-4" />
         <Bar className="h-14 group-hover:h-5" />
@@ -114,18 +113,20 @@ function AnalyticsVisual() {
 }
 
 function WorkflowVisual() {
+  const { t } = useTranslation("landing", { keyPrefix: "problem.visuals" });
+
   return (
-    <div className="grid size-full place-content-center gap-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+    <div className="grid size-full place-content-center gap-1 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
       <div className="flex items-center gap-1 transition-transform duration-700 ease-out group-hover:-translate-x-5">
         <GhostChip />
-        <ActionChip icon={IconFileText} label="Pasos manuales" />
-        <ActionChip icon={IconCopy} label="Duplicar datos" />
+        <ActionChip icon={IconFileText} label={t("manualSteps")} />
+        <ActionChip icon={IconCopy} label={t("duplicateData")} />
         <GhostChip />
       </div>
       <div className="flex items-center gap-1 transition-transform duration-700 ease-out group-hover:-translate-x-5">
         <GhostChip />
-        <ActionChip icon={IconPencil} label="Editar uno por uno" />
-        <ActionChip icon={IconAlertTriangle} label="Errores frecuentes" />
+        <ActionChip icon={IconPencil} label={t("editOneByOne")} />
+        <ActionChip icon={IconAlertTriangle} label={t("frequentErrors")} />
         <GhostChip />
       </div>
     </div>

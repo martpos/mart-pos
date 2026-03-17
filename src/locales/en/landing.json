@@ -1,11 +1,11 @@
 {
   "hero": {
-    "pill": { "text": "Introducing Mart POS" },
+    "pill": { "text": "Fast, clear, and reliable" },
     "titles": {
-      "line1": "Retail POS System",
-      "line2": "Fast and easy to use"
+      "line1": "POS System",
+      "line2": "Built for your business"
     },
-    "description": "A modern cloud POS to manage sales and inventory in real time. Fast, reliable, and easy to use.",
+    "description": "Sales, inventory, and team management in one place.",
     "buttons": {
       "startTrial": "Start free trial",
       "login": "Log in"
@@ -22,92 +22,684 @@
       "invalid_email": "Please enter a valid email"
     },
     "footer_note": "Activate your store today. Try the Pro plan free for 30 days. No credit card required.",
-    "image_alt": "Mart POS dashboard preview"
-  },
-
-  "problem": {
-    "title": "Traditional POS systems no longer work for modern stores",
-    "subtitle": "Too complex, too slow, or too hard to use",
-    "description": "Many POS systems are built for restaurants or highly specific businesses. Mart POS is designed specifically for stores, retail shops, and businesses that need a clear and easy-to-use solution.",
-    "problems": [
-      {
-        "title": "Complicated setups",
-        "description": "Many POS systems require technicians, servers, or special hardware. Mart POS runs 100% in the cloud—open your browser and start selling."
+    "image_alt": "Mart POS dashboard preview",
+    "demo": {
+      "tabs": {
+        "sell": "Sell",
+        "products": "Products",
+        "employees": "Employees",
+        "sales": "Sales"
       },
-      {
-        "title": "Hard-to-manage inventory",
-        "description": "Older systems make simple tasks like adding products or checking stock unnecessarily difficult. Mart POS keeps it fast, clear, and real-time."
+      "footer": "Visual simulation of the real Mart POS flow. Fictional data.",
+      "flows": {
+        "sell": {
+          "title": "Fast checkout",
+          "status": "Sale created",
+          "steps": [
+            "Search product: Rice 500g",
+            "Add 2 units to cart",
+            "Select card payment",
+            "Charge and complete sale"
+          ]
+        },
+        "products": {
+          "title": "Inventory management",
+          "status": "Products synced",
+          "steps": [
+            "Open products module",
+            "Search product: Soda 1.5L",
+            "Update price and stock",
+            "Save changes"
+          ]
+        },
+        "employees": {
+          "title": "Employee control",
+          "status": "Permissions updated",
+          "steps": [
+            "Open employees module",
+            "Select Laura Sanchez",
+            "Change role and status",
+            "Save configuration"
+          ]
+        },
+        "sales": {
+          "title": "Sales history",
+          "status": "Summary updated",
+          "steps": [
+            "Search sale #100231",
+            "Review payment method and status",
+            "Check sale details",
+            "Download summary"
+          ]
+        }
       },
-      {
-        "title": "Poor clarity for the team",
-        "description": "Without clear roles or security, mistakes are common. Mart POS includes roles, permissions, and PINs to protect critical actions."
+      "sidebar": {
+        "store": {
+          "name": "My Store",
+          "user": "Laura Sanchez · Admin"
+        },
+        "search": "Search",
+        "backToStore": "Store",
+        "groups": {
+          "inventorySales": "Inventory and sales",
+          "people": "People",
+          "settings": "Settings",
+          "subscription": "Subscription"
+        },
+        "items": {
+          "dashboard": "Dashboard",
+          "products": "Products",
+          "stockMovements": "Stock movements",
+          "salesHistory": "Sales history",
+          "cashRegisters": "Registers",
+          "electronicInvoicing": "Electronic invoicing",
+          "employees": "Employees",
+          "customers": "Customers",
+          "suppliers": "Suppliers",
+          "settings": "Settings",
+          "usage": "Usage",
+          "invoices": "Invoices",
+          "plans": "Plans"
+        }
+      },
+      "sellSession": {
+        "store": {
+          "name": "My Store",
+          "register": "Main Register"
+        },
+        "searchPlaceholder": "Search product by name or code",
+        "summary": {
+          "title": "Sale",
+          "defaultCustomer": "Walk-in customer"
+        },
+        "tabs": {
+          "checkout": "Checkout",
+          "customers": "Customers"
+        },
+        "empty": "Add products to start the sale.",
+        "totals": {
+          "subtotal": "Subtotal",
+          "tax": "Taxes",
+          "total": "Total"
+        },
+        "actions": {
+          "closeRegister": "Close register",
+          "currentUser": "Jefferson Lopez • owner",
+          "saleCompleted": "Sale completed",
+          "charge": "Charge",
+          "clearCart": "Clear cart"
+        },
+        "customers": {
+          "finalCustomer": "Walk-in customer"
+        }
+      },
+      "productsSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "edit": "Edit",
+          "updateStock": "Update stock"
+        },
+        "columns": {
+          "price": "Price",
+          "stock": "Stock",
+          "category": "Category"
+        },
+        "detail": {
+          "product": "Product",
+          "code": "Code",
+          "status": "Status"
+        }
+      },
+      "employeesSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "edit": "Edit employee",
+          "changeRole": "Change role"
+        },
+        "columns": {
+          "role": "Role",
+          "phone": "Phone",
+          "status": "Status"
+        },
+        "detail": {
+          "name": "Name",
+          "email": "Email",
+          "phone": "Phone"
+        }
+      },
+      "salesSession": {
+        "actionsLabel": "Actions",
+        "actions": {
+          "viewDetail": "View detail",
+          "downloadSummary": "Download summary"
+        },
+        "totalPrefix": "Total:",
+        "noCustomer": "None",
+        "registers": {
+          "main": "Main Register",
+          "second": "Register 2",
+          "third": "Register 3"
+        },
+        "invoiceStatus": {
+          "validated": "Validated by DIAN",
+          "accepted": "Accepted"
+        },
+        "notes": {
+          "immediateDelivery": "Immediate delivery",
+          "partialReturn": "Partial return for defective product",
+          "duplicateCharge": "Canceled due to duplicate charge",
+          "cashPayment": "Cash payment",
+          "regularSale": "Regular sale",
+          "orderAdjustment": "Return due to order adjustment",
+          "itemError": "Canceled due to item error",
+          "mixedPurchase": "Mixed purchase"
+        },
+        "columns": {
+          "customer": "Customer",
+          "method": "Method"
+        },
+        "detail": {
+          "subtotal": "Subtotal",
+          "tax": "Taxes",
+          "discount": "Discount",
+          "payment": "Payment",
+          "register": "Register",
+          "cashier": "Cashier",
+          "change": "Change",
+          "date": "Date",
+          "electronicInvoice": "Electronic invoice",
+          "cufe": "CUFE",
+          "dianStatus": "DIAN status",
+          "notes": "Notes"
+        }
+      },
+      "appSessions": {
+        "search": {
+          "products": "Search catalog...",
+          "employees": "Search employee...",
+          "sales": "Search sale..."
+        },
+        "buttons": {
+          "goToSell": "Go to sell",
+          "newProduct": "New product",
+          "newEmployee": "New employee"
+        }
+      },
+      "datasets": {
+        "products": [
+          { "name": "Home Cleaning Bundle", "category": "Corner store and mini market" },
+          { "name": "Family Pack 24 pcs", "category": "Small supermarket" },
+          { "name": "Notebook + Pens Kit", "category": "Stationery" },
+          { "name": "Basic Tools Set", "category": "Hardware store" },
+          { "name": "Complete Home First Aid Kit", "category": "Pharmacy" },
+          { "name": "T-Shirt + Sneakers Bundle", "category": "Clothing and footwear" },
+          { "name": "Counter Candy Pack", "category": "Corner store and mini market" },
+          { "name": "Office Paper Ream x500", "category": "Stationery" },
+          { "name": "Hammer Drill 1/2", "category": "Hardware store" },
+          { "name": "Personal Care Set", "category": "Pharmacy" },
+          { "name": "Family Savings Basket", "category": "Small supermarket" },
+          { "name": "Back to School Kit", "category": "Stationery" },
+          { "name": "Pro Safety Boots", "category": "Clothing and footwear" },
+          { "name": "Express Cleaning Bundle", "category": "Corner store and mini market" },
+          { "name": "Mixed Screws Pack", "category": "Hardware store" },
+          { "name": "Primary School Kit", "category": "Stationery" },
+          { "name": "Daily Vitamins Set", "category": "Pharmacy" },
+          { "name": "Urban Sports Bundle", "category": "Clothing and footwear" },
+          { "name": "Weekly Basic Grocery Pack", "category": "Small supermarket" }
+        ],
+        "employees": [
+          { "name": "Laura Sanchez", "email": "l***a@demo-store.com", "phone": "+1 *** *** 4567" },
+          { "name": "Carlos Mena", "email": "c****s@demo-store.com", "phone": "+1 *** *** 6543" },
+          { "name": "Anna Molina", "email": "a**@demo-store.com", "phone": "+1 *** *** 7788" },
+          { "name": "Julian Rojas", "email": "j****n@demo-store.com", "phone": "+1 *** *** 1144" },
+          { "name": "Maria Pardo", "email": "m***a@demo-store.com", "phone": "+1 *** *** 7733" },
+          { "name": "Sergio Leon", "email": "s****o@demo-store.com", "phone": "+1 *** *** 6611" },
+          { "name": "Paula Castillo", "email": "p***a@demo-store.com", "phone": "+1 *** *** 9922" },
+          { "name": "Andrew Mejia", "email": "a****s@demo-store.com", "phone": "+1 *** *** 4477" },
+          { "name": "Diana Cardenas", "email": "d***a@demo-store.com", "phone": "+1 *** *** 5512" },
+          { "name": "Philip Torres", "email": "f****e@demo-store.com", "phone": "+1 *** *** 2276" },
+          { "name": "Natalie Cruz", "email": "n****a@demo-store.com", "phone": "+1 *** *** 8804" }
+        ],
+        "sales": [
+          { "customer": "Maria Gomez", "employee": "Laura Sanchez", "register": "Main Register", "invoiceStatus": "Validated by DIAN", "note": "Immediate delivery" },
+          { "customer": "Walk-in customer", "employee": "Carlos Mena", "register": "Main Register" },
+          { "customer": "North Distributors LLC", "employee": "Maria Pardo", "register": "Register 2", "invoiceStatus": "Accepted", "note": "Partial return for defective product" },
+          { "customer": "Anna Molina", "employee": "Julian Rojas", "register": "Main Register", "note": "Canceled due to duplicate charge" },
+          { "customer": "Walk-in customer", "employee": "Sergio Leon", "register": "Register 2", "note": "Cash payment" },
+          { "customer": "Luis Herrera", "employee": "Paula Castillo", "register": "Register 2", "invoiceStatus": "Validated by DIAN", "note": "Regular sale" },
+          { "customer": "Walk-in customer", "employee": "Andrew Mejia", "register": "Main Register" },
+          { "customer": "St. Joseph School", "employee": "Diana Cardenas", "register": "Register 3", "invoiceStatus": "Accepted", "note": "Return due to order adjustment" },
+          { "customer": "Walk-in customer", "employee": "Philip Torres", "register": "Main Register", "note": "Canceled due to item error" },
+          { "customer": "Martha Quintana", "employee": "Natalie Cruz", "register": "Register 2", "invoiceStatus": "Validated by DIAN", "note": "Mixed purchase" }
+        ]
+      },
+      "common": {
+        "yes": "Yes",
+        "no": "No",
+        "status": {
+          "active": "Active",
+          "inactive": "Inactive"
+        },
+        "roles": {
+          "owner": "Owner",
+          "admin": "Admin",
+          "cashier": "Cashier"
+        },
+        "paymentMethods": {
+          "cash": "Cash",
+          "card": "Card",
+          "transfer": "Transfer"
+        },
+        "categories": {
+          "cornerStore": "Corner store and mini market",
+          "smallSupermarket": "Small supermarket",
+          "stationery": "Stationery",
+          "hardware": "Hardware store",
+          "pharmacy": "Pharmacy",
+          "apparel": "Clothing and footwear"
+        },
+        "saleStatus": {
+          "completed": "Completed",
+          "returned": "Returned",
+          "canceled": "Canceled"
+        }
       }
-    ]
-  },
-
-  "solution": {
-    "title": "Everything your business needs to run smoothly",
-    "subtitle": "Simple, clear, and built for retail",
-    "description": "From day one, you’ll have full control of sales, inventory, employees, and registers—all automatically synced.",
-    "features": [
-      {
-        "title": "Organized inventory",
-        "description": "Create products, categories, manage stock, and review the full movement history."
-      },
-      {
-        "title": "Fast and secure sales",
-        "description": "Search, scan, and charge in seconds. Print receipts or share a QR code to view them online."
-      },
-      {
-        "title": "Employee control",
-        "description": "Create employees with roles such as owner, admin, and cashier. Enable PIN protection for sensitive actions."
-      },
-      {
-        "title": "Multiple stores and registers",
-        "description": "Manage multiple locations, each with its own synced inventory and registers."
-      }
-    ]
-  },
-
-  "how-it-works": {
-    "title": "Start selling today",
-    "subtitle": "Set up your POS in minutes",
-    "description": "Setting up your store and starting to operate has never been easier.",
-    "0": {
-      "title": "1. Set up your store",
-      "content": "Enter basic information, currency, country, and taxes. Everything in one place.",
-      "imageAlt": "Store configuration"
-    },
-    "1": {
-      "title": "2. Add your products",
-      "content": "Create products, categories, and adjust initial stock in seconds.",
-      "imageAlt": "Inventory"
-    },
-    "2": {
-      "title": "3. Open your register and start selling",
-      "content": "Access the POS, record sales, and give customers receipts with QR codes.",
-      "imageAlt": "Point of sale"
     }
   },
 
+  "problem": {
+    "title": "The current problem",
+    "subtitle": "Traditional point-of-sale systems that slow down the business",
+    "description": "Most systems are still local, without real backup, and hard to scale.",
+    "problems": [
+      {
+        "title": "They are not in the cloud",
+        "description": "Many point-of-sale systems are still installed on a single computer and cannot be operated from anywhere."
+      },
+      {
+        "title": "No reliable backup",
+        "description": "If the equipment fails or breaks, sales, inventory, and customers can be lost because everything stays local."
+      },
+      {
+        "title": "High barrier to entry",
+        "description": "Many point-of-sale systems are hard to use, require too many steps, and create a poor experience for the team."
+      }
+    ],
+    "visuals": {
+      "manualSteps": "Manual steps",
+      "duplicateData": "Duplicate data",
+      "editOneByOne": "Edit one by one",
+      "frequentErrors": "Frequent errors"
+    }
+  },
+
+  "solution": {
+    "title": "Complete system for your store",
+    "subtitle": "Simple and built for your business",
+    "description": "Control sales, inventory, employees, and registers from day one, with no installations.",
+    "features": [
+      {
+        "title": "Complete inventory",
+        "description": "Manage products with images, stock, expiration dates, FEFO, shrinkage, and movements. Add, edit, activate, or deactivate products without losing traceability."
+      },
+      {
+        "title": "POS and daily sales",
+        "description": "Search products and customers, create customers on the spot, register sales, download PDF, print receipts, and send the invoice by email from the POS."
+      },
+      {
+        "title": "Employees and cash registers",
+        "description": "Create, edit, deactivate, or dismiss employees. Configure cash registers with a 4-digit PIN for secure administration, visible only to owner or admin roles."
+      },
+      {
+        "title": "Customers and sales history",
+        "description": "Manage customers, review sales history, resend receipts by email, download PDF, cancel sales, mark returns, and share the invoice online."
+      }
+    ],
+    "inventoryDiagram": {
+      "start": {
+        "title": "Create and organize products",
+        "subtitle": "add images, categories, and initial stock",
+        "badge": "ready",
+        "labelA": "catalog",
+        "labelB": "quick setup"
+      },
+      "stock": {
+        "title": "Control stock and expirations",
+        "subtitle": "add or remove units, apply FEFO, and record shrinkage",
+        "badge": "in progress",
+        "labelA": "stock",
+        "labelB": "expirations"
+      },
+      "edit": {
+        "title": "Edit or deactivate without losing control",
+        "subtitle": "keep movement history and inactive products",
+        "badge": "safe",
+        "labelA": "history",
+        "labelB": "traceability"
+      },
+      "audit": {
+        "title": "Movements ready for auditing",
+        "subtitle": "review entries, exits, adjustments, and shrinkage by product",
+        "badge": "completed",
+        "labelA": "audit",
+        "labelB": "visibility"
+      }
+    },
+    "salesChart": {
+      "title": "Sales rhythm",
+      "description": "POS with search, fast sales, PDF, and invoice by email",
+      "months": ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    },
+    "employeesDiagram": {
+      "main": {
+        "title": "Secure team and registers",
+        "subtitle": "employees, roles, PINs, and cash registers"
+      },
+      "owner": {
+        "title": "Owner or admin",
+        "subtitle": "create registers, change PIN, and supervise access",
+        "badge": "active",
+        "labelA": "full access",
+        "labelB": "security"
+      },
+      "staff": {
+        "title": "Staff management",
+        "subtitle": "create, edit, deactivate, or dismiss employees",
+        "badge": "active",
+        "labelA": "employees",
+        "labelB": "operations"
+      },
+      "cashier": {
+        "title": "Cashier with PIN",
+        "subtitle": "use their access without knowing the master register PIN",
+        "badge": "protected",
+        "labelA": "pin",
+        "labelB": "audit"
+      }
+    },
+    "customersDiagram": {
+      "main": {
+        "title": "Customers and after-sales",
+        "subtitle": "customer follow-up and actions on each sale",
+        "badge": "active",
+        "labelA": "customers",
+        "labelB": "history"
+      },
+      "items": [
+        "Create, edit, or deactivate customers",
+        "Send receipt or invoice by email",
+        "Download PDF or view invoice at /sale/:id",
+        "Cancel sale or mark it as returned",
+        "Review full sales history"
+      ]
+    },
+    "rightStack": {
+      "inventory": {
+        "productName": "Premium Rice 500g",
+        "labels": {
+          "sku": "SKU:",
+          "stock": "Stock:",
+          "expires": "Expires:",
+          "category": "Category:"
+        },
+        "categoryValue": "Pantry",
+        "movements": [
+          "+12 units from purchase",
+          "-3 units from sale",
+          "FEFO applied to the nearest expiring lot"
+        ]
+      },
+      "sales": {
+        "ticketTitle": "POS sale",
+        "labels": {
+          "customer": "Customer:",
+          "subtotal": "Subtotal:",
+          "tax": "Taxes:",
+          "total": "Total:"
+        },
+        "customerValue": "Ana Torres",
+        "footer": "PDF ready to print or send by email"
+      },
+      "employees": {
+        "names": [
+          "Laura Sanchez",
+          "John Perez",
+          "Maria Gomez",
+          "Carlos Rojas",
+          "Anna Nunez"
+        ],
+        "roles": [
+          "Admin",
+          "Cashier",
+          "Owner",
+          "Cashier",
+          "Admin"
+        ],
+        "pins": [
+          "4-digit PIN",
+          "Personal PIN",
+          "4-digit PIN",
+          "Personal PIN",
+          "4-digit PIN"
+        ]
+      },
+      "history": {
+        "title": "Sales history",
+        "messages": [
+          "Sale #S-1042 completed for Ana Torres",
+          "You can download the PDF, print the receipt, or resend it by email.",
+          "You can also cancel the sale, mark a return, or view the invoice online."
+        ],
+        "tags": [
+          "resend receipt",
+          "view /sale/:id"
+        ],
+        "footer": "History ready for after-sales follow-up"
+      }
+    }
+  },
+
+  "how-it-works": {
+    "title": {
+      "line1": "Set Up Your POS",
+      "line2": "In Minutes"
+    },
+    "description": "Follow a guided flow to get your store ready, create products, and start charging without friction.",
+    "completed": "Completed",
+    "running": {
+      "setup": "Setting Up Store",
+      "products": "Creating Products",
+      "sell": "Selling Products"
+    },
+    "steps": [
+      {
+        "order": "Step 1",
+        "title": "Setting Up Store",
+        "description": "Completing the store's base information."
+      },
+      {
+        "order": "Step 2",
+        "title": "Creating Products",
+        "description": "Loading catalog, prices, and stock."
+      },
+      {
+        "order": "Step 3",
+        "title": "Creating Sale",
+        "description": "Simulating cart and checkout."
+      }
+    ],
+    "preview": {
+      "setup": {
+        "title": "Information",
+        "description": "Fill in your store's basic data.",
+        "demoValues": {
+          "storeName": "Demo Store",
+          "phone": "+00 000 000 0000",
+          "address": "Street ** #**-**",
+          "email": "co*****@demo.com"
+        },
+        "fields": {
+          "storeName": {
+            "label": "Store Name",
+            "placeholder": "Store name"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "Contact number"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Main address"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "Business email"
+          }
+        },
+        "chartMonths": ["January", "February", "March", "April", "May", "June"],
+        "chartLabels": {
+          "desktop": "Desktop",
+          "mobile": "Mobile"
+        }
+      },
+      "products": {
+        "rows": [
+          { "name": "Tuna 170g", "price": "$4.900" },
+          { "name": "Cookies", "price": "$3.500" },
+          { "name": "Milk 1L", "price": "$4.200" }
+        ],
+        "table": {
+          "product": "Product",
+          "price": "Price",
+          "actions": "Actions",
+          "openMenu": "Open menu",
+          "menu": {
+            "edit": "Edit",
+            "duplicate": "Duplicate",
+            "delete": "Delete"
+          }
+        },
+        "buttons": [
+          "Add Stock",
+          "Deactivate Product",
+          "Edit Product",
+          "Create Product"
+        ],
+        "chartLabels": {
+          "visitors": "Visitors",
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "other": "Other"
+        }
+      },
+      "sell": {
+        "products": [
+          { "name": "Tuna 170g" },
+          { "name": "Cookies" },
+          { "name": "Juice 1L" },
+          { "name": "Paper x4" }
+        ],
+        "searchPlaceholder": "Search product...",
+        "title": "Sale",
+        "customer": "Final Customer",
+        "total": "Total",
+        "buttons": {
+          "completed": "Sale created",
+          "charge": "Charge"
+        }
+      }
+    }
+  },
+
+  "how-it-works-cta": {
+    "title": {
+      "line1": "Try Mart POS",
+      "line2": "Start Today And Sell From Day One"
+    },
+    "description": "Set up your store, load your catalog, and start charging in minutes.",
+    "button": "Start Now"
+  },
+
   "features": {
-    "title": "Core features",
-    "subtitle": "Everything you need to run your business",
-    "0": {
-      "title": "Complete inventory",
-      "content": "Products, categories, stock adjustments, and movement logs automatically recorded."
-    },
-    "1": {
-      "title": "Employees and roles",
-      "content": "Owner, admin, and cashier with clear, controlled permissions."
-    },
-    "2": {
-      "title": "Registers and sessions",
-      "content": "Start sessions, protect sensitive actions with a PIN, and track everything in the history."
-    },
-    "3": {
-      "title": "Fast sales",
-      "content": "Search, scan, charge, and generate QR receipts to access invoices online."
+    "title": "POS System",
+    "subtitle": "Everything your business needs",
+    "description": "Sales, inventory, and staff in one place.",
+    "footer": "Visual simulation of the real Mart POS flow. Fictional data.",
+    "sellSession": {
+      "contact": {
+        "name": "Castle Corner Market",
+        "title": "Neighborhood store running on Mart POS",
+        "email": "c******t@martpos.co",
+        "company": "Mart POS",
+        "lastInteraction": "Register opened 6 hours ago",
+        "locationFallback": "Austin, TX"
+      },
+      "actions": {
+        "sendInvoice": "Send invoice",
+        "quickCustomer": "Quick customer",
+        "viewCustomers": "View customers",
+        "openRegister": "Open register",
+        "salesHistory": "Sales history"
+      },
+      "detailsTitle": "Details",
+      "detailLabels": {
+        "store": "Store",
+        "operation": "Operation",
+        "email": "Email",
+        "location": "Location",
+        "system": "System",
+        "lastActivity": "Last act."
+      },
+      "summaryTitle": "Summary",
+      "labels": {
+        "overview": "Overview",
+        "site": "Site",
+        "nextStep": "Next step",
+        "product": "Product",
+        "activation": "Activation"
+      },
+      "highlights": {
+        "summary": "Castle Corner Market sells at the register, controls inventory, tracks customers, and issues receipts from a single interface. The team can charge quickly, review stock by product, and keep local and remote history per session.",
+        "website": "martpos.co",
+        "upcoming": {
+          "title": "Register closing",
+          "date": "Nov 28, 8:00 PM",
+          "day": "28",
+          "dayLabel": "THU"
+        },
+        "company": {
+          "name": "Castle Corner Market",
+          "location": "1 store, 2 active registers"
+        },
+        "salesOutreach": {
+          "step": "3",
+          "stepLabel": "Step {{step}}",
+          "status": "Invoicing active"
+        }
+      },
+      "activityTitle": "Activity",
+      "activities": [
+        {
+          "user": "Main Register",
+          "action": "logged a",
+          "link": "card sale",
+          "time": "6 hours ago"
+        },
+        {
+          "user": "Inventory",
+          "action": "scheduled a",
+          "link": "stock replenishment",
+          "time": "2 days ago"
+        },
+        {
+          "user": "Admin",
+          "action": "completed a",
+          "link": "register closing",
+          "time": "4 days ago"
+        }
+      ]
     }
   },
 
@@ -198,10 +790,49 @@
   },
 
   "header": {
-    "cta": "Join now",
+    "mobile": {
+      "toggleMenu": "Toggle menu"
+    },
     "buttons": {
-      "tryItNow": "Try it now",
-      "login": "Log in"
+      "pricing": "Pricing",
+      "enter": "Enter",
+      "login": "Log in",
+      "startFree": "Start free"
+    }
+  },
+
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Latest Articles"
+  },
+
+  "footer": {
+    "language": {
+      "ariaLabel": "Change language"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "localeNames": {
+      "en": "English",
+      "es": "Spanish",
+      "esCO": "Spanish (Colombia)",
+      "pt": "Portuguese",
+      "fr": "French"
+    },
+    "links": {
+      "pos": "POS",
+      "blog": "Blog",
+      "faq": "FAQ",
+      "pricing": "Pricing",
+      "terms": "Terms",
+      "privacy": "Privacy"
+    },
+    "builtFor": {
+      "prefix": "Built for",
+      "highlight": "modern retail"
     }
   }
 }
