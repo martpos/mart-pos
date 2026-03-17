@@ -40,7 +40,7 @@ export default function HowItWorksCta() {
             </div>
 
             <div className="col-span-12 p-4 sm:p-6 lg:col-span-6 lg:p-8">
-              <div className="relative flex h-[280px] items-center justify-center overflow-hidden rounded-2xl bg-secondary/20">
+              <div className="relative flex h-[280px] items-center justify-center overflow-hidden">
                 <FlowGraphic />
               </div>
             </div>
@@ -107,18 +107,34 @@ function FlowGraphic() {
   return (
     <svg
       viewBox="0 0 560 220"
-      className="relative z-10 h-auto w-full max-w-[520px]"
+      className="relative z-10 h-auto w-full max-w-[520px] [--wave-primary:hsl(var(--foreground))] [--wave-secondary:hsl(var(--muted-foreground))] dark:[--wave-primary:#fff] dark:[--wave-secondary:#fff]"
       fill="none"
       aria-hidden="true"
     >
       <defs>
         <linearGradient id="wave-a" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.25" />
+          <stop
+            offset="0%"
+            stopColor="var(--wave-secondary)"
+            stopOpacity="0.18"
+          />
+          <stop
+            offset="100%"
+            stopColor="var(--wave-primary)"
+            stopOpacity="0.25"
+          />
         </linearGradient>
         <linearGradient id="wave-b" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.12" />
+          <stop
+            offset="0%"
+            stopColor="var(--wave-primary)"
+            stopOpacity="0.22"
+          />
+          <stop
+            offset="100%"
+            stopColor="var(--wave-secondary)"
+            stopOpacity="0.12"
+          />
         </linearGradient>
       </defs>
 
@@ -140,16 +156,6 @@ function FlowGraphic() {
           transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.path
-          d="M20 150 C70 115, 120 95, 170 110 C220 125, 270 175, 320 164 C370 153, 420 95, 470 86 C505 80, 530 88, 548 98"
-          stroke="hsl(var(--foreground))"
-          strokeOpacity="0.35"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeDasharray="18 420"
-          animate={{ strokeDashoffset: [0, -438] }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
-        />
-        <motion.path
           d="M18 132 C68 95, 122 82, 173 95 C224 108, 275 150, 326 142 C377 134, 426 88, 476 72 C509 62, 530 66, 548 74"
           stroke="url(#wave-b)"
           strokeWidth="1.8"
@@ -165,16 +171,6 @@ function FlowGraphic() {
             opacity: [0.35, 0.7, 0.35],
           }}
           transition={{ duration: 5.3, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.path
-          d="M18 132 C68 95, 122 82, 173 95 C224 108, 275 150, 326 142 C377 134, 426 88, 476 72 C509 62, 530 66, 548 74"
-          stroke="hsl(var(--muted-foreground))"
-          strokeOpacity="0.45"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray="12 320"
-          animate={{ strokeDashoffset: [0, -332] }}
-          transition={{ duration: 2.1, repeat: Infinity, ease: "linear" }}
         />
       </motion.g>
 
@@ -202,8 +198,21 @@ function Dot({ x, y, delay }: { x: number; y: number; delay: number }) {
       transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay }}
       style={{ transformOrigin: `${x}px ${y}px` }}
     >
-      <circle cx={x} cy={y} r="5.5" fill="hsl(var(--background))" stroke="hsl(var(--foreground))" strokeOpacity="0.25" />
-      <circle cx={x} cy={y} r="2.2" fill="hsl(var(--foreground))" fillOpacity="0.55" />
+      <circle
+        cx={x}
+        cy={y}
+        r="5.5"
+        fill="hsl(var(--background))"
+        stroke="hsl(var(--foreground))"
+        strokeOpacity="0.25"
+      />
+      <circle
+        cx={x}
+        cy={y}
+        r="2.2"
+        fill="hsl(var(--foreground))"
+        fillOpacity="0.55"
+      />
     </motion.g>
   );
 }

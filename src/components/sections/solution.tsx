@@ -17,10 +17,8 @@ import {
 import {
   IconArrowsTransferDown,
   IconCircleCheck,
-  IconMessageCircleQuestion,
   IconPackage,
   IconShieldLock,
-  IconSparkles,
   IconUsersGroup,
 } from "@tabler/icons-react";
 import { motion, useInView } from "framer-motion";
@@ -131,27 +129,27 @@ export default function Component() {
   const features = [
     {
       id: "inventory",
-      title: "Inventario organizado",
+      title: "Inventario completo",
       description:
-        "Crea productos, categorías, controla stock y consulta el historial completo de movimientos. Ideal para tiendas con gran variedad de productos.",
+        "Administra productos con imágenes, stock, fechas de vencimiento, FEFO, merma y movimientos. Agrega, edita, activa o desactiva productos sin perder trazabilidad.",
     },
     {
       id: "sales",
-      title: "Ventas rápidas y seguras",
+      title: "POS y ventas diarias",
       description:
-        "Busca, escanea y cobra en segundos. Imprime tickets o entrega comprobantes con QR para que el cliente consulte la venta online.",
+        "Busca productos y clientes, crea clientes al momento, registra ventas, descarga PDF, imprime comprobantes y envía la factura por correo desde el POS.",
     },
     {
       id: "employees",
-      title: "Control de empleados",
+      title: "Empleados y cajas registradoras",
       description:
-        "Crea empleados con roles como propietario, administrador o cajero. Activa PIN para operaciones sensibles como aperturas, cierres o anulaciones.",
+        "Crea, edita, desactiva o despide empleados. Configura cajas registradoras con PIN de 4 dígitos para administración segura, visible solo para roles owner o admin.",
     },
     {
       id: "ai",
-      title: "Mart POS AI",
+      title: "Clientes e historial de ventas",
       description:
-        "Pregunta y ejecuta acciones rápidas: consulta ventas, detecta productos sin stock y recibe recomendaciones para vender mejor.",
+        "Gestiona clientes, consulta el historial de ventas, reenvía recibos por correo, descarga PDF, cancela ventas, marca retornos y comparte la factura online.",
     },
   ] as const;
 
@@ -423,11 +421,11 @@ function InventoryDiagram() {
       20,
       <FlowCard
         icon={IconArrowsTransferDown}
-        title="Crea Tu Catálogo"
-        subtitle="agrega productos y categorías en minutos"
+        title="Crea y organiza productos"
+        subtitle="agrega imágenes, categorías y stock inicial"
         badge="listo"
-        labelA="alta rápida"
-        labelB="orden inicial"
+        labelA="catálogo"
+        labelB="alta rápida"
         tone="sky"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -438,11 +436,11 @@ function InventoryDiagram() {
       160,
       <FlowCard
         icon={IconPackage}
-        title="Actualiza Al Instante"
-        subtitle="edita precio, nombre y stock sin fricción"
+        title="Controla stock y vencimientos"
+        subtitle="agrega o remueve unidades, aplica FEFO y registra merma"
         badge="en curso"
-        labelA="cambios"
-        labelB="control total"
+        labelA="stock"
+        labelB="vencimientos"
         tone="amber"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -453,11 +451,11 @@ function InventoryDiagram() {
       300,
       <FlowCard
         icon={IconCircleCheck}
-        title="Desactiva Sin Riesgo"
-        subtitle="retira productos inactivos sin perder historial"
+        title="Edita o desactiva sin perder control"
+        subtitle="mantén historial de movimientos y productos inactivos"
         badge="seguro"
-        labelA="limpieza"
-        labelB="catálogo"
+        labelA="historial"
+        labelB="trazabilidad"
         tone="rose"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
       />,
@@ -468,10 +466,10 @@ function InventoryDiagram() {
       440,
       <FlowCard
         icon={IconCircleCheck}
-        title="Todo Bajo Control"
-        subtitle="movimientos claros para decidir mejor"
+        title="Movimientos listos para auditar"
+        subtitle="consulta entradas, salidas, ajustes y merma por producto"
         badge="completado"
-        labelA="trazabilidad"
+        labelA="auditoría"
         labelB="visibilidad"
         tone="emerald"
         borderClassName="border-emerald-300/80 dark:border-emerald-800/70"
@@ -523,7 +521,7 @@ function SalesAreaChart() {
     <div ref={chartRef} className="w-full px-4 py-6 md:px-6 md:py-8">
       <p className="mb-1 text-sm font-medium">Ritmo de ventas</p>
       <p className="mb-4 text-xs text-muted-foreground">
-        Tendencia semanal del progreso en caja
+        POS con búsqueda, venta rápida, PDF e invoice por correo
       </p>
       <div className="h-[180px] w-full">
         <div className="flex h-[146px] items-end gap-1.5 border-b border-border/70 pb-2">
@@ -582,8 +580,8 @@ function EmployeesDiagram() {
       20,
       <FlowCard
         icon={IconUsersGroup}
-        title="Panel de empleados"
-        subtitle="roles y permisos"
+        title="Equipo y cajas seguras"
+        subtitle="empleados, roles, pines y cajas registradoras"
         tone="violet"
       />,
     ),
@@ -593,8 +591,8 @@ function EmployeesDiagram() {
       220,
       <FlowCard
         icon={IconCircleCheck}
-        title="Propietario"
-        subtitle="control total"
+        title="Owner o administrador"
+        subtitle="crea cajas, cambia PIN y supervisa accesos"
         badge="activo"
         labelA="acceso total"
         labelB="seguridad"
@@ -608,11 +606,11 @@ function EmployeesDiagram() {
       220,
       <FlowCard
         icon={IconCircleCheck}
-        title="Administrador"
-        subtitle="gestión diaria"
+        title="Gestión del personal"
+        subtitle="crea, edita, desactiva o despide empleados"
         badge="activo"
-        labelA="operación"
-        labelB="supervisión"
+        labelA="empleados"
+        labelB="operación"
         tone="sky"
       />,
       { sourcePosition: Position.Left, targetPosition: Position.Top },
@@ -623,8 +621,8 @@ function EmployeesDiagram() {
       450,
       <FlowCard
         icon={IconShieldLock}
-        title="Cajero + PIN"
-        subtitle="operaciones sensibles"
+        title="Cajero con PIN"
+        subtitle="usa su acceso sin conocer el PIN maestro de caja"
         badge="protegido"
         labelA="pin"
         labelB="auditoría"
@@ -650,12 +648,12 @@ function AiDiagram() {
       PARENT_CENTER_X,
       20,
       <FlowCard
-        icon={IconMessageCircleQuestion}
-        title="Pregúntale a Mart POS AI"
-        subtitle="escribe lo que necesitas y lo resuelve por ti"
-        badge="lista"
-        labelA="asistente"
-        labelB="tiempo real"
+        icon={IconUsersGroup}
+        title="Clientes y postventa"
+        subtitle="seguimiento de clientes y acciones sobre cada venta"
+        badge="activo"
+        labelA="clientes"
+        labelB="historial"
         tone="violet"
       />,
     ),
@@ -664,8 +662,8 @@ function AiDiagram() {
       340,
       180,
       <FlowCard
-        icon={IconSparkles}
-        title="¿Puedes crear un producto nuevo?"
+        icon={IconCircleCheck}
+        title="Crear, editar o desactivar clientes"
         questionOnly
         tone="sky"
       />,
@@ -675,8 +673,8 @@ function AiDiagram() {
       340,
       265,
       <FlowCard
-        icon={IconSparkles}
-        title="¿Puedes desactivar un empleado?"
+        icon={IconCircleCheck}
+        title="Enviar recibo o invoice por correo"
         questionOnly
         tone="rose"
       />,
@@ -686,8 +684,8 @@ function AiDiagram() {
       340,
       350,
       <FlowCard
-        icon={IconSparkles}
-        title="¿Cómo van mis ventas de hoy?"
+        icon={IconCircleCheck}
+        title="Descargar PDF o ver factura en /sale/:id"
         questionOnly
         tone="emerald"
       />,
@@ -697,8 +695,8 @@ function AiDiagram() {
       340,
       435,
       <FlowCard
-        icon={IconSparkles}
-        title="¿Qué productos se están agotando?"
+        icon={IconCircleCheck}
+        title="Cancelar venta o marcarla como retornada"
         questionOnly
         tone="amber"
       />,
@@ -708,8 +706,8 @@ function AiDiagram() {
       340,
       520,
       <FlowCard
-        icon={IconSparkles}
-        title="¿Qué debo promocionar hoy?"
+        icon={IconCircleCheck}
+        title="Consultar historial completo de ventas"
         questionOnly
         tone="violet"
       />,
@@ -752,6 +750,12 @@ function RightStack({
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Vence:</span>
+                <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                  14/10/2025
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Categoría:</span>
                 <span className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
                   Despensa
@@ -772,7 +776,7 @@ function RightStack({
             </div>
             <div className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
               <IconPackage className="size-3.5" />
-              +8 unidades por ajuste
+              FEFO aplicado al lote más próximo a vencer
             </div>
           </div>
         </div>
@@ -787,9 +791,13 @@ function RightStack({
           <div className="relative rounded-xl border border-dashed bg-background p-3 font-mono text-xs shadow-[0_10px_22px_-16px_rgba(0,0,0,0.45)]">
             <div className="pointer-events-none absolute -top-3 left-1/2 h-3 w-[78%] -translate-x-1/2 rounded-t-md border border-b-0 bg-muted/35" />
             <p className="mb-2 border-b border-dotted pb-2 text-center text-[11px] text-muted-foreground">
-              ticket de venta
+              venta POS
             </p>
             <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Cliente:</span>
+                <span>Ana Torres</span>
+              </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Subtotal:</span>
                 <span>$43.900</span>
@@ -804,6 +812,9 @@ function RightStack({
               <span>Total:</span>
               <span>$52.200</span>
             </div>
+            <div className="mt-2 text-center text-[10px] text-muted-foreground">
+              PDF listo para imprimir o enviar por correo
+            </div>
           </div>
         </div>
       </div>
@@ -816,26 +827,26 @@ function RightStack({
         initials: "LS",
         name: "Laura Sánchez",
         role: "Administrador",
-        pin: "PIN activo",
+        pin: "PIN 4 dígitos",
       },
-      { initials: "JP", name: "Juan Pérez", role: "Cajero", pin: "PIN activo" },
+      { initials: "JP", name: "Juan Pérez", role: "Cajero", pin: "PIN personal" },
       {
         initials: "MG",
         name: "María Gómez",
-        role: "Propietario",
-        pin: "PIN activo",
+        role: "Owner",
+        pin: "PIN 4 dígitos",
       },
       {
         initials: "CR",
         name: "Carlos Rojas",
         role: "Cajero",
-        pin: "PIN activo",
+        pin: "PIN personal",
       },
       {
         initials: "AN",
         name: "Ana Núñez",
-        role: "Supervisor",
-        pin: "PIN activo",
+        role: "Administrador",
+        pin: "PIN 4 dígitos",
       },
     ] as const;
     const employeeToneClasses = [
@@ -928,34 +939,34 @@ function RightStack({
         <div className="h-[420px] rounded-xl bg-background p-3">
           <div className="mb-3 flex items-center gap-2">
             <span className="inline-flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 via-violet-500 to-emerald-500" />
-            <span className="text-xs font-medium">Mart POS AI</span>
+            <span className="text-xs font-medium">Historial de ventas</span>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="ml-auto max-w-[95%] rounded-lg bg-sky-50 px-2.5 py-1.5 text-sky-700 dark:bg-sky-950/20 dark:text-sky-300">
-              crea un producto: galletas de avena 200g, precio $4.900
+              Venta #S-1042 completada para Ana Torres
             </div>
             <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
-              Listo. Producto creado en snacks con stock inicial de 24 unidades.
+              Puedes descargar el PDF, imprimir el recibo o reenviarlo por correo.
             </div>
             <div className="max-w-[96%] rounded-lg bg-muted/30 px-2.5 py-1.5 text-muted-foreground">
-              También puedo crear promociones o revisar tus ventas de hoy.
+              También puedes cancelar la venta, marcar retorno o ver la factura online.
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-              crear promoción
+              reenviar recibo
             </span>
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
-              ventas de hoy
+              ver /sale/:id
             </span>
           </div>
 
           <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/40 px-2 py-1.5">
-            <IconMessageCircleQuestion className="size-3.5 text-muted-foreground" />
+            <IconCircleCheck className="size-3.5 text-muted-foreground" />
             <span className="text-[11px] text-muted-foreground">
-              Preguntar a AI...
+              Historial listo para seguimiento postventa
             </span>
           </div>
         </div>

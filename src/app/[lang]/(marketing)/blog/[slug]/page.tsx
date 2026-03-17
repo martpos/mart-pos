@@ -122,7 +122,7 @@ export default async function Blog({
               {formatPostDate(post.metadata.publishedAt)}
             </time>
           </div>
-          <div className="[&_ol]:pl-6 [&_ul]:pl-6 [&_li]:pl-1 [&_hr]:hidden">
+          <div className="[&_ol]:pl-6 [&_ul]:pl-6 [&_li]:pl-1 [&_hr]:hidden [&_p]:text-muted-foreground">
             <Streamdown>{post.source}</Streamdown>
           </div>
         </div>

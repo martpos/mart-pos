@@ -308,7 +308,7 @@ export default function HowItWorksSection() {
             </div>
 
             <div className="flex w-full justify-center lg:justify-end lg:pt-1">
-              <div className="bg-secondary p-1 rounded-[25px]">
+              <div className="bg-secondary p-0.5 rounded-[25px]">
                 <div className="relative border select-none border-border h-[430px] w-full max-w-[450px] overflow-hidden rounded-3xl bg-background p-4 md:h-[450px]">
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -577,7 +577,10 @@ function ProductsPreview({ animate }: { animate: boolean }) {
           </TableBody>
         </Table>
       </motion.div>
-      <motion.div className="grid w-full h-full grid-cols-2" variants={previewItem}>
+      <motion.div
+        className="grid w-full h-full grid-cols-2"
+        variants={previewItem}
+      >
         <motion.div className="" variants={previewItem}>
           <ChartContainer
             config={chartConfigProduct}
@@ -762,103 +765,4 @@ function useTypewriter(text: string, delay = 0, enabled = true) {
   }, [text, delay, enabled]);
 
   return value;
-}
-
-function BentoCellFade() {
-  return (
-    <>
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-background/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-background/70 to-transparent" />
-    </>
-  );
-}
-
-function FadeOverlay() {
-  return (
-    <>
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 bg-gradient-to-l from-background via-background/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-background via-background/85 to-transparent" />
-    </>
-  );
-}
-
-function Legend({
-  label,
-  value,
-  color,
-  icon,
-}: {
-  label: string;
-  value: string;
-  color: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <span className={`size-2 rounded-full ${color}`} />
-        {label}
-      </span>
-      <span className="font-medium">{value}</span>
-    </div>
-  );
-}
-
-function MiniPieChart({
-  cash,
-  card,
-  transfer,
-}: {
-  cash: number;
-  card: number;
-  transfer: number;
-}) {
-  const offsetCard = -cash;
-  const offsetTransfer = -(cash + card);
-
-  return (
-    <svg viewBox="0 0 42 42" className="mx-auto size-20 -rotate-90">
-      <circle
-        cx="21"
-        cy="21"
-        r="15.915"
-        fill="none"
-        stroke="hsl(var(--muted))"
-        strokeWidth="5"
-      />
-      <circle
-        cx="21"
-        cy="21"
-        r="15.915"
-        fill="none"
-        stroke="rgb(34 197 94)"
-        strokeWidth="5"
-        strokeDasharray={`${cash} ${100 - cash}`}
-        strokeLinecap="round"
-      />
-      <circle
-        cx="21"
-        cy="21"
-        r="15.915"
-        fill="none"
-        stroke="rgb(6 182 212)"
-        strokeWidth="5"
-        strokeDasharray={`${card} ${100 - card}`}
-        strokeDashoffset={offsetCard}
-        strokeLinecap="round"
-      />
-      <circle
-        cx="21"
-        cy="21"
-        r="15.915"
-        fill="none"
-        stroke="rgb(217 70 239)"
-        strokeWidth="5"
-        strokeDasharray={`${transfer} ${100 - transfer}`}
-        strokeDashoffset={offsetTransfer}
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
