@@ -36,7 +36,6 @@ export async function getActiveStoreSessionAction(): Promise<{
     const payload = jwt.verify(token, secret) as ActiveStoreSessionPayload;
     return { data: payload, error: null };
   } catch {
-    cookieStore.delete(COOKIE_NAME);
     return { data: null, error: "POS_ACTIVE_STORE_INVALID" };
   }
 }
