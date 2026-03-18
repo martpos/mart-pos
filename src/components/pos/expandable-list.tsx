@@ -20,7 +20,11 @@ import {
   IconTag,
 } from "@tabler/icons-react";
 import Image from "next/image";
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, type HTMLAttributes } from "react";
+
+type ExpandableListItemProps = HTMLAttributes<HTMLDivElement> & {
+  [key: `data-${string}`]: string | undefined;
+};
 
 interface ActionOption<T> {
   label: (item: T) => string | string;
@@ -68,6 +72,7 @@ interface GenericExpandableListProps<T> {
   statusBadge: (item: T) => ReactNode;
   actions?: ActionOption<T>[];
   actionsLabel?: string;
+  getItemProps?: (item: T) => ExpandableListItemProps;
 }
 
 export default function GenericExpandableList<T>({
@@ -84,6 +89,7 @@ export default function GenericExpandableList<T>({
   statusBadge,
   actions = undefined,
   actionsLabel = "Acciones",
+  getItemProps,
 }: GenericExpandableListProps<T>) {
   const [internalExpandedId, setInternalExpandedId] = useState<string | null>(
     initialExpandedId ??
@@ -167,12 +173,15 @@ export default function GenericExpandableList<T>({
         {items.map((item) => {
           const id = identifier(item);
           const isExpanded = resolvedExpandedId === id;
+          const itemProps = getItemProps?.(item);
 
           return (
             <div key={id} className="border-b group last:border-0">
               <div
+                {...itemProps}
                 onClick={() => toggleExpand(id)}
                 className={cn(
+                  itemProps?.className,
                   "flex flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50",
                   isStaticMode
                     ? "grid grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] items-center gap-4 p-2"

@@ -30,6 +30,14 @@
         "employees": "Employees",
         "sales": "Sales"
       },
+      "controls": {
+        "play": "Play",
+        "pause": "Pause",
+        "restart": "Restart",
+        "info": "View timeline",
+        "step": "Step",
+        "close": "Close"
+      },
       "footer": "Visual simulation of the real Mart POS flow. Fictional data.",
       "flows": {
         "sell": {

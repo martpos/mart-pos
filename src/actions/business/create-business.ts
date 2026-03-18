@@ -145,7 +145,7 @@ export async function createBusinessAction(
       customer: customer.id,
       items: [
         {
-          price: "price_1T1JbCRr4w2Na2gn4awUTqOB",
+          price: process.env.STRIPE_PRICE_TRIAL_PLAN,
         },
       ],
 

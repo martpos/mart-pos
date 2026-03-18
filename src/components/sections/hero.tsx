@@ -1,5 +1,7 @@
 "use client";
 
+import DemoPlayer from "@/components/demo/demo-player";
+import DemoControls from "@/components/demo/demo-controls";
 import GenericExpandableList from "@/components/pos/expandable-list";
 import POSHeader from "@/components/pos/pos-header";
 import POSNav, { type POSNavItem } from "@/components/pos/pos-nav";
@@ -21,6 +23,12 @@ import {
 } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { useElementInView } from "@/demo/hooks/use-element-in-view";
+import { getEmployeesDemoTimeline } from "@/demo/scenarios/employees";
+import { getProductsDemoTimeline } from "@/demo/scenarios/products";
+import { getSalesDemoTimeline } from "@/demo/scenarios/sales";
+import { getSellDemoTimeline } from "@/demo/scenarios/sell";
+import type { DemoTimeline } from "@/demo/types";
 import {
   IconBuildingWarehouse,
   IconCashRegister,
@@ -41,7 +49,7 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import { AnimatePresence, motion, useInView, type Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,13 +57,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 type DemoTab = "sell" | "products" | "employees" | "sales";
-
-type DemoFlow = {
-  route: string;
-  title: string;
-  status: string;
-  steps: string[];
-};
 
 type ProductDemo = {
   id: string;
@@ -110,37 +111,13 @@ function formatCurrency(value: number, language: string) {
   return `$${value.toLocaleString(getDemoLocale(language))}`;
 }
 
-function getDemoFlows(
-  t: (key: string, options?: Record<string, unknown>) => string | object,
-): Record<DemoTab, DemoFlow> {
-  return {
-    sell: {
-      route: "/sell",
-      title: t("demo.flows.sell.title") as string,
-      status: t("demo.flows.sell.status") as string,
-      steps: t("demo.flows.sell.steps", { returnObjects: true }) as string[],
-    },
-    products: {
-      route: "/store/products",
-      title: t("demo.flows.products.title") as string,
-      status: t("demo.flows.products.status") as string,
-      steps: t("demo.flows.products.steps", { returnObjects: true }) as string[],
-    },
-    employees: {
-      route: "/store/employees",
-      title: t("demo.flows.employees.title") as string,
-      status: t("demo.flows.employees.status") as string,
-      steps: t("demo.flows.employees.steps", {
-        returnObjects: true,
-      }) as string[],
-    },
-    sales: {
-      route: "/store/sales-history",
-      title: t("demo.flows.sales.title") as string,
-      status: t("demo.flows.sales.status") as string,
-      steps: t("demo.flows.sales.steps", { returnObjects: true }) as string[],
-    },
-  };
+function getDemoTimelineDuration(timeline: DemoTimeline) {
+  return timeline.reduce((total, step) => {
+    const actionDuration =
+      step.type === "type" ? (step.value?.length ?? 0) * (step.delay ?? 80) : 0;
+
+    return total + actionDuration + (step.delay ?? 0);
+  }, 1200);
 }
 
 function getProductsDemo(
@@ -176,7 +153,9 @@ function getProductsDemo(
       12900, 28900, 15900, 45900, 38900, 79900, 9900, 21900, 189900, 26900,
       54900, 32900, 129900, 14900, 17900, 24900, 31900, 89900, 63900,
     ][index],
-    stock: [21, 12, 34, 7, 11, 9, 28, 19, 6, 15, 10, 17, 5, 24, 31, 22, 13, 8, 16][index],
+    stock: [
+      21, 12, 34, 7, 11, 9, 28, 19, 6, 15, 10, 17, 5, 24, 31, 22, 13, 8, 16,
+    ][index],
     category: t(`datasets.products.${index}.category`),
     status: "active",
     image_url: imageMap[index],
@@ -463,7 +442,6 @@ function HeroTitles() {
 
           <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
             <span>{t("pill.text")}</span>
-            <IconChevronRight className="size-3!" />
           </span>
         </Button>
       </motion.div>
@@ -473,8 +451,12 @@ function HeroTitles() {
         animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
         transition={{ delay: 0.05, duration: 0.32 }}
       >
-        <span className="block text-balance max-w-3xl">{t("titles.line1")}</span>
-        <span className="block text-balance max-w-3xl">{t("titles.line2")}</span>
+        <span className="block text-balance max-w-3xl">
+          {t("titles.line1")}
+        </span>
+        <span className="block text-balance max-w-3xl">
+          {t("titles.line2")}
+        </span>
       </motion.h1>
       <motion.p
         className="max-w-2xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
@@ -584,9 +566,24 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
       icon: IconSettings,
       active: false,
     },
-    { id: "usage", label: t("sidebar.items.usage"), icon: IconChartLine, active: false },
-    { id: "invoices", label: t("sidebar.items.invoices"), icon: IconInvoice, active: false },
-    { id: "plans", label: t("sidebar.items.plans"), icon: IconPackage, active: false },
+    {
+      id: "usage",
+      label: t("sidebar.items.usage"),
+      icon: IconChartLine,
+      active: false,
+    },
+    {
+      id: "invoices",
+      label: t("sidebar.items.invoices"),
+      icon: IconInvoice,
+      active: false,
+    },
+    {
+      id: "plans",
+      label: t("sidebar.items.plans"),
+      icon: IconPackage,
+      active: false,
+    },
   ];
 
   return (
@@ -597,7 +594,9 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
             <StoreLogoSvg />
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight">{t("sidebar.store.name")}</p>
+            <p className="text-sm font-semibold leading-tight">
+              {t("sidebar.store.name")}
+            </p>
             <p className="text-[11px] text-sidebar-foreground/70 leading-tight">
               {t("sidebar.store.user")}
             </p>
@@ -755,13 +754,7 @@ function StoreLogoSvg() {
   );
 }
 
-function SellSession({
-  stepIndex,
-  isVisible,
-}: {
-  stepIndex: number;
-  isVisible: boolean;
-}) {
+function SellSession() {
   const { t, i18n } = useTranslation("landing", { keyPrefix: "hero.demo" });
   type SellProduct = {
     id: string;
@@ -778,10 +771,6 @@ function SellSession({
     price: number;
     image_url: string;
   };
-
-  type CartScriptAction =
-    | { type: "add"; productId: string }
-    | { type: "remove"; productId: string };
 
   const products = useMemo<SellProduct[]>(
     () => [
@@ -845,62 +834,11 @@ function SellSession({
     [t],
   );
 
-  const [lineItems, setLineItems] = useState<SellLineItem[]>(() => [
-    {
-      id: products[0].id,
-      name: products[0].name,
-      qty: 1,
-      price: products[0].price,
-      image_url: products[0].image_url,
-    },
-    {
-      id: products[1].id,
-      name: products[1].name,
-      qty: 1,
-      price: products[1].price,
-      image_url: products[1].image_url,
-    },
-  ]);
+  const [lineItems, setLineItems] = useState<SellLineItem[]>([]);
   const [activeSidebarTab, setActiveSidebarTab] = useState<
     "checkout" | "customers"
   >("checkout");
-  const [typedQuery, setTypedQuery] = useState("");
-  const [typingTargetIndex, setTypingTargetIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [typingPause, setTypingPause] = useState(0);
-  const [showCursor, setShowCursor] = useState(true);
-  const [scriptStep, setScriptStep] = useState(0);
-  const sellContainerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.02,
-        delayChildren: 0,
-      },
-    },
-    exit: {
-      opacity: 0,
-      transition: {
-        staggerChildren: 0.02,
-        staggerDirection: -1,
-      },
-    },
-  } satisfies Variants;
-
-  const sellItemVariants = {
-    hidden: { opacity: 0, y: 4 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.14, ease: "easeOut" },
-    },
-    exit: {
-      opacity: 0,
-      y: -4,
-      transition: { duration: 0.12, ease: "easeInOut" },
-    },
-  } satisfies Variants;
+  const [isPaid, setIsPaid] = useState(false);
 
   const subtotal = lineItems.reduce(
     (acc, item) => acc + item.qty * item.price,
@@ -908,34 +846,10 @@ function SellSession({
   );
   const tax = Math.round(subtotal * 0.19);
   const total = subtotal + tax;
-  const paid = stepIndex >= 2 && lineItems.length > 0 ? total : 0;
-
-  const typingTargets = useMemo(
-    () => [
-      products[0].name,
-      products[2].name,
-      products[5].name,
-      products[7].name,
-    ],
-    [products],
-  );
-
-  const scriptActions: CartScriptAction[] = useMemo(
-    () => [
-      { type: "add", productId: "sp1" },
-      { type: "add", productId: "sp1" },
-      { type: "add", productId: "sp2" },
-      { type: "add", productId: "sp4" },
-      { type: "add", productId: "sp8" },
-      { type: "remove", productId: "sp8" },
-      { type: "remove", productId: "sp4" },
-      { type: "remove", productId: "sp2" },
-      { type: "remove", productId: "sp1" },
-    ],
-    [],
-  );
+  const paid = isPaid && lineItems.length > 0 ? total : 0;
 
   const addToCart = (product: SellProduct) => {
+    setIsPaid(false);
     setLineItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -956,114 +870,11 @@ function SellSession({
     });
   };
 
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const currentTarget = typingTargets[typingTargetIndex] ?? "";
-    const typingSpeed = isDeleting ? 70 : 110;
-    const timer = window.setTimeout(() => {
-      if (!isDeleting) {
-        if (typedQuery.length < currentTarget.length) {
-          setTypedQuery(currentTarget.slice(0, typedQuery.length + 1));
-          return;
-        }
-        if (typingPause < 12) {
-          setTypingPause((prev) => prev + 1);
-          return;
-        }
-        setIsDeleting(true);
-        setTypingPause(0);
-        return;
-      }
-
-      if (typedQuery.length > 0) {
-        setTypedQuery((prev) => prev.slice(0, -1));
-        return;
-      }
-
-      setIsDeleting(false);
-      setTypingTargetIndex((prev) => (prev + 1) % typingTargets.length);
-    }, typingSpeed);
-
-    return () => window.clearTimeout(timer);
-  }, [
-    isDeleting,
-    typedQuery,
-    typingPause,
-    typingTargetIndex,
-    typingTargets,
-    isVisible,
-  ]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const cursorTimer = window.setInterval(() => {
-      setShowCursor((prev) => !prev);
-    }, 500);
-    return () => window.clearInterval(cursorTimer);
-  }, [isVisible]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const action = scriptActions[scriptStep];
-    if (!action) return;
-
-    setLineItems((prev) => {
-      if (action.type === "add") {
-        const product = products.find((item) => item.id === action.productId);
-        if (!product) return prev;
-        const existing = prev.find((item) => item.id === action.productId);
-        if (existing) {
-          return prev.map((item) =>
-            item.id === action.productId
-              ? { ...item, qty: item.qty + 1 }
-              : item,
-          );
-        }
-        return [
-          ...prev,
-          {
-            id: product.id,
-            name: product.name,
-            qty: 1,
-            price: product.price,
-            image_url: product.image_url,
-          },
-        ];
-      }
-
-      return prev.filter((item) => item.id !== action.productId);
-    });
-
-    const nextTimer = window.setTimeout(() => {
-      setScriptStep((prev) => (prev + 1) % scriptActions.length);
-    }, 1600);
-
-    return () => window.clearTimeout(nextTimer);
-  }, [products, scriptActions, scriptStep, isVisible]);
-
   return (
-    <motion.div
-      className="grid h-full grid-cols-[1fr_370px] overflow-hidden"
-      variants={sellContainerVariants}
-      initial="hidden"
-      animate="show"
-      exit="exit"
-    >
-      <motion.div
-        className="flex min-h-0 flex-col border-r"
-        variants={sellItemVariants}
-      >
-        <motion.div
-          className="sticky top-0 z-20 bg-background"
-          variants={sellItemVariants}
-        >
-          <motion.div
-            className="flex h-14 items-center justify-between border-b px-4"
-            variants={sellItemVariants}
-          >
+    <div className="grid h-full grid-cols-[1fr_370px] overflow-hidden">
+      <div className="flex min-h-0 flex-col border-r">
+        <div className="sticky top-0 z-20 bg-background">
+          <div className="flex h-14 items-center justify-between border-b px-4">
             <div className="flex items-center gap-1 text-sm">
               <Image
                 src="/logo-light.svg"
@@ -1078,14 +889,20 @@ function SellSession({
                   <StoreLogoSvg />
                 </div>
                 <div>
-                  <p className="font-medium leading-none">{t("sellSession.store.name")}</p>
-                  <p className="text-xs text-muted-foreground">{t("sellSession.store.register")}</p>
+                  <p className="font-medium leading-none">
+                    {t("sellSession.store.name")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("sellSession.store.register")}
+                  </p>
                 </div>
               </div>
             </div>
             <Button size="sm" variant="ghost" className="h-10 gap-2 px-2">
               <div className="text-right max-md:hidden">
-                <p className="text-sm font-medium leading-none">{t("sellSession.actions.closeRegister")}</p>
+                <p className="text-sm font-medium leading-none">
+                  {t("sellSession.actions.closeRegister")}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {t("sellSession.actions.currentUser")}
                 </p>
@@ -1094,31 +911,27 @@ function SellSession({
                 <IconX className="size-4" />
               </div>
             </Button>
-          </motion.div>
-          <motion.div
-            className="flex h-16 items-center gap-3 border-b px-4"
-            variants={sellItemVariants}
-          >
+          </div>
+          <div className="flex h-16 items-center gap-3 border-b px-4">
             <div className="relative w-full">
               <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                value={`${typedQuery}${showCursor ? "|" : ""}`}
                 readOnly
+                defaultValue=""
+                data-demo-id="sell-search"
                 placeholder={t("sellSession.searchPlaceholder")}
                 className="h-10 pl-9 shadow-none"
               />
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
-        <motion.div
-          className="min-h-0 flex-1 overflow-y-auto p-4"
-          variants={sellItemVariants}
-        >
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid grid-cols-4 gap-4">
             {products.map((product) => (
               <div
                 key={product.id}
+                data-demo-id={`sell-product-${product.id}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => addToCart(product)}
@@ -1150,28 +963,20 @@ function SellSession({
               </div>
             ))}
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
-      <motion.aside
-        className="flex h-full flex-col"
-        variants={sellItemVariants}
-      >
-        <motion.div
-          className="sticky top-0 z-20 bg-background"
-          variants={sellItemVariants}
-        >
-          <motion.div
-            className="flex h-14 flex-col items-start justify-center border-b px-4"
-            variants={sellItemVariants}
-          >
-            <p className="text-sm font-medium">{t("sellSession.summary.title")}</p>
-            <p className="text-xs text-muted-foreground">{t("sellSession.summary.defaultCustomer")}</p>
-          </motion.div>
-          <motion.div
-            className="relative flex h-16 items-end border-b px-4 pb-0"
-            variants={sellItemVariants}
-          >
+      <aside className="flex h-full flex-col">
+        <div className="sticky top-0 z-20 bg-background">
+          <div className="flex h-14 flex-col items-start justify-center border-b px-4">
+            <p className="text-sm font-medium">
+              {t("sellSession.summary.title")}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t("sellSession.summary.defaultCustomer")}
+            </p>
+          </div>
+          <div className="relative flex h-16 items-end border-b px-4 pb-0">
             <Tabs
               value={activeSidebarTab}
               onValueChange={(value) =>
@@ -1197,8 +1002,8 @@ function SellSession({
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {activeSidebarTab === "checkout" ? (
           <>
@@ -1208,45 +1013,32 @@ function SellSession({
                   {t("sellSession.empty")}
                 </p>
               )}
-              <AnimatePresence initial={false}>
-                {lineItems.map((item) => (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, x: 18 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -18 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex items-center justify-between gap-3 border-b px-4 py-3 text-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <div className="relative size-10 overflow-hidden rounded-md border bg-muted/20">
-                        <Image
-                          src={item.image_url}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <span className="truncate">
-                        <motion.span
-                          key={`${item.id}-${item.qty}`}
-                          initial={{ scale: 1.18 }}
-                          animate={{ scale: 1 }}
-                          transition={{ duration: 0.15 }}
-                          className="inline-block"
-                        >
-                          {item.qty}x
-                        </motion.span>{" "}
-                        {item.name}
-                      </span>
+              {lineItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 border-b px-4 py-3 text-sm transition-colors duration-200"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="relative size-10 overflow-hidden rounded-md border bg-muted/20">
+                      <Image
+                        src={item.image_url}
+                        alt={item.name}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
-                    <span className="shrink-0">
-                      {formatCurrency(item.qty * item.price, i18n.language)}
+                    <span className="truncate">
+                      <span className="inline-block transition-transform duration-150">
+                        {item.qty}x
+                      </span>{" "}
+                      {item.name}
                     </span>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                  </div>
+                  <span className="shrink-0">
+                    {formatCurrency(item.qty * item.price, i18n.language)}
+                  </span>
+                </div>
+              ))}
             </div>
             <div className="space-y-2 border-t px-4 py-4 text-sm">
               <div className="flex justify-between text-muted-foreground">
@@ -1257,23 +1049,36 @@ function SellSession({
                 <span>{t("sellSession.totals.tax")}</span>
                 <span>{formatCurrency(tax, i18n.language)}</span>
               </div>
-              <div className="flex justify-between font-semibold">
+              <div
+                data-demo-id="sell-checkout-total"
+                className="flex justify-between font-semibold transition-colors duration-200"
+              >
                 <span>{t("sellSession.totals.total")}</span>
                 <span>{formatCurrency(total, i18n.language)}</span>
               </div>
               <Button
+                data-demo-id="sell-charge"
                 className={cn(
-                  "h-10 w-full justify-center",
+                  "h-10 w-full justify-center transition-colors duration-200",
                   paid > 0 &&
                     "bg-emerald-600 text-white hover:bg-emerald-600/90",
                 )}
                 disabled={lineItems.length === 0}
+                onClick={() => setIsPaid(lineItems.length > 0)}
               >
                 {paid > 0
                   ? t("sellSession.actions.saleCompleted")
                   : t("sellSession.actions.charge")}
               </Button>
-              <Button className="w-full" variant="ghost" size="sm">
+              <Button
+                className="w-full"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setLineItems([]);
+                  setIsPaid(false);
+                }}
+              >
                 {t("sellSession.actions.clearCart")}
               </Button>
             </div>
@@ -1303,12 +1108,12 @@ function SellSession({
             </div>
           </div>
         )}
-      </motion.aside>
-    </motion.div>
+      </aside>
+    </div>
   );
 }
 
-function ProductsSession({ expandedId }: { expandedId: string | null }) {
+function ProductsSession({ expandedId }: { expandedId?: string | null }) {
   const { t, i18n } = useTranslation("landing", { keyPrefix: "hero.demo" });
   const productsDemo = useMemo(() => getProductsDemo(t), [t]);
   const formatCategory = (category: string) => {
@@ -1330,7 +1135,7 @@ function ProductsSession({ expandedId }: { expandedId: string | null }) {
         items={productsDemo.slice(0, 6)}
         identifier={(item) => item.id}
         initialExpandedId={productsDemo[0]?.id ?? null}
-        expandedId={expandedId}
+        expandedId={expandedId ?? undefined}
         isStatic
         actionsLabel={t("productsSession.actionsLabel")}
         actions={[
@@ -1370,8 +1175,14 @@ function ProductsSession({ expandedId }: { expandedId: string | null }) {
         detailGroups={[
           {
             items: [
-              { label: t("productsSession.detail.product"), render: (item) => item.name },
-              { label: t("productsSession.detail.code"), render: (item) => item.barcode },
+              {
+                label: t("productsSession.detail.product"),
+                render: (item) => item.name,
+              },
+              {
+                label: t("productsSession.detail.code"),
+                render: (item) => item.barcode,
+              },
               {
                 label: t("productsSession.detail.status"),
                 render: (item) =>
@@ -1389,12 +1200,15 @@ function ProductsSession({ expandedId }: { expandedId: string | null }) {
               : t("common.status.inactive")}
           </Badge>
         )}
+        getItemProps={(item) => ({
+          "data-demo-id": `products-row-${item.id}`,
+        })}
       />
     </div>
   );
 }
 
-function EmployeesSession({ expandedId }: { expandedId: string | null }) {
+function EmployeesSession({ expandedId }: { expandedId?: string | null }) {
   const { t } = useTranslation("landing", { keyPrefix: "hero.demo" });
   const employeesDemo = useMemo(() => getEmployeesDemo(t), [t]);
   const formatRole = (role: EmployeeDemo["role"]) => {
@@ -1409,7 +1223,7 @@ function EmployeesSession({ expandedId }: { expandedId: string | null }) {
         items={employeesDemo.slice(0, 6)}
         identifier={(item) => item.id}
         initialExpandedId={employeesDemo[0]?.id ?? null}
-        expandedId={expandedId}
+        expandedId={expandedId ?? undefined}
         isStatic
         actionsLabel={t("employeesSession.actionsLabel")}
         actions={[
@@ -1450,9 +1264,18 @@ function EmployeesSession({ expandedId }: { expandedId: string | null }) {
         detailGroups={[
           {
             items: [
-              { label: t("employeesSession.detail.name"), render: (item) => item.name },
-              { label: t("employeesSession.detail.email"), render: (item) => item.email },
-              { label: t("employeesSession.detail.phone"), render: (item) => item.phone },
+              {
+                label: t("employeesSession.detail.name"),
+                render: (item) => item.name,
+              },
+              {
+                label: t("employeesSession.detail.email"),
+                render: (item) => item.email,
+              },
+              {
+                label: t("employeesSession.detail.phone"),
+                render: (item) => item.phone,
+              },
             ],
           },
         ]}
@@ -1463,12 +1286,15 @@ function EmployeesSession({ expandedId }: { expandedId: string | null }) {
               : t("common.status.inactive")}
           </Badge>
         )}
+        getItemProps={(item) => ({
+          "data-demo-id": `employees-row-${item.id}`,
+        })}
       />
     </div>
   );
 }
 
-function SalesSession({ expandedId }: { expandedId: string | null }) {
+function SalesSession({ expandedId }: { expandedId?: string | null }) {
   const { t, i18n } = useTranslation("landing", { keyPrefix: "hero.demo" });
   const salesHistoryDemo = useMemo(() => getSalesHistoryDemo(t), [t]);
   const formatPaymentMethodLabel = (
@@ -1513,7 +1339,9 @@ function SalesSession({ expandedId }: { expandedId: string | null }) {
       "Cobro duplicado anulado": t("salesSession.notes.duplicateCharge"),
       "Pago en efectivo": t("salesSession.notes.cashPayment"),
       "Venta normal": t("salesSession.notes.regularSale"),
-      "Devolución por ajuste de pedido": t("salesSession.notes.orderAdjustment"),
+      "Devolución por ajuste de pedido": t(
+        "salesSession.notes.orderAdjustment",
+      ),
       "Anulada por error en ítem": t("salesSession.notes.itemError"),
       "Compra mixta": t("salesSession.notes.mixedPurchase"),
     };
@@ -1528,7 +1356,7 @@ function SalesSession({ expandedId }: { expandedId: string | null }) {
         items={salesHistoryDemo.slice(0, 6)}
         identifier={(item) => item.sale_id}
         initialExpandedId={salesHistoryDemo[0]?.sale_id ?? null}
-        expandedId={expandedId}
+        expandedId={expandedId ?? undefined}
         isStatic
         actionsLabel={t("salesSession.actionsLabel")}
         actions={[
@@ -1579,7 +1407,8 @@ function SalesSession({ expandedId }: { expandedId: string | null }) {
               },
               {
                 label: t("salesSession.detail.payment"),
-                render: (item) => formatCurrency(item.payment_amount, i18n.language),
+                render: (item) =>
+                  formatCurrency(item.payment_amount, i18n.language),
               },
             ],
           },
@@ -1647,13 +1476,25 @@ function SalesSession({ expandedId }: { expandedId: string | null }) {
             SaleHistoryDemo["status"],
             { label: string; variant: "default" | "secondary" | "destructive" }
           > = {
-            completed: { label: t("common.saleStatus.completed"), variant: "default" },
-            returned: { label: t("common.saleStatus.returned"), variant: "secondary" },
-            canceled: { label: t("common.saleStatus.canceled"), variant: "destructive" },
+            completed: {
+              label: t("common.saleStatus.completed"),
+              variant: "default",
+            },
+            returned: {
+              label: t("common.saleStatus.returned"),
+              variant: "secondary",
+            },
+            canceled: {
+              label: t("common.saleStatus.canceled"),
+              variant: "destructive",
+            },
           };
           const config = statusMap[item.status];
           return <Badge variant={config.variant}>{config.label}</Badge>;
         }}
+        getItemProps={(item) => ({
+          "data-demo-id": `sales-row-${item.sale_id}`,
+        })}
       />
     </div>
   );
@@ -1661,137 +1502,10 @@ function SalesSession({ expandedId }: { expandedId: string | null }) {
 
 function AppSessions({
   activeTab,
-  isVisible,
 }: {
   activeTab: "products" | "employees" | "sales";
-  isVisible: boolean;
 }) {
   const { t } = useTranslation("landing", { keyPrefix: "hero.demo" });
-  const productsDemo = useMemo(() => getProductsDemo(t), [t]);
-  const employeesDemo = useMemo(() => getEmployeesDemo(t), [t]);
-  const salesHistoryDemo = useMemo(() => getSalesHistoryDemo(t), [t]);
-  const [typedQuery, setTypedQuery] = useState("");
-  const [typingTargetIndex, setTypingTargetIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [typingPause, setTypingPause] = useState(0);
-  const [showCursor, setShowCursor] = useState(true);
-
-  const typingTargets = useMemo(() => {
-    if (activeTab === "products") {
-      return [
-        productsDemo[0]?.name ?? "",
-        productsDemo[2]?.name ?? "",
-        productsDemo[3]?.name ?? "",
-        productsDemo[4]?.name ?? "",
-      ];
-    }
-
-    if (activeTab === "employees") {
-      return [
-        employeesDemo[0]?.name ?? "",
-        employeesDemo[1]?.name ?? "",
-        employeesDemo[4]?.name ?? "",
-        employeesDemo[5]?.name ?? "",
-      ];
-    }
-
-    return [
-      `Sale ${salesHistoryDemo[0]?.sale_number ?? 100231}`,
-      t("salesSession.noCustomer"),
-      t("common.paymentMethods.card"),
-      t("sellSession.store.register"),
-    ];
-  }, [activeTab, employeesDemo, productsDemo, salesHistoryDemo, t]);
-
-  useEffect(() => {
-    setTypedQuery("");
-    setTypingTargetIndex(0);
-    setIsDeleting(false);
-    setTypingPause(0);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const currentTarget = typingTargets[typingTargetIndex] ?? "";
-    const typingSpeed = isDeleting ? 70 : 110;
-    const timer = window.setTimeout(() => {
-      if (!isDeleting) {
-        if (typedQuery.length < currentTarget.length) {
-          setTypedQuery(currentTarget.slice(0, typedQuery.length + 1));
-          return;
-        }
-        if (typingPause < 10) {
-          setTypingPause((prev) => prev + 1);
-          return;
-        }
-        setIsDeleting(true);
-        setTypingPause(0);
-        return;
-      }
-
-      if (typedQuery.length > 0) {
-        setTypedQuery((prev) => prev.slice(0, -1));
-        return;
-      }
-
-      setIsDeleting(false);
-      setTypingTargetIndex((prev) => (prev + 1) % typingTargets.length);
-    }, typingSpeed);
-
-    return () => window.clearTimeout(timer);
-  }, [
-    isDeleting,
-    typedQuery,
-    typingPause,
-    typingTargetIndex,
-    typingTargets,
-    isVisible,
-  ]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const cursorTimer = window.setInterval(() => {
-      setShowCursor((prev) => !prev);
-    }, 500);
-    return () => window.clearInterval(cursorTimer);
-  }, [isVisible]);
-
-  const autoExpandSequence = useMemo(() => {
-    const ids =
-      activeTab === "products"
-        ? productsDemo.slice(0, 3).map((item) => item.id)
-        : activeTab === "employees"
-          ? employeesDemo.slice(0, 3).map((item) => item.id)
-          : salesHistoryDemo.slice(0, 3).map((item) => item.sale_id);
-
-    if (ids.length < 3) return [ids[0] ?? null];
-    return [null, ids[2], null, ids[1], null, ids[2], null, ids[0]];
-  }, [activeTab, employeesDemo, productsDemo, salesHistoryDemo]);
-
-  const [autoExpandStep, setAutoExpandStep] = useState(0);
-  const [autoExpandedId, setAutoExpandedId] = useState<string | null>(
-    autoExpandSequence[0] ?? null,
-  );
-
-  useEffect(() => {
-    setAutoExpandStep(0);
-    setAutoExpandedId(autoExpandSequence[0] ?? null);
-  }, [autoExpandSequence]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const timer = window.setTimeout(() => {
-      const nextStep = (autoExpandStep + 1) % autoExpandSequence.length;
-      setAutoExpandStep(nextStep);
-      setAutoExpandedId(autoExpandSequence[nextStep] ?? null);
-    }, 3200);
-
-    return () => window.clearTimeout(timer);
-  }, [autoExpandStep, autoExpandSequence, isVisible]);
-
   const navItems: POSNavItem[] = [
     {
       id: "demo-search",
@@ -1802,8 +1516,9 @@ function AppSessions({
         <div className="relative w-full">
           <IconSearch className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            value={`${typedQuery}${showCursor ? "|" : ""}`}
             readOnly
+            defaultValue=""
+            data-demo-id="app-search"
             placeholder={
               activeTab === "products"
                 ? t("appSessions.search.products")
@@ -1886,26 +1601,18 @@ function AppSessions({
           />
           <POSNav items={navItems} />
         </div>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, x: 14 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -14 }}
-            transition={{ duration: 0.2 }}
-            className="h-[calc(100%-109px)] overflow-y-auto"
-          >
-            {activeTab === "products" ? (
-              <ProductsSession expandedId={autoExpandedId} />
-            ) : null}
-            {activeTab === "employees" ? (
-              <EmployeesSession expandedId={autoExpandedId} />
-            ) : null}
-            {activeTab === "sales" ? (
-              <SalesSession expandedId={autoExpandedId} />
-            ) : null}
-          </motion.div>
-        </AnimatePresence>
+        <div
+          key={activeTab}
+          className="h-[calc(100%-109px)] overflow-y-auto transition-opacity duration-200"
+        >
+          {activeTab === "products" ? (
+            <ProductsSession />
+          ) : null}
+          {activeTab === "employees" ? (
+            <EmployeesSession />
+          ) : null}
+          {activeTab === "sales" ? <SalesSession /> : null}
+        </div>
       </div>
     </div>
   );
@@ -1913,36 +1620,78 @@ function AppSessions({
 
 function HeroInteractiveDemo() {
   const { t } = useTranslation("landing", { keyPrefix: "hero" });
-  const [activeTab, setActiveTab] = useState<DemoTab>("products");
-  const [stepIndex, setStepIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState<DemoTab>("sell");
+  const [demoStatus, setDemoStatus] = useState<
+    "idle" | "playing" | "paused" | "completed"
+  >("idle");
   const demoInViewRef = useRef<HTMLDivElement | null>(null);
-  const isDemoInView = useInView(demoInViewRef, { amount: 0.25 });
-  const scaleHostRef = useRef<HTMLDivElement | null>(null);
-  const [demoScale, setDemoScale] = useState(1);
-
-  const DEMO_BASE_WIDTH = 1275;
-  const DEMO_BASE_HEIGHT = 750;
-
-  const flow = useMemo(() => getDemoFlows(t)[activeTab], [activeTab, t]);
+  const isDemoInView = useElementInView(demoInViewRef, { amount: 0.25 });
+  const isDemoActive = isDemoInView;
+  const flowMeta = useMemo(
+    () => ({
+      sell: {
+        title: t("demo.flows.sell.title"),
+        status: t("demo.flows.sell.status"),
+      },
+      products: {
+        title: t("demo.flows.products.title"),
+        status: t("demo.flows.products.status"),
+      },
+      employees: {
+        title: t("demo.flows.employees.title"),
+        status: t("demo.flows.employees.status"),
+      },
+      sales: {
+        title: t("demo.flows.sales.title"),
+        status: t("demo.flows.sales.status"),
+      },
+    }),
+    [t],
+  );
+  const flowLabels = useMemo<Record<DemoTab, string[]>>(
+    () => ({
+      sell: t("demo.flows.sell.steps", { returnObjects: true }) as string[],
+      products: t("demo.flows.products.steps", {
+        returnObjects: true,
+      }) as string[],
+      employees: t("demo.flows.employees.steps", {
+        returnObjects: true,
+      }) as string[],
+      sales: t("demo.flows.sales.steps", { returnObjects: true }) as string[],
+    }),
+    [t],
+  );
+  const timelines = useMemo<Record<DemoTab, DemoTimeline>>(
+    () => ({
+      sell: getSellDemoTimeline({
+        searchValue: t("demo.datasets.products.0.name"),
+        labels: flowLabels.sell,
+      }),
+      products: getProductsDemoTimeline({
+        searchValue: t("demo.datasets.products.0.name"),
+        labels: flowLabels.products,
+      }),
+      employees: getEmployeesDemoTimeline({
+        searchValue: t("demo.datasets.employees.0.name"),
+        labels: flowLabels.employees,
+      }),
+      sales: getSalesDemoTimeline({
+        searchValue: "100231",
+        labels: flowLabels.sales,
+      }),
+    }),
+    [flowLabels, t],
+  );
+  const timeline = timelines[activeTab];
+  const timelineDurationMs = useMemo(
+    () => getDemoTimelineDuration(timeline),
+    [timeline],
+  );
 
   useEffect(() => {
-    setStepIndex(0);
-  }, [activeTab]);
+    if (!isDemoActive || demoStatus !== "playing") return;
 
-  useEffect(() => {
-    if (!isDemoInView) return;
-
-    const timer = setInterval(() => {
-      setStepIndex((prev) => (prev >= flow.steps.length - 1 ? 0 : prev + 1));
-    }, 1500);
-
-    return () => clearInterval(timer);
-  }, [flow.steps.length, isDemoInView]);
-
-  useEffect(() => {
-    if (!isDemoInView) return;
-
-    const TAB_DURATION_MS = 7000;
+    const TAB_DURATION_MS = timelineDurationMs;
     const autoSwitchTimer = window.setTimeout(() => {
       setActiveTab((prev) => {
         const currentIndex = TAB_ORDER.indexOf(prev);
@@ -1952,44 +1701,14 @@ function HeroInteractiveDemo() {
     }, TAB_DURATION_MS);
 
     return () => window.clearTimeout(autoSwitchTimer);
-  }, [activeTab, isDemoInView]);
-
-  useEffect(() => {
-    const host = scaleHostRef.current;
-    if (!host) return;
-
-    const updateScale = () => {
-      const availableWidth = host.clientWidth;
-      const nextScale = Math.min(1, availableWidth / DEMO_BASE_WIDTH);
-      setDemoScale(nextScale);
-    };
-
-    updateScale();
-
-    if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(updateScale);
-      observer.observe(host);
-      return () => observer.disconnect();
-    }
-
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
-  }, []);
+  }, [activeTab, demoStatus, isDemoActive, timelineDurationMs]);
 
   return (
-    <motion.div
+    <div
       ref={demoInViewRef}
-      className="select-none relative flex items-center flex-col w-full"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.34, duration: 0.24, ease: "easeOut" }}
+      className="relative flex w-full select-none flex-col items-center"
     >
-      <motion.div
-        className="pointer-events-auto w-full flex justify-center items-center mb-4 border-y sm:px-0"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.38, duration: 0.2, ease: "easeOut" }}
-      >
+      <div className="pointer-events-auto mb-4 flex w-full items-center justify-center border-y sm:px-0">
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as DemoTab)}
@@ -2008,13 +1727,13 @@ function HeroInteractiveDemo() {
                     activeTab === "sell" ? "bg-border/70" : "bg-transparent",
                   )}
                 >
-                  <motion.span
-                    className="block h-full bg-primary"
-                    initial={{ width: "0%" }}
-                    animate={{ width: activeTab === "sell" ? "100%" : "0%" }}
-                    transition={{
-                      duration: activeTab === "sell" ? 7 : 0.2,
-                      ease: "linear",
+                  <span
+                    className="block h-full bg-primary transition-[width] ease-linear"
+                    style={{
+                      width: activeTab === "sell" ? "100%" : "0%",
+                      transitionDuration: `${
+                        activeTab === "sell" ? timelineDurationMs : 200
+                      }ms`,
                     }}
                   />
                 </span>
@@ -2032,15 +1751,13 @@ function HeroInteractiveDemo() {
                       : "bg-transparent",
                   )}
                 >
-                  <motion.span
-                    className="block h-full bg-primary"
-                    initial={{ width: "0%" }}
-                    animate={{
+                  <span
+                    className="block h-full bg-primary transition-[width] ease-linear"
+                    style={{
                       width: activeTab === "products" ? "100%" : "0%",
-                    }}
-                    transition={{
-                      duration: activeTab === "products" ? 7 : 0.2,
-                      ease: "linear",
+                      transitionDuration: `${
+                        activeTab === "products" ? timelineDurationMs : 200
+                      }ms`,
                     }}
                   />
                 </span>
@@ -2058,15 +1775,13 @@ function HeroInteractiveDemo() {
                       : "bg-transparent",
                   )}
                 >
-                  <motion.span
-                    className="block h-full bg-primary"
-                    initial={{ width: "0%" }}
-                    animate={{
+                  <span
+                    className="block h-full bg-primary transition-[width] ease-linear"
+                    style={{
                       width: activeTab === "employees" ? "100%" : "0%",
-                    }}
-                    transition={{
-                      duration: activeTab === "employees" ? 7 : 0.2,
-                      ease: "linear",
+                      transitionDuration: `${
+                        activeTab === "employees" ? timelineDurationMs : 200
+                      }ms`,
                     }}
                   />
                 </span>
@@ -2082,13 +1797,13 @@ function HeroInteractiveDemo() {
                     activeTab === "sales" ? "bg-border/70" : "bg-transparent",
                   )}
                 >
-                  <motion.span
-                    className="block h-full bg-primary"
-                    initial={{ width: "0%" }}
-                    animate={{ width: activeTab === "sales" ? "100%" : "0%" }}
-                    transition={{
-                      duration: activeTab === "sales" ? 7 : 0.2,
-                      ease: "linear",
+                  <span
+                    className="block h-full bg-primary transition-[width] ease-linear"
+                    style={{
+                      width: activeTab === "sales" ? "100%" : "0%",
+                      transitionDuration: `${
+                        activeTab === "sales" ? timelineDurationMs : 200
+                      }ms`,
                     }}
                   />
                 </span>
@@ -2096,71 +1811,56 @@ function HeroInteractiveDemo() {
             </TabsList>
           </div>
         </Tabs>
-      </motion.div>
-      <motion.div
-        ref={scaleHostRef}
-        className="relative p-5! w-full"
-        initial={{ opacity: 0, y: 14, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ delay: 0.46, duration: 0.24, ease: "easeOut" }}
-        style={{ height: `${DEMO_BASE_HEIGHT * demoScale}px` }}
+      </div>
+      <DemoPlayer
+        key={activeTab}
+        timeline={timeline}
+        isActive={isDemoActive}
+        padded
+        footer={t("demo.footer")}
+        showControls
+        onStatusChange={setDemoStatus}
+        renderControls={({
+          status,
+          progress,
+          elapsedMs,
+          durationMs,
+          play,
+          pause,
+          restart,
+          onPrevious,
+          onNext,
+          onScrub,
+        }) => (
+          <DemoControls
+            status={status}
+            progress={progress}
+            elapsedMs={elapsedMs}
+            durationMs={durationMs}
+            onPlay={play}
+            onPause={pause}
+            onRestart={restart}
+            onPrevious={onPrevious}
+            onNext={onNext}
+            onScrub={onScrub}
+            playLabel={t("demo.controls.play")}
+            pauseLabel={t("demo.controls.pause")}
+            restartLabel={t("demo.controls.restart")}
+          />
+        )}
       >
-        <div
-          className="absolute left-1/2 px-10 top-0"
-          style={{
-            width: `${DEMO_BASE_WIDTH}px`,
-            height: `${DEMO_BASE_HEIGHT}px`,
-            transform: `translateX(-50%) scale(${demoScale})`,
-            transformOrigin: "top center",
-          }}
-        >
-          <div className="h-full rounded-3xl bg-muted/90 p-1.5">
-            <div className="h-full overflow-hidden rounded-2xl border-2 border-border bg-background">
-              <div className="pointer-events-none h-full select-none">
-                <AnimatePresence mode="wait">
-                  {activeTab === "sell" ? (
-                    <motion.div
-                      key="demo-sell"
-                      className="h-full"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <SellSession
-                        stepIndex={stepIndex}
-                        isVisible={isDemoInView}
-                      />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key={`demo-app-${activeTab}`}
-                      className="h-full"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <AppSessions
-                        activeTab={
-                          activeTab as "products" | "employees" | "sales"
-                        }
-                        isVisible={isDemoInView}
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="border-t px-6 py-3 text-xs text-muted-foreground">
-                  {t("demo.footer")}
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="h-full z-10 transition-opacity duration-200">
+          {activeTab === "sell" ? (
+            <SellSession />
+          ) : (
+            <AppSessions
+              activeTab={activeTab as "products" | "employees" | "sales"}
+            />
+          )}
         </div>
-      </motion.div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
-    </motion.div>
+      </DemoPlayer>
+      {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" /> */}
+    </div>
   );
 }
 
