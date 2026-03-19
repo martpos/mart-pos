@@ -1689,19 +1689,18 @@ function HeroInteractiveDemo() {
   );
 
   useEffect(() => {
-    if (!isDemoActive || demoStatus !== "playing") return;
+    if (!isDemoActive || demoStatus !== "completed") return;
 
-    const TAB_DURATION_MS = timelineDurationMs;
     const autoSwitchTimer = window.setTimeout(() => {
       setActiveTab((prev) => {
         const currentIndex = TAB_ORDER.indexOf(prev);
         const nextIndex = (currentIndex + 1) % TAB_ORDER.length;
         return TAB_ORDER[nextIndex];
       });
-    }, TAB_DURATION_MS);
+    }, 250);
 
     return () => window.clearTimeout(autoSwitchTimer);
-  }, [activeTab, demoStatus, isDemoActive, timelineDurationMs]);
+  }, [demoStatus, isDemoActive]);
 
   return (
     <div

@@ -1,9 +1,11 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { getTimelineStepMeta } from "@/demo/engine/timeline-metadata";
 import { useDemoController } from "@/demo/hooks/use-demo-controller";
 import { useTimeline } from "@/demo/hooks/use-timeline";
 import type { DemoStatus, DemoTimeline } from "@/demo/types";
 import { cn } from "@/lib/utils";
+import { IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type DemoPlayerProps = {
@@ -69,7 +71,8 @@ export default function DemoPlayer({
     isActive,
   });
   const areControlsVisible =
-    showControls && (status === "paused" || status === "completed" || hasPointerActivity);
+    showControls &&
+    (status === "paused" || status === "completed" || hasPointerActivity);
 
   useEffect(() => {
     onStatusChange?.(status);
@@ -182,10 +185,7 @@ export default function DemoPlayer({
         }}
       >
         <div
-          className={cn(
-            "absolute left-1/2 top-0",
-            padded ? "px-10" : "px-0",
-          )}
+          className={cn("absolute left-1/2 top-0", padded ? "px-10" : "px-0")}
           style={{
             width: `${baseWidth}px`,
             height: `${baseHeight}px`,
@@ -253,7 +253,7 @@ export default function DemoPlayer({
                 {showControls && renderControls ? (
                   <div
                     className={cn(
-                      "pointer-events-none absolute inset-0 z-50 flex items-end transition-opacity duration-200",
+                      "pointer-events-none absolute inset-0 z-50 hidden items-end transition-opacity duration-200 md:flex",
                       areControlsVisible ? "opacity-100" : "opacity-0",
                     )}
                   >
@@ -282,6 +282,50 @@ export default function DemoPlayer({
                         })}
                       </div>
                     </div>
+                  </div>
+                ) : null}
+                {showControls ? (
+                  <div
+                    className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center md:hidden"
+                    style={{
+                      width: `${Math.max(scale ?? 1, 0.01) * 100}%`,
+                      left: "50%",
+                      transform: `translateX(-50%) scale(${1 / Math.max(scale ?? 1, 0.01)})`,
+                      transformOrigin: "center center",
+                    }}
+                  >
+                    {status !== "playing" ? (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={(event) => {
+                          event.stopPropagation();
+
+                          if (status === "completed") {
+                            restart();
+                            return;
+                          }
+
+                          play();
+                        }}
+                        className="pointer-events-auto size-16 rounded-full border border-secondary/55 bg-black/78 text-white shadow-lg hover:bg-black/88 hover:text-white dark:border-white/18 dark:bg-white/14 dark:hover:bg-white/22"
+                        aria-label={
+                          status === "completed" ? "Restart demo" : "Play demo"
+                        }
+                        title={
+                          status === "completed" ? "Restart demo" : "Play demo"
+                        }
+                        data-demo-controls
+                      >
+                        <IconPlayerPlayFilled className="ml-0.5 size-8!" />
+                        <span className="sr-only">
+                          {status === "completed"
+                            ? "Restart demo"
+                            : "Play demo"}
+                        </span>
+                      </Button>
+                    ) : null}
                   </div>
                 ) : null}
                 <div className="pointer-events-none h-full">

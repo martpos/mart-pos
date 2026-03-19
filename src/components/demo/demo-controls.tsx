@@ -50,6 +50,7 @@ export default function DemoControls({
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [scrubProgress, setScrubProgress] = useState<number | null>(null);
   const visibleProgress = scrubProgress ?? Math.max(0, Math.min(1, progress));
+  const remainingMs = Math.max(0, durationMs - elapsedMs);
 
   const getSnappedScrubTarget = useEffectEvent((ratio: number) => {
     if (durationMs <= 0) {
@@ -128,7 +129,7 @@ export default function DemoControls({
   }, [isScrubbing, onScrub, scrubProgress]);
 
   return (
-    <div className={cn("z-40! w-full text-white", className)}>
+    <div className={cn("z-40! hidden w-full text-white md:block", className)}>
       <div className="pointer-events-auto mb-3">
         <div
           ref={timelineRef}
@@ -227,7 +228,10 @@ export default function DemoControls({
 
         <div className="flex items-center justify-end">
           <div className="inline-flex h-10 shrink-0 items-center rounded-full border border-secondary/55 bg-black/72 px-3 text-sm tabular-nums text-white dark:border-white/18 dark:bg-white/14">
-            {formatPlayerTime(elapsedMs)} / {formatPlayerTime(durationMs)}
+            <span className="md:hidden">-{formatPlayerTime(remainingMs)}</span>
+            <span className="hidden md:inline">
+              {formatPlayerTime(elapsedMs)} / {formatPlayerTime(durationMs)}
+            </span>
           </div>
         </div>
       </div>
