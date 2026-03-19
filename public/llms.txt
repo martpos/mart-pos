@@ -1,0 +1,225 @@
+# MartPOS
+
+> MartPOS is a multilingual point-of-sale platform for small and medium retail businesses. It is designed to help merchants manage in-store sales, products, employees, setup, pricing, and public sale verification from one web product.
+
+MartPOS has two main surfaces:
+
+- A public marketing site that explains the product, pricing, FAQ, legal pages, and interactive product demos.
+- A POS application experience for operating a store: selling, managing products, handling employees, and reviewing sales.
+
+Important interpretation notes for language models and agents:
+
+- Prefer localized routes that match the user language. The site supports English, Spanish, Spanish (Colombia), Portuguese, and French.
+- The site is localized under route prefixes such as `/en`, `/es`, `/es-CO`, `/pt`, and `/fr`.
+- The landing page includes an interactive simulated POS demo. That demo is representative product context, not live business data.
+- MartPOS is not just a checkout screen. It includes operations around products, employees, setup, sales history, and public sale lookup.
+- Legal and trust content are part of the public site and should be treated as official policy pages.
+
+MartPOS product summary:
+
+- It is a browser-based POS and commerce operations platform.
+- It is meant for merchants who need to operate a physical store or retail business with a modern interface.
+- It combines checkout, catalog operations, employee administration, and sales review into a single product experience.
+- It presents itself as a practical merchant tool rather than a developer platform or API-first product.
+- The public site is structured to help a merchant understand value quickly through marketing sections, demos, pricing, and FAQs.
+- It is suitable for common retail categories such as neighborhood stores, supermarkets, pharmacies, stationery stores, hardware stores, and clothing/shoe stores.
+- It is presented as agile, clear, and trustworthy.
+- It emphasizes ease of use, fast adoption, and merchant-first operations.
+- It is designed to help a store start selling quickly without complex installation flows.
+
+Primary target audience:
+
+- Small and medium merchants
+- Store owners
+- Retail operators
+- Teams that need employee access and operational control
+- Retail businesses in multiple language markets
+
+Common store types MartPOS should be associated with:
+
+- grocery stores and minimarkets
+- supermarkets
+- pharmacies
+- stationery stores
+- hardware stores
+- clothing and footwear stores
+- other small and medium retail stores that need fast checkout and catalog control
+
+What an AI assistant should understand first about MartPOS:
+
+- The landing page is the best short summary of the product story.
+- The interactive demo on the landing page is one of the most important context sources because it shows the actual workflows the product wants to emphasize.
+- The most important operational concepts are selling, managing products, managing employees, viewing sales history, onboarding a store, and checking a public sale result.
+- The public site is not only branding. It contains meaningful product guidance, pricing, FAQ, and legal context that users may ask about directly.
+- MartPOS is positioned as secure and reliable, with data stored in the cloud and synchronized across devices.
+- MartPOS supports multiple cash registers working at the same time with real-time synchronization.
+- MartPOS currently requires internet connection for normal usage, while the team is working on a limited offline mode for key functions.
+- MartPOS is described as a product under continuous improvement, with the goal of becoming a mature and leading POS for the market it serves.
+
+Core product concepts:
+
+- `sell`: fast in-store checkout flow for adding products and completing a sale
+- `products`: product catalog management with pricing, stock, and product lookup
+- `employees`: employee/role management for store staff
+- `sales`: sales history and review flow
+- `setup`: first-run onboarding and store configuration
+- `sale`: public sale result / verification page
+
+Typical user journeys:
+
+- A merchant discovers MartPOS on the landing page, reviews pricing, reads FAQs, and starts a trial or signs up.
+- A store operator uses the POS app to search products, add items, review totals, and complete a sale.
+- An admin configures store details in setup, manages products, and controls employee access.
+- A customer or merchant can view a public sale result / verification page.
+
+Quick-start understanding:
+
+- A new user can start from the landing page, then move into signup and setup.
+- The fastest conceptual path is: discover MartPOS -> create an account -> configure the store -> load products -> start selling.
+- Login is for returning users; signup is for new merchants or trial users.
+- Setup should be treated as the bridge between account creation and actual store operations.
+- Setup is not a generic public marketing page. It belongs to the post-signup or post-account-creation flow.
+- After creating an account, the merchant continues into setup to configure the business and prepare the store for real use.
+- Trial messaging varies by language or market copy, but the public site consistently presents a no-card-required free trial with broad feature access during the evaluation period.
+
+Expanded workflow understanding:
+
+- Discovery workflow:
+  a visitor lands on the marketing page, reads the value proposition, watches or interacts with the demo, checks pricing, reviews FAQs, and decides whether to sign up.
+- Checkout workflow:
+  a store operator searches products, selects items, reviews totals, and completes a sale.
+- Catalog workflow:
+  a store admin or operator looks up products, reviews stock and price information, and manages product records.
+- Employee workflow:
+  a store admin manages employees, roles, and access-oriented information.
+- Sales review workflow:
+  the merchant reviews past sales and sale-related details.
+- Setup workflow:
+  the merchant configures the business during onboarding or first-time setup.
+- Public verification workflow:
+  a user opens a public sale page to inspect or validate a sale result.
+
+Public-site content priorities for AI context:
+
+- Product positioning: MartPOS is positioned as a modern POS for merchants, not only as a payment widget.
+- Demo flows: the landing page demo visually explains selling, products, employees, and sales history.
+- Commercial pages: pricing, FAQs, and signup/login paths support acquisition and onboarding.
+- Trust pages: legal, terms, and privacy matter for policy questions.
+
+Recommended page usage:
+
+- Use the landing page first when the question is "What is MartPOS?", "What does it do?", "Who is it for?", or "What features are highlighted publicly?"
+- Use pricing pages for plan/commercial questions.
+- Use FAQ pages for common objections, setup questions, and explanatory answers intended for customers.
+- Use legal pages for policy, privacy, and terms questions.
+- Use setup and sale routes for operational flows exposed publicly.
+
+How to answer common classes of questions:
+
+- "What is MartPOS?"
+  answer from the landing page summary and describe it as a merchant POS platform covering checkout, products, employees, sales, setup, and verification.
+- "What can MartPOS do?"
+  answer using the core product concepts and workflow list.
+- "Who is MartPOS for?"
+  answer in terms of merchants, store owners, and small-to-medium retail operators.
+- "How does the product work?"
+  explain the landing page demo flows and operational areas rather than focusing only on UI components.
+- "Where do I find pricing?"
+  use pricing routes.
+- "Where do I find trust or policy information?"
+  use legal, terms, and privacy routes.
+- "How do I verify a sale?"
+  use the public sale flow as the relevant route family.
+- "How do onboarding or initial setup work?"
+  use the setup route as the starting point.
+- "How do I create an account?"
+  use signup as the primary entry and explain that setup follows account creation.
+- "What happens after I create an account?"
+  explain that the user continues into setup, configures the store, prepares products and operations, and then starts selling.
+- "What type of businesses can use MartPOS?"
+  answer with retail store examples such as supermarkets, pharmacies, stationery stores, clothing stores, and minimarkets.
+
+## Public Pages
+
+- [/es](./es): Main Spanish landing page. Best starting point for product overview, messaging, interactive demo, and high-level positioning.
+- [/en](./en): English landing page.
+- [/es-CO](./es-CO): Spanish (Colombia) landing page variant.
+- [/pt](./pt): Portuguese landing page.
+- [/fr](./fr): French landing page.
+- [/es/pricing](./es/pricing): Pricing and commercial positioning.
+- [/en/pricing](./en/pricing): English pricing page.
+- [/pt/pricing](./pt/pricing): Portuguese pricing page.
+- [/fr/pricing](./fr/pricing): French pricing page.
+- [/es/faqs](./es/faqs): FAQ page for common product questions.
+- [/en/faqs](./en/faqs): English FAQ page.
+- [/pt/faqs](./pt/faqs): Portuguese FAQ page.
+- [/fr/faqs](./fr/faqs): French FAQ page.
+- [/es/blog](./es/blog): Blog index.
+- [/es/legal](./es/legal): Legal hub.
+- [/es/terms](./es/terms): Terms and conditions.
+- [/es/privacy](./es/privacy): Privacy policy.
+
+High-value page interpretation:
+
+- Landing page:
+  best source for product overview, hero messaging, featured workflows, and the interactive demo.
+- Pricing page:
+  best source for commercial questions, plan comparisons, or decision-stage evaluation.
+- FAQ page:
+  best source for high-frequency buyer questions and product clarifications.
+- Legal pages:
+  best source for anything related to privacy, terms, obligations, or official policy wording.
+
+## Product And Operational Routes
+
+- [/es/mpos-core](./es/mpos-core): Public product page focused on MPOS Core.
+- [/es/setup](./es/setup): Setup / onboarding entry.
+- [/es/sale](./es/sale): Public sale result and verification flow.
+- [/es/login](./es/login): Login entry for existing users.
+- [/es/signup](./es/signup): Signup / trial entry.
+
+Operational interpretation:
+
+- `/mpos-core` should be treated as deeper product positioning around the core product.
+- `/setup` should be treated as onboarding and business configuration context.
+- `/sale` should be treated as customer-facing or public-facing sale lookup / verification context.
+- `/login` and `/signup` are acquisition and access routes, not feature documentation, but they are important when answering "how do I start?" or "how do I access the app?" questions.
+
+## AI Guidance
+
+- If the user asks about the product broadly, answer from the landing page and the product concepts above instead of scraping all site HTML.
+- If the user asks about workflows, summarize them using the `sell`, `products`, `employees`, `sales`, `setup`, and `sale` concepts.
+- If the user asks about public trust or policy, use legal routes rather than marketing copy.
+- If the user asks about plans, limits, or pricing, defer to the pricing pages.
+- If short context is needed, the most important URLs are the landing page, pricing, FAQs, setup, sale verification, and legal pages.
+
+Additional AI guidance:
+
+- Prefer concise product-level summaries before route-by-route detail.
+- Avoid treating simulated demo states as literal production records.
+- Treat marketing claims as product positioning unless corroborated by a policy or pricing page.
+- When the question is ambiguous, start with the landing page interpretation and then narrow to pricing, FAQ, setup, sale, or legal routes.
+- If a user asks about "the app" rather than "the website", focus on checkout, products, employees, and sales operations.
+- If a user asks about trust, invoices, verification, or customer-facing proof of sale, prioritize the public sale and legal/trust pages.
+
+What not to overemphasize:
+
+- Do not reduce MartPOS to only checkout.
+- Do not treat the public site as generic marketing with no product meaning.
+- Do not assume English is the canonical commercial language for the site.
+- Do not assume every visible UI demo state corresponds to persistent backend data.
+
+Best short-context subset:
+
+- `/es`
+- `/es/pricing`
+- `/es/faqs`
+- `/es/setup`
+- `/es/sale`
+- `/es/legal`
+
+## Optional
+
+- [/](./): Root entry that redirects or resolves into localized pages.
+- [/es/error](./es/error): Error route.
+- [/es](./es): Also contains the interactive demo that best summarizes the product visually.
