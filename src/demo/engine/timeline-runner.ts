@@ -146,7 +146,7 @@ export function createTimelineRunner({
         Math.min(targetStepIndex, timeline.length - 1),
       );
 
-      for (let index = 0; index <= safeTargetStepIndex; index += 1) {
+      for (let index = 0; index < safeTargetStepIndex; index += 1) {
         const step = timeline[index];
         onStepChange?.(index);
 
@@ -164,7 +164,8 @@ export function createTimelineRunner({
         syncTime();
       }
 
-      currentStepIndex = safeTargetStepIndex + 1;
+      currentStepIndex = safeTargetStepIndex;
+      onStepChange?.(currentStepIndex);
 
       if (currentStepIndex >= timeline.length) {
         status = "completed";

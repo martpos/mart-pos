@@ -35,14 +35,18 @@ export function useDemoController({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const isSeeking = seekTargetStepIndex !== null;
 
     runnerRef.current?.cancel();
     setHighlight(null);
-    setStatus("idle");
-    setProgress(0);
-    setElapsedMs(0);
-    setDurationMs(0);
-    setCurrentStepIndex(0);
+
+    if (!isSeeking) {
+      setStatus("idle");
+      setProgress(0);
+      setElapsedMs(0);
+      setDurationMs(0);
+      setCurrentStepIndex(0);
+    }
 
     const runner = createTimelineRunner({
       root,
@@ -60,7 +64,7 @@ export function useDemoController({
     runnerRef.current = runner;
 
     void (async () => {
-      if (seekTargetStepIndex !== null) {
+      if (isSeeking) {
         await runner.seek(seekTargetStepIndex, shouldAutoplayRef.current);
         return;
       }

@@ -1,6 +1,5 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { getTimelineStepMeta } from "@/demo/engine/timeline-metadata";
 import { useDemoController } from "@/demo/hooks/use-demo-controller";
 import { useTimeline } from "@/demo/hooks/use-timeline";
 import type { DemoStatus, DemoTimeline } from "@/demo/types";
@@ -11,11 +10,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 type DemoPlayerProps = {
   timeline: DemoTimeline;
   isActive: boolean;
+  activationDelayMs?: number;
+  introAnimationMs?: number;
   className?: string;
   baseWidth?: number;
   baseHeight?: number;
+  defaultScale?: number;
   padded?: boolean;
-  footer?: React.ReactNode;
   showControls?: boolean;
   onStatusChange?: (status: DemoStatus) => void;
   renderControls?: (controls: {
@@ -26,9 +27,6 @@ type DemoPlayerProps = {
     play: () => void;
     pause: () => void;
     restart: () => void;
-    onPrevious: () => void;
-    onNext: () => void;
-    onScrub: (ratio: number) => void;
   }) => React.ReactNode;
   children: React.ReactNode;
 };
@@ -36,11 +34,13 @@ type DemoPlayerProps = {
 export default function DemoPlayer({
   timeline,
   isActive,
+  activationDelayMs = 0,
+  introAnimationMs = 300,
   className,
   baseWidth = 1275,
   baseHeight = 750,
+  defaultScale = 0.9,
   padded = true,
-  footer,
   showControls = true,
   onStatusChange,
   renderControls,
@@ -50,33 +50,73 @@ export default function DemoPlayer({
   const scaleHostRef = useRef<HTMLDivElement | null>(null);
   const hideControlsTimerRef = useRef<number | null>(null);
   const userPointerDownRef = useRef(false);
+  const hasPlayedIntroRef = useRef(false);
   const [scale, setScale] = useState<number | null>(null);
   const [hasPointerActivity, setHasPointerActivity] = useState(false);
+  const [isPlaybackReady, setIsPlaybackReady] = useState(
+    activationDelayMs === 0,
+  );
+  const [showIntroAnimation, setShowIntroAnimation] = useState(
+    introAnimationMs > 0,
+  );
   const resolvedTimeline = useTimeline(timeline);
-  const timelineSteps = getTimelineStepMeta(resolvedTimeline);
+  const resolvedIsActive = isActive && isPlaybackReady;
   const {
     status,
     progress,
     elapsedMs,
     durationMs,
-    currentStepIndex,
     play,
     pause,
     restart,
-    jumpToStep,
     runnerVersion,
   } = useDemoController({
     rootRef,
     timeline: resolvedTimeline,
-    isActive,
+    isActive: resolvedIsActive,
   });
   const areControlsVisible =
     showControls &&
     (status === "paused" || status === "completed" || hasPointerActivity);
+  const showCenterOverlayButton = status !== "playing";
 
   useEffect(() => {
     onStatusChange?.(status);
   }, [onStatusChange, status]);
+
+  useEffect(() => {
+    if (hasPlayedIntroRef.current || introAnimationMs <= 0) {
+      setShowIntroAnimation(false);
+      return;
+    }
+
+    const introTimer = window.setTimeout(() => {
+      hasPlayedIntroRef.current = true;
+      setShowIntroAnimation(false);
+    }, introAnimationMs);
+
+    return () => window.clearTimeout(introTimer);
+  }, [introAnimationMs]);
+
+  useEffect(() => {
+    if (!isActive) {
+      setIsPlaybackReady(activationDelayMs === 0);
+      return;
+    }
+
+    if (activationDelayMs === 0) {
+      setIsPlaybackReady(true);
+      return;
+    }
+
+    setIsPlaybackReady(false);
+
+    const playbackTimer = window.setTimeout(() => {
+      setIsPlaybackReady(true);
+    }, activationDelayMs);
+
+    return () => window.clearTimeout(playbackTimer);
+  }, [activationDelayMs, isActive]);
 
   useEffect(() => {
     if (status === "paused" || status === "completed") {
@@ -97,7 +137,7 @@ export default function DemoPlayer({
 
     const updateScale = () => {
       const availableWidth = host.clientWidth;
-      setScale(Math.min(1, availableWidth / baseWidth));
+      setScale(Math.min(1, availableWidth / baseWidth) * defaultScale);
     };
 
     updateScale();
@@ -110,7 +150,7 @@ export default function DemoPlayer({
 
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
-  }, [baseWidth]);
+  }, [baseWidth, defaultScale]);
 
   useEffect(() => {
     return () => {
@@ -149,33 +189,19 @@ export default function DemoPlayer({
     setHasPointerActivity(false);
   };
 
-  const handleScrub = (ratio: number) => {
-    if (timelineSteps.length === 0) return;
-
-    let closestStep = timelineSteps[0];
-    let closestDistance = Math.abs(timelineSteps[0].progress - ratio);
-
-    for (const step of timelineSteps) {
-      const distance = Math.abs(step.progress - ratio);
-      if (distance < closestDistance) {
-        closestStep = step;
-        closestDistance = distance;
-      }
-    }
-
-    jumpToStep(closestStep.index);
-  };
-
-  const handlePrevious = () => {
-    jumpToStep(Math.max(0, currentStepIndex - 1));
-  };
-
-  const handleNext = () => {
-    jumpToStep(Math.min(timelineSteps.length - 1, currentStepIndex + 1));
-  };
-
   return (
-    <div className={cn("relative w-full", className)}>
+    <div
+      className={cn(
+        "relative w-full transition-all ease-out",
+        showIntroAnimation
+          ? "translate-y-3 opacity-0"
+          : "translate-y-0 opacity-100",
+        className,
+      )}
+      style={{
+        transitionDuration: `${introAnimationMs}ms`,
+      }}
+    >
       <div
         ref={scaleHostRef}
         className={cn("relative w-full", padded ? "p-5!" : "px-4")}
@@ -193,11 +219,11 @@ export default function DemoPlayer({
             transformOrigin: "top center",
           }}
         >
-          <div className="h-full rounded-3xl bg-muted/90 p-1.5">
-            <div className="h-full overflow-hidden rounded-2xl border-2 border-border bg-background">
+          <div className="h-full rounded-3xl bg-linear-to-b from-muted via-muted/95 to-muted/88 p-1">
+            <div className="h-full overflow-hidden rounded-[22px] border border-border/80 bg-background">
               <div
                 ref={rootRef}
-                className="group isolate relative h-full select-none"
+                className="group isolate relative h-full min-h-0 select-none"
                 tabIndex={0}
                 onMouseEnter={markPointerActivity}
                 onMouseMove={markPointerActivity}
@@ -224,20 +250,6 @@ export default function DemoPlayer({
                   play();
                 }}
                 onKeyDown={(event) => {
-                  if (event.code === "ArrowLeft") {
-                    event.preventDefault();
-                    jumpToStep(Math.max(0, currentStepIndex - 1));
-                    return;
-                  }
-
-                  if (event.code === "ArrowRight") {
-                    event.preventDefault();
-                    jumpToStep(
-                      Math.min(timelineSteps.length - 1, currentStepIndex + 1),
-                    );
-                    return;
-                  }
-
                   if (event.code !== "Space") return;
 
                   event.preventDefault();
@@ -267,7 +279,7 @@ export default function DemoPlayer({
                         transformOrigin: "bottom center",
                       }}
                     >
-                      <div className="relative w-full px-5 pb-5 pt-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:top-[-3.5rem] before:bg-gradient-to-t before:from-black/40 before:via-black/18 before:to-transparent before:content-['']">
+                      <div className="relative w-full px-5 pb-5 pt-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:-top-14 before:bg-linear-to-t before:from-black/40 before:via-black/18 before:to-transparent before:content-['']">
                         {renderControls({
                           status,
                           progress,
@@ -276,17 +288,17 @@ export default function DemoPlayer({
                           play,
                           pause,
                           restart,
-                          onPrevious: handlePrevious,
-                          onNext: handleNext,
-                          onScrub: handleScrub,
                         })}
                       </div>
                     </div>
                   </div>
                 ) : null}
-                {showControls ? (
+                {showCenterOverlayButton ? (
                   <div
-                    className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center md:hidden"
+                    className={cn(
+                      "pointer-events-none absolute inset-0 z-50 flex items-center justify-center",
+                      showControls ? "md:hidden" : "",
+                    )}
                     style={{
                       width: `${Math.max(scale ?? 1, 0.01) * 100}%`,
                       left: "50%",
@@ -294,38 +306,36 @@ export default function DemoPlayer({
                       transformOrigin: "center center",
                     }}
                   >
-                    {status !== "playing" ? (
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        onClick={(event) => {
-                          event.stopPropagation();
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={(event) => {
+                        event.stopPropagation();
 
-                          if (status === "completed") {
-                            restart();
-                            return;
-                          }
+                        if (status === "completed") {
+                          restart();
+                          return;
+                        }
 
-                          play();
-                        }}
-                        className="pointer-events-auto size-16 rounded-full border border-secondary/55 bg-black/78 text-white shadow-lg hover:bg-black/88 hover:text-white dark:border-white/18 dark:bg-white/14 dark:hover:bg-white/22"
-                        aria-label={
-                          status === "completed" ? "Restart demo" : "Play demo"
-                        }
-                        title={
-                          status === "completed" ? "Restart demo" : "Play demo"
-                        }
-                        data-demo-controls
-                      >
-                        <IconPlayerPlayFilled className="ml-0.5 size-8!" />
-                        <span className="sr-only">
-                          {status === "completed"
-                            ? "Restart demo"
-                            : "Play demo"}
-                        </span>
-                      </Button>
-                    ) : null}
+                        play();
+                      }}
+                      className="pointer-events-auto size-12 rounded-full border border-secondary/55 bg-black/78 text-white shadow-lg hover:bg-black/88 hover:text-white dark:border-white/18 dark:bg-white/14 dark:hover:bg-white/22"
+                      aria-label={
+                        status === "completed" ? "Restart demo" : "Play demo"
+                      }
+                      title={
+                        status === "completed" ? "Restart demo" : "Play demo"
+                      }
+                      data-demo-controls
+                    >
+                      <IconPlayerPlayFilled className="ml-0.5 size-5!" />
+                      <span className="sr-only">
+                        {status === "completed"
+                          ? "Restart demo"
+                          : "Play demo"}
+                      </span>
+                    </Button>
                   </div>
                 ) : null}
                 <div className="pointer-events-none h-full">
@@ -333,11 +343,6 @@ export default function DemoPlayer({
                     {children}
                   </div>
                 </div>
-                {footer ? (
-                  <div className="relative z-10 border-t px-6 py-3 text-xs text-muted-foreground">
-                    {footer}
-                  </div>
-                ) : null}
               </div>
             </div>
           </div>

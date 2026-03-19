@@ -459,7 +459,7 @@ function HeroTitles() {
         </span>
       </motion.h1>
       <motion.p
-        className="max-w-2xl text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
+        className="max-w-2xl px-4 text-center text-lg leading-7 text-muted-foreground sm:text-xl sm:leading-9 text-balance"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.16, duration: 0.24 }}
@@ -1605,12 +1605,8 @@ function AppSessions({
           key={activeTab}
           className="h-[calc(100%-109px)] overflow-y-auto transition-opacity duration-200"
         >
-          {activeTab === "products" ? (
-            <ProductsSession />
-          ) : null}
-          {activeTab === "employees" ? (
-            <EmployeesSession />
-          ) : null}
+          {activeTab === "products" ? <ProductsSession /> : null}
+          {activeTab === "employees" ? <EmployeesSession /> : null}
           {activeTab === "sales" ? <SalesSession /> : null}
         </div>
       </div>
@@ -1624,6 +1620,7 @@ function HeroInteractiveDemo() {
   const [demoStatus, setDemoStatus] = useState<
     "idle" | "playing" | "paused" | "completed"
   >("idle");
+  const [showTabsIntro, setShowTabsIntro] = useState(true);
   const demoInViewRef = useRef<HTMLDivElement | null>(null);
   const isDemoInView = useElementInView(demoInViewRef, { amount: 0.25 });
   const isDemoActive = isDemoInView;
@@ -1689,6 +1686,14 @@ function HeroInteractiveDemo() {
   );
 
   useEffect(() => {
+    const tabsIntroTimer = window.setTimeout(() => {
+      setShowTabsIntro(false);
+    }, 280);
+
+    return () => window.clearTimeout(tabsIntroTimer);
+  }, []);
+
+  useEffect(() => {
     if (!isDemoActive || demoStatus !== "completed") return;
 
     const autoSwitchTimer = window.setTimeout(() => {
@@ -1707,7 +1712,14 @@ function HeroInteractiveDemo() {
       ref={demoInViewRef}
       className="relative flex w-full select-none flex-col items-center"
     >
-      <div className="pointer-events-auto mb-4 flex w-full items-center justify-center border-y sm:px-0">
+      <div
+        className={cn(
+          "pointer-events-auto mb-4 flex w-full items-center justify-center border-y transition-all duration-300 ease-out sm:px-0",
+          showTabsIntro
+            ? "translate-y-2 opacity-0"
+            : "translate-y-0 opacity-100",
+        )}
+      >
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as DemoTab)}
@@ -1717,17 +1729,17 @@ function HeroInteractiveDemo() {
             <TabsList className="grid border-x border-border w-full grid-cols-4 gap-x-px rounded-none bg-border  h-12! p-0 shadow-none">
               <TabsTrigger
                 value="sell"
-                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.sell")}
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5",
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
                     activeTab === "sell" ? "bg-border/70" : "bg-transparent",
                   )}
                 >
                   <span
-                    className="block h-full bg-primary transition-[width] ease-linear"
+                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
                     style={{
                       width: activeTab === "sell" ? "100%" : "0%",
                       transitionDuration: `${
@@ -1739,19 +1751,19 @@ function HeroInteractiveDemo() {
               </TabsTrigger>
               <TabsTrigger
                 value="products"
-                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.products")}
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5",
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
                     activeTab === "products"
                       ? "bg-border/70"
                       : "bg-transparent",
                   )}
                 >
                   <span
-                    className="block h-full bg-primary transition-[width] ease-linear"
+                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
                     style={{
                       width: activeTab === "products" ? "100%" : "0%",
                       transitionDuration: `${
@@ -1763,19 +1775,19 @@ function HeroInteractiveDemo() {
               </TabsTrigger>
               <TabsTrigger
                 value="employees"
-                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.employees")}
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5",
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
                     activeTab === "employees"
                       ? "bg-border/70"
                       : "bg-transparent",
                   )}
                 >
                   <span
-                    className="block h-full bg-primary transition-[width] ease-linear"
+                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
                     style={{
                       width: activeTab === "employees" ? "100%" : "0%",
                       transitionDuration: `${
@@ -1787,17 +1799,17 @@ function HeroInteractiveDemo() {
               </TabsTrigger>
               <TabsTrigger
                 value="sales"
-                className="relative cursor-pointer shadow-none h-12 overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
+                className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.sales")}
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5",
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
                     activeTab === "sales" ? "bg-border/70" : "bg-transparent",
                   )}
                 >
                   <span
-                    className="block h-full bg-primary transition-[width] ease-linear"
+                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
                     style={{
                       width: activeTab === "sales" ? "100%" : "0%",
                       transitionDuration: `${
@@ -1815,9 +1827,9 @@ function HeroInteractiveDemo() {
         key={activeTab}
         timeline={timeline}
         isActive={isDemoActive}
+        activationDelayMs={0}
         padded
-        footer={t("demo.footer")}
-        showControls
+        showControls={false}
         onStatusChange={setDemoStatus}
         renderControls={({
           status,
@@ -1827,9 +1839,6 @@ function HeroInteractiveDemo() {
           play,
           pause,
           restart,
-          onPrevious,
-          onNext,
-          onScrub,
         }) => (
           <DemoControls
             status={status}
@@ -1839,9 +1848,6 @@ function HeroInteractiveDemo() {
             onPlay={play}
             onPause={pause}
             onRestart={restart}
-            onPrevious={onPrevious}
-            onNext={onNext}
-            onScrub={onScrub}
             playLabel={t("demo.controls.play")}
             pauseLabel={t("demo.controls.pause")}
             restartLabel={t("demo.controls.restart")}
@@ -1858,7 +1864,7 @@ function HeroInteractiveDemo() {
           )}
         </div>
       </DemoPlayer>
-      {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" /> */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-24 bg-linear-to-t from-background via-background/95 to-transparent sm:h-28 md:h-32" />
     </div>
   );
 }

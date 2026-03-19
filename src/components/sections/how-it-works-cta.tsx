@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { IconArrowRight } from "@tabler/icons-react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -143,41 +142,23 @@ function FlowGraphic() {
         </linearGradient>
       </defs>
 
-      <motion.g>
-        <motion.path
+      <g>
+        <path
           d="M20 150 C70 115, 120 95, 170 110 C220 125, 270 175, 320 164 C370 153, 420 95, 470 86 C505 80, 530 88, 548 98"
           stroke="url(#wave-a)"
           strokeWidth="2.2"
           strokeLinecap="round"
-          animate={{
-            d: [
-              "M20 150 C70 115, 120 95, 170 110 C220 125, 270 175, 320 164 C370 153, 420 95, 470 86 C505 80, 530 88, 548 98",
-              "M20 147 C70 129, 120 118, 170 108 C220 98, 270 132, 320 146 C370 160, 420 140, 470 108 C505 92, 530 90, 548 96",
-              "M20 156 C70 132, 120 110, 170 98 C220 86, 270 118, 320 136 C370 154, 420 162, 470 148 C505 138, 530 126, 548 116",
-              "M20 150 C70 115, 120 95, 170 110 C220 125, 270 175, 320 164 C370 153, 420 95, 470 86 C505 80, 530 88, 548 98",
-            ],
-            opacity: [0.55, 0.85, 0.55],
-          }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          opacity="0.72"
         />
-        <motion.path
+        <path
           d="M18 132 C68 95, 122 82, 173 95 C224 108, 275 150, 326 142 C377 134, 426 88, 476 72 C509 62, 530 66, 548 74"
           stroke="url(#wave-b)"
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeDasharray="3 6"
-          animate={{
-            d: [
-              "M18 132 C68 95, 122 82, 173 95 C224 108, 275 150, 326 142 C377 134, 426 88, 476 72 C509 62, 530 66, 548 74",
-              "M18 139 C68 121, 122 106, 173 100 C224 94, 275 116, 326 128 C377 140, 426 132, 476 112 C509 100, 530 94, 548 92",
-              "M18 126 C68 90, 122 78, 173 86 C224 94, 275 126, 326 136 C377 146, 426 112, 476 90 C509 78, 530 72, 548 70",
-              "M18 132 C68 95, 122 82, 173 95 C224 108, 275 150, 326 142 C377 134, 426 88, 476 72 C509 62, 530 66, 548 74",
-            ],
-            opacity: [0.35, 0.7, 0.35],
-          }}
-          transition={{ duration: 5.3, repeat: Infinity, ease: "easeInOut" }}
+          opacity="0.5"
         />
-      </motion.g>
+      </g>
 
       <path
         d="M20 206 L548 206"
@@ -198,11 +179,7 @@ function FlowGraphic() {
 
 function Dot({ x, y, delay }: { x: number; y: number; delay: number }) {
   return (
-    <motion.g
-      animate={{ scale: [1, 1.16, 1], opacity: [0.75, 1, 0.75] }}
-      transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay }}
-      style={{ transformOrigin: `${x}px ${y}px` }}
-    >
+    <g>
       <circle
         cx={x}
         cy={y}
@@ -218,6 +195,6 @@ function Dot({ x, y, delay }: { x: number; y: number; delay: number }) {
         fill="hsl(var(--foreground))"
         fillOpacity="0.55"
       />
-    </motion.g>
+    </g>
   );
 }

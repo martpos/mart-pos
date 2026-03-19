@@ -114,7 +114,7 @@ function FloatingFeature({
   return (
     <motion.div
       className={cn(
-        "absolute cursor-grab rounded-2xl border bg-card p-3 text-primary outline outline-1 outline-border/60 outline-offset-1 active:cursor-grabbing md:p-4",
+        "absolute cursor-grab rounded-2xl border bg-card p-3 text-primary outline outline-border/60 outline-offset-1 active:cursor-grabbing md:p-4",
         className,
       )}
       initial={{ opacity: 0, scale: 0.72 }}
@@ -165,7 +165,7 @@ export default function CtaSection() {
   return (
     <section
       id="cta"
-      className="relative flex w-full items-center justify-center py-24 md:h-125 md:py-36"
+      className="relative flex w-full items-center justify-center pb-36 md:h-125 md:py-36"
     >
       <div className="absolute inset-0 hidden select-none md:block">
         {floatingFeatures.map((feature, index) => (
