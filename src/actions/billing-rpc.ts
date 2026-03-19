@@ -9,6 +9,8 @@ import {
 } from "@/lib/billing/types";
 import { stripe } from "@/lib/billing/stripe";
 
+const STRIPE_MODE = process.env.NEXT_PUBLIC_STRIPE_ENV
+
 export async function getMySubscriptionAction(employeeId: string): Promise<{
   data: MySubscriptionRpcResult | null;
   error: string | null;
@@ -16,8 +18,8 @@ export async function getMySubscriptionAction(employeeId: string): Promise<{
   const supabase = await createServer();
   const { data, error } = await supabase.rpc("get_my_subscription", {
     p_employee_id: employeeId,
-    p_environment: "test",
-    p_include_stripe_ids: true, // pon false si no necesitas price_id/product_id
+    p_environment:STRIPE_MODE ,
+    p_include_stripe_ids: true, 
   });
 
   if (error) {
@@ -58,7 +60,7 @@ export async function getStripeInvoicesAction(employeeId: string): Promise<{
   const { data: subscriptionData, error: subscriptionError } =
     await supabase.rpc("get_my_subscription", {
       p_employee_id: employeeId,
-      p_environment: "test",
+      p_environment: STRIPE_MODE,
       p_include_stripe_ids: true,
     });
 
@@ -137,7 +139,7 @@ export async function getBillingTiersAction(countryCode: string): Promise<{
   const { data, error } = await supabase.rpc("get_billing_tiers", {
     p_country_code: normalizedCountry,
     p_include_stripe_ids: true,
-    p_environment: environment,
+    p_environment: STRIPE_MODE,
   });
 
   if (error) {
