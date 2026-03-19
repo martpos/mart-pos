@@ -9,7 +9,7 @@ import {
 } from "@/lib/billing/types";
 import { stripe } from "@/lib/billing/stripe";
 
-const STRIPE_MODE = process.env.NEXT_PUBLIC_STRIPE_ENV
+const STRIPE_MODE = process.env.NEXT_PUBLIC_STRIPE_ENV;
 
 export async function getMySubscriptionAction(employeeId: string): Promise<{
   data: MySubscriptionRpcResult | null;
@@ -18,8 +18,8 @@ export async function getMySubscriptionAction(employeeId: string): Promise<{
   const supabase = await createServer();
   const { data, error } = await supabase.rpc("get_my_subscription", {
     p_employee_id: employeeId,
-    p_environment:STRIPE_MODE ,
-    p_include_stripe_ids: true, 
+    p_environment: STRIPE_MODE,
+    p_include_stripe_ids: true,
   });
 
   if (error) {
@@ -131,10 +131,6 @@ export async function getBillingTiersAction(countryCode: string): Promise<{
   error: string | null;
 }> {
   const normalizedCountry = (countryCode || "US").toUpperCase();
-  const useTestMode =
-    String(process.env.SUPABASE_TEST_MODE).toLowerCase() === "true";
-  const stripeEnv = process.env.NEXT_PUBLIC_STRIPE_ENV?.trim().toLowerCase();
-  const environment = useTestMode || stripeEnv === "test" ? "test" : "live";
   const supabase = await createServer();
   const { data, error } = await supabase.rpc("get_billing_tiers", {
     p_country_code: normalizedCountry,
