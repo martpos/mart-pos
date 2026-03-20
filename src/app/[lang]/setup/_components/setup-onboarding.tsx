@@ -247,11 +247,6 @@ const staggerItem = {
   },
 };
 
-function registerNameByLang(lang: string) {
-  if (lang.startsWith("en")) return "Main Register";
-  return "Caja Principal";
-}
-
 function sleep(ms: number) {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -384,7 +379,7 @@ export function SetupOnboarding({
       employeeCount,
       usesPosSystem,
       previousPosName: usesPosSystem ? previousPosName.trim() || null : null,
-      registerName: registerNameByLang(lang),
+      registerName: t("defaults.registerName"),
       lang,
     });
   }

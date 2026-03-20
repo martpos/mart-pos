@@ -23,6 +23,8 @@
     },
     "footer_note": "Activez votre boutique aujourd'hui. Essayez le plan Pro gratuitement pendant 30 jours. Sans carte bancaire.",
     "image_alt": "Aperçu du tableau de bord Mart POS",
+    "brandAlt": "Logo de Mart POS",
+    "storeLogoAlt": "Logo de la boutique démo",
     "demo": {
       "tabs": {
         "sell": "Vendre",
@@ -130,7 +132,13 @@
           "clearCart": "Vider le panier"
         },
         "customers": {
-          "finalCustomer": "Client comptoir"
+          "finalCustomer": "Client comptoir",
+          "list": [
+            "Anna Pardo",
+            "Entreprise ABC SAS",
+            "Carlos Molina",
+            "Marie Gutiérrez"
+          ]
         }
       },
       "productsSession": {
@@ -281,7 +289,7 @@
           "inactive": "Inactif"
         },
         "roles": {
-          "owner": "Owner",
+          "owner": "Propriétaire",
           "admin": "Admin",
           "cashier": "Caissier"
         },

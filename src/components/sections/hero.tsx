@@ -732,6 +732,8 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
 }
 
 function StoreLogoSvg() {
+  const { t } = useTranslation("landing", { keyPrefix: "hero" });
+
   return (
     <motion.div
       className="size-full rounded-md"
@@ -748,7 +750,7 @@ function StoreLogoSvg() {
         ease: "easeInOut",
         repeat: Number.POSITIVE_INFINITY,
       }}
-      aria-label="Store logo"
+      aria-label={t("storeLogoAlt")}
       role="img"
     />
   );
@@ -756,6 +758,14 @@ function StoreLogoSvg() {
 
 function SellSession() {
   const { t, i18n } = useTranslation("landing", { keyPrefix: "hero.demo" });
+  const demoCustomers = [
+    t("sellSession.customers.finalCustomer"),
+    t("sellSession.customers.list.0"),
+    t("sellSession.customers.list.1"),
+    t("sellSession.customers.list.2"),
+    t("sellSession.customers.list.3"),
+  ];
+
   type SellProduct = {
     id: string;
     name: string;
@@ -878,7 +888,7 @@ function SellSession() {
             <div className="flex items-center gap-1 text-sm">
               <Image
                 src="/logo-light.svg"
-                alt="Mart POS"
+                alt={t("brandAlt")}
                 width={32}
                 height={32}
                 className="invert dark:invert-0"
@@ -1086,13 +1096,7 @@ function SellSession() {
         ) : (
           <div className="flex-1 overflow-y-auto p-4">
             <div className="space-y-2">
-              {[
-                t("sellSession.customers.finalCustomer"),
-                "Ana Pardo",
-                "Empresa ABC SAS",
-                "Carlos Molina",
-                "María Gutiérrez",
-              ].map((customer, index) => (
+              {demoCustomers.map((customer, index) => (
                 <div
                   key={customer}
                   className={cn(
@@ -1305,7 +1309,7 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
     return t("common.paymentMethods.transfer");
   };
   const formatCustomerName = (customerName: string | null) => {
-    if (!customerName || customerName === "Cliente final") {
+    if (!customerName || customerName === t("sellSession.summary.defaultCustomer")) {
       return t("sellSession.summary.defaultCustomer");
     }
 
@@ -1313,9 +1317,9 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
   };
   const formatRegisterName = (registerName: string | null) => {
     const registerMap: Record<string, string> = {
-      "Caja Principal": t("salesSession.registers.main"),
-      "Caja 2": t("salesSession.registers.second"),
-      "Caja 3": t("salesSession.registers.third"),
+      [t("salesSession.registers.main")]: t("salesSession.registers.main"),
+      [t("salesSession.registers.second")]: t("salesSession.registers.second"),
+      [t("salesSession.registers.third")]: t("salesSession.registers.third"),
     };
 
     if (!registerName) return "-";
@@ -1323,8 +1327,12 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
   };
   const formatElectronicStatus = (status?: string | null) => {
     const statusMap: Record<string, string> = {
-      "Validada DIAN": t("salesSession.invoiceStatus.validated"),
-      Aceptada: t("salesSession.invoiceStatus.accepted"),
+      [t("salesSession.invoiceStatus.validated")]: t(
+        "salesSession.invoiceStatus.validated",
+      ),
+      [t("salesSession.invoiceStatus.accepted")]: t(
+        "salesSession.invoiceStatus.accepted",
+      ),
     };
 
     if (!status) return "-";
@@ -1332,18 +1340,22 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
   };
   const formatNotes = (notes?: string | null) => {
     const notesMap: Record<string, string> = {
-      "Entrega inmediata": t("salesSession.notes.immediateDelivery"),
-      "Devolución parcial por producto defectuoso": t(
+      [t("salesSession.notes.immediateDelivery")]: t(
+        "salesSession.notes.immediateDelivery",
+      ),
+      [t("salesSession.notes.partialReturn")]: t(
         "salesSession.notes.partialReturn",
       ),
-      "Cobro duplicado anulado": t("salesSession.notes.duplicateCharge"),
-      "Pago en efectivo": t("salesSession.notes.cashPayment"),
-      "Venta normal": t("salesSession.notes.regularSale"),
-      "Devolución por ajuste de pedido": t(
+      [t("salesSession.notes.duplicateCharge")]: t(
+        "salesSession.notes.duplicateCharge",
+      ),
+      [t("salesSession.notes.cashPayment")]: t("salesSession.notes.cashPayment"),
+      [t("salesSession.notes.regularSale")]: t("salesSession.notes.regularSale"),
+      [t("salesSession.notes.orderAdjustment")]: t(
         "salesSession.notes.orderAdjustment",
       ),
-      "Anulada por error en ítem": t("salesSession.notes.itemError"),
-      "Compra mixta": t("salesSession.notes.mixedPurchase"),
+      [t("salesSession.notes.itemError")]: t("salesSession.notes.itemError"),
+      [t("salesSession.notes.mixedPurchase")]: t("salesSession.notes.mixedPurchase"),
     };
 
     if (!notes) return "-";

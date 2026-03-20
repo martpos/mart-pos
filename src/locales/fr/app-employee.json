@@ -1,6 +1,7 @@
 {
   "page": {
-    "title": "Portail employé"
+    "title": "Portail employé",
+    "logoAlt": "Logo de Mart POS"
   },
   "tabs": {
     "general": "Général",

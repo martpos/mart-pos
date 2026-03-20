@@ -25,6 +25,8 @@
     },
     "footer_note": "Empieza a vender hoy. Acceso completo al plan Pro por 30 días. Sin tarjeta de crédito.",
     "image_alt": "Vista previa del panel de Mart POS",
+    "brandAlt": "Logo de Mart POS",
+    "storeLogoAlt": "Logo de la tienda demo",
     "demo": {
       "tabs": {
         "sell": "Vender",
@@ -140,7 +142,13 @@
           "clearCart": "Limpiar carrito"
         },
         "customers": {
-          "finalCustomer": "Cliente final"
+          "finalCustomer": "Cliente final",
+          "list": [
+            "Ana Pardo",
+            "Empresa ABC SAS",
+            "Carlos Molina",
+            "María Gutiérrez"
+          ]
         }
       },
       "productsSession": {
@@ -291,7 +299,7 @@
           "inactive": "Inactivo"
         },
         "roles": {
-          "owner": "Owner",
+          "owner": "Propietario",
           "admin": "Admin",
           "cashier": "Cajero"
         },

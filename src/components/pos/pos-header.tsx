@@ -14,6 +14,7 @@ import * as Icons from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 interface BreadcrumbLinkType {
   title: string;
@@ -37,28 +38,106 @@ interface POSHeaderProps {
   isStactic?: boolean;
 }
 
+const HIDDEN_BREADCRUMB_SEGMENTS = new Set(["store", "subscriptions"]);
+
+const SEGMENT_TITLE_KEYS: Record<string, string> = {
+  sell: "menu.sell",
+  dashboard: "menu.dashboard",
+  products: "menu.products",
+  "stock-movements": "menu.stockMovements",
+  "sales-history": "menu.salesHistory",
+  "cash-registers": "menu.cashRegisters",
+  "electronic-invoicing": "menu.electronicInvoicing",
+  employees: "menu.employees",
+  customers: "menu.customers",
+  suppliers: "menu.suppliers",
+  settings: "menu.settings",
+  usage: "menu.usage",
+  invoices: "menu.invoices",
+  plans: "menu.plans",
+  ai: "menu.ai",
+  "general-settings": "menu.generalSettings",
+};
+
+const ROUTE_TITLE_KEYS: Record<string, string> = {
+  "/sell": "command.routes.sell",
+  "/store/dashboard": "command.routes.storeDashboard",
+  "/store/products": "command.routes.storeProducts",
+  "/store/stock-movements": "command.routes.stockMovements",
+  "/store/sales-history": "command.routes.salesHistory",
+  "/store/cash-registers": "command.routes.cashRegisters",
+  "/store/employees": "command.routes.employees",
+  "/store/settings": "command.routes.storeSettings",
+  "/store/electronic-invoicing": "command.routes.electronicInvoicing",
+  "/subscriptions/usage": "command.routes.subscriptionsUsage",
+  "/subscriptions/invoices": "command.routes.subscriptionsInvoices",
+  "/subscriptions/plans": "command.routes.subscriptionsPlans",
+  "/general-settings": "command.routes.generalSettings",
+  "/settings/users": "command.routes.usersSettings",
+  "/settings/taxes": "command.routes.taxesSettings",
+  "/settings/printers": "command.routes.printersSettings",
+  "/ai": "command.routes.ai",
+  "/support/report-bug": "command.routes.reportBug",
+};
+
 export default function POSHeader({
   links,
   buttons,
   isStatic,
   isStactic,
 }: POSHeaderProps) {
+  const { t } = useTranslation("app-sidebar");
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const isStaticMode = isStatic ?? isStactic ?? false;
 
-  const defaultLinks: BreadcrumbLinkType[] = pathname
-    .split("/")
-    .filter(Boolean)
-    .filter(
-      (segment) =>
-        segment !== "en" && segment !== "store" && segment !== "subscriptions",
-    )
-    .map((segment, idx, arr) => ({
-      title:
-        segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll("-", " "),
-      href: "/" + arr.slice(0, idx + 1).join("/"),
-    }));
+  const resolveTranslatedTitle = React.useCallback(
+    (primaryKey?: string, fallbackKey?: string, rawSegment?: string) => {
+      const primaryValue = primaryKey ? t(primaryKey) : null;
+      if (primaryKey && primaryValue && primaryValue !== primaryKey) {
+        return primaryValue;
+      }
+
+      const fallbackValue = fallbackKey ? t(fallbackKey) : null;
+      if (fallbackKey && fallbackValue && fallbackValue !== fallbackKey) {
+        return fallbackValue;
+      }
+
+      return rawSegment
+        ? rawSegment.charAt(0).toUpperCase() + rawSegment.slice(1).replaceAll("-", " ")
+        : "";
+    },
+    [t],
+  );
+
+  const defaultLinks = React.useMemo<BreadcrumbLinkType[]>(() => {
+    const segments = pathname.split("/").filter(Boolean);
+    const localeStrippedSegments =
+      segments[0] === lang ? segments.slice(1) : segments;
+
+    return localeStrippedSegments.reduce<BreadcrumbLinkType[]>(
+      (acc, segment, index) => {
+        const partialSegments = localeStrippedSegments.slice(0, index + 1);
+        const hrefWithoutLang = `/${partialSegments.join("/")}`;
+        const routeKey = ROUTE_TITLE_KEYS[hrefWithoutLang];
+        const segmentKey = SEGMENT_TITLE_KEYS[segment];
+
+        if (!routeKey && HIDDEN_BREADCRUMB_SEGMENTS.has(segment)) {
+          return acc;
+        }
+
+        const title = resolveTranslatedTitle(routeKey, segmentKey, segment);
+
+        acc.push({
+          title,
+          href: `/${lang}${hrefWithoutLang}`,
+        });
+
+        return acc;
+      },
+      [],
+    );
+  }, [lang, pathname, resolveTranslatedTitle]);
 
   const breadcrumbLinks = links || defaultLinks;
 

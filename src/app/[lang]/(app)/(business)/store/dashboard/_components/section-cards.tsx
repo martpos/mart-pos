@@ -24,7 +24,10 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-function mapDashboardText(t: (key: string, options?: any) => string, value?: string | null) {
+function mapDashboardText(
+  t: (key: string, options?: any) => string,
+  value?: string | null,
+) {
   if (!value) return "";
   return t(`summary.codes.${value}`, { defaultValue: value });
 }
@@ -113,7 +116,10 @@ export function SectionCards() {
       change: `${data.best_selling_product.quantity}%`,
       isNegative: false,
       description: mapDashboardText(t, data.best_selling_product.trend),
-      subDescription: mapDashboardText(t, data.best_selling_product.description),
+      subDescription: mapDashboardText(
+        t,
+        data.best_selling_product.description,
+      ),
     },
     {
       title: t("summary.cards.totalProfit"),
@@ -140,11 +146,13 @@ export function SectionCards() {
                 <Badge
                   variant="outline"
                   className={cn({
-                    "text-red-500/80 border-red-500/30": item.isNegative,
-                    "text-emerald-600 border-emerald-500/30": !item.isNegative,
+                    "text-red-500/80 text-xs border-none bg-red-500/30":
+                      item.isNegative,
+                    "text-green-600 text-xs border-none bg-green-500/30":
+                      !item.isNegative,
                   })}
                 >
-                  <TrendIcon className="size-4" />
+                  <TrendIcon className="size-4!" />
                   {item.change}
                 </Badge>
               </CardAction>
@@ -152,7 +160,7 @@ export function SectionCards() {
             <CardFooter className="flex-col items-start gap-1.5 text-sm">
               <div className="line-clamp-1 flex gap-2 font-medium">
                 {item.description}
-                <TrendIcon className="size-4 opacity-60" />
+                <TrendIcon className="size-4! opacity-60" />
               </div>
               <div className="text-muted-foreground">{item.subDescription}</div>
             </CardFooter>

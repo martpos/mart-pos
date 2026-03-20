@@ -12,6 +12,9 @@
     "yes": "Yes",
     "no": "No"
   },
+  "defaults": {
+    "registerName": "Main Register"
+  },
   "steps": {
     "meta": {
       "mainData": {

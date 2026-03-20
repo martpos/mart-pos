@@ -8,7 +8,7 @@ export default async function EmployeeLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const namespaces = ["app-employee"];
+  const namespaces = ["app-employee", "settings"];
 
   return (
     <RouteTranslationsProvider lang={lang} namespaces={namespaces}>

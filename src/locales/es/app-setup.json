@@ -12,6 +12,9 @@
     "yes": "Sí",
     "no": "No"
   },
+  "defaults": {
+    "registerName": "Caja Principal"
+  },
   "steps": {
     "meta": {
       "mainData": {

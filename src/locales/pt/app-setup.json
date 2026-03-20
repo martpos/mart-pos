@@ -12,6 +12,9 @@
     "yes": "Sim",
     "no": "Não"
   },
+  "defaults": {
+    "registerName": "Caixa principal"
+  },
   "steps": {
     "meta": {
       "mainData": {
@@ -117,7 +120,7 @@
       "title": "Sua loja está pronta",
       "description": "Estamos preparando seu acesso ao POS."
     },
-    "setupErro": {
+    "setupError": {
       "title": "Não foi possível concluir o setup",
       "description": "Tente novamente."
     }

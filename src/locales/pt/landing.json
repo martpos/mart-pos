@@ -23,6 +23,8 @@
     },
     "footer_note": "Ative sua loja hoje. Teste o plano Pro grátis por 30 dias. Sem cartão de crédito.",
     "image_alt": "Prévia do painel do Mart POS",
+    "brandAlt": "Logo do Mart POS",
+    "storeLogoAlt": "Logo da loja demo",
     "demo": {
       "tabs": {
         "sell": "Vender",
@@ -130,7 +132,13 @@
           "clearCart": "Limpar carrinho"
         },
         "customers": {
-          "finalCustomer": "Cliente balcão"
+          "finalCustomer": "Cliente balcão",
+          "list": [
+            "Ana Pardo",
+            "Empresa ABC LTDA",
+            "Carlos Molina",
+            "Maria Gutiérrez"
+          ]
         }
       },
       "productsSession": {
@@ -281,7 +289,7 @@
           "inactive": "Inativo"
         },
         "roles": {
-          "owner": "Owner",
+          "owner": "Proprietário",
           "admin": "Admin",
           "cashier": "Caixa"
         },

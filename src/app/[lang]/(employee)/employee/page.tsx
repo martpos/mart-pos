@@ -14,7 +14,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageTitle, CardTitle, Text, SectionTitle } from "@/components/typography";
+import {
+  PageTitle,
+  CardTitle,
+  Text,
+  SectionTitle,
+} from "@/components/typography";
 import { LanguageChanger } from "@/components/language-changer";
 import {
   Dialog,
@@ -93,7 +98,8 @@ export default function EmployeePage() {
   };
 
   const storeDisplayName = activeStore?.name || t("fallbacks.noStoreSelected");
-  const employeeDisplayName = activeStore?.name_employee || t("fallbacks.employee");
+  const employeeDisplayName =
+    activeStore?.name_employee || t("fallbacks.employee");
   const employeeRoleValue = activeStore?.employee_role || "cashier";
   const employeeRoleLabel = t(`roles.${employeeRoleValue}`, {
     defaultValue: employeeRoleValue,
@@ -233,9 +239,7 @@ export default function EmployeePage() {
 
               <div className="space-y-2">
                 <SectionTitle>{t("sections.pin.title")}</SectionTitle>
-                <Text variant="caption">
-                  {t("sections.pin.description")}
-                </Text>
+                <Text variant="caption">{t("sections.pin.description")}</Text>
                 <Dialog
                   open={openPinDialog}
                   onOpenChange={(next) => {
@@ -260,7 +264,9 @@ export default function EmployeePage() {
                     </DialogHeader>
                     <div className="space-y-4">
                       <Text variant="muted">
-                        {t("sections.pin.newPinFor", { name: employeeDisplayName })}
+                        {t("sections.pin.newPinFor", {
+                          name: employeeDisplayName,
+                        })}
                       </Text>
                       <InputOTP
                         autoComplete="off"
@@ -308,7 +314,9 @@ export default function EmployeePage() {
                           onClick={handlePinSave}
                           disabled={isSavingPin || pinValue.length !== 4}
                         >
-                          {isSavingPin ? t("actions.saving") : t("actions.save")}
+                          {isSavingPin
+                            ? t("actions.saving")
+                            : t("actions.save")}
                         </Button>
                       </div>
                     </div>
@@ -338,7 +346,9 @@ export default function EmployeePage() {
                     disabled={!stores.length}
                   >
                     <SelectTrigger className="w-full cursor-pointer">
-                      <SelectValue placeholder={t("sections.changeStore.placeholder")} />
+                      <SelectValue
+                        placeholder={t("sections.changeStore.placeholder")}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {stores.map((store) => (
@@ -358,7 +368,9 @@ export default function EmployeePage() {
                 </Text>
                 <AlertDialog
                   open={openLogoutDialog}
-                  onOpenChange={(next) => !isLoggingOut && setOpenLogoutDialog(next)}
+                  onOpenChange={(next) =>
+                    !isLoggingOut && setOpenLogoutDialog(next)
+                  }
                 >
                   <AlertDialogTrigger asChild>
                     <Button
@@ -371,7 +383,9 @@ export default function EmployeePage() {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>{t("sections.session.dialogTitle")}</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        {t("sections.session.dialogTitle")}
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
                         {t("sections.session.dialogDescription")}
                       </AlertDialogDescription>
@@ -388,7 +402,9 @@ export default function EmployeePage() {
                         disabled={isLoggingOut}
                         className="cursor-pointer"
                       >
-                        {isLoggingOut ? t("actions.loggingOut") : t("actions.logout")}
+                        {isLoggingOut
+                          ? t("actions.loggingOut")
+                          : t("actions.logout")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

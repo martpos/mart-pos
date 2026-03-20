@@ -12,6 +12,9 @@
     "yes": "Oui",
     "no": "Non"
   },
+  "defaults": {
+    "registerName": "Caisse principale"
+  },
   "steps": {
     "meta": {
       "mainData": {

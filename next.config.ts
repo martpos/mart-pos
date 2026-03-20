@@ -4,9 +4,10 @@ const nextConfig: NextConfig = {
   turbopack: {},
   images: {
     remotePatterns: [
-      { hostname: "localhost" },
-      { hostname: "vsbmwqvfjikwjcrcmvab.supabase.co" },
-      { hostname: "randomuser.me" },
+      { protocol: "http", hostname: "localhost", port: "54321" },
+      { protocol: "http", hostname: "127.0.0.1", port: "54321" },
+      { protocol: "https", hostname: "vsbmwqvfjikwjcrcmvab.supabase.co" },
+      { protocol: "https", hostname: "randomuser.me" },
     ],
     qualities: [50, 75, 100],
   },

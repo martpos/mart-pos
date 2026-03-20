@@ -65,6 +65,8 @@ Follow these rules when continuing app translations:
 - `src/locales/es/<namespace>.json` (reference/base)
 - `src/locales/es-CO/<namespace>.json`
 - `src/locales/en/<namespace>.json`
+- `src/locales/fr/<namespace>.json`
+- `src/locales/pt/<namespace>.json`
 
 5. No hardcoded UI strings:
 - Replace visible text everywhere: titles, labels, tabs, placeholders, buttons, dialogs, toasts, empty states, loading messages, aria labels.
@@ -81,6 +83,12 @@ Follow these rules when continuing app translations:
 
 8. Required validation before closing a translation task:
 - Ensure route `layout.tsx` includes all new namespaces.
-- Ensure all used keys exist in `es`, `es-CO`, and `en`.
+- Ensure all used keys exist in `es`, `es-CO`, `en`, `fr`, and `pt`.
 - Run `pnpm lint` and fix errors introduced by the change.
 - Run a targeted `rg` check in touched routes/components to detect remaining hardcoded strings.
+
+## Codex Subagents
+- Project-scoped subagents live in `.codex/agents/` and are intended to keep the main agent focused by delegating narrow tasks.
+- Prefer `code_mapper` first for unfamiliar areas, `reviewer` for risk review, `translation_auditor` for i18n checks, and `worker` only after the target change is well scoped.
+- Keep delegation shallow: gather evidence in subagents, then summarize results back into the main thread instead of copying large file contents.
+- Prefer read-only subagents for exploration and review. Use `worker` for implementation only when a code change is clearly justified.

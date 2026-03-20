@@ -23,6 +23,8 @@
     },
     "footer_note": "Activate your store today. Try the Pro plan free for 30 days. No credit card required.",
     "image_alt": "Mart POS dashboard preview",
+    "brandAlt": "Mart POS logo",
+    "storeLogoAlt": "Demo store logo",
     "demo": {
       "tabs": {
         "sell": "Sell",
@@ -138,7 +140,13 @@
           "clearCart": "Clear cart"
         },
         "customers": {
-          "finalCustomer": "Walk-in customer"
+          "finalCustomer": "Walk-in customer",
+          "list": [
+            "Anna Pardo",
+            "ABC Company LLC",
+            "Carlos Molina",
+            "Maria Gutierrez"
+          ]
         }
       },
       "productsSession": {
