@@ -51,7 +51,7 @@ export function ChartAreaInteractive() {
   const trendKey = activeStore?.id ? `${activeStore.id}-${timeRange}` : null;
   const cachedData = trendKey ? trends[trendKey] : null;
   const displayData = React.useMemo(() => {
-    if (!cachedData?.length) return cachedData;
+    if (!cachedData?.length) return cachedData ?? undefined;
 
     const extractTimeParts = (rawValue: string) => {
       const match = rawValue.match(/(\d{2}):(\d{2})/);
@@ -114,7 +114,7 @@ export function ChartAreaInteractive() {
         );
       }
 
-      if (!parsedMinutes.length) return cachedData;
+      if (!parsedMinutes.length) return cachedData ?? undefined;
 
       const endMinuteIndex = Math.max(...parsedMinutes);
       const startMinuteIndex = endMinuteIndex - 59;
@@ -141,7 +141,7 @@ export function ChartAreaInteractive() {
       .filter((entry): entry is { date: Date; total: number } => !!entry)
       .sort((a, b) => a.date.getTime() - b.date.getTime());
 
-    if (!normalizedEntries.length) return cachedData;
+    if (!normalizedEntries.length) return cachedData ?? undefined;
 
     const makeKey = (date: Date) => {
       const year = date.getFullYear();
@@ -222,7 +222,7 @@ export function ChartAreaInteractive() {
       );
     }
 
-    return cachedData;
+    return cachedData ?? undefined;
   }, [cachedData, timeRange]);
 
   const [isLoading, setIsLoading] = React.useState(!cachedData);
