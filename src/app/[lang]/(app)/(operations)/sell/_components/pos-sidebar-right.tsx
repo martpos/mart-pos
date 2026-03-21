@@ -99,6 +99,7 @@ import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-da
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useTranslation } from "react-i18next";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
 
@@ -162,6 +163,7 @@ export function SidebarRight({
   const [inlineQty, setInlineQty] = useState("1");
   const [openSaleModal, setOpenSaleModal] = useState(false);
   const [openSaleSummary, setOpenSaleSummary] = useState(false);
+  const [openMobileCart, setOpenMobileCart] = useState(false);
   const [isMac, setIsMac] = useState(false);
   const [summaryCountdown, setSummaryCountdown] = useState(15);
   const [saleSummary, setSaleSummary] = useState<{
@@ -206,6 +208,7 @@ export function SidebarRight({
   const [activeTab, setActiveTab] = useState("checkout");
   const [openCustomerSheet, setOpenCustomerSheet] = useState(false);
   const [openCashModal, setOpenCashModal] = useState(false);
+  const isMobile = useIsMobile();
   const [receiptUiType, setReceiptUiType] = useState<
     "ticket" | "pdf" | "email"
   >("ticket");
@@ -308,7 +311,8 @@ export function SidebarRight({
   const canUndoAction = selectedRegister ? canUndo(selectedRegister.id) : false;
   const isMonthlySalesLimitReached =
     monthlySalesLimit.hasLimit && monthlySalesLimit.reached;
-  const isCustomersLimitReached = customerLimit.hasLimit && customerLimit.reached;
+  const isCustomersLimitReached =
+    customerLimit.hasLimit && customerLimit.reached;
   const monthlySalesResetDateLabel = useMemo(() => {
     const rawDate = usageData?.month_end;
     if (!rawDate) return null;
@@ -713,7 +717,11 @@ export function SidebarRight({
     icon: typeof IconCash;
   }> = [
     { value: "cash", label: t("sidebar.payment.methods.cash"), icon: IconCash },
-    { value: "card", label: t("sidebar.payment.methods.card"), icon: IconCreditCard },
+    {
+      value: "card",
+      label: t("sidebar.payment.methods.card"),
+      icon: IconCreditCard,
+    },
     {
       value: "transfer",
       label: t("sidebar.payment.methods.transfer"),
@@ -722,481 +730,860 @@ export function SidebarRight({
   ];
 
   return (
-    <Sidebar
-      side="right"
-      className="sticky top-0 hidden h-svh border-l lg:flex transition-shadow"
-    >
-      <SidebarHeader className="border-b pb-0.75 h-32 flex flex-col justify-between px-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <SectionTitle>
-              {isCashClosed ? t("sidebar.header.cashClosed") : t("sidebar.header.sale")}
-            </SectionTitle>
-            <Text variant="caption">
+    <>
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+        <div className="grid grid-cols-[1fr_auto] gap-2 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="h-12 justify-between border"
+            onClick={() => setOpenMobileCart(true)}
+          >
+            <span className="truncate">
               {isCashClosed
-                ? (currentEmployee?.full_name ?? t("sidebar.header.currentEmployee"))
-                : selectedCustomer
-                  ? selectedCustomer.full_name
-                  : t("sidebar.header.finalCustomer")}
-            </Text>
-          </div>
+                ? t("sidebar.actions.openRegister")
+                : t("sidebar.summary.products")}
+            </span>
+            <span className="tabular-nums text-muted-foreground">
+              {isCashClosed ? selectedRegister?.name || "POS" : totalItems}
+            </span>
+          </Button>
 
-          <div className="flex">
-            {selectedCustomer && (
-              <Button
-                size="icon-lg"
-                className="text-muted-foreground cursor-pointer"
-                variant="ghost"
-                onClick={clearSelectedCustomer}
-                aria-label={t("sidebar.aria.removeSelectedCustomer")}
-              >
-                <IconUserX className="h-4 w-4" />
-              </Button>
+          <Button
+            variant="default"
+            size="lg"
+            className={cn(
+              "h-12 min-w-36 cursor-pointer",
+              !isCashClosed && "bg-blue-700 text-white hover:bg-blue-700/80",
             )}
-            {canSell && (
-              <Button
-                size="icon-lg"
-                className="text-muted-foreground cursor-pointer"
-                variant="ghost"
-                disabled={!canUndoAction}
-                onClick={() => {
-                  if (!selectedRegister) return;
-                  undoLastAction(selectedRegister.id);
-                }}
-              >
-                <IconArrowBackUp className="h-4 w-4" />
-              </Button>
+            onClick={() => {
+              if (isCashClosed) {
+                setOpenCashModal(true);
+                return;
+              }
+              if (isMonthlySalesLimitReached) {
+                showMonthlySalesLimitToast();
+                return;
+              }
+              setOpenSaleModal(true);
+            }}
+            disabled={isCashClosed ? !selectedRegister : !canSell}
+          >
+            {isCashClosed ? (
+              t("sidebar.actions.openRegister")
+            ) : (
+              <>
+                {t("sidebar.actions.charge")}
+                <span className="ml-2 tabular-nums">
+                  {currencySymbol}
+                  {totalValue.toLocaleString()}
+                </span>
+              </>
             )}
-            {canViewHistory && (
-              <Button
-                size="icon-lg"
-                className="text-muted-foreground cursor-pointer"
-                variant="ghost"
-                onClick={() => {
-                  setOpenHistory(true);
-                  fetchRemoteSales();
-                }}
-              >
-                <IconHistory />
-              </Button>
-            )}
-          </div>
+          </Button>
         </div>
+      </div>
 
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="p-0 gap-0"
-        >
-          <TabsList variant="line" className="w-fit p-0 grid grid-cols-2">
-            <TabsTrigger
-              className="cursor-pointer pb-0"
-              value="checkout"
-              disabled={isCashClosed}
-            >
-              {t("sidebar.tabs.checkout")}
-            </TabsTrigger>
-            <TabsTrigger
-              className="cursor-pointer pb-0"
-              value="customers"
-              disabled={isCashClosed || !canViewCustomers}
-            >
-              {t("sidebar.tabs.customers")}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </SidebarHeader>
+      {isMobile && (
+        <Sheet open={openMobileCart} onOpenChange={setOpenMobileCart}>
+          <SheetContent
+            side="bottom"
+            className="h-[85svh] rounded-t-2xl px-0 pb-0 md:hidden"
+          >
+            <SheetHeader className="px-4 pb-0">
+              <SheetTitle>
+                {isCashClosed
+                  ? t("sidebar.header.cashClosed")
+                  : t("sidebar.header.sale")}
+              </SheetTitle>
+              <SheetDescription>
+                {isCashClosed
+                  ? (currentEmployee?.full_name ??
+                    t("sidebar.header.currentEmployee"))
+                  : selectedCustomer
+                    ? selectedCustomer.full_name
+                    : t("sidebar.header.finalCustomer")}
+              </SheetDescription>
+            </SheetHeader>
 
-      <Tabs
-        value={isCashClosed ? "checkout" : activeTab}
-        onValueChange={setActiveTab}
-        className="flex-1 min-h-0 gap-0"
-      >
-        <TabsContent
-          value="checkout"
-          className="mt-0 flex-1 min-h-0 flex flex-col"
-        >
-          <SidebarContent className="flex-1 h-full overflow-auto">
-            <div className="divide-y h-full divide-border/50">
-              {isCashClosed ? (
-                <Text
-                  asChild
-                  variant="muted"
-                  className="p-6 h-full flex items-center justify-center text-center"
-                >
-                  <div>
-                    {t("sidebar.empty.openRegisterLine1")}
-                    <br />
-                    {t("sidebar.empty.openRegisterLine2")}
-                  </div>
-                </Text>
-              ) : cartItems.length === 0 ? (
-                <Text
-                  asChild
-                  variant="muted"
-                  className="p-6 flex-1 flex items-center justify-center h-full text-center"
-                >
-                  <div>{t("sidebar.empty.addProduct")}</div>
-                </Text>
-              ) : (
-                cartItems.map((item) => (
-                  <motion.div
-                    key={item.id}
-                    initial={
-                      enteringItemIds.has(item.id)
-                        ? { opacity: 0.6, scale: 0.98 }
-                        : false
-                    }
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className={cn(
-                      "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
-                      highlightId === item.id && "bg-muted",
-                    )}
+            <Tabs
+              value={isCashClosed ? "checkout" : activeTab}
+              onValueChange={setActiveTab}
+              className="flex h-full min-h-0 flex-col gap-0"
+            >
+              <div className="px-4 pt-2">
+                <TabsList variant="line" className="w-fit p-0 grid grid-cols-2">
+                  <TabsTrigger
+                    className="cursor-pointer pb-0"
+                    value="checkout"
+                    disabled={isCashClosed}
                   >
-                    <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
-                      {item.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <IconTag className="h-6 w-6 text-muted-foreground/20" />
-                      )}
+                    {t("sidebar.tabs.checkout")}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    className="cursor-pointer pb-0"
+                    value="customers"
+                    disabled={isCashClosed || !canViewCustomers}
+                  >
+                    {t("sidebar.tabs.customers")}
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent
+                value="checkout"
+                className="mt-0 flex min-h-0 flex-1 flex-col"
+              >
+                <div className="flex-1 overflow-y-auto px-4">
+                  {isCashClosed ? (
+                    <Text
+                      asChild
+                      variant="muted"
+                      className="flex h-full min-h-60 items-center justify-center py-8 text-center"
+                    >
+                      <div>
+                        {t("sidebar.empty.openRegisterLine1")}
+                        <br />
+                        {t("sidebar.empty.openRegisterLine2")}
+                      </div>
+                    </Text>
+                  ) : cartItems.length === 0 ? (
+                    <Text
+                      asChild
+                      variant="muted"
+                      className="flex h-full min-h-60 items-center justify-center py-8 text-center"
+                    >
+                      <div>{t("sidebar.empty.addProduct")}</div>
+                    </Text>
+                  ) : (
+                    <div className="divide-y divide-border/50">
+                      {cartItems.map((item) => (
+                        <div
+                          key={`mobile-${item.id}`}
+                          className="flex items-center gap-3 py-3"
+                        >
+                          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-md bg-muted">
+                            {item.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={item.image_url}
+                                alt={item.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <IconTag className="h-6 w-6 text-muted-foreground/20" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <Text asChild weight="medium" className="truncate">
+                              <p>{item.name}</p>
+                            </Text>
+                            <Text asChild variant="caption">
+                              <p>
+                                {currencySymbol}
+                                {item.price.toLocaleString(undefined, {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </p>
+                            </Text>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="secondary"
+                              size="icon"
+                              className="h-8 w-8 shadow-none"
+                              onClick={() =>
+                                updateQuantity(
+                                  selectedRegister?.id ?? "",
+                                  item.id,
+                                  item.quantity - 1,
+                                )
+                              }
+                            >
+                              <IconMinus className="size-3!" />
+                            </Button>
+                            <span className="w-8 text-center text-sm tabular-nums">
+                              {item.quantity}
+                            </span>
+                            <Button
+                              variant="secondary"
+                              size="icon"
+                              className="h-8 w-8 shadow-none"
+                              onClick={() =>
+                                updateQuantity(
+                                  selectedRegister?.id ?? "",
+                                  item.id,
+                                  item.quantity + 1,
+                                )
+                              }
+                            >
+                              <IconPlus className="size-3!" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <Text asChild weight="medium" className="truncate">
-                        <p>{item.name}</p>
-                      </Text>
-                      <div className="flex items-center gap-2">
-                        <Text asChild variant="caption">
-                          <p>
-                            $
-                            {item.price.toLocaleString(undefined, {
+                  )}
+                </div>
+
+                <SheetFooter className="border-t px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
+                  {!isCashClosed && (
+                    <div className="w-full space-y-3">
+                      <div className="space-y-1.5 text-sm">
+                        <div className="flex justify-between">
+                          <Text asChild variant="muted">
+                            <span>{t("sidebar.summary.products")}</span>
+                          </Text>
+                          <span>{totalItems}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <Text asChild variant="muted">
+                            <span>{t("sidebar.summary.total")}</span>
+                          </Text>
+                          <span className="font-semibold">
+                            {currencySymbol}
+                            {totalValue.toLocaleString(undefined, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}
-                          </p>
-                        </Text>
-                        {overstocked(item) && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                            {t("sidebar.cart.overstock")}
                           </span>
+                        </div>
+                      </div>
+
+                      <Button
+                        variant="default"
+                        size="lg"
+                        className="w-full bg-blue-700 text-white hover:bg-blue-700/80"
+                        onClick={() => {
+                          setOpenMobileCart(false);
+                          if (isMonthlySalesLimitReached) {
+                            showMonthlySalesLimitToast();
+                            return;
+                          }
+                          setOpenSaleModal(true);
+                        }}
+                        disabled={!canSell}
+                      >
+                        {t("sidebar.actions.charge")}
+                      </Button>
+                    </div>
+                  )}
+                </SheetFooter>
+              </TabsContent>
+
+              {!isCashClosed && canViewCustomers && (
+                <TabsContent
+                  value="customers"
+                  className="mt-0 flex min-h-0 flex-1 flex-col"
+                >
+                  <div className="border-b px-4 py-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <InputGroup>
+                        <InputGroupInput
+                          placeholder={t("sidebar.customers.searchPlaceholder")}
+                          value={customerSearch}
+                          onChange={(event) =>
+                            setCustomerSearch(event.target.value)
+                          }
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <IconSearch className="size-4 text-muted-foreground" />
+                        </InputGroupAddon>
+                      </InputGroup>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="cursor-pointer"
+                        onClick={() => {
+                          if (isCustomersLimitReached) {
+                            showCustomersLimitToast();
+                            return;
+                          }
+                          setOpenCustomerSheet(true);
+                        }}
+                        aria-label={t("sidebar.customers.create")}
+                        disabled={!canCreateCustomer || isCustomersLimitReached}
+                      >
+                        <IconUserPlus className="size-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto">
+                    {customersLoading ? (
+                      <div className="p-4 space-y-2">
+                        {[0, 1, 2, 3].map((index) => (
+                          <Skeleton
+                            key={`mobile-customer-${index}`}
+                            className="h-14 w-full"
+                          />
+                        ))}
+                      </div>
+                    ) : customers.length === 0 ? (
+                      <Text asChild variant="muted" className="p-6 text-center">
+                        <div>{t("sidebar.customers.empty")}</div>
+                      </Text>
+                    ) : (
+                      <div className="divide-y">
+                        {customers.map((customer) => (
+                          <div
+                            key={`mobile-customer-${customer.id}`}
+                            role="button"
+                            tabIndex={0}
+                            className={cn(
+                              "w-full cursor-pointer p-4 text-left transition-colors hover:bg-muted/50",
+                              selectedCustomer?.id === customer.id &&
+                                "bg-muted",
+                            )}
+                            onClick={() => handleSelectCustomer(customer)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                handleSelectCustomer(customer);
+                              }
+                            }}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <Text
+                                  asChild
+                                  weight="medium"
+                                  className="truncate"
+                                >
+                                  <div>{customer.full_name}</div>
+                                </Text>
+                                <Text
+                                  asChild
+                                  variant="caption"
+                                  className="truncate"
+                                >
+                                  <div>
+                                    {canViewFullCustomerPII
+                                      ? customer.phone
+                                      : maskPhone(customer.phone)}
+                                    {customer.email
+                                      ? ` • ${
+                                          canViewFullCustomerPII
+                                            ? customer.email
+                                            : maskEmail(customer.email)
+                                        }`
+                                      : ""}
+                                  </div>
+                                </Text>
+                              </div>
+                              {selectedCustomer?.id === customer.id ? (
+                                <Button
+                                  type="button"
+                                  variant="link"
+                                  size="sm"
+                                  className="h-auto p-0 text-destructive cursor-pointer"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    clearSelectedCustomer();
+                                  }}
+                                >
+                                  {t("sidebar.actions.remove")}
+                                </Button>
+                              ) : (
+                                <span className="size-4" />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+              )}
+            </Tabs>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <Sidebar
+        side="right"
+        className="sticky top-0 hidden h-svh border-l lg:flex transition-shadow"
+      >
+        <SidebarHeader className="border-b pb-0.75 h-32 flex flex-col justify-between px-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <SectionTitle>
+                {isCashClosed
+                  ? t("sidebar.header.cashClosed")
+                  : t("sidebar.header.sale")}
+              </SectionTitle>
+              <Text variant="caption">
+                {isCashClosed
+                  ? (currentEmployee?.full_name ??
+                    t("sidebar.header.currentEmployee"))
+                  : selectedCustomer
+                    ? selectedCustomer.full_name
+                    : t("sidebar.header.finalCustomer")}
+              </Text>
+            </div>
+
+            <div className="flex">
+              {selectedCustomer && (
+                <Button
+                  size="icon-lg"
+                  className="text-muted-foreground cursor-pointer"
+                  variant="ghost"
+                  onClick={clearSelectedCustomer}
+                  aria-label={t("sidebar.aria.removeSelectedCustomer")}
+                >
+                  <IconUserX className="h-4 w-4" />
+                </Button>
+              )}
+              {canSell && (
+                <Button
+                  size="icon-lg"
+                  className="text-muted-foreground cursor-pointer"
+                  variant="ghost"
+                  disabled={!canUndoAction}
+                  onClick={() => {
+                    if (!selectedRegister) return;
+                    undoLastAction(selectedRegister.id);
+                  }}
+                >
+                  <IconArrowBackUp className="h-4 w-4" />
+                </Button>
+              )}
+              {canViewHistory && (
+                <Button
+                  size="icon-lg"
+                  className="text-muted-foreground cursor-pointer"
+                  variant="ghost"
+                  onClick={() => {
+                    setOpenHistory(true);
+                    fetchRemoteSales();
+                  }}
+                >
+                  <IconHistory />
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="p-0 gap-0"
+          >
+            <TabsList variant="line" className="w-fit p-0 grid grid-cols-2">
+              <TabsTrigger
+                className="cursor-pointer pb-0"
+                value="checkout"
+                disabled={isCashClosed}
+              >
+                {t("sidebar.tabs.checkout")}
+              </TabsTrigger>
+              <TabsTrigger
+                className="cursor-pointer pb-0"
+                value="customers"
+                disabled={isCashClosed || !canViewCustomers}
+              >
+                {t("sidebar.tabs.customers")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </SidebarHeader>
+
+        <Tabs
+          value={isCashClosed ? "checkout" : activeTab}
+          onValueChange={setActiveTab}
+          className="flex-1 min-h-0 gap-0"
+        >
+          <TabsContent
+            value="checkout"
+            className="mt-0 flex-1 min-h-0 flex flex-col"
+          >
+            <SidebarContent className="flex-1 h-full overflow-auto">
+              <div className="divide-y h-full divide-border/50">
+                {isCashClosed ? (
+                  <Text
+                    asChild
+                    variant="muted"
+                    className="p-6 h-full flex items-center justify-center text-center"
+                  >
+                    <div>
+                      {t("sidebar.empty.openRegisterLine1")}
+                      <br />
+                      {t("sidebar.empty.openRegisterLine2")}
+                    </div>
+                  </Text>
+                ) : cartItems.length === 0 ? (
+                  <Text
+                    asChild
+                    variant="muted"
+                    className="p-6 flex-1 flex items-center justify-center h-full text-center"
+                  >
+                    <div>{t("sidebar.empty.addProduct")}</div>
+                  </Text>
+                ) : (
+                  cartItems.map((item) => (
+                    <motion.div
+                      key={item.id}
+                      initial={
+                        enteringItemIds.has(item.id)
+                          ? { opacity: 0.6, scale: 0.98 }
+                          : false
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className={cn(
+                        "flex h-16 items-center gap-3 p-4 transition-colors duration-300",
+                        highlightId === item.id && "bg-muted",
+                      )}
+                    >
+                      <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                        {item.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.image_url}
+                            alt={item.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <IconTag className="h-6 w-6 text-muted-foreground/20" />
                         )}
                       </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="secondary"
-                        size="icon"
-                        className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
-                        onClick={() =>
-                          updateQuantity(
-                            selectedRegister?.id ?? "",
-                            item.id,
-                            item.quantity - 1,
-                          )
-                        }
-                      >
-                        <IconMinus className="size-3!" />
-                      </Button>
-                      <div className="w-12">
-                        {inlineEditId === item.id ? (
-                          <Input
-                            className={cn(
-                              "h-7 w-12 text-center text-sm px-1 tabular-nums",
-                              isQtyInvalid(inlineQty) && "border-destructive",
-                            )}
-                            type="number"
-                            min="1"
-                            max={MAX_QTY}
-                            value={inlineQty}
-                            autoFocus
-                            onChange={(e) => setInlineQty(e.target.value)}
-                            onBlur={() => {
-                              const qty = Number(inlineQty);
-                              if (!isQtyInvalid(inlineQty))
-                                applyQuantity(item.id, qty);
-                              setInlineEditId(null);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
+                      <div className="flex-1 min-w-0">
+                        <Text asChild weight="medium" className="truncate">
+                          <p>{item.name}</p>
+                        </Text>
+                        <div className="flex items-center gap-2">
+                          <Text asChild variant="caption">
+                            <p>
+                              $
+                              {item.price.toLocaleString(undefined, {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </p>
+                          </Text>
+                          {overstocked(item) && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                              {t("sidebar.cart.overstock")}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="secondary"
+                          size="icon"
+                          className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
+                          onClick={() =>
+                            updateQuantity(
+                              selectedRegister?.id ?? "",
+                              item.id,
+                              item.quantity - 1,
+                            )
+                          }
+                        >
+                          <IconMinus className="size-3!" />
+                        </Button>
+                        <div className="w-12">
+                          {inlineEditId === item.id ? (
+                            <Input
+                              className={cn(
+                                "h-7 w-12 text-center text-sm px-1 tabular-nums",
+                                isQtyInvalid(inlineQty) && "border-destructive",
+                              )}
+                              type="number"
+                              min="1"
+                              max={MAX_QTY}
+                              value={inlineQty}
+                              autoFocus
+                              onChange={(e) => setInlineQty(e.target.value)}
+                              onBlur={() => {
                                 const qty = Number(inlineQty);
                                 if (!isQtyInvalid(inlineQty))
                                   applyQuantity(item.id, qty);
                                 setInlineEditId(null);
-                              }
-                              if (e.key === "Escape") {
-                                setInlineEditId(null);
-                              }
-                            }}
-                          />
-                        ) : (
-                          <span
-                            className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
-                            onDoubleClick={() => {
-                              setInlineEditId(item.id);
-                              setInlineQty(String(item.quantity));
-                            }}
-                          >
-                            {item.quantity}
-                          </span>
-                        )}
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  const qty = Number(inlineQty);
+                                  if (!isQtyInvalid(inlineQty))
+                                    applyQuantity(item.id, qty);
+                                  setInlineEditId(null);
+                                }
+                                if (e.key === "Escape") {
+                                  setInlineEditId(null);
+                                }
+                              }}
+                            />
+                          ) : (
+                            <span
+                              className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
+                              onDoubleClick={() => {
+                                setInlineEditId(item.id);
+                                setInlineQty(String(item.quantity));
+                              }}
+                            >
+                              {item.quantity}
+                            </span>
+                          )}
+                        </div>
+                        <Button
+                          variant="secondary"
+                          size="icon"
+                          className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
+                          onClick={() =>
+                            updateQuantity(
+                              selectedRegister?.id ?? "",
+                              item.id,
+                              item.quantity + 1,
+                            )
+                          }
+                        >
+                          <IconPlus className="size-3!" />
+                        </Button>
                       </div>
                       <Button
-                        variant="secondary"
+                        variant="ghost"
                         size="icon"
-                        className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
+                        className="h-7 shadow-none w-7 text-muted-foreground"
+                        onClick={() => openEditModal(item)}
+                      >
+                        <IconPencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 shadow-none text-destructive"
                         onClick={() =>
-                          updateQuantity(
-                            selectedRegister?.id ?? "",
-                            item.id,
-                            item.quantity + 1,
-                          )
+                          removeItem(selectedRegister?.id ?? "", item.id)
                         }
                       >
-                        <IconPlus className="size-3!" />
+                        <IconTrash className="h-4 w-4" />
                       </Button>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 shadow-none w-7 text-muted-foreground"
-                      onClick={() => openEditModal(item)}
-                    >
-                      <IconPencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 shadow-none text-destructive"
-                      onClick={() =>
-                        removeItem(selectedRegister?.id ?? "", item.id)
-                      }
-                    >
-                      <IconTrash className="h-4 w-4" />
-                    </Button>
-                  </motion.div>
-                ))
-              )}
-            </div>
-          </SidebarContent>
-          <SidebarFooter
-            className={cn("p-4 space-y-2", !isCashClosed && "border-t")}
-          >
-            {!isCashClosed && (
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <Text asChild variant="muted">
-                    <span>{t("sidebar.summary.products")}</span>
-                  </Text>
-                  <Text asChild>
-                    <span>{totalItems}</span>
-                  </Text>
-                </div>
-
-                <div className="flex justify-between">
-                  <Text asChild variant="muted">
-                    <span>{t("sidebar.summary.subtotal")}</span>
-                  </Text>
-                  <Text asChild>
-                    <span>
-                      $
-                      {subtotalValue.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </span>
-                  </Text>
-                </div>
-
-                <div className="flex justify-between">
-                  <Text asChild variant="muted">
-                    <span>{t("sidebar.summary.tax")}</span>
-                  </Text>
-                  <Text asChild>
-                    <span>
-                      $
-                      {taxValue.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </span>
-                  </Text>
-                </div>
-
-                <div className="flex justify-between">
-                  <Text asChild variant="muted">
-                    <span>{t("sidebar.summary.discount")}</span>
-                  </Text>
-                  <Text asChild>
-                    <span>$0.00</span>
-                  </Text>
-                </div>
-
-                <div className="border-t border-dashed" />
-
-                <div className="flex justify-between text-xl font-bold">
-                  <Text asChild weight="semibold" className="text-xl">
-                    <span>{t("sidebar.summary.total")}</span>
-                  </Text>
-                  <Text asChild weight="semibold" className="text-xl">
-                    <span>
-                      $
-                      {totalValue.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </span>
-                  </Text>
-                </div>
+                    </motion.div>
+                  ))
+                )}
               </div>
-            )}
-
-            <Button
-              variant="default"
-              size="lg"
-              className={cn(
-                "w-full cursor-pointer",
-                !isCashClosed && "bg-blue-700 text-white hover:bg-blue-700/80",
-              )}
-              onClick={() => {
-                if (isCashClosed) {
-                  setOpenCashModal(true);
-                  return;
-                }
-                if (isMonthlySalesLimitReached) {
-                  showMonthlySalesLimitToast();
-                  return;
-                }
-                setOpenSaleModal(true);
-              }}
-              disabled={
-                isCashClosed
-                  ? !selectedRegister
-                  : !canSell
-              }
-            >
-              {isCashClosed
-                ? t("sidebar.actions.openRegister")
-                : t("sidebar.actions.charge")}
-            </Button>
-          </SidebarFooter>
-        </TabsContent>
-
-        {!isCashClosed && canViewCustomers && (
-          <TabsContent
-            value="customers"
-            className="mt-0 flex-1 min-h-0 flex flex-col"
-          >
-            <div className="p-4 border-b space-y-2">
-              <div className="flex items-center gap-2">
-                <InputGroup>
-                  <InputGroupInput
-                    placeholder={t("sidebar.customers.searchPlaceholder")}
-                    value={customerSearch}
-                    onChange={(event) => setCustomerSearch(event.target.value)}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <IconSearch className="size-4 text-muted-foreground" />
-                  </InputGroupAddon>
-                </InputGroup>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="cursor-pointer"
-                  onClick={() => {
-                    if (isCustomersLimitReached) {
-                      showCustomersLimitToast();
-                      return;
-                    }
-                    setOpenCustomerSheet(true);
-                  }}
-                  aria-label={t("sidebar.customers.create")}
-                  disabled={!canCreateCustomer || isCustomersLimitReached}
-                >
-                  <IconUserPlus className="size-4" />
-                </Button>
-              </div>
-            </div>
-
-            <SidebarContent className="flex-1 overflow-auto">
-              {customersLoading ? (
-                <div className="p-4 space-y-2">
-                  {[0, 1, 2, 3].map((index) => (
-                    <Skeleton key={index} className="h-14 w-full" />
-                  ))}
-                </div>
-              ) : customers.length === 0 ? (
-                <Text asChild variant="muted" className="p-6 text-center">
-                  <div>{t("sidebar.customers.empty")}</div>
-                </Text>
-              ) : (
-                <div className="divide-y">
-                  {customers.map((customer) => (
-                    <div
-                      key={customer.id}
-                      role="button"
-                      tabIndex={0}
-                      className={cn(
-                        "w-full text-left p-4 hover:bg-muted/50 transition-colors cursor-pointer",
-                        selectedCustomer?.id === customer.id && "bg-muted",
-                      )}
-                      onClick={() => handleSelectCustomer(customer)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          handleSelectCustomer(customer);
-                        }
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <Text asChild weight="medium" className="truncate">
-                            <div>{customer.full_name}</div>
-                          </Text>
-                          <Text asChild variant="caption" className="truncate">
-                            <div>
-                              {canViewFullCustomerPII
-                                ? customer.phone
-                                : maskPhone(customer.phone)}
-                              {customer.email
-                                ? ` • ${
-                                    canViewFullCustomerPII
-                                      ? customer.email
-                                      : maskEmail(customer.email)
-                                  }`
-                                : ""}
-                            </div>
-                          </Text>
-                        </div>
-                        {selectedCustomer?.id === customer.id ? (
-                          <Button
-                            type="button"
-                            variant="link"
-                            size="sm"
-                            className="h-auto p-0 text-destructive cursor-pointer"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              clearSelectedCustomer();
-                            }}
-                          >
-                            {t("sidebar.actions.remove")}
-                          </Button>
-                        ) : (
-                          <span className="size-4" />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </SidebarContent>
+            <SidebarFooter
+              className={cn("p-4 space-y-2", !isCashClosed && "border-t")}
+            >
+              {!isCashClosed && (
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <Text asChild variant="muted">
+                      <span>{t("sidebar.summary.products")}</span>
+                    </Text>
+                    <Text asChild>
+                      <span>{totalItems}</span>
+                    </Text>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <Text asChild variant="muted">
+                      <span>{t("sidebar.summary.subtotal")}</span>
+                    </Text>
+                    <Text asChild>
+                      <span>
+                        $
+                        {subtotalValue.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    </Text>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <Text asChild variant="muted">
+                      <span>{t("sidebar.summary.tax")}</span>
+                    </Text>
+                    <Text asChild>
+                      <span>
+                        $
+                        {taxValue.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    </Text>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <Text asChild variant="muted">
+                      <span>{t("sidebar.summary.discount")}</span>
+                    </Text>
+                    <Text asChild>
+                      <span>$0.00</span>
+                    </Text>
+                  </div>
+
+                  <div className="border-t border-dashed" />
+
+                  <div className="flex justify-between text-xl font-bold">
+                    <Text asChild weight="semibold" className="text-xl">
+                      <span>{t("sidebar.summary.total")}</span>
+                    </Text>
+                    <Text asChild weight="semibold" className="text-xl">
+                      <span>
+                        $
+                        {totalValue.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    </Text>
+                  </div>
+                </div>
+              )}
+
+              <Button
+                variant="default"
+                size="lg"
+                className={cn(
+                  "w-full cursor-pointer",
+                  !isCashClosed &&
+                    "bg-blue-700 text-white hover:bg-blue-700/80",
+                )}
+                onClick={() => {
+                  if (isCashClosed) {
+                    setOpenCashModal(true);
+                    return;
+                  }
+                  if (isMonthlySalesLimitReached) {
+                    showMonthlySalesLimitToast();
+                    return;
+                  }
+                  setOpenSaleModal(true);
+                }}
+                disabled={isCashClosed ? !selectedRegister : !canSell}
+              >
+                {isCashClosed
+                  ? t("sidebar.actions.openRegister")
+                  : t("sidebar.actions.charge")}
+              </Button>
+            </SidebarFooter>
           </TabsContent>
-        )}
-      </Tabs>
+
+          {!isCashClosed && canViewCustomers && (
+            <TabsContent
+              value="customers"
+              className="mt-0 flex-1 min-h-0 flex flex-col"
+            >
+              <div className="p-4 border-b space-y-2">
+                <div className="flex items-center gap-2">
+                  <InputGroup>
+                    <InputGroupInput
+                      placeholder={t("sidebar.customers.searchPlaceholder")}
+                      value={customerSearch}
+                      onChange={(event) =>
+                        setCustomerSearch(event.target.value)
+                      }
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <IconSearch className="size-4 text-muted-foreground" />
+                    </InputGroupAddon>
+                  </InputGroup>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="cursor-pointer"
+                    onClick={() => {
+                      if (isCustomersLimitReached) {
+                        showCustomersLimitToast();
+                        return;
+                      }
+                      setOpenCustomerSheet(true);
+                    }}
+                    aria-label={t("sidebar.customers.create")}
+                    disabled={!canCreateCustomer || isCustomersLimitReached}
+                  >
+                    <IconUserPlus className="size-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <SidebarContent className="flex-1 overflow-auto">
+                {customersLoading ? (
+                  <div className="p-4 space-y-2">
+                    {[0, 1, 2, 3].map((index) => (
+                      <Skeleton key={index} className="h-14 w-full" />
+                    ))}
+                  </div>
+                ) : customers.length === 0 ? (
+                  <Text asChild variant="muted" className="p-6 text-center">
+                    <div>{t("sidebar.customers.empty")}</div>
+                  </Text>
+                ) : (
+                  <div className="divide-y">
+                    {customers.map((customer) => (
+                      <div
+                        key={customer.id}
+                        role="button"
+                        tabIndex={0}
+                        className={cn(
+                          "w-full text-left p-4 hover:bg-muted/50 transition-colors cursor-pointer",
+                          selectedCustomer?.id === customer.id && "bg-muted",
+                        )}
+                        onClick={() => handleSelectCustomer(customer)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            handleSelectCustomer(customer);
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <Text asChild weight="medium" className="truncate">
+                              <div>{customer.full_name}</div>
+                            </Text>
+                            <Text
+                              asChild
+                              variant="caption"
+                              className="truncate"
+                            >
+                              <div>
+                                {canViewFullCustomerPII
+                                  ? customer.phone
+                                  : maskPhone(customer.phone)}
+                                {customer.email
+                                  ? ` • ${
+                                      canViewFullCustomerPII
+                                        ? customer.email
+                                        : maskEmail(customer.email)
+                                    }`
+                                  : ""}
+                              </div>
+                            </Text>
+                          </div>
+                          {selectedCustomer?.id === customer.id ? (
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="h-auto p-0 text-destructive cursor-pointer"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                clearSelectedCustomer();
+                              }}
+                            >
+                              {t("sidebar.actions.remove")}
+                            </Button>
+                          ) : (
+                            <span className="size-4" />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </SidebarContent>
+            </TabsContent>
+          )}
+        </Tabs>
+      </Sidebar>
 
       {activeStore?.id && currentEmployee?.id && canCreateCustomer && (
         <CustomerFormSheet
@@ -1380,7 +1767,8 @@ export function SidebarRight({
                           invoiceId: sale.invoiceId ?? null,
                           format:
                             sale.receiptType === "ticket" ? "ticket" : "a4",
-                          storeName: activeStore?.name || t("sidebar.header.sale"),
+                          storeName:
+                            activeStore?.name || t("sidebar.header.sale"),
                           createdAt: sale.saleDate,
                           method: sale.method ?? "cash",
                           items: (sale.items || []).map((i) => ({
@@ -1520,7 +1908,9 @@ export function SidebarRight({
 
               {detailsSale.items && detailsSale.items.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-sm font-medium">{t("sidebar.details.items")}</div>
+                  <div className="text-sm font-medium">
+                    {t("sidebar.details.items")}
+                  </div>
                   <div className="space-y-2">
                     {detailsSale.items.map((i: any, idx: number) => (
                       <div
@@ -1750,7 +2140,9 @@ export function SidebarRight({
                   onValueChange={(value) => {
                     if (value === "email") {
                       if (!selectedCustomer?.email) {
-                        toast.error(t("sidebar.saleModal.selectCustomerWithEmail"));
+                        toast.error(
+                          t("sidebar.saleModal.selectCustomerWithEmail"),
+                        );
                         return;
                       }
                       setReceiptUiType("email");
@@ -1813,8 +2205,12 @@ export function SidebarRight({
                           ? !selectedCustomer
                             ? t("sidebar.electronicInvoice.selectCustomer")
                             : !selectedCustomer.is_fiscal_complete
-                              ? t("sidebar.electronicInvoice.customerDataMissing")
-                              : t("sidebar.electronicInvoice.willValidateOnSync")
+                              ? t(
+                                  "sidebar.electronicInvoice.customerDataMissing",
+                                )
+                              : t(
+                                  "sidebar.electronicInvoice.willValidateOnSync",
+                                )
                           : t("sidebar.electronicInvoice.enableOnlyIfNeeded")}
                     </Text>
                   </div>
@@ -1976,9 +2372,9 @@ export function SidebarRight({
                     </div>
                   </div>
                   <div>
-                      <div className="text-xs text-muted-foreground">
-                        {t("sidebar.summary.received")}
-                      </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("sidebar.summary.received")}
+                    </div>
                     <div className="text-base font-medium">
                       {currencySymbol}
                       {saleSummary.moneyReceived.toLocaleString()}
@@ -2128,6 +2524,6 @@ export function SidebarRight({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Sidebar>
+    </>
   );
 }

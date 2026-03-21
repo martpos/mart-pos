@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import {
   usePOSSession,
@@ -74,7 +75,12 @@ export function SidebarContextHeader({
       >
         <motion.div
           transition={{ duration: 0.16, ease: "easeOut" }}
-          className="flex size-8 items-center justify-center rounded-md shrink-0 bg-muted text-foreground"
+          className={cn(
+            "flex size-8 items-center justify-center rounded-md shrink-0 text-sidebar-primary-foreground overflow-hidden",
+            !activeStore?.logo_url &&
+              (bgGradient[activeStore?.name?.[0]?.toLowerCase() ?? ""] ??
+                bgGradient.default),
+          )}
         >
           <AnimatePresence mode="wait" initial={false}>
             {activeStore?.logo_url ? (
@@ -103,7 +109,7 @@ export function SidebarContextHeader({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.12, ease: "easeOut" }}
-                className="flex items-center justify-center"
+                className="flex size-full items-center justify-center"
               >
                 <IconSmartHome className="size-3! fill-white text-white" />
               </motion.span>

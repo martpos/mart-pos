@@ -62,6 +62,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useTranslation } from "react-i18next";
+import { bgGradient } from "@/lib/ui/bg-gradient";
+import { cn } from "@/lib/utils";
 
 type ContributorType = "person" | "company";
 type VatResponsibility = "iva_responsible" | "iva_not_responsible";
@@ -559,7 +561,13 @@ export default function Page() {
                       className="size-24 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="size-24 rounded-md bg-muted" />
+                    <div
+                      className={cn(
+                        "size-24 rounded-md",
+                        bgGradient[singleStore.name?.[0]?.toLowerCase() ?? ""] ??
+                          bgGradient.default,
+                      )}
+                    />
                   )}
                   <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/0 text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">
                     <Camera className="size-4" />
