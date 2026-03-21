@@ -226,9 +226,9 @@ export function ProductCardSearch({
 
             <div className="absolute inset-x-0 bottom-0">
               {product.image_url ? (
-                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card  dark:via-card/40 to-transparent" />
+                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card to-transparent" />
               ) : (
-                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card dark:via-card/40 group-hover:via-card/60 to-transparent" />
+                <div className="absolute w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card group-hover:via-card/60 to-transparent" />
               )}
               <div className="relative h-28 md:h-32 flex flex-col justify-end p-3 text-left text-foreground">
                 <h3 className="text-sm font-medium leading-tight line-clamp-2">

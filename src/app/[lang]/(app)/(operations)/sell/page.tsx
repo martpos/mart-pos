@@ -70,9 +70,7 @@ export default function POSPage() {
               )}
             </EmptyMedia>
             <EmptyDescription>
-              {searchMode === "scan"
-                ? t("empty.scan")
-                : t("empty.search")}
+              {searchMode === "scan" ? t("empty.scan") : t("empty.search")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -117,7 +115,7 @@ export default function POSPage() {
           ))}
         </div>
       )}
-      <div className="p-4 pt-5 grid grid-cols-1 min-[900px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="p-4 pt-5 grid grid-cols-2 min-[900px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {uniqueResults.map((product) => (
           <ProductCardSearch
             key={product.id}
