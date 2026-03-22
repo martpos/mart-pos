@@ -43,6 +43,7 @@ export function getSalesDemoTimeline({
       type: "click",
       target: "sales-row-s1",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[1] ?? "Review payment",
     },
     {
@@ -64,6 +65,7 @@ export function getSalesDemoTimeline({
       type: "click",
       target: "sales-row-s2",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Check details",
     },
     {
@@ -85,6 +87,7 @@ export function getSalesDemoTimeline({
       type: "click",
       target: "sales-row-s1",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[1] ?? "Review payment",
     },
     {
@@ -96,6 +99,7 @@ export function getSalesDemoTimeline({
       type: "click",
       target: "sales-row-s2",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Check details",
     },
     {
@@ -107,10 +111,15 @@ export function getSalesDemoTimeline({
       type: "click",
       target: "nav-sell",
       cursor: "pointer",
+      hover: true,
     },
     {
       type: "wait",
       delay: 650,
+    },
+    {
+      type: "wait",
+      delay: 900,
     },
   ];
 }

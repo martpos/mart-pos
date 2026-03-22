@@ -161,11 +161,24 @@ export default function POSHeader({
 
   const secondaryButtons = buttons?.filter((b) => !b.isPrimary) || [];
   const primaryButton = buttons?.find((b) => b.isPrimary);
+  const showSidebarTriggerClass = isStaticMode ? "hidden" : "md:hidden shrink-0";
+  const desktopSeparatorClass = isStaticMode ? "mx-1 h-6" : "mx-1 h-6 hidden md:block";
+  const secondaryButtonClass = isStaticMode
+    ? "flex size-11 w-fit px-3 justify-between border"
+    : "hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border";
+  const primaryButtonClass = isStaticMode
+    ? "size-11 w-fit px-3 justify-between"
+    : "size-11 md:w-fit md:px-3 justify-center md:justify-between";
+  const buttonContentClass = isStaticMode
+    ? "flex items-center justify-start gap-2"
+    : "flex items-center justify-center md:justify-start gap-2";
+  const buttonLabelClass = isStaticMode ? "inline" : "hidden md:inline";
+  const overflowActionsTriggerClass = isStaticMode ? "hidden" : "md:hidden border";
 
   return (
     <header className="bg-background sticky top-0 z-20 flex h-14 w-full items-center gap-2 border-b p-4">
       <div className="flex min-w-0 w-full flex-1 items-center gap-3">
-        <div className="md:hidden shrink-0">
+        <div className={showSidebarTriggerClass}>
           <SidebarTrigger className="size-9 border" variant="outline" />
         </div>
         <Breadcrumb className="min-w-0 flex-1">
@@ -208,13 +221,13 @@ export default function POSHeader({
             {btn.separatorBefore && (
               <Separator
                 orientation="vertical"
-                className="mx-1 h-6 hidden md:block"
+                className={desktopSeparatorClass}
               />
             )}
 
             <Button
               variant="secondary"
-              className="hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border"
+              className={secondaryButtonClass}
               onClick={btn.onClick}
               data-demo={btn.dataDemo}
               size="icon-lg"
@@ -223,21 +236,21 @@ export default function POSHeader({
               {btn.href ? (
                 <Link
                   href={`/${lang}${btn.href}`}
-                  className="flex items-center justify-center md:justify-start gap-2"
+                  className={buttonContentClass}
                   aria-label={btn.title}
                   title={btn.title}
                 >
                   {renderIcon(btn.icon)}
-                  <span className="hidden md:inline">{btn.title}</span>
+                  <span className={buttonLabelClass}>{btn.title}</span>
                 </Link>
               ) : (
                 <div
-                  className="flex items-center justify-center md:justify-start gap-2"
+                  className={buttonContentClass}
                   aria-label={btn.title}
                   title={btn.title}
                 >
                   {renderIcon(btn.icon)}
-                  <span className="hidden md:inline">{btn.title}</span>
+                  <span className={buttonLabelClass}>{btn.title}</span>
                 </div>
               )}
             </Button>
@@ -250,7 +263,7 @@ export default function POSHeader({
               <Button
                 variant="secondary"
                 size="icon-lg"
-                className="md:hidden border"
+                className={overflowActionsTriggerClass}
                 aria-label="More actions"
                 title="More actions"
               >
@@ -292,13 +305,13 @@ export default function POSHeader({
             {primaryButton.separatorBefore && (
               <Separator
                 orientation="vertical"
-                className="h-6! hidden md:block"
+                className={isStaticMode ? "h-6!" : "h-6! hidden md:block"}
               />
             )}
 
             <Button
               variant="default"
-              className="size-11 md:w-fit md:px-3 justify-center md:justify-between"
+              className={primaryButtonClass}
               onClick={primaryButton.onClick}
               data-demo={primaryButton.dataDemo}
               size="icon-lg"
@@ -307,21 +320,21 @@ export default function POSHeader({
               {primaryButton.href ? (
                 <Link
                   href={`/${lang}${primaryButton.href}`}
-                  className="flex items-center justify-center md:justify-start gap-2"
+                  className={buttonContentClass}
                   aria-label={primaryButton.title}
                   title={primaryButton.title}
                 >
                   {renderIcon(primaryButton.icon)}
-                  <span className="hidden md:inline">{primaryButton.title}</span>
+                  <span className={buttonLabelClass}>{primaryButton.title}</span>
                 </Link>
               ) : (
                 <div
-                  className="flex items-center justify-center md:justify-start gap-2"
+                  className={buttonContentClass}
                   aria-label={primaryButton.title}
                   title={primaryButton.title}
                 >
                   {renderIcon(primaryButton.icon)}
-                  <span className="hidden md:inline">{primaryButton.title}</span>
+                  <span className={buttonLabelClass}>{primaryButton.title}</span>
                 </div>
               )}
             </Button>

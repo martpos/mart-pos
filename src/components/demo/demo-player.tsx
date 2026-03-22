@@ -110,8 +110,8 @@ function getDefaultInteractiveOffset(
 
   if (isButtonLike) {
     return {
-      x: Math.min(4, rect.width * 0.04),
-      y: Math.min(20, rect.height * 0.42),
+      x: Math.min(2, rect.width * 0.02),
+      y: Math.min(7, rect.height * 0.16),
     };
   }
 
@@ -155,6 +155,9 @@ type DemoPlayerProps = {
   children: React.ReactNode;
 };
 
+const CURSOR_CLICK_SETTLE_DELAY_MS = 240;
+const CURSOR_CLICK_PRESS_DURATION_MS = 360;
+
 export default function DemoPlayer({
   timeline,
   isActive,
@@ -174,10 +177,12 @@ export default function DemoPlayer({
 }: DemoPlayerProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scaleHostRef = useRef<HTMLDivElement | null>(null);
+  const hoveredTargetRef = useRef<HTMLElement | null>(null);
   const hideControlsTimerRef = useRef<number | null>(null);
   const cursorAnimationFrameRef = useRef<number | null>(null);
   const userPointerDownRef = useRef(false);
   const hasPlayedIntroRef = useRef(false);
+  const cursorClickStartTimerRef = useRef<number | null>(null);
   const cursorClickTimerRef = useRef<number | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const [hasPointerActivity, setHasPointerActivity] = useState(false);
@@ -238,6 +243,7 @@ export default function DemoPlayer({
     showControls &&
     (status === "paused" || status === "completed" || hasPointerActivity);
   const showCenterOverlayButton = status !== "playing";
+  const activeStep = resolvedTimeline[currentStepIndex] as DemoStep | undefined;
 
   useEffect(() => {
     onStatusChange?.(status);
@@ -328,6 +334,9 @@ export default function DemoPlayer({
       if (cursorClickTimerRef.current) {
         window.clearTimeout(cursorClickTimerRef.current);
       }
+      if (cursorClickStartTimerRef.current) {
+        window.clearTimeout(cursorClickStartTimerRef.current);
+      }
       if (cursorAnimationFrameRef.current) {
         window.cancelAnimationFrame(cursorAnimationFrameRef.current);
       }
@@ -365,6 +374,10 @@ export default function DemoPlayer({
   useEffect(() => {
     if (!cursorConfig.enabled) {
       setCursorState((prev) => ({ ...prev, visible: false, clicking: false }));
+      if (hoveredTargetRef.current) {
+        delete hoveredTargetRef.current.dataset.demoHovered;
+        hoveredTargetRef.current = null;
+      }
       return;
     }
 
@@ -379,6 +392,19 @@ export default function DemoPlayer({
     );
 
     if (!targetElement) return;
+
+    if (hoveredTargetRef.current && hoveredTargetRef.current !== targetElement) {
+      delete hoveredTargetRef.current.dataset.demoHovered;
+      hoveredTargetRef.current = null;
+    }
+
+    if (step?.hover) {
+      targetElement.dataset.demoHovered = "true";
+      hoveredTargetRef.current = targetElement;
+    } else if (hoveredTargetRef.current === targetElement) {
+      delete targetElement.dataset.demoHovered;
+      hoveredTargetRef.current = null;
+    }
 
     const rootRect = root.getBoundingClientRect();
     const targetRect = targetElement.getBoundingClientRect();
@@ -426,6 +452,12 @@ export default function DemoPlayer({
     );
     const nextX = (anchorPoint.x - rootRect.left) / appliedScale;
     const nextY = (anchorPoint.y - rootRect.top) / appliedScale;
+    const shouldAnimateCursorPress =
+      cursorConfig.clickPulse &&
+      (step?.type === "click" ||
+        ((step?.type === "focus" || step?.type === "type") &&
+          resolvedVariant === "text"));
+
     setCursorState((prev) => ({
       ...prev,
       targetX: nextX,
@@ -434,20 +466,29 @@ export default function DemoPlayer({
       y: prev.visible ? prev.y : nextY,
       visible: true,
       variant: resolvedVariant,
-      clicking:
-        step?.type === "click" && cursorConfig.clickPulse ? prev.clicking : false,
+      clicking: shouldAnimateCursorPress ? prev.clicking : false,
     }));
 
-    if (step?.type === "click" && cursorConfig.clickPulse) {
+    if (shouldAnimateCursorPress) {
+      if (cursorClickStartTimerRef.current) {
+        window.clearTimeout(cursorClickStartTimerRef.current);
+        cursorClickStartTimerRef.current = null;
+      }
       if (cursorClickTimerRef.current) {
         window.clearTimeout(cursorClickTimerRef.current);
+        cursorClickTimerRef.current = null;
       }
 
-      setCursorState((prev) => ({ ...prev, clicking: true }));
-      cursorClickTimerRef.current = window.setTimeout(() => {
       setCursorState((prev) => ({ ...prev, clicking: false }));
-        cursorClickTimerRef.current = null;
-      }, 320);
+      cursorClickStartTimerRef.current = window.setTimeout(() => {
+        setCursorState((prev) => ({ ...prev, clicking: true }));
+        cursorClickStartTimerRef.current = null;
+
+        cursorClickTimerRef.current = window.setTimeout(() => {
+          setCursorState((prev) => ({ ...prev, clicking: false }));
+          cursorClickTimerRef.current = null;
+        }, CURSOR_CLICK_PRESS_DURATION_MS);
+      }, CURSOR_CLICK_SETTLE_DELAY_MS);
     }
   }, [
     cursorConfig.clickPulse,
@@ -456,6 +497,15 @@ export default function DemoPlayer({
     resolvedTimeline,
     scale,
   ]);
+
+  useEffect(() => {
+    return () => {
+      if (hoveredTargetRef.current) {
+        delete hoveredTargetRef.current.dataset.demoHovered;
+        hoveredTargetRef.current = null;
+      }
+    };
+  }, []);
 
   const markPointerActivity = () => {
     if (status === "paused" || status === "completed") {
@@ -496,7 +546,12 @@ export default function DemoPlayer({
             width={22}
             height={22}
             unoptimized
-            className="h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+            className={cn(
+              "h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300",
+              cursorState.clicking
+                ? "translate-y-[0.5px] scale-[0.92]"
+                : "translate-y-0 scale-100",
+            )}
           />
         );
       case "pointer":
@@ -509,7 +564,9 @@ export default function DemoPlayer({
             unoptimized
             className={cn(
               "h-6 w-6 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300",
-              cursorState.clicking ? "scale-[0.78]" : "scale-100",
+              cursorState.clicking
+                ? "translate-y-[1px] scale-[0.84]"
+                : "translate-y-0 scale-100",
             )}
           />
         );
@@ -568,7 +625,9 @@ export default function DemoPlayer({
             unoptimized
             className={cn(
               "h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300",
-              cursorState.clicking ? "scale-[0.78]" : "scale-100",
+              cursorState.clicking
+                ? "translate-y-[0.75px] scale-[0.88]"
+                : "translate-y-0 scale-100",
             )}
           />
         );
@@ -742,7 +801,7 @@ export default function DemoPlayer({
                           opacity: cursorState.visible ? 1 : 0,
                           transform:
                             cursorState.variant === "pointer"
-                              ? "translate(-8px, 10px)"
+                              ? "translate(-11px, -7px)"
                               : cursorState.variant === "text"
                                 ? "translate(-1px, -12px)"
                                 : "translate(-3px, -3px)",

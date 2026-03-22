@@ -43,6 +43,7 @@ export function getEmployeesDemoTimeline({
       type: "click",
       target: "employees-row-e1",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Open employee",
     },
     {
@@ -64,6 +65,7 @@ export function getEmployeesDemoTimeline({
       type: "click",
       target: "employees-row-e5",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[3] ?? "Review permissions",
     },
     {
@@ -85,6 +87,7 @@ export function getEmployeesDemoTimeline({
       type: "click",
       target: "employees-row-e1",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Open employee",
     },
     {
@@ -96,6 +99,7 @@ export function getEmployeesDemoTimeline({
       type: "click",
       target: "employees-row-e5",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[3] ?? "Review permissions",
     },
     {
@@ -107,10 +111,15 @@ export function getEmployeesDemoTimeline({
       type: "click",
       target: "nav-sales",
       cursor: "pointer",
+      hover: true,
     },
     {
       type: "wait",
       delay: 650,
+    },
+    {
+      type: "wait",
+      delay: 900,
     },
   ];
 }

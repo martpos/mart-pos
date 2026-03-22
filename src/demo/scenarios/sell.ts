@@ -45,6 +45,7 @@ export function getSellDemoTimeline({
       type: "click",
       target: "sell-product-sp1",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[1] ?? "Add products",
     },
     {
@@ -56,6 +57,7 @@ export function getSellDemoTimeline({
       type: "click",
       target: "sell-product-sp2",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[1] ?? "Add products",
     },
     {
@@ -67,11 +69,17 @@ export function getSellDemoTimeline({
       type: "click",
       target: "sell-charge",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[3] ?? "Complete sale",
     },
     {
       type: "wait",
       delay: 1700,
+      label: safeLabels[3] ?? "Complete sale",
+    },
+    {
+      type: "wait",
+      delay: 900,
       label: safeLabels[3] ?? "Complete sale",
     },
   ];

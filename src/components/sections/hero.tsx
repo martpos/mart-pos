@@ -433,7 +433,7 @@ function HeroTitles() {
         <Button
           variant="outline"
           size="sm"
-          className="relative py-0! h-[19px] overflow-visible rounded-full border-0 bg-transparent p-0 text-xs shadow-none hover:bg-transparent"
+          className="relative py-0! h-4.75 overflow-visible rounded-full border-0 bg-transparent p-0 text-xs shadow-none hover:bg-transparent"
         >
           <BorderBeam
             duration={5}
@@ -601,7 +601,7 @@ function DemoSidebar({
             <StoreLogoSvg />
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight">
+            <p className="text-sm font-medium leading-tight">
               {t("sidebar.store.name")}
             </p>
             <p className="text-[11px] text-sidebar-foreground/70 leading-tight">
@@ -665,7 +665,7 @@ function DemoSidebar({
                       if (item.id === "sales-history") onNavigate("sales");
                     }}
                     className={cn(
-                      "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
+                      "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[demo-hovered=true]:bg-sidebar-accent data-[demo-hovered=true]:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
                       !item.active && "text-muted-foreground",
                     )}
                   >
@@ -697,7 +697,7 @@ function DemoSidebar({
                       if (item.id === "employees") onNavigate("employees");
                     }}
                     className={cn(
-                      "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
+                      "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[demo-hovered=true]:bg-sidebar-accent data-[demo-hovered=true]:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
                       !item.active && "text-muted-foreground",
                     )}
                   >
@@ -978,7 +978,7 @@ function SellSession() {
                     addToCart(product);
                   }
                 }}
-                className="cursor-pointer rounded-xl border bg-card p-3 transition hover:border-primary/40"
+                className="cursor-pointer rounded-xl border bg-card p-3 transition hover:border-primary/40 data-[demo-hovered=true]:border-primary/40"
               >
                 <div className="mb-3 relative aspect-square w-full overflow-hidden rounded-lg bg-muted/30">
                   <Image

@@ -45,6 +45,7 @@ export function getProductsDemoTimeline({
       type: "click",
       target: "products-row-p7",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Open product",
     },
     {
@@ -66,6 +67,7 @@ export function getProductsDemoTimeline({
       type: "click",
       target: "products-row-p9",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[3] ?? "Review changes",
     },
     {
@@ -87,6 +89,7 @@ export function getProductsDemoTimeline({
       type: "click",
       target: "products-row-p7",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[2] ?? "Open product",
     },
     {
@@ -98,6 +101,7 @@ export function getProductsDemoTimeline({
       type: "click",
       target: "products-row-p9",
       cursor: "pointer",
+      hover: true,
       label: safeLabels[3] ?? "Review changes",
     },
     {
@@ -109,10 +113,15 @@ export function getProductsDemoTimeline({
       type: "click",
       target: "nav-employees",
       cursor: "pointer",
+      hover: true,
     },
     {
       type: "wait",
       delay: 650,
+    },
+    {
+      type: "wait",
+      delay: 900,
     },
   ];
 }

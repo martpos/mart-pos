@@ -1,5 +1,9 @@
-import { dispatchInputEvents, readElementValue, setElementValue } from "@/demo/engine/dom";
+import { dispatchInputEvents, setElementValue } from "@/demo/engine/dom";
 import type { DemoHighlightState, DemoStep } from "@/demo/types";
+
+const CLICK_SETTLE_DELAY_MS = 240;
+const CLICK_ACTION_DELAY_MS = 180;
+const TYPE_SETTLE_DELAY_MS = 900;
 
 type DemoActionContext = {
   root: HTMLElement;
@@ -26,10 +30,22 @@ export async function runDemoStep(step: DemoStep, context: DemoActionContext) {
   }
 }
 
-function clickTarget(step: DemoStep, context: DemoActionContext) {
+async function clickTarget(step: DemoStep, context: DemoActionContext) {
   if (!step.target) return true;
 
   const element = context.getTarget(step.target);
+  if (!element) return true;
+
+  if (!context.instant) {
+    const completed = await context.wait(CLICK_SETTLE_DELAY_MS);
+    if (!completed) return false;
+  }
+
+  if (!context.instant) {
+    const completed = await context.wait(CLICK_ACTION_DELAY_MS);
+    if (!completed) return false;
+  }
+
   element?.click();
 
   return true;
@@ -63,16 +79,26 @@ async function typeIntoTarget(step: DemoStep, context: DemoActionContext) {
     return true;
   }
 
+  {
+    const completed = await context.wait(TYPE_SETTLE_DELAY_MS);
+    if (!completed) return false;
+  }
+
   const baseDelay = step.delay ?? 80;
+  let typedValue = "";
 
   for (let index = 0; index < value.length; index += 1) {
-    const nextValue = `${readElementValue(element)}${value[index]}`;
-    setElementValue(element, nextValue);
+    typedValue = `${typedValue}${value[index]}`;
+    setElementValue(element, typedValue);
     dispatchInputEvents(element);
+    setElementValue(element, `${typedValue}|`);
 
     const completed = await context.wait(baseDelay);
     if (!completed) return false;
   }
+
+  setElementValue(element, value);
+  dispatchInputEvents(element);
 
   return true;
 }

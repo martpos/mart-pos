@@ -17,6 +17,7 @@ export type DemoStep = {
   delay?: number;
   label?: string;
   cursor?: DemoCursorVariant;
+  hover?: boolean;
 };
 
 export type DemoTimeline = DemoStep[];

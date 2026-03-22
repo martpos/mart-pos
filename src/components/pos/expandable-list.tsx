@@ -192,7 +192,7 @@ export default function GenericExpandableList<T>({
                 style={{ gridTemplateColumns }}
                 className={cn(
                   itemProps?.className,
-                  "flex w-full flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50 [&_*]:cursor-pointer",
+                  "flex w-full flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50 data-[demo-hovered=true]:bg-muted/50 [&_*]:cursor-pointer",
                   isStaticMode
                     ? "grid items-center gap-4 p-2"
                     : "lg:grid lg:w-full lg:items-center lg:gap-4 lg:p-2",
