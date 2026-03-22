@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CurrencyField } from "@/components/pos/currency-field";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import {
   InputOTP,
   InputOTPGroup,
@@ -20,6 +20,7 @@ import { openCashSessionAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { useTranslation } from "react-i18next";
 
 export function OpenCashSessionModal({
@@ -38,11 +39,12 @@ export function OpenCashSessionModal({
   onOpened: () => void;
 }) {
   const { t } = useTranslation("app-sell");
-  const [openingCash, setOpeningCash] = useState("");
+  const [openingCash, setOpeningCash] = useState<number | null>(null);
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const { setSession } = useCashRegisterStore();
   const { currentEmployee } = usePOSSession();
+  const currencyConfig = POS_COUNTRY_CONFIG.CO;
 
   const handleSubmit = async () => {
     if (!currentEmployee?.id) {
@@ -50,7 +52,7 @@ export function OpenCashSessionModal({
       return;
     }
 
-    const value = Number(openingCash);
+    const value = openingCash ?? Number.NaN;
     if (!Number.isFinite(value) || value < 0) {
       toast.error(t("cashSession.errors.invalidOpeningCash"));
       return;
@@ -78,7 +80,7 @@ export function OpenCashSessionModal({
     // Optimistic: marcar caja abierta en cache local
     setSession(storeId, cashRegisterId, "open", null);
 
-    setOpeningCash("");
+    setOpeningCash(null);
     setPin("");
     onOpenChange(false);
     onOpened();
@@ -95,12 +97,13 @@ export function OpenCashSessionModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          <Input
-            type="number"
-            min={0}
-            placeholder={t("cashSession.open.placeholder")}
+          <CurrencyField
+            label={t("cashSession.open.placeholder")}
+            hasForm={false}
+            config={currencyConfig}
             value={openingCash}
-            onChange={(e) => setOpeningCash(e.target.value)}
+            onChange={setOpeningCash}
+            placeholder={t("cashSession.open.placeholder")}
           />
 
           {currentEmployee?.requieres_pin_cash_register && (

@@ -49,9 +49,10 @@
   "fiscal": {
     "title": "Entreprise",
     "description": "Donnees utilisees pour la facturation electronique DIAN.",
-    "noInvoiceRange": "Aucune plage de numerotation active pour la facture electronique (document 21). Vous devez synchroniser ou creer la plage dans `store_numbering_ranges`.",
+    "testingWarning": "Les factures electroniques generees ici sont des documents de test, pas des documents fiscaux reels, et la facturation electronique n est pas encore prete pour une utilisation en production.",
+    "noInvoiceRange": "Il n y a pas encore de plage de numerotation active pour les factures electroniques. Cela se complete generalement lorsque vous synchronisez ou generez votre premiere facture electronique de test.",
     "statusLabel": "Statut fiscal :",
-    "statusReady": "Configuration prete pour la facturation electronique",
+    "statusReady": "Configuration de base prete pour les tests de facturation electronique",
     "statusIncomplete": "Configuration incomplete",
     "missingPrefix": "Elements manquants :",
     "missingProfile": "profil fiscal",

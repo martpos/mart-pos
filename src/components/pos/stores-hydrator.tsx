@@ -6,10 +6,7 @@ import { useStore } from "@/hooks/pos/use-stores";
 export function StoresHydrator() {
   const {
     fetchStores,
-    isLoaded,
-    _hasHydrated,
     hydrateFromCookie,
-    activeStore,
     refreshActiveStoreFromServer,
   } = useStore();
   const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
@@ -18,23 +15,15 @@ export function StoresHydrator() {
     if (bootstrapPromiseRef.current) return;
 
     bootstrapPromiseRef.current = (async () => {
-      const ok = await hydrateFromCookie();
-      if (!ok && !useStore.getState().activeStore) {
-        await fetchStores();
-      }
-      // Optimistic hydration first, then refresh active store snapshot.
+      await hydrateFromCookie();
+      // Hydrate optimistically from cookie, then always reconcile against
+      // the current server list so a stale store is replaced on reload.
+      await fetchStores(true);
       await refreshActiveStoreFromServer();
     })().finally(() => {
       bootstrapPromiseRef.current = null;
     });
-  }, [
-    _hasHydrated,
-    isLoaded,
-    fetchStores,
-    hydrateFromCookie,
-    activeStore,
-    refreshActiveStoreFromServer,
-  ]);
+  }, [fetchStores, hydrateFromCookie, refreshActiveStoreFromServer]);
 
   return null;
 }

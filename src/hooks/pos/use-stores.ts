@@ -5,6 +5,7 @@ import { persist, StorageValue } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
 import { getStoresAction } from "@/actions/store/get-store";
 import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
 import { setActiveStoreSessionAction } from "@/actions/store/set-active-store-session";
 import { getStoreByIdAction } from "@/actions/store/get-store-by-id";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
@@ -71,6 +72,7 @@ export const useStore = create<StoreState>()(
 
           const list = fetchedStores.data as StoreData[];
           if (!list?.length) {
+            await clearActiveStoreSessionAction();
             get().setStores([]);
             return;
           }
@@ -81,11 +83,29 @@ export const useStore = create<StoreState>()(
             const preferred = list.find(
               (store) => store.id === activeFromCookie.id,
             );
+            const nextActive = preferred ?? list[0] ?? null;
             set({
               stores: list,
               isLoaded: true,
-              activeStore: preferred ?? activeFromCookie,
+              activeStore: nextActive,
             });
+
+            if (nextActive) {
+              await setActiveStoreSessionAction({
+                id: nextActive.id,
+                name: nextActive.name,
+                logo_url: nextActive.logo_url,
+                address: nextActive.address ?? null,
+                phone: nextActive.phone ?? null,
+                is_active: nextActive.is_active,
+                is_owner: nextActive.is_owner,
+                name_employee: nextActive.name_employee,
+                employee_id: nextActive.employee_id,
+                employee_role: nextActive.employee_role,
+                requieres_pin_cash_register:
+                  nextActive.requieres_pin_cash_register,
+              });
+            }
             return;
           }
 
@@ -180,11 +200,17 @@ export const useStore = create<StoreState>()(
 
         try {
           const { data, error } = await getStoreByIdAction(current.id);
-          if (error || !data) return;
+          if (error || !data) {
+            await get().fetchStores(true);
+            return;
+          }
           const latest = (Array.isArray(data) ? data[0] : data) as
             | StoreData
             | undefined;
-          if (!latest?.id) return;
+          if (!latest?.id) {
+            await get().fetchStores(true);
+            return;
+          }
 
           set((state) => ({
             activeStore: { ...state.activeStore, ...latest } as StoreData,

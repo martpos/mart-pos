@@ -35,6 +35,7 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { AddStockSheet } from "./add-stock-modal";
+import ProductSheet from "./create-product-modal";
 import { ProductDetailsSheet } from "./product-details-sheet";
 import { RemoveStockSheet } from "./remove-stock-sheet";
 import { ToggleStatusModal } from "./toggle-status-modal";
@@ -61,6 +62,7 @@ export default function ProductsList() {
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [productToToggle, setProductToToggle] = useState<Product | null>(null);
   const [productToAddStock, setProductToAddStock] = useState<Product | null>(
     null,
@@ -140,7 +142,14 @@ export default function ProductsList() {
     const isSearching = search.trim() !== "";
 
     return (
-      <div className="flex flex-col items-center justify-center min-h-100 p-8 border-2 border-dashed rounded-lg bg-muted/10">
+      <div className="flex min-h-100 w-full flex-col justify-center p-4">
+        {productPermissions.create && (
+          <ProductSheet
+            isOpen={isCreateModalOpen}
+            onClose={() => setIsCreateModalOpen(false)}
+            storeCountry="CO"
+          />
+        )}
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
@@ -169,7 +178,10 @@ export default function ProductsList() {
           </EmptyHeader>
           <EmptyContent>
             {!isSearching && !isFiltered && productPermissions.create && (
-              <Button variant="outline" className="gap-2">
+              <Button
+                className="gap-2"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
                 <IconPlus className="size-4" /> {t("list.empty.createFirst")}
               </Button>
             )}

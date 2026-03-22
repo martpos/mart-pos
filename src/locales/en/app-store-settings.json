@@ -49,9 +49,10 @@
   "fiscal": {
     "title": "Company",
     "description": "Data used for DIAN electronic invoicing.",
-    "noInvoiceRange": "There is no active numbering range for electronic invoice (document 21). You must sync or create the range in `store_numbering_ranges`.",
+    "testingWarning": "Electronic invoices generated here are test documents, not real fiscal documents, and electronic invoicing is not yet ready for production use.",
+    "noInvoiceRange": "There is no active numbering range for electronic invoices yet. This is usually completed once you sync or generate your first test electronic invoice.",
     "statusLabel": "Fiscal status:",
-    "statusReady": "Configuration ready for electronic invoicing",
+    "statusReady": "Base configuration ready for electronic invoicing tests",
     "statusIncomplete": "Incomplete configuration",
     "missingPrefix": "Missing:",
     "missingProfile": "fiscal profile",

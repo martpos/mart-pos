@@ -78,7 +78,10 @@ export async function clearClientPOSData() {
   const keyDeletes = idbKeys
     .filter((key): key is string => typeof key === "string")
     .filter(
-      (key) => IDB_EXACT_KEYS.has(key) || key.startsWith("pos-employees:"),
+      (key) =>
+        IDB_EXACT_KEYS.has(key) ||
+        key.startsWith("pos-employees:") ||
+        key.startsWith("pos-customers:"),
     )
     .map((key) => del(key));
 

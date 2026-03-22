@@ -1,4 +1,6 @@
 "use client";
+import { clearPosEmployeeSessionAction } from "@/actions/employees";
+import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -391,6 +393,12 @@ export function SetupOnboarding({
     setFinalizeStageIndex(0);
 
     try {
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+      await clearClientPOSData();
+
       const submitPromise = submitBusiness();
 
       await sleep(900);
@@ -415,6 +423,10 @@ export function SetupOnboarding({
       });
 
       await clearClientPOSData();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
       resetDraft();
       router.push(`/${lang}/store/products`);
     } catch (error: any) {

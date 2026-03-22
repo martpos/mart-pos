@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CurrencyField } from "@/components/pos/currency-field";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import {
   InputOTP,
   InputOTPGroup,
@@ -20,6 +20,7 @@ import { closeCashSessionPOSAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { useTranslation } from "react-i18next";
 
 export function CloseCashSessionModal({
@@ -40,11 +41,12 @@ export function CloseCashSessionModal({
   onClosed: () => void;
 }) {
   const { t } = useTranslation("app-sell");
-  const [closingCash, setClosingCash] = useState("");
+  const [closingCash, setClosingCash] = useState<number | null>(null);
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const { setSession } = useCashRegisterStore();
   const { currentEmployee } = usePOSSession();
+  const currencyConfig = POS_COUNTRY_CONFIG.CO;
 
   const handleSubmit = async () => {
     if (!currentEmployee?.id) {
@@ -56,7 +58,7 @@ export function CloseCashSessionModal({
       toast.error(t("cashSession.errors.noActiveSession"));
       return;
     }
-    const value = Number(closingCash);
+    const value = closingCash ?? Number.NaN;
     if (!Number.isFinite(value) || value < 0) {
       toast.error(t("cashSession.errors.invalidClosingCash"));
       return;
@@ -83,7 +85,7 @@ export function CloseCashSessionModal({
     // Optimistic: marcar caja cerrada
     setSession(storeId, cashRegisterId, "closed", null);
 
-    setClosingCash("");
+    setClosingCash(null);
     setPin("");
     onOpenChange(false);
     onClosed();
@@ -100,13 +102,13 @@ export function CloseCashSessionModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          <Input
-            type="number"
-            min={0}
-            step="0.01"
-            placeholder={t("cashSession.close.placeholder")}
+          <CurrencyField
+            label={t("cashSession.close.placeholder")}
+            hasForm={false}
+            config={currencyConfig}
             value={closingCash}
-            onChange={(e) => setClosingCash(e.target.value)}
+            onChange={setClosingCash}
+            placeholder={t("cashSession.close.placeholder")}
           />
 
           {currentEmployee?.requieres_pin_cash_register && (

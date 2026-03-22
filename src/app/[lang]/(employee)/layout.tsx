@@ -1,4 +1,5 @@
 import RouteTranslationsProvider from "@/components/route-translations-provider";
+import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 
 export default async function EmployeeLayout({
   children,
@@ -12,6 +13,7 @@ export default async function EmployeeLayout({
 
   return (
     <RouteTranslationsProvider lang={lang} namespaces={namespaces}>
+      <AuthSessionSync />
       {children}
     </RouteTranslationsProvider>
   );

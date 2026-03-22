@@ -479,7 +479,7 @@ export default function ProductSheet({
                   {!showPrice2 && (
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="secondary"
                       className="w-full"
                       onClick={() => setShowPrice2(true)}
                     >
@@ -519,7 +519,7 @@ export default function ProductSheet({
                       {!showPrice3 && (
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="secondary"
                           className="w-full"
                           onClick={() => setShowPrice3(true)}
                         >

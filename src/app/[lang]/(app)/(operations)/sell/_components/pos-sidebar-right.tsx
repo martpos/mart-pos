@@ -158,7 +158,7 @@ export function SidebarRight({
   const { getSession } = useCashRegisterStore();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editQty, setEditQty] = useState("1");
-  const [editPrice, setEditPrice] = useState("0");
+  const [editPrice, setEditPrice] = useState<number | null>(0);
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
   const [inlineQty, setInlineQty] = useState("1");
   const [openSaleModal, setOpenSaleModal] = useState(false);
@@ -461,7 +461,7 @@ export function SidebarRight({
   const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
     setEditQty(String(item.quantity));
-    setEditPrice(String(item.price));
+    setEditPrice(item.price);
   };
 
   const applyQuantity = (itemId: string, value: number) => {
@@ -473,7 +473,7 @@ export function SidebarRight({
   const saveEdit = () => {
     if (!selectedRegister || !editingItemId) return;
     const qty = Number(editQty);
-    const price = Number(editPrice);
+    const price = editPrice ?? Number.NaN;
     if (isQtyInvalid(editQty)) return;
     if (!Number.isFinite(price) || price < 0) return;
     updateQuantity(selectedRegister.id, editingItemId, qty);
@@ -2487,12 +2487,12 @@ export function SidebarRight({
                 <div className="text-sm text-muted-foreground">
                   {t("sidebar.editItem.price")}
                 </div>
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
+                <CurrencyField
+                  label={t("sidebar.editItem.price")}
+                  hasForm={false}
+                  config={POS_COUNTRY_CONFIG.CO}
                   value={editPrice}
-                  onChange={(e) => setEditPrice(e.target.value)}
+                  onChange={setEditPrice}
                 />
               </div>
             </div>

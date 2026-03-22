@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
 import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components/pos-lock-overlay";
 import {
@@ -41,6 +42,7 @@ function AppLayoutClientContent({
 
   return (
     <FocusModeProvider>
+      <AuthSessionSync />
       <BillingUsageBootstrap />
       <StoresHydrator />
       <POSRoleGuard currentEmployee={currentEmployee}>

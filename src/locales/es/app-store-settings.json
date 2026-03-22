@@ -49,9 +49,10 @@
   "fiscal": {
     "title": "Empresa",
     "description": "Datos usados para factura electrónica DIAN.",
-    "noInvoiceRange": "No hay rango de numeración activo para factura electrónica (documento 21). Debes sincronizar o crear el rango en `store_numbering_ranges`.",
+    "testingWarning": "Las facturas electrónicas generadas aquí son de prueba, no son documentos fiscales reales y la facturación electrónica aún no está lista para uso productivo.",
+    "noInvoiceRange": "Aún no hay un rango de numeración activo para factura electrónica. Esto suele completarse cuando sincronizas o generas la primera factura electrónica de prueba.",
     "statusLabel": "Estado fiscal:",
-    "statusReady": "Configuración lista para facturación electrónica",
+    "statusReady": "Configuración base lista para pruebas de facturación electrónica",
     "statusIncomplete": "Configuración incompleta",
     "missingPrefix": "Faltantes:",
     "missingProfile": "perfil fiscal",

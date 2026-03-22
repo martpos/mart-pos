@@ -153,6 +153,30 @@ export default function SellLayoutClient({
   );
 
   useEffect(() => {
+    if (!_hasHydrated || !storeActive?.id || !registers?.length) return;
+
+    const selectedStillExists = selectedRegister
+      ? registers.some((reg) => reg.id === selectedRegister.id)
+      : false;
+
+    if (selectedStillExists) return;
+
+    const fallback =
+      registers.find((reg) => reg.is_active) ??
+      registers[0];
+
+    if (!fallback) return;
+
+    setRegister({ id: fallback.id, name: fallback.name });
+  }, [
+    _hasHydrated,
+    registers,
+    selectedRegister,
+    setRegister,
+    storeActive?.id,
+  ]);
+
+  useEffect(() => {
     if (!storeActive?.id || !registers?.length) return;
     let cancelled = false;
 
