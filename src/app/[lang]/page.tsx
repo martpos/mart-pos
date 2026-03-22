@@ -2,6 +2,7 @@
 // import Logos from "@/components/sections/logos";
 import BlogSection from "@/components/sections/blog";
 import CTA from "@/components/sections/cta";
+import AdvancedFeaturesSection from "@/components/sections/advanced-features";
 import FAQ from "@/components/sections/faq";
 import Features from "@/components/sections/features";
 import Footer from "@/components/sections/footer";
@@ -65,6 +66,7 @@ export default async function Home({
         <Problem />
         <Solution />
         <HowItWorks />
+        <AdvancedFeaturesSection />
         <HowItWorksCta />
         <Features
           userLocation={

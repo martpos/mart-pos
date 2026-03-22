@@ -6,6 +6,7 @@ import GenericExpandableList from "@/components/pos/expandable-list";
 import POSHeader from "@/components/pos/pos-header";
 import POSNav, { type POSNavItem } from "@/components/pos/pos-nav";
 import { Badge } from "@/components/ui/badge";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -432,7 +433,7 @@ function HeroTitles() {
         <Button
           variant="outline"
           size="sm"
-          className="relative overflow-visible rounded-full border-0 bg-transparent p-0 text-xs shadow-none hover:bg-transparent"
+          className="relative py-0! h-[19px] overflow-visible rounded-full border-0 bg-transparent p-0 text-xs shadow-none hover:bg-transparent"
         >
           <BorderBeam
             duration={5}
@@ -440,7 +441,7 @@ function HeroTitles() {
             className="from-transparent via-amber-400/60 to-transparent"
           />
 
-          <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
+          <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-0!">
             <span>{t("pill.text")}</span>
           </span>
         </Button>
@@ -499,7 +500,13 @@ function HeroCTA() {
   );
 }
 
-function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
+function DemoSidebar({
+  activeTab,
+  onNavigate,
+}: {
+  activeTab: DemoTab;
+  onNavigate: (tab: DemoTab) => void;
+}) {
   const { t } = useTranslation("landing", { keyPrefix: "hero.demo" });
   const isProducts = activeTab === "products";
   const isEmployees = activeTab === "employees";
@@ -645,7 +652,18 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
                 <SidebarMenuItem key={item.id}>
                   <button
                     type="button"
+                    data-demo={
+                      item.id === "products"
+                        ? "nav-products"
+                        : item.id === "sales-history"
+                          ? "nav-sales"
+                          : undefined
+                    }
                     data-active={item.active}
+                    onClick={() => {
+                      if (item.id === "products") onNavigate("products");
+                      if (item.id === "sales-history") onNavigate("sales");
+                    }}
                     className={cn(
                       "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
                       !item.active && "text-muted-foreground",
@@ -671,7 +689,13 @@ function DemoSidebar({ activeTab }: { activeTab: DemoTab }) {
                 <SidebarMenuItem key={item.id}>
                   <button
                     type="button"
+                    data-demo={
+                      item.id === "employees" ? "nav-employees" : undefined
+                    }
                     data-active={item.active}
+                    onClick={() => {
+                      if (item.id === "employees") onNavigate("employees");
+                    }}
                     className={cn(
                       "peer/menu-button flex h-10 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground",
                       !item.active && "text-muted-foreground",
@@ -881,7 +905,10 @@ function SellSession() {
   };
 
   return (
-    <div className="grid h-full grid-cols-[1fr_370px] overflow-hidden">
+    <div
+      data-demo="app"
+      className="grid h-full grid-cols-[1fr_370px] overflow-hidden"
+    >
       <div className="flex min-h-0 flex-col border-r">
         <div className="sticky top-0 z-20 bg-background">
           <div className="flex h-14 items-center justify-between border-b px-4">
@@ -928,7 +955,7 @@ function SellSession() {
               <Input
                 readOnly
                 defaultValue=""
-                data-demo-id="sell-search"
+                data-demo="sell-search"
                 placeholder={t("sellSession.searchPlaceholder")}
                 className="h-10 pl-9 shadow-none"
               />
@@ -941,7 +968,7 @@ function SellSession() {
             {products.map((product) => (
               <div
                 key={product.id}
-                data-demo-id={`sell-product-${product.id}`}
+                data-demo={`sell-product-${product.id}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => addToCart(product)}
@@ -1059,15 +1086,12 @@ function SellSession() {
                 <span>{t("sellSession.totals.tax")}</span>
                 <span>{formatCurrency(tax, i18n.language)}</span>
               </div>
-              <div
-                data-demo-id="sell-checkout-total"
-                className="flex justify-between font-semibold transition-colors duration-200"
-              >
+              <div className="flex justify-between font-semibold transition-colors duration-200">
                 <span>{t("sellSession.totals.total")}</span>
                 <span>{formatCurrency(total, i18n.language)}</span>
               </div>
               <Button
-                data-demo-id="sell-charge"
+                data-demo="sell-charge"
                 className={cn(
                   "h-10 w-full justify-center transition-colors duration-200",
                   paid > 0 &&
@@ -1079,17 +1103,6 @@ function SellSession() {
                 {paid > 0
                   ? t("sellSession.actions.saleCompleted")
                   : t("sellSession.actions.charge")}
-              </Button>
-              <Button
-                className="w-full"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setLineItems([]);
-                  setIsPaid(false);
-                }}
-              >
-                {t("sellSession.actions.clearCart")}
               </Button>
             </div>
           </>
@@ -1205,7 +1218,7 @@ function ProductsSession({ expandedId }: { expandedId?: string | null }) {
           </Badge>
         )}
         getItemProps={(item) => ({
-          "data-demo-id": `products-row-${item.id}`,
+          "data-demo": `products-row-${item.id}`,
         })}
       />
     </div>
@@ -1244,6 +1257,7 @@ function EmployeesSession({ expandedId }: { expandedId?: string | null }) {
           title: (item) => item.name,
           subtitle: (item) => item.email,
           mobileSubtitle: (item) => formatRole(item.role),
+          imageContainerClassName: "bg-transparent border-transparent",
           fallbackIcon: (
             <IconUserSquare className="size-4 text-muted-foreground/70" />
           ),
@@ -1291,7 +1305,7 @@ function EmployeesSession({ expandedId }: { expandedId?: string | null }) {
           </Badge>
         )}
         getItemProps={(item) => ({
-          "data-demo-id": `employees-row-${item.id}`,
+          "data-demo": `employees-row-${item.id}`,
         })}
       />
     </div>
@@ -1309,7 +1323,10 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
     return t("common.paymentMethods.transfer");
   };
   const formatCustomerName = (customerName: string | null) => {
-    if (!customerName || customerName === t("sellSession.summary.defaultCustomer")) {
+    if (
+      !customerName ||
+      customerName === t("sellSession.summary.defaultCustomer")
+    ) {
       return t("sellSession.summary.defaultCustomer");
     }
 
@@ -1349,13 +1366,19 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
       [t("salesSession.notes.duplicateCharge")]: t(
         "salesSession.notes.duplicateCharge",
       ),
-      [t("salesSession.notes.cashPayment")]: t("salesSession.notes.cashPayment"),
-      [t("salesSession.notes.regularSale")]: t("salesSession.notes.regularSale"),
+      [t("salesSession.notes.cashPayment")]: t(
+        "salesSession.notes.cashPayment",
+      ),
+      [t("salesSession.notes.regularSale")]: t(
+        "salesSession.notes.regularSale",
+      ),
       [t("salesSession.notes.orderAdjustment")]: t(
         "salesSession.notes.orderAdjustment",
       ),
       [t("salesSession.notes.itemError")]: t("salesSession.notes.itemError"),
-      [t("salesSession.notes.mixedPurchase")]: t("salesSession.notes.mixedPurchase"),
+      [t("salesSession.notes.mixedPurchase")]: t(
+        "salesSession.notes.mixedPurchase",
+      ),
     };
 
     if (!notes) return "-";
@@ -1363,7 +1386,7 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
   };
 
   return (
-    <div className="p-4">
+    <div className="p-4 w-full!">
       <GenericExpandableList<SaleHistoryDemo>
         items={salesHistoryDemo.slice(0, 6)}
         identifier={(item) => item.sale_id}
@@ -1505,7 +1528,7 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
           return <Badge variant={config.variant}>{config.label}</Badge>;
         }}
         getItemProps={(item) => ({
-          "data-demo-id": `sales-row-${item.sale_id}`,
+          "data-demo": `sales-row-${item.sale_id}`,
         })}
       />
     </div>
@@ -1514,8 +1537,10 @@ function SalesSession({ expandedId }: { expandedId?: string | null }) {
 
 function AppSessions({
   activeTab,
+  onNavigate,
 }: {
   activeTab: "products" | "employees" | "sales";
+  onNavigate: (tab: DemoTab) => void;
 }) {
   const { t } = useTranslation("landing", { keyPrefix: "hero.demo" });
   const navItems: POSNavItem[] = [
@@ -1530,7 +1555,7 @@ function AppSessions({
           <Input
             readOnly
             defaultValue=""
-            data-demo-id="app-search"
+            data-demo="app-search"
             placeholder={
               activeTab === "products"
                 ? t("appSessions.search.products")
@@ -1551,7 +1576,8 @@ function AppSessions({
         {
           title: t("appSessions.buttons.goToSell"),
           icon: "IconShoppingCart" as const,
-          href: "/sell",
+          onClick: () => onNavigate("sell"),
+          dataDemo: "nav-sell",
         },
         {
           title: t("appSessions.buttons.newProduct"),
@@ -1566,7 +1592,8 @@ function AppSessions({
         {
           title: t("appSessions.buttons.goToSell"),
           icon: "IconShoppingCart" as const,
-          href: "/sell",
+          onClick: () => onNavigate("sell"),
+          dataDemo: "nav-sell",
         },
         {
           title: t("appSessions.buttons.newEmployee"),
@@ -1580,49 +1607,55 @@ function AppSessions({
       {
         title: t("appSessions.buttons.goToSell"),
         icon: "IconShoppingCart" as const,
-        href: "/sell",
+        onClick: () => onNavigate("sell"),
+        dataDemo: "nav-sell",
         isPrimary: true,
       },
     ];
   })();
 
   return (
-    <div className="grid h-full grid-cols-[300px_1fr] overflow-hidden">
-      <DemoSidebar activeTab={activeTab} />
-      <div className="min-w-0 bg-background">
-        <div className="sticky top-0 z-10">
-          <POSHeader
-            isStatic
-            links={[
-              {
-                title:
-                  activeTab === "products"
-                    ? t("sidebar.items.products")
-                    : activeTab === "employees"
-                      ? t("sidebar.items.employees")
-                      : t("sidebar.items.salesHistory"),
-                href:
-                  activeTab === "products"
-                    ? "/store/products"
-                    : activeTab === "employees"
-                      ? "/store/employees"
-                      : "/store/sales-history",
-              },
-            ]}
-            buttons={headerButtons}
-          />
-          <POSNav items={navItems} />
-        </div>
-        <div
-          key={activeTab}
-          className="h-[calc(100%-109px)] overflow-y-auto transition-opacity duration-200"
-        >
-          {activeTab === "products" ? <ProductsSession /> : null}
-          {activeTab === "employees" ? <EmployeesSession /> : null}
-          {activeTab === "sales" ? <SalesSession /> : null}
+    <SidebarProvider defaultOpen>
+      <div
+        data-demo="app"
+        className="grid h-full w-full grid-cols-[300px_1fr] overflow-hidden"
+      >
+        <DemoSidebar activeTab={activeTab} onNavigate={onNavigate} />
+        <div className="min-w-full bg-background">
+          <div className="sticky top-0 z-10">
+            <POSHeader
+              isStatic
+              links={[
+                {
+                  title:
+                    activeTab === "products"
+                      ? t("sidebar.items.products")
+                      : activeTab === "employees"
+                        ? t("sidebar.items.employees")
+                        : t("sidebar.items.salesHistory"),
+                  href:
+                    activeTab === "products"
+                      ? "/store/products"
+                      : activeTab === "employees"
+                        ? "/store/employees"
+                        : "/store/sales-history",
+                },
+              ]}
+              buttons={headerButtons}
+            />
+            <POSNav items={navItems} />
+          </div>
+          <div
+            key={activeTab}
+            className="h-[calc(100%-109px)] overflow-y-auto transition-opacity duration-200"
+          >
+            {activeTab === "products" ? <ProductsSession /> : null}
+            {activeTab === "employees" ? <EmployeesSession /> : null}
+            {activeTab === "sales" ? <SalesSession /> : null}
+          </div>
         </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }
 
@@ -1632,6 +1665,8 @@ function HeroInteractiveDemo() {
   const [demoStatus, setDemoStatus] = useState<
     "idle" | "playing" | "paused" | "completed"
   >("idle");
+  const [demoProgress, setDemoProgress] = useState(0);
+  const [pendingAutoTab, setPendingAutoTab] = useState<DemoTab | null>(null);
   const [showTabsIntro, setShowTabsIntro] = useState(true);
   const demoInViewRef = useRef<HTMLDivElement | null>(null);
   const isDemoInView = useElementInView(demoInViewRef, { amount: 0.25 });
@@ -1706,18 +1741,46 @@ function HeroInteractiveDemo() {
   }, []);
 
   useEffect(() => {
-    if (!isDemoActive || demoStatus !== "completed") return;
+    if (demoStatus !== "completed" || !pendingAutoTab) return;
 
-    const autoSwitchTimer = window.setTimeout(() => {
-      setActiveTab((prev) => {
-        const currentIndex = TAB_ORDER.indexOf(prev);
-        const nextIndex = (currentIndex + 1) % TAB_ORDER.length;
-        return TAB_ORDER[nextIndex];
-      });
-    }, 250);
+    const nextTabTimer = window.setTimeout(() => {
+      setActiveTab(pendingAutoTab);
+      setPendingAutoTab(null);
+    }, 140);
 
-    return () => window.clearTimeout(autoSwitchTimer);
-  }, [demoStatus, isDemoActive]);
+    return () => window.clearTimeout(nextTabTimer);
+  }, [demoStatus, pendingAutoTab]);
+
+  const handleDemoNavigate = (tab: DemoTab) => {
+    if (demoStatus === "playing") {
+      setPendingAutoTab(tab);
+      return;
+    }
+
+    setPendingAutoTab(null);
+    setActiveTab(tab);
+  };
+
+  const renderTabProgress = (tab: DemoTab) => {
+    const width =
+      activeTab === tab
+        ? `${Math.max(0, Math.min(1, demoProgress)) * 100}%`
+        : "0%";
+
+    return (
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
+          activeTab === tab ? "bg-border/70" : "bg-transparent",
+        )}
+      >
+        <span
+          className="block h-full bg-primary transition-[width] duration-100 ease-linear"
+          style={{ width }}
+        />
+      </span>
+    );
+  };
 
   return (
     <div
@@ -1734,7 +1797,10 @@ function HeroInteractiveDemo() {
       >
         <Tabs
           value={activeTab}
-          onValueChange={(value) => setActiveTab(value as DemoTab)}
+          onValueChange={(value) => {
+            setPendingAutoTab(null);
+            setActiveTab(value as DemoTab);
+          }}
           className="w-full max-w-275 items-start"
         >
           <div className="relative w-full">
@@ -1744,92 +1810,28 @@ function HeroInteractiveDemo() {
                 className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.sell")}
-                <span
-                  className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
-                    activeTab === "sell" ? "bg-border/70" : "bg-transparent",
-                  )}
-                >
-                  <span
-                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
-                    style={{
-                      width: activeTab === "sell" ? "100%" : "0%",
-                      transitionDuration: `${
-                        activeTab === "sell" ? timelineDurationMs : 200
-                      }ms`,
-                    }}
-                  />
-                </span>
+                {renderTabProgress("sell")}
               </TabsTrigger>
               <TabsTrigger
                 value="products"
                 className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.products")}
-                <span
-                  className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
-                    activeTab === "products"
-                      ? "bg-border/70"
-                      : "bg-transparent",
-                  )}
-                >
-                  <span
-                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
-                    style={{
-                      width: activeTab === "products" ? "100%" : "0%",
-                      transitionDuration: `${
-                        activeTab === "products" ? timelineDurationMs : 200
-                      }ms`,
-                    }}
-                  />
-                </span>
+                {renderTabProgress("products")}
               </TabsTrigger>
               <TabsTrigger
                 value="employees"
                 className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.employees")}
-                <span
-                  className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
-                    activeTab === "employees"
-                      ? "bg-border/70"
-                      : "bg-transparent",
-                  )}
-                >
-                  <span
-                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
-                    style={{
-                      width: activeTab === "employees" ? "100%" : "0%",
-                      transitionDuration: `${
-                        activeTab === "employees" ? timelineDurationMs : 200
-                      }ms`,
-                    }}
-                  />
-                </span>
+                {renderTabProgress("employees")}
               </TabsTrigger>
               <TabsTrigger
                 value="sales"
                 className="relative h-12 cursor-pointer overflow-hidden rounded-none border-b px-4 text-[15px] leading-5 font-medium shadow-none transition-colors duration-300 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=inactive]:bg-background data-[state=inactive]:text-muted-foreground after:hidden"
               >
                 {t("demo.tabs.sales")}
-                <span
-                  className={cn(
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 transition-colors duration-300",
-                    activeTab === "sales" ? "bg-border/70" : "bg-transparent",
-                  )}
-                >
-                  <span
-                    className="block h-full bg-primary transition-[width] duration-500 ease-linear"
-                    style={{
-                      width: activeTab === "sales" ? "100%" : "0%",
-                      transitionDuration: `${
-                        activeTab === "sales" ? timelineDurationMs : 200
-                      }ms`,
-                    }}
-                  />
-                </span>
+                {renderTabProgress("sales")}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1839,10 +1841,14 @@ function HeroInteractiveDemo() {
         key={activeTab}
         timeline={timeline}
         isActive={isDemoActive}
+        cursor
         activationDelayMs={0}
         padded
         showControls={false}
         onStatusChange={setDemoStatus}
+        onPlaybackChange={({ progress }) => {
+          setDemoProgress(progress);
+        }}
         renderControls={({
           status,
           progress,
@@ -1872,6 +1878,7 @@ function HeroInteractiveDemo() {
           ) : (
             <AppSessions
               activeTab={activeTab as "products" | "employees" | "sales"}
+              onNavigate={handleDemoNavigate}
             />
           )}
         </div>

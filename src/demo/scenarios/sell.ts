@@ -12,70 +12,66 @@ export function getSellDemoTimeline({
   const safeLabels = labels ?? [];
   return [
     {
+      type: "highlight",
+      cursor: "arrow",
+      target: "app",
+      label: safeLabels[0] ?? "Search product",
+    },
+    {
+      type: "wait",
+      delay: 900,
+      label: safeLabels[0] ?? "Search product",
+    },
+    {
       type: "focus",
       target: "sell-search",
+      cursor: "text",
       label: safeLabels[0] ?? "Search product",
     },
     {
       type: "type",
       target: "sell-search",
+      cursor: "text",
       value: searchValue,
-      delay: 90,
+      delay: 110,
       label: safeLabels[0] ?? "Search product",
     },
     {
       type: "wait",
-      delay: 600,
+      delay: 850,
       label: safeLabels[0] ?? "Search product",
     },
     {
       type: "click",
       target: "sell-product-sp1",
+      cursor: "pointer",
       label: safeLabels[1] ?? "Add products",
     },
     {
       type: "wait",
-      delay: 700,
+      delay: 950,
       label: safeLabels[1] ?? "Add products",
     },
     {
       type: "click",
       target: "sell-product-sp2",
+      cursor: "pointer",
       label: safeLabels[1] ?? "Add products",
     },
     {
       type: "wait",
-      delay: 900,
-      label: safeLabels[1] ?? "Add products",
-    },
-    {
-      type: "highlight",
-      target: "sell-checkout-total",
-      label: safeLabels[2] ?? "Review total",
-    },
-    {
-      type: "wait",
-      delay: 1200,
+      delay: 1500,
       label: safeLabels[2] ?? "Review total",
     },
     {
       type: "click",
       target: "sell-charge",
+      cursor: "pointer",
       label: safeLabels[3] ?? "Complete sale",
     },
     {
       type: "wait",
-      delay: 1400,
-      label: safeLabels[3] ?? "Complete sale",
-    },
-    {
-      type: "highlight",
-      target: "sell-charge",
-      label: safeLabels[3] ?? "Complete sale",
-    },
-    {
-      type: "wait",
-      delay: 1200,
+      delay: 1700,
       label: safeLabels[3] ?? "Complete sale",
     },
   ];

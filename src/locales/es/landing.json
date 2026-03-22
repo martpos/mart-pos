@@ -629,6 +629,103 @@
     }
   },
 
+  "advanced-features": {
+    "eyebrow": "Más que una caja",
+    "title": {
+      "line1": "Vende sin conexión y sincroniza después.",
+      "line2": "Automatiza operación, seguimiento e impresión desde una sola plataforma."
+    },
+    "description": "Mart POS está preparado para seguir operando cuando falla internet y para conectar módulos que aceleran trabajo interno, seguimiento del equipo y entrega del recibo al cliente.",
+    "cards": {
+      "offline": {
+        "eyebrow": "Offline first",
+        "title": "Sigue cobrando aunque se caiga internet",
+        "description": "La caja puede crear ventas localmente y mantener el flujo del negocio sin depender de una conexión estable.",
+        "bullets": [
+          "Registra ventas y cambios de caja desde el dispositivo.",
+          "Conserva datos pendientes hasta recuperar la red.",
+          "Reduce filas y evita detener la operación del punto de venta."
+        ]
+      },
+      "sync": {
+        "eyebrow": "Sincronización",
+        "title": "Envía todo al servidor cuando vuelves a estar online",
+        "description": "Las ventas, movimientos y eventos se sincronizan después para que el historial del negocio siga consistente en todos los módulos.",
+        "bullets": [
+          "Reintentos automáticos para eventos pendientes.",
+          "Estados claros para saber qué ya se subió y qué falta.",
+          "Base lista para mejoras similares a flujos tipo Linear en otros módulos."
+        ]
+      },
+      "printing": {
+        "eyebrow": "Recibo térmico",
+        "title": "Imprime el comprobante al instante",
+        "description": "Integra impresoras térmicas para emitir tickets justo al cerrar la venta, sin pasos manuales extra.",
+        "bullets": [
+          "Dispara impresión después del pago exitoso.",
+          "Prepara plantillas de recibo para mostrador o despacho.",
+          "Mantiene una experiencia rápida para caja y cliente final."
+        ]
+      }
+    },
+    "preview": {
+      "title": "Flujo resiliente de venta",
+      "description": "Una misma sesión puede vender offline, sincronizar cuando vuelve la red y dejar el recibo impreso.",
+      "badge": "Listo para operación real",
+      "steps": [
+        {
+          "title": "1. Venta local",
+          "description": "El cajero registra productos, total y pago aunque el dispositivo esté sin internet."
+        },
+        {
+          "title": "2. Cola de sincronización",
+          "description": "Mart POS detecta conectividad, reintenta en segundo plano y actualiza otros módulos de la app."
+        },
+        {
+          "title": "3. Ticket impreso",
+          "description": "La venta cerrada puede disparar la impresión térmica del recibo y dejar trazabilidad del evento."
+        }
+      ],
+      "queue": {
+        "title": "Cola activa",
+        "badge": "3 eventos"
+      },
+      "receipt": {
+        "title": "Ticket",
+        "saleLabel": "Venta",
+        "saleValue": "#004218",
+        "statusLabel": "Estado",
+        "statusValue": "Impreso",
+        "outputLabel": "Salida",
+        "outputValue": "Térmica 80mm"
+      },
+      "diagram": {
+        "offline": {
+          "leftTitle": "Venta local",
+          "rightTitle": "Sin internet",
+          "lines": ["Total", "Pago", "Pendiente"],
+          "rightLines": ["Caja activa", "Datos en cola", "Sin bloqueo"]
+        },
+        "sync": {
+          "queueTitle": "Cola",
+          "serverTitle": "Servidor",
+          "serverLines": ["Sync ok", "Historial unificado", "Otros módulos"]
+        },
+        "printing": {
+          "leftTitle": "Recibo listo",
+          "rightTitle": "Impresora térmica",
+          "leftLines": ["Venta #004218", "Estado impreso", "Salida 80 mm"],
+          "rightLines": ["Ticket inmediato", "Mostrador", "Despacho"]
+        }
+      },
+      "metrics": [
+        { "value": "0 interrupciones", "label": "caja continua" },
+        { "value": "Auto sync", "label": "eventos pendientes" },
+        { "value": "Ticket listo", "label": "impresora térmica" }
+      ]
+    }
+  },
+
   "how-it-works-cta": {
     "title": {
       "line1": "Prueba Mart POS",

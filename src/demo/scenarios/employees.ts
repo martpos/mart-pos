@@ -12,6 +12,17 @@ export function getEmployeesDemoTimeline({
   const safeLabels = labels ?? [];
   return [
     {
+      type: "highlight",
+      cursor: "arrow",
+      target: "app",
+      label: safeLabels[0] ?? "Search sale",
+    },
+    {
+      type: "wait",
+      delay: 900,
+      label: safeLabels[1] ?? "Search employee",
+    },
+    {
       type: "focus",
       target: "app-search",
       label: safeLabels[1] ?? "Search employee",
@@ -20,17 +31,23 @@ export function getEmployeesDemoTimeline({
       type: "type",
       target: "app-search",
       value: searchValue,
-      delay: 95,
+      delay: 115,
       label: safeLabels[1] ?? "Search employee",
     },
     {
       type: "wait",
-      delay: 700,
+      delay: 900,
       label: safeLabels[1] ?? "Search employee",
     },
     {
       type: "click",
       target: "employees-row-e1",
+      cursor: "pointer",
+      label: safeLabels[2] ?? "Open employee",
+    },
+    {
+      type: "wait",
+      delay: 280,
       label: safeLabels[2] ?? "Open employee",
     },
     {
@@ -40,43 +57,60 @@ export function getEmployeesDemoTimeline({
     },
     {
       type: "wait",
-      delay: 1100,
+      delay: 1450,
       label: safeLabels[2] ?? "Open employee",
     },
     {
       type: "click",
       target: "employees-row-e5",
+      cursor: "pointer",
+      label: safeLabels[3] ?? "Review permissions",
+    },
+    {
+      type: "wait",
+      delay: 280,
       label: safeLabels[3] ?? "Review permissions",
     },
     {
       type: "highlight",
       target: "employees-row-e5",
       label: safeLabels[3] ?? "Review permissions",
+    },
+    {
+      type: "wait",
+      delay: 1600,
+      label: safeLabels[3] ?? "Review permissions",
+    },
+    {
+      type: "click",
+      target: "employees-row-e1",
+      cursor: "pointer",
+      label: safeLabels[2] ?? "Open employee",
     },
     {
       type: "wait",
       delay: 1300,
-      label: safeLabels[3] ?? "Review permissions",
-    },
-    {
-      type: "click",
-      target: "employees-row-e1",
-      label: safeLabels[2] ?? "Open employee",
-    },
-    {
-      type: "wait",
-      delay: 1000,
       label: safeLabels[2] ?? "Open employee",
     },
     {
       type: "click",
       target: "employees-row-e5",
+      cursor: "pointer",
       label: safeLabels[3] ?? "Review permissions",
     },
     {
       type: "wait",
-      delay: 1200,
+      delay: 1500,
       label: safeLabels[3] ?? "Review permissions",
+    },
+    {
+      type: "click",
+      target: "nav-sales",
+      cursor: "pointer",
+    },
+    {
+      type: "wait",
+      delay: 650,
     },
   ];
 }

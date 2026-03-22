@@ -1,6 +1,14 @@
 export type DemoStatus = "idle" | "playing" | "paused" | "completed";
 
 export type DemoStepType = "click" | "focus" | "highlight" | "type" | "wait";
+export type DemoCursorVariant =
+  | "arrow"
+  | "pointer"
+  | "text"
+  | "grab"
+  | "move"
+  | "crosshair"
+  | "wait";
 
 export type DemoStep = {
   type: DemoStepType;
@@ -8,6 +16,7 @@ export type DemoStep = {
   value?: string;
   delay?: number;
   label?: string;
+  cursor?: DemoCursorVariant;
 };
 
 export type DemoTimeline = DemoStep[];

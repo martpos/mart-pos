@@ -617,6 +617,102 @@
       }
     }
   },
+  "advanced-features": {
+    "eyebrow": "Au-delà de la caisse",
+    "title": {
+      "line1": "Continuez à vendre hors ligne et synchronisez plus tard.",
+      "line2": "Pilotez opérations, suivi et impression des reçus depuis une seule plateforme."
+    },
+    "description": "Mart POS est conçu pour maintenir l'activité quand internet tombe, tout en reliant les modules qui améliorent les flux internes, le suivi de l'équipe et la remise du reçu au client.",
+    "cards": {
+      "offline": {
+        "eyebrow": "Offline first",
+        "title": "Encaissez même sans connexion internet",
+        "description": "La caisse peut créer des ventes localement pour que le commerce continue sans dépendre d'une connexion stable.",
+        "bullets": [
+          "Enregistrez les ventes et mouvements de caisse directement sur l'appareil.",
+          "Conservez les données en attente jusqu'au retour du réseau.",
+          "Évitez les files et l'arrêt du point de vente."
+        ]
+      },
+      "sync": {
+        "eyebrow": "Synchronisation",
+        "title": "Envoyez tout au serveur dès le retour en ligne",
+        "description": "Les ventes, mouvements et événements se synchronisent ensuite pour garder un historique cohérent dans les autres modules.",
+        "bullets": [
+          "Relances automatiques pour les événements en attente.",
+          "États clairs pour distinguer ce qui est envoyé de ce qui reste à synchroniser.",
+          "Une base prête pour des flux inter-modules améliorés, dans un esprit proche de Linear."
+        ]
+      },
+      "printing": {
+        "eyebrow": "Reçu thermique",
+        "title": "Imprimez le reçu dès la clôture de la vente",
+        "description": "Connectez des imprimantes thermiques pour éditer le ticket juste après le paiement, sans étape manuelle supplémentaire.",
+        "bullets": [
+          "Déclenchez l'impression après un paiement confirmé.",
+          "Préparez des modèles de reçus pour comptoir ou livraison.",
+          "Gardez une expérience rapide pour la caisse et le client."
+        ]
+      }
+    },
+    "preview": {
+      "title": "Flux de vente résilient",
+      "description": "Une même session peut vendre hors ligne, synchroniser au retour du réseau et laisser le reçu imprimé.",
+      "badge": "Prêt pour l'opérationnel",
+      "steps": [
+        {
+          "title": "1. Vente locale",
+          "description": "Le caissier enregistre produits, total et paiement même si l'appareil est hors ligne."
+        },
+        {
+          "title": "2. File de synchronisation",
+          "description": "Mart POS détecte la connectivité, relance en arrière-plan et met à jour les autres modules."
+        },
+        {
+          "title": "3. Ticket imprimé",
+          "description": "La vente finalisée peut déclencher l'impression thermique du reçu et conserver une trace de l'événement."
+        }
+      ],
+      "queue": {
+        "title": "File active",
+        "badge": "3 événements"
+      },
+      "receipt": {
+        "title": "Reçu",
+        "saleLabel": "Vente",
+        "saleValue": "#004218",
+        "statusLabel": "Statut",
+        "statusValue": "Imprimé",
+        "outputLabel": "Sortie",
+        "outputValue": "Thermique 80 mm"
+      },
+      "diagram": {
+        "offline": {
+          "leftTitle": "Vente locale",
+          "rightTitle": "Sans internet",
+          "lines": ["Total", "Paiement", "En attente"],
+          "rightLines": ["Caisse active", "Données en file", "Sans blocage"]
+        },
+        "sync": {
+          "queueTitle": "File",
+          "serverTitle": "Serveur",
+          "serverLines": ["Sync ok", "Historique unifié", "Autres modules"]
+        },
+        "printing": {
+          "leftTitle": "Reçu prêt",
+          "rightTitle": "Imprimante thermique",
+          "leftLines": ["Vente #004218", "Statut imprimé", "Sortie 80 mm"],
+          "rightLines": ["Ticket immédiat", "Comptoir", "Expédition"]
+        }
+      },
+      "metrics": [
+        { "value": "0 interruption", "label": "caisse continue" },
+        { "value": "Sync auto", "label": "événements en attente" },
+        { "value": "Reçu prêt", "label": "imprimante thermique" }
+      ]
+    }
+  },
   "how-it-works-cta": {
     "title": {
       "line1": "Essayez Mart POS",

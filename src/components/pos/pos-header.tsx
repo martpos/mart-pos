@@ -34,6 +34,7 @@ interface ButtonType {
   isPrimary?: boolean;
   href?: string;
   onClick?: () => void;
+  dataDemo?: string;
 
   separatorBefore?: boolean; // NEW
 }
@@ -162,13 +163,13 @@ export default function POSHeader({
   const primaryButton = buttons?.find((b) => b.isPrimary);
 
   return (
-    <header className="bg-background w-full sticky top-0 z-20 h-14 flex items-center justify-between gap-2 border-b p-4">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="bg-background sticky top-0 z-20 flex h-14 w-full items-center gap-2 border-b p-4">
+      <div className="flex min-w-0 w-full flex-1 items-center gap-3">
         <div className="md:hidden shrink-0">
           <SidebarTrigger className="size-9 border" variant="outline" />
         </div>
-        <Breadcrumb>
-          <BreadcrumbList>
+        <Breadcrumb className="min-w-0 flex-1">
+          <BreadcrumbList className="min-w-0">
             {breadcrumbLinks.map((link, index) => (
               <React.Fragment key={link.title + index}>
                 {index !== 0 && (
@@ -179,15 +180,19 @@ export default function POSHeader({
                 <BreadcrumbItem
                   className={
                     isStaticMode
-                      ? "block capitalize"
-                      : "hidden capitalize md:block"
+                      ? "block min-w-0 capitalize"
+                      : "hidden min-w-0 capitalize md:block"
                   }
                 >
                   {index === breadcrumbLinks.length - 1 ? (
-                    <BreadcrumbPage>{link.title}</BreadcrumbPage>
+                    <BreadcrumbPage className="truncate">
+                      {link.title}
+                    </BreadcrumbPage>
                   ) : (
                     <BreadcrumbLink asChild>
-                      <Link href={link.href}>{link.title}</Link>
+                      <Link href={link.href} className="truncate">
+                        {link.title}
+                      </Link>
                     </BreadcrumbLink>
                   )}
                 </BreadcrumbItem>
@@ -197,7 +202,7 @@ export default function POSHeader({
         </Breadcrumb>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="ml-auto flex w-full shrink-0 items-center justify-end gap-3">
         {secondaryButtons.map((btn, idx) => (
           <React.Fragment key={idx + btn.title}>
             {btn.separatorBefore && (
@@ -211,6 +216,7 @@ export default function POSHeader({
               variant="secondary"
               className="hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border"
               onClick={btn.onClick}
+              data-demo={btn.dataDemo}
               size="icon-lg"
               asChild
             >
@@ -294,6 +300,7 @@ export default function POSHeader({
               variant="default"
               className="size-11 md:w-fit md:px-3 justify-center md:justify-between"
               onClick={primaryButton.onClick}
+              data-demo={primaryButton.dataDemo}
               size="icon-lg"
               asChild
             >

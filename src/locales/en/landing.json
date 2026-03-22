@@ -629,6 +629,103 @@
     }
   },
 
+  "advanced-features": {
+    "eyebrow": "Beyond checkout",
+    "title": {
+      "line1": "Keep selling offline and sync later.",
+      "line2": "Run operations, follow-up, and receipt printing from one platform."
+    },
+    "description": "Mart POS is designed to keep your store moving when the internet drops, while connecting the modules that improve internal workflows, team follow-up, and receipt delivery.",
+    "cards": {
+      "offline": {
+        "eyebrow": "Offline first",
+        "title": "Keep checkout running even without internet",
+        "description": "The register can create sales locally so the business keeps moving without depending on a stable connection.",
+        "bullets": [
+          "Create sales and cash drawer updates directly on the device.",
+          "Keep pending data safe until the network is back.",
+          "Avoid lines and downtime at the point of sale."
+        ]
+      },
+      "sync": {
+        "eyebrow": "Sync queue",
+        "title": "Push everything to the server once you're back online",
+        "description": "Sales, movements, and events sync later so history stays consistent across the rest of the app.",
+        "bullets": [
+          "Automatic retries for pending events.",
+          "Clear states for what is already uploaded and what is still pending.",
+          "A strong base for improved cross-module workflows, similar to Linear-style execution."
+        ]
+      },
+      "printing": {
+        "eyebrow": "Thermal receipt",
+        "title": "Print the receipt the moment the sale closes",
+        "description": "Connect thermal printers to issue tickets right after payment without extra manual steps.",
+        "bullets": [
+          "Trigger printing after a successful payment.",
+          "Prepare receipt templates for counter pickup or dispatch.",
+          "Keep the checkout experience fast for staff and customers."
+        ]
+      }
+    },
+    "preview": {
+      "title": "Resilient sales flow",
+      "description": "One session can sell offline, sync when the network comes back, and leave the receipt printed.",
+      "badge": "Ready for real operations",
+      "steps": [
+        {
+          "title": "1. Local sale",
+          "description": "The cashier records products, totals, and payment even when the device has no internet."
+        },
+        {
+          "title": "2. Sync queue",
+          "description": "Mart POS detects connectivity, retries in the background, and updates other app modules."
+        },
+        {
+          "title": "3. Printed ticket",
+          "description": "The completed sale can trigger thermal receipt printing and keep an event trail."
+        }
+      ],
+      "queue": {
+        "title": "Active queue",
+        "badge": "3 events"
+      },
+      "receipt": {
+        "title": "Receipt",
+        "saleLabel": "Sale",
+        "saleValue": "#004218",
+        "statusLabel": "Status",
+        "statusValue": "Printed",
+        "outputLabel": "Output",
+        "outputValue": "Thermal 80mm"
+      },
+      "diagram": {
+        "offline": {
+          "leftTitle": "Local sale",
+          "rightTitle": "No internet",
+          "lines": ["Total", "Payment", "Pending"],
+          "rightLines": ["Register live", "Queued data", "No block"]
+        },
+        "sync": {
+          "queueTitle": "Queue",
+          "serverTitle": "Server",
+          "serverLines": ["Sync ok", "Unified history", "Other modules"]
+        },
+        "printing": {
+          "leftTitle": "Receipt ready",
+          "rightTitle": "Thermal printer",
+          "leftLines": ["Sale #004218", "Printed status", "80 mm output"],
+          "rightLines": ["Instant ticket", "Counter", "Dispatch"]
+        }
+      },
+      "metrics": [
+        { "value": "0 interruptions", "label": "checkout continuity" },
+        { "value": "Auto sync", "label": "pending events" },
+        { "value": "Receipt ready", "label": "thermal printer" }
+      ]
+    }
+  },
+
   "how-it-works-cta": {
     "title": {
       "line1": "Try Mart POS",

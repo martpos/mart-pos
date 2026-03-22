@@ -617,6 +617,102 @@
       }
     }
   },
+  "advanced-features": {
+    "eyebrow": "Além do caixa",
+    "title": {
+      "line1": "Continue vendendo offline e sincronize depois.",
+      "line2": "Gerencie operação, acompanhamento e impressão de recibos em uma única plataforma."
+    },
+    "description": "O Mart POS foi pensado para manter a loja funcionando quando a internet cai, conectando módulos que melhoram o fluxo interno, o acompanhamento da equipe e a entrega do recibo ao cliente.",
+    "cards": {
+      "offline": {
+        "eyebrow": "Offline first",
+        "title": "Continue cobrando mesmo sem internet",
+        "description": "O caixa pode criar vendas localmente para que o negócio siga operando sem depender de uma conexão estável.",
+        "bullets": [
+          "Registre vendas e movimentos de caixa direto no dispositivo.",
+          "Guarde dados pendentes até a rede voltar.",
+          "Evite filas e paradas no ponto de venda."
+        ]
+      },
+      "sync": {
+        "eyebrow": "Sincronização",
+        "title": "Envie tudo ao servidor quando voltar a ficar online",
+        "description": "Vendas, movimentos e eventos sincronizam depois para manter o histórico consistente nos outros módulos do app.",
+        "bullets": [
+          "Tentativas automáticas para eventos pendentes.",
+          "Estados claros para o que já subiu e o que ainda falta.",
+          "Base pronta para fluxos entre módulos mais refinados, em uma linha parecida com o Linear."
+        ]
+      },
+      "printing": {
+        "eyebrow": "Recibo térmico",
+        "title": "Imprima o comprovante no instante em que a venda fecha",
+        "description": "Integre impressoras térmicas para emitir tickets logo após o pagamento, sem etapas manuais extras.",
+        "bullets": [
+          "Dispare a impressão após um pagamento concluído.",
+          "Prepare modelos de recibo para balcão ou entrega.",
+          "Mantenha uma experiência rápida para caixa e cliente final."
+        ]
+      }
+    },
+    "preview": {
+      "title": "Fluxo de venda resiliente",
+      "description": "A mesma sessão pode vender offline, sincronizar quando a rede voltar e deixar o recibo impresso.",
+      "badge": "Pronto para operação real",
+      "steps": [
+        {
+          "title": "1. Venda local",
+          "description": "O operador registra produtos, total e pagamento mesmo quando o dispositivo está sem internet."
+        },
+        {
+          "title": "2. Fila de sincronização",
+          "description": "O Mart POS detecta conectividade, tenta novamente em segundo plano e atualiza outros módulos do app."
+        },
+        {
+          "title": "3. Ticket impresso",
+          "description": "A venda concluída pode disparar a impressão térmica do recibo e manter a rastreabilidade do evento."
+        }
+      ],
+      "queue": {
+        "title": "Fila ativa",
+        "badge": "3 eventos"
+      },
+      "receipt": {
+        "title": "Recibo",
+        "saleLabel": "Venda",
+        "saleValue": "#004218",
+        "statusLabel": "Status",
+        "statusValue": "Impresso",
+        "outputLabel": "Saída",
+        "outputValue": "Térmica 80 mm"
+      },
+      "diagram": {
+        "offline": {
+          "leftTitle": "Venda local",
+          "rightTitle": "Sem internet",
+          "lines": ["Total", "Pagamento", "Pendente"],
+          "rightLines": ["Caixa ativo", "Dados na fila", "Sem bloqueio"]
+        },
+        "sync": {
+          "queueTitle": "Fila",
+          "serverTitle": "Servidor",
+          "serverLines": ["Sync ok", "Histórico unificado", "Outros módulos"]
+        },
+        "printing": {
+          "leftTitle": "Recibo pronto",
+          "rightTitle": "Impressora térmica",
+          "leftLines": ["Venda #004218", "Status impresso", "Saída 80 mm"],
+          "rightLines": ["Ticket imediato", "Balcão", "Entrega"]
+        }
+      },
+      "metrics": [
+        { "value": "0 interrupções", "label": "caixa contínuo" },
+        { "value": "Sync auto", "label": "eventos pendentes" },
+        { "value": "Recibo pronto", "label": "impressora térmica" }
+      ]
+    }
+  },
   "how-it-works-cta": {
     "title": {
       "line1": "Experimente o Mart POS",

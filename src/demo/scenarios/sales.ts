@@ -12,6 +12,17 @@ export function getSalesDemoTimeline({
   const safeLabels = labels ?? [];
   return [
     {
+      type: "highlight",
+      cursor: "arrow",
+      target: "app",
+      label: safeLabels[0] ?? "Search sale",
+    },
+    {
+      type: "wait",
+      delay: 900,
+      label: safeLabels[0] ?? "Search sale",
+    },
+    {
       type: "focus",
       target: "app-search",
       label: safeLabels[0] ?? "Search sale",
@@ -20,17 +31,23 @@ export function getSalesDemoTimeline({
       type: "type",
       target: "app-search",
       value: searchValue,
-      delay: 95,
+      delay: 115,
       label: safeLabels[0] ?? "Search sale",
     },
     {
       type: "wait",
-      delay: 700,
+      delay: 900,
       label: safeLabels[0] ?? "Search sale",
     },
     {
       type: "click",
       target: "sales-row-s1",
+      cursor: "pointer",
+      label: safeLabels[1] ?? "Review payment",
+    },
+    {
+      type: "wait",
+      delay: 280,
       label: safeLabels[1] ?? "Review payment",
     },
     {
@@ -40,43 +57,60 @@ export function getSalesDemoTimeline({
     },
     {
       type: "wait",
-      delay: 1100,
+      delay: 1450,
       label: safeLabels[1] ?? "Review payment",
     },
     {
       type: "click",
       target: "sales-row-s2",
+      cursor: "pointer",
+      label: safeLabels[2] ?? "Check details",
+    },
+    {
+      type: "wait",
+      delay: 280,
       label: safeLabels[2] ?? "Check details",
     },
     {
       type: "highlight",
       target: "sales-row-s2",
       label: safeLabels[2] ?? "Check details",
+    },
+    {
+      type: "wait",
+      delay: 1600,
+      label: safeLabels[2] ?? "Check details",
+    },
+    {
+      type: "click",
+      target: "sales-row-s1",
+      cursor: "pointer",
+      label: safeLabels[1] ?? "Review payment",
     },
     {
       type: "wait",
       delay: 1300,
-      label: safeLabels[2] ?? "Check details",
-    },
-    {
-      type: "click",
-      target: "sales-row-s1",
-      label: safeLabels[1] ?? "Review payment",
-    },
-    {
-      type: "wait",
-      delay: 1000,
       label: safeLabels[1] ?? "Review payment",
     },
     {
       type: "click",
       target: "sales-row-s2",
+      cursor: "pointer",
       label: safeLabels[2] ?? "Check details",
     },
     {
       type: "wait",
-      delay: 1200,
+      delay: 1500,
       label: safeLabels[2] ?? "Check details",
+    },
+    {
+      type: "click",
+      target: "nav-sell",
+      cursor: "pointer",
+    },
+    {
+      type: "wait",
+      delay: 650,
     },
   ];
 }

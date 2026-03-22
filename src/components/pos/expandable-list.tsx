@@ -99,6 +99,15 @@ export default function GenericExpandableList<T>({
   const resolvedExpandedId =
     expandedId !== undefined ? expandedId : internalExpandedId;
   const isStaticMode = isStatic ?? isStactic ?? false;
+  const visibleActionsCount =
+    actions?.filter((action) => items.some((item) => !action.hidden?.(item)))
+      .length ?? 0;
+  const gridTemplateColumns = [
+    "minmax(200px,2fr)",
+    ...columns.map(() => "minmax(100px,1fr)"),
+    "max-content",
+    ...(visibleActionsCount > 0 ? ["40px"] : []),
+  ].join(" ");
 
   const toggleExpand = (id: string) => {
     const nextValue = resolvedExpandedId === id ? null : id;
@@ -128,7 +137,7 @@ export default function GenericExpandableList<T>({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 lg:h-10 lg:w-10"
+            className="h-8 w-8 cursor-pointer lg:h-10 lg:w-10"
             onClick={(e) => {
               e.stopPropagation();
             }}
@@ -180,12 +189,13 @@ export default function GenericExpandableList<T>({
               <div
                 {...itemProps}
                 onClick={() => toggleExpand(id)}
+                style={{ gridTemplateColumns }}
                 className={cn(
                   itemProps?.className,
-                  "flex flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50",
+                  "flex w-full flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50 [&_*]:cursor-pointer",
                   isStaticMode
-                    ? "grid grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] items-center gap-4 p-2"
-                    : "lg:grid lg:grid-cols-[minmax(200px,2fr)_repeat(4,minmax(100px,1fr))_max-content_40px] lg:items-center lg:gap-4 lg:p-2",
+                    ? "grid items-center gap-4 p-2"
+                    : "lg:grid lg:w-full lg:items-center lg:gap-4 lg:p-2",
                   isExpanded && "bg-muted hover:bg-muted!",
                 )}
               >

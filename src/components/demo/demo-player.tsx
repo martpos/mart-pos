@@ -2,10 +2,127 @@
 import { Button } from "@/components/ui/button";
 import { useDemoController } from "@/demo/hooks/use-demo-controller";
 import { useTimeline } from "@/demo/hooks/use-timeline";
-import type { DemoStatus, DemoTimeline } from "@/demo/types";
+import type {
+  DemoCursorVariant,
+  DemoStatus,
+  DemoStep,
+  DemoTimeline,
+} from "@/demo/types";
 import { cn } from "@/lib/utils";
 import { IconPlayerPlayFilled } from "@tabler/icons-react";
+import { useTheme } from "next-themes";
+import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+function getTargetAnchorPoint(
+  rect: DOMRect,
+  anchor: string | undefined,
+  offsetX: number,
+  offsetY: number,
+) {
+  let x = rect.left + rect.width / 2;
+  let y = rect.top + rect.height / 2;
+
+  switch (anchor) {
+    case "left-center":
+      x = rect.left;
+      y = rect.top + rect.height / 2;
+      break;
+    case "right-center":
+      x = rect.right;
+      y = rect.top + rect.height / 2;
+      break;
+    case "top-center":
+      y = rect.top;
+      break;
+    case "bottom-center":
+      y = rect.bottom;
+      break;
+    case "top-left":
+      x = rect.left;
+      y = rect.top;
+      break;
+    case "top-right":
+      x = rect.right;
+      y = rect.top;
+      break;
+    case "bottom-left":
+      x = rect.left;
+      y = rect.bottom;
+      break;
+    case "bottom-right":
+      x = rect.right;
+      y = rect.bottom;
+      break;
+    default:
+      break;
+  }
+
+  return {
+    x: x + offsetX,
+    y: y + offsetY,
+  };
+}
+
+function getStableHumanizedOffset(
+  key: string,
+  variant: DemoCursorVariant,
+  stepIndex: number,
+  rect: DOMRect,
+) {
+  const seedSource = `${key}:${variant}:${stepIndex}`;
+  let hash = 0;
+
+  for (let index = 0; index < seedSource.length; index += 1) {
+    hash = (hash * 31 + seedSource.charCodeAt(index)) >>> 0;
+  }
+
+  const normalizedX = ((hash & 0xffff) / 0xffff) * 2 - 1;
+  const normalizedY = (((hash >>> 16) & 0xffff) / 0xffff) * 2 - 1;
+  const maxOffsetX =
+    variant === "text"
+      ? Math.min(7, rect.width * 0.08)
+      : Math.min(12, rect.width * 0.12);
+  const maxOffsetY =
+    variant === "text"
+      ? Math.min(3, rect.height * 0.08)
+      : Math.min(8, rect.height * 0.16);
+
+  return {
+    x: normalizedX * maxOffsetX,
+    y: normalizedY * maxOffsetY,
+  };
+}
+
+function getDefaultInteractiveOffset(
+  rect: DOMRect,
+  variant: DemoCursorVariant,
+  element: HTMLElement,
+) {
+  if (variant === "text") {
+    return { x: 0, y: 0 };
+  }
+
+  const isButtonLike = Boolean(
+    element.matches("button,[data-slot='button']") ||
+      element.closest("button,[data-slot='button']"),
+  );
+
+  if (isButtonLike) {
+    return {
+      x: Math.min(4, rect.width * 0.04),
+      y: Math.min(20, rect.height * 0.42),
+    };
+  }
+
+  return { x: 0, y: 0 };
+}
+
+type DemoCursorOptions = {
+  enabled?: boolean;
+  clickPulse?: boolean;
+  theme?: "black" | "white";
+};
 
 type DemoPlayerProps = {
   timeline: DemoTimeline;
@@ -18,7 +135,14 @@ type DemoPlayerProps = {
   defaultScale?: number;
   padded?: boolean;
   showControls?: boolean;
+  cursor?: boolean | DemoCursorOptions;
   onStatusChange?: (status: DemoStatus) => void;
+  onPlaybackChange?: (playback: {
+    status: DemoStatus;
+    progress: number;
+    elapsedMs: number;
+    durationMs: number;
+  }) => void;
   renderControls?: (controls: {
     status: DemoStatus;
     progress: number;
@@ -42,15 +166,19 @@ export default function DemoPlayer({
   defaultScale = 0.9,
   padded = true,
   showControls = true,
+  cursor = false,
   onStatusChange,
+  onPlaybackChange,
   renderControls,
   children,
 }: DemoPlayerProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scaleHostRef = useRef<HTMLDivElement | null>(null);
   const hideControlsTimerRef = useRef<number | null>(null);
+  const cursorAnimationFrameRef = useRef<number | null>(null);
   const userPointerDownRef = useRef(false);
   const hasPlayedIntroRef = useRef(false);
+  const cursorClickTimerRef = useRef<number | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const [hasPointerActivity, setHasPointerActivity] = useState(false);
   const [isPlaybackReady, setIsPlaybackReady] = useState(
@@ -59,13 +187,44 @@ export default function DemoPlayer({
   const [showIntroAnimation, setShowIntroAnimation] = useState(
     introAnimationMs > 0,
   );
+  const [cursorState, setCursorState] = useState<{
+    x: number;
+    y: number;
+    targetX: number;
+    targetY: number;
+    visible: boolean;
+    clicking: boolean;
+    variant: DemoCursorVariant;
+  }>({
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    visible: false,
+    clicking: false,
+    variant: "arrow",
+  });
   const resolvedTimeline = useTimeline(timeline);
   const resolvedIsActive = isActive && isPlaybackReady;
+  const { resolvedTheme } = useTheme();
+  const cursorConfig =
+    typeof cursor === "boolean"
+      ? { enabled: cursor, clickPulse: true, theme: undefined as "black" | "white" | undefined }
+      : {
+          enabled: cursor.enabled ?? true,
+          clickPulse: cursor.clickPulse ?? true,
+          theme: cursor.theme,
+        };
+  const resolvedCursorTheme =
+    cursorConfig.theme ??
+    (resolvedTheme === "dark" ? "white" : "black");
+  const cursorAssetBase = `/cursors/apple-${resolvedCursorTheme}`;
   const {
     status,
     progress,
     elapsedMs,
     durationMs,
+    currentStepIndex,
     play,
     pause,
     restart,
@@ -83,6 +242,15 @@ export default function DemoPlayer({
   useEffect(() => {
     onStatusChange?.(status);
   }, [onStatusChange, status]);
+
+  useEffect(() => {
+    onPlaybackChange?.({
+      status,
+      progress,
+      elapsedMs,
+      durationMs,
+    });
+  }, [durationMs, elapsedMs, onPlaybackChange, progress, status]);
 
   useEffect(() => {
     if (hasPlayedIntroRef.current || introAnimationMs <= 0) {
@@ -157,8 +325,137 @@ export default function DemoPlayer({
       if (hideControlsTimerRef.current) {
         window.clearTimeout(hideControlsTimerRef.current);
       }
+      if (cursorClickTimerRef.current) {
+        window.clearTimeout(cursorClickTimerRef.current);
+      }
+      if (cursorAnimationFrameRef.current) {
+        window.cancelAnimationFrame(cursorAnimationFrameRef.current);
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!cursorConfig.enabled || !cursorState.visible) return;
+
+    const animate = () => {
+      setCursorState((prev) => {
+        const nextX = prev.x + (prev.targetX - prev.x) * 0.075;
+        const nextY = prev.y + (prev.targetY - prev.y) * 0.075;
+
+        return {
+          ...prev,
+          x: Math.abs(prev.targetX - nextX) < 0.08 ? prev.targetX : nextX,
+          y: Math.abs(prev.targetY - nextY) < 0.08 ? prev.targetY : nextY,
+        };
+      });
+
+      cursorAnimationFrameRef.current = window.requestAnimationFrame(animate);
+    };
+
+    cursorAnimationFrameRef.current = window.requestAnimationFrame(animate);
+
+    return () => {
+      if (cursorAnimationFrameRef.current) {
+        window.cancelAnimationFrame(cursorAnimationFrameRef.current);
+        cursorAnimationFrameRef.current = null;
+      }
+    };
+  }, [cursorConfig.enabled, cursorState.visible]);
+
+  useEffect(() => {
+    if (!cursorConfig.enabled) {
+      setCursorState((prev) => ({ ...prev, visible: false, clicking: false }));
+      return;
+    }
+
+    const root = rootRef.current;
+    const step = resolvedTimeline[currentStepIndex] as DemoStep | undefined;
+    const target = step?.target;
+
+    if (!root || !target) return;
+
+    const targetElement = root.querySelector<HTMLElement>(
+      `[data-demo="${target}"],[data-demo-id="${target}"]`,
+    );
+
+    if (!targetElement) return;
+
+    const rootRect = root.getBoundingClientRect();
+    const targetRect = targetElement.getBoundingClientRect();
+    const appliedScale = Math.max(scale ?? 1, 0.0001);
+    const requestedVariant = targetElement.dataset.demoCursor as
+      | DemoCursorVariant
+      | undefined;
+    const interactiveSelector =
+      "button,a,[role='button'],[data-slot='button'],[data-demo-interactive='true']";
+    const isInteractive =
+      targetElement.matches(interactiveSelector) ||
+      !!targetElement.closest(interactiveSelector);
+    const isTextTarget = Boolean(
+      targetElement.matches(
+        "input,textarea,[contenteditable='true'],[data-slot='input-group-control']",
+      ) ||
+        targetElement.closest(
+          "input,textarea,[contenteditable='true'],[data-slot='input-group-control']",
+        ),
+    );
+    const resolvedVariant: DemoCursorVariant =
+      step?.cursor ??
+      requestedVariant ??
+      (isTextTarget ? "text" : isInteractive ? "pointer" : "arrow");
+    const defaultOffset = getDefaultInteractiveOffset(
+      targetRect,
+      resolvedVariant,
+      targetElement,
+    );
+    const humanizedOffset = getStableHumanizedOffset(
+      target,
+      resolvedVariant,
+      currentStepIndex,
+      targetRect,
+    );
+    const anchorPoint = getTargetAnchorPoint(
+      targetRect,
+      targetElement.dataset.demoAnchor,
+      Number(targetElement.dataset.demoOffsetX ?? 0) +
+        defaultOffset.x +
+        humanizedOffset.x,
+      Number(targetElement.dataset.demoOffsetY ?? 0) +
+        defaultOffset.y +
+        humanizedOffset.y,
+    );
+    const nextX = (anchorPoint.x - rootRect.left) / appliedScale;
+    const nextY = (anchorPoint.y - rootRect.top) / appliedScale;
+    setCursorState((prev) => ({
+      ...prev,
+      targetX: nextX,
+      targetY: nextY,
+      x: prev.visible ? prev.x : nextX,
+      y: prev.visible ? prev.y : nextY,
+      visible: true,
+      variant: resolvedVariant,
+      clicking:
+        step?.type === "click" && cursorConfig.clickPulse ? prev.clicking : false,
+    }));
+
+    if (step?.type === "click" && cursorConfig.clickPulse) {
+      if (cursorClickTimerRef.current) {
+        window.clearTimeout(cursorClickTimerRef.current);
+      }
+
+      setCursorState((prev) => ({ ...prev, clicking: true }));
+      cursorClickTimerRef.current = window.setTimeout(() => {
+      setCursorState((prev) => ({ ...prev, clicking: false }));
+        cursorClickTimerRef.current = null;
+      }, 320);
+    }
+  }, [
+    cursorConfig.clickPulse,
+    cursorConfig.enabled,
+    currentStepIndex,
+    resolvedTimeline,
+    scale,
+  ]);
 
   const markPointerActivity = () => {
     if (status === "paused" || status === "completed") {
@@ -187,6 +484,95 @@ export default function DemoPlayer({
     }
 
     setHasPointerActivity(false);
+  };
+
+  const renderSimulatedCursor = () => {
+    switch (cursorState.variant) {
+      case "text":
+        return (
+          <Image
+            src={`${cursorAssetBase}/xterm.svg`}
+            alt=""
+            width={22}
+            height={22}
+            unoptimized
+            className="h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          />
+        );
+      case "pointer":
+        return (
+          <Image
+            src={`${cursorAssetBase}/hand2.svg`}
+            alt=""
+            width={24}
+            height={24}
+            unoptimized
+            className={cn(
+              "h-6 w-6 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300",
+              cursorState.clicking ? "scale-[0.78]" : "scale-100",
+            )}
+          />
+        );
+      case "grab":
+        return (
+          <Image
+            src={`${cursorAssetBase}/hand1.svg`}
+            alt=""
+            width={24}
+            height={24}
+            unoptimized
+            className="h-6 w-6 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          />
+        );
+      case "move":
+        return (
+          <Image
+            src={`${cursorAssetBase}/move.svg`}
+            alt=""
+            width={22}
+            height={22}
+            unoptimized
+            className="h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          />
+        );
+      case "crosshair":
+        return (
+          <Image
+            src={`${cursorAssetBase}/crosshair.svg`}
+            alt=""
+            width={22}
+            height={22}
+            unoptimized
+            className="h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          />
+        );
+      case "wait":
+        return (
+          <Image
+            src={`${cursorAssetBase}/wait-01.svg`}
+            alt=""
+            width={22}
+            height={22}
+            unoptimized
+            className="h-5.5 w-5.5 select-none animate-spin drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)]"
+          />
+        );
+      case "arrow":
+      default:
+        return (
+          <Image
+            src={`${cursorAssetBase}/left_ptr.svg`}
+            alt=""
+            width={22}
+            height={22}
+            unoptimized
+            className={cn(
+              "h-5.5 w-5.5 select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300",
+              cursorState.clicking ? "scale-[0.78]" : "scale-100",
+            )}
+          />
+        );
+    }
   };
 
   return (
@@ -236,6 +622,10 @@ export default function DemoPlayer({
                     return;
                   }
                   userPointerDownRef.current = false;
+
+                  if (!event.isTrusted) {
+                    return;
+                  }
 
                   const target = event.target as HTMLElement | null;
                   if (target?.closest("[data-demo-controls]")) {
@@ -339,6 +729,29 @@ export default function DemoPlayer({
                   </div>
                 ) : null}
                 <div className="pointer-events-none h-full">
+                  {cursorConfig.enabled && cursorState.visible ? (
+                    <div
+                      className="pointer-events-none absolute inset-0 z-40"
+                      aria-hidden="true"
+                    >
+                      <div
+                        className="absolute transition-[opacity,transform] duration-200 ease-out"
+                        style={{
+                          left: `${cursorState.x}px`,
+                          top: `${cursorState.y}px`,
+                          opacity: cursorState.visible ? 1 : 0,
+                          transform:
+                            cursorState.variant === "pointer"
+                              ? "translate(-8px, 10px)"
+                              : cursorState.variant === "text"
+                                ? "translate(-1px, -12px)"
+                                : "translate(-3px, -3px)",
+                        }}
+                      >
+                        {renderSimulatedCursor()}
+                      </div>
+                    </div>
+                  ) : null}
                   <div key={runnerVersion} className="h-full">
                     {children}
                   </div>

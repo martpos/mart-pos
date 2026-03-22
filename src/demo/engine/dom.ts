@@ -17,7 +17,9 @@ function getTextareaValueSetter() {
 }
 
 export function getDemoTarget(root: HTMLElement, target: string) {
-  return root.querySelector<HTMLElement>(`[data-demo-id="${target}"]`);
+  return root.querySelector<HTMLElement>(
+    `[data-demo="${target}"],[data-demo-id="${target}"]`,
+  );
 }
 
 export function setElementValue(element: HTMLElement, value: string) {
