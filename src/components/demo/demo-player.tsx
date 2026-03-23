@@ -166,7 +166,7 @@ export default function DemoPlayer({
   className,
   baseWidth = 1275,
   baseHeight = 750,
-  defaultScale = 0.9,
+  defaultScale = 1,
   padded = true,
   showControls = true,
   cursor = false,
@@ -383,10 +383,11 @@ export default function DemoPlayer({
     }
 
     const root = rootRef.current;
+    const host = scaleHostRef.current;
     const step = resolvedTimeline[currentStepIndex] as DemoStep | undefined;
     const target = step?.target;
 
-    if (!root || !target) return;
+    if (!root || !host || !target) return;
 
     const targetElement = root.querySelector<HTMLElement>(
       `[data-demo="${target}"],[data-demo-id="${target}"]`,
@@ -407,9 +408,8 @@ export default function DemoPlayer({
       hoveredTargetRef.current = null;
     }
 
-    const rootRect = root.getBoundingClientRect();
+    const hostRect = host.getBoundingClientRect();
     const targetRect = targetElement.getBoundingClientRect();
-    const appliedScale = Math.max(scale ?? 1, 0.0001);
     const requestedVariant = targetElement.dataset.demoCursor as
       | DemoCursorVariant
       | undefined;
@@ -451,8 +451,8 @@ export default function DemoPlayer({
         defaultOffset.y +
         humanizedOffset.y,
     );
-    const nextX = (anchorPoint.x - rootRect.left) / appliedScale;
-    const nextY = (anchorPoint.y - rootRect.top) / appliedScale;
+    const nextX = anchorPoint.x - hostRect.left;
+    const nextY = anchorPoint.y - hostRect.top;
     const shouldAnimateCursorPress =
       cursorConfig.clickPulse &&
       (step?.type === "click" ||
@@ -797,44 +797,44 @@ export default function DemoPlayer({
                     </Button>
                   </div>
                 ) : null}
-                <div className="pointer-events-none h-full">
-                  {cursorConfig.enabled && cursorState.visible ? (
-                    <div
-                      className="pointer-events-none absolute inset-0 z-40"
-                      aria-hidden="true"
-                    >
-                      <div
-                        ref={cursorElementRef}
-                        className="absolute transition-[opacity,transform] duration-200 ease-out"
-                        style={{
-                          opacity: cursorState.visible ? 1 : 0,
-                          transform: "translate3d(var(--cursor-x, 0px), var(--cursor-y, 0px), 0)",
-                          willChange: "transform, opacity",
-                        }}
-                      >
-                        <div
-                          style={{
-                            transform:
-                              cursorState.variant === "pointer"
-                                ? "translate(-11px, -7px)"
-                                : cursorState.variant === "text"
-                                  ? "translate(-1px, -12px)"
-                                  : "translate(-3px, -3px)",
-                          }}
-                        >
-                          {renderSimulatedCursor()}
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-                  <div key={runnerVersion} className="h-full">
-                    {children}
-                  </div>
+                <div key={runnerVersion} className="h-full">
+                  {children}
                 </div>
               </div>
             </div>
           </div>
         </div>
+        {cursorConfig.enabled && cursorState.visible ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-40"
+            aria-hidden="true"
+          >
+            <div
+              ref={cursorElementRef}
+              className="absolute transition-[opacity,transform] duration-200 ease-out"
+              style={{
+                opacity: cursorState.visible ? 1 : 0,
+                transform:
+                  "translate3d(var(--cursor-x, 0px), var(--cursor-y, 0px), 0)",
+                willChange: "transform, opacity",
+              }}
+            >
+              <div
+                style={{
+                  transform:
+                    cursorState.variant === "pointer"
+                      ? `translate(-11px, -7px) scale(${Math.max(scale ?? 1, 0.01)})`
+                      : cursorState.variant === "text"
+                        ? `translate(-1px, -12px) scale(${Math.max(scale ?? 1, 0.01)})`
+                        : `translate(-3px, -3px) scale(${Math.max(scale ?? 1, 0.01)})`,
+                  transformOrigin: "top left",
+                }}
+              >
+                {renderSimulatedCursor()}
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
