@@ -1860,7 +1860,11 @@ function HeroInteractiveDemo() {
         key={activeTab}
         timeline={timeline}
         isActive={isDemoActive}
-        cursor
+        cursor={{
+          enabled: true,
+          hideNativeCursor: true,
+          clickPulse: true,
+        }}
         activationDelayMs={0}
         padded
         showControls={false}

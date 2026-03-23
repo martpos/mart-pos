@@ -105,7 +105,7 @@ function getDefaultInteractiveOffset(
 
   const isButtonLike = Boolean(
     element.matches("button,[data-slot='button']") ||
-      element.closest("button,[data-slot='button']"),
+    element.closest("button,[data-slot='button']"),
   );
 
   if (isButtonLike) {
@@ -122,6 +122,7 @@ type DemoCursorOptions = {
   enabled?: boolean;
   clickPulse?: boolean;
   theme?: "black" | "white";
+  hideNativeCursor?: boolean;
 };
 
 type DemoPlayerProps = {
@@ -166,7 +167,7 @@ export default function DemoPlayer({
   className,
   baseWidth = 1275,
   baseHeight = 750,
-  defaultScale = 1,
+  defaultScale = 0.9,
   padded = true,
   showControls = true,
   cursor = false,
@@ -193,6 +194,7 @@ export default function DemoPlayer({
   const cursorClickTimerRef = useRef<number | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const [hasPointerActivity, setHasPointerActivity] = useState(false);
+  const [isPointerInsideDemo, setIsPointerInsideDemo] = useState(false);
   const [isPlaybackReady, setIsPlaybackReady] = useState(
     activationDelayMs === 0,
   );
@@ -213,15 +215,20 @@ export default function DemoPlayer({
   const { resolvedTheme } = useTheme();
   const cursorConfig =
     typeof cursor === "boolean"
-      ? { enabled: cursor, clickPulse: true, theme: undefined as "black" | "white" | undefined }
+      ? {
+          enabled: cursor,
+          clickPulse: true,
+          theme: undefined as "black" | "white" | undefined,
+          hideNativeCursor: false,
+        }
       : {
           enabled: cursor.enabled ?? true,
           clickPulse: cursor.clickPulse ?? true,
           theme: cursor.theme,
+          hideNativeCursor: cursor.hideNativeCursor ?? false,
         };
   const resolvedCursorTheme =
-    cursorConfig.theme ??
-    (resolvedTheme === "dark" ? "white" : "black");
+    cursorConfig.theme ?? (resolvedTheme === "dark" ? "white" : "black");
   const cursorAssetBase = `/cursors/apple-${resolvedCursorTheme}`;
   const {
     status,
@@ -310,7 +317,10 @@ export default function DemoPlayer({
 
     const updateScale = () => {
       const availableWidth = host.clientWidth;
-      setScale(Math.min(1, availableWidth / baseWidth) * defaultScale);
+      const responsiveDefaultScale = window.innerWidth < 768 ? 1 : defaultScale;
+      setScale(
+        Math.min(1, availableWidth / baseWidth) * responsiveDefaultScale,
+      );
     };
 
     updateScale();
@@ -353,8 +363,10 @@ export default function DemoPlayer({
       const nextX = current.x + (current.targetX - current.x) * 0.075;
       const nextY = current.y + (current.targetY - current.y) * 0.075;
 
-      current.x = Math.abs(current.targetX - nextX) < 0.08 ? current.targetX : nextX;
-      current.y = Math.abs(current.targetY - nextY) < 0.08 ? current.targetY : nextY;
+      current.x =
+        Math.abs(current.targetX - nextX) < 0.08 ? current.targetX : nextX;
+      current.y =
+        Math.abs(current.targetY - nextY) < 0.08 ? current.targetY : nextY;
 
       cursorElement.style.setProperty("--cursor-x", `${current.x}px`);
       cursorElement.style.setProperty("--cursor-y", `${current.y}px`);
@@ -395,7 +407,10 @@ export default function DemoPlayer({
 
     if (!targetElement) return;
 
-    if (hoveredTargetRef.current && hoveredTargetRef.current !== targetElement) {
+    if (
+      hoveredTargetRef.current &&
+      hoveredTargetRef.current !== targetElement
+    ) {
       delete hoveredTargetRef.current.dataset.demoHovered;
       hoveredTargetRef.current = null;
     }
@@ -422,9 +437,9 @@ export default function DemoPlayer({
       targetElement.matches(
         "input,textarea,[contenteditable='true'],[data-slot='input-group-control']",
       ) ||
-        targetElement.closest(
-          "input,textarea,[contenteditable='true'],[data-slot='input-group-control']",
-        ),
+      targetElement.closest(
+        "input,textarea,[contenteditable='true'],[data-slot='input-group-control']",
+      ),
     );
     const resolvedVariant: DemoCursorVariant =
       step?.cursor ??
@@ -575,7 +590,7 @@ export default function DemoPlayer({
             className={cn(
               "h-6 w-6 select-none transition-transform duration-300",
               cursorState.clicking
-                ? "translate-y-[1px] scale-[0.84]"
+                ? "translate-y-px scale-[0.84]"
                 : "translate-y-0 scale-100",
             )}
           />
@@ -678,11 +693,22 @@ export default function DemoPlayer({
             <div className="h-full overflow-hidden rounded-[22px] border border-border/80 bg-background">
               <div
                 ref={rootRef}
-                className="group isolate relative h-full min-h-0 select-none"
+                className={cn(
+                  "group isolate relative h-full min-h-0 select-none",
+                  cursorConfig.hideNativeCursor &&
+                    isPointerInsideDemo &&
+                    "cursor-none",
+                )}
                 tabIndex={0}
-                onMouseEnter={markPointerActivity}
+                onMouseEnter={() => {
+                  setIsPointerInsideDemo(true);
+                  markPointerActivity();
+                }}
                 onMouseMove={markPointerActivity}
-                onMouseLeave={clearPointerActivity}
+                onMouseLeave={() => {
+                  setIsPointerInsideDemo(false);
+                  clearPointerActivity();
+                }}
                 onPointerDown={() => {
                   userPointerDownRef.current = true;
                 }}
@@ -790,17 +816,12 @@ export default function DemoPlayer({
                     >
                       <IconPlayerPlayFilled className="ml-0.5 size-5!" />
                       <span className="sr-only">
-                        {status === "completed"
-                          ? "Restart demo"
-                          : "Play demo"}
+                        {status === "completed" ? "Restart demo" : "Play demo"}
                       </span>
                     </Button>
                   </div>
                 ) : null}
-                <div
-                  key={runnerVersion}
-                  className="pointer-events-none h-full"
-                >
+                <div key={runnerVersion} className="pointer-events-none h-full">
                   {children}
                 </div>
               </div>
