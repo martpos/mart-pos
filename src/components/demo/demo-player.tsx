@@ -547,27 +547,21 @@ export default function DemoPlayer({
   };
 
   const renderSimulatedCursor = () => {
-    const cursorVisualScale = Math.max(scale ?? 1, 0.01);
-
     switch (cursorState.variant) {
       case "text":
         return (
           <Image
             src={`${cursorAssetBase}/xterm.svg`}
             alt=""
-            width={44}
-            height={44}
+            width={22}
+            height={22}
             unoptimized
             className={cn(
-              "select-none transition-transform duration-300",
+              "h-5.5 w-5.5 select-none transition-transform duration-300",
               cursorState.clicking
                 ? "translate-y-[0.5px] scale-[0.92]"
                 : "translate-y-0 scale-100",
             )}
-            style={{
-              width: `${22 * cursorVisualScale}px`,
-              height: `${22 * cursorVisualScale}px`,
-            }}
           />
         );
       case "pointer":
@@ -575,19 +569,15 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/hand2.svg`}
             alt=""
-            width={48}
-            height={48}
+            width={24}
+            height={24}
             unoptimized
             className={cn(
-              "select-none transition-transform duration-300",
+              "h-6 w-6 select-none transition-transform duration-300",
               cursorState.clicking
                 ? "translate-y-[1px] scale-[0.84]"
                 : "translate-y-0 scale-100",
             )}
-            style={{
-              width: `${24 * cursorVisualScale}px`,
-              height: `${24 * cursorVisualScale}px`,
-            }}
           />
         );
       case "grab":
@@ -595,14 +585,10 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/hand1.svg`}
             alt=""
-            width={48}
-            height={48}
+            width={24}
+            height={24}
             unoptimized
-            className="select-none"
-            style={{
-              width: `${24 * cursorVisualScale}px`,
-              height: `${24 * cursorVisualScale}px`,
-            }}
+            className="h-6 w-6 select-none"
           />
         );
       case "move":
@@ -610,14 +596,10 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/move.svg`}
             alt=""
-            width={44}
-            height={44}
+            width={22}
+            height={22}
             unoptimized
-            className="select-none"
-            style={{
-              width: `${22 * cursorVisualScale}px`,
-              height: `${22 * cursorVisualScale}px`,
-            }}
+            className="h-5.5 w-5.5 select-none"
           />
         );
       case "crosshair":
@@ -625,14 +607,10 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/crosshair.svg`}
             alt=""
-            width={44}
-            height={44}
+            width={22}
+            height={22}
             unoptimized
-            className="select-none"
-            style={{
-              width: `${22 * cursorVisualScale}px`,
-              height: `${22 * cursorVisualScale}px`,
-            }}
+            className="h-5.5 w-5.5 select-none"
           />
         );
       case "wait":
@@ -640,14 +618,10 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/wait-01.svg`}
             alt=""
-            width={44}
-            height={44}
+            width={22}
+            height={22}
             unoptimized
-            className="select-none animate-spin"
-            style={{
-              width: `${22 * cursorVisualScale}px`,
-              height: `${22 * cursorVisualScale}px`,
-            }}
+            className="h-5.5 w-5.5 select-none animate-spin"
           />
         );
       case "arrow":
@@ -656,19 +630,15 @@ export default function DemoPlayer({
           <Image
             src={`${cursorAssetBase}/left_ptr.svg`}
             alt=""
-            width={44}
-            height={44}
+            width={22}
+            height={22}
             unoptimized
             className={cn(
-              "select-none transition-transform duration-300",
+              "h-5.5 w-5.5 select-none transition-transform duration-300",
               cursorState.clicking
                 ? "translate-y-[0.75px] scale-[0.88]"
                 : "translate-y-0 scale-100",
             )}
-            style={{
-              width: `${22 * cursorVisualScale}px`,
-              height: `${22 * cursorVisualScale}px`,
-            }}
           />
         );
     }
@@ -856,10 +826,11 @@ export default function DemoPlayer({
                 style={{
                   transform:
                     cursorState.variant === "pointer"
-                      ? "translate(-11px, -7px)"
-                    : cursorState.variant === "text"
-                        ? "translate(-1px, -5px)"
-                        : "translate(-3px, -3px)",
+                      ? `translate(-11px, -7px) scale(${Math.max(scale ?? 1, 0.01)})`
+                      : cursorState.variant === "text"
+                        ? `translate(-1px, -5px) scale(${Math.max(scale ?? 1, 0.01)})`
+                        : `translate(-3px, -3px) scale(${Math.max(scale ?? 1, 0.01)})`,
+                  transformOrigin: "top left",
                 }}
               >
                 {renderSimulatedCursor()}
