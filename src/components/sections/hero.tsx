@@ -54,7 +54,7 @@ import { motion } from "framer-motion";
 import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 type DemoTab = "sell" | "products" | "employees" | "sales";
@@ -1665,10 +1665,15 @@ function HeroInteractiveDemo() {
   const [demoStatus, setDemoStatus] = useState<
     "idle" | "playing" | "paused" | "completed"
   >("idle");
-  const [demoProgress, setDemoProgress] = useState(0);
   const [pendingAutoTab, setPendingAutoTab] = useState<DemoTab | null>(null);
   const [showTabsIntro, setShowTabsIntro] = useState(true);
   const demoInViewRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRefs = useRef<Record<DemoTab, HTMLSpanElement | null>>({
+    sell: null,
+    products: null,
+    employees: null,
+    sales: null,
+  });
   const isDemoInView = useElementInView(demoInViewRef, { amount: 0.25 });
   const isDemoActive = isDemoInView;
   const flowMeta = useMemo(
@@ -1732,6 +1737,15 @@ function HeroInteractiveDemo() {
     [timeline],
   );
 
+  const setTabProgressWidth = React.useCallback(
+    (tab: DemoTab, progress: number) => {
+      const bar = progressBarRefs.current[tab];
+      if (!bar) return;
+      bar.style.width = `${Math.max(0, Math.min(1, progress)) * 100}%`;
+    },
+    [],
+  );
+
   useEffect(() => {
     const tabsIntroTimer = window.setTimeout(() => {
       setShowTabsIntro(false);
@@ -1751,6 +1765,13 @@ function HeroInteractiveDemo() {
     return () => window.clearTimeout(nextTabTimer);
   }, [demoStatus, pendingAutoTab]);
 
+  useEffect(() => {
+    setTabProgressWidth("sell", 0);
+    setTabProgressWidth("products", 0);
+    setTabProgressWidth("employees", 0);
+    setTabProgressWidth("sales", 0);
+  }, [activeTab, setTabProgressWidth]);
+
   const handleDemoNavigate = (tab: DemoTab) => {
     if (demoStatus === "playing") {
       setPendingAutoTab(tab);
@@ -1762,11 +1783,6 @@ function HeroInteractiveDemo() {
   };
 
   const renderTabProgress = (tab: DemoTab) => {
-    const width =
-      activeTab === tab
-        ? `${Math.max(0, Math.min(1, demoProgress)) * 100}%`
-        : "0%";
-
     return (
       <span
         className={cn(
@@ -1775,8 +1791,11 @@ function HeroInteractiveDemo() {
         )}
       >
         <span
+          ref={(node) => {
+            progressBarRefs.current[tab] = node;
+          }}
           className="block h-full bg-primary transition-[width] duration-100 ease-linear"
-          style={{ width }}
+          style={{ width: "0%" }}
         />
       </span>
     );
@@ -1847,7 +1866,7 @@ function HeroInteractiveDemo() {
         showControls={false}
         onStatusChange={setDemoStatus}
         onPlaybackChange={({ progress }) => {
-          setDemoProgress(progress);
+          setTabProgressWidth(activeTab, progress);
         }}
         renderControls={({
           status,

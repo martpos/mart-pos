@@ -177,9 +177,16 @@ export default function DemoPlayer({
 }: DemoPlayerProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const scaleHostRef = useRef<HTMLDivElement | null>(null);
+  const cursorElementRef = useRef<HTMLDivElement | null>(null);
   const hoveredTargetRef = useRef<HTMLElement | null>(null);
   const hideControlsTimerRef = useRef<number | null>(null);
   const cursorAnimationFrameRef = useRef<number | null>(null);
+  const cursorPositionRef = useRef({
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+  });
   const userPointerDownRef = useRef(false);
   const hasPlayedIntroRef = useRef(false);
   const cursorClickStartTimerRef = useRef<number | null>(null);
@@ -193,18 +200,10 @@ export default function DemoPlayer({
     introAnimationMs > 0,
   );
   const [cursorState, setCursorState] = useState<{
-    x: number;
-    y: number;
-    targetX: number;
-    targetY: number;
     visible: boolean;
     clicking: boolean;
     variant: DemoCursorVariant;
   }>({
-    x: 0,
-    y: 0,
-    targetX: 0,
-    targetY: 0,
     visible: false,
     clicking: false,
     variant: "arrow",
@@ -346,17 +345,19 @@ export default function DemoPlayer({
   useEffect(() => {
     if (!cursorConfig.enabled || !cursorState.visible) return;
 
-    const animate = () => {
-      setCursorState((prev) => {
-        const nextX = prev.x + (prev.targetX - prev.x) * 0.075;
-        const nextY = prev.y + (prev.targetY - prev.y) * 0.075;
+    const cursorElement = cursorElementRef.current;
+    if (!cursorElement) return;
 
-        return {
-          ...prev,
-          x: Math.abs(prev.targetX - nextX) < 0.08 ? prev.targetX : nextX,
-          y: Math.abs(prev.targetY - nextY) < 0.08 ? prev.targetY : nextY,
-        };
-      });
+    const animate = () => {
+      const current = cursorPositionRef.current;
+      const nextX = current.x + (current.targetX - current.x) * 0.075;
+      const nextY = current.y + (current.targetY - current.y) * 0.075;
+
+      current.x = Math.abs(current.targetX - nextX) < 0.08 ? current.targetX : nextX;
+      current.y = Math.abs(current.targetY - nextY) < 0.08 ? current.targetY : nextY;
+
+      cursorElement.style.setProperty("--cursor-x", `${current.x}px`);
+      cursorElement.style.setProperty("--cursor-y", `${current.y}px`);
 
       cursorAnimationFrameRef.current = window.requestAnimationFrame(animate);
     };
@@ -457,13 +458,21 @@ export default function DemoPlayer({
       (step?.type === "click" ||
         ((step?.type === "focus" || step?.type === "type") &&
           resolvedVariant === "text"));
+    const cursorPosition = cursorPositionRef.current;
+    const isFirstCursorPlacement = !cursorState.visible;
+
+    cursorPosition.targetX = nextX;
+    cursorPosition.targetY = nextY;
+
+    if (isFirstCursorPlacement) {
+      cursorPosition.x = nextX;
+      cursorPosition.y = nextY;
+      cursorElementRef.current?.style.setProperty("--cursor-x", `${nextX}px`);
+      cursorElementRef.current?.style.setProperty("--cursor-y", `${nextY}px`);
+    }
 
     setCursorState((prev) => ({
       ...prev,
-      targetX: nextX,
-      targetY: nextY,
-      x: prev.visible ? prev.x : nextX,
-      y: prev.visible ? prev.y : nextY,
       visible: true,
       variant: resolvedVariant,
       clicking: shouldAnimateCursorPress ? prev.clicking : false,
@@ -493,6 +502,7 @@ export default function DemoPlayer({
   }, [
     cursorConfig.clickPulse,
     cursorConfig.enabled,
+    cursorState.visible,
     currentStepIndex,
     resolvedTimeline,
     scale,
@@ -794,20 +804,26 @@ export default function DemoPlayer({
                       aria-hidden="true"
                     >
                       <div
+                        ref={cursorElementRef}
                         className="absolute transition-[opacity,transform] duration-200 ease-out"
                         style={{
-                          left: `${cursorState.x}px`,
-                          top: `${cursorState.y}px`,
                           opacity: cursorState.visible ? 1 : 0,
-                          transform:
-                            cursorState.variant === "pointer"
-                              ? "translate(-11px, -7px)"
-                              : cursorState.variant === "text"
-                                ? "translate(-1px, -12px)"
-                                : "translate(-3px, -3px)",
+                          transform: "translate3d(var(--cursor-x, 0px), var(--cursor-y, 0px), 0)",
+                          willChange: "transform, opacity",
                         }}
                       >
-                        {renderSimulatedCursor()}
+                        <div
+                          style={{
+                            transform:
+                              cursorState.variant === "pointer"
+                                ? "translate(-11px, -7px)"
+                                : cursorState.variant === "text"
+                                  ? "translate(-1px, -12px)"
+                                  : "translate(-3px, -3px)",
+                          }}
+                        >
+                          {renderSimulatedCursor()}
+                        </div>
                       </div>
                     </div>
                   ) : null}
