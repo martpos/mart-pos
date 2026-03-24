@@ -161,185 +161,209 @@ export default function POSHeader({
 
   const secondaryButtons = buttons?.filter((b) => !b.isPrimary) || [];
   const primaryButton = buttons?.find((b) => b.isPrimary);
-  const showSidebarTriggerClass = isStaticMode ? "hidden" : "md:hidden shrink-0";
-  const desktopSeparatorClass = isStaticMode ? "mx-1 h-6" : "mx-1 h-6 hidden md:block";
-  const secondaryButtonClass = isStaticMode
-    ? "flex size-11 w-fit px-3 justify-between border"
-    : "hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border";
-  const primaryButtonClass = isStaticMode
-    ? "size-11 w-fit px-3 justify-between"
-    : "size-11 md:w-fit md:px-3 justify-center md:justify-between";
-  const buttonContentClass = isStaticMode
-    ? "flex items-center justify-start gap-2"
-    : "flex items-center justify-center md:justify-start gap-2";
-  const buttonLabelClass = isStaticMode ? "inline" : "hidden md:inline";
-  const overflowActionsTriggerClass = isStaticMode ? "hidden" : "md:hidden border";
 
   return (
     <header className="bg-background sticky top-0 z-20 flex h-14 w-full items-center gap-2 border-b p-4">
-      <div className="flex min-w-0 w-full flex-1 items-center gap-3">
-        <div className={showSidebarTriggerClass}>
-          <SidebarTrigger className="size-9 border" variant="outline" />
-        </div>
-        <Breadcrumb className="min-w-0 flex-1">
-          <BreadcrumbList className="min-w-0">
-            {breadcrumbLinks.map((link, index) => (
-              <React.Fragment key={link.title + index}>
-                {index !== 0 && (
-                  <BreadcrumbSeparator
-                    className={isStaticMode ? "block" : "hidden md:block"}
-                  />
-                )}
-                <BreadcrumbItem
-                  className={
-                    isStaticMode
-                      ? "block min-w-0 capitalize"
-                      : "hidden min-w-0 capitalize md:block"
-                  }
-                >
-                  {index === breadcrumbLinks.length - 1 ? (
-                    <BreadcrumbPage className="truncate">
-                      {link.title}
-                    </BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink asChild>
-                      <Link href={link.href} className="truncate">
-                        {link.title}
-                      </Link>
-                    </BreadcrumbLink>
+      <div className="flex items-center w-full justify-between">
+        <div className="flex w-full items-center gap-3">
+          <div className={isStaticMode ? "hidden" : "md:hidden shrink-0"}>
+            <SidebarTrigger className="size-9 border" variant="outline" />
+          </div>
+          <Breadcrumb className="min-w-0 flex-1">
+            <BreadcrumbList className="min-w-0">
+              {breadcrumbLinks.map((link, index) => (
+                <React.Fragment key={link.title + index}>
+                  {index !== 0 && (
+                    <BreadcrumbSeparator
+                      className={isStaticMode ? "block" : "hidden md:block"}
+                    />
                   )}
-                </BreadcrumbItem>
-              </React.Fragment>
-            ))}
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
+                  <BreadcrumbItem
+                    className={
+                      isStaticMode
+                        ? "block min-w-0 capitalize"
+                        : "hidden min-w-0 capitalize md:block"
+                    }
+                  >
+                    {index === breadcrumbLinks.length - 1 ? (
+                      <BreadcrumbPage className="truncate">
+                        {link.title}
+                      </BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink asChild>
+                        <Link href={link.href} className="truncate">
+                          {link.title}
+                        </Link>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </React.Fragment>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
 
-      <div className="ml-auto flex w-full shrink-0 items-center justify-end gap-3">
-        {secondaryButtons.map((btn, idx) => (
-          <React.Fragment key={idx + btn.title}>
-            {btn.separatorBefore && (
-              <Separator
-                orientation="vertical"
-                className={desktopSeparatorClass}
-              />
-            )}
-
-            <Button
-              variant="secondary"
-              className={secondaryButtonClass}
-              onClick={btn.onClick}
-              data-demo={btn.dataDemo}
-              size="icon-lg"
-              asChild
-            >
-              {btn.href ? (
-                <Link
-                  href={`/${lang}${btn.href}`}
-                  className={buttonContentClass}
-                  aria-label={btn.title}
-                  title={btn.title}
-                >
-                  {renderIcon(btn.icon)}
-                  <span className={buttonLabelClass}>{btn.title}</span>
-                </Link>
-              ) : (
-                <div
-                  className={buttonContentClass}
-                  aria-label={btn.title}
-                  title={btn.title}
-                >
-                  {renderIcon(btn.icon)}
-                  <span className={buttonLabelClass}>{btn.title}</span>
-                </div>
+        <div className="flex w-fit shrink-0 items-center gap-3">
+          {secondaryButtons.map((btn, idx) => (
+            <React.Fragment key={idx + btn.title}>
+              {btn.separatorBefore && (
+                <Separator
+                  orientation="vertical"
+                  className={isStaticMode ? "mx-1 h-6" : "mx-1 h-6 hidden md:block"}
+                />
               )}
-            </Button>
-          </React.Fragment>
-        ))}
 
-        {secondaryButtons.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
               <Button
                 variant="secondary"
+                className={
+                  isStaticMode
+                    ? "flex size-11 w-fit px-3 justify-between border"
+                    : "hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border"
+                }
+                onClick={btn.onClick}
+                data-demo={btn.dataDemo}
                 size="icon-lg"
-                className={overflowActionsTriggerClass}
-                aria-label="More actions"
-                title="More actions"
+                asChild
               >
-                <Icons.IconDots className="size-5" />
+                {btn.href ? (
+                  <Link
+                    href={`/${lang}${btn.href}`}
+                    className={
+                      isStaticMode
+                        ? "flex items-center justify-start gap-2"
+                        : "flex items-center justify-center md:justify-start gap-2"
+                    }
+                    aria-label={btn.title}
+                    title={btn.title}
+                  >
+                    {renderIcon(btn.icon)}
+                    <span className={isStaticMode ? "inline" : "hidden md:inline"}>
+                      {btn.title}
+                    </span>
+                  </Link>
+                ) : (
+                  <div
+                    className={
+                      isStaticMode
+                        ? "flex items-center justify-start gap-2"
+                        : "flex items-center justify-center md:justify-start gap-2"
+                    }
+                    aria-label={btn.title}
+                    title={btn.title}
+                  >
+                    {renderIcon(btn.icon)}
+                    <span className={isStaticMode ? "inline" : "hidden md:inline"}>
+                      {btn.title}
+                    </span>
+                  </div>
+                )}
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-48">
-              {secondaryButtons.map((btn, idx) => {
-                const itemIcon = renderIcon(btn.icon);
+            </React.Fragment>
+          ))}
 
-                if (btn.href) {
+          {secondaryButtons.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={isStaticMode ? "hidden" : "md:hidden border"}
+                  aria-label="More actions"
+                  title="More actions"
+                >
+                  <Icons.IconDots className="size-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-48">
+                {secondaryButtons.map((btn, idx) => {
+                  const itemIcon = renderIcon(btn.icon);
+
+                  if (btn.href) {
+                    return (
+                      <DropdownMenuItem key={idx + btn.title} asChild>
+                        <Link
+                          href={`/${lang}${btn.href}`}
+                          className="cursor-pointer"
+                        >
+                          {itemIcon}
+                          <span>{btn.title}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    );
+                  }
+
                   return (
-                    <DropdownMenuItem key={idx + btn.title} asChild>
-                      <Link href={`/${lang}${btn.href}`} className="cursor-pointer">
-                        {itemIcon}
-                        <span>{btn.title}</span>
-                      </Link>
+                    <DropdownMenuItem
+                      key={idx + btn.title}
+                      onClick={btn.onClick}
+                      className="cursor-pointer"
+                    >
+                      {itemIcon}
+                      <span>{btn.title}</span>
                     </DropdownMenuItem>
                   );
-                }
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
-                return (
-                  <DropdownMenuItem
-                    key={idx + btn.title}
-                    onClick={btn.onClick}
-                    className="cursor-pointer"
-                  >
-                    {itemIcon}
-                    <span>{btn.title}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-
-        {primaryButton && (
-          <React.Fragment>
-            {primaryButton.separatorBefore && (
-              <Separator
-                orientation="vertical"
-                className={isStaticMode ? "h-6!" : "h-6! hidden md:block"}
-              />
-            )}
-
-            <Button
-              variant="default"
-              className={primaryButtonClass}
-              onClick={primaryButton.onClick}
-              data-demo={primaryButton.dataDemo}
-              size="icon-lg"
-              asChild
-            >
-              {primaryButton.href ? (
-                <Link
-                  href={`/${lang}${primaryButton.href}`}
-                  className={buttonContentClass}
-                  aria-label={primaryButton.title}
-                  title={primaryButton.title}
-                >
-                  {renderIcon(primaryButton.icon)}
-                  <span className={buttonLabelClass}>{primaryButton.title}</span>
-                </Link>
-              ) : (
-                <div
-                  className={buttonContentClass}
-                  aria-label={primaryButton.title}
-                  title={primaryButton.title}
-                >
-                  {renderIcon(primaryButton.icon)}
-                  <span className={buttonLabelClass}>{primaryButton.title}</span>
-                </div>
+          {primaryButton && (
+            <React.Fragment>
+              {primaryButton.separatorBefore && (
+                <Separator
+                  orientation="vertical"
+                  className={isStaticMode ? "h-6!" : "h-6! hidden md:block"}
+                />
               )}
-            </Button>
-          </React.Fragment>
-        )}
+
+              <Button
+                variant="default"
+                className={
+                  isStaticMode
+                    ? "w-fit px-3 justify-between"
+                    : "md:w-fit md:px-3 justify-center md:justify-between"
+                }
+                onClick={primaryButton.onClick}
+                data-demo={primaryButton.dataDemo}
+                size="icon-lg"
+                asChild
+              >
+                {primaryButton.href ? (
+                  <Link
+                    href={`/${lang}${primaryButton.href}`}
+                    className={
+                      isStaticMode
+                        ? "flex items-center justify-start gap-2"
+                        : "flex items-center justify-center md:justify-start gap-2"
+                    }
+                    aria-label={primaryButton.title}
+                    title={primaryButton.title}
+                  >
+                    {renderIcon(primaryButton.icon)}
+                    <span className={isStaticMode ? "inline" : "hidden md:inline"}>
+                      {primaryButton.title}
+                    </span>
+                  </Link>
+                ) : (
+                  <div
+                    className={
+                      isStaticMode
+                        ? "flex items-center justify-start gap-2"
+                        : "flex items-center justify-center md:justify-start gap-2"
+                    }
+                    aria-label={primaryButton.title}
+                    title={primaryButton.title}
+                  >
+                    {renderIcon(primaryButton.icon)}
+                    <span className={isStaticMode ? "inline" : "hidden md:inline"}>
+                      {primaryButton.title}
+                    </span>
+                  </div>
+                )}
+              </Button>
+            </React.Fragment>
+          )}
+        </div>
       </div>
     </header>
   );
