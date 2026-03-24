@@ -32,6 +32,7 @@ interface UseSalesHistoryProps {
   limit: number;
   employee_id?: string | null;
   sale_id?: string | null;
+  enabled?: boolean;
 }
 
 export function useSalesHistory({
@@ -42,6 +43,7 @@ export function useSalesHistory({
   limit,
   employee_id,
   sale_id,
+  enabled = true,
 }: UseSalesHistoryProps) {
   const { currentEmployee } = usePOSSession();
   const offset = (page - 1) * limit;
@@ -78,7 +80,7 @@ export function useSalesHistory({
       if (result.error) throw new Error(result.error.message);
       return result.data || [];
     },
-    enabled: !!storeId,
+    enabled: enabled && !!storeId,
     staleTime: 1000 * 30,
     placeholderData: (previousData) => previousData,
   });

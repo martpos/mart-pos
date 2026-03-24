@@ -7,7 +7,7 @@ import {
   usePOSSession,
   type POSSessionEmployee,
 } from "@/hooks/pos/use-pos-session";
-import type { StoreData } from "@/hooks/pos/use-stores";
+import { useStore, type StoreData } from "@/hooks/pos/use-stores";
 import { AnimatePresence, motion } from "framer-motion";
 import { IconSelector, IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
@@ -30,6 +30,11 @@ export function SidebarContextHeader({
   const { currentEmployee } = usePOSSession();
   const [isHovering, setIsHovering] = useState(false);
   const canSwitchEmployee = !!onClick;
+  const {
+    activeStore: storeActive,
+    _hasHydrated,
+    setActiveStoreLocal,
+  } = useStore();
 
   if (!config) return null;
   if (config.type === "switch" && !activeStore) {
@@ -65,8 +70,16 @@ export function SidebarContextHeader({
         onClick={onClick}
         onHoverStart={() => setIsHovering(true)}
         onHoverEnd={() => setIsHovering(false)}
-        whileHover={canSwitchEmployee ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.4)" } : undefined}
-        whileTap={canSwitchEmployee ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.55)" } : undefined}
+        whileHover={
+          canSwitchEmployee
+            ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.4)" }
+            : undefined
+        }
+        whileTap={
+          canSwitchEmployee
+            ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.55)" }
+            : undefined
+        }
         transition={{ duration: 0.16, ease: "easeOut" }}
         className={cn(
           "w-full px-2 h-14 flex justify-center items-center gap-3 rounded-md",
@@ -92,15 +105,28 @@ export function SidebarContextHeader({
                 transition={{ duration: 0.12, ease: "easeOut" }}
                 className="size-full"
               >
-                <Image
-                  src={activeStore.logo_url}
-                  alt={t("context.storeLogoAlt")}
-                  width={12}
-                  height={12}
-                  className="size-full rounded-md object-cover"
-                  quality={100}
-                  priority
-                />
+                <div
+                  className={cn(
+                    "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0 overflow-hidden",
+                    !storeActive?.logo_url &&
+                      (bgGradient[
+                        storeActive?.name?.[0].toLowerCase() || "q"
+                      ] ??
+                        bgGradient.default),
+                  )}
+                >
+                  {storeActive?.logo_url ? (
+                    <Image
+                      src={storeActive.logo_url}
+                      alt="Logo"
+                      width={32}
+                      height={32}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <IconSmartHome className="size-3! fill-white text-white" />
+                  )}
+                </div>
               </motion.span>
             ) : (
               <motion.span
@@ -123,7 +149,11 @@ export function SidebarContextHeader({
           </motion.div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={canSwitchEmployee && isHovering ? "switch-employee" : "store-role"}
+              key={
+                canSwitchEmployee && isHovering
+                  ? "switch-employee"
+                  : "store-role"
+              }
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

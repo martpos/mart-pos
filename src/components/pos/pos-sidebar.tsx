@@ -13,6 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -318,6 +319,7 @@ export function POSSidebar({
   ...props
 }: Props) {
   const { t } = useTranslation("app-sidebar");
+  const { isMobile, setOpenMobile } = useSidebar();
   const {
     clearEmployee,
     currentEmployee: sessionEmployee,
@@ -413,6 +415,11 @@ export function POSSidebar({
     findParentByPath(pathname),
   );
 
+  const closeMobileSidebar = React.useCallback(() => {
+    if (!isMobile) return;
+    setOpenMobile(false);
+  }, [isMobile, setOpenMobile]);
+
   React.useLayoutEffect(() => {
     const parent = findParentByPath(pathname);
     if (!parent) return;
@@ -476,7 +483,10 @@ export function POSSidebar({
                                 !isTopActive && "text-muted-foreground",
                               )}
                             >
-                              <Link href={`/${lang}${itemUrl}`}>
+                              <Link
+                                href={`/${lang}${itemUrl}`}
+                                onClick={closeMobileSidebar}
+                              >
                                 <item.icon
                                   className={cn(
                                     !isTopActive && "text-muted-foreground",
@@ -501,6 +511,7 @@ export function POSSidebar({
                             )}
                             onClick={() => {
                               setDetailItem(item);
+                              closeMobileSidebar();
                               const firstDetailUrl =
                                 item.groups?.[0]?.items?.[0]?.url;
                               if (firstDetailUrl) {
@@ -565,7 +576,10 @@ export function POSSidebar({
                                   !isSubActive && "text-muted-foreground",
                                 )}
                               >
-                                <Link href={`/${lang}${sub.url}`}>
+                                <Link
+                                  href={`/${lang}${sub.url}`}
+                                  onClick={closeMobileSidebar}
+                                >
                                   <sub.icon
                                     className={cn(
                                       "size-4",
@@ -631,7 +645,14 @@ export function POSSidebar({
             }}
             activeStore={activeStore}
             currentEmployee={currentEmployee}
-            onClick={requiresPinLock ? clearEmployee : undefined}
+            onClick={
+              requiresPinLock
+                ? () => {
+                    closeMobileSidebar();
+                    clearEmployee();
+                  }
+                : undefined
+            }
           />
         </div>
       </SidebarFooter>

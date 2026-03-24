@@ -20,14 +20,17 @@ import {
   IconCash,
   IconCreditCard,
   IconPrinter,
-  IconFileInvoice,
   IconFileTypePdf,
   IconMail,
   IconArrowsLeftRight,
   IconArrowBackUp,
+  IconEye,
+  IconExternalLink,
+  IconFileDescription,
   IconSearch,
   IconUserPlus,
   IconUserX,
+  IconX,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import {
@@ -38,6 +41,12 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  downloadElectronicInvoiceFromFactusAction,
+  getElectronicInvoiceFactusDetailAction,
+  getElectronicInvoicesAction,
+  type ElectronicInvoiceRow,
+} from "@/actions/fiscal";
 import { sendInvoiceByEmailAction } from "@/actions/fiscal/send-invoice-email";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@/hooks/pos/use-pos-sales";
@@ -54,8 +63,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { usePOSSalesHistory } from "@/hooks/pos/use-pos-sales-history";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSalesHistory } from "@/hooks/pos/use-sales-history";
 import {
   Sheet,
   SheetContent,
@@ -69,7 +77,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { updateSaleStatusSecureAction } from "@/actions/sales";
+import {
+  getSaleByIdOrNumberAction,
+  updateSaleStatusSecureAction,
+} from "@/actions/sales";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -98,10 +109,237 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { buildDianInvoicePdfFromFactus } from "@/lib/fiscal/dian-invoice-pdf";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
+
+function buildDianDocumentUrl(cufe: string, environment?: string | null) {
+  const baseUrl =
+    environment === "production"
+      ? "https://catalogo-vpfe.dian.gov.co/Document/FindDocument"
+      : "https://catalogo-vpfe-hab.dian.gov.co/Document/FindDocument";
+  const params = new URLSearchParams({ DocumentKey: cufe });
+  return `${baseUrl}?${params.toString()}`;
+}
+
+function downloadBase64File(
+  base64Content: string,
+  fileName: string,
+  mimeType: string,
+) {
+  const binary = atob(base64Content);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const blob = new Blob([bytes], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+interface HistorySaleDetailItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unit_price: number;
+  discount_amount: number;
+  tax_amount: number;
+  line_total?: number | null;
+}
+
+interface HistorySaleDetailPayload {
+  found: boolean;
+  has_electronic_invoice: boolean;
+  sale: {
+    id: string;
+    sale_number: number;
+    cash_register_id: string | null;
+    customer_name: string | null;
+    employee_name: string;
+    cash_register_name: string | null;
+    status: string;
+    payment_method: string | null;
+    payment_amount: number | null;
+    money_received: number | null;
+    change_amount: number | null;
+    subtotal: number;
+    discount_total: number;
+    tax_total: number;
+    grand_total: number;
+    currency_code: string | null;
+    is_refund: boolean;
+    is_offline: boolean;
+    notes: string | null;
+    sale_date: string | null;
+    created_at: string;
+  };
+  items: HistorySaleDetailItem[];
+  fiscal?: {
+    status?: string | null;
+    reference_code?: string | null;
+    invoice_number?: string | null;
+    cufe?: string | null;
+  };
+}
+
+interface HistorySaleListItem {
+  key: string;
+  source: "local" | "remote";
+  saleId: string;
+  saleNumber: number | null;
+  invoiceId: number | null;
+  saleDate: string;
+  createdAt: string;
+  total: number;
+  subtotal: number;
+  tax: number;
+  discount: number;
+  moneyReceived: number | null;
+  changeAmount: number | null;
+  method: "cash" | "card" | "transfer";
+  receiptType: "ticket" | "pdf";
+  isOffline: boolean;
+  status: string;
+  cashRegisterId: string | null;
+  cashRegisterName: string | null;
+  customerName: string | null;
+  customerEmail: string | null;
+  currencyCode: string | null;
+  hasElectronicInvoice: boolean;
+  electronicInvoiceStatus: string | null;
+  cufe: string | null;
+  employeeId: string | null;
+  employeeName: string | null;
+  items: Array<{
+    id?: string;
+    name: string;
+    qty: number;
+    unit_price: number;
+    total?: number;
+  }>;
+  error?: string | null;
+}
+
+function createHistoryDetailPlaceholder(
+  sale: HistorySaleListItem,
+): HistorySaleDetailPayload {
+  return {
+    found: true,
+    has_electronic_invoice: sale.hasElectronicInvoice,
+    sale: {
+      id: sale.saleId,
+      sale_number: sale.saleNumber ?? sale.invoiceId ?? 0,
+      cash_register_id: sale.cashRegisterId,
+      customer_name: sale.customerName,
+      employee_name: sale.employeeName ?? "-",
+      cash_register_name: sale.cashRegisterName,
+      status: sale.status,
+      payment_method: sale.method,
+      payment_amount: sale.total,
+      money_received: sale.moneyReceived,
+      change_amount: sale.changeAmount,
+      subtotal: sale.subtotal,
+      discount_total: sale.discount,
+      tax_total: sale.tax,
+      grand_total: sale.total,
+      currency_code: sale.currencyCode,
+      is_refund: sale.status === "returned",
+      is_offline: sale.isOffline,
+      notes: null,
+      sale_date: sale.saleDate,
+      created_at: sale.createdAt,
+    },
+    items: sale.items.map((item, index) => ({
+      id: item.id || `${sale.saleId}-${index}`,
+      name: item.name,
+      quantity: item.qty,
+      unit_price: item.unit_price,
+      discount_amount: 0,
+      tax_amount: 0,
+      line_total: item.total ?? item.unit_price * item.qty,
+    })),
+    fiscal: {
+      status: sale.electronicInvoiceStatus,
+      invoice_number:
+        sale.invoiceId != null ? String(sale.invoiceId) : null,
+      cufe: sale.cufe,
+    },
+  };
+}
+
+function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
+  if (!detailsSale) return null;
+
+  const nestedSale = detailsSale.sale;
+  const base = nestedSale && typeof nestedSale === "object" ? nestedSale : null;
+
+  return {
+    key: detailsSale.key ?? `detail:${detailsSale.saleId ?? base?.id ?? "sale"}`,
+    source: detailsSale.source ?? "remote",
+    saleId: detailsSale.saleId ?? base?.id ?? "",
+    saleNumber:
+      detailsSale.saleNumber ??
+      detailsSale.invoiceId ??
+      base?.sale_number ??
+      null,
+    invoiceId:
+      detailsSale.invoiceId ??
+      (detailsSale.fiscal?.invoice_number != null
+        ? Number(detailsSale.fiscal.invoice_number) || null
+        : null),
+    saleDate: detailsSale.saleDate ?? base?.sale_date ?? base?.created_at ?? "",
+    createdAt: detailsSale.createdAt ?? base?.created_at ?? "",
+    total: Number(detailsSale.total ?? base?.grand_total ?? 0),
+    subtotal: Number(detailsSale.subtotal ?? base?.subtotal ?? 0),
+    tax: Number(detailsSale.tax ?? base?.tax_total ?? 0),
+    discount: Number(detailsSale.discount ?? base?.discount_total ?? 0),
+    moneyReceived: detailsSale.moneyReceived ?? base?.money_received ?? null,
+    changeAmount: detailsSale.changeAmount ?? base?.change_amount ?? null,
+    method:
+      detailsSale.method ??
+      (base?.payment_method === "transfer"
+        ? "transfer"
+        : base?.payment_method === "card"
+          ? "card"
+          : "cash"),
+    receiptType: detailsSale.receiptType ?? "pdf",
+    isOffline: Boolean(detailsSale.isOffline ?? base?.is_offline ?? false),
+    status: detailsSale.status ?? base?.status ?? "completed",
+    cashRegisterId: detailsSale.cashRegisterId ?? base?.cash_register_id ?? null,
+    cashRegisterName:
+      detailsSale.cashRegisterName ?? base?.cash_register_name ?? null,
+    customerName: detailsSale.customerName ?? base?.customer_name ?? null,
+    customerEmail: detailsSale.customerEmail ?? null,
+    currencyCode: detailsSale.currencyCode ?? base?.currency_code ?? null,
+    hasElectronicInvoice: Boolean(
+      detailsSale.hasElectronicInvoice ?? detailsSale.has_electronic_invoice ?? false,
+    ),
+    electronicInvoiceStatus:
+      detailsSale.electronicInvoiceStatus ?? detailsSale.fiscal?.status ?? null,
+    cufe: detailsSale.cufe ?? detailsSale.fiscal?.cufe ?? null,
+    employeeId: detailsSale.employeeId ?? null,
+    employeeName: detailsSale.employeeName ?? base?.employee_name ?? null,
+    items: Array.isArray(detailsSale.items)
+      ? detailsSale.items.map((item: any, index: number) => ({
+          id: item.id ?? `${detailsSale.saleId ?? base?.id ?? "sale"}-${index}`,
+          name: item.name,
+          qty: Number(item.qty ?? item.quantity ?? 0),
+          unit_price: Number(item.unit_price ?? 0),
+          total:
+            item.total ??
+            item.line_total ??
+            Number(item.unit_price ?? 0) * Number(item.qty ?? item.quantity ?? 0),
+        }))
+      : [],
+    error: detailsSale.error ?? null,
+  };
+}
 
 export function SidebarRight({
   highlightId,
@@ -154,7 +392,7 @@ export function SidebarRight({
     resetUndo,
   } = useCartStore();
   const { activeStore } = useStore();
-  const { addSale, syncSale, syncPending } = usePOSSales();
+  const { addSale, getSales, syncSale, syncPending } = usePOSSales();
   const { getSession } = useCashRegisterStore();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editQty, setEditQty] = useState("1");
@@ -222,20 +460,12 @@ export function SidebarRight({
   const previousTotalItemsRef = useRef(0);
   const [openDetails, setOpenDetails] = useState(false);
   const [detailsSale, setDetailsSale] = useState<any | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
   const [statusAction, setStatusAction] = useState<
     "canceled" | "returned" | null
   >(null);
   const [pinValue, setPinValue] = useState("");
-  const {
-    sales: mergedSales,
-    isLoading: loadingRemote,
-    refetch: refetchSales,
-  } = usePOSSalesHistory({
-    cashRegisterId: selectedRegister?.id ?? null,
-    cashSessionId: sessionId ?? null,
-    invoiceFilter,
-    enabled: openHistory,
-  });
+  const [historyActionKey, setHistoryActionKey] = useState<string | null>(null);
   const { data: customers = [], isLoading: customersLoading } = useCustomers({
     storeId: activeStore?.id,
     actorEmployeeId: currentEmployee?.id,
@@ -278,9 +508,130 @@ export function SidebarRight({
       ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
         sessionId)
       : (sessionId ?? null);
+  const historyQuery = useSalesHistory({
+    storeId: activeStore?.id || "",
+    status: "all",
+    search: invoiceFilter.trim() || undefined,
+    page: 1,
+    limit: 50,
+    enabled: openHistory && !!activeStore?.id,
+  });
   const { status: cashStatus, refresh: refreshCashSession } = usePOSCashSession(
     activeStore?.id,
     selectedRegister?.id,
+  );
+  const mergedSales = useMemo<HistorySaleListItem[]>(() => {
+    const remoteSales = (historyQuery.data ?? [])
+      .filter((sale) => {
+        if (!selectedRegister?.id) return false;
+        if (sale.cash_register_id !== selectedRegister.id) return false;
+        if (resolvedSessionId && sale.cash_session_id !== resolvedSessionId) {
+          return false;
+        }
+        return true;
+      })
+      .map<HistorySaleListItem>((sale) => ({
+        key: `remote:${sale.sale_id}`,
+        source: "remote",
+        saleId: sale.sale_id,
+        saleNumber: sale.sale_number ?? null,
+        invoiceId: sale.sale_number ?? null,
+        saleDate: sale.sale_date || sale.created_at,
+        createdAt: sale.created_at,
+        total: sale.total,
+        subtotal: sale.subtotal,
+        tax: sale.tax,
+        discount: sale.discount,
+        moneyReceived: sale.money_received ?? null,
+        changeAmount: sale.change_amount ?? null,
+        method:
+          sale.payment_method === "transfer"
+            ? "transfer"
+            : sale.payment_method === "card"
+              ? "card"
+              : "cash",
+        receiptType: "pdf",
+        isOffline: sale.is_offline,
+        status: sale.status,
+        cashRegisterId: sale.cash_register_id,
+        cashRegisterName: sale.cash_register_name,
+        customerName: sale.customer_name,
+        customerEmail: sale.customer_email ?? null,
+        currencyCode: sale.currency_code,
+        hasElectronicInvoice: sale.has_electronic_invoice,
+        electronicInvoiceStatus: sale.electronic_invoice_status ?? null,
+        cufe: sale.cufe ?? null,
+        employeeId: null,
+        employeeName: sale.employee_name ?? null,
+        items: [],
+        error: null,
+      }));
+
+    const optimisticLocalSales = selectedRegister
+      ? getSales(selectedRegister.id, resolvedSessionId)
+          .filter((sale) => sale.status !== "synced")
+          .map<HistorySaleListItem>((sale) => ({
+            key: `local:${sale.id}`,
+            source: "local",
+            saleId: sale.id,
+            saleNumber: sale.invoiceId ?? null,
+            invoiceId: sale.invoiceId ?? null,
+            saleDate: sale.saleDate || sale.createdAt,
+            createdAt: sale.createdAt,
+            total: sale.total,
+            subtotal: sale.subtotal,
+            tax: sale.tax,
+            discount: 0,
+            moneyReceived: sale.moneyReceived ?? null,
+            changeAmount: sale.changeAmount ?? null,
+            method: sale.method,
+            receiptType: sale.receiptType,
+            isOffline: sale.isOffline ?? false,
+            status: sale.status,
+            cashRegisterId: sale.cashRegisterId,
+            cashRegisterName: selectedRegister.name ?? null,
+            customerName: sale.customerName ?? null,
+            customerEmail: null,
+            currencyCode: null,
+            hasElectronicInvoice: Boolean(sale.issueElectronicInvoice),
+            electronicInvoiceStatus:
+              sale.fiscalStatus === "validated"
+                ? "validated"
+                : sale.fiscalStatus ?? null,
+            cufe: null,
+            employeeId: sale.employeeId ?? null,
+            employeeName: sale.employeeName ?? null,
+            items: sale.items.map((item, index) => ({
+              id: `${sale.id}-${index}`,
+              name: item.name,
+              qty: item.qty,
+              unit_price: item.unit_price,
+              total: item.unit_price * item.qty,
+            })),
+            error: sale.error ?? sale.fiscalError ?? null,
+          }))
+      : [];
+
+    const remoteKeys = new Set(
+      remoteSales.map((sale) => sale.saleNumber ?? sale.invoiceId ?? sale.saleId),
+    );
+
+    const combined = [
+      ...optimisticLocalSales.filter(
+        (sale) =>
+          !remoteKeys.has(sale.saleNumber ?? sale.invoiceId ?? sale.saleId),
+      ),
+      ...remoteSales,
+    ];
+
+    return combined.sort(
+      (a, b) => new Date(b.saleDate).getTime() - new Date(a.saleDate).getTime(),
+    );
+  }, [getSales, historyQuery.data, resolvedSessionId, selectedRegister]);
+  const loadingRemote = historyQuery.isLoading;
+  const normalizedDetailsSale = useMemo(
+    () => normalizeDetailsSale(detailsSale),
+    [detailsSale],
   );
   const fiscalProfileQuery = useQuery({
     queryKey: ["store-fiscal-profile-sell", activeStore?.id],
@@ -305,6 +656,7 @@ export function SidebarRight({
   const customerPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
   ).customers;
+  const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
   const canViewCustomers = customerPermissions.view;
   const canCreateCustomer = customerPermissions.create;
   const canViewFullCustomerPII = customerPermissions.viewFullPII;
@@ -665,17 +1017,252 @@ export function SidebarRight({
   };
 
   const fetchRemoteSales = async () => {
-    await refetchSales();
+    await historyQuery.refetch();
   };
 
-  const openSaleDetails = (sale: any) => {
-    setDetailsSale(sale);
+  const openSaleDetails = async (sale: HistorySaleListItem) => {
+    if (!activeStore?.id || !currentEmployee?.id) {
+      toast.error(t("sidebar.messages.missingContext"));
+      return;
+    }
+
+    setDetailsSale(createHistoryDetailPlaceholder(sale));
     setOpenDetails(true);
     setOpenHistory(false);
+    setLoadingDetails(true);
+
+    try {
+      const result = await getSaleByIdOrNumberAction({
+        store_id: activeStore.id,
+        actor_employee_id: currentEmployee.id,
+        sale_id: sale.source === "remote" ? sale.saleId : null,
+        sale_number: sale.saleNumber ?? sale.invoiceId ?? null,
+      });
+
+      if (result.error) {
+        toast.error(result.error.message);
+        return;
+      }
+
+      if (!result.data?.found) {
+        toast.error(t("sidebar.messages.saleDetailNotFound"));
+        return;
+      }
+
+      const detail = result.data as HistorySaleDetailPayload;
+      setDetailsSale({
+        ...sale,
+        saleId: detail.sale.id,
+        saleNumber: detail.sale.sale_number,
+        invoiceId:
+          detail.fiscal?.invoice_number != null
+            ? Number(detail.fiscal.invoice_number) || sale.invoiceId
+            : sale.invoiceId,
+        saleDate: detail.sale.sale_date || detail.sale.created_at,
+        createdAt: detail.sale.created_at,
+        total: detail.sale.grand_total,
+        subtotal: detail.sale.subtotal,
+        tax: detail.sale.tax_total,
+        discount: detail.sale.discount_total,
+        moneyReceived: detail.sale.money_received,
+        changeAmount: detail.sale.change_amount,
+        method:
+          detail.sale.payment_method === "transfer"
+            ? "transfer"
+            : detail.sale.payment_method === "card"
+              ? "card"
+              : "cash",
+        isOffline: detail.sale.is_offline,
+        status: detail.sale.status,
+        cashRegisterId: detail.sale.cash_register_id,
+        cashRegisterName: detail.sale.cash_register_name,
+        customerName: detail.sale.customer_name,
+        hasElectronicInvoice: detail.has_electronic_invoice,
+        electronicInvoiceStatus: detail.fiscal?.status ?? null,
+        cufe: detail.fiscal?.cufe ?? null,
+        employeeName: detail.sale.employee_name,
+        items: detail.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          qty: item.quantity,
+          unit_price: item.unit_price,
+          total:
+            item.line_total ??
+            item.unit_price * item.quantity - item.discount_amount + item.tax_amount,
+        })),
+      });
+    } catch {
+      toast.error(t("sidebar.messages.saleDetailLoadError"));
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
+
+  const getInvoiceBySale = async (saleId: string) => {
+    if (!activeStore?.id) return null;
+
+    const result = await getElectronicInvoicesAction({
+      storeId: activeStore.id,
+      saleId,
+      limit: 1,
+      offset: 0,
+      environment: null,
+      status: null,
+      search: null,
+      dateFrom: null,
+      dateTo: null,
+    });
+
+    if (result.error) {
+      throw new Error(result.error.message);
+    }
+
+    return (result.data?.[0] ?? null) as ElectronicInvoiceRow | null;
+  };
+
+  const runHistoryAction = async (
+    sale: (typeof mergedSales)[number],
+    action: () => Promise<void>,
+  ) => {
+    setHistoryActionKey(`${sale.key}`);
+    try {
+      await action();
+    } finally {
+      setHistoryActionKey(null);
+    }
+  };
+
+  const handleElectronicInvoiceDownload = async (
+    sale: (typeof mergedSales)[number],
+    format: "pdf" | "xml",
+  ) => {
+    await runHistoryAction(sale, async () => {
+      const invoice = await getInvoiceBySale(sale.saleId);
+      if (!invoice?.invoice_number) {
+        toast.error(t("sidebar.messages.invoiceMissingNumber"));
+        return;
+      }
+
+      if (format === "pdf") {
+        const [invoiceDetailResult, fiscalProfileResult] = await Promise.all([
+          getElectronicInvoiceFactusDetailAction({
+            storeId: activeStore?.id || "",
+            environment: invoice.environment,
+            invoiceNumber: invoice.invoice_number,
+          }),
+          getStoreFiscalProfileAction(activeStore?.id || ""),
+        ]);
+
+        await buildDianInvoicePdfFromFactus({
+          factusPayload: invoiceDetailResult.data,
+          fallbackInvoiceNumber: invoice.invoice_number || "",
+          fallbackSaleNumber: invoice.sale_number ?? sale.saleNumber ?? null,
+          fallbackCustomerName:
+            invoice.customer_name || sale.customerName || null,
+          fallbackCustomerDocument: invoice.customer_document || null,
+          fallbackCompanyName: fiscalProfileResult.data?.legal_name || null,
+          fallbackCompanyNit: fiscalProfileResult.data?.nit || null,
+          fallbackCompanyDv: fiscalProfileResult.data?.dv || null,
+          fallbackCompanyPhone: fiscalProfileResult.data?.phone || null,
+          fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
+          fallbackCompanyAddress: fiscalProfileResult.data?.address || null,
+        });
+        toast.success(t("sidebar.messages.invoicePdfDownloaded"));
+        return;
+      }
+
+      const file = await downloadElectronicInvoiceFromFactusAction({
+        storeId: activeStore?.id || "",
+        environment: invoice.environment,
+        invoiceNumber: invoice.invoice_number,
+        format,
+      });
+
+      downloadBase64File(
+        file.base64Content,
+        file.fileName || `factura-${invoice.invoice_number}.xml`,
+        file.mimeType || "application/xml",
+      );
+      toast.success(
+        t("sidebar.messages.invoiceXmlDownloaded"),
+      );
+    });
+  };
+
+  const handleOpenDian = async (sale: (typeof mergedSales)[number]) => {
+    await runHistoryAction(sale, async () => {
+      const invoice = await getInvoiceBySale(sale.saleId);
+      const cufe = invoice?.cufe || sale.cufe;
+      if (!cufe) {
+        toast.error(t("sidebar.messages.invoiceMissingCufe"));
+        return;
+      }
+
+      const dianUrl = buildDianDocumentUrl(cufe, invoice?.environment);
+      window.open(dianUrl, "_blank", "noopener,noreferrer");
+    });
+  };
+
+  const handleSendHistoryEmail = async (sale: (typeof mergedSales)[number]) => {
+    const toEmail = sale.customerEmail;
+    if (!toEmail) return;
+
+    await runHistoryAction(sale, async () => {
+      const invoice = sale.hasElectronicInvoice
+        ? await getInvoiceBySale(sale.saleId)
+        : null;
+      const documentId = String(
+        invoice?.cufe || sale.cufe || sale.saleNumber || sale.invoiceId || "",
+      );
+
+      if (!documentId) {
+        toast.error(t("sidebar.messages.missingInvoiceIdentifier"));
+        return;
+      }
+
+      await sendInvoiceByEmailAction({
+        storeId: activeStore?.id || "",
+        lang,
+        toEmail,
+        documentId,
+        customerName: sale.customerName || null,
+        saleNumber: sale.saleNumber ?? sale.invoiceId ?? null,
+        invoiceNumber: invoice?.invoice_number || null,
+        totalAmount: sale.total,
+        issuedAt: sale.saleDate,
+        paymentMethod: formatSalePaymentMethod(
+          (sale.method ?? "cash") as "cash" | "card" | "transfer",
+        ),
+        itemsQuantity: sale.items?.reduce((acc, item) => acc + item.qty, 0) ?? 0,
+        subtotal: sale.subtotal ?? 0,
+        taxAmount: sale.tax ?? 0,
+        discountAmount: 0,
+        employeeName: sale.employeeName ?? null,
+        cashRegisterName: sale.cashRegisterName ?? null,
+      });
+
+      toast.success(t("sidebar.messages.invoiceSentByEmail"));
+    });
+  };
+
+  const openStatusAction = (
+    sale: (typeof mergedSales)[number],
+    action: "canceled" | "returned",
+  ) => {
+    setDetailsSale(sale);
+    setStatusAction(action);
   };
 
   const handleUpdateStatus = async () => {
-    if (!detailsSale || !activeStore || !selectedRegister || !statusAction) {
+    if (!detailsSale || !activeStore || !statusAction) {
+      return;
+    }
+    if (statusAction === "canceled" && !salesPermissions.cancel) {
+      toast.error(t("sidebar.messages.noCancelPermission"));
+      return;
+    }
+    if (statusAction === "returned" && !salesPermissions.refund) {
+      toast.error(t("sidebar.messages.noRefundPermission"));
       return;
     }
     const requirePin = !!activeStore.requieres_pin_cash_register;
@@ -695,20 +1282,21 @@ export function SidebarRight({
       store_id: activeStore.id,
       sale_id: detailsSale.saleId,
       new_status: statusAction,
-      cash_register_id: selectedRegister.id,
+      cash_register_id:
+        detailsSale.cashRegisterId ?? selectedRegister?.id ?? null,
       pin,
     });
 
     if (error) {
       toast.error(error);
-      await refetchSales();
+      await historyQuery.refetch();
       return;
     }
 
     toast.success(t("sidebar.messages.statusUpdated"));
     setStatusAction(null);
     setPinValue("");
-    await refetchSales();
+    await historyQuery.refetch();
   };
 
   const paymentOptions: Array<{
@@ -1624,6 +2212,7 @@ export function SidebarRight({
             />
             <Button onClick={fetchRemoteSales}>{t("actions.search")}</Button>
           </div>
+
           <div className="max-h-[52vh] overflow-auto space-y-3 pb-4 min-h-[52vh]">
             {loadingRemote ? (
               <div className="space-y-3">
@@ -1726,6 +2315,27 @@ export function SidebarRight({
                     </div>
                   )}
 
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full border px-2 py-0.5",
+                        sale.hasElectronicInvoice
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                          : "border-border bg-muted/40",
+                      )}
+                    >
+                      {sale.hasElectronicInvoice
+                        ? t("sidebar.history.electronicInvoice")
+                        : t("sidebar.history.standardSale")}
+                    </span>
+                    {sale.hasElectronicInvoice && sale.electronicInvoiceStatus && (
+                      <span>
+                        {t("sidebar.history.electronicStatus")}:{" "}
+                        {sale.electronicInvoiceStatus}
+                      </span>
+                    )}
+                  </div>
+
                   {sale.status === "failed" && sale.error && (
                     <div className="text-xs text-red-600">
                       {t("sidebar.history.error")}: {sale.error}
@@ -1754,15 +2364,22 @@ export function SidebarRight({
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => openSaleDetails(sale)}
+                      onClick={() => {
+                        void openSaleDetails(sale);
+                      }}
                     >
                       {t("sidebar.history.viewDetails")}
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() =>
-                        downloadSalePdf({
+                      onClick={() => {
+                        if (sale.hasElectronicInvoice) {
+                          void handleElectronicInvoiceDownload(sale, "pdf");
+                          return;
+                        }
+
+                        void downloadSalePdf({
                           saleId: sale.saleId,
                           invoiceId: sale.invoiceId ?? null,
                           format:
@@ -1770,7 +2387,10 @@ export function SidebarRight({
                           storeName:
                             activeStore?.name || t("sidebar.header.sale"),
                           createdAt: sale.saleDate,
-                          method: sale.method ?? "cash",
+                          method:
+                            sale.method === "transfer"
+                              ? "card"
+                              : (sale.method ?? "cash"),
                           items: (sale.items || []).map((i) => ({
                             name: i.name,
                             qty: i.qty,
@@ -1781,23 +2401,69 @@ export function SidebarRight({
                           tax: sale.tax || 0,
                           total: sale.total,
                           currencySymbol,
-                        })
-                      }
+                        });
+                      }}
                       disabled={
-                        sale.status !== "synced" && sale.status !== "completed"
+                        historyActionKey === sale.key ||
+                        (sale.status !== "synced" && sale.status !== "completed")
                       }
                     >
-                      PDF
+                      {t("sidebar.history.actions.pdf")}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={
-                        sale.status !== "synced" && sale.status !== "completed"
-                      }
-                    >
-                      {t("sidebar.receipt.options.ticket")}
-                    </Button>
+                    {sale.hasElectronicInvoice && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            void handleElectronicInvoiceDownload(sale, "xml")
+                          }
+                          disabled={historyActionKey === sale.key}
+                        >
+                          {t("sidebar.history.actions.xml")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void handleOpenDian(sale)}
+                          disabled={
+                            historyActionKey === sale.key || !sale.cufe
+                          }
+                        >
+                          {t("sidebar.history.actions.dian")}
+                        </Button>
+                      </>
+                    )}
+                    {sale.customerEmail && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void handleSendHistoryEmail(sale)}
+                        disabled={historyActionKey === sale.key}
+                      >
+                        {t("sidebar.history.actions.email")}
+                      </Button>
+                    )}
+                    {salesPermissions.cancel && sale.status === "completed" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openStatusAction(sale, "canceled")}
+                        disabled={historyActionKey === sale.key}
+                      >
+                        {t("actions.cancel")}
+                      </Button>
+                    )}
+                    {salesPermissions.refund && sale.status === "completed" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openStatusAction(sale, "returned")}
+                        disabled={historyActionKey === sale.key}
+                      >
+                        {t("sidebar.actions.return")}
+                      </Button>
+                    )}
                     {(sale.status === "pending" ||
                       sale.status === "failed") && (
                       <Button
@@ -1839,8 +2505,13 @@ export function SidebarRight({
             <SheetTitle>{t("sidebar.details.title")}</SheetTitle>
           </SheetHeader>
 
-          {detailsSale && (
+          {normalizedDetailsSale && (
             <div className="space-y-5 px-4">
+              {loadingDetails && (
+                <div className="text-xs text-muted-foreground">
+                  {t("sidebar.messages.loadingSaleDetail")}
+                </div>
+              )}
               <div className="rounded-xl border border-dashed bg-muted/10 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -1848,33 +2519,31 @@ export function SidebarRight({
                       {t("sidebar.history.invoice")}
                     </div>
                     <div className="text-lg font-semibold">
-                      #{detailsSale.invoiceId ?? "—"}
+                      #{normalizedDetailsSale.invoiceId ?? "—"}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      {detailsSale
-                        ? new Date(detailsSale.saleDate).toLocaleString()
-                        : ""}
+                      {new Date(normalizedDetailsSale.saleDate).toLocaleString()}
                     </div>
                   </div>
                   <Badge
                     className={cn(
                       "text-[10px]",
-                      (detailsSale.status === "synced" ||
-                        detailsSale.status === "completed") &&
+                      (normalizedDetailsSale.status === "synced" ||
+                        normalizedDetailsSale.status === "completed") &&
                         "bg-emerald-500/10 text-emerald-700",
-                      detailsSale.status === "pending" &&
+                      normalizedDetailsSale.status === "pending" &&
                         "bg-amber-500/10 text-amber-700",
-                      detailsSale.status === "syncing" &&
+                      normalizedDetailsSale.status === "syncing" &&
                         "bg-sky-500/10 text-sky-700",
-                      detailsSale.status === "failed" &&
+                      normalizedDetailsSale.status === "failed" &&
                         "bg-red-500/10 text-red-700",
-                      detailsSale.status === "canceled" &&
+                      normalizedDetailsSale.status === "canceled" &&
                         "bg-red-500/10 text-red-700",
-                      detailsSale.status === "returned" &&
+                      normalizedDetailsSale.status === "returned" &&
                         "bg-blue-500/10 text-blue-700",
                     )}
                   >
-                    {formatSaleStatus(detailsSale.status)}
+                    {formatSaleStatus(normalizedDetailsSale.status)}
                   </Badge>
                 </div>
 
@@ -1885,7 +2554,7 @@ export function SidebarRight({
                     </div>
                     <div className="text-lg font-semibold">
                       {currencySymbol}
-                      {detailsSale.total.toLocaleString()}
+                      {normalizedDetailsSale.total.toLocaleString()}
                     </div>
                   </div>
                   <div>
@@ -1894,25 +2563,47 @@ export function SidebarRight({
                     </div>
                     <div className="text-lg font-semibold">
                       {currencySymbol}
-                      {(detailsSale.moneyReceived ?? 0).toLocaleString()}
+                      {(normalizedDetailsSale.moneyReceived ?? 0).toLocaleString()}
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-3 text-xs text-muted-foreground">
-                  {detailsSale.employeeName
-                    ? `${t("sidebar.history.cashier")}: ${detailsSale.employeeName}`
+                  {normalizedDetailsSale.employeeName
+                    ? `${t("sidebar.history.cashier")}: ${normalizedDetailsSale.employeeName}`
                     : `${t("sidebar.history.cashier")}: —`}
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full border px-2 py-0.5",
+                      normalizedDetailsSale.hasElectronicInvoice
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                        : "border-border bg-muted/40",
+                    )}
+                  >
+                    {normalizedDetailsSale.hasElectronicInvoice
+                      ? t("sidebar.history.electronicInvoice")
+                      : t("sidebar.history.standardSale")}
+                  </span>
+                  {normalizedDetailsSale.hasElectronicInvoice &&
+                    normalizedDetailsSale.electronicInvoiceStatus && (
+                      <span>
+                        {t("sidebar.history.electronicStatus")}:{" "}
+                        {normalizedDetailsSale.electronicInvoiceStatus}
+                      </span>
+                    )}
                 </div>
               </div>
 
-              {detailsSale.items && detailsSale.items.length > 0 && (
+              {normalizedDetailsSale.items && normalizedDetailsSale.items.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-sm font-medium">
                     {t("sidebar.details.items")}
                   </div>
                   <div className="space-y-2">
-                    {detailsSale.items.map((i: any, idx: number) => (
+                    {normalizedDetailsSale.items.map((i: any, idx: number) => (
                       <div
                         key={`${i.name}-${idx}`}
                         className="flex items-start justify-between gap-3 text-sm border-b border-dashed pb-2 last:border-b-0 last:pb-0"
@@ -1941,7 +2632,7 @@ export function SidebarRight({
                   </span>
                   <span className="font-medium">
                     {currencySymbol}
-                    {(detailsSale.subtotal ?? 0).toLocaleString()}
+                    {(normalizedDetailsSale.subtotal ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -1950,7 +2641,7 @@ export function SidebarRight({
                   </span>
                   <span className="font-medium">
                     {currencySymbol}
-                    {(detailsSale.tax ?? 0).toLocaleString()}
+                    {(normalizedDetailsSale.tax ?? 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="border-t border-dashed" />
@@ -1958,7 +2649,7 @@ export function SidebarRight({
                   <span>{t("sidebar.summary.total")}</span>
                   <span>
                     {currencySymbol}
-                    {detailsSale.total.toLocaleString()}
+                    {normalizedDetailsSale.total.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -1967,25 +2658,27 @@ export function SidebarRight({
                 <div>
                   {t("sidebar.payment.title")}:{" "}
                   <span className="text-foreground">
-                    {(detailsSale.method ?? "cash") === "card"
+                    {(normalizedDetailsSale.method ?? "cash") === "card"
                       ? t("sidebar.payment.methods.card")
-                      : t("sidebar.payment.methods.cash")}
+                      : (normalizedDetailsSale.method ?? "cash") === "transfer"
+                        ? t("sidebar.payment.methods.transfer")
+                        : t("sidebar.payment.methods.cash")}
                   </span>
                 </div>
                 <div>
                   {t("sidebar.receipt.title")}:{" "}
                   <span className="text-foreground">
-                    {detailsSale.receiptType === "pdf"
+                    {normalizedDetailsSale.receiptType === "pdf"
                       ? t("sidebar.receipt.options.pdf")
                       : t("sidebar.receipt.options.ticket")}
                   </span>
                 </div>
-                {(detailsSale.method ?? "cash") === "cash" && (
+                {(normalizedDetailsSale.method ?? "cash") === "cash" && (
                   <div className="sm:col-span-2">
                     {t("sidebar.summary.change")}:{" "}
                     <span className="text-foreground">
                       {currencySymbol}
-                      {(detailsSale.changeAmount ?? 0).toLocaleString()}
+                      {(normalizedDetailsSale.changeAmount ?? 0).toLocaleString()}
                     </span>
                   </div>
                 )}
@@ -1995,44 +2688,87 @@ export function SidebarRight({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() =>
-                    downloadSalePdf({
-                      saleId: detailsSale.saleId,
-                      invoiceId: detailsSale.invoiceId ?? null,
+                  onClick={() => {
+                    if (normalizedDetailsSale.hasElectronicInvoice) {
+                      void handleElectronicInvoiceDownload(normalizedDetailsSale, "pdf");
+                      return;
+                    }
+
+                    void downloadSalePdf({
+                      saleId: normalizedDetailsSale.saleId,
+                      invoiceId: normalizedDetailsSale.invoiceId ?? null,
                       format:
-                        detailsSale.receiptType === "ticket" ? "ticket" : "a4",
+                        normalizedDetailsSale.receiptType === "ticket" ? "ticket" : "a4",
                       storeName: activeStore?.name || t("sidebar.header.sale"),
-                      createdAt: detailsSale.saleDate,
-                      method: detailsSale.method ?? "cash",
-                      items: (detailsSale.items || []).map((i: any) => ({
+                      createdAt: normalizedDetailsSale.saleDate,
+                      method:
+                        normalizedDetailsSale.method === "transfer"
+                          ? "card"
+                          : (normalizedDetailsSale.method ?? "cash"),
+                      items: (normalizedDetailsSale.items || []).map((i: any) => ({
                         name: i.name,
                         qty: i.qty,
                         price: i.unit_price,
                         total: i.unit_price * i.qty,
                       })),
-                      subtotal: detailsSale.subtotal || 0,
-                      tax: detailsSale.tax || 0,
-                      total: detailsSale.total,
+                      subtotal: normalizedDetailsSale.subtotal || 0,
+                      tax: normalizedDetailsSale.tax || 0,
+                      total: normalizedDetailsSale.total,
                       currencySymbol,
-                    })
-                  }
+                    });
+                  }}
+                  disabled={historyActionKey === normalizedDetailsSale.key}
                 >
-                  PDF
+                  {t("sidebar.history.actions.pdf")}
                 </Button>
-                <Button size="sm" variant="outline">
-                  {t("sidebar.receipt.options.ticket")}
-                </Button>
-                {detailsSale.status !== "synced" &&
-                  detailsSale.status !== "canceled" &&
-                  detailsSale.status !== "returned" && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setStatusAction("canceled")}
-                      >
-                        {t("actions.cancel")}
-                      </Button>
+                {normalizedDetailsSale.hasElectronicInvoice && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        void handleElectronicInvoiceDownload(normalizedDetailsSale, "xml")
+                      }
+                      disabled={historyActionKey === normalizedDetailsSale.key}
+                    >
+                      {t("sidebar.history.actions.xml")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void handleOpenDian(normalizedDetailsSale)}
+                      disabled={
+                        historyActionKey === normalizedDetailsSale.key || !normalizedDetailsSale.cufe
+                      }
+                    >
+                      {t("sidebar.history.actions.dian")}
+                    </Button>
+                  </>
+                )}
+                {normalizedDetailsSale.customerEmail && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void handleSendHistoryEmail(normalizedDetailsSale)}
+                    disabled={historyActionKey === normalizedDetailsSale.key}
+                  >
+                    {t("sidebar.history.actions.email")}
+                  </Button>
+                )}
+                {normalizedDetailsSale.status === "completed" && (
+                  <>
+                    {salesPermissions.cancel && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setStatusAction("canceled")}
+                        >
+                          {t("actions.cancel")}
+                        </Button>
+                      </>
+                    )}
+                    {salesPermissions.refund && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -2040,8 +2776,9 @@ export function SidebarRight({
                       >
                         {t("sidebar.actions.return")}
                       </Button>
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
               </div>
             </div>
           )}

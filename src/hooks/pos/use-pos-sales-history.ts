@@ -10,14 +10,23 @@ export interface SaleHistoryItem {
   key: string;
   source: "local" | "remote";
   saleId: string;
+  saleNumber?: number | null;
   invoiceId: number | null;
   saleDate: string;
   total: number;
   moneyReceived: number | null;
   changeAmount?: number | null;
-  method?: "cash" | "card";
+  method?: "cash" | "card" | "transfer";
   isOffline?: boolean;
   status: string;
+  cashRegisterId?: string | null;
+  cashRegisterName?: string | null;
+  customerName?: string | null;
+  customerEmail?: string | null;
+  currencyCode?: string | null;
+  hasElectronicInvoice?: boolean;
+  electronicInvoiceStatus?: string | null;
+  cufe?: string | null;
   employeeId?: string | null;
   employeeName?: string | null;
   error?: string | null;
@@ -109,6 +118,7 @@ export function usePOSSalesHistory({
         key,
         source: "remote",
         saleId: r.id,
+        saleNumber: r.sale_number ?? null,
         invoiceId: r.invoice_id ?? null,
         saleDate: r.sale_date,
         total: Number(r.grand_total),
@@ -117,6 +127,14 @@ export function usePOSSalesHistory({
         method: r.payment_method ?? "cash",
         isOffline: r.is_offline ?? false,
         status: r.status,
+        cashRegisterId: r.cash_register_id ?? null,
+        cashRegisterName: r.cash_register_name ?? null,
+        customerName: r.customer_name ?? null,
+        customerEmail: r.customer_email ?? null,
+        currencyCode: r.currency_code ?? null,
+        hasElectronicInvoice: Boolean(r.has_electronic_invoice),
+        electronicInvoiceStatus: r.electronic_invoice_status ?? null,
+        cufe: r.cufe ?? null,
         employeeId: r.employee_id ?? null,
         employeeName: r.employee_name ?? null,
         items,
@@ -136,6 +154,7 @@ export function usePOSSalesHistory({
           key,
           source: "local",
           saleId: l.remoteSaleId || l.id,
+          saleNumber: l.invoiceId ?? null,
           invoiceId: l.invoiceId ?? null,
           saleDate: l.saleDate || l.createdAt,
           total: l.total,
@@ -144,6 +163,13 @@ export function usePOSSalesHistory({
           method: l.method,
           isOffline: l.isOffline ?? false,
           status: l.status,
+          cashRegisterId: l.cashRegisterId ?? null,
+          customerName: null,
+          customerEmail: null,
+          currencyCode: null,
+          hasElectronicInvoice: false,
+          electronicInvoiceStatus: null,
+          cufe: null,
           employeeId: l.employeeId ?? null,
           employeeName: l.employeeName ?? null,
           error: l.error,
@@ -170,6 +196,8 @@ export function usePOSSalesHistory({
         employeeId: existing.employeeId || l.employeeId || null,
         employeeName: existing.employeeName || l.employeeName || null,
         method: existing.method || l.method,
+        saleNumber: existing.saleNumber ?? l.invoiceId ?? null,
+        cashRegisterId: existing.cashRegisterId ?? l.cashRegisterId ?? null,
         changeAmount:
           existing.changeAmount != null
             ? existing.changeAmount
