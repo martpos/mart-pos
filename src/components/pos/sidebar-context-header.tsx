@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import {
@@ -121,6 +122,9 @@ export function SidebarContextHeader({
                       alt="Logo"
                       width={32}
                       height={32}
+                      unoptimized={shouldBypassNextImageOptimization(
+                        storeActive.logo_url,
+                      )}
                       className="size-full object-cover"
                     />
                   ) : (

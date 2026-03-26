@@ -37,6 +37,7 @@ import { useTranslation } from "react-i18next";
 
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
 import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
@@ -547,6 +548,9 @@ export default function SellLayoutClient({
                               alt="Logo"
                               width={32}
                               height={32}
+                              unoptimized={shouldBypassNextImageOptimization(
+                                storeActive.logo_url,
+                              )}
                               className="size-full object-cover"
                             />
                           ) : (

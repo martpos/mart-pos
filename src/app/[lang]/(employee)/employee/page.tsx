@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -189,6 +190,9 @@ export default function EmployeePage() {
                   src={activeStore.logo_url}
                   alt={storeDisplayName}
                   fill
+                  unoptimized={shouldBypassNextImageOptimization(
+                    activeStore.logo_url,
+                  )}
                   className="object-cover"
                 />
               ) : null}
