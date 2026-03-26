@@ -73,7 +73,7 @@ const BASE_CASHIER_STORE_PATHS = [
 export const ROLE_ROUTE_ACCESS: Record<string, RoleRouteAccess> = {
   owner: {
     panel: "/store/dashboard",
-    topLevel: ["/sell", "/store", "/general-settings"],
+    topLevel: ["/sell", "/store", "/general-settings", "/settings/printers"],
     storePaths: [
       "/store/dashboard",
       "/store/products",
@@ -96,7 +96,7 @@ export const ROLE_ROUTE_ACCESS: Record<string, RoleRouteAccess> = {
   },
   admin: {
     panel: "/store/dashboard",
-    topLevel: ["/sell", "/store", "/general-settings"],
+    topLevel: ["/sell", "/store", "/general-settings", "/settings/printers"],
     storePaths: [
       ...BASE_CASHIER_STORE_PATHS,
       "/store/dashboard",

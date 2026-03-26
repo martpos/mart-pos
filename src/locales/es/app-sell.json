@@ -191,6 +191,7 @@
       "storeFiscalProfileMissing": "La tienda no tiene un perfil fiscal configurado",
       "customerFiscalProfileMissing": "El cliente seleccionado no tiene perfil fiscal completo",
       "pdfGenerationError": "No se pudo generar el PDF",
+      "bridgeReceiptPrinted": "El recibo fue enviado al bridge de impresión.",
       "invoiceMissingNumber": "La factura electrónica no tiene consecutivo",
       "invoiceMissingCufe": "La factura electrónica no tiene CUFE",
       "missingInvoiceIdentifier": "No se encontró un identificador válido para la factura",

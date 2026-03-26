@@ -112,6 +112,10 @@ import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { buildDianInvoicePdfFromFactus } from "@/lib/fiscal/dian-invoice-pdf";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getDefaultMposCoreClient } from "@/lib/mpos-core/client";
+import { getMposCoreErrorDisplayMessage } from "@/lib/mpos-core/error-copy";
+import { buildBridgeReceiptDocument } from "@/lib/mpos-core/receipt-document";
+import { hasStoredMposCoreBridgeCredentials } from "@/lib/mpos-core/storage";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
 
@@ -355,6 +359,7 @@ export function SidebarRight({
   onSaleComplete?: () => void;
 }) {
   const { t } = useTranslation("app-sell");
+  const { t: tSettings } = useTranslation("settings");
   const formatSalePaymentMethod = (value: "cash" | "card" | "transfer") => {
     if (value === "cash") return t("sidebar.payment.methods.cash");
     if (value === "transfer") return t("sidebar.payment.methods.transfer");
@@ -959,6 +964,30 @@ export function SidebarRight({
         });
       } catch {
         toast.error(t("sidebar.messages.pdfGenerationError"));
+      }
+    }
+
+    if (receiptUiType === "ticket") {
+      try {
+        if (!hasStoredMposCoreBridgeCredentials()) {
+          toast.error(tSettings("agent-card.repair_required"));
+          return;
+        }
+
+        const receiptDocument = buildBridgeReceiptDocument({
+          sale,
+          cartItems,
+          storeName: activeStore.name || t("sidebar.header.sale"),
+          cashierName: currentEmployee?.full_name ?? null,
+          cashRegisterName: selectedRegister.name || null,
+          customerName: selectedCustomer?.full_name ?? null,
+          currencyCode: "COP",
+        });
+
+        await getDefaultMposCoreClient().printBridgeReceipt(receiptDocument);
+        toast.success(t("sidebar.messages.bridgeReceiptPrinted"));
+      } catch (error) {
+        toast.error(getMposCoreErrorDisplayMessage(error, tSettings));
       }
     }
 

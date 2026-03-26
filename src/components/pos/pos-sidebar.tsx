@@ -269,6 +269,11 @@ const navMain: NavMain = [
     icon: IconBrain,
     url: "/ai",
   },
+  {
+    titleKey: "command.routes.printersSettings",
+    icon: IconPrinter,
+    url: "/settings/printers",
+  },
 
   {
     titleKey: "menu.generalSettings",

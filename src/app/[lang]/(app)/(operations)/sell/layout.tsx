@@ -12,7 +12,7 @@ export default async function Layout({
 }) {
   const { lang } = await params;
   const { data: activeStore } = await getActiveStoreSessionAction();
-  const namespaces = ["app-common", "app-sell", "app-store-customers"];
+  const namespaces = ["app-common", "app-sell", "app-store-customers", "settings"];
 
   return (
     <RouteTranslationsProvider lang={lang} namespaces={namespaces}>
