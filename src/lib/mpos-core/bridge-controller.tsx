@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,6 +19,7 @@ import {
   useBridgeHealthQuery,
   useBridgePairingStatusQuery,
   useBridgePrintersQuery,
+  useForgetBridgeMutation,
   usePrintBridgeReceiptMutation,
   usePrintBridgeTestMutation,
   useRefreshBridgePrintersMutation,
@@ -25,6 +27,7 @@ import {
 } from "@/hooks/use-mpos-core-bridge";
 import {
   getMposCoreErrorDisplayMessage,
+  isMissingDefaultPrinterError,
   getMposCoreErrorTranslationKey,
 } from "@/lib/mpos-core/error-copy";
 import {
@@ -39,8 +42,14 @@ import {
   invalidateStoredMposCoreBridgeToken,
   type MposCoreBridgeCredentials,
 } from "@/lib/mpos-core/storage";
+import {
+  applyBridgeRealtimePayload,
+  connectBridgeEvents,
+  createBridgeEventsUrl,
+} from "@/lib/mpos-core/realtime";
 import type { BridgePrinter } from "@/lib/mpos-core/client";
 import type { ReceiptDocumentPayload } from "@/lib/mpos-core/types";
+import type { BootstrapPayload, BridgeRealtimeEvent } from "@/types/bootstrap";
 
 const DEFAULT_BRIDGE_URL =
   process.env.NEXT_PUBLIC_MPOS_CORE_BASE_URL || "http://127.0.0.1:45123";
@@ -81,11 +90,14 @@ interface BridgeControllerValue {
   handlePrintTest: (printerId?: string) => Promise<void>;
   handlePrintSampleReceipt: (printerId?: string) => Promise<void>;
   handleManualPairing: () => Promise<void>;
-  handleForgetBridge: () => void;
+  handleForgetBridge: () => Promise<void>;
+  forgetBridgePending: boolean;
+  refreshAllPending: boolean;
   refreshPrintersPending: boolean;
   setDefaultPrinterPending: boolean;
   printTestPending: boolean;
   printReceiptPending: boolean;
+  printCooldownActive: boolean;
 }
 
 const BridgeControllerContext = createContext<BridgeControllerValue | null>(null);
@@ -129,6 +141,7 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
 
 export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation("settings");
+  const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -141,12 +154,30 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   const [pairingRecoveryKey, setPairingRecoveryKey] = useState<string | null>(null);
   const [isAutoPairing, setIsAutoPairing] = useState(false);
   const [isManualPairing, setIsManualPairing] = useState(false);
+  const [refreshAllPending, setRefreshAllPending] = useState(false);
   const [lastActionErrorKey, setLastActionErrorKey] = useState<string | null>(null);
   const [lastActionErrorMessage, setLastActionErrorMessage] = useState<string | null>(null);
+  const [printCooldownActive, setPrintCooldownActive] = useState(false);
   const autoPairStartedRef = useRef(false);
+  const printCooldownTimerRef = useRef<number | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const shouldReconnectSocketRef = useRef(true);
 
   useEffect(() => {
     setCredentials(getStoredMposCoreBridgeCredentials());
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (printCooldownTimerRef.current != null) {
+        window.clearTimeout(printCooldownTimerRef.current);
+      }
+      if (reconnectTimerRef.current != null) {
+        window.clearTimeout(reconnectTimerRef.current);
+      }
+      socketRef.current?.close();
+    };
   }, []);
 
   const pairRequested = searchParams.get("bridge_pair") === "1";
@@ -177,7 +208,10 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   const queryScope = `${bridgeUrl}:${credentials?.tokenHeader ?? ""}:${credentials?.token ?? ""}`;
 
   const healthQuery = useBridgeHealthQuery(clientOptions, queryScope);
-  const isConnected = healthQuery.isSuccess;
+  const isConnected =
+    healthQuery.isSuccess &&
+    healthQuery.data?.ok !== false &&
+    healthQuery.data?.status !== "disconnected";
   const pairingStatusQuery = useBridgePairingStatusQuery(
     isConnected && !hasStoredCredentials,
     clientOptions,
@@ -197,6 +231,7 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     clientOptions,
     queryScope,
   );
+  const forgetBridgeMutation = useForgetBridgeMutation(clientOptions, queryScope);
   const setDefaultPrinterMutation = useSetBridgeDefaultPrinterMutation(
     clientOptions,
     queryScope,
@@ -217,6 +252,163 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       null
     );
   }, [defaultPrinterQuery.data, printers]);
+
+  const healthQueryKey = useMemo(
+    () => ["mpos-core", queryScope, "health"],
+    [queryScope],
+  );
+  const pairingStatusQueryKey = useMemo(
+    () => ["mpos-core", queryScope, "pairing-status"],
+    [queryScope],
+  );
+  const printersQueryKey = useMemo(
+    () => ["mpos-core", queryScope, "printers"],
+    [queryScope],
+  );
+  const defaultPrinterQueryKey = useMemo(
+    () => ["mpos-core", queryScope, "default-printer"],
+    [queryScope],
+  );
+
+  const disconnectBridgeSocket = useCallback((shouldReconnect = false) => {
+    shouldReconnectSocketRef.current = shouldReconnect;
+    if (reconnectTimerRef.current != null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (socketRef.current) {
+      socketRef.current.close();
+      socketRef.current = null;
+    }
+  }, []);
+
+  const syncBridgeStateFromPayload = useCallback(
+    (payload: BootstrapPayload) => {
+      const nextPayload = applyBridgeRealtimePayload(payload);
+      const bridge = nextPayload.bridge;
+      const pairing = nextPayload.pairing;
+      const config = nextPayload.config;
+      const printersPayload = nextPayload.printers as BridgePrinter[];
+
+      if (typeof bridge?.connected === "boolean") {
+        queryClient.setQueryData(healthQueryKey, {
+          ok: bridge.connected,
+          status: bridge.connected ? "connected" : "disconnected",
+          service: "mpos-core",
+        });
+      }
+
+      if (pairing) {
+        queryClient.setQueryData(pairingStatusQueryKey, {
+          active: pairing.active === true,
+          code:
+            typeof pairing.code === "string" && pairing.code.trim()
+              ? pairing.code
+              : null,
+        });
+      }
+
+      if (printersPayload) {
+        queryClient.setQueryData(printersQueryKey, printersPayload);
+      }
+
+      const defaultPrinterId =
+        config?.defaultPrinterId ??
+        null;
+
+      if (printersPayload || defaultPrinterId != null) {
+        const cachedPrinters =
+          printersPayload ??
+          ((queryClient.getQueryData(printersQueryKey) as BridgePrinter[] | undefined) ??
+            []);
+        const printerId =
+          typeof defaultPrinterId === "string" ? defaultPrinterId : null;
+
+        queryClient.setQueryData(defaultPrinterQueryKey, {
+          printerId,
+          printer: printerId
+            ? cachedPrinters.find((printer) => printer.id === printerId) ?? null
+            : null,
+        });
+      }
+    },
+    [
+      defaultPrinterQueryKey,
+      healthQueryKey,
+      pairingStatusQueryKey,
+      printersQueryKey,
+      queryClient,
+    ],
+  );
+
+  const connectBridgeSocket = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (!credentials?.bridgeUrl || !credentials?.token) return;
+    if (socketRef.current?.readyState === WebSocket.OPEN) return;
+    if (socketRef.current?.readyState === WebSocket.CONNECTING) return;
+
+    shouldReconnectSocketRef.current = true;
+    const socket = connectBridgeEvents(
+      createBridgeEventsUrl(credentials.bridgeUrl, credentials.token),
+      {
+        onEvent: (message: BridgeRealtimeEvent) => {
+          if (
+            message.event === "snapshot" ||
+            message.event === "printers.changed" ||
+            message.event === "printer.connected" ||
+            message.event === "printer.disconnected" ||
+            message.event === "bridge.connected" ||
+            message.event === "bridge.pairing" ||
+            message.event === "config.updated"
+          ) {
+            syncBridgeStateFromPayload(message.payload);
+            return;
+          }
+
+          if (message.event === "bridge.forgotten") {
+            disconnectBridgeSocket(false);
+            clearStoredMposCoreBridgeCredentials();
+            setCredentials(null);
+            setManualCode("");
+            setPairingErrorKey(null);
+            setPairingErrorMessage(null);
+            setPairingRecoveryKey(null);
+            setLastActionErrorKey(null);
+            setLastActionErrorMessage(null);
+            syncBridgeStateFromPayload(message.payload);
+          }
+        },
+        onClose: () => {
+          socketRef.current = null;
+          if (!shouldReconnectSocketRef.current) return;
+
+          reconnectTimerRef.current = window.setTimeout(() => {
+            connectBridgeSocket();
+          }, 2000);
+        },
+      },
+    );
+    socketRef.current = socket;
+  }, [credentials, disconnectBridgeSocket, syncBridgeStateFromPayload]);
+
+  useEffect(() => {
+    if (!hasStoredCredentials || !credentials?.bridgeUrl || !credentials?.token) {
+      disconnectBridgeSocket(false);
+      return;
+    }
+
+    connectBridgeSocket();
+
+    return () => {
+      disconnectBridgeSocket(false);
+    };
+  }, [
+    connectBridgeSocket,
+    credentials?.bridgeUrl,
+    credentials?.token,
+    disconnectBridgeSocket,
+    hasStoredCredentials,
+  ]);
 
   useEffect(() => {
     if (!pairRequested || !queryBridgeUrl || autoPairStartedRef.current) return;
@@ -310,7 +502,8 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     (printersQuery.error
       ? getMposCoreErrorTranslationKey(printersQuery.error)
       : null) ||
-    (defaultPrinterQuery.error
+    (defaultPrinterQuery.error &&
+    !isMissingDefaultPrinterError(defaultPrinterQuery.error)
       ? getMposCoreErrorTranslationKey(defaultPrinterQuery.error)
       : null) ||
     (healthQuery.error ? getMposCoreErrorTranslationKey(healthQuery.error) : null);
@@ -322,7 +515,8 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     (printersQuery.error
       ? getMposCoreErrorDisplayMessage(printersQuery.error, t)
       : null) ||
-    (defaultPrinterQuery.error
+    (defaultPrinterQuery.error &&
+    !isMissingDefaultPrinterError(defaultPrinterQuery.error)
       ? getMposCoreErrorDisplayMessage(defaultPrinterQuery.error, t)
       : null) ||
     (healthQuery.error ? getMposCoreErrorDisplayMessage(healthQuery.error, t) : null);
@@ -379,12 +573,56 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   ]);
 
   const handleRefreshAll = useCallback(async () => {
-    const healthResult = await healthQuery.refetch();
+    try {
+      setRefreshAllPending(true);
+      setLastActionErrorKey(null);
+      setLastActionErrorMessage(null);
+      const healthResult = await healthQuery.refetch();
 
-    if (healthResult.isSuccess && hasStoredCredentials) {
-      await Promise.all([printersQuery.refetch(), defaultPrinterQuery.refetch()]);
+      if (!healthResult.isSuccess) {
+        toast.error(t("agent-card.refresh_bridge_unavailable"));
+        return;
+      }
+
+      if (hasStoredCredentials) {
+        connectBridgeSocket();
+        await refreshPrintersMutation.mutateAsync();
+        await Promise.allSettled([
+          healthQuery.refetch(),
+          printersQuery.refetch(),
+          defaultPrinterQuery.refetch(),
+        ]);
+        toast.success(t("agent-card.refresh_connected"));
+        return;
+      }
+
+      const pairingResult = await pairingStatusQuery.refetch();
+
+      if (pairingResult.data?.active) {
+        toast.success(t("agent-card.refresh_pairing_active"));
+        return;
+      }
+
+      toast.success(t("agent-card.refresh_unlinked"));
+    } catch (error) {
+      const translationKey = getMposCoreErrorTranslationKey(error);
+      const message = getMposCoreErrorDisplayMessage(error, t);
+      setLastActionErrorKey(translationKey);
+      setLastActionErrorMessage(message);
+      toast.error(message);
+    } finally {
+      setRefreshAllPending(false);
     }
-  }, [defaultPrinterQuery, hasStoredCredentials, healthQuery, printersQuery]);
+  }, [
+    connectBridgeSocket,
+    defaultPrinterQuery,
+    hasStoredCredentials,
+    healthQuery,
+    pairingStatusQuery,
+    printersQuery,
+    refreshPrintersMutation,
+    t,
+  ]);
 
   const handleRefreshPrinters = useCallback(async () => {
     if (!isConnected || !isLinked) {
@@ -436,7 +674,24 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (
+        printCooldownActive ||
+        printTestMutation.isPending ||
+        printReceiptMutation.isPending
+      ) {
+        toast.error(t("agent-card.print_cooldown_message"));
+        return;
+      }
+
       try {
+        setPrintCooldownActive(true);
+        if (printCooldownTimerRef.current != null) {
+          window.clearTimeout(printCooldownTimerRef.current);
+        }
+        printCooldownTimerRef.current = window.setTimeout(() => {
+          setPrintCooldownActive(false);
+          printCooldownTimerRef.current = null;
+        }, 3000);
         setLastActionErrorKey(null);
         setLastActionErrorMessage(null);
         await printTestMutation.mutateAsync(printerId);
@@ -449,7 +704,14 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         toast.error(message);
       }
     },
-    [isConnected, isLinked, printTestMutation, t],
+    [
+      isConnected,
+      isLinked,
+      printCooldownActive,
+      printReceiptMutation.isPending,
+      printTestMutation,
+      t,
+    ],
   );
 
   const handlePrintSampleReceipt = useCallback(
@@ -459,7 +721,24 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (
+        printCooldownActive ||
+        printTestMutation.isPending ||
+        printReceiptMutation.isPending
+      ) {
+        toast.error(t("agent-card.print_cooldown_message"));
+        return;
+      }
+
       try {
+        setPrintCooldownActive(true);
+        if (printCooldownTimerRef.current != null) {
+          window.clearTimeout(printCooldownTimerRef.current);
+        }
+        printCooldownTimerRef.current = window.setTimeout(() => {
+          setPrintCooldownActive(false);
+          printCooldownTimerRef.current = null;
+        }, 3000);
         setLastActionErrorKey(null);
         setLastActionErrorMessage(null);
         await printReceiptMutation.mutateAsync(buildSampleReceiptPayload(printerId));
@@ -472,7 +751,14 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         toast.error(message);
       }
     },
-    [isConnected, isLinked, printReceiptMutation, t],
+    [
+      isConnected,
+      isLinked,
+      printCooldownActive,
+      printReceiptMutation,
+      printTestMutation.isPending,
+      t,
+    ],
   );
 
   const handleManualPairing = useCallback(async () => {
@@ -526,16 +812,32 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     }
   }, [bridgeUrl, healthQuery, manualCode, t]);
 
-  const handleForgetBridge = useCallback(() => {
-    clearStoredMposCoreBridgeCredentials();
-    setCredentials(null);
-    setManualCode("");
-    setPairingErrorKey(null);
-    setPairingErrorMessage(null);
-    setPairingRecoveryKey(null);
-    setLastActionErrorKey(null);
-    setLastActionErrorMessage(null);
-  }, []);
+  const handleForgetBridge = useCallback(async () => {
+    try {
+      setPairingErrorKey(null);
+      setPairingErrorMessage(null);
+      setPairingRecoveryKey(null);
+      setLastActionErrorKey(null);
+      setLastActionErrorMessage(null);
+
+      if (hasStoredCredentials) {
+        disconnectBridgeSocket(false);
+        await forgetBridgeMutation.mutateAsync();
+      }
+
+      disconnectBridgeSocket(false);
+      clearStoredMposCoreBridgeCredentials();
+      setCredentials(null);
+      setManualCode("");
+      toast.success(t("agent-card.forget_bridge_success"));
+    } catch (error) {
+      const translationKey = getMposCoreErrorTranslationKey(error);
+      const message = getMposCoreErrorDisplayMessage(error, t);
+      setLastActionErrorKey(translationKey);
+      setLastActionErrorMessage(message);
+      toast.error(message);
+    }
+  }, [disconnectBridgeSocket, forgetBridgeMutation, hasStoredCredentials, t]);
 
   const value = useMemo<BridgeControllerValue>(
     () => ({
@@ -572,10 +874,13 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       handlePrintSampleReceipt,
       handleManualPairing,
       handleForgetBridge,
+      forgetBridgePending: forgetBridgeMutation.isPending,
+      refreshAllPending,
       refreshPrintersPending: refreshPrintersMutation.isPending,
       setDefaultPrinterPending: setDefaultPrinterMutation.isPending,
       printTestPending: printTestMutation.isPending,
       printReceiptPending: printReceiptMutation.isPending,
+      printCooldownActive,
     }),
     [
       bridgeErrorKey,
@@ -585,6 +890,8 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       credentials,
       defaultPrinter,
       handleForgetBridge,
+      forgetBridgeMutation.isPending,
+      refreshAllPending,
       handleManualPairing,
       handlePrintSampleReceipt,
       handlePrintTest,
@@ -600,6 +907,7 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       pairRequested,
       pairingRecoveryKey,
       printers,
+      printCooldownActive,
       printReceiptMutation.isPending,
       printTestMutation.isPending,
       refreshPrintersMutation.isPending,

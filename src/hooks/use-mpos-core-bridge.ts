@@ -13,6 +13,33 @@ function resolveClient(options?: MposCoreClientOptions) {
   return createMposCoreClient(options);
 }
 
+export function useRefreshBridgeAllMutation(scope = "default") {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "health"],
+          refetchType: "active",
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "pairing-status"],
+          refetchType: "active",
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "printers"],
+          refetchType: "active",
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "default-printer"],
+          refetchType: "active",
+        }),
+      ]);
+    },
+  });
+}
+
 export function useBridgeHealthQuery(
   options?: MposCoreClientOptions,
   scope = "default",
@@ -112,6 +139,34 @@ export function useRefreshBridgePrintersMutation(
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: [...MPOS_CORE_QUERY_KEY, scope, "health"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "printers"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "default-printer"],
+        }),
+      ]);
+    },
+  });
+}
+
+export function useForgetBridgeMutation(
+  options?: MposCoreClientOptions,
+  scope = "default",
+) {
+  const client = resolveClient(options);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => client.forgetBridge(),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "health"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...MPOS_CORE_QUERY_KEY, scope, "pairing-status"],
         }),
         queryClient.invalidateQueries({
           queryKey: [...MPOS_CORE_QUERY_KEY, scope, "printers"],

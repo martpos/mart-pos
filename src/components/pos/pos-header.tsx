@@ -223,7 +223,7 @@ export default function POSHeader({
                 onClick={btn.onClick}
                 data-demo={btn.dataDemo}
                 size="icon-lg"
-                asChild
+                asChild={Boolean(btn.href)}
               >
                 {btn.href ? (
                   <Link
@@ -242,7 +242,7 @@ export default function POSHeader({
                     </span>
                   </Link>
                 ) : (
-                  <div
+                  <span
                     className={
                       isStaticMode
                         ? "flex items-center justify-start gap-2"
@@ -255,7 +255,7 @@ export default function POSHeader({
                     <span className={isStaticMode ? "inline" : "hidden md:inline"}>
                       {btn.title}
                     </span>
-                  </div>
+                  </span>
                 )}
               </Button>
             </React.Fragment>

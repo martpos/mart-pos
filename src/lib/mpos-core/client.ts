@@ -105,6 +105,11 @@ export interface BridgeDefaultPrinterResponse {
   [key: string]: unknown;
 }
 
+export interface BridgeForgetResponse {
+  message: string;
+  [key: string]: unknown;
+}
+
 export interface PrintBridgeTestPayload {
   printerId?: string;
 }
@@ -298,6 +303,23 @@ function normalizeDefaultPrinterResponse(
     ...source,
     printer,
     printerId: printerId != null ? String(printerId) : null,
+  };
+}
+
+function normalizeForgetBridgeResponse(detail: unknown): BridgeForgetResponse {
+  if (!detail || typeof detail !== "object") {
+    return { message: "bridge forgotten" };
+  }
+
+  const source = detail as Record<string, unknown>;
+  const message = source.message;
+
+  return {
+    ...source,
+    message:
+      typeof message === "string" && message.trim()
+        ? message
+        : "bridge forgotten",
   };
 }
 
@@ -607,6 +629,13 @@ export function createMposCoreClient(options: MposCoreClientOptions = {}) {
     refreshBridgePrinters: async () =>
       normalizePrintersResponse(
         await request("/api/v1/printers/refresh", {
+          method: "POST",
+        }),
+      ),
+
+    forgetBridge: async () =>
+      normalizeForgetBridgeResponse(
+        await request("/api/v1/bridge/forget", {
           method: "POST",
         }),
       ),

@@ -3,6 +3,10 @@ import {
   getMposCoreErrorMessage,
 } from "./client.ts";
 
+function isMissingDefaultPrinterMessage(message: string) {
+  return message.toLowerCase().includes("no default printer configured");
+}
+
 export function getMposCoreErrorTranslationKey(error: unknown) {
   switch (getMposCoreErrorCode(error)) {
     case "bridge_unavailable":
@@ -28,9 +32,17 @@ export function getMposCoreErrorDisplayMessage(
 ) {
   const message = getMposCoreErrorMessage(error);
 
+  if (message.trim() && isMissingDefaultPrinterMessage(message)) {
+    return t("agent-card.error_default_printer_missing");
+  }
+
   if (message.trim()) {
     return message;
   }
 
   return t(getMposCoreErrorTranslationKey(error));
+}
+
+export function isMissingDefaultPrinterError(error: unknown) {
+  return isMissingDefaultPrinterMessage(getMposCoreErrorMessage(error));
 }

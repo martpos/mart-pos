@@ -1,12 +1,11 @@
-import { SidebarInset } from "@/components/ui/sidebar";
 import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
 import { POSSidebar } from "@/components/pos/pos-sidebar";
-import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import RouteTranslationsProvider from "@/components/route-translations-provider";
+import { SidebarInset } from "@/components/ui/sidebar";
 import initTranslations from "@/i18n";
 import { MposCoreBridgeProvider } from "@/lib/mpos-core/bridge-controller";
+import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { PrintersHeader } from "./printers-header";
-import { PrintersNav } from "./printers-nav";
 
 export default async function Layout({
   children,
@@ -26,8 +25,9 @@ export default async function Layout({
         <SidebarProviderApp>
           <POSSidebar activeStore={activeStore} />
           <SidebarInset>
-            <PrintersHeader />
-            <PrintersNav />
+            <div className="sticky top-0 z-30">
+              <PrintersHeader />
+            </div>
             {children}
           </SidebarInset>
         </SidebarProviderApp>
