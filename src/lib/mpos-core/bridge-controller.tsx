@@ -135,7 +135,7 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
     document: {
       type: "receipt",
       paperWidthMm: 80,
-      content: [
+      contentBlocks: [
         { type: "text", value: "Mart POS", align: "center", bold: true },
         {
           type: "text",
@@ -164,6 +164,8 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
           value: "10010012200",
           symbology: "code128",
           height: 80,
+          showText: false,
+          fullWidth: true,
         },
         { type: "cut" },
       ],

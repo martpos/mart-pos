@@ -276,6 +276,21 @@
         "emailCustomer": "Enviar ao cliente por e-mail",
         "ticket": "Ticket",
         "pdf": "PDF"
+      },
+      "ticket": {
+        "saleNumber": "Venda #",
+        "date": "Data",
+        "customer": "Cliente",
+        "cashier": "Caixa",
+        "register": "Caixa",
+        "address": "Endereço",
+        "country": "País",
+        "phone": "Telefone",
+        "subtotal": "Subtotal",
+        "tax": "Imposto",
+        "total": "Total",
+        "thankYou": "Obrigado pela sua compra",
+        "poweredBy": "Feito com martpos.app"
       }
     },
     "electronicInvoice": {

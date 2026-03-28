@@ -1,5 +1,11 @@
 export type ReceiptContentNode =
   | {
+      type: "image";
+      data: string;
+      align?: "left" | "center" | "right";
+      maxWidth?: number;
+    }
+  | {
       type: "text";
       value: string;
       align?: "left" | "center" | "right";
@@ -12,33 +18,40 @@ export type ReceiptContentNode =
       type: "item";
       name: string;
       qty: number;
-      unitPrice: number;
-      total: number;
+      unitPrice: number | string;
+      total: number | string;
     }
   | {
       type: "totals";
-      subtotal: number;
-      tax: number;
-      grandTotal: number;
+      subtotal: number | string;
+      tax: number | string;
+      grandTotal: number | string;
     }
   | {
       type: "qr";
       value: string;
+      align?: "left" | "center" | "right";
     }
   | {
       type: "barcode";
       value: string;
       symbology?: string;
       height?: number;
+      showText?: boolean;
+      fullWidth?: boolean;
+      align?: "left" | "center" | "right";
     }
   | {
       type: "cut";
+    }
+  | {
+      type: "cash_drawer";
     };
 
 export interface ReceiptDocument {
   type: "receipt";
   paperWidthMm: number;
-  content: ReceiptContentNode[];
+  contentBlocks: ReceiptContentNode[];
 }
 
 export interface ReceiptDocumentPayload {

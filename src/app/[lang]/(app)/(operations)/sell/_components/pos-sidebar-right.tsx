@@ -114,10 +114,36 @@ import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getDefaultMposCoreClient } from "@/lib/mpos-core/client";
 import { getMposCoreErrorDisplayMessage } from "@/lib/mpos-core/error-copy";
+import { getStoredMposCoreReceiptPreferences } from "@/lib/mpos-core/receipt-preferences";
 import { buildBridgeReceiptDocument } from "@/lib/mpos-core/receipt-document";
 import { hasStoredMposCoreBridgeCredentials } from "@/lib/mpos-core/storage";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
+
+async function toDataUrlFromImageUrl(url: string | null | undefined) {
+  if (!url?.trim()) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      return null;
+    }
+
+    const blob = await response.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        resolve(typeof reader.result === "string" ? reader.result : null);
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
 
 function buildDianDocumentUrl(cufe: string, environment?: string | null) {
   const baseUrl =
@@ -508,6 +534,8 @@ export function SidebarRight({
   const storeCountry = (activeStore as any)?.country ?? "US";
   const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
   const lang = useCurrentLocale(i18nConfig) ?? "es";
+  const hasBridgeCredentials = hasStoredMposCoreBridgeCredentials();
+  const isBridgeConnected = hasBridgeCredentials;
   const resolvedSessionId =
     activeStore && selectedRegister
       ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
@@ -815,6 +843,13 @@ export function SidebarRight({
     }
   }, [selectedCustomer?.email, receiptType, receiptUiType]);
 
+  useEffect(() => {
+    if (!isBridgeConnected && receiptUiType === "ticket") {
+      setReceiptUiType("pdf");
+      setReceiptType("pdf");
+    }
+  }, [isBridgeConnected, receiptUiType, setReceiptType]);
+
   const openEditModal = (item: (typeof cartItems)[number]) => {
     setEditingItemId(item.id);
     setEditQty(String(item.quantity));
@@ -969,19 +1004,43 @@ export function SidebarRight({
 
     if (receiptUiType === "ticket") {
       try {
-        if (!hasStoredMposCoreBridgeCredentials()) {
+        if (!isBridgeConnected) {
           toast.error(tSettings("agent-card.repair_required"));
           return;
         }
+
+        const storeLogoDataUrl = await toDataUrlFromImageUrl(
+          activeStore.logo_url ?? null,
+        );
 
         const receiptDocument = buildBridgeReceiptDocument({
           sale,
           cartItems,
           storeName: activeStore.name || t("sidebar.header.sale"),
+          storeLogoDataUrl,
+          storeAddress: (activeStore as { address?: string | null }).address ?? null,
+          storePhone: (activeStore as { phone?: string | null }).phone ?? null,
+          storeCountry,
           cashierName: currentEmployee?.full_name ?? null,
           cashRegisterName: selectedRegister.name || null,
           customerName: selectedCustomer?.full_name ?? null,
-          currencyCode: "COP",
+          currencyCode: POS_COUNTRY_CONFIG[storeCountry]?.currency ?? "USD",
+          language: lang,
+          receiptPreferences: getStoredMposCoreReceiptPreferences(),
+          labels: {
+            saleNumber: t("sidebar.receipt.ticket.saleNumber"),
+            date: t("sidebar.receipt.ticket.date"),
+            customer: t("sidebar.receipt.ticket.customer"),
+            cashier: t("sidebar.receipt.ticket.cashier"),
+            register: t("sidebar.receipt.ticket.register"),
+            address: t("sidebar.receipt.ticket.address"),
+            phone: t("sidebar.receipt.ticket.phone"),
+            subtotal: t("sidebar.receipt.ticket.subtotal"),
+            tax: t("sidebar.receipt.ticket.tax"),
+            total: t("sidebar.receipt.ticket.total"),
+            thankYou: t("sidebar.receipt.ticket.thankYou"),
+            poweredBy: t("sidebar.receipt.ticket.poweredBy"),
+          },
         });
 
         await getDefaultMposCoreClient().printBridgeReceipt(receiptDocument);
@@ -2933,7 +2992,7 @@ export function SidebarRight({
                     />
                   </SelectTrigger>
                   <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
-                    <SelectItem value="ticket">
+                    <SelectItem value="ticket" disabled={!isBridgeConnected}>
                       <IconPrinter aria-hidden="true" size={16} />
                       <span className="truncate">
                         {t("sidebar.receipt.options.printReceipt")}

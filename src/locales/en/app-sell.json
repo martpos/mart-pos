@@ -276,6 +276,21 @@
         "emailCustomer": "Send to customer by email",
         "ticket": "Ticket",
         "pdf": "PDF"
+      },
+      "ticket": {
+        "saleNumber": "Sale #",
+        "date": "Date",
+        "customer": "Customer",
+        "cashier": "Cashier",
+        "register": "Register",
+        "address": "Address",
+        "country": "Country",
+        "phone": "Phone",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "total": "Total",
+        "thankYou": "Thank you for your purchase",
+        "poweredBy": "Powered by martpos.app"
       }
     },
     "electronicInvoice": {

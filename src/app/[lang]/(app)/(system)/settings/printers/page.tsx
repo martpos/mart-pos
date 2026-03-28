@@ -29,15 +29,45 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMposCoreBridgeController } from "@/lib/mpos-core/bridge-controller";
+import {
+  DEFAULT_MPOS_CORE_RECEIPT_PREFERENCES,
+  getStoredMposCoreReceiptPreferences,
+  saveMposCoreReceiptPreferences,
+  type MposCoreReceiptPreferences,
+} from "@/lib/mpos-core/receipt-preferences";
 import { cn } from "@/lib/utils";
 import type { PrinterStatus } from "@/types/bootstrap";
 import {
   IconLink,
   IconDots,
   IconEye,
+  IconMessage2,
   IconPrinter,
   IconReceipt,
   IconTag,
@@ -50,6 +80,7 @@ import {
   HardDrive,
   Loader2,
   MapPin,
+  MessageSquareText,
   Package,
   QrCode,
   Receipt,
@@ -181,6 +212,97 @@ function DetailItem({
   );
 }
 
+function PreferenceSwitchRow({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-border/70 p-3">
+      <div className="space-y-1">
+        <Text weight="medium">{label}</Text>
+        <Text variant="caption">{description}</Text>
+      </div>
+      <Switch checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
+
+const RECEIPT_FINAL_MESSAGE_MAX_LENGTH = 80;
+const RECEIPT_COMMERCIAL_TEXT_MAX_LENGTH = 180;
+const RECEIPT_FISCAL_TEXT_MAX_LENGTH = 220;
+
+function CharacterCountInput({
+  value,
+  maxLength,
+  placeholder,
+  onChange,
+  icon,
+}: {
+  value: string;
+  maxLength: number;
+  placeholder: string;
+  onChange: (value: string) => void;
+  icon: ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <InputGroup>
+          <InputGroupInput
+            value={value}
+            onChange={(event) => onChange(event.target.value.slice(0, maxLength))}
+            maxLength={maxLength}
+            placeholder={placeholder}
+            className="pe-16"
+          />
+          <InputGroupAddon align="inline-start">{icon}</InputGroupAddon>
+        </InputGroup>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs tabular-nums text-muted-foreground">
+          {value.length}/{maxLength}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CharacterCountTextarea({
+  value,
+  maxLength,
+  placeholder,
+  onChange,
+  icon,
+}: {
+  value: string;
+  maxLength: number;
+  placeholder: string;
+  onChange: (value: string) => void;
+  icon: ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <InputGroup>
+        <InputGroupTextarea
+          value={value}
+          onChange={(event) => onChange(event.target.value.slice(0, maxLength))}
+          maxLength={maxLength}
+          placeholder={placeholder}
+        />
+        <InputGroupAddon align="block-start">{icon}</InputGroupAddon>
+      </InputGroup>
+      <p className="text-right text-xs tabular-nums text-muted-foreground">
+        {maxLength - value.length}
+      </p>
+    </div>
+  );
+}
+
 export default function Page() {
   const { t } = useTranslation("settings");
   const {
@@ -209,7 +331,13 @@ export default function Page() {
   const [authMode, setAuthMode] = useState<"automatic" | "manual">("automatic");
   const [disconnectDialogOpen, setDisconnectDialogOpen] = useState(false);
   const [detailsPrinterId, setDetailsPrinterId] = useState<string | null>(null);
+  const [receiptPreferencesOpen, setReceiptPreferencesOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [receiptPreferencesReady, setReceiptPreferencesReady] = useState(false);
+  const [receiptPreferences, setReceiptPreferences] =
+    useState<MposCoreReceiptPreferences>(
+      DEFAULT_MPOS_CORE_RECEIPT_PREFERENCES,
+    );
 
   const readyPrinters = printers.filter(
     (printer) => printer.status === "online",
@@ -226,6 +354,33 @@ export default function Page() {
 
     return () => window.clearInterval(timer);
   }, [screenState]);
+
+  useEffect(() => {
+    setReceiptPreferences(getStoredMposCoreReceiptPreferences());
+    setReceiptPreferencesReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!receiptPreferencesReady) return;
+    saveMposCoreReceiptPreferences(receiptPreferences);
+  }, [receiptPreferences, receiptPreferencesReady]);
+
+  const updateReceiptDocumentRule = (
+    type: "standardSale" | "electronicInvoice",
+    key: "includeCommercialText" | "includeFiscalText",
+    value: boolean,
+  ) => {
+    setReceiptPreferences((current) => ({
+      ...current,
+      documentRules: {
+        ...current.documentRules,
+        [type]: {
+          ...current.documentRules[type],
+          [key]: value,
+        },
+      },
+    }));
+  };
 
   const handlePasteCode = async () => {
     if (!navigator?.clipboard) return;
@@ -546,6 +701,490 @@ export default function Page() {
           </div>
         )}
       </div>
+
+      <Card className="border-border/70">
+        <CardHeader className="space-y-2">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <CardTitle className="text-base">
+                {t("agent-card.receipt_preferences_title")}
+              </CardTitle>
+              <Text variant="muted">
+                {t("agent-card.receipt_preferences_description")}
+              </Text>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setReceiptPreferencesOpen(true)}
+            >
+              {t("agent-card.receipt_preferences_customize_action")}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-4">
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_final_message_label")}
+                </Text>
+                <Text className="line-clamp-2">
+                  {receiptPreferences.finalMessage ||
+                  t("agent-card.receipt_preferences_not_configured")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_commercial_text_label")}
+                </Text>
+                <Text className="line-clamp-2">
+                  {receiptPreferences.commercialText ||
+                  t("agent-card.receipt_preferences_not_configured")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_fiscal_text_label")}
+                </Text>
+                <Text className="line-clamp-2">
+                  {receiptPreferences.fiscalText ||
+                  t("agent-card.receipt_preferences_not_configured")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_preferences_codes_title")}
+                </Text>
+                <Text>
+                  {receiptPreferences.showQr
+                    ? t("agent-card.receipt_preferences_qr_barcode_on")
+                    : t("agent-card.receipt_preferences_qr_barcode_off")}
+                  {" · "}
+                  {receiptPreferences.showBarcode
+                    ? t("agent-card.receipt_preferences_barcode_on")
+                    : t("agent-card.receipt_preferences_barcode_off")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_layout_label")}
+                </Text>
+                <Text>
+                  {receiptPreferences.logoSize === "small"
+                    ? t("agent-card.receipt_logo_size_small")
+                    : receiptPreferences.logoSize === "large"
+                      ? t("agent-card.receipt_logo_size_large")
+                      : t("agent-card.receipt_logo_size_medium")}
+                  {" · "}
+                  {receiptPreferences.layoutDensity === "compact"
+                    ? t("agent-card.receipt_layout_compact")
+                    : t("agent-card.receipt_layout_comfortable")}
+                  {" · "}
+                  {receiptPreferences.receiptStructure === "grouped"
+                    ? t("agent-card.receipt_structure_grouped")
+                    : t("agent-card.receipt_structure_detailed")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_cut_rule_label")}
+                </Text>
+                <Text>
+                  {receiptPreferences.includeCut === "always"
+                    ? t("agent-card.receipt_cut_rule_always")
+                    : receiptPreferences.includeCut === "receipts_only"
+                      ? t("agent-card.receipt_cut_rule_receipts_only")
+                      : t("agent-card.receipt_cut_rule_never")}
+                  {" · "}
+                  {receiptPreferences.includeCashDrawer === "cash_sales"
+                    ? t("agent-card.receipt_cash_drawer_rule_cash_sales")
+                    : receiptPreferences.includeCashDrawer === "always"
+                      ? t("agent-card.receipt_cash_drawer_rule_always")
+                      : t("agent-card.receipt_cash_drawer_rule_never")}
+                </Text>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="space-y-1">
+                <Text variant="caption">
+                  {t("agent-card.receipt_document_rules_title")}
+                </Text>
+                <Text>
+                  {receiptPreferences.documentRules.standardSale
+                    .includeCommercialText
+                    ? t("agent-card.receipt_preferences_standard_commercial_on")
+                    : t("agent-card.receipt_preferences_standard_commercial_off")}
+                  {" · "}
+                  {receiptPreferences.documentRules.electronicInvoice
+                    .includeFiscalText
+                    ? t("agent-card.receipt_preferences_fiscal_enabled")
+                    : t("agent-card.receipt_preferences_fiscal_disabled")}
+                  {" · "}
+                  {receiptPreferences.openCashDrawerOnEverySale
+                    ? t("agent-card.receipt_preferences_open_drawer_enabled")
+                    : t("agent-card.receipt_preferences_open_drawer_disabled")}
+                </Text>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Sheet
+        open={receiptPreferencesOpen}
+        onOpenChange={setReceiptPreferencesOpen}
+      >
+        <SheetContent className="w-full gap-0 sm:max-w-2xl">
+          <SheetHeader className="border-b">
+            <SheetTitle>{t("agent-card.receipt_preferences_title")}</SheetTitle>
+            <SheetDescription>
+              {t("agent-card.receipt_preferences_description")}
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            <Tabs defaultValue="texts" className="flex min-h-0 flex-1 flex-col gap-4">
+              <TabsList variant="line" className="w-full justify-start">
+                <TabsTrigger value="texts">
+                  {t("agent-card.receipt_preferences_tab_texts")}
+                </TabsTrigger>
+                <TabsTrigger value="layout">
+                  {t("agent-card.receipt_preferences_tab_layout")}
+                </TabsTrigger>
+                <TabsTrigger value="rules">
+                  {t("agent-card.receipt_preferences_tab_rules")}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="texts" className="mt-0 space-y-5">
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_final_message_label")}</Label>
+                    <CharacterCountInput
+                      value={receiptPreferences.finalMessage}
+                      maxLength={RECEIPT_FINAL_MESSAGE_MAX_LENGTH}
+                      placeholder={t("agent-card.receipt_final_message_placeholder")}
+                      onChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          finalMessage: value,
+                        }))
+                      }
+                      icon={<IconMessage2 className="size-4" />}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_commercial_text_label")}</Label>
+                    <CharacterCountTextarea
+                      value={receiptPreferences.commercialText}
+                      maxLength={RECEIPT_COMMERCIAL_TEXT_MAX_LENGTH}
+                      placeholder={t("agent-card.receipt_commercial_text_placeholder")}
+                      onChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          commercialText: value,
+                        }))
+                      }
+                      icon={<MessageSquareText className="size-4" />}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_fiscal_text_label")}</Label>
+                    <CharacterCountTextarea
+                      value={receiptPreferences.fiscalText}
+                      maxLength={RECEIPT_FISCAL_TEXT_MAX_LENGTH}
+                      placeholder={t("agent-card.receipt_fiscal_text_placeholder")}
+                      onChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          fiscalText: value,
+                        }))
+                      }
+                      icon={<Receipt className="size-4" />}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="layout" className="mt-0 space-y-5">
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_logo_size_label")}</Label>
+                    <Select
+                      value={receiptPreferences.logoSize}
+                      onValueChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          logoSize:
+                            value as MposCoreReceiptPreferences["logoSize"],
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="small">
+                          {t("agent-card.receipt_logo_size_small")}
+                        </SelectItem>
+                        <SelectItem value="medium">
+                          {t("agent-card.receipt_logo_size_medium")}
+                        </SelectItem>
+                        <SelectItem value="large">
+                          {t("agent-card.receipt_logo_size_large")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_layout_label")}</Label>
+                    <Select
+                      value={receiptPreferences.layoutDensity}
+                      onValueChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          layoutDensity:
+                            value as MposCoreReceiptPreferences["layoutDensity"],
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="compact">
+                          {t("agent-card.receipt_layout_compact")}
+                        </SelectItem>
+                        <SelectItem value="comfortable">
+                          {t("agent-card.receipt_layout_comfortable")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_structure_label")}</Label>
+                    <Select
+                      value={receiptPreferences.receiptStructure}
+                      onValueChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          receiptStructure:
+                            value as MposCoreReceiptPreferences["receiptStructure"],
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="grouped">
+                          {t("agent-card.receipt_structure_grouped")}
+                        </SelectItem>
+                        <SelectItem value="detailed">
+                          {t("agent-card.receipt_structure_detailed")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_cut_rule_label")}</Label>
+                    <Select
+                      value={receiptPreferences.includeCut}
+                      onValueChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          includeCut:
+                            value as MposCoreReceiptPreferences["includeCut"],
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="always">
+                          {t("agent-card.receipt_cut_rule_always")}
+                        </SelectItem>
+                        <SelectItem value="receipts_only">
+                          {t("agent-card.receipt_cut_rule_receipts_only")}
+                        </SelectItem>
+                        <SelectItem value="never">
+                          {t("agent-card.receipt_cut_rule_never")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("agent-card.receipt_cash_drawer_rule_label")}</Label>
+                    <Select
+                      value={receiptPreferences.includeCashDrawer}
+                      onValueChange={(value) =>
+                        setReceiptPreferences((current) => ({
+                          ...current,
+                          includeCashDrawer:
+                            value as MposCoreReceiptPreferences["includeCashDrawer"],
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cash_sales">
+                          {t("agent-card.receipt_cash_drawer_rule_cash_sales")}
+                        </SelectItem>
+                        <SelectItem value="always">
+                          {t("agent-card.receipt_cash_drawer_rule_always")}
+                        </SelectItem>
+                        <SelectItem value="never">
+                          {t("agent-card.receipt_cash_drawer_rule_never")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <PreferenceSwitchRow
+                    label={t("agent-card.receipt_show_qr_label")}
+                    description={t("agent-card.receipt_show_qr_description")}
+                    checked={receiptPreferences.showQr}
+                    onCheckedChange={(checked) =>
+                      setReceiptPreferences((current) => ({
+                        ...current,
+                        showQr: checked,
+                      }))
+                    }
+                  />
+                  <PreferenceSwitchRow
+                    label={t("agent-card.receipt_show_barcode_label")}
+                    description={t("agent-card.receipt_show_barcode_description")}
+                    checked={receiptPreferences.showBarcode}
+                    onCheckedChange={(checked) =>
+                      setReceiptPreferences((current) => ({
+                        ...current,
+                        showBarcode: checked,
+                      }))
+                    }
+                  />
+                  <PreferenceSwitchRow
+                    label={t("agent-card.receipt_open_drawer_each_sale_label")}
+                    description={t("agent-card.receipt_open_drawer_each_sale_description")}
+                    checked={receiptPreferences.openCashDrawerOnEverySale}
+                    onCheckedChange={(checked) =>
+                      setReceiptPreferences((current) => ({
+                        ...current,
+                        openCashDrawerOnEverySale: checked,
+                      }))
+                    }
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="rules" className="mt-0 space-y-4">
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <Text weight="medium">
+                      {t("agent-card.receipt_rule_standard_sale_title")}
+                    </Text>
+                    <div className="space-y-3">
+                      <PreferenceSwitchRow
+                        label={t("agent-card.receipt_rule_include_commercial_label")}
+                        description={t("agent-card.receipt_rule_include_commercial_description")}
+                        checked={receiptPreferences.documentRules.standardSale.includeCommercialText}
+                        onCheckedChange={(checked) =>
+                          updateReceiptDocumentRule(
+                            "standardSale",
+                            "includeCommercialText",
+                            checked,
+                          )
+                        }
+                      />
+                      <PreferenceSwitchRow
+                        label={t("agent-card.receipt_rule_include_fiscal_label")}
+                        description={t("agent-card.receipt_rule_include_fiscal_description")}
+                        checked={receiptPreferences.documentRules.standardSale.includeFiscalText}
+                        onCheckedChange={(checked) =>
+                          updateReceiptDocumentRule(
+                            "standardSale",
+                            "includeFiscalText",
+                            checked,
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Text weight="medium">
+                      {t("agent-card.receipt_rule_electronic_title")}
+                    </Text>
+                    <div className="space-y-3">
+                      <PreferenceSwitchRow
+                        label={t("agent-card.receipt_rule_include_commercial_label")}
+                        description={t("agent-card.receipt_rule_include_commercial_description")}
+                        checked={
+                          receiptPreferences.documentRules.electronicInvoice
+                            .includeCommercialText
+                        }
+                        onCheckedChange={(checked) =>
+                          updateReceiptDocumentRule(
+                            "electronicInvoice",
+                            "includeCommercialText",
+                            checked,
+                          )
+                        }
+                      />
+                      <PreferenceSwitchRow
+                        label={t("agent-card.receipt_rule_include_fiscal_label")}
+                        description={t("agent-card.receipt_rule_include_fiscal_description")}
+                        checked={
+                          receiptPreferences.documentRules.electronicInvoice
+                            .includeFiscalText
+                        }
+                        onCheckedChange={(checked) =>
+                          updateReceiptDocumentRule(
+                            "electronicInvoice",
+                            "includeFiscalText",
+                            checked,
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          <SheetFooter className="border-t">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setReceiptPreferencesOpen(false)}
+            >
+              {t("agent-card.close_modal")}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={disconnectDialogOpen} onOpenChange={setDisconnectDialogOpen}>
         <DialogContent>

@@ -429,7 +429,7 @@ test("printBridgeReceipt posts a real receipt document", async () => {
     document: {
       type: "receipt",
       paperWidthMm: 80,
-      content: [
+      contentBlocks: [
         {
           type: "text",
           value: "Mart POS",
@@ -440,14 +440,14 @@ test("printBridgeReceipt posts a real receipt document", async () => {
           type: "item",
           name: "Cafe",
           qty: 2,
-          unitPrice: 2500,
-          total: 5000,
+          unitPrice: "$2,500.00",
+          total: "$5,000.00",
         },
         {
           type: "totals",
-          subtotal: 5000,
-          tax: 950,
-          grandTotal: 5950,
+          subtotal: "$5,000.00",
+          tax: "$950.00",
+          grandTotal: "$5,950.00",
         },
         {
           type: "cut",
@@ -477,7 +477,7 @@ test("printBridgeReceipt posts a real receipt document", async () => {
   assert.equal(body.printerId, "printer-1");
   assert.equal(body.document.type, "receipt");
   assert.equal(body.document.paperWidthMm, 80);
-  assert.equal(body.document.content[1].unitPrice, 2500);
-  assert.equal(body.document.content[2].grandTotal, 5950);
-  assert.equal(body.document.content[3].type, "cut");
+  assert.equal(body.document.contentBlocks[1].unitPrice, "$2,500.00");
+  assert.equal(body.document.contentBlocks[2].grandTotal, "$5,950.00");
+  assert.equal(body.document.contentBlocks[3].type, "cut");
 });
