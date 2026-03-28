@@ -18,12 +18,12 @@
     }
   },
   "panel": {
-    "title": "MartPOS Copilot",
+    "title": "Mart POS Copilot",
     "caption": "Real-time assistant",
     "online": "Online",
     "question": "What should I restock today?",
     "answer": "Prioritize high-turnover beverages, bakery, and snacks.",
-    "inputPlaceholder": "Ask MartPOS AI...",
+    "inputPlaceholder": "Ask Mart POS AI...",
     "send": "Send"
   },
   "signals": {

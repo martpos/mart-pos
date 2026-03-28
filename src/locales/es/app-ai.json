@@ -18,12 +18,12 @@
     }
   },
   "panel": {
-    "title": "Copiloto MartPOS",
+    "title": "Copiloto Mart POS",
     "caption": "Asistente en tiempo real",
     "online": "En línea",
     "question": "¿Qué debo reponer hoy?",
     "answer": "Prioriza bebidas, panadería y snacks de alta rotación.",
-    "inputPlaceholder": "Pregunta a MartPOS AI...",
+    "inputPlaceholder": "Pregunta a Mart POS AI...",
     "send": "Enviar"
   },
   "signals": {

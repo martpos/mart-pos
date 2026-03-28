@@ -64,6 +64,9 @@ export interface PairingStatusResponse {
 export interface PairingExchangePayload {
   code: string;
   origin?: string;
+  clientBrowser?: string;
+  locale?: string;
+  theme?: string;
 }
 
 export interface PairingExchangeResponse {
@@ -606,6 +609,9 @@ export function createMposCoreClient(options: MposCoreClientOptions = {}) {
           body: {
             code: payload.code,
             origin: payload.origin ?? origin,
+            clientBrowser: payload.clientBrowser,
+            locale: payload.locale,
+            theme: payload.theme,
           },
         }),
       ),

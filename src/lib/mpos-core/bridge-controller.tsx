@@ -11,9 +11,12 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCurrentLocale } from "next-i18n-router/client";
+import { useTheme } from "next-themes";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import i18nConfig from "@/i18n-config";
 import {
   useBridgeDefaultPrinterQuery,
   useBridgeHealthQuery,
@@ -35,6 +38,11 @@ import {
   exchangeMposCorePairingCode,
   persistMposCoreBridgeCredentials,
 } from "@/lib/mpos-core/pairing";
+import {
+  getStoredMposCoreBridgePreferences,
+  saveMposCoreBridgePreferences,
+  syncMposCoreBridgePreferences,
+} from "@/lib/mpos-core/preferences";
 import {
   clearStoredMposCoreBridgeCredentials,
   getStoredMposCoreBridgeCredentials,
@@ -64,11 +72,14 @@ export type BridgeUiState =
   | "token_invalid"
   | "print_failed";
 
+export type BridgeScreenState = "unpaired" | "pairing" | "paired";
+
 interface BridgeControllerValue {
   bridgeUrl: string;
   credentials: MposCoreBridgeCredentials | null;
   defaultPrinter: BridgePrinter | null;
   printers: BridgePrinter[];
+  screenState: BridgeScreenState;
   isConnected: boolean;
   isLinked: boolean;
   isAutoPairing: boolean;
@@ -100,7 +111,23 @@ interface BridgeControllerValue {
   printCooldownActive: boolean;
 }
 
-const BridgeControllerContext = createContext<BridgeControllerValue | null>(null);
+const BridgeControllerContext = createContext<BridgeControllerValue | null>(
+  null,
+);
+
+function getClientBrowser() {
+  if (typeof navigator === "undefined") return "Unknown browser";
+  const userAgent = navigator.userAgent;
+
+  if (userAgent.includes("Edg/")) return "Edge";
+  if (userAgent.includes("Chrome/")) return "Chrome";
+  if (userAgent.includes("Firefox/")) return "Firefox";
+  if (userAgent.includes("Safari/") && !userAgent.includes("Chrome/")) {
+    return "Safari";
+  }
+
+  return "Unknown browser";
+}
 
 function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
   return {
@@ -109,8 +136,13 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
       type: "receipt",
       paperWidthMm: 80,
       content: [
-        { type: "text", value: "MartPOS", align: "center", bold: true },
-        { type: "text", value: "Bridge receipt demo", align: "left", bold: false },
+        { type: "text", value: "Mart POS", align: "center", bold: true },
+        {
+          type: "text",
+          value: "Bridge receipt demo",
+          align: "left",
+          bold: false,
+        },
         { type: "divider" },
         {
           type: "item",
@@ -141,6 +173,8 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
 
 export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation("settings");
+  const currentLocale = useCurrentLocale(i18nConfig) ?? "es";
+  const { theme } = useTheme();
   const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -150,23 +184,45 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   const [manualCode, setManualCode] = useState("");
   const [isManualPairDialogOpen, setIsManualPairDialogOpen] = useState(false);
   const [pairingErrorKey, setPairingErrorKey] = useState<string | null>(null);
-  const [pairingErrorMessage, setPairingErrorMessage] = useState<string | null>(null);
-  const [pairingRecoveryKey, setPairingRecoveryKey] = useState<string | null>(null);
+  const [pairingErrorMessage, setPairingErrorMessage] = useState<string | null>(
+    null,
+  );
+  const [pairingRecoveryKey, setPairingRecoveryKey] = useState<string | null>(
+    null,
+  );
   const [isAutoPairing, setIsAutoPairing] = useState(false);
   const [isManualPairing, setIsManualPairing] = useState(false);
   const [refreshAllPending, setRefreshAllPending] = useState(false);
-  const [lastActionErrorKey, setLastActionErrorKey] = useState<string | null>(null);
-  const [lastActionErrorMessage, setLastActionErrorMessage] = useState<string | null>(null);
+  const [lastActionErrorKey, setLastActionErrorKey] = useState<string | null>(
+    null,
+  );
+  const [lastActionErrorMessage, setLastActionErrorMessage] = useState<
+    string | null
+  >(null);
   const [printCooldownActive, setPrintCooldownActive] = useState(false);
   const autoPairStartedRef = useRef(false);
   const printCooldownTimerRef = useRef<number | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
   const shouldReconnectSocketRef = useRef(true);
+  const lastSyncedPreferencesRef = useRef<string | null>(null);
+
+  const bridgeTheme =
+    theme === "light" || theme === "dark" ? theme : "system";
 
   useEffect(() => {
     setCredentials(getStoredMposCoreBridgeCredentials());
   }, []);
+
+  useEffect(() => {
+    const stored = getStoredMposCoreBridgePreferences();
+    const nextPreferences = {
+      locale: stored?.locale || currentLocale,
+      theme: stored?.theme || bridgeTheme,
+    };
+
+    saveMposCoreBridgePreferences(nextPreferences);
+  }, [bridgeTheme, currentLocale]);
 
   useEffect(() => {
     return () => {
@@ -182,7 +238,8 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
 
   const pairRequested = searchParams.get("bridge_pair") === "1";
   const queryBridgeUrl = searchParams.get("bridge_url");
-  const bridgeUrl = queryBridgeUrl || credentials?.bridgeUrl || DEFAULT_BRIDGE_URL;
+  const bridgeUrl =
+    queryBridgeUrl || credentials?.bridgeUrl || DEFAULT_BRIDGE_URL;
   const hasStoredCredentials = hasValidMposCoreBridgeSession(credentials);
 
   const handleAuthInvalid = useCallback(() => {
@@ -203,7 +260,12 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       tokenHeader: credentials?.tokenHeader,
       onAuthInvalid: handleAuthInvalid,
     }),
-    [bridgeUrl, credentials?.token, credentials?.tokenHeader, handleAuthInvalid],
+    [
+      bridgeUrl,
+      credentials?.token,
+      credentials?.tokenHeader,
+      handleAuthInvalid,
+    ],
   );
   const queryScope = `${bridgeUrl}:${credentials?.tokenHeader ?? ""}:${credentials?.token ?? ""}`;
 
@@ -231,15 +293,45 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     clientOptions,
     queryScope,
   );
-  const forgetBridgeMutation = useForgetBridgeMutation(clientOptions, queryScope);
+  const forgetBridgeMutation = useForgetBridgeMutation(
+    clientOptions,
+    queryScope,
+  );
   const setDefaultPrinterMutation = useSetBridgeDefaultPrinterMutation(
     clientOptions,
     queryScope,
   );
-  const printTestMutation = usePrintBridgeTestMutation(clientOptions, queryScope);
+  const printTestMutation = usePrintBridgeTestMutation(
+    clientOptions,
+    queryScope,
+  );
   const printReceiptMutation = usePrintBridgeReceiptMutation(clientOptions);
 
   const printers = printersQuery.data ?? EMPTY_PRINTERS;
+  const screenState: BridgeScreenState = useMemo(() => {
+    if (isConnected && hasStoredCredentials) {
+      return "paired";
+    }
+
+    if (
+      pairRequested ||
+      isAutoPairing ||
+      isManualPairing ||
+      pairingStatusQuery.data?.active
+    ) {
+      return "pairing";
+    }
+
+    return "unpaired";
+  }, [
+    hasStoredCredentials,
+    isAutoPairing,
+    isConnected,
+    isManualPairing,
+    pairRequested,
+    pairingStatusQuery.data?.active,
+  ]);
+
   const defaultPrinter = useMemo(() => {
     if (defaultPrinterQuery.data?.printer) {
       return defaultPrinterQuery.data.printer;
@@ -248,8 +340,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     if (!defaultPrinterQuery.data?.printerId) return null;
 
     return (
-      printers.find((printer) => printer.id === defaultPrinterQuery.data?.printerId) ??
-      null
+      printers.find(
+        (printer) => printer.id === defaultPrinterQuery.data?.printerId,
+      ) ?? null
     );
   }, [defaultPrinterQuery.data, printers]);
 
@@ -312,22 +405,23 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         queryClient.setQueryData(printersQueryKey, printersPayload);
       }
 
-      const defaultPrinterId =
-        config?.defaultPrinterId ??
-        null;
+      const defaultPrinterId = config?.defaultPrinterId ?? null;
 
       if (printersPayload || defaultPrinterId != null) {
         const cachedPrinters =
           printersPayload ??
-          ((queryClient.getQueryData(printersQueryKey) as BridgePrinter[] | undefined) ??
-            []);
+          (queryClient.getQueryData(printersQueryKey) as
+            | BridgePrinter[]
+            | undefined) ??
+          [];
         const printerId =
           typeof defaultPrinterId === "string" ? defaultPrinterId : null;
 
         queryClient.setQueryData(defaultPrinterQueryKey, {
           printerId,
           printer: printerId
-            ? cachedPrinters.find((printer) => printer.id === printerId) ?? null
+            ? (cachedPrinters.find((printer) => printer.id === printerId) ??
+              null)
             : null,
         });
       }
@@ -392,7 +486,11 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
   }, [credentials, disconnectBridgeSocket, syncBridgeStateFromPayload]);
 
   useEffect(() => {
-    if (!hasStoredCredentials || !credentials?.bridgeUrl || !credentials?.token) {
+    if (
+      !hasStoredCredentials ||
+      !credentials?.bridgeUrl ||
+      !credentials?.token
+    ) {
       disconnectBridgeSocket(false);
       return;
     }
@@ -430,6 +528,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         const nextCredentials = await autoPairMposCoreBridge({
           bridgeUrl: queryBridgeUrl,
           origin: window.location.origin,
+          clientBrowser: getClientBrowser(),
+          locale: currentLocale,
+          theme: bridgeTheme,
         });
 
         if (nextCredentials.originAllowed === false) {
@@ -444,7 +545,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
           nextParams.delete("bridge_pair");
           nextParams.delete("bridge_url");
           router.replace(
-            nextParams.size > 0 ? `${pathname}?${nextParams.toString()}` : pathname,
+            nextParams.size > 0
+              ? `${pathname}?${nextParams.toString()}`
+              : pathname,
           );
           toast.success(t("agent-card.pairing_auto_success"));
         }
@@ -462,7 +565,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
           nextParams.delete("bridge_pair");
           nextParams.delete("bridge_url");
           router.replace(
-            nextParams.size > 0 ? `${pathname}?${nextParams.toString()}` : pathname,
+            nextParams.size > 0
+              ? `${pathname}?${nextParams.toString()}`
+              : pathname,
           );
         }
       } finally {
@@ -485,6 +590,8 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     queryBridgeUrl,
     router,
     searchParams,
+    currentLocale,
+    bridgeTheme,
     t,
   ]);
 
@@ -506,7 +613,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     !isMissingDefaultPrinterError(defaultPrinterQuery.error)
       ? getMposCoreErrorTranslationKey(defaultPrinterQuery.error)
       : null) ||
-    (healthQuery.error ? getMposCoreErrorTranslationKey(healthQuery.error) : null);
+    (healthQuery.error
+      ? getMposCoreErrorTranslationKey(healthQuery.error)
+      : null);
 
   const bridgeErrorMessage =
     pairingErrorMessage ||
@@ -519,7 +628,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     !isMissingDefaultPrinterError(defaultPrinterQuery.error)
       ? getMposCoreErrorDisplayMessage(defaultPrinterQuery.error, t)
       : null) ||
-    (healthQuery.error ? getMposCoreErrorDisplayMessage(healthQuery.error, t) : null);
+    (healthQuery.error
+      ? getMposCoreErrorDisplayMessage(healthQuery.error, t)
+      : null);
 
   const bridgeErrorTitleKey =
     bridgeErrorKey === "agent-card.error_bridge_unavailable"
@@ -741,7 +852,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         }, 3000);
         setLastActionErrorKey(null);
         setLastActionErrorMessage(null);
-        await printReceiptMutation.mutateAsync(buildSampleReceiptPayload(printerId));
+        await printReceiptMutation.mutateAsync(
+          buildSampleReceiptPayload(printerId),
+        );
         toast.success(t("agent-card.sample_receipt_success"));
       } catch (error) {
         const translationKey = getMposCoreErrorTranslationKey(error);
@@ -785,6 +898,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
         bridgeUrl,
         code: manualCode.trim(),
         origin: window.location.origin,
+        clientBrowser: getClientBrowser(),
+        locale: currentLocale,
+        theme: bridgeTheme,
       });
 
       if (nextCredentials.originAllowed === false) {
@@ -810,7 +926,32 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsManualPairing(false);
     }
-  }, [bridgeUrl, healthQuery, manualCode, t]);
+  }, [bridgeTheme, bridgeUrl, currentLocale, healthQuery, manualCode, t]);
+
+  useEffect(() => {
+    const preferencesKey = `${currentLocale}:${bridgeTheme}:${hasStoredCredentials ? "paired" : "unpaired"}`;
+    if (lastSyncedPreferencesRef.current === preferencesKey) {
+      return;
+    }
+
+    saveMposCoreBridgePreferences({
+      locale: currentLocale,
+      theme: bridgeTheme,
+    });
+
+    if (!hasStoredCredentials || !isConnected) {
+      lastSyncedPreferencesRef.current = preferencesKey;
+      return;
+    }
+
+    lastSyncedPreferencesRef.current = preferencesKey;
+    void syncMposCoreBridgePreferences({
+      locale: currentLocale,
+      theme: bridgeTheme,
+    }).catch(() => {
+      lastSyncedPreferencesRef.current = null;
+    });
+  }, [bridgeTheme, currentLocale, hasStoredCredentials, isConnected]);
 
   const handleForgetBridge = useCallback(async () => {
     try {
@@ -845,6 +986,7 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       credentials,
       defaultPrinter,
       printers,
+      screenState,
       isConnected,
       isLinked,
       isAutoPairing,
@@ -889,6 +1031,7 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       bridgeUrl,
       credentials,
       defaultPrinter,
+      screenState,
       handleForgetBridge,
       forgetBridgeMutation.isPending,
       refreshAllPending,
@@ -927,7 +1070,9 @@ export function useMposCoreBridgeController() {
   const context = useContext(BridgeControllerContext);
 
   if (!context) {
-    throw new Error("useMposCoreBridgeController must be used within MposCoreBridgeProvider.");
+    throw new Error(
+      "useMposCoreBridgeController must be used within MposCoreBridgeProvider.",
+    );
   }
 
   return context;

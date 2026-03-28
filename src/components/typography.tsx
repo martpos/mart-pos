@@ -20,7 +20,7 @@ type HeadingProps = React.HTMLAttributes<HTMLHeadingElement> & {
 
 const pageTitleStyles = cn(
   // POS UI: keep titles readable but not "landing huge"
-  "text-lg font-semibold tracking-tight leading-tight first-letter:capitalize",
+  "text-lg font-medium tracking-tight leading-tight first-letter:capitalize",
 );
 
 export function PageTitle({ asChild, className, ...props }: HeadingProps) {
@@ -30,9 +30,7 @@ export function PageTitle({ asChild, className, ...props }: HeadingProps) {
 
 /* ---------------------------- SectionTitle --------------------------- */
 
-const sectionTitleStyles = cn(
-  "text-base font-semibold tracking-tight leading-6",
-);
+const sectionTitleStyles = cn("text-base font-medium tracking-tight leading-6");
 
 export function SectionTitle({ asChild, className, ...props }: HeadingProps) {
   const Comp = asChild ? Slot : ("h2" as const);
@@ -42,7 +40,7 @@ export function SectionTitle({ asChild, className, ...props }: HeadingProps) {
 /* ----------------------------- CardTitle ----------------------------- */
 
 const cardTitleStyles = cn(
-  "text-sm font-semibold leading-5",
+  "text-base font-medium leading-5",
   // Helps in dense cards/tables
   "text-foreground",
 );

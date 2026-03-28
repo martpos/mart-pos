@@ -42,10 +42,7 @@ const LOCALE_LABEL_FALLBACKS: Record<string, string> = {
   fr: "Français",
 };
 
-function getNavLinks(
-  lang: string,
-  t: (key: string) => string,
-) {
+function getNavLinks(lang: string, t: (key: string) => string) {
   return [
     {
       href: `/${lang}/login?next=${encodeURIComponent(`/${lang}/store/dashboard`)}`,

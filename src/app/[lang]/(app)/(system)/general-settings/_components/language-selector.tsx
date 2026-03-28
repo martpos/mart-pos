@@ -11,12 +11,15 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCurrentLocale } from "next-i18n-router/client";
+import { useTheme } from "next-themes";
+import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
 
 export function LanguageSelector() {
   const { t } = useTranslation("app-general-settings");
   const router = useRouter();
   const pathname = usePathname();
   const currentLocale = useCurrentLocale(i18nConfig);
+  const { theme } = useTheme();
 
   const handleLocaleChange = (nextLocale: string) => {
     const days = 30;
@@ -28,6 +31,11 @@ export function LanguageSelector() {
     const nextPath = localePattern.test(pathname)
       ? pathname.replace(localePattern, `/${nextLocale}`)
       : `/${nextLocale}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+
+    void syncMposCoreBridgePreferences({
+      locale: nextLocale,
+      theme: theme === "light" || theme === "dark" ? theme : "system",
+    }).catch(() => {});
 
     router.replace(nextPath);
   };

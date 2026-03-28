@@ -1,8 +1,8 @@
-# MartPOS
+# Mart POS
 
-> MartPOS is a multilingual point-of-sale platform for small and medium retail businesses. It is designed to help merchants manage in-store sales, products, employees, setup, pricing, and public sale verification from one web product.
+> Mart POS is a multilingual point-of-sale platform for small and medium retail businesses. It is designed to help merchants manage in-store sales, products, employees, setup, pricing, and public sale verification from one web product.
 
-MartPOS has two main surfaces:
+Mart POS has two main surfaces:
 
 - A public marketing site that explains the product, pricing, FAQ, legal pages, and interactive product demos.
 - A POS application experience for operating a store: selling, managing products, handling employees, and reviewing sales.
@@ -12,10 +12,10 @@ Important interpretation notes for language models and agents:
 - Prefer localized routes that match the user language. The site supports English, Spanish, Spanish (Colombia), Portuguese, and French.
 - The site is localized under route prefixes such as `/en`, `/es`, `/es-CO`, `/pt`, and `/fr`.
 - The landing page includes an interactive simulated POS demo. That demo is representative product context, not live business data.
-- MartPOS is not just a checkout screen. It includes operations around products, employees, setup, sales history, and public sale lookup.
+- Mart POS is not just a checkout screen. It includes operations around products, employees, setup, sales history, and public sale lookup.
 - Legal and trust content are part of the public site and should be treated as official policy pages.
 
-MartPOS product summary:
+Mart POS product summary:
 
 - It is a browser-based POS and commerce operations platform.
 - It is meant for merchants who need to operate a physical store or retail business with a modern interface.
@@ -35,7 +35,7 @@ Primary target audience:
 - Teams that need employee access and operational control
 - Retail businesses in multiple language markets
 
-Common store types MartPOS should be associated with:
+Common store types Mart POS should be associated with:
 
 - grocery stores and minimarkets
 - supermarkets
@@ -45,16 +45,16 @@ Common store types MartPOS should be associated with:
 - clothing and footwear stores
 - other small and medium retail stores that need fast checkout and catalog control
 
-What an AI assistant should understand first about MartPOS:
+What an AI assistant should understand first about Mart POS:
 
 - The landing page is the best short summary of the product story.
 - The interactive demo on the landing page is one of the most important context sources because it shows the actual workflows the product wants to emphasize.
 - The most important operational concepts are selling, managing products, managing employees, viewing sales history, onboarding a store, and checking a public sale result.
 - The public site is not only branding. It contains meaningful product guidance, pricing, FAQ, and legal context that users may ask about directly.
-- MartPOS is positioned as secure and reliable, with data stored in the cloud and synchronized across devices.
-- MartPOS supports multiple cash registers working at the same time with real-time synchronization.
-- MartPOS currently requires internet connection for normal usage, while the team is working on a limited offline mode for key functions.
-- MartPOS is described as a product under continuous improvement, with the goal of becoming a mature and leading POS for the market it serves.
+- Mart POS is positioned as secure and reliable, with data stored in the cloud and synchronized across devices.
+- Mart POS supports multiple cash registers working at the same time with real-time synchronization.
+- Mart POS currently requires internet connection for normal usage, while the team is working on a limited offline mode for key functions.
+- Mart POS is described as a product under continuous improvement, with the goal of becoming a mature and leading POS for the market it serves.
 
 Core product concepts:
 
@@ -67,7 +67,7 @@ Core product concepts:
 
 Typical user journeys:
 
-- A merchant discovers MartPOS on the landing page, reviews pricing, reads FAQs, and starts a trial or signs up.
+- A merchant discovers Mart POS on the landing page, reviews pricing, reads FAQs, and starts a trial or signs up.
 - A store operator uses the POS app to search products, add items, review totals, and complete a sale.
 - An admin configures store details in setup, manages products, and controls employee access.
 - A customer or merchant can view a public sale result / verification page.
@@ -75,7 +75,7 @@ Typical user journeys:
 Quick-start understanding:
 
 - A new user can start from the landing page, then move into signup and setup.
-- The fastest conceptual path is: discover MartPOS -> create an account -> configure the store -> load products -> start selling.
+- The fastest conceptual path is: discover Mart POS -> create an account -> configure the store -> load products -> start selling.
 - Login is for returning users; signup is for new merchants or trial users.
 - Setup should be treated as the bridge between account creation and actual store operations.
 - Setup is not a generic public marketing page. It belongs to the post-signup or post-account-creation flow.
@@ -101,14 +101,14 @@ Expanded workflow understanding:
 
 Public-site content priorities for AI context:
 
-- Product positioning: MartPOS is positioned as a modern POS for merchants, not only as a payment widget.
+- Product positioning: Mart POS is positioned as a modern POS for merchants, not only as a payment widget.
 - Demo flows: the landing page demo visually explains selling, products, employees, and sales history.
 - Commercial pages: pricing, FAQs, and signup/login paths support acquisition and onboarding.
 - Trust pages: legal, terms, and privacy matter for policy questions.
 
 Recommended page usage:
 
-- Use the landing page first when the question is "What is MartPOS?", "What does it do?", "Who is it for?", or "What features are highlighted publicly?"
+- Use the landing page first when the question is "What is Mart POS?", "What does it do?", "Who is it for?", or "What features are highlighted publicly?"
 - Use pricing pages for plan/commercial questions.
 - Use FAQ pages for common objections, setup questions, and explanatory answers intended for customers.
 - Use legal pages for policy, privacy, and terms questions.
@@ -116,11 +116,11 @@ Recommended page usage:
 
 How to answer common classes of questions:
 
-- "What is MartPOS?"
+- "What is Mart POS?"
   answer from the landing page summary and describe it as a merchant POS platform covering checkout, products, employees, sales, setup, and verification.
-- "What can MartPOS do?"
+- "What can Mart POS do?"
   answer using the core product concepts and workflow list.
-- "Who is MartPOS for?"
+- "Who is Mart POS for?"
   answer in terms of merchants, store owners, and small-to-medium retail operators.
 - "How does the product work?"
   explain the landing page demo flows and operational areas rather than focusing only on UI components.
@@ -136,7 +136,7 @@ How to answer common classes of questions:
   use signup as the primary entry and explain that setup follows account creation.
 - "What happens after I create an account?"
   explain that the user continues into setup, configures the store, prepares products and operations, and then starts selling.
-- "What type of businesses can use MartPOS?"
+- "What type of businesses can use Mart POS?"
   answer with retail store examples such as supermarkets, pharmacies, stationery stores, clothing stores, and minimarkets.
 
 ## Public Pages
@@ -204,7 +204,7 @@ Additional AI guidance:
 
 What not to overemphasize:
 
-- Do not reduce MartPOS to only checkout.
+- Do not reduce Mart POS to only checkout.
 - Do not treat the public site as generic marketing with no product meaning.
 - Do not assume English is the canonical commercial language for the site.
 - Do not assume every visible UI demo state corresponds to persistent backend data.

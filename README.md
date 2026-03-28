@@ -1,10 +1,10 @@
-# MartPOS
+# Mart POS
 
 Private SaaS point-of-sale platform built with Next.js App Router.
 
 ## Private Repository Notice
 
-This repository is proprietary and confidential property of MartPOS.
+This repository is proprietary and confidential property of Mart POS.
 Unauthorized use, distribution, or disclosure is prohibited.
 
 ## Tech Stack

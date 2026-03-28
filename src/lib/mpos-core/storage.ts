@@ -8,6 +8,10 @@ export interface MposCoreBridgeCredentials {
   tokenHeader: string;
   allowedOrigin?: string | null;
   originAllowed?: boolean | null;
+  clientBrowser?: string | null;
+  clientMachine?: string | null;
+  pairedAt?: string | null;
+  lastConnectionState?: "unpaired" | "pairing" | "paired" | "degraded" | null;
 }
 
 export function hasValidMposCoreBridgeSession(

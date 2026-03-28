@@ -1,6 +1,6 @@
 # Contributing
 
-This is a private MartPOS repository.
+This is a private Mart POS repository.
 
 Only authorized collaborators should contribute.
 

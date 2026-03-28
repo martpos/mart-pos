@@ -14,6 +14,9 @@ interface AutoPairMposCoreBridgeOptions
   extends Pick<MposCoreClientOptions, "fetchImpl" | "timeoutMs"> {
   bridgeUrl: string;
   origin?: string;
+  clientBrowser?: string;
+  locale?: string;
+  theme?: string;
 }
 
 async function validateBridgeCredentials(
@@ -54,6 +57,9 @@ export async function autoPairMposCoreBridge(
   const exchange = await client.exchangePairingCode({
     code: status.code,
     origin: options.origin,
+    clientBrowser: options.clientBrowser,
+    locale: options.locale,
+    theme: options.theme,
   });
 
   const credentials = {
@@ -62,6 +68,9 @@ export async function autoPairMposCoreBridge(
     tokenHeader: exchange.tokenHeader,
     allowedOrigin: exchange.allowedOrigin,
     originAllowed: exchange.originAllowed,
+    clientBrowser: options.clientBrowser ?? null,
+    pairedAt: new Date().toISOString(),
+    lastConnectionState: "paired",
   } satisfies MposCoreBridgeCredentials;
 
   await validateBridgeCredentials(credentials, options);
@@ -73,6 +82,9 @@ export async function exchangeMposCorePairingCode(input: {
   bridgeUrl: string;
   code: string;
   origin?: string;
+  clientBrowser?: string;
+  locale?: string;
+  theme?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }) {
@@ -85,6 +97,9 @@ export async function exchangeMposCorePairingCode(input: {
   const exchange = await client.exchangePairingCode({
     code: input.code,
     origin: input.origin,
+    clientBrowser: input.clientBrowser,
+    locale: input.locale,
+    theme: input.theme,
   });
 
   const credentials = {
@@ -93,6 +108,9 @@ export async function exchangeMposCorePairingCode(input: {
     tokenHeader: exchange.tokenHeader,
     allowedOrigin: exchange.allowedOrigin,
     originAllowed: exchange.originAllowed,
+    clientBrowser: input.clientBrowser ?? null,
+    pairedAt: new Date().toISOString(),
+    lastConnectionState: "paired",
   } satisfies MposCoreBridgeCredentials;
 
   await validateBridgeCredentials(credentials, input);

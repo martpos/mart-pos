@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { useCurrentLocale } from "next-i18n-router/client";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import i18nConfig from "@/i18n-config";
+import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
 
 type ThemeMode = "light" | "dark";
 
@@ -44,6 +47,7 @@ function POSPreview({ mode }: { mode: ThemeMode }) {
 export function ThemeModeSelector() {
   const { t } = useTranslation("app-general-settings");
   const { theme, setTheme } = useTheme();
+  const currentLocale = useCurrentLocale(i18nConfig) ?? "es";
   const [mounted, setMounted] = useState(false);
   const options: Array<{ value: ThemeMode; label: string }> = [
     { value: "light", label: t("theme.light") },
@@ -64,7 +68,13 @@ export function ThemeModeSelector() {
           <button
             key={option.value}
             type="button"
-            onClick={() => setTheme(option.value)}
+            onClick={() => {
+              setTheme(option.value);
+              void syncMposCoreBridgePreferences({
+                locale: currentLocale,
+                theme: option.value,
+              }).catch(() => {});
+            }}
             className={cn(
               "rounded-lg border p-2 text-left transition-colors cursor-pointer",
               isActive ? "border-primary bg-primary/5" : "hover:bg-muted/50",

@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  MposCoreError,
-  createMposCoreClient,
-} from "./client.ts";
+import { MposCoreError, createMposCoreClient } from "./client.ts";
 import {
   autoPairMposCoreBridge,
   exchangeMposCorePairingCode,
@@ -28,7 +25,10 @@ test("checkBridgeHealth returns bridge payload when available", async () => {
 
   assert.equal(response.ok, true);
   assert.equal(calls[0]?.input, "http://127.0.0.1:45123/api/v1/health");
-  assert.equal(new Headers(calls[0]?.init?.headers).get("x-mpos-core-token"), null);
+  assert.equal(
+    new Headers(calls[0]?.init?.headers).get("x-mpos-core-token"),
+    null,
+  );
   assert.equal(
     new Headers(calls[0]?.init?.headers).get("Origin"),
     "http://localhost:3000",
@@ -42,11 +42,14 @@ test("checkBridgeHealth throws bridge_unavailable when loopback is down", async 
     },
   });
 
-  await assert.rejects(() => client.checkBridgeHealth(), (error: unknown) => {
-    assert.ok(error instanceof MposCoreError);
-    assert.equal(error.code, "bridge_unavailable");
-    return true;
-  });
+  await assert.rejects(
+    () => client.checkBridgeHealth(),
+    (error: unknown) => {
+      assert.ok(error instanceof MposCoreError);
+      assert.equal(error.code, "bridge_unavailable");
+      return true;
+    },
+  );
 });
 
 test("getBridgePrinters throws auth_invalid on invalid token", async () => {
@@ -60,11 +63,14 @@ test("getBridgePrinters throws auth_invalid on invalid token", async () => {
       }),
   });
 
-  await assert.rejects(() => client.getBridgePrinters(), (error: unknown) => {
-    assert.ok(error instanceof MposCoreError);
-    assert.equal(error.code, "auth_invalid");
-    return true;
-  });
+  await assert.rejects(
+    () => client.getBridgePrinters(),
+    (error: unknown) => {
+      assert.ok(error instanceof MposCoreError);
+      assert.equal(error.code, "auth_invalid");
+      return true;
+    },
+  );
 });
 
 test("getBridgePrinters returns normalized printers list", async () => {
@@ -251,10 +257,13 @@ test("autoPairMposCoreBridge fails if exchanged credentials cannot access protec
         origin: "http://localhost:3000",
         fetchImpl: async (input) => {
           if (String(input).endsWith("/api/v1/pairing/status")) {
-            return new Response(JSON.stringify({ active: true, code: "PAIR-789" }), {
-              status: 200,
-              headers: { "content-type": "application/json" },
-            });
+            return new Response(
+              JSON.stringify({ active: true, code: "PAIR-789" }),
+              {
+                status: 200,
+                headers: { "content-type": "application/json" },
+              },
+            );
           }
 
           if (String(input).endsWith("/api/v1/pairing/exchange")) {
@@ -313,10 +322,13 @@ test("exchangePairingCode surfaces the real bridge message on 400", async () => 
   const client = createMposCoreClient({
     baseUrl: "http://127.0.0.1:45123",
     fetchImpl: async () =>
-      new Response(JSON.stringify({ message: "Pairing code already consumed" }), {
-        status: 400,
-        headers: { "content-type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({ message: "Pairing code already consumed" }),
+        {
+          status: 400,
+          headers: { "content-type": "application/json" },
+        },
+      ),
   });
 
   await assert.rejects(
@@ -347,11 +359,14 @@ test("protected routes are not executed without a valid bridge session", async (
     },
   });
 
-  await assert.rejects(() => client.getBridgePrinters(), (error: unknown) => {
-    assert.ok(error instanceof MposCoreError);
-    assert.equal(error.code, "auth_invalid");
-    return true;
-  });
+  await assert.rejects(
+    () => client.getBridgePrinters(),
+    (error: unknown) => {
+      assert.ok(error instanceof MposCoreError);
+      assert.equal(error.code, "auth_invalid");
+      return true;
+    },
+  );
 
   assert.equal(fetchCalls, 0);
 });
@@ -395,11 +410,14 @@ test("getBridgePrinters invalidates auth state on token rejection", async () => 
       }),
   });
 
-  await assert.rejects(() => client.getBridgePrinters(), (error: unknown) => {
-    assert.ok(error instanceof MposCoreError);
-    assert.equal(error.code, "auth_invalid");
-    return true;
-  });
+  await assert.rejects(
+    () => client.getBridgePrinters(),
+    (error: unknown) => {
+      assert.ok(error instanceof MposCoreError);
+      assert.equal(error.code, "auth_invalid");
+      return true;
+    },
+  );
 
   assert.equal(authInvalidated, true);
 });
@@ -414,7 +432,7 @@ test("printBridgeReceipt posts a real receipt document", async () => {
       content: [
         {
           type: "text",
-          value: "MartPOS",
+          value: "Mart POS",
           align: "center",
           bold: true,
         },

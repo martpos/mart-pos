@@ -2,11 +2,11 @@
 
 ## Scope
 
-This repository is private and proprietary to MartPOS.
+This repository is private and proprietary to Mart POS.
 
 ## Reporting a Vulnerability
 
-Please report security issues privately to the MartPOS maintainers.
+Please report security issues privately to the Mart POS maintainers.
 
 Do not disclose vulnerabilities publicly until a fix is available.
 

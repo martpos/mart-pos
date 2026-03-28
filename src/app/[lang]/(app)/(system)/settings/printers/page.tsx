@@ -1,9 +1,27 @@
 "use client";
 
-import { PageTitle, Text } from "@/components/typography";
+import Image from "next/image";
+import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Empty,
   EmptyDescription,
@@ -11,29 +29,38 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMposCoreBridgeController } from "@/lib/mpos-core/bridge-controller";
-import type { BridgePrinter } from "@/lib/mpos-core/client";
 import { cn } from "@/lib/utils";
 import type { PrinterStatus } from "@/types/bootstrap";
 import {
-  IconCheck,
+  IconLink,
+  IconDots,
+  IconEye,
   IconPrinter,
   IconReceipt,
-  IconRefresh,
   IconTag,
 } from "@tabler/icons-react";
-import { Loader2 } from "lucide-react";
+import {
+  BadgeInfo,
+  Cable,
+  ClipboardPaste,
+  Cpu,
+  HardDrive,
+  Loader2,
+  MapPin,
+  Package,
+  QrCode,
+  Receipt,
+  ScanBarcode,
+  Scissors,
+  ShieldCheck,
+  Smartphone,
+  Unlink,
+} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-
-function formatPrinterLastSeen(value: string | null | undefined) {
-  if (!value) return null;
-  if (!value.startsWith("unix:")) return value;
-
-  const unixValue = Number(value.replace("unix:", ""));
-  if (!Number.isFinite(unixValue)) return value;
-
-  return new Date(unixValue * 1000).toLocaleString();
-}
 
 function getPrinterStatusLabel(
   status: PrinterStatus | string | null | undefined,
@@ -64,35 +91,246 @@ function getPrinterMetaValue(
   return String(value);
 }
 
+function formatPaperWidth(
+  value: string | null | undefined,
+  fallback: string,
+) {
+  if (!value) return fallback;
+  if (value === "mm58") return "58 mm";
+  if (value === "mm80") return "80 mm";
+  if (value === "unknown") return fallback;
+  return value;
+}
+
+function formatPrinterType(
+  value: string | null | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) {
+  if (!value || value === "unknown") return t("agent-card.unknown");
+  if (value === "thermal") return t("agent-card.printer_type_thermal");
+  if (value === "inkjet") return t("agent-card.printer_type_inkjet");
+  if (value === "laser") return t("agent-card.printer_type_laser");
+  if (value === "label") return t("agent-card.printer_type_label");
+  return value;
+}
+
+function formatConnectionType(
+  value: string | null | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) {
+  if (!value || value === "unknown") return t("agent-card.unknown");
+  if (value === "usb") return "USB";
+  if (value === "network") return t("agent-card.connection_network");
+  if (value === "bluetooth") return t("agent-card.connection_bluetooth");
+  if (value === "system") return t("agent-card.connection_system");
+  return value;
+}
+
+function getRecordValue(
+  value: unknown,
+  key: string,
+) {
+  if (!value || typeof value !== "object") return undefined;
+  return (value as Record<string, unknown>)[key];
+}
+
+function formatLinkedAgo(value: string | null | undefined, nowMs: number) {
+  if (!value) return null;
+
+  const parsed = new Date(value).getTime();
+  if (!Number.isFinite(parsed)) return null;
+
+  const minutes = Math.max(0, Math.floor((nowMs - parsed) / 60000));
+  if (minutes < 1) return "Ahora mismo";
+  if (minutes < 60) return `Hace ${minutes} min`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `Hace ${hours} h`;
+
+  const days = Math.floor(hours / 24);
+  return `Hace ${days} d`;
+}
+
+function formatPrinterTimestamp(value: string | null | undefined, fallback: string) {
+  if (!value) return fallback;
+  if (!value.startsWith("unix:")) return value;
+
+  const unixValue = Number(value.replace("unix:", ""));
+  if (!Number.isFinite(unixValue)) return fallback;
+
+  return new Date(unixValue * 1000).toLocaleString();
+}
+
+function DetailItem({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-start gap-3 py-2">
+      <div className="mt-0.5 text-muted-foreground">{icon}</div>
+      <div className="min-w-0">
+        <Text variant="caption">{label}</Text>
+        <Text className="mt-0.5">{value}</Text>
+      </div>
+    </div>
+  );
+}
+
 export default function Page() {
   const { t } = useTranslation("settings");
   const {
+    credentials,
     defaultPrinter,
     handleForgetBridge,
     forgetBridgePending,
+    handleManualPairing,
     handlePrintSampleReceipt,
     handlePrintTest,
-    handleRefreshAll,
     handleSetDefaultPrinter,
     isAutoPairing,
     isConnected,
     isLinked,
+    isManualPairing,
+    manualCode,
     printers,
     printCooldownActive,
     printReceiptPending,
     printTestPending,
-    refreshAllPending,
+    screenState,
+    setManualCode,
     setDefaultPrinterPending,
     uiState,
   } = useMposCoreBridgeController();
+  const [authMode, setAuthMode] = useState<"automatic" | "manual">("automatic");
+  const [disconnectDialogOpen, setDisconnectDialogOpen] = useState(false);
+  const [detailsPrinterId, setDetailsPrinterId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const readyPrinters = printers.filter(
     (printer) => printer.status === "online",
   );
-  const firstReadyPrinter =
-    readyPrinters.find((printer) => printer.receiptCapable) ??
-    readyPrinters[0] ??
-    null;
+  const detailsPrinter =
+    printers.find((printer) => printer.id === detailsPrinterId) ?? null;
+
+  useEffect(() => {
+    if (screenState !== "paired") return;
+
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 60000);
+
+    return () => window.clearInterval(timer);
+  }, [screenState]);
+
+  const handlePasteCode = async () => {
+    if (!navigator?.clipboard) return;
+    const value = await navigator.clipboard.readText();
+    setManualCode(value.replace(/\D/g, "").slice(0, 6));
+    setAuthMode("manual");
+  };
+
+  if (screenState !== "paired") {
+    return (
+      <div
+        className={cn(
+          "flex w-full flex-col gap-6 p-4 transition-opacity duration-300",
+          isAutoPairing || isManualPairing ? "opacity-80" : "opacity-100",
+        )}
+      >
+        <div className="space-y-2">
+          <PageTitle>{t("agent-card.connect_title")}</PageTitle>
+          <Text variant="muted">{t("agent-card.connect_description")}</Text>
+        </div>
+
+        <Card className="max-w-2xl border-border/70">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{t("agent-card.connect_title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <Tabs
+              value={authMode}
+              onValueChange={(value) =>
+                setAuthMode(value as "automatic" | "manual")
+              }
+            >
+              <TabsList variant="line" className="w-full justify-start">
+                <TabsTrigger value="automatic">
+                  {t("agent-card.connect_auto_title")}
+                </TabsTrigger>
+                <TabsTrigger value="manual">
+                  {t("agent-card.connect_manual_title")}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="automatic" className="mt-4 space-y-3">
+                <Text variant="muted">
+                  {t("agent-card.connect_auto_description")}
+                </Text>
+                <div className="rounded-2xl border border-dashed p-4">
+                  <Text weight="medium">{t("agent-card.connect_waiting")}</Text>
+                  <Text variant="muted" className="mt-1">
+                    {t(`agent-card.ui_state.${uiState}.description`)}
+                  </Text>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="manual" className="mt-4 space-y-4">
+                <Text variant="muted">
+                  {t("agent-card.connect_manual_description")}
+                </Text>
+
+                <div className="space-y-2">
+                  <Text variant="caption">{t("agent-card.manual_code_label")}</Text>
+                  <InputOTP
+                    maxLength={6}
+                    value={manualCode}
+                    onChange={(value) => setManualCode(value.replace(/\D/g, ""))}
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      <InputOTPSlot index={4} />
+                      <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void handlePasteCode()}
+                  >
+                    <ClipboardPaste className="size-4" />
+                    {t("agent-card.paste_code")}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => void handleManualPairing()}
+                    disabled={isManualPairing || manualCode.length !== 6}
+                  >
+                    {isManualPairing ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <IconLink className="size-4" />
+                    )}
+                    {t("agent-card.connect_action")}
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -106,286 +344,471 @@ export default function Page() {
         <Text variant="muted">{t("agent-card.page_description")}</Text>
       </div>
 
-      <Card className="overflow-hidden border-border/70">
-        <CardHeader className="border-b border-border/60 bg-muted/20">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div className="space-y-1">
-              <CardTitle className="text-base">
-                {t("agent-card.printers_title")}
-              </CardTitle>
-              <div className="flex flex-wrap items-center gap-2">
-                <Text variant="muted">
-                  {t("agent-card.printers_summary", {
-                    ready: readyPrinters.length,
-                    total: printers.length,
-                  })}
-                </Text>
-                <Badge variant={isConnected ? "secondary" : "outline"}>
-                  {t(`agent-card.ui_state.${uiState}.label`)}
-                </Badge>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void handleRefreshAll()}
-              disabled={refreshAllPending}
-            >
-              {refreshAllPending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <IconRefresh className="size-4" />
-              )}
-              {t("agent-card.printers_refresh")}
-            </Button>
+      <div className="w-full space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <SectionTitle>{t("agent-card.connection_ready_title")}</SectionTitle>
+            <Text variant="muted">
+              {t("agent-card.connection_ready_description")}
+            </Text>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="space-y-4 p-4 md:p-5">
-          {!isConnected ? (
-            <div className="rounded-2xl border border-dashed p-6">
-              <Text weight="medium">{t("agent-card.printers_agent_off")}</Text>
+        <div className="rounded-2xl border border-border p-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="flex size-10 items-center justify-center">
+              <Image
+                src="/logo-light.svg"
+                width={32}
+                height={32}
+                alt="Mart POS"
+                className="size-8 invert dark:invert-0"
+              />
             </div>
-          ) : !isLinked ? (
-            <div className="rounded-2xl border border-dashed p-6">
-              <Text weight="medium">
-                {t("agent-card.printers_requires_pairing")}
+            <div className="min-w-0 flex-1">
+              <Text className="truncate">
+                {(credentials?.clientBrowser || "Mart POS") +
+                  " " +
+                  t("agent-card.connection_device_separator") +
+                  " " +
+                  t("agent-card.this_device")}
+              </Text>
+              <Text variant="caption">
+                {formatLinkedAgo(credentials?.pairedAt, nowMs) ||
+                  t("agent-card.connection_now")}
               </Text>
             </div>
-          ) : printers.length === 0 ? (
-            <Empty className="rounded-2xl border border-dashed py-10">
-              <EmptyHeader>
-                <EmptyMedia>
-                  <IconPrinter className="size-10 text-muted-foreground/50" />
-                </EmptyMedia>
-                <EmptyTitle>{t("agent-card.printers_none")}</EmptyTitle>
-                <EmptyDescription>
-                  {t("agent-card.printers_empty_description")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <>
-              <div className="space-y-3">
-                {printers.map((printer) => {
-                  const isDefault =
-                    printer.isDefault || defaultPrinter?.id === printer.id;
+            <Button
+              variant="destructive"
+              size="lg"
+              className="w-fit"
+              onClick={() => setDisconnectDialogOpen(true)}
+              disabled={forgetBridgePending}
+            >
+              {forgetBridgePending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Unlink className="size-4" />
+              )}
+              {t("agent-card.forget_bridge")}
+            </Button>
+          </div>
+        </div>
+      </div>
 
-                  return (
-                    <article
-                      key={printer.id}
-                      className="rounded-2xl border border-border/70 bg-card p-4 md:p-5"
-                    >
-                      <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                          <div className="flex items-start gap-3">
-                            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
-                              <IconPrinter className="size-5 text-muted-foreground" />
-                            </div>
+      <div className="w-full space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <SectionTitle>{t("agent-card.printers_section_title")}</SectionTitle>
+            <Text variant="muted">
+              {t("agent-card.printers_summary", {
+                ready: readyPrinters.length,
+                total: printers.length,
+              })}
+            </Text>
+          </div>
+        </div>
 
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Text weight="semibold" className="truncate">
-                                  {printer.name}
-                                </Text>
-                                {isDefault ? (
-                                  <Badge variant="secondary">
-                                    {t("agent-card.default_label")}
-                                  </Badge>
-                                ) : null}
-                                <Badge
-                                  variant="outline"
-                                  className={cn(
-                                    "text-xs",
-                                    getPrinterStatusTone(printer.status),
-                                  )}
-                                >
-                                  {getPrinterStatusLabel(printer.status, t)}
-                                </Badge>
-                              </div>
+        {!isConnected ? (
+          <div className="rounded-2xl border border-dashed p-6">
+            <Text weight="medium">{t("agent-card.printers_agent_off")}</Text>
+          </div>
+        ) : !isLinked ? (
+          <div className="rounded-2xl border border-dashed p-6">
+            <Text weight="medium">
+              {t("agent-card.printers_requires_pairing")}
+            </Text>
+          </div>
+        ) : printers.length === 0 ? (
+          <Empty className="rounded-2xl border border-dashed py-10">
+            <EmptyHeader>
+              <EmptyMedia>
+                <IconPrinter className="size-10 text-muted-foreground/50" />
+              </EmptyMedia>
+              <EmptyTitle>{t("agent-card.printers_none")}</EmptyTitle>
+              <EmptyDescription>
+                {t("agent-card.printers_empty_description")}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <div className="rounded-2xl border border-border overflow-hidden">
+            {printers.map((printer) => {
+              const isDefault =
+                printer.isDefault || defaultPrinter?.id === printer.id;
 
-                              <Text variant="muted">
-                                {printer.manufacturer ||
-                                  t("agent-card.unknown")}
-                                {printer.model ? ` · ${printer.model}` : ""}
-                              </Text>
-                            </div>
-                          </div>
+              return (
+                <div
+                  key={printer.id}
+                  className="not-last:border-b not-last:border-border p-4"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 border items-center justify-center rounded-full bg-secondary">
+                        <IconPrinter className="size-4 text-muted-foreground" />
+                      </div>
+                      <div className="min-w-0">
+                        <Text weight="normal" className="truncate">
+                          {printer.name}
+                        </Text>
+                        <Text variant="caption">
+                          {(printer.manufacturer ||
+                            t("agent-card.unknown_manufacturer")) +
+                            (printer.model ? ` · ${printer.model}` : "") +
+                            " · " +
+                            formatPaperWidth(
+                              printer.paperWidthMm,
+                              t("agent-card.unknown"),
+                            )}
+                        </Text>
+                      </div>
+                    </div>
 
-                          <div className="flex flex-wrap gap-2">
-                            {!isDefault ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  void handleSetDefaultPrinter(printer.id)
-                                }
-                                disabled={setDefaultPrinterPending}
-                              >
-                                {setDefaultPrinterPending ? (
-                                  <Loader2 className="size-4 animate-spin" />
-                                ) : (
-                                  <IconTag className="size-4" />
-                                )}
-                                {t("agent-card.use_default")}
-                              </Button>
-                            ) : null}
-
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
+                    <div className="flex items-center gap-2">
+                      {isDefault ? (
+                        <Badge variant="secondary" className="text-xs">
+                          {t("agent-card.default_label")}
+                        </Badge>
+                      ) : null}
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "text-xs",
+                          getPrinterStatusTone(printer.status),
+                        )}
+                      >
+                        {getPrinterStatusLabel(printer.status, t)}
+                      </Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon-lg"
+                            className="h-8 w-8 cursor-pointer"
+                          >
+                            <IconDots className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="min-w-56">
+                          <DropdownMenuGroup>
+                            <DropdownMenuLabel>
+                              {t("agent-card.printer_details_group")}
+                            </DropdownMenuLabel>
+                            <DropdownMenuItem
+                              onClick={() => setDetailsPrinterId(printer.id)}
+                            >
+                              <IconEye className="size-4" />
+                              {t("agent-card.view_details")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                !isDefault
+                                  ? void handleSetDefaultPrinter(printer.id)
+                                  : undefined
+                              }
+                              disabled={isDefault || setDefaultPrinterPending}
+                            >
+                              <IconTag className="size-4" />
+                              {t("agent-card.use_default")}
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuGroup>
+                            <DropdownMenuLabel>
+                              {t("agent-card.printer_actions_group")}
+                            </DropdownMenuLabel>
+                            <DropdownMenuItem
                               onClick={() => void handlePrintTest(printer.id)}
                               disabled={printTestPending || printCooldownActive}
                             >
-                              {printTestPending ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : (
-                                <IconPrinter className="size-4" />
-                              )}
+                              <IconPrinter className="size-4" />
                               {t("agent-card.test_print")}
-                            </Button>
-
-                            <Button
-                              type="button"
-                              size="sm"
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
                               onClick={() =>
                                 void handlePrintSampleReceipt(printer.id)
                               }
-                              disabled={printReceiptPending || printCooldownActive}
+                              disabled={
+                                printReceiptPending || printCooldownActive
+                              }
                             >
-                              {printReceiptPending ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : (
-                                <IconReceipt className="size-4" />
-                              )}
+                              <IconReceipt className="size-4" />
                               {t("agent-card.sample_receipt")}
-                            </Button>
-                          </div>
-                        </div>
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-                        <div className="grid gap-4 border-t border-border/60 pt-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.connection_type")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.connectionType,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.driver")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.driver,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.paper_width")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.paperWidthMm,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.serial_number")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.serialNumber,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.printer_id")}
-                            </Text>
-                            <Text weight="medium" className="mt-1 break-all">
-                              {printer.id}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.last_seen_at")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {formatPrinterLastSeen(printer.lastSeenAt) ||
-                                t("agent-card.unknown")}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.vendor_id")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.vendorId,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                          <div>
-                            <Text variant="caption">
-                              {t("agent-card.product_id")}
-                            </Text>
-                            <Text weight="medium" className="mt-1">
-                              {getPrinterMetaValue(
-                                printer.productId,
-                                t("agent-card.unknown"),
-                              )}
-                            </Text>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      <Dialog open={disconnectDialogOpen} onOpenChange={setDisconnectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("agent-card.forget_bridge_dialog_title")}</DialogTitle>
+            <DialogDescription>
+              {t("agent-card.forget_bridge_dialog_description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDisconnectDialogOpen(false)}
+            >
+              {t("agent-card.close_modal")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setDisconnectDialogOpen(false);
+                void handleForgetBridge();
+              }}
+            >
+              {t("agent-card.forget_bridge_confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      <Card className="border-border/70 bg-card/80">
-        <CardHeader className="pb-2">
-          <Text variant="caption">{t("agent-card.bridge_status_label")}</Text>
-          <CardTitle className="text-base">
-            {t("agent-card.forget_bridge")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <Text variant="muted">
-            {t("agent-card.forget_bridge_description")}
-          </Text>
+      <Dialog
+        open={detailsPrinter !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailsPrinterId(null);
+        }}
+      >
+        <DialogContent className="flex h-[36rem] max-w-2xl flex-col">
+          <DialogHeader>
+            <DialogTitle>{t("agent-card.details_title")}</DialogTitle>
+            <DialogDescription>
+              {t("agent-card.details_description")}
+            </DialogDescription>
+          </DialogHeader>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void handleForgetBridge()}
-            disabled={!isLinked || forgetBridgePending}
-          >
-            {forgetBridgePending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : null}
-            {t("agent-card.forget_bridge")}
-          </Button>
-        </CardContent>
-      </Card>
+          {detailsPrinter ? (
+            <Tabs defaultValue="general" className="flex min-h-0 flex-1 flex-col gap-4">
+              <TabsList variant="line" className="w-full justify-start">
+                <TabsTrigger value="general">
+                  <BadgeInfo className="size-4" />
+                  {t("agent-card.details_tab_general")}
+                </TabsTrigger>
+                <TabsTrigger value="device">
+                  <Cpu className="size-4" />
+                  {t("agent-card.details_tab_device")}
+                </TabsTrigger>
+                <TabsTrigger value="advanced">
+                  <ShieldCheck className="size-4" />
+                  {t("agent-card.details_tab_advanced")}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="general" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <DetailItem
+                    icon={<IconTag className="size-4" />}
+                    label={t("agent-card.printer_id")}
+                    value={getPrinterMetaValue(detailsPrinter.id, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<BadgeInfo className="size-4" />}
+                    label={t("agent-card.status_label")}
+                    value={getPrinterStatusLabel(detailsPrinter.status, t)}
+                  />
+                  <DetailItem
+                    icon={<Package className="size-4" />}
+                    label={t("agent-card.manufacturer")}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.manufacturer,
+                      t("agent-card.unknown_manufacturer"),
+                    )}
+                  />
+                  <DetailItem
+                    icon={<Package className="size-4" />}
+                    label={t("agent-card.model")}
+                    value={getPrinterMetaValue(detailsPrinter.model, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<IconPrinter className="size-4" />}
+                    label={t("agent-card.type_label")}
+                    value={formatPrinterType(detailsPrinter.type, t)}
+                  />
+                  <DetailItem
+                    icon={<Receipt className="size-4" />}
+                    label={t("agent-card.paper_width")}
+                    value={formatPaperWidth(
+                      detailsPrinter.paperWidthMm,
+                      t("agent-card.unknown"),
+                    )}
+                  />
+                  <DetailItem
+                    icon={<IconReceipt className="size-4" />}
+                    label={t("agent-card.receipt_capable")}
+                    value={
+                      detailsPrinter.receiptCapable
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                  <DetailItem
+                    icon={<MapPin className="size-4" />}
+                    label={t("agent-card.last_seen_at")}
+                    value={formatPrinterTimestamp(
+                      detailsPrinter.lastSeenAt,
+                      t("agent-card.unknown"),
+                    )}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="device" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <DetailItem
+                    icon={<Cable className="size-4" />}
+                    label={t("agent-card.connection_type")}
+                    value={formatConnectionType(
+                      detailsPrinter.connectionType || detailsPrinter.connection,
+                      t,
+                    )}
+                  />
+                  <DetailItem
+                    icon={<HardDrive className="size-4" />}
+                    label={t("agent-card.driver")}
+                    value={getPrinterMetaValue(detailsPrinter.driver, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<Cpu className="size-4" />}
+                    label={t("agent-card.system_name")}
+                    value={getPrinterMetaValue(detailsPrinter.systemName, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<IconTag className="size-4" />}
+                    label={t("agent-card.serial_number")}
+                    value={getPrinterMetaValue(detailsPrinter.serialNumber, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<IconTag className="size-4" />}
+                    label={t("agent-card.vendor_id")}
+                    value={getPrinterMetaValue(detailsPrinter.vendorId, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<IconTag className="size-4" />}
+                    label={t("agent-card.product_id")}
+                    value={getPrinterMetaValue(detailsPrinter.productId, t("agent-card.unknown"))}
+                  />
+                  <DetailItem
+                    icon={<Smartphone className="size-4" />}
+                    label={t("agent-card.is_usb_device")}
+                    value={
+                      detailsPrinter.isUsbDevice
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                  <DetailItem
+                    icon={<HardDrive className="size-4" />}
+                    label={t("agent-card.is_system_printer")}
+                    value={
+                      detailsPrinter.isSystemPrinter
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="advanced" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <DetailItem
+                    icon={<Scissors className="size-4" />}
+                    label={t("agent-card.supports_cut")}
+                    value={
+                      getRecordValue(detailsPrinter.capabilities, "supportsCut") === true ||
+                      getRecordValue(detailsPrinter.profile, "supportsCut") === true
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                  <DetailItem
+                    icon={<QrCode className="size-4" />}
+                    label={t("agent-card.supports_qr")}
+                    value={
+                      getRecordValue(detailsPrinter.capabilities, "supportsQr") === true ||
+                      getRecordValue(detailsPrinter.profile, "supportsQr") === true
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                  <DetailItem
+                    icon={<ScanBarcode className="size-4" />}
+                    label={t("agent-card.supports_barcode")}
+                    value={
+                      getRecordValue(detailsPrinter.capabilities, "supportsBarcode") === true ||
+                      getRecordValue(detailsPrinter.profile, "supportsBarcode") === true
+                        ? t("agent-card.yes")
+                        : t("agent-card.no")
+                    }
+                  />
+                  <DetailItem
+                    icon={<BadgeInfo className="size-4" />}
+                    label={t("agent-card.encoding")}
+                    value={getPrinterMetaValue(
+                      getRecordValue(detailsPrinter.capabilities, "encoding") as
+                        | string
+                        | number
+                        | null
+                        | undefined,
+                      getPrinterMetaValue(
+                        getRecordValue(detailsPrinter.profile, "encoding") as
+                          | string
+                          | number
+                          | null
+                          | undefined,
+                        t("agent-card.unknown"),
+                      ),
+                    )}
+                  />
+                  <DetailItem
+                    icon={<ShieldCheck className="size-4" />}
+                    label={t("agent-card.capabilities")}
+                    value={
+                      getRecordValue(detailsPrinter.capabilities, "supportsCashDrawer") === true
+                        ? t("agent-card.cash_drawer_available")
+                        : t("agent-card.basic_support")
+                    }
+                  />
+                  <DetailItem
+                    icon={<Receipt className="size-4" />}
+                    label={t("agent-card.profile")}
+                    value={formatPaperWidth(
+                      getRecordValue(detailsPrinter.profile, "paperWidthMm") as
+                        | string
+                        | null
+                        | undefined,
+                      t("agent-card.unknown"),
+                    )}
+                  />
+                </div>
+              </TabsContent>
+            </Tabs>
+          ) : null}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDetailsPrinterId(null)}
+            >
+              {t("agent-card.close_modal")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
