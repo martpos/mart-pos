@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+  PrinterCapabilities,
+  PrinterProfile,
+} from "@/types/bootstrap";
 import {
   getStoredMposCoreBridgeCredentials,
   invalidateStoredMposCoreBridgeToken,
@@ -93,13 +97,12 @@ export interface BridgePrinter {
   isUsbDevice?: boolean;
   isSystemPrinter?: boolean;
   lastSeenAt?: string | null;
-  capabilities?: Record<string, unknown> | null;
-  profile?: Record<string, unknown> | null;
+  capabilities?: PrinterCapabilities | Record<string, unknown> | null;
+  profile?: PrinterProfile | Record<string, unknown> | null;
   vendorId?: string | number | null;
   productId?: string | number | null;
   connection?: string | null;
   status?: string | null;
-  [key: string]: unknown;
 }
 
 export interface BridgeDefaultPrinterResponse {
@@ -111,6 +114,11 @@ export interface BridgeDefaultPrinterResponse {
 export interface BridgeForgetResponse {
   message: string;
   [key: string]: unknown;
+}
+
+export interface BridgeConfigPatchPayload {
+  locale?: string;
+  theme?: string;
 }
 
 export interface PrintBridgeTestPayload {
@@ -660,7 +668,7 @@ export function createMposCoreClient(options: MposCoreClientOptions = {}) {
 
     getBridgeConfig: async () => request("/api/v1/config"),
 
-    patchBridgeConfig: async (payload: Record<string, unknown>) =>
+    patchBridgeConfig: async (payload: BridgeConfigPatchPayload) =>
       request("/api/v1/config", {
         method: "PATCH",
         body: payload,
