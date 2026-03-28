@@ -8,7 +8,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -29,6 +33,7 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useTranslation } from "react-i18next";
+import { MailIcon, UserIcon } from "lucide-react";
 
 interface CreateEmployeeModalProps {
   storeId: string;
@@ -168,20 +173,30 @@ export function CreateEmployeeModal({
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="text-sm text-muted-foreground">{t("create.fullName")}</div>
-            <Input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t("create.fullNamePlaceholder")}
-            />
+            <InputGroup>
+              <InputGroupInput
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t("create.fullNamePlaceholder")}
+              />
+              <InputGroupAddon align="inline-start">
+                <UserIcon className="size-4" />
+              </InputGroupAddon>
+            </InputGroup>
           </div>
 
           <div className="space-y-2">
             <div className="text-sm text-muted-foreground">{t("create.email")}</div>
-            <Input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("create.emailPlaceholder")}
-            />
+            <InputGroup>
+              <InputGroupInput
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("create.emailPlaceholder")}
+              />
+              <InputGroupAddon align="inline-start">
+                <MailIcon className="size-4" />
+              </InputGroupAddon>
+            </InputGroup>
           </div>
 
           <div className="space-y-2">

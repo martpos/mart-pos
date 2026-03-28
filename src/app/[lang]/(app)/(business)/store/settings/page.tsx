@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import { PhoneNumberInput } from "@/components/ui/phone-number-input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -53,7 +54,7 @@ import {
 } from "@/components/typography";
 import { toast } from "sonner";
 import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
-import { Building2, Camera, Hash, Mail, MapPin, Phone } from "lucide-react";
+import { Building2, Camera, Hash, Mail, MapPin } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -604,16 +605,11 @@ export default function Page() {
               </div>
               <div className="space-y-2">
                 <Label>{t("posData.phoneLabel")}</Label>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <Phone className="size-4" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder={t("posData.phonePlaceholder")}
-                  />
-                </InputGroup>
+                <PhoneNumberInput
+                  value={phone}
+                  onChange={setPhone}
+                  placeholder={t("posData.phonePlaceholder")}
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("posData.addressLabel")}</Label>
@@ -863,86 +859,83 @@ export default function Page() {
                   </div>
                   <div className="space-y-2">
                     <Label>{t("fiscal.fields.billingPhone")}</Label>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <Phone className="size-4" />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        value={billingPhone}
-                        onChange={(e) => setBillingPhone(e.target.value)}
-                        placeholder={t("fiscal.fields.billingPhonePlaceholder")}
-                      />
-                    </InputGroup>
+                    <PhoneNumberInput
+                      value={billingPhone}
+                      onChange={setBillingPhone}
+                      placeholder={t("fiscal.fields.billingPhonePlaceholder")}
+                    />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("fiscal.fields.fiscalAddress")}</Label>
-                  <FormField
-                    control={fiscalValidationForm.control}
-                    name="fiscalAddress"
-                    rules={{
-                      validate: (value) =>
-                        String(value || "").trim().length > 0 ||
-                        t("fiscal.validation.fiscalAddressRequired"),
-                    }}
-                    render={({ field }) => (
-                      <FormItem className="gap-1">
-                        <FormControl>
-                          <InputGroup>
-                            <InputGroupAddon>
-                              <MapPin className="size-4" />
-                            </InputGroupAddon>
-                            <InputGroupInput
-                              value={fiscalAddress}
-                              onChange={(e) => {
-                                setFiscalAddress(e.target.value);
-                                field.onChange(e.target.value);
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("fiscal.fields.fiscalAddress")}</Label>
+                    <FormField
+                      control={fiscalValidationForm.control}
+                      name="fiscalAddress"
+                      rules={{
+                        validate: (value) =>
+                          String(value || "").trim().length > 0 ||
+                          t("fiscal.validation.fiscalAddressRequired"),
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <MapPin className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                value={fiscalAddress}
+                                onChange={(e) => {
+                                  setFiscalAddress(e.target.value);
+                                  field.onChange(e.target.value);
+                                }}
+                                placeholder={t("fiscal.fields.fiscalAddressPlaceholder")}
+                              />
+                            </InputGroup>
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("fiscal.fields.municipality")}</Label>
+                    <FormField
+                      control={fiscalValidationForm.control}
+                      name="municipalityId"
+                      rules={{
+                        validate: (value) =>
+                          String(value || "").trim().length > 0 ||
+                          t("fiscal.validation.municipalityRequired"),
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <MunicipalitySearchSelect
+                              value={municipalityId}
+                              search={municipalityQuery}
+                              selectedLabel={selectedMunicipalityLabel}
+                              options={municipalitiesQuery.data ?? []}
+                              isLoading={municipalitiesQuery.isFetching}
+                              onSearchChange={setMunicipalityQuery}
+                              onValueChange={(id, label) => {
+                                setMunicipalityId(id);
+                                setMunicipalityQuery(label);
+                                field.onChange(id);
                               }}
-                              placeholder={t("fiscal.fields.fiscalAddressPlaceholder")}
+                              onClear={() => {
+                                setMunicipalityId("");
+                                setMunicipalityQuery("");
+                                field.onChange("");
+                              }}
                             />
-                          </InputGroup>
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("fiscal.fields.municipality")}</Label>
-                  <FormField
-                    control={fiscalValidationForm.control}
-                    name="municipalityId"
-                    rules={{
-                      validate: (value) =>
-                        String(value || "").trim().length > 0 ||
-                        t("fiscal.validation.municipalityRequired"),
-                    }}
-                    render={({ field }) => (
-                      <FormItem className="gap-1">
-                        <FormControl>
-                          <MunicipalitySearchSelect
-                            value={municipalityId}
-                            search={municipalityQuery}
-                            selectedLabel={selectedMunicipalityLabel}
-                            options={municipalitiesQuery.data ?? []}
-                            isLoading={municipalitiesQuery.isFetching}
-                            onSearchChange={setMunicipalityQuery}
-                            onValueChange={(id, label) => {
-                              setMunicipalityId(id);
-                              setMunicipalityQuery(label);
-                              field.onChange(id);
-                            }}
-                            onClear={() => {
-                              setMunicipalityId("");
-                              setMunicipalityQuery("");
-                              field.onChange("");
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </div>
               </section>
             </Form>

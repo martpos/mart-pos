@@ -6,13 +6,21 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCurrentLocale } from "next-i18n-router/client";
 import { useTheme } from "next-themes";
 import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
+import { cn } from "@/lib/utils";
+
+const LOCALE_TO_COUNTRY: Record<string, string> = {
+  es: "es",
+  "es-CO": "co",
+  en: "us",
+  pt: "br",
+  fr: "fr",
+};
 
 export function LanguageSelector() {
   const { t } = useTranslation("app-general-settings");
@@ -20,6 +28,17 @@ export function LanguageSelector() {
   const pathname = usePathname();
   const currentLocale = useCurrentLocale(i18nConfig);
   const { theme } = useTheme();
+  const localeOptions = i18nConfig.locales.map((locale) => ({
+    value: locale,
+    country:
+      LOCALE_TO_COUNTRY[locale] ??
+      locale.split("-").at(-1)?.toLowerCase() ??
+      "us",
+    label: t(`language.options.${locale}`),
+  }));
+  const selectedOption =
+    localeOptions.find((option) => option.value === currentLocale) ??
+    localeOptions[0];
 
   const handleLocaleChange = (nextLocale: string) => {
     const days = 30;
@@ -43,14 +62,26 @@ export function LanguageSelector() {
   return (
     <Select onValueChange={handleLocaleChange} value={currentLocale}>
       <SelectTrigger className="w-fit">
-        <SelectValue placeholder={t("language.placeholder")} />
+        <div className="flex items-center gap-2">
+          <span
+            className={cn("fi rounded-xs shrink-0", `fi-${selectedOption.country}`)}
+            aria-hidden="true"
+          />
+          <span>{selectedOption.label}</span>
+        </div>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="es">{t("language.options.es")}</SelectItem>
-        <SelectItem value="es-CO">{t("language.options.es-CO")}</SelectItem>
-        <SelectItem value="en">{t("language.options.en")}</SelectItem>
-        <SelectItem value="pt">{t("language.options.pt")}</SelectItem>
-        <SelectItem value="fr">{t("language.options.fr")}</SelectItem>
+        {localeOptions.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            <div className="flex items-center gap-2">
+              <span
+                className={cn("fi rounded-xs shrink-0", `fi-${option.country}`)}
+                aria-hidden="true"
+              />
+              <span>{option.label}</span>
+            </div>
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

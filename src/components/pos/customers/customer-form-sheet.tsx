@@ -4,6 +4,12 @@ import { getCustomerByIdAction } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { PhoneNumberInput } from "@/components/ui/phone-number-input";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -51,6 +57,7 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import { IdCardIcon, MailIcon, MapPinIcon, UserIcon } from "lucide-react";
 
 type CustomerFormValues = {
   fullName: string;
@@ -352,25 +359,43 @@ export function CustomerFormSheet({
               <div className="text-sm text-muted-foreground">
                 {t("form.fields.fullName")}
               </div>
-              <Input
-                placeholder={t("form.placeholders.fullName")}
-                {...register("fullName", {
-                  validate: (value) =>
-                    value.trim().length > 0 || t("form.validation.nameRequired"),
-                })}
-              />
+              <InputGroup>
+                <InputGroupInput
+                  placeholder={t("form.placeholders.fullName")}
+                  {...register("fullName", {
+                    validate: (value) =>
+                      value.trim().length > 0 || t("form.validation.nameRequired"),
+                  })}
+                />
+                <InputGroupAddon align="inline-start">
+                  <UserIcon className="size-4" />
+                </InputGroupAddon>
+              </InputGroup>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <div className="text-sm text-muted-foreground">
                   {t("form.fields.phone")}
                 </div>
-                <Input
-                  placeholder={t("form.placeholders.phone")}
-                  {...register("phone", {
+                <FormField
+                  control={control}
+                  name="phone"
+                  rules={{
                     validate: (value) =>
                       value.trim().length > 0 || t("form.validation.phoneRequired"),
-                  })}
+                  }}
+                  render={({ field }) => (
+                    <FormItem className="gap-1">
+                      <FormControl>
+                        <PhoneNumberInput
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          placeholder={t("form.placeholders.phone")}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
                 />
               </div>
               <div className="space-y-2">
@@ -395,12 +420,17 @@ export function CustomerFormSheet({
                   render={({ field }) => (
                     <FormItem className="gap-1">
                       <FormControl>
-                        <Input
-                          type="email"
-                          placeholder={t("form.placeholders.email")}
-                          value={field.value ?? ""}
-                          onChange={field.onChange}
-                        />
+                        <InputGroup>
+                          <InputGroupInput
+                            type="email"
+                            placeholder={t("form.placeholders.email")}
+                            value={field.value ?? ""}
+                            onChange={field.onChange}
+                          />
+                          <InputGroupAddon align="inline-start">
+                            <MailIcon className="size-4" />
+                          </InputGroupAddon>
+                        </InputGroup>
                       </FormControl>
                       <FormMessage className="text-xs" />
                     </FormItem>
@@ -509,20 +539,25 @@ export function CustomerFormSheet({
                       render={({ field }) => (
                         <FormItem className="gap-1">
                           <FormControl>
-                            <Input
-                              value={field.value ?? ""}
-                              placeholder={t("form.placeholders.documentNumber")}
-                              onChange={(event) =>
-                                field.onChange(
-                                  normalizeFiscalDocumentByType(
-                                    values.documentTypeCode,
-                                    isNit || isCedula
-                                      ? sanitizeDigits(event.target.value)
-                                      : event.target.value,
-                                  ),
-                                )
-                              }
-                            />
+                            <InputGroup>
+                              <InputGroupInput
+                                value={field.value ?? ""}
+                                placeholder={t("form.placeholders.documentNumber")}
+                                onChange={(event) =>
+                                  field.onChange(
+                                    normalizeFiscalDocumentByType(
+                                      values.documentTypeCode,
+                                      isNit || isCedula
+                                        ? sanitizeDigits(event.target.value)
+                                        : event.target.value,
+                                    ),
+                                  )
+                                }
+                              />
+                              <InputGroupAddon align="inline-start">
+                                <IdCardIcon className="size-4" />
+                              </InputGroupAddon>
+                            </InputGroup>
                           </FormControl>
                           <FormMessage className="text-xs" />
                         </FormItem>
@@ -560,11 +595,16 @@ export function CustomerFormSheet({
                     render={({ field }) => (
                       <FormItem className="gap-1">
                         <FormControl>
-                          <Input
-                            value={field.value ?? ""}
-                            onChange={field.onChange}
-                            placeholder={t("form.placeholders.address")}
-                          />
+                          <InputGroup>
+                            <InputGroupInput
+                              value={field.value ?? ""}
+                              onChange={field.onChange}
+                              placeholder={t("form.placeholders.address")}
+                            />
+                            <InputGroupAddon align="inline-start">
+                              <MapPinIcon className="size-4" />
+                            </InputGroupAddon>
+                          </InputGroup>
                         </FormControl>
                         <FormMessage className="text-xs" />
                       </FormItem>

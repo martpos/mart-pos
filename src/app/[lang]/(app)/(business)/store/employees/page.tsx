@@ -28,7 +28,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { PhoneNumberInput } from "@/components/ui/phone-number-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -47,6 +52,7 @@ import { toast } from "sonner";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { useTranslation } from "react-i18next";
+import { UserIcon } from "lucide-react";
 
 export interface Employee {
   id: string;
@@ -571,25 +577,32 @@ export default function EmployeesPage() {
               <div className="text-sm text-muted-foreground">
                 {t("dialogs.edit.fullName")}
               </div>
-              <Input
-                value={nameValue}
-                onChange={(e) => setNameValue(e.target.value)}
-              />
+              <InputGroup>
+                <InputGroupInput
+                  value={nameValue}
+                  onChange={(e) => setNameValue(e.target.value)}
+                />
+                <InputGroupAddon align="inline-start">
+                  <UserIcon className="size-4" />
+                </InputGroupAddon>
+              </InputGroup>
             </div>
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">{t("dialogs.edit.phone")}</div>
-              <Input
+              <PhoneNumberInput
                 value={phoneValue}
-                onChange={(e) => setPhoneValue(e.target.value)}
+                onChange={setPhoneValue}
+                placeholder={t("dialogs.edit.phone")}
               />
             </div>
             <div className="space-y-2">
               <div className="text-sm text-muted-foreground">
                 {t("dialogs.edit.secondPhone")}
               </div>
-              <Input
+              <PhoneNumberInput
                 value={secondPhoneValue}
-                onChange={(e) => setSecondPhoneValue(e.target.value)}
+                onChange={setSecondPhoneValue}
+                placeholder={t("dialogs.edit.secondPhone")}
               />
             </div>
             {editingEmployee?.role !== "owner" && (
