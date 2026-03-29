@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { PageTitle, SectionTitle, Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -35,7 +37,7 @@ import {
   InputGroupInput,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { OTPInput } from "@/components/ui/otp-input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -71,9 +73,11 @@ import {
   IconPrinter,
   IconReceipt,
   IconTag,
+  IconReload,
 } from "@tabler/icons-react";
 import {
   BadgeInfo,
+  ArrowUpRightIcon,
   Cable,
   ClipboardPaste,
   Cpu,
@@ -102,7 +106,9 @@ function getPrinterStatusLabel(
   return t("agent-card.unknown_status_label");
 }
 
-function getPrinterStatusTone(status: PrinterStatus | string | null | undefined) {
+function getPrinterStatusTone(
+  status: PrinterStatus | string | null | undefined,
+) {
   if (status === "online") {
     return "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
   }
@@ -122,10 +128,7 @@ function getPrinterMetaValue(
   return String(value);
 }
 
-function formatPaperWidth(
-  value: string | null | undefined,
-  fallback: string,
-) {
+function formatPaperWidth(value: string | null | undefined, fallback: string) {
   if (!value) return fallback;
   if (value === "mm58") return "58 mm";
   if (value === "mm80") return "80 mm";
@@ -157,10 +160,7 @@ function formatConnectionType(
   return value;
 }
 
-function getRecordValue(
-  value: unknown,
-  key: string,
-) {
+function getRecordValue(value: unknown, key: string) {
   if (!value || typeof value !== "object") return undefined;
   return (value as Record<string, unknown>)[key];
 }
@@ -182,7 +182,10 @@ function formatLinkedAgo(value: string | null | undefined, nowMs: number) {
   return `Hace ${days} d`;
 }
 
-function formatPrinterTimestamp(value: string | null | undefined, fallback: string) {
+function formatPrinterTimestamp(
+  value: string | null | undefined,
+  fallback: string,
+) {
   if (!value) return fallback;
   if (!value.startsWith("unix:")) return value;
 
@@ -257,7 +260,9 @@ function CharacterCountInput({
         <InputGroup>
           <InputGroupInput
             value={value}
-            onChange={(event) => onChange(event.target.value.slice(0, maxLength))}
+            onChange={(event) =>
+              onChange(event.target.value.slice(0, maxLength))
+            }
             maxLength={maxLength}
             placeholder={placeholder}
             className="pe-16"
@@ -305,10 +310,12 @@ function CharacterCountTextarea({
 
 export default function Page() {
   const { t } = useTranslation("settings");
+  const bridgeController = useMposCoreBridgeController();
   const {
     credentials,
     defaultPrinter,
     handleForgetBridge,
+    handleRefreshAll,
     forgetBridgePending,
     handleManualPairing,
     handlePrintSampleReceipt,
@@ -323,21 +330,20 @@ export default function Page() {
     printCooldownActive,
     printReceiptPending,
     printTestPending,
+    refreshAllPending,
     screenState,
     setManualCode,
     setDefaultPrinterPending,
     uiState,
-  } = useMposCoreBridgeController();
-  const [authMode, setAuthMode] = useState<"automatic" | "manual">("automatic");
+  } = bridgeController;
+  const isRefreshAllPending = bridgeController.refreshAllPending ?? false;
   const [disconnectDialogOpen, setDisconnectDialogOpen] = useState(false);
   const [detailsPrinterId, setDetailsPrinterId] = useState<string | null>(null);
   const [receiptPreferencesOpen, setReceiptPreferencesOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [receiptPreferencesReady, setReceiptPreferencesReady] = useState(false);
   const [receiptPreferences, setReceiptPreferences] =
-    useState<MposCoreReceiptPreferences>(
-      DEFAULT_MPOS_CORE_RECEIPT_PREFERENCES,
-    );
+    useState<MposCoreReceiptPreferences>(DEFAULT_MPOS_CORE_RECEIPT_PREFERENCES);
 
   const readyPrinters = printers.filter(
     (printer) => printer.status === "online",
@@ -386,103 +392,127 @@ export default function Page() {
     if (!navigator?.clipboard) return;
     const value = await navigator.clipboard.readText();
     setManualCode(value.replace(/\D/g, "").slice(0, 6));
-    setAuthMode("manual");
   };
 
   if (screenState !== "paired") {
+    if (uiState === "bridge_unavailable") {
+      return (
+        <div className="flex min-h-[70vh] w-full items-center justify-center p-4">
+          <Empty className="rounded-2xl py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="default">
+                <Image
+                  src="/mpos-core-icon.png"
+                  alt="MPOS Core"
+                  width={100}
+                  height={100}
+                  className="size-14 object-contain"
+                />
+              </EmptyMedia>
+              <EmptyTitle>{t("agent-card.connect_empty_title")}</EmptyTitle>
+              <EmptyDescription>
+                {t("agent-card.connect_empty_description")}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent className="mt-0 flex-row justify-center gap-2">
+              <Button asChild>
+                <a
+                  href="https://github.com/mart-pos/mpos-core/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("agent-card.connect_empty_download")}
+                </a>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void handleRefreshAll()}
+                disabled={isRefreshAllPending}
+              >
+                {isRefreshAllPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <IconReload className="size-4" />
+                )}
+                {t("agent-card.connect_empty_refresh")}
+              </Button>
+            </EmptyContent>
+            <Button
+              variant="link"
+              asChild
+              className="text-muted-foreground"
+              size="sm"
+            >
+              <Link href="/mpos-core">
+                {t("agent-card.connect_empty_docs")}
+                <ArrowUpRightIcon className="size-4" />
+              </Link>
+            </Button>
+          </Empty>
+        </div>
+      );
+    }
+
     return (
       <div
         className={cn(
-          "flex w-full flex-col gap-6 p-4 transition-opacity duration-300",
+          "flex min-h-[70vh] w-full items-center justify-center p-4 transition-opacity duration-300",
           isAutoPairing || isManualPairing ? "opacity-80" : "opacity-100",
         )}
       >
-        <div className="space-y-2">
-          <PageTitle>{t("agent-card.connect_title")}</PageTitle>
-          <Text variant="muted">{t("agent-card.connect_description")}</Text>
-        </div>
+        <Empty className="rounded-2xl py-10">
+          <EmptyHeader>
+            <EmptyMedia variant="default">
+              <Image
+                src="/mpos-core-icon.png"
+                alt="MPOS Core"
+                width={100}
+                height={100}
+                className="size-14 object-contain"
+              />
+            </EmptyMedia>
+            <EmptyTitle>{t("agent-card.connect_title")}</EmptyTitle>
+            <EmptyDescription>
+              {`${t("agent-card.connect_description")} ${t(
+                `agent-card.ui_state.${uiState}.description`,
+              )}`}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent className="max-w-md">
+            <div className="space-y-2">
+              <OTPInput
+                length={6}
+                value={manualCode}
+                onChange={(value) => setManualCode(value.replace(/\D/g, ""))}
+                disabled={isManualPairing}
+              />
+            </div>
 
-        <Card className="max-w-2xl border-border/70">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("agent-card.connect_title")}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <Tabs
-              value={authMode}
-              onValueChange={(value) =>
-                setAuthMode(value as "automatic" | "manual")
-              }
-            >
-              <TabsList variant="line" className="w-full justify-start">
-                <TabsTrigger value="automatic">
-                  {t("agent-card.connect_auto_title")}
-                </TabsTrigger>
-                <TabsTrigger value="manual">
-                  {t("agent-card.connect_manual_title")}
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="automatic" className="mt-4 space-y-3">
-                <Text variant="muted">
-                  {t("agent-card.connect_auto_description")}
-                </Text>
-                <div className="rounded-2xl border border-dashed p-4">
-                  <Text weight="medium">{t("agent-card.connect_waiting")}</Text>
-                  <Text variant="muted" className="mt-1">
-                    {t(`agent-card.ui_state.${uiState}.description`)}
-                  </Text>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="manual" className="mt-4 space-y-4">
-                <Text variant="muted">
-                  {t("agent-card.connect_manual_description")}
-                </Text>
-
-                <div className="space-y-2">
-                  <Text variant="caption">{t("agent-card.manual_code_label")}</Text>
-                  <InputOTP
-                    maxLength={6}
-                    value={manualCode}
-                    onChange={(value) => setManualCode(value.replace(/\D/g, ""))}
-                  >
-                    <InputOTPGroup>
-                      <InputOTPSlot index={0} />
-                      <InputOTPSlot index={1} />
-                      <InputOTPSlot index={2} />
-                      <InputOTPSlot index={3} />
-                      <InputOTPSlot index={4} />
-                      <InputOTPSlot index={5} />
-                    </InputOTPGroup>
-                  </InputOTP>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void handlePasteCode()}
-                  >
-                    <ClipboardPaste className="size-4" />
-                    {t("agent-card.paste_code")}
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => void handleManualPairing()}
-                    disabled={isManualPairing || manualCode.length !== 6}
-                  >
-                    {isManualPairing ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <IconLink className="size-4" />
-                    )}
-                    {t("agent-card.connect_action")}
-                  </Button>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => void handlePasteCode()}
+              >
+                <ClipboardPaste className="size-4" />
+                {t("agent-card.paste_code")}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void handleManualPairing()}
+                disabled={isManualPairing || manualCode.length !== 6}
+              >
+                {isManualPairing ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <IconLink className="size-4" />
+                )}
+                {t("agent-card.connect_action")}
+              </Button>
+            </div>
+          </EmptyContent>
+        </Empty>
       </div>
     );
   }
@@ -502,7 +532,9 @@ export default function Page() {
       <div className="w-full space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <SectionTitle>{t("agent-card.connection_ready_title")}</SectionTitle>
+            <SectionTitle>
+              {t("agent-card.connection_ready_title")}
+            </SectionTitle>
             <Text variant="muted">
               {t("agent-card.connection_ready_description")}
             </Text>
@@ -554,7 +586,9 @@ export default function Page() {
       <div className="w-full space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <SectionTitle>{t("agent-card.printers_section_title")}</SectionTitle>
+            <SectionTitle>
+              {t("agent-card.printers_section_title")}
+            </SectionTitle>
             <Text variant="muted">
               {t("agent-card.printers_summary", {
                 ready: readyPrinters.length,
@@ -731,7 +765,7 @@ export default function Page() {
                 </Text>
                 <Text className="line-clamp-2">
                   {receiptPreferences.finalMessage ||
-                  t("agent-card.receipt_preferences_not_configured")}
+                    t("agent-card.receipt_preferences_not_configured")}
                 </Text>
               </div>
             </div>
@@ -742,7 +776,7 @@ export default function Page() {
                 </Text>
                 <Text className="line-clamp-2">
                   {receiptPreferences.commercialText ||
-                  t("agent-card.receipt_preferences_not_configured")}
+                    t("agent-card.receipt_preferences_not_configured")}
                 </Text>
               </div>
             </div>
@@ -753,7 +787,7 @@ export default function Page() {
                 </Text>
                 <Text className="line-clamp-2">
                   {receiptPreferences.fiscalText ||
-                  t("agent-card.receipt_preferences_not_configured")}
+                    t("agent-card.receipt_preferences_not_configured")}
                 </Text>
               </div>
             </div>
@@ -824,7 +858,9 @@ export default function Page() {
                   {receiptPreferences.documentRules.standardSale
                     .includeCommercialText
                     ? t("agent-card.receipt_preferences_standard_commercial_on")
-                    : t("agent-card.receipt_preferences_standard_commercial_off")}
+                    : t(
+                        "agent-card.receipt_preferences_standard_commercial_off",
+                      )}
                   {" · "}
                   {receiptPreferences.documentRules.electronicInvoice
                     .includeFiscalText
@@ -854,7 +890,10 @@ export default function Page() {
           </SheetHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-            <Tabs defaultValue="texts" className="flex min-h-0 flex-1 flex-col gap-4">
+            <Tabs
+              defaultValue="texts"
+              className="flex min-h-0 flex-1 flex-col gap-4"
+            >
               <TabsList variant="line" className="w-full justify-start">
                 <TabsTrigger value="texts">
                   {t("agent-card.receipt_preferences_tab_texts")}
@@ -874,7 +913,9 @@ export default function Page() {
                     <CharacterCountInput
                       value={receiptPreferences.finalMessage}
                       maxLength={RECEIPT_FINAL_MESSAGE_MAX_LENGTH}
-                      placeholder={t("agent-card.receipt_final_message_placeholder")}
+                      placeholder={t(
+                        "agent-card.receipt_final_message_placeholder",
+                      )}
                       onChange={(value) =>
                         setReceiptPreferences((current) => ({
                           ...current,
@@ -885,11 +926,15 @@ export default function Page() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("agent-card.receipt_commercial_text_label")}</Label>
+                    <Label>
+                      {t("agent-card.receipt_commercial_text_label")}
+                    </Label>
                     <CharacterCountTextarea
                       value={receiptPreferences.commercialText}
                       maxLength={RECEIPT_COMMERCIAL_TEXT_MAX_LENGTH}
-                      placeholder={t("agent-card.receipt_commercial_text_placeholder")}
+                      placeholder={t(
+                        "agent-card.receipt_commercial_text_placeholder",
+                      )}
                       onChange={(value) =>
                         setReceiptPreferences((current) => ({
                           ...current,
@@ -907,7 +952,9 @@ export default function Page() {
                     <CharacterCountTextarea
                       value={receiptPreferences.fiscalText}
                       maxLength={RECEIPT_FISCAL_TEXT_MAX_LENGTH}
-                      placeholder={t("agent-card.receipt_fiscal_text_placeholder")}
+                      placeholder={t(
+                        "agent-card.receipt_fiscal_text_placeholder",
+                      )}
                       onChange={(value) =>
                         setReceiptPreferences((current) => ({
                           ...current,
@@ -1032,7 +1079,9 @@ export default function Page() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("agent-card.receipt_cash_drawer_rule_label")}</Label>
+                    <Label>
+                      {t("agent-card.receipt_cash_drawer_rule_label")}
+                    </Label>
                     <Select
                       value={receiptPreferences.includeCashDrawer}
                       onValueChange={(value) =>
@@ -1075,7 +1124,9 @@ export default function Page() {
                   />
                   <PreferenceSwitchRow
                     label={t("agent-card.receipt_show_barcode_label")}
-                    description={t("agent-card.receipt_show_barcode_description")}
+                    description={t(
+                      "agent-card.receipt_show_barcode_description",
+                    )}
                     checked={receiptPreferences.showBarcode}
                     onCheckedChange={(checked) =>
                       setReceiptPreferences((current) => ({
@@ -1086,7 +1137,9 @@ export default function Page() {
                   />
                   <PreferenceSwitchRow
                     label={t("agent-card.receipt_open_drawer_each_sale_label")}
-                    description={t("agent-card.receipt_open_drawer_each_sale_description")}
+                    description={t(
+                      "agent-card.receipt_open_drawer_each_sale_description",
+                    )}
                     checked={receiptPreferences.openCashDrawerOnEverySale}
                     onCheckedChange={(checked) =>
                       setReceiptPreferences((current) => ({
@@ -1106,9 +1159,16 @@ export default function Page() {
                     </Text>
                     <div className="space-y-3">
                       <PreferenceSwitchRow
-                        label={t("agent-card.receipt_rule_include_commercial_label")}
-                        description={t("agent-card.receipt_rule_include_commercial_description")}
-                        checked={receiptPreferences.documentRules.standardSale.includeCommercialText}
+                        label={t(
+                          "agent-card.receipt_rule_include_commercial_label",
+                        )}
+                        description={t(
+                          "agent-card.receipt_rule_include_commercial_description",
+                        )}
+                        checked={
+                          receiptPreferences.documentRules.standardSale
+                            .includeCommercialText
+                        }
                         onCheckedChange={(checked) =>
                           updateReceiptDocumentRule(
                             "standardSale",
@@ -1118,9 +1178,16 @@ export default function Page() {
                         }
                       />
                       <PreferenceSwitchRow
-                        label={t("agent-card.receipt_rule_include_fiscal_label")}
-                        description={t("agent-card.receipt_rule_include_fiscal_description")}
-                        checked={receiptPreferences.documentRules.standardSale.includeFiscalText}
+                        label={t(
+                          "agent-card.receipt_rule_include_fiscal_label",
+                        )}
+                        description={t(
+                          "agent-card.receipt_rule_include_fiscal_description",
+                        )}
+                        checked={
+                          receiptPreferences.documentRules.standardSale
+                            .includeFiscalText
+                        }
                         onCheckedChange={(checked) =>
                           updateReceiptDocumentRule(
                             "standardSale",
@@ -1138,8 +1205,12 @@ export default function Page() {
                     </Text>
                     <div className="space-y-3">
                       <PreferenceSwitchRow
-                        label={t("agent-card.receipt_rule_include_commercial_label")}
-                        description={t("agent-card.receipt_rule_include_commercial_description")}
+                        label={t(
+                          "agent-card.receipt_rule_include_commercial_label",
+                        )}
+                        description={t(
+                          "agent-card.receipt_rule_include_commercial_description",
+                        )}
                         checked={
                           receiptPreferences.documentRules.electronicInvoice
                             .includeCommercialText
@@ -1153,8 +1224,12 @@ export default function Page() {
                         }
                       />
                       <PreferenceSwitchRow
-                        label={t("agent-card.receipt_rule_include_fiscal_label")}
-                        description={t("agent-card.receipt_rule_include_fiscal_description")}
+                        label={t(
+                          "agent-card.receipt_rule_include_fiscal_label",
+                        )}
+                        description={t(
+                          "agent-card.receipt_rule_include_fiscal_description",
+                        )}
                         checked={
                           receiptPreferences.documentRules.electronicInvoice
                             .includeFiscalText
@@ -1186,10 +1261,15 @@ export default function Page() {
         </SheetContent>
       </Sheet>
 
-      <Dialog open={disconnectDialogOpen} onOpenChange={setDisconnectDialogOpen}>
+      <Dialog
+        open={disconnectDialogOpen}
+        onOpenChange={setDisconnectDialogOpen}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("agent-card.forget_bridge_dialog_title")}</DialogTitle>
+            <DialogTitle>
+              {t("agent-card.forget_bridge_dialog_title")}
+            </DialogTitle>
             <DialogDescription>
               {t("agent-card.forget_bridge_dialog_description")}
             </DialogDescription>
@@ -1231,7 +1311,10 @@ export default function Page() {
           </DialogHeader>
 
           {detailsPrinter ? (
-            <Tabs defaultValue="general" className="flex min-h-0 flex-1 flex-col gap-4">
+            <Tabs
+              defaultValue="general"
+              className="flex min-h-0 flex-1 flex-col gap-4"
+            >
               <TabsList variant="line" className="w-full justify-start">
                 <TabsTrigger value="general">
                   <BadgeInfo className="size-4" />
@@ -1247,12 +1330,18 @@ export default function Page() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="general" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+              <TabsContent
+                value="general"
+                className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2"
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailItem
                     icon={<IconTag className="size-4" />}
                     label={t("agent-card.printer_id")}
-                    value={getPrinterMetaValue(detailsPrinter.id, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.id,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<BadgeInfo className="size-4" />}
@@ -1270,7 +1359,10 @@ export default function Page() {
                   <DetailItem
                     icon={<Package className="size-4" />}
                     label={t("agent-card.model")}
-                    value={getPrinterMetaValue(detailsPrinter.model, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.model,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<IconPrinter className="size-4" />}
@@ -1305,40 +1397,59 @@ export default function Page() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="device" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+              <TabsContent
+                value="device"
+                className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2"
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailItem
                     icon={<Cable className="size-4" />}
                     label={t("agent-card.connection_type")}
                     value={formatConnectionType(
-                      detailsPrinter.connectionType || detailsPrinter.connection,
+                      detailsPrinter.connectionType ||
+                        detailsPrinter.connection,
                       t,
                     )}
                   />
                   <DetailItem
                     icon={<HardDrive className="size-4" />}
                     label={t("agent-card.driver")}
-                    value={getPrinterMetaValue(detailsPrinter.driver, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.driver,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<Cpu className="size-4" />}
                     label={t("agent-card.system_name")}
-                    value={getPrinterMetaValue(detailsPrinter.systemName, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.systemName,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<IconTag className="size-4" />}
                     label={t("agent-card.serial_number")}
-                    value={getPrinterMetaValue(detailsPrinter.serialNumber, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.serialNumber,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<IconTag className="size-4" />}
                     label={t("agent-card.vendor_id")}
-                    value={getPrinterMetaValue(detailsPrinter.vendorId, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.vendorId,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<IconTag className="size-4" />}
                     label={t("agent-card.product_id")}
-                    value={getPrinterMetaValue(detailsPrinter.productId, t("agent-card.unknown"))}
+                    value={getPrinterMetaValue(
+                      detailsPrinter.productId,
+                      t("agent-card.unknown"),
+                    )}
                   />
                   <DetailItem
                     icon={<Smartphone className="size-4" />}
@@ -1361,14 +1472,21 @@ export default function Page() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="advanced" className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2">
+              <TabsContent
+                value="advanced"
+                className="mt-0 min-h-0 flex-1 overflow-y-auto pr-2"
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailItem
                     icon={<Scissors className="size-4" />}
                     label={t("agent-card.supports_cut")}
                     value={
-                      getRecordValue(detailsPrinter.capabilities, "supportsCut") === true ||
-                      getRecordValue(detailsPrinter.profile, "supportsCut") === true
+                      getRecordValue(
+                        detailsPrinter.capabilities,
+                        "supportsCut",
+                      ) === true ||
+                      getRecordValue(detailsPrinter.profile, "supportsCut") ===
+                        true
                         ? t("agent-card.yes")
                         : t("agent-card.no")
                     }
@@ -1377,8 +1495,12 @@ export default function Page() {
                     icon={<QrCode className="size-4" />}
                     label={t("agent-card.supports_qr")}
                     value={
-                      getRecordValue(detailsPrinter.capabilities, "supportsQr") === true ||
-                      getRecordValue(detailsPrinter.profile, "supportsQr") === true
+                      getRecordValue(
+                        detailsPrinter.capabilities,
+                        "supportsQr",
+                      ) === true ||
+                      getRecordValue(detailsPrinter.profile, "supportsQr") ===
+                        true
                         ? t("agent-card.yes")
                         : t("agent-card.no")
                     }
@@ -1387,8 +1509,14 @@ export default function Page() {
                     icon={<ScanBarcode className="size-4" />}
                     label={t("agent-card.supports_barcode")}
                     value={
-                      getRecordValue(detailsPrinter.capabilities, "supportsBarcode") === true ||
-                      getRecordValue(detailsPrinter.profile, "supportsBarcode") === true
+                      getRecordValue(
+                        detailsPrinter.capabilities,
+                        "supportsBarcode",
+                      ) === true ||
+                      getRecordValue(
+                        detailsPrinter.profile,
+                        "supportsBarcode",
+                      ) === true
                         ? t("agent-card.yes")
                         : t("agent-card.no")
                     }
@@ -1397,11 +1525,10 @@ export default function Page() {
                     icon={<BadgeInfo className="size-4" />}
                     label={t("agent-card.encoding")}
                     value={getPrinterMetaValue(
-                      getRecordValue(detailsPrinter.capabilities, "encoding") as
-                        | string
-                        | number
-                        | null
-                        | undefined,
+                      getRecordValue(
+                        detailsPrinter.capabilities,
+                        "encoding",
+                      ) as string | number | null | undefined,
                       getPrinterMetaValue(
                         getRecordValue(detailsPrinter.profile, "encoding") as
                           | string
@@ -1416,7 +1543,10 @@ export default function Page() {
                     icon={<ShieldCheck className="size-4" />}
                     label={t("agent-card.capabilities")}
                     value={
-                      getRecordValue(detailsPrinter.capabilities, "supportsCashDrawer") === true
+                      getRecordValue(
+                        detailsPrinter.capabilities,
+                        "supportsCashDrawer",
+                      ) === true
                         ? t("agent-card.cash_drawer_available")
                         : t("agent-card.basic_support")
                     }

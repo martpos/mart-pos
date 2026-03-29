@@ -110,7 +110,14 @@ export default async function Page({ params }: Props) {
               <Text variant="caption">
                 {t("account.verificationStatus")}
               </Text>
-              <Badge className="mt-1" variant="secondary">
+              <Badge
+                className={
+                  isVerified
+                    ? "mt-1 border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    : "mt-1"
+                }
+                variant="secondary"
+              >
                 {isVerified
                   ? t("account.verified")
                   : t("account.unverified")}

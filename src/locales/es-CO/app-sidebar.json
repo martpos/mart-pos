@@ -29,7 +29,19 @@
   },
   "status": {
     "coming": "Próximamente",
-    "openCash": "Caja abierta"
+    "openCash": "Caja abierta",
+    "duration": {
+      "seconds_one": "{{count}} segundo",
+      "seconds_other": "{{count}} segundos",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "months_one": "{{count}} mes",
+      "months_other": "{{count}} meses"
+    }
   },
   "command": {
     "openAriaLabel": "Abrir menú de comandos",

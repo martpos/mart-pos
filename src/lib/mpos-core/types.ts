@@ -23,9 +23,12 @@ export type ReceiptContentNode =
     }
   | {
       type: "totals";
+      subtotal_label?: string;
       subtotal: number | string;
+      tax_label?: string;
       tax: number | string;
-      grandTotal: number | string;
+      grand_total_label?: string;
+      grand_total: number | string;
     }
   | {
       type: "qr";

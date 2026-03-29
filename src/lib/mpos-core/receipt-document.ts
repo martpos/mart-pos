@@ -275,14 +275,17 @@ export function buildBridgeReceiptDocument(
 
   content.push({
     type: "totals",
+    subtotal_label: labels.subtotal,
     subtotal: formatMoneyValue(
       input.sale.subtotal,
       locale,
       currencyCode,
       currencyDigits,
     ),
+    tax_label: labels.tax,
     tax: formatMoneyValue(input.sale.tax, locale, currencyCode, currencyDigits),
-    grandTotal: formatMoneyValue(
+    grand_total_label: labels.total,
+    grand_total: formatMoneyValue(
       input.sale.total,
       locale,
       currencyCode,

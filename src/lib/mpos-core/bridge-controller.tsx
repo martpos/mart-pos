@@ -156,7 +156,7 @@ function buildSampleReceiptPayload(printerId?: string): ReceiptDocumentPayload {
           type: "totals",
           subtotal: 9000,
           tax: 0,
-          grandTotal: 9000,
+          grand_total: 9000,
         },
         { type: "qr", value: "https://martpos.app/receipt/demo" },
         {
@@ -693,7 +693,9 @@ export function MposCoreBridgeProvider({ children }: { children: ReactNode }) {
       const healthResult = await healthQuery.refetch();
 
       if (!healthResult.isSuccess) {
-        toast.error(t("agent-card.refresh_bridge_unavailable"));
+        toast.error(t("agent-card.refresh_bridge_unavailable_title"), {
+          description: t("agent-card.refresh_bridge_unavailable_description"),
+        });
         return;
       }
 

@@ -29,7 +29,19 @@
   },
   "status": {
     "coming": "Coming",
-    "openCash": "Open register"
+    "openCash": "Open register",
+    "duration": {
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months"
+    }
   },
   "command": {
     "openAriaLabel": "Open command menu",

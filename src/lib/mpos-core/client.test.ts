@@ -445,9 +445,12 @@ test("printBridgeReceipt posts a real receipt document", async () => {
         },
         {
           type: "totals",
+          subtotal_label: "Subtotal",
           subtotal: "$5,000.00",
+          tax_label: "Tax",
           tax: "$950.00",
-          grandTotal: "$5,950.00",
+          grand_total_label: "Total",
+          grand_total: "$5,950.00",
         },
         {
           type: "cut",
@@ -478,6 +481,9 @@ test("printBridgeReceipt posts a real receipt document", async () => {
   assert.equal(body.document.type, "receipt");
   assert.equal(body.document.paperWidthMm, 80);
   assert.equal(body.document.contentBlocks[1].unitPrice, "$2,500.00");
-  assert.equal(body.document.contentBlocks[2].grandTotal, "$5,950.00");
+  assert.equal(body.document.contentBlocks[2].subtotal_label, "Subtotal");
+  assert.equal(body.document.contentBlocks[2].tax_label, "Tax");
+  assert.equal(body.document.contentBlocks[2].grand_total_label, "Total");
+  assert.equal(body.document.contentBlocks[2].grand_total, "$5,950.00");
   assert.equal(body.document.contentBlocks[3].type, "cut");
 });

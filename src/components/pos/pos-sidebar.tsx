@@ -61,6 +61,35 @@ import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
 import { Separator } from "@/components/ui/separator";
 
+function formatCashSessionDuration(
+  diffMs: number,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) {
+  const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+
+  if (totalSeconds < 60) {
+    return t("status.duration.seconds", { count: totalSeconds });
+  }
+
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  if (totalMinutes < 60) {
+    return t("status.duration.minutes", { count: totalMinutes });
+  }
+
+  const totalHours = Math.floor(totalMinutes / 60);
+  if (totalHours < 24) {
+    return t("status.duration.hours", { count: totalHours });
+  }
+
+  const totalDays = Math.floor(totalHours / 24);
+  if (totalDays < 30) {
+    return t("status.duration.days", { count: totalDays });
+  }
+
+  const totalMonths = Math.floor(totalDays / 30);
+  return t("status.duration.months", { count: totalMonths });
+}
+
 export type NavIcon = ComponentType<any>;
 
 export interface NavBaseItem {
@@ -351,7 +380,7 @@ export function POSSidebar({
 
   React.useEffect(() => {
     if (!hasOpenCashSession) return;
-    const id = window.setInterval(() => setNowTs(Date.now()), 60_000);
+    const id = window.setInterval(() => setNowTs(Date.now()), 1_000);
     return () => window.clearInterval(id);
   }, [hasOpenCashSession]);
 
@@ -359,12 +388,47 @@ export function POSSidebar({
     const openedAt = selectedSessionEntry?.openedAt;
     if (!openedAt) return null;
     const diffMs = Math.max(0, nowTs - new Date(openedAt).getTime());
-    const totalMinutes = Math.floor(diffMs / 60_000);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    if (hours <= 0) return `${minutes}m`;
-    if (minutes === 0) return `${hours}h`;
-    return `${hours}h ${minutes}m`;
+    return formatCashSessionDuration(diffMs, t);
+  }, [selectedSessionEntry?.openedAt, nowTs, t]);
+
+  const openedSessionTone = React.useMemo(() => {
+    const openedAt = selectedSessionEntry?.openedAt;
+    if (!openedAt) {
+      return {
+        card: "border-blue-500/15 bg-blue-500/8 hover:bg-blue-500/12",
+        title: "text-blue-700 dark:text-blue-300",
+        subtitle: "text-blue-700/90 dark:text-blue-300/90",
+        meta: "text-blue-700/75 dark:text-blue-300/75",
+      };
+    }
+
+    const diffMs = Math.max(0, nowTs - new Date(openedAt).getTime());
+    const totalDays = diffMs / 86_400_000;
+
+    if (totalDays >= 2) {
+      return {
+        card: "border-destructive/20 bg-destructive/8 hover:bg-destructive/12",
+        title: "text-destructive",
+        subtitle: "text-destructive/90",
+        meta: "text-destructive/75",
+      };
+    }
+
+    if (totalDays >= 1) {
+      return {
+        card: "border-amber-500/20 bg-amber-500/8 hover:bg-amber-500/12",
+        title: "text-amber-700 dark:text-amber-300",
+        subtitle: "text-amber-700/90 dark:text-amber-300/90",
+        meta: "text-amber-700/75 dark:text-amber-300/75",
+      };
+    }
+
+    return {
+      card: "border-blue-500/15 bg-blue-500/8 hover:bg-blue-500/12",
+      title: "text-blue-700 dark:text-blue-300",
+      subtitle: "text-blue-700/90 dark:text-blue-300/90",
+      meta: "text-blue-700/75 dark:text-blue-300/75",
+    };
   }, [selectedSessionEntry?.openedAt, nowTs]);
   const employeeRole = resolveLeastPrivilegeRole(
     sessionEmployee?.role,
@@ -619,15 +683,21 @@ export function POSSidebar({
           <div className="px-2">
             <Link
               href={`/${lang}/sell`}
-              className="flex justify-between rounded-lg border border-blue-500/15 bg-blue-500/8 px-3 py-2 transition-colors hover:bg-blue-500/12 cursor-pointer"
+              className={cn(
+                "flex cursor-pointer justify-between rounded-lg border px-3 py-2 transition-colors",
+                openedSessionTone.card,
+              )}
             >
               <div>
-                <CardTitle className="text-blue-700 dark:text-blue-300">
+                <Text
+                  variant={"default"}
+                  className={openedSessionTone.title}
+                >
                   {t("status.openCash")}
-                </CardTitle>
+                </Text>
                 <Text
                   variant="caption"
-                  className="mt-0.5 text-blue-700/90 dark:text-blue-300/90"
+                  className={cn("mt-0.5", openedSessionTone.subtitle)}
                 >
                   {selectedRegister.name}
                 </Text>
@@ -635,7 +705,7 @@ export function POSSidebar({
               {openedDurationLabel && (
                 <Text
                   variant="caption"
-                  className="mt-1 text-blue-700/75 dark:text-blue-300/75"
+                  className={cn("mt-1", openedSessionTone.meta)}
                 >
                   {openedDurationLabel}
                 </Text>
