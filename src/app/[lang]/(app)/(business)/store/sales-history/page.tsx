@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
-  downloadElectronicInvoiceFromFactusAction,
-  getElectronicInvoiceFactusDetailAction,
+  downloadElectronicInvoiceDocumentAction,
+  getElectronicInvoiceDetailAction,
   getElectronicInvoicesAction,
   sendInvoiceByEmailAction,
   type ElectronicInvoiceRow,
@@ -1300,7 +1300,8 @@ export default function PaymentsPage() {
       saleId,
       limit: 1,
       offset: 0,
-      environment: null,
+      environment: "sandbox",
+      provider: "factus",
       status: null,
       search: null,
       dateFrom: null,
@@ -1449,7 +1450,7 @@ export default function PaymentsPage() {
                   }
                   const [invoiceDetailResult, fiscalProfileResult] =
                     await Promise.all([
-                      getElectronicInvoiceFactusDetailAction({
+                      getElectronicInvoiceDetailAction({
                         storeId: activeStore?.id || "",
                         environment: invoice.environment,
                         invoiceNumber: invoice.invoice_number,
@@ -1489,7 +1490,7 @@ export default function PaymentsPage() {
                     toast.error(t("errors.invoiceMissingNumber"));
                     return;
                   }
-                  const file = await downloadElectronicInvoiceFromFactusAction({
+                  const file = await downloadElectronicInvoiceDocumentAction({
                     storeId: activeStore?.id || "",
                     environment: invoice.environment,
                     invoiceNumber: invoice.invoice_number,

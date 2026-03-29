@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  deleteElectronicInvoiceInFactusAction,
-  downloadElectronicInvoiceFromFactusAction,
-  getElectronicInvoiceFactusDetailAction,
+  deleteElectronicInvoiceAction,
+  downloadElectronicInvoiceDocumentAction,
+  getElectronicInvoiceDetailAction,
   getElectronicInvoicesAction,
   retryElectronicInvoiceAction,
   sendInvoiceByEmailAction,
@@ -84,9 +84,21 @@ function canDeleteInFactus(invoice: ElectronicInvoiceRow) {
   const status = String(invoice.status || "").toLowerCase();
   if (status === "validated" || status === "draft") return false;
   return Boolean(
-    invoice.factus_bill_id || invoice.invoice_number || invoice.cufe,
+    invoice.provider_document_id || invoice.invoice_number || invoice.cufe,
   );
 }
+
+function getExternalInvoiceIdentifier(invoice: ElectronicInvoiceRow) {
+  return (
+    invoice.provider_document_id ??
+    invoice.invoice_number ??
+    invoice.cufe ??
+    null
+  );
+}
+
+const ELECTRONIC_INVOICE_PROVIDER = "factus" as const;
+const ELECTRONIC_INVOICE_ENVIRONMENT = "sandbox" as const;
 
 function hasFiscalProfileConfigured(profile: any) {
   if (!profile || profile.exists !== true) return false;
@@ -968,13 +980,23 @@ export default function ElectronicInvoicingPage() {
   });
 
   const query = useQuery({
-    queryKey: ["electronic-invoices", storeId, status, search, page],
+    queryKey: [
+      "electronic-invoices",
+      storeId,
+      ELECTRONIC_INVOICE_PROVIDER,
+      ELECTRONIC_INVOICE_ENVIRONMENT,
+      status,
+      search,
+      page,
+    ],
     queryFn: async () => {
       if (!storeId) return [] as ElectronicInvoiceRow[];
       const limit = 20;
       const offset = (page - 1) * limit;
       const { data, error } = await getElectronicInvoicesAction({
         storeId,
+        provider: ELECTRONIC_INVOICE_PROVIDER,
+        environment: ELECTRONIC_INVOICE_ENVIRONMENT,
         status: status as ElectronicInvoiceStatusFilter,
         search: search.trim() || null,
         limit,
@@ -1010,9 +1032,10 @@ export default function ElectronicInvoicingPage() {
   const deleteMutation = useMutation({
     mutationFn: async (invoice: ElectronicInvoiceRow) => {
       if (!storeId) throw new Error("STORE_NOT_FOUND");
-      return deleteElectronicInvoiceInFactusAction({
+      return deleteElectronicInvoiceAction({
         storeId,
         environment: invoice.environment,
+        provider: invoice.provider ?? "factus",
         referenceCode: invoice.reference_code || "",
         status: invoice.status,
       });
@@ -1045,7 +1068,7 @@ export default function ElectronicInvoicingPage() {
       format: "pdf" | "xml";
     }) => {
       if (!storeId) throw new Error("STORE_NOT_FOUND");
-      return downloadElectronicInvoiceFromFactusAction({
+      return downloadElectronicInvoiceDocumentAction({
         storeId,
         environment: input.environment,
         invoiceNumber: input.invoiceNumber,
@@ -1065,12 +1088,17 @@ export default function ElectronicInvoicingPage() {
     mutationFn: async (input: ElectronicInvoiceRow) => {
       if (!storeId) throw new Error("STORE_NOT_FOUND");
       const [invoiceDetailResult, fiscalProfileResult] = await Promise.all([
-        getElectronicInvoiceFactusDetailAction({
+        getElectronicInvoiceDetailAction({
           storeId,
           environment: input.environment,
+          provider: input.provider ?? "factus",
           invoiceNumber: input.invoice_number || "",
         }),
-        getStoreFiscalProfileAction(storeId),
+        getStoreFiscalProfileAction({
+          storeId,
+          environment: input.environment,
+          provider: input.provider ?? "factus",
+        }),
       ]);
       return {
         data: invoiceDetailResult.data,

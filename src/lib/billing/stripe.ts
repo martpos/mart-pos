@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 
-const stripeEnvironment =
+export const stripeEnvironment =
   process.env.NEXT_PUBLIC_STRIPE_ENV?.trim().toLowerCase() === "test"
     ? "test"
     : "live";

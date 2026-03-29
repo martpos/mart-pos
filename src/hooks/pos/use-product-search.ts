@@ -3,6 +3,7 @@
 import { useProductsStore, Product } from "@/hooks/pos/use-products";
 import { useStore } from "@/hooks/pos/use-stores";
 import { searchProductsPOSAction } from "@/actions/product/search-products-pos";
+import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 
 export function useProductSearch() {
   const { allProducts, upsertProduct } = useProductsStore();
@@ -20,7 +21,7 @@ export function useProductSearch() {
       remote.barcode !== null && remote.barcode !== undefined
         ? String(remote.barcode)
         : null,
-    image_url: remote.image_url ?? "",
+    image_url: normalizePublicStorageUrl(remote.image_url ?? ""),
     price: remote.price ?? 0,
     secondary_price: remote.secondary_price ?? null,
     tertiary_price: remote.tertiary_price ?? null,

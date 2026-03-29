@@ -28,13 +28,31 @@ export type StoreFiscalProfile = {
   exists?: boolean;
 };
 
+type FiscalProfileScope =
+  | string
+  | {
+      storeId: string;
+      environment?: "sandbox" | "production" | null;
+      provider?: string | null;
+    };
+
 export async function getStoreFiscalProfileAction(
-  storeId: string,
+  input: FiscalProfileScope,
 ): Promise<{ error: PostgrestError | null; data: StoreFiscalProfile | null }> {
   const supabase = await createServer();
+  const scope =
+    typeof input === "string"
+      ? { storeId: input, environment: "sandbox" as const, provider: "factus" }
+      : {
+          storeId: input.storeId,
+          environment: input.environment ?? "sandbox",
+          provider: input.provider ?? "factus",
+        };
   try {
     const { data, error } = await supabase.rpc("get_store_fiscal_profile", {
-      p_store_id: storeId,
+      p_store_id: scope.storeId,
+      p_environment: scope.environment,
+      p_provider: scope.provider,
     });
     return { error, data: (data as StoreFiscalProfile | null) ?? null };
   } catch (error: any) {
@@ -45,6 +63,7 @@ export async function getStoreFiscalProfileAction(
 export const setStoreFiscalDataAction = async (params: {
   storeId: string;
   environment?: "sandbox" | "production" | null;
+  provider?: string | null;
   legalName?: string | null;
   tradeName?: string | null;
   nit?: string | null;
@@ -63,9 +82,14 @@ export const setStoreFiscalDataAction = async (params: {
   settings?: Record<string, unknown> | null;
 }): Promise<{ error: PostgrestError | null; data: StoreFiscalProfile | null }> => {
   const supabase = await createServer();
+  const provider = params.provider ?? "factus";
 
   try {
-    const current = await getStoreFiscalProfileAction(params.storeId);
+    const current = await getStoreFiscalProfileAction({
+      storeId: params.storeId,
+      environment: params.environment ?? "sandbox",
+      provider,
+    });
     if (current.error) return { error: current.error, data: null };
 
     const exists = current.data?.exists === true;
@@ -77,6 +101,7 @@ export const setStoreFiscalDataAction = async (params: {
       const { data, error } = await supabase.rpc("create_store_fiscal_profile", {
         p_store_id: params.storeId,
         p_environment: params.environment ?? "sandbox",
+        p_provider: provider,
         p_legal_name: params.legalName ?? null,
         p_nit: params.nit ?? null,
         p_address: params.address ?? null,
@@ -101,6 +126,7 @@ export const setStoreFiscalDataAction = async (params: {
     const { data, error } = await supabase.rpc("set_store_fiscal_profile_data", {
       p_store_id: params.storeId,
       p_environment: params.environment ?? null,
+      p_provider: provider,
       p_legal_name: params.legalName ?? null,
       p_nit: params.nit ?? null,
       p_address: params.address ?? null,

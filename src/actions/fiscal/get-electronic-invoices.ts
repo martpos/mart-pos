@@ -3,11 +3,8 @@
 import { createServer } from "@/lib/supabase/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { processExistingFiscalInvoice } from "@/lib/fiscal/orchestrator";
-import {
-  deleteFactusInvoiceByReference,
-  getFactusInvoiceByNumber,
-  downloadFactusInvoiceDocument,
-} from "@/lib/fiscal/factus-client";
+import { getFiscalProviderAdapter } from "@/lib/fiscal/providers";
+import type { FiscalProvider } from "@/lib/fiscal/types";
 
 export type ElectronicInvoiceRow = {
   id: string;
@@ -16,11 +13,13 @@ export type ElectronicInvoiceRow = {
   sale_number?: number | null;
   status: string;
   environment: "sandbox" | "production";
+  provider?: FiscalProvider | null;
   reference_code?: string | null;
   invoice_number: string | null;
   cufe: string | null;
-  factus_bill_id: number | null;
+  provider_document_id?: number | string | null;
   numbering_range_id?: number | null;
+  provider_numbering_range_id?: number | string | null;
   document_code?: string | null;
   operation_type?: string | null;
   payment_form?: string | null;
@@ -59,9 +58,25 @@ async function assertStoreAccess(storeId: string) {
   }
 }
 
+function resolveProvider(provider?: FiscalProvider | null) {
+  return getFiscalProviderAdapter(provider ?? "factus");
+}
+
+function shouldRetryElectronicInvoicesWithoutProvider(error: {
+  message?: string | null;
+} | null) {
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    message.includes("p_provider") ||
+    message.includes("provider") ||
+    message.includes("function public.get_electronic_invoices")
+  );
+}
+
 export async function getElectronicInvoicesAction(input: {
   storeId: string;
   environment?: "sandbox" | "production" | null;
+  provider?: FiscalProvider | null;
   status?: string | null;
   saleId?: string | null;
   search?: string | null;
@@ -75,9 +90,9 @@ export async function getElectronicInvoicesAction(input: {
 
   const limit = Math.max(1, Math.min(200, input.limit ?? 50));
   const offset = Math.max(0, input.offset ?? 0);
-  const { data, error } = await supabase.rpc("get_electronic_invoices", {
+  const baseParams = {
     p_store_id: input.storeId,
-    p_environment: input.environment ?? null,
+    p_environment: input.environment ?? "sandbox",
     p_status: input.status && input.status !== "all" ? input.status : null,
     p_sale_id: input.saleId ?? null,
     p_search: input.search ?? null,
@@ -85,7 +100,19 @@ export async function getElectronicInvoicesAction(input: {
     p_date_to: input.dateTo ?? null,
     p_limit: limit,
     p_offset: offset,
+  };
+
+  let { data, error } = await supabase.rpc("get_electronic_invoices", {
+    ...baseParams,
+    p_provider: input.provider ?? "factus",
   });
+
+  if (error && shouldRetryElectronicInvoicesWithoutProvider(error)) {
+    const legacyResponse = await supabase.rpc("get_electronic_invoices", baseParams);
+    data = legacyResponse.data;
+    error = legacyResponse.error;
+  }
+
   if (error) return { error, data: [] as ElectronicInvoiceRow[] };
 
   return { error: null, data: (data ?? []) as ElectronicInvoiceRow[] };
@@ -114,6 +141,7 @@ export async function retryElectronicInvoiceAction(input: {
 export async function downloadElectronicInvoiceFromFactusAction(input: {
   storeId: string;
   environment: "sandbox" | "production";
+  provider?: FiscalProvider | null;
   invoiceNumber: string;
   format: "pdf" | "xml";
 }) {
@@ -122,7 +150,7 @@ export async function downloadElectronicInvoiceFromFactusAction(input: {
     throw new Error("FISCAL_INVOICE_NUMBER_MISSING");
   }
 
-  const document = await downloadFactusInvoiceDocument(
+  const document = await resolveProvider(input.provider).downloadInvoiceDocument(
     input.environment === "production" ? "production" : "sandbox",
     input.invoiceNumber,
     input.format,
@@ -135,9 +163,13 @@ export async function downloadElectronicInvoiceFromFactusAction(input: {
   };
 }
 
+export const downloadElectronicInvoiceDocumentAction =
+  downloadElectronicInvoiceFromFactusAction;
+
 export async function deleteElectronicInvoiceInFactusAction(input: {
   storeId: string;
   environment: "sandbox" | "production";
+  provider?: FiscalProvider | null;
   referenceCode: string;
   status: string;
 }) {
@@ -150,7 +182,7 @@ export async function deleteElectronicInvoiceInFactusAction(input: {
     throw new Error("FISCAL_INVOICE_ALREADY_VALIDATED");
   }
 
-  const result = await deleteFactusInvoiceByReference(
+  const result = await resolveProvider(input.provider).deleteInvoiceByReference(
     input.environment === "production" ? "production" : "sandbox",
     input.referenceCode,
   );
@@ -161,9 +193,13 @@ export async function deleteElectronicInvoiceInFactusAction(input: {
   };
 }
 
+export const deleteElectronicInvoiceAction =
+  deleteElectronicInvoiceInFactusAction;
+
 export async function getElectronicInvoiceFactusDetailAction(input: {
   storeId: string;
   environment: "sandbox" | "production";
+  provider?: FiscalProvider | null;
   invoiceNumber: string;
 }) {
   await assertStoreAccess(input.storeId);
@@ -172,10 +208,13 @@ export async function getElectronicInvoiceFactusDetailAction(input: {
     throw new Error("FISCAL_INVOICE_NUMBER_MISSING");
   }
 
-  const data = await getFactusInvoiceByNumber(
+  const data = await resolveProvider(input.provider).getInvoiceByNumber(
     input.environment === "production" ? "production" : "sandbox",
     input.invoiceNumber,
   );
 
   return { data };
 }
+
+export const getElectronicInvoiceDetailAction =
+  getElectronicInvoiceFactusDetailAction;

@@ -4,7 +4,11 @@
     "saveChanges": "Save changes",
     "cancel": "Cancel",
     "saveLogo": "Save logo",
-    "saveFiscalProfile": "Save fiscal profile"
+    "saveFiscalProfile": "Save fiscal profile",
+    "saveFiscalProviderAccount": "Save provider account",
+    "clearFiscalProviderAccount": "Clear provider account",
+    "saveFiscalCredentials": "Save credentials",
+    "clearFiscalCredentials": "Clear credentials"
   },
   "states": {
     "selectStore": "Select a store to continue.",
@@ -21,12 +25,25 @@
     "reviewFiscalFields": "Review fiscal fields",
     "invalidNit": "Invalid NIT",
     "completeFiscalRequired": "Complete legal name, NIT, DV, fiscal email, address, and municipality.",
-    "saveFiscalProfileFailed": "Could not save fiscal profile"
+    "saveFiscalProfileFailed": "Could not save fiscal profile",
+    "saveFiscalProviderAccountFailed": "Could not save provider account",
+    "clearFiscalProviderAccountFailed": "Could not clear provider account",
+    "completeCredentialsRequired": "Enter credentials or disable this scope before saving.",
+    "saveFiscalCredentialsFailed": "Could not save fiscal credentials",
+    "clearFiscalCredentialsFailed": "Could not clear fiscal credentials"
   },
   "toasts": {
     "logoUpdated": "Logo updated",
     "storeInfoUpdated": "Store info updated",
-    "fiscalProfileUpdated": "Fiscal profile updated"
+    "fiscalProfileUpdated": "Fiscal profile updated",
+    "fiscalProviderAccountUpdated": "Provider account updated",
+    "fiscalProviderAccountCleared": "Provider account cleared",
+    "fiscalCredentialsUpdated": "Fiscal credentials updated",
+    "fiscalCredentialsCleared": "Fiscal credentials cleared"
+  },
+  "labels": {
+    "yes": "Yes",
+    "no": "No"
   },
   "logo": {
     "changeAriaLabel": "Change POS logo",
@@ -39,6 +56,9 @@
   "posData": {
     "title": "POS data",
     "description": "Set the commercial identity seen by customers and employees in the POS.",
+    "countryLabel": "Country",
+    "countryPlaceholder": "Store country",
+    "countryCaption": "This country matches the store's base setup and is shown here for reference only.",
     "commercialNameLabel": "Commercial name (POS)",
     "commercialNamePlaceholder": "Enter commercial name",
     "phoneLabel": "Phone (POS)",
@@ -56,9 +76,13 @@
     "statusIncomplete": "Incomplete configuration",
     "missingPrefix": "Missing:",
     "missingProfile": "fiscal profile",
+    "missingCredentials": "active credentials",
     "missingInvoiceRange": "invoice range (21)",
     "missingCreditNoteRange": "credit note range (22)",
     "fields": {
+      "environment": "Environment",
+      "environmentPlaceholder": "Select environment",
+      "provider": "Provider",
       "legalName": "Legal name",
       "legalNamePlaceholder": "Enter legal name",
       "nit": "NIT",
@@ -89,7 +113,75 @@
       "person": "Natural person",
       "company": "Company",
       "ivaResponsible": "VAT responsible",
-      "ivaNotResponsible": "Not VAT responsible"
+      "ivaNotResponsible": "Not VAT responsible",
+      "environmentSandbox": "Sandbox",
+      "environmentProduction": "Production",
+      "providerFactus": "Factus",
+      "providerCustom": "Custom"
+    }
+  },
+  "providerAccount": {
+    "title": "Provider account",
+    "description": "Configure the provider account for this environment. The system will only show safe metadata after saving.",
+    "scope": "Active scope: {{provider}} on {{environment}}.",
+    "statusConfigured": "Credentials for this environment are configured.",
+    "statusMissing": "This environment does not have credentials configured yet.",
+    "emptyKeys": "No metadata available",
+    "notValidated": "Not validated yet",
+    "lastErrorTitle": "Last error",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Enter client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Enter client secret",
+      "username": "Username",
+      "usernamePlaceholder": "Enter username",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "active": "Credential status",
+      "activePlaceholder": "Select status",
+      "detectedKeys": "Detected keys"
+    },
+    "options": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "meta": {
+      "exists": "Record exists",
+      "hasCredentials": "Has credentials",
+      "lastValidatedAt": "Last validation"
+    }
+  },
+  "credentials": {
+    "title": "Fiscal credentials",
+    "description": "Configure provider credentials for this environment. The system will only show safe metadata after saving.",
+    "scope": "Active scope: {{provider}} on {{environment}}.",
+    "statusConfigured": "Credentials for this environment are configured.",
+    "statusMissing": "This environment does not have credentials configured yet.",
+    "emptyKeys": "No metadata available",
+    "notValidated": "Not validated yet",
+    "lastErrorTitle": "Last error",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Enter client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Enter client secret",
+      "username": "Username",
+      "usernamePlaceholder": "Enter username",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "active": "Credential status",
+      "activePlaceholder": "Select status",
+      "detectedKeys": "Detected keys"
+    },
+    "options": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "meta": {
+      "exists": "Record exists",
+      "hasCredentials": "Has credentials",
+      "lastValidatedAt": "Last validation"
     }
   }
 }

@@ -1,17 +1,12 @@
+import { getFiscalProviderAdapter } from "@/lib/fiscal/providers";
 import {
-  getFactusMunicipalitiesCatalog,
-  getFactusNumberingRanges,
-  getFactusTributesCatalog,
-  normalizeFactusError,
-  submitFactusCreditNote,
-  submitFactusInvoice,
-} from "@/lib/fiscal/factus-client";
-import {
-  FactusCreditNotePayload,
-  FactusEnvironment,
-  FactusInvoicePayload,
-} from "@/lib/fiscal/factus-types";
+  FiscalCreditNotePayload,
+  FiscalEnvironment,
+  FiscalInvoicePayload,
+} from "@/lib/fiscal/types";
 import { createServiceSupabase } from "@/lib/supabase/service";
+
+const fiscalProvider = getFiscalProviderAdapter("factus");
 
 function parseDocumentTypeCode(value: unknown): string | null {
   if (value === null || value === undefined) return null;
@@ -47,19 +42,26 @@ function isPendingDianConflict(error: any) {
 
 async function syncStoreNumberingRangesFromFactus(
   storeId: string,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
 ) {
   const supabase = createServiceSupabase();
-  const remoteRanges = await getFactusNumberingRanges(environment, {
+  const remoteRanges = await fiscalProvider.getNumberingRanges(environment, {
     isActive: true,
   });
 
   const rows = remoteRanges
     .map((range) => {
-      const factusId = Number(
-        range?.id ?? range?.numbering_range_id ?? range?.factus_numbering_range_id,
+      const providerNumberingRangeId = Number(
+        range?.id ??
+          range?.numbering_range_id ??
+          range?.provider_numbering_range_id,
       );
-      if (!Number.isFinite(factusId) || factusId <= 0) return null;
+      if (
+        !Number.isFinite(providerNumberingRangeId) ||
+        providerNumberingRangeId <= 0
+      ) {
+        return null;
+      }
 
       const docCode = parseDocumentTypeCode(
         range?.document_type_code ?? range?.document ?? range?.document_type,
@@ -70,7 +72,7 @@ async function syncStoreNumberingRangesFromFactus(
         store_id: storeId,
         provider: "factus",
         environment,
-        factus_numbering_range_id: factusId,
+        provider_numbering_range_id: providerNumberingRangeId,
         document_type_code: docCode,
         prefix: range?.prefix ? String(range.prefix) : null,
         from_number:
@@ -101,13 +103,13 @@ async function syncStoreNumberingRangesFromFactus(
     .filter(Boolean);
 
   if (rows.length === 0) {
-    throw new Error("Factus returned no active numbering ranges.");
+    throw new Error("Provider returned no active numbering ranges.");
   }
 
   const { error } = await supabase
     .from("store_numbering_ranges")
     .upsert(rows as any, {
-      onConflict: "store_id,environment,factus_numbering_range_id",
+      onConflict: "store_id,provider,environment,provider_numbering_range_id",
     });
 
   if (error) {
@@ -117,11 +119,11 @@ async function syncStoreNumberingRangesFromFactus(
   return rows.length;
 }
 
-async function syncReferenceCatalogsFromFactus(environment: FactusEnvironment) {
+async function syncReferenceCatalogsFromFactus(environment: FiscalEnvironment) {
   const supabase = createServiceSupabase();
   const [municipalitiesResult, tributesResult] = await Promise.allSettled([
-    getFactusMunicipalitiesCatalog(environment),
-    getFactusTributesCatalog(environment),
+    fiscalProvider.getMunicipalitiesCatalog(environment),
+    fiscalProvider.getTributesCatalog(environment),
   ]);
 
   if (municipalitiesResult.status === "fulfilled" && municipalitiesResult.value.length > 0) {
@@ -136,9 +138,60 @@ async function syncReferenceCatalogsFromFactus(environment: FactusEnvironment) {
   }
 }
 
+async function createInvoiceDraftRpc(params: {
+  storeId: string;
+  saleId: string;
+  environment: FiscalEnvironment;
+}) {
+  const supabase = createServiceSupabase();
+  return supabase.rpc("fiscal_create_invoice_draft", {
+    p_store_id: params.storeId,
+    p_sale_id: params.saleId,
+    p_environment: params.environment,
+    p_provider: fiscalProvider.provider,
+  });
+}
+
+async function createCreditNoteDraftRpc(params: {
+  storeId: string;
+  electronicInvoiceId: string;
+  correctionConceptCode: string;
+  environment: FiscalEnvironment;
+}) {
+  const supabase = createServiceSupabase();
+  return supabase.rpc("fiscal_create_credit_note_draft", {
+    p_store_id: params.storeId,
+    p_electronic_invoice_id: params.electronicInvoiceId,
+    p_correction_concept_code: params.correctionConceptCode,
+    p_environment: params.environment,
+    p_provider: fiscalProvider.provider,
+  });
+}
+
+async function markInvoiceValidatedRpc(params: {
+  invoiceId: string;
+  responsePayload: unknown;
+  providerDocumentId: number;
+  invoiceNumber: string;
+  cufe: string;
+  pdfUrl?: string | null;
+  xmlUrl?: string | null;
+}) {
+  const supabase = createServiceSupabase();
+  return supabase.rpc("fiscal_mark_invoice_validated", {
+    p_invoice_id: params.invoiceId,
+    p_response_payload: params.responsePayload,
+    p_provider_document_id: params.providerDocumentId,
+    p_invoice_number: params.invoiceNumber,
+    p_cufe: params.cufe,
+    p_pdf_url: params.pdfUrl ?? null,
+    p_xml_url: params.xmlUrl ?? null,
+  });
+}
+
 async function resolveMunicipalityId(
   input: unknown,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
 ): Promise<number | undefined> {
   const raw = input === null || input === undefined ? "" : String(input).trim();
   if (!raw) return undefined;
@@ -183,7 +236,7 @@ async function resolveMunicipalityId(
 async function resolveTributeId(
   input: unknown,
   fallback: number,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
   preferredCode?: string,
 ): Promise<number> {
   const asNumber = Number(input ?? 0);
@@ -275,7 +328,7 @@ async function resolveTributeId(
 async function resolveItemTributeId(
   item: any,
   customerTributeId: number,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
 ) {
   const preferredCode = "01";
   const fallback = 1;
@@ -384,7 +437,7 @@ async function safeMarkCreditNoteFailed(
 
 async function readInvoicePayload(
   invoiceId: string,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
 ) {
   const supabase = createServiceSupabase();
   const { data, error } = await supabase
@@ -399,7 +452,7 @@ async function readInvoicePayload(
     throw new Error("Unable to load electronic invoice draft payload.");
   }
 
-  const payload = (data as any).request_payload as FactusInvoicePayload | null;
+  const payload = (data as any).request_payload as FiscalInvoicePayload | null;
   if (payload) return payload;
 
   const { data: itemsData, error: itemsError } = await supabase
@@ -506,12 +559,12 @@ async function readInvoicePayload(
       };
       }),
     ),
-  } satisfies FactusInvoicePayload;
+  } satisfies FiscalInvoicePayload;
 }
 
 async function readCreditNotePayload(
   creditNoteId: string,
-  environment: FactusEnvironment,
+  environment: FiscalEnvironment,
 ) {
   const supabase = createServiceSupabase();
   const { data, error } = await supabase
@@ -526,7 +579,7 @@ async function readCreditNotePayload(
     throw new Error("Unable to load electronic credit note draft payload.");
   }
 
-  const payload = (data as any).request_payload as FactusCreditNotePayload | null;
+  const payload = (data as any).request_payload as FiscalCreditNotePayload | null;
   if (payload) return payload;
 
   const { data: itemsData, error: itemsError } = await supabase
@@ -628,14 +681,14 @@ async function readCreditNotePayload(
       };
       }),
     ),
-  } satisfies FactusCreditNotePayload;
+  } satisfies FiscalCreditNotePayload;
 }
 
 export async function processFiscalInvoiceForSale(input: {
   storeId: string;
   saleId: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusInvoicePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalInvoicePayload | null;
 }) {
   const environment = input.environment ?? "sandbox";
   const supabase = createServiceSupabase();
@@ -646,10 +699,10 @@ export async function processFiscalInvoiceForSale(input: {
     overridePayload: Boolean(input.requestPayloadOverride),
   });
 
-  let draft = await supabase.rpc("fiscal_create_invoice_draft", {
-    p_store_id: input.storeId,
-    p_sale_id: input.saleId,
-    p_environment: environment,
+  let draft = await createInvoiceDraftRpc({
+    storeId: input.storeId,
+    saleId: input.saleId,
+    environment,
   });
   console.info("[FISCAL][invoice] draft rpc", {
     hasError: Boolean(draft.error),
@@ -669,10 +722,10 @@ export async function processFiscalInvoiceForSale(input: {
         environment,
         synced,
       });
-      draft = await supabase.rpc("fiscal_create_invoice_draft", {
-        p_store_id: input.storeId,
-        p_sale_id: input.saleId,
-        p_environment: environment,
+      draft = await createInvoiceDraftRpc({
+        storeId: input.storeId,
+        saleId: input.saleId,
+        environment,
       });
       console.info("[FISCAL][invoice] draft retry rpc", {
         hasError: Boolean(draft.error),
@@ -737,27 +790,28 @@ export async function processFiscalInvoiceForSale(input: {
       throw submitted.error;
     }
 
-    const factusResponse = await submitFactusInvoice(environment, requestPayload);
+    const factusResponse = await fiscalProvider.submitInvoice(
+      environment,
+      requestPayload,
+    );
     console.info("[FISCAL][invoice] factus response received", {
       invoiceId,
     });
     const validatedBill = extractValidatedBill(factusResponse);
 
-    const validated = await supabase.rpc("fiscal_mark_invoice_validated", {
-      p_invoice_id: invoiceId,
-      p_response_payload: factusResponse,
-      p_factus_bill_id: validatedBill.billId,
-      p_invoice_number: validatedBill.invoiceNumber,
-      p_cufe: validatedBill.cufe,
-      p_pdf_url: null,
-      p_xml_url: null,
+    const validated = await markInvoiceValidatedRpc({
+      invoiceId,
+      responsePayload: factusResponse,
+      providerDocumentId: validatedBill.billId,
+      invoiceNumber: validatedBill.invoiceNumber,
+      cufe: validatedBill.cufe,
     });
     console.info("[FISCAL][invoice] mark validated", {
       invoiceId,
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
       errorMessage: validated.error?.message,
-      factusBillId: validatedBill.billId,
+      providerDocumentId: validatedBill.billId,
       invoiceNumber: validatedBill.invoiceNumber,
     });
     if (validated.error) {
@@ -766,13 +820,13 @@ export async function processFiscalInvoiceForSale(input: {
 
     return {
       invoiceId,
-      factusBillId: validatedBill.billId,
+      providerDocumentId: validatedBill.billId,
       invoiceNumber: validatedBill.invoiceNumber,
       cufe: validatedBill.cufe,
       response: factusResponse,
     };
   } catch (error: any) {
-    const normalized = normalizeFactusError(error);
+    const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
     if (isPendingDianConflict(error)) {
       console.warn("[FISCAL][invoice] pending dian conflict", {
@@ -804,8 +858,8 @@ export async function processFiscalCreditNote(input: {
   storeId: string;
   electronicInvoiceId: string;
   correctionConceptCode: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusCreditNotePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalCreditNotePayload | null;
 }) {
   const environment = input.environment ?? "sandbox";
   const supabase = createServiceSupabase();
@@ -817,11 +871,11 @@ export async function processFiscalCreditNote(input: {
     overridePayload: Boolean(input.requestPayloadOverride),
   });
 
-  let draft = await supabase.rpc("fiscal_create_credit_note_draft", {
-    p_store_id: input.storeId,
-    p_electronic_invoice_id: input.electronicInvoiceId,
-    p_correction_concept_code: input.correctionConceptCode,
-    p_environment: environment,
+  let draft = await createCreditNoteDraftRpc({
+    storeId: input.storeId,
+    electronicInvoiceId: input.electronicInvoiceId,
+    correctionConceptCode: input.correctionConceptCode,
+    environment,
   });
   console.info("[FISCAL][credit-note] draft rpc", {
     hasError: Boolean(draft.error),
@@ -841,11 +895,11 @@ export async function processFiscalCreditNote(input: {
         environment,
         synced,
       });
-      draft = await supabase.rpc("fiscal_create_credit_note_draft", {
-        p_store_id: input.storeId,
-        p_electronic_invoice_id: input.electronicInvoiceId,
-        p_correction_concept_code: input.correctionConceptCode,
-        p_environment: environment,
+      draft = await createCreditNoteDraftRpc({
+        storeId: input.storeId,
+        electronicInvoiceId: input.electronicInvoiceId,
+        correctionConceptCode: input.correctionConceptCode,
+        environment,
       });
       console.info("[FISCAL][credit-note] draft retry rpc", {
         hasError: Boolean(draft.error),
@@ -890,7 +944,7 @@ export async function processFiscalCreditNote(input: {
       throw submitted.error;
     }
 
-    const factusResponse = await submitFactusCreditNote(
+    const factusResponse = await fiscalProvider.submitCreditNote(
       environment,
       requestPayload,
     );
@@ -899,7 +953,7 @@ export async function processFiscalCreditNote(input: {
     const validated = await supabase.rpc("fiscal_mark_credit_note_validated", {
       p_credit_note_id: creditNoteId,
       p_response_payload: factusResponse,
-      p_factus_credit_note_id: validatedCreditNote.creditNoteId,
+      p_provider_credit_note_id: validatedCreditNote.creditNoteId,
       p_credit_note_number: validatedCreditNote.creditNoteNumber,
       p_cude: validatedCreditNote.cude,
       p_pdf_url: null,
@@ -910,7 +964,7 @@ export async function processFiscalCreditNote(input: {
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
       errorMessage: validated.error?.message,
-      factusCreditNoteId: validatedCreditNote.creditNoteId,
+      providerCreditNoteId: validatedCreditNote.creditNoteId,
       creditNoteNumber: validatedCreditNote.creditNoteNumber,
     });
     if (validated.error) {
@@ -919,13 +973,13 @@ export async function processFiscalCreditNote(input: {
 
     return {
       creditNoteId,
-      factusCreditNoteId: validatedCreditNote.creditNoteId,
+      providerCreditNoteId: validatedCreditNote.creditNoteId,
       creditNoteNumber: validatedCreditNote.creditNoteNumber,
       cude: validatedCreditNote.cude,
       response: factusResponse,
     };
   } catch (error: any) {
-    const normalized = normalizeFactusError(error);
+    const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
     console.error("[FISCAL][credit-note] failed", {
       creditNoteId,
@@ -945,8 +999,8 @@ export async function processFiscalCreditNote(input: {
 
 export async function processExistingFiscalInvoice(input: {
   invoiceId: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusInvoicePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalInvoicePayload | null;
 }) {
   const supabase = createServiceSupabase();
   console.info("[FISCAL][invoice-retry] start", {
@@ -967,12 +1021,12 @@ export async function processExistingFiscalInvoice(input: {
   const invoiceId = String((data as any).id);
   const environment =
     input.environment ??
-    (((data as any).environment as FactusEnvironment | null) ?? "sandbox");
+    (((data as any).environment as FiscalEnvironment | null) ?? "sandbox");
 
   try {
     const requestPayload =
       input.requestPayloadOverride ??
-      ((data as any).request_payload as FactusInvoicePayload | null);
+      ((data as any).request_payload as FiscalInvoicePayload | null);
 
     if (!requestPayload) {
       throw new Error(
@@ -994,24 +1048,25 @@ export async function processExistingFiscalInvoice(input: {
       throw submitted.error;
     }
 
-    const factusResponse = await submitFactusInvoice(environment, requestPayload);
+    const factusResponse = await fiscalProvider.submitInvoice(
+      environment,
+      requestPayload,
+    );
     const validatedBill = extractValidatedBill(factusResponse);
 
-    const validated = await supabase.rpc("fiscal_mark_invoice_validated", {
-      p_invoice_id: invoiceId,
-      p_response_payload: factusResponse,
-      p_factus_bill_id: validatedBill.billId,
-      p_invoice_number: validatedBill.invoiceNumber,
-      p_cufe: validatedBill.cufe,
-      p_pdf_url: null,
-      p_xml_url: null,
+    const validated = await markInvoiceValidatedRpc({
+      invoiceId,
+      responsePayload: factusResponse,
+      providerDocumentId: validatedBill.billId,
+      invoiceNumber: validatedBill.invoiceNumber,
+      cufe: validatedBill.cufe,
     });
     console.info("[FISCAL][invoice-retry] mark validated", {
       invoiceId,
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
       errorMessage: validated.error?.message,
-      factusBillId: validatedBill.billId,
+      providerDocumentId: validatedBill.billId,
       invoiceNumber: validatedBill.invoiceNumber,
     });
     if (validated.error) {
@@ -1020,13 +1075,13 @@ export async function processExistingFiscalInvoice(input: {
 
     return {
       invoiceId,
-      factusBillId: validatedBill.billId,
+      providerDocumentId: validatedBill.billId,
       invoiceNumber: validatedBill.invoiceNumber,
       cufe: validatedBill.cufe,
       response: factusResponse,
     };
   } catch (error: any) {
-    const normalized = normalizeFactusError(error);
+    const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
     if (isPendingDianConflict(error)) {
       console.warn("[FISCAL][invoice-retry] pending dian conflict", {

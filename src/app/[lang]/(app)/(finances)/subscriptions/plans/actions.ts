@@ -2,7 +2,7 @@
 
 import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import { MySubscriptionRpcResult } from "@/lib/billing/types";
-import { stripe } from "@/lib/billing/stripe";
+import { stripe, stripeEnvironment } from "@/lib/billing/stripe";
 import { createServer } from "@/lib/supabase/server";
 import { redirect, RedirectType } from "next/navigation";
 
@@ -33,7 +33,7 @@ export async function createPlanCheckoutSession(formData: FormData) {
   const { data: subscriptionData, error: subscriptionError } =
     await supabase.rpc("get_my_subscription", {
       p_employee_id: employeeId,
-      p_environment: "test",
+      p_environment: stripeEnvironment,
       p_include_stripe_ids: true,
     });
 

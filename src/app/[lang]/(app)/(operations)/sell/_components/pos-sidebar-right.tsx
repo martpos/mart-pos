@@ -42,8 +42,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  downloadElectronicInvoiceFromFactusAction,
-  getElectronicInvoiceFactusDetailAction,
+  downloadElectronicInvoiceDocumentAction,
+  getElectronicInvoiceDetailAction,
   getElectronicInvoicesAction,
   type ElectronicInvoiceRow,
 } from "@/actions/fiscal";
@@ -1194,7 +1194,8 @@ export function SidebarRight({
       saleId,
       limit: 1,
       offset: 0,
-      environment: null,
+      environment: "sandbox",
+      provider: "factus",
       status: null,
       search: null,
       dateFrom: null,
@@ -1233,7 +1234,7 @@ export function SidebarRight({
 
       if (format === "pdf") {
         const [invoiceDetailResult, fiscalProfileResult] = await Promise.all([
-          getElectronicInvoiceFactusDetailAction({
+          getElectronicInvoiceDetailAction({
             storeId: activeStore?.id || "",
             environment: invoice.environment,
             invoiceNumber: invoice.invoice_number,
@@ -1259,7 +1260,7 @@ export function SidebarRight({
         return;
       }
 
-      const file = await downloadElectronicInvoiceFromFactusAction({
+      const file = await downloadElectronicInvoiceDocumentAction({
         storeId: activeStore?.id || "",
         environment: invoice.environment,
         invoiceNumber: invoice.invoice_number,

@@ -98,6 +98,11 @@ export default function POSHeader({
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
   const isStaticMode = isStatic ?? isStactic ?? false;
+  const [hasMounted, setHasMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const resolveTranslatedTitle = React.useCallback(
     (primaryKey?: string, fallbackKey?: string, rawSegment?: string) => {
@@ -172,7 +177,7 @@ export default function POSHeader({
           <Breadcrumb className="min-w-0 flex-1">
             <BreadcrumbList className="min-w-0">
               {breadcrumbLinks.map((link, index) => (
-                <React.Fragment key={link.title + index}>
+                <React.Fragment key={link.href}>
                   {index !== 0 && (
                     <BreadcrumbSeparator
                       className={isStaticMode ? "block" : "hidden md:block"}
@@ -261,7 +266,7 @@ export default function POSHeader({
             </React.Fragment>
           ))}
 
-          {secondaryButtons.length > 0 && (
+          {hasMounted && secondaryButtons.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button

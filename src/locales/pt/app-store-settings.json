@@ -4,7 +4,11 @@
     "saveChanges": "Salvar alterações",
     "cancel": "Cancelar",
     "saveLogo": "Salvar logo",
-    "saveFiscalProfile": "Salvar perfil fiscal"
+    "saveFiscalProfile": "Salvar perfil fiscal",
+    "saveFiscalProviderAccount": "Salvar conta do provedor",
+    "clearFiscalProviderAccount": "Apagar conta do provedor",
+    "saveFiscalCredentials": "Salvar credenciais",
+    "clearFiscalCredentials": "Apagar credenciais"
   },
   "states": {
     "selectStore": "Selecione uma loja para continuar.",
@@ -21,12 +25,25 @@
     "reviewFiscalFields": "Revise os campos fiscais",
     "invalidNit": "NIT inválido",
     "completeFiscalRequired": "Preencha razão social, NIT, DV, e-mail fiscal, endereço e município.",
-    "saveFiscalProfileFailed": "Não foi possível salvar o perfil fiscal"
+    "saveFiscalProfileFailed": "Não foi possível salvar o perfil fiscal",
+    "saveFiscalProviderAccountFailed": "Não foi possível salvar a conta do provedor",
+    "clearFiscalProviderAccountFailed": "Não foi possível apagar a conta do provedor",
+    "completeCredentialsRequired": "Informe as credenciais ou desative este escopo antes de salvar.",
+    "saveFiscalCredentialsFailed": "Não foi possível salvar as credenciais fiscais",
+    "clearFiscalCredentialsFailed": "Não foi possível apagar as credenciais fiscais"
   },
   "toasts": {
     "logoUpdated": "Logo atualizado",
     "storeInfoUpdated": "Dados da loja atualizados",
-    "fiscalProfileUpdated": "Perfil fiscal atualizado"
+    "fiscalProfileUpdated": "Perfil fiscal atualizado",
+    "fiscalProviderAccountUpdated": "Conta do provedor atualizada",
+    "fiscalProviderAccountCleared": "Conta do provedor apagada",
+    "fiscalCredentialsUpdated": "Credenciais fiscais atualizadas",
+    "fiscalCredentialsCleared": "Credenciais fiscais apagadas"
+  },
+  "labels": {
+    "yes": "Sim",
+    "no": "Não"
   },
   "logo": {
     "changeAriaLabel": "Alterar logo do POS",
@@ -39,6 +56,9 @@
   "posData": {
     "title": "Dados do POS",
     "description": "Configure a identidade comercial que seus clientes e funcionários veem no POS.",
+    "countryLabel": "País",
+    "countryPlaceholder": "País da loja",
+    "countryCaption": "Este país corresponde à configuração base da loja e é exibido aqui apenas como referência.",
     "commercialNameLabel": "Nome comercial (POS)",
     "commercialNamePlaceholder": "Digite o nome comercial",
     "phoneLabel": "Telefone (POS)",
@@ -56,9 +76,13 @@
     "statusIncomplete": "Configuração incompleta",
     "missingPrefix": "Faltantes:",
     "missingProfile": "perfil fiscal",
+    "missingCredentials": "credenciais ativas",
     "missingInvoiceRange": "faixa de fatura (21)",
     "missingCreditNoteRange": "faixa de nota de crédito (22)",
     "fields": {
+      "environment": "Ambiente",
+      "environmentPlaceholder": "Selecione o ambiente",
+      "provider": "Provedor",
       "legalName": "Razão social",
       "legalNamePlaceholder": "Digite a razão social",
       "nit": "NIT",
@@ -89,7 +113,75 @@
       "person": "Pessoa natural",
       "company": "Empresa",
       "ivaResponsible": "Responsável por IVA",
-      "ivaNotResponsible": "Não responsável por IVA"
+      "ivaNotResponsible": "Não responsável por IVA",
+      "environmentSandbox": "Sandbox",
+      "environmentProduction": "Produção",
+      "providerFactus": "Factus",
+      "providerCustom": "Personalizado"
+    }
+  },
+  "providerAccount": {
+    "title": "Conta do provedor",
+    "description": "Configure a conta do provedor para este ambiente. O sistema mostrará apenas metadados seguros após salvar.",
+    "scope": "Escopo ativo: {{provider}} em {{environment}}.",
+    "statusConfigured": "As credenciais deste ambiente estão configuradas.",
+    "statusMissing": "Este ambiente ainda não tem credenciais configuradas.",
+    "emptyKeys": "Sem metadados disponíveis",
+    "notValidated": "Ainda não validado",
+    "lastErrorTitle": "Último erro",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Digite o client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Digite o client secret",
+      "username": "Usuário",
+      "usernamePlaceholder": "Digite o usuário",
+      "password": "Senha",
+      "passwordPlaceholder": "Digite a senha",
+      "active": "Status das credenciais",
+      "activePlaceholder": "Selecione o status",
+      "detectedKeys": "Chaves detectadas"
+    },
+    "options": {
+      "active": "Ativas",
+      "inactive": "Inativas"
+    },
+    "meta": {
+      "exists": "Registro existe",
+      "hasCredentials": "Tem credenciais",
+      "lastValidatedAt": "Última validação"
+    }
+  },
+  "credentials": {
+    "title": "Credenciais fiscais",
+    "description": "Configure as credenciais do provedor para este ambiente. O sistema mostrará apenas metadados seguros após salvar.",
+    "scope": "Escopo ativo: {{provider}} em {{environment}}.",
+    "statusConfigured": "As credenciais deste ambiente estão configuradas.",
+    "statusMissing": "Este ambiente ainda não tem credenciais configuradas.",
+    "emptyKeys": "Sem metadados disponíveis",
+    "notValidated": "Ainda não validado",
+    "lastErrorTitle": "Último erro",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Digite o client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Digite o client secret",
+      "username": "Usuário",
+      "usernamePlaceholder": "Digite o usuário",
+      "password": "Senha",
+      "passwordPlaceholder": "Digite a senha",
+      "active": "Status das credenciais",
+      "activePlaceholder": "Selecione o status",
+      "detectedKeys": "Chaves detectadas"
+    },
+    "options": {
+      "active": "Ativas",
+      "inactive": "Inativas"
+    },
+    "meta": {
+      "exists": "Registro existe",
+      "hasCredentials": "Tem credenciais",
+      "lastValidatedAt": "Última validação"
     }
   }
 }

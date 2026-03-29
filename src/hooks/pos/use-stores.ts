@@ -183,16 +183,43 @@ export const useStore = create<StoreState>()(
         }));
       },
       updateActiveStore: (patch) =>
-        set((state) => ({
-          activeStore: state.activeStore
-            ? { ...state.activeStore, ...patch }
-            : state.activeStore,
-          stores: state.activeStore
-            ? state.stores.map((s) =>
-                s.id === state.activeStore?.id ? { ...s, ...patch } : s,
-              )
-            : state.stores,
-        })),
+        set((state) => {
+          if (!state.activeStore) {
+            return {
+              activeStore: state.activeStore,
+              stores: state.stores,
+            };
+          }
+
+          const nextActiveStore = {
+            ...state.activeStore,
+            ...patch,
+          } as StoreData;
+
+          void setActiveStoreSessionAction({
+            id: nextActiveStore.id,
+            name: nextActiveStore.name,
+            logo_url: nextActiveStore.logo_url,
+            address: nextActiveStore.address ?? null,
+            phone: nextActiveStore.phone ?? null,
+            is_active: nextActiveStore.is_active,
+            is_owner: nextActiveStore.is_owner,
+            name_employee: nextActiveStore.name_employee,
+            employee_id: nextActiveStore.employee_id,
+            employee_role: nextActiveStore.employee_role,
+            requieres_pin_cash_register:
+              nextActiveStore.requieres_pin_cash_register,
+          });
+
+          return {
+            activeStore: nextActiveStore,
+            stores: state.stores.map((store) =>
+              store.id === nextActiveStore.id
+                ? { ...store, ...patch }
+                : store,
+            ),
+          };
+        }),
 
       refreshActiveStoreFromServer: async () => {
         const current = get().activeStore;

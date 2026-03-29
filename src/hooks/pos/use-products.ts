@@ -6,6 +6,7 @@ import { persist, StorageValue } from "zustand/middleware";
 import { getProductsAction } from "@/actions/product/get-products";
 import { useStore } from "./use-stores";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
+import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 
 export interface Product {
   id: string;
@@ -32,6 +33,7 @@ export interface Product {
 
 const normalizeProduct = (product: any): Product => ({
   ...product,
+  image_url: normalizePublicStorageUrl(product?.image_url ?? ""),
   sku:
     product?.sku !== null && product?.sku !== undefined
       ? String(product.sku)

@@ -4,7 +4,11 @@
     "saveChanges": "Enregistrer les modifications",
     "cancel": "Annuler",
     "saveLogo": "Enregistrer le logo",
-    "saveFiscalProfile": "Enregistrer le profil fiscal"
+    "saveFiscalProfile": "Enregistrer le profil fiscal",
+    "saveFiscalProviderAccount": "Enregistrer le compte fournisseur",
+    "clearFiscalProviderAccount": "Supprimer le compte fournisseur",
+    "saveFiscalCredentials": "Enregistrer les identifiants",
+    "clearFiscalCredentials": "Supprimer les identifiants"
   },
   "states": {
     "selectStore": "Selectionnez un magasin pour continuer.",
@@ -21,12 +25,25 @@
     "reviewFiscalFields": "Verifiez les champs fiscaux",
     "invalidNit": "NIT invalide",
     "completeFiscalRequired": "Completez la raison sociale, le NIT, le DV, l'e-mail fiscal, l'adresse et la municipalite.",
-    "saveFiscalProfileFailed": "Impossible d'enregistrer le profil fiscal"
+    "saveFiscalProfileFailed": "Impossible d'enregistrer le profil fiscal",
+    "saveFiscalProviderAccountFailed": "Impossible d'enregistrer le compte fournisseur",
+    "clearFiscalProviderAccountFailed": "Impossible de supprimer le compte fournisseur",
+    "completeCredentialsRequired": "Saisissez les identifiants ou desactivez cette portee avant d'enregistrer.",
+    "saveFiscalCredentialsFailed": "Impossible d'enregistrer les identifiants fiscaux",
+    "clearFiscalCredentialsFailed": "Impossible de supprimer les identifiants fiscaux"
   },
   "toasts": {
     "logoUpdated": "Logo mis a jour",
     "storeInfoUpdated": "Informations du magasin mises a jour",
-    "fiscalProfileUpdated": "Profil fiscal mis a jour"
+    "fiscalProfileUpdated": "Profil fiscal mis a jour",
+    "fiscalProviderAccountUpdated": "Compte fournisseur mis a jour",
+    "fiscalProviderAccountCleared": "Compte fournisseur supprime",
+    "fiscalCredentialsUpdated": "Identifiants fiscaux mis a jour",
+    "fiscalCredentialsCleared": "Identifiants fiscaux supprimes"
+  },
+  "labels": {
+    "yes": "Oui",
+    "no": "Non"
   },
   "logo": {
     "changeAriaLabel": "Changer le logo POS",
@@ -39,6 +56,9 @@
   "posData": {
     "title": "Donnees POS",
     "description": "Configurez l'identite commerciale visible par les clients et les employes dans le POS.",
+    "countryLabel": "Pays",
+    "countryPlaceholder": "Pays du magasin",
+    "countryCaption": "Ce pays correspond a la configuration de base du magasin et est affiche ici uniquement comme reference.",
     "commercialNameLabel": "Nom commercial (POS)",
     "commercialNamePlaceholder": "Saisissez le nom commercial",
     "phoneLabel": "Telephone (POS)",
@@ -56,9 +76,13 @@
     "statusIncomplete": "Configuration incomplete",
     "missingPrefix": "Elements manquants :",
     "missingProfile": "profil fiscal",
+    "missingCredentials": "identifiants actifs",
     "missingInvoiceRange": "plage facture (21)",
     "missingCreditNoteRange": "plage note de credit (22)",
     "fields": {
+      "environment": "Environnement",
+      "environmentPlaceholder": "Selectionnez l'environnement",
+      "provider": "Fournisseur",
       "legalName": "Raison sociale",
       "legalNamePlaceholder": "Saisissez la raison sociale",
       "nit": "NIT",
@@ -89,7 +113,75 @@
       "person": "Personne physique",
       "company": "Entreprise",
       "ivaResponsible": "Responsable TVA",
-      "ivaNotResponsible": "Non responsable TVA"
+      "ivaNotResponsible": "Non responsable TVA",
+      "environmentSandbox": "Sandbox",
+      "environmentProduction": "Production",
+      "providerFactus": "Factus",
+      "providerCustom": "Personnalisé"
+    }
+  },
+  "providerAccount": {
+    "title": "Compte fournisseur",
+    "description": "Configurez le compte fournisseur pour cet environnement. Le systeme n affichera que des metadonnees sures apres l'enregistrement.",
+    "scope": "Portee active : {{provider}} sur {{environment}}.",
+    "statusConfigured": "Les identifiants de cet environnement sont configures.",
+    "statusMissing": "Cet environnement n'a pas encore d'identifiants configures.",
+    "emptyKeys": "Aucune metadonnee disponible",
+    "notValidated": "Pas encore valide",
+    "lastErrorTitle": "Derniere erreur",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Saisissez le client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Saisissez le client secret",
+      "username": "Utilisateur",
+      "usernamePlaceholder": "Saisissez l'utilisateur",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "Saisissez le mot de passe",
+      "active": "Statut des identifiants",
+      "activePlaceholder": "Selectionnez le statut",
+      "detectedKeys": "Cles detectees"
+    },
+    "options": {
+      "active": "Actifs",
+      "inactive": "Inactifs"
+    },
+    "meta": {
+      "exists": "Enregistrement existe",
+      "hasCredentials": "A des identifiants",
+      "lastValidatedAt": "Derniere validation"
+    }
+  },
+  "credentials": {
+    "title": "Identifiants fiscaux",
+    "description": "Configurez les identifiants du fournisseur pour cet environnement. Le systeme n affichera que des metadonnees sures apres l'enregistrement.",
+    "scope": "Portee active : {{provider}} sur {{environment}}.",
+    "statusConfigured": "Les identifiants de cet environnement sont configures.",
+    "statusMissing": "Cet environnement n'a pas encore d'identifiants configures.",
+    "emptyKeys": "Aucune metadonnee disponible",
+    "notValidated": "Pas encore valide",
+    "lastErrorTitle": "Derniere erreur",
+    "fields": {
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Saisissez le client ID",
+      "clientSecret": "Client secret",
+      "clientSecretPlaceholder": "Saisissez le client secret",
+      "username": "Utilisateur",
+      "usernamePlaceholder": "Saisissez l'utilisateur",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "Saisissez le mot de passe",
+      "active": "Statut des identifiants",
+      "activePlaceholder": "Selectionnez le statut",
+      "detectedKeys": "Cles detectees"
+    },
+    "options": {
+      "active": "Actifs",
+      "inactive": "Inactifs"
+    },
+    "meta": {
+      "exists": "Enregistrement existe",
+      "hasCredentials": "A des identifiants",
+      "lastValidatedAt": "Derniere validation"
     }
   }
 }

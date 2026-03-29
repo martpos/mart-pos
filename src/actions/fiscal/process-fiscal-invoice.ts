@@ -6,16 +6,16 @@ import {
   processFiscalInvoiceForSale,
 } from "@/lib/fiscal/orchestrator";
 import {
-  FactusCreditNotePayload,
-  FactusEnvironment,
-  FactusInvoicePayload,
-} from "@/lib/fiscal/factus-types";
+  FiscalCreditNotePayload,
+  FiscalEnvironment,
+  FiscalInvoicePayload,
+} from "@/lib/fiscal/types";
 
 export async function processFiscalInvoiceForSaleAction(input: {
   storeId: string;
   saleId: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusInvoicePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalInvoicePayload | null;
 }) {
   return processFiscalInvoiceForSale(input);
 }
@@ -23,8 +23,8 @@ export async function processFiscalInvoiceForSaleAction(input: {
 export async function processFiscalInvoiceForSaleSafeAction(input: {
   storeId: string;
   saleId: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusInvoicePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalInvoicePayload | null;
 }): Promise<
   | {
       ok: true;
@@ -75,16 +75,16 @@ export async function processFiscalCreditNoteAction(input: {
   storeId: string;
   electronicInvoiceId: string;
   correctionConceptCode: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusCreditNotePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalCreditNotePayload | null;
 }) {
   return processFiscalCreditNote(input);
 }
 
 export async function processExistingFiscalInvoiceAction(input: {
   invoiceId: string;
-  environment?: FactusEnvironment;
-  requestPayloadOverride?: FactusInvoicePayload | null;
+  environment?: FiscalEnvironment;
+  requestPayloadOverride?: FiscalInvoicePayload | null;
 }) {
   return processExistingFiscalInvoice(input);
 }
