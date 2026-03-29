@@ -110,6 +110,7 @@ import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-da
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { buildDianInvoicePdfFromFactus } from "@/lib/fiscal/dian-invoice-pdf";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getDefaultMposCoreClient } from "@/lib/mpos-core/client";
@@ -532,6 +533,8 @@ export function SidebarRight({
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const storeCountry = (activeStore as any)?.country ?? "US";
+  const canUseElectronicInvoicing =
+    supportsElectronicInvoicingByCountry(storeCountry);
   const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
   const lang = useCurrentLocale(i18nConfig) ?? "es";
   const hasBridgeCredentials = hasStoredMposCoreBridgeCredentials();
@@ -680,10 +683,9 @@ export function SidebarRight({
   const hasFiscalCompanyProfile = Boolean(
     fiscalProfileQuery.data?.exists === true &&
     String(fiscalProfileQuery.data?.legal_name || "").trim() &&
-    String(fiscalProfileQuery.data?.nit || "").trim() &&
+    String(fiscalProfileQuery.data?.tax_id || "").trim() &&
     String(fiscalProfileQuery.data?.email || "").trim() &&
-    String(fiscalProfileQuery.data?.address || "").trim() &&
-    fiscalProfileQuery.data?.municipality_id,
+    String(fiscalProfileQuery.data?.address || "").trim(),
   );
   const isCashClosed = cashStatus === "closed";
   const customerPermissions = getRolePermissionPolicy(
@@ -810,10 +812,14 @@ export function SidebarRight({
   }, [resetUndo, selectedRegister]);
 
   useEffect(() => {
-    if (!hasFiscalCompanyProfile && issueElectronicInvoice) {
+    if (
+      (!canUseElectronicInvoicing || !hasFiscalCompanyProfile) &&
+      issueElectronicInvoice
+    ) {
       setIssueElectronicInvoice(false);
     }
   }, [
+    canUseElectronicInvoicing,
     hasFiscalCompanyProfile,
     issueElectronicInvoice,
     setIssueElectronicInvoice,
@@ -910,6 +916,10 @@ export function SidebarRight({
       toast.error(t("sidebar.messages.cannotChargeInactiveCustomer"));
       return;
     }
+    if (issueElectronicInvoice && !canUseElectronicInvoicing) {
+      setIssueElectronicInvoice(false);
+      return;
+    }
     if (issueElectronicInvoice && !selectedCustomer) {
       toast.error(t("sidebar.messages.selectCustomerForElectronicInvoice"));
       setActiveTab("customers");
@@ -958,7 +968,8 @@ export function SidebarRight({
       customerName: selectedCustomer?.full_name ?? null,
       method,
       receiptType,
-      issueElectronicInvoice,
+      issueElectronicInvoice:
+        canUseElectronicInvoicing && issueElectronicInvoice,
       items,
       moneyReceived,
       changeAmount,
@@ -1250,8 +1261,8 @@ export function SidebarRight({
             invoice.customer_name || sale.customerName || null,
           fallbackCustomerDocument: invoice.customer_document || null,
           fallbackCompanyName: fiscalProfileResult.data?.legal_name || null,
-          fallbackCompanyNit: fiscalProfileResult.data?.nit || null,
-          fallbackCompanyDv: fiscalProfileResult.data?.dv || null,
+          fallbackCompanyNit: fiscalProfileResult.data?.tax_id || null,
+          fallbackCompanyDv: null,
           fallbackCompanyPhone: fiscalProfileResult.data?.phone || null,
           fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
           fallbackCompanyAddress: fiscalProfileResult.data?.address || null,
@@ -2268,6 +2279,8 @@ export function SidebarRight({
           onOpenChange={setOpenCustomerSheet}
           storeId={activeStore.id}
           actorEmployeeId={currentEmployee.id}
+          allowFiscalFields={canUseElectronicInvoicing}
+          defaultCountryCode={activeStore.country ?? "CO"}
           onCompleted={() => {
             queryClient.invalidateQueries({
               queryKey: ["store-customers", activeStore.id],
@@ -3018,7 +3031,8 @@ export function SidebarRight({
                 </Select>
               </div>
 
-              <div className="space-y-2 rounded-md py-3">
+              {canUseElectronicInvoicing ? (
+                <div className="space-y-2 rounded-md py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-sm font-medium">
@@ -3046,7 +3060,8 @@ export function SidebarRight({
                     onCheckedChange={setIssueElectronicInvoice}
                   />
                 </div>
-              </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="space-y-2">

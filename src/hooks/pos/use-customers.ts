@@ -92,7 +92,7 @@ function filterCustomers(
       customer.billing_phone,
       customer.email,
       customer.billing_email,
-      customer.document_number,
+      customer.tax_id,
     ]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(searchValue));
@@ -255,21 +255,17 @@ export function useCreateCustomerMutation(
         id: optimisticId,
         store_id: storeId,
         business_id: "",
+        country_code: input.countryCode,
         full_name: input.fullName,
         legal_name: input.legalName ?? input.fullName,
-        trade_name: null,
+        trade_name: input.tradeName ?? null,
         phone: input.phone,
         billing_phone: input.billingPhone ?? input.phone,
         address: input.address ?? null,
         email: input.email ?? null,
         billing_email: input.billingEmail ?? input.email ?? null,
-        document_type_code: input.documentTypeCode ?? null,
-        document_number: input.documentNumber ?? null,
-        dv: null,
-        municipality_id: null,
-        organization_type_id: null,
-        tribute_id: null,
-        fiscal_responsibilities: null,
+        tax_id: input.taxId ?? null,
+        country_fiscal_data: input.countryFiscalData ?? {},
         is_fiscal_complete: false,
         notes: input.notes ?? null,
         is_active: true,
@@ -342,23 +338,14 @@ export function useUpdateCustomerMutation(
                 legal_name: input.legalName ?? customer.legal_name,
                 trade_name: input.tradeName ?? customer.trade_name,
                 phone: input.phone ?? customer.phone,
+                country_code: input.countryCode ?? customer.country_code,
                 billing_phone: input.billingPhone ?? customer.billing_phone,
                 address: input.address ?? customer.address ?? null,
                 email: input.email ?? customer.email,
                 billing_email: input.billingEmail ?? customer.billing_email,
-                document_type_code:
-                  input.documentTypeCode ?? customer.document_type_code,
-                document_number:
-                  input.documentNumber ?? customer.document_number,
-                dv: input.dv ?? customer.dv,
-                municipality_id:
-                  input.municipalityId ?? customer.municipality_id,
-                organization_type_id:
-                  input.organizationTypeId ?? customer.organization_type_id,
-                tribute_id: input.tributeId ?? customer.tribute_id,
-                fiscal_responsibilities:
-                  input.fiscalResponsibilities ??
-                  customer.fiscal_responsibilities,
+                tax_id: input.taxId ?? customer.tax_id,
+                country_fiscal_data:
+                  input.countryFiscalData ?? customer.country_fiscal_data,
                 notes: input.notes ?? customer.notes,
                 updated_at: new Date().toISOString(),
               }

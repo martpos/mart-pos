@@ -9,6 +9,7 @@ export interface ActiveStoreSessionPayload {
   id: string;
   name: string;
   logo_url: string;
+  country?: string | null;
   address?: string | null;
   phone?: string | null;
   is_active: boolean;

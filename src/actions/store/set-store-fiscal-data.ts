@@ -11,16 +11,11 @@ export type StoreFiscalProfile = {
   environment?: "sandbox" | "production";
   legal_name?: string | null;
   commercial_name?: string | null;
-  nit?: string | null;
-  dv?: string | null;
+  tax_id?: string | null;
+  country_fiscal_data?: Record<string, unknown> | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
-  municipality_id?: number | null;
-  tribute_id?: number | null;
-  organization_type_id?: number | null;
-  identification_document_id?: number | null;
-  responsibilities?: unknown[] | null;
   enabled?: boolean;
   sandbox_enabled?: boolean;
   production_enabled?: boolean;
@@ -64,18 +59,14 @@ export const setStoreFiscalDataAction = async (params: {
   storeId: string;
   environment?: "sandbox" | "production" | null;
   provider?: string | null;
+  countryCode?: string | null;
   legalName?: string | null;
-  tradeName?: string | null;
-  nit?: string | null;
-  billingEmail?: string | null;
-  billingPhone?: string | null;
+  commercialName?: string | null;
+  taxId?: string | null;
+  email?: string | null;
+  phone?: string | null;
   address?: string | null;
-  identificationDocumentId?: number | null;
-  dv?: string | null;
-  municipalityId?: number | null;
-  organizationTypeId?: number | null;
-  tributeId?: number | null;
-  fiscalResponsibilities?: unknown[] | null;
+  countryFiscalData?: Record<string, unknown> | null;
   enabled?: boolean | null;
   sandboxEnabled?: boolean | null;
   productionEnabled?: boolean | null;
@@ -93,27 +84,19 @@ export const setStoreFiscalDataAction = async (params: {
     if (current.error) return { error: current.error, data: null };
 
     const exists = current.data?.exists === true;
-    const responsibilities = Array.isArray(params.fiscalResponsibilities)
-      ? params.fiscalResponsibilities
-      : [];
-
     if (!exists) {
       const { data, error } = await supabase.rpc("create_store_fiscal_profile", {
         p_store_id: params.storeId,
         p_environment: params.environment ?? "sandbox",
         p_provider: provider,
+        p_country_code: params.countryCode ?? "CO",
         p_legal_name: params.legalName ?? null,
-        p_nit: params.nit ?? null,
+        p_tax_id: params.taxId ?? null,
         p_address: params.address ?? null,
-        p_municipality_id: params.municipalityId ?? null,
-        p_tribute_id: params.tributeId ?? null,
-        p_organization_type_id: params.organizationTypeId ?? null,
-        p_identification_document_id: params.identificationDocumentId ?? null,
-        p_commercial_name: params.tradeName ?? null,
-        p_dv: params.dv ?? null,
-        p_email: params.billingEmail ?? null,
-        p_phone: params.billingPhone ?? null,
-        p_responsibilities: responsibilities,
+        p_commercial_name: params.commercialName ?? null,
+        p_email: params.email ?? null,
+        p_phone: params.phone ?? null,
+        p_country_fiscal_data: params.countryFiscalData ?? {},
         p_enabled: params.enabled ?? true,
         p_sandbox_enabled: params.sandboxEnabled ?? true,
         p_production_enabled: params.productionEnabled ?? false,
@@ -127,18 +110,14 @@ export const setStoreFiscalDataAction = async (params: {
       p_store_id: params.storeId,
       p_environment: params.environment ?? null,
       p_provider: provider,
+      p_country_code: params.countryCode ?? "CO",
       p_legal_name: params.legalName ?? null,
-      p_nit: params.nit ?? null,
+      p_tax_id: params.taxId ?? null,
       p_address: params.address ?? null,
-      p_municipality_id: params.municipalityId ?? null,
-      p_tribute_id: params.tributeId ?? null,
-      p_organization_type_id: params.organizationTypeId ?? null,
-      p_identification_document_id: params.identificationDocumentId ?? null,
-      p_commercial_name: params.tradeName ?? null,
-      p_dv: params.dv ?? null,
-      p_email: params.billingEmail ?? null,
-      p_phone: params.billingPhone ?? null,
-      p_responsibilities: responsibilities,
+      p_commercial_name: params.commercialName ?? null,
+      p_email: params.email ?? null,
+      p_phone: params.phone ?? null,
+      p_country_fiscal_data: params.countryFiscalData ?? {},
       p_enabled: params.enabled ?? null,
       p_sandbox_enabled: params.sandboxEnabled ?? null,
       p_production_enabled: params.productionEnabled ?? null,

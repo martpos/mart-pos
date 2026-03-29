@@ -797,6 +797,10 @@ export default function Page() {
                   {t("agent-card.receipt_preferences_codes_title")}
                 </Text>
                 <Text>
+                  {receiptPreferences.showLogo
+                    ? t("agent-card.receipt_preferences_logo_on")
+                    : t("agent-card.receipt_preferences_logo_off")}
+                  {" · "}
                   {receiptPreferences.showQr
                     ? t("agent-card.receipt_preferences_qr_barcode_on")
                     : t("agent-card.receipt_preferences_qr_barcode_off")}
@@ -1111,6 +1115,17 @@ export default function Page() {
                 </div>
 
                 <div className="grid gap-3 lg:grid-cols-2">
+                  <PreferenceSwitchRow
+                    label={t("agent-card.receipt_show_logo_label")}
+                    description={t("agent-card.receipt_show_logo_description")}
+                    checked={receiptPreferences.showLogo}
+                    onCheckedChange={(checked) =>
+                      setReceiptPreferences((current) => ({
+                        ...current,
+                        showLogo: checked,
+                      }))
+                    }
+                  />
                   <PreferenceSwitchRow
                     label={t("agent-card.receipt_show_qr_label")}
                     description={t("agent-card.receipt_show_qr_description")}

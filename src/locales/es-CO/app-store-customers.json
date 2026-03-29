@@ -51,5 +51,87 @@
       "description": "Se desactivará a {{name}}. No podrá seleccionarse para ventas hasta reactivarlo.",
       "confirmAction": "Confirma esta acción."
     }
+  },
+  "form": {
+    "titleEdit": "Editar cliente",
+    "titleCreate": "Crear cliente",
+    "descriptionEdit": "Actualiza los datos del cliente para próximas ventas.",
+    "descriptionCreate": "Registra un cliente para asociarlo a ventas del POS.",
+    "sections": {
+      "customerData": "Datos del cliente",
+      "fiscalData": "Datos fiscales",
+      "fiscalDescription": "Activa esta sección solo si el cliente requiere factura electrónica."
+    },
+    "fields": {
+      "fullName": "Nombre completo",
+      "phone": "Teléfono",
+      "email": "Email",
+      "notes": "Notas",
+      "countryCode": "País fiscal",
+      "identificationDocument": "Tipo de identificación",
+      "taxId": "Identificador fiscal",
+      "legalName": "Razón social",
+      "fiscalName": "Nombre fiscal",
+      "tradeName": "Nombre comercial",
+      "billingEmail": "Email fiscal",
+      "billingPhone": "Teléfono fiscal",
+      "address": "Dirección",
+      "municipality": "Municipio",
+      "contributorType": "Tipo de contribuyente",
+      "vatResponsibility": "Responsabilidad IVA"
+    },
+    "placeholders": {
+      "fullName": "Ingresa el nombre completo",
+      "phone": "Ingresa el teléfono",
+      "email": "Ingresa el email",
+      "notes": "Ingresa notas internas del cliente",
+      "countryCode": "Ingresa el país",
+      "identificationDocument": "Selecciona el tipo de identificación",
+      "taxId": "Ingresa el identificador fiscal",
+      "taxIdWithLabel": "Ingresa el {{label}}",
+      "legalName": "Ingresa la razón social",
+      "fiscalName": "Ingresa el nombre fiscal",
+      "tradeName": "Ingresa el nombre comercial",
+      "billingEmail": "Ingresa el email fiscal",
+      "billingPhone": "Ingresa el teléfono fiscal",
+      "address": "Ingresa la dirección fiscal",
+      "contributorType": "Selecciona el tipo de contribuyente",
+      "vatResponsibility": "Selecciona la responsabilidad IVA"
+    },
+    "validation": {
+      "nameRequired": "El nombre es obligatorio",
+      "phoneRequired": "El teléfono es obligatorio",
+      "emailRequiredForInvoice": "El email es obligatorio para factura electrónica",
+      "countryCodeRequired": "El país fiscal es obligatorio",
+      "identificationDocumentRequired": "Selecciona el tipo de identificación",
+      "taxIdRequired": "El identificador fiscal es obligatorio",
+      "legalNameRequired": "La razón social es obligatoria",
+      "billingEmailRequired": "El email fiscal es obligatorio",
+      "invalidEmail": "Email inválido",
+      "addressRequired": "La dirección fiscal es obligatoria",
+      "municipalityRequired": "Selecciona un municipio fiscal"
+    },
+    "fiscal": {
+      "ready": "Cliente listo para factura electrónica",
+      "missing": "Faltan datos fiscales",
+      "basicInfoOnly": "Se guardará solo la información básica del cliente para el POS."
+    },
+    "actions": {
+      "saving": "Guardando...",
+      "creating": "Creando...",
+      "save": "Guardar",
+      "create": "Crear cliente"
+    },
+    "options": {
+      "company": "Empresa",
+      "person": "Persona natural",
+      "ivaResponsible": "Responsable de IVA",
+      "ivaNotResponsible": "No responsable de IVA"
+    },
+    "toasts": {
+      "updated": "Cliente actualizado",
+      "created": "Cliente creado"
+    },
+    "limitReached": "Límite de clientes alcanzado ({{used}} de {{limit}})."
   }
 }

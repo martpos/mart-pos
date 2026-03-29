@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import {
   downloadElectronicInvoiceDocumentAction,
   getElectronicInvoiceDetailAction,
@@ -1188,6 +1189,9 @@ export default function PaymentsPage() {
     null,
   );
   const activeStore = useStore((state) => state.activeStore);
+  const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
+    activeStore?.country,
+  );
   const { currentEmployee, isReady, hasHydrated } = usePOSSession();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
@@ -1436,7 +1440,10 @@ export default function PaymentsPage() {
                   toast.error(t("errors.copyCufeFailed"));
                 }
               },
-              hidden: (item) => !item.has_electronic_invoice || !item.cufe,
+              hidden: (item) =>
+                !canUseElectronicInvoicing ||
+                !item.has_electronic_invoice ||
+                !item.cufe,
             },
             {
               label: () => t("actions.downloadPdf"),
@@ -1466,8 +1473,8 @@ export default function PaymentsPage() {
                       invoice.customer_name || item.customer_name || null,
                     fallbackCustomerDocument: invoice.customer_document || null,
                     fallbackCompanyName: fiscalProfileResult.data?.legal_name || null,
-                    fallbackCompanyNit: fiscalProfileResult.data?.nit || null,
-                    fallbackCompanyDv: fiscalProfileResult.data?.dv || null,
+                    fallbackCompanyNit: fiscalProfileResult.data?.tax_id || null,
+                    fallbackCompanyDv: null,
                     fallbackCompanyPhone: fiscalProfileResult.data?.phone || null,
                     fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
                     fallbackCompanyAddress:
@@ -1478,7 +1485,8 @@ export default function PaymentsPage() {
                   toast.error(error?.message || t("errors.downloadPdfFailed"));
                 }
               },
-              hidden: (item) => !item.has_electronic_invoice,
+              hidden: (item) =>
+                !canUseElectronicInvoicing || !item.has_electronic_invoice,
             },
             {
               label: () => t("actions.downloadXml"),
@@ -1506,7 +1514,8 @@ export default function PaymentsPage() {
                   toast.error(error?.message || t("errors.downloadXmlFailed"));
                 }
               },
-              hidden: (item) => !item.has_electronic_invoice,
+              hidden: (item) =>
+                !canUseElectronicInvoicing || !item.has_electronic_invoice,
             },
             {
               label: () => t("actions.sendInvoiceByEmail"),
@@ -1515,7 +1524,8 @@ export default function PaymentsPage() {
                 if (!item.customer_email) return;
                 setPendingEmailSale(item);
               },
-              hidden: (item) => !item.customer_email,
+              hidden: (item) =>
+                !canUseElectronicInvoicing || !item.customer_email,
             },
             {
               label: () => t("actions.viewInDian"),
@@ -1534,7 +1544,10 @@ export default function PaymentsPage() {
                   toast.error(error?.message || t("errors.openDianFailed"));
                 }
               },
-              hidden: (item) => !item.has_electronic_invoice || !item.cufe,
+              hidden: (item) =>
+                !canUseElectronicInvoicing ||
+                !item.has_electronic_invoice ||
+                !item.cufe,
             },
             {
               label: () => t("actions.viewFullSale"),
@@ -1667,17 +1680,23 @@ export default function PaymentsPage() {
               items: [
                 {
                   label: t("columns.electronicInvoice"),
-                  render: (item) => (item.has_electronic_invoice ? t("labels.yes") : t("labels.no")),
+                  render: (item) =>
+                    item.has_electronic_invoice ? t("labels.yes") : t("labels.no"),
+                  hidden: () => !canUseElectronicInvoicing,
                 },
                 {
                   label: t("columns.cufe"),
                   render: (item) => item.cufe || "-",
-                  hidden: (item) => !item.has_electronic_invoice || !item.cufe,
+                  hidden: (item) =>
+                    !canUseElectronicInvoicing ||
+                    !item.has_electronic_invoice ||
+                    !item.cufe,
                 },
                 {
                   label: t("columns.dianStatus"),
                   render: (item) => item.electronic_invoice_status || "-",
                   hidden: (item) =>
+                    !canUseElectronicInvoicing ||
                     !item.has_electronic_invoice ||
                     !item.electronic_invoice_status,
                 },
@@ -1745,7 +1764,7 @@ export default function PaymentsPage() {
               </div>
             ) : (
               <>
-                {saleDetail.has_electronic_invoice && (
+                {canUseElectronicInvoicing && saleDetail.has_electronic_invoice && (
                   <div className="space-y-1 text-sm">
                     <Text>{t("sheet.electronicInvoiceTitle")}</Text>
                     <Text>

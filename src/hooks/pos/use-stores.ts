@@ -14,6 +14,7 @@ export interface StoreData {
   id: string;
   name: string;
   logo_url: string;
+  country?: string | null;
   address?: string | null;
   phone?: string | null;
   is_active: boolean;
@@ -95,6 +96,7 @@ export const useStore = create<StoreState>()(
                 id: nextActive.id,
                 name: nextActive.name,
                 logo_url: nextActive.logo_url,
+                country: nextActive.country ?? null,
                 address: nextActive.address ?? null,
                 phone: nextActive.phone ?? null,
                 is_active: nextActive.is_active,
@@ -142,6 +144,7 @@ export const useStore = create<StoreState>()(
             id: updatedActive.id,
             name: updatedActive.name,
             logo_url: updatedActive.logo_url,
+            country: updatedActive.country ?? null,
             address: updatedActive.address ?? null,
             phone: updatedActive.phone ?? null,
             is_active: updatedActive.is_active,
@@ -163,6 +166,7 @@ export const useStore = create<StoreState>()(
           id: store.id,
           name: store.name,
           logo_url: store.logo_url,
+          country: store.country ?? null,
           address: store.address ?? null,
           phone: store.phone ?? null,
           is_active: store.is_active,
@@ -200,6 +204,7 @@ export const useStore = create<StoreState>()(
             id: nextActiveStore.id,
             name: nextActiveStore.name,
             logo_url: nextActiveStore.logo_url,
+            country: nextActiveStore.country ?? null,
             address: nextActiveStore.address ?? null,
             phone: nextActiveStore.phone ?? null,
             is_active: nextActiveStore.is_active,
@@ -252,6 +257,7 @@ export const useStore = create<StoreState>()(
             id: latest.id,
             name: latest.name,
             logo_url: latest.logo_url,
+            country: latest.country ?? null,
             address: latest.address ?? null,
             phone: latest.phone ?? null,
             is_active: latest.is_active,

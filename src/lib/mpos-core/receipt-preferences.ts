@@ -17,6 +17,7 @@ export interface MposCoreReceiptPreferences {
   finalMessage: string;
   commercialText: string;
   fiscalText: string;
+  showLogo: boolean;
   showQr: boolean;
   showBarcode: boolean;
   openCashDrawerOnEverySale: boolean;
@@ -36,6 +37,7 @@ export const DEFAULT_MPOS_CORE_RECEIPT_PREFERENCES: MposCoreReceiptPreferences =
     finalMessage: "",
     commercialText: "",
     fiscalText: "",
+    showLogo: true,
     showQr: true,
     showBarcode: true,
     openCashDrawerOnEverySale: false,

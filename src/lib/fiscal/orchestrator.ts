@@ -191,46 +191,16 @@ async function markInvoiceValidatedRpc(params: {
 
 async function resolveMunicipalityId(
   input: unknown,
-  environment: FiscalEnvironment,
+  _environment: FiscalEnvironment,
 ): Promise<number | undefined> {
   const raw = input === null || input === undefined ? "" : String(input).trim();
   if (!raw) return undefined;
   const asNumber = Number(raw);
   if (!Number.isFinite(asNumber) || asNumber <= 0) return undefined;
 
-  const supabase = createServiceSupabase();
-  const findLocal = async () =>
-    supabase
-      .from("fe_municipalities")
-      .select("id, code")
-      .or(`id.eq.${asNumber},code.eq.${raw}`)
-      .limit(1)
-      .maybeSingle();
-
-  let { data, error } = await findLocal();
-  if (error || !data?.id) {
-    try {
-      await syncReferenceCatalogsFromFactus(environment);
-    } catch (syncError: any) {
-      console.warn("[FISCAL][catalog-sync][municipality] failed", {
-        environment,
-        message: syncError?.message ?? "unknown_error",
-      });
-    }
-    const retry = await findLocal();
-    data = retry.data;
-    error = retry.error;
-  }
-  if (!error && data?.id) return Number(data.id);
-
-  const { data: fallback } = await supabase
-    .from("fe_municipalities")
-    .select("id")
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (fallback?.id) return Number(fallback.id);
-  return undefined;
+  // If the draft already carries a provider municipality id, use it directly.
+  // The local cache is only a helper for labels/search, not the source of truth.
+  return asNumber;
 }
 
 async function resolveTributeId(
@@ -306,6 +276,30 @@ async function resolveTributeId(
   }
   if (found?.id) return Number(found.id);
 
+  try {
+    const remoteTributes = await fiscalProvider.getTributesCatalog(environment);
+    const remoteMatch =
+      remoteTributes.find((row: any) => {
+        const rowId = Number(row?.id ?? 0);
+        const rowCode = String(row?.code ?? "").trim();
+        return (
+          (candidate > 0 && rowId === candidate) ||
+          (candidateRaw && rowCode === candidateRaw) ||
+          (preferredCode && rowCode === preferredCode)
+        );
+      }) ??
+      remoteTributes.find((row: any) => String(row?.code ?? "").trim() === "01") ??
+      null;
+
+    const remoteId = Number(remoteMatch?.id ?? 0);
+    if (remoteId > 0) return remoteId;
+  } catch (syncError: any) {
+    console.warn("[FISCAL][catalog-sync][tribute-remote] failed", {
+      environment,
+      message: syncError?.message ?? "unknown_error",
+    });
+  }
+
   const { data: ivaFallback } = await supabase
     .from("fe_tributes")
     .select("id, code")
@@ -330,16 +324,21 @@ async function resolveItemTributeId(
   customerTributeId: number,
   environment: FiscalEnvironment,
 ) {
-  const preferredCode = "01";
-  const fallback = 1;
-  // Force IVA tribute for product lines to keep Factus-compatible item tax ids.
-  const sourceValue = null;
-  return resolveTributeId(
-    sourceValue,
-    fallback,
+  const numericTaxRate = Number(item?.tax_rate ?? 0);
+  const isExcluded = Boolean(item?.is_excluded) || numericTaxRate <= 0;
+  // Factus validates invoice line tributes with stable domain ids, not the
+  // catalog row ids we may sync remotely. For taxed lines use IVA=1.
+  const resolved = isExcluded ? customerTributeId || 21 : 1;
+  console.info("[FISCAL][item-tribute] resolved", {
     environment,
-    preferredCode,
-  );
+    itemName: item?.description ?? item?.name ?? null,
+    itemCode: item?.barcode ?? item?.code_reference ?? null,
+    itemTaxRate: item?.tax_rate ?? null,
+    customerTributeId,
+    isExcluded,
+    resolvedTributeId: resolved,
+  });
+  return resolved;
 }
 
 function extractValidatedBill(response: any) {
@@ -435,9 +434,29 @@ async function safeMarkCreditNoteFailed(
   });
 }
 
+function getNestedRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  return value as Record<string, unknown>;
+}
+
+function getSnapshotFiscalValue(
+  snapshot: Record<string, unknown>,
+  key: string,
+): unknown {
+  if (snapshot[key] !== undefined && snapshot[key] !== null) {
+    return snapshot[key];
+  }
+
+  const countryFiscalData = getNestedRecord(snapshot.country_fiscal_data);
+  return countryFiscalData[key];
+}
+
 async function readInvoicePayload(
   invoiceId: string,
   environment: FiscalEnvironment,
+  preferStoredPayload = true,
 ) {
   const supabase = createServiceSupabase();
   const { data, error } = await supabase
@@ -453,7 +472,7 @@ async function readInvoicePayload(
   }
 
   const payload = (data as any).request_payload as FiscalInvoicePayload | null;
-  if (payload) return payload;
+  if (payload && preferStoredPayload) return payload;
 
   const { data: itemsData, error: itemsError } = await supabase
     .from("electronic_invoice_items")
@@ -475,14 +494,16 @@ async function readInvoicePayload(
   >;
   const sale = ((data as any).sale_snapshot ?? {}) as Record<string, unknown>;
   const establishmentMunicipalityId = await resolveMunicipalityId(
-    company.municipality_id,
+    getSnapshotFiscalValue(company, "municipality_id"),
     environment,
   );
   const customerMunicipalityId = await resolveMunicipalityId(
-    customer.municipality_id,
+    getSnapshotFiscalValue(customer, "municipality_id"),
     environment,
   );
-  const rawCustomerTributeId = Number(customer.tribute_id ?? 0);
+  const rawCustomerTributeId = Number(
+    getSnapshotFiscalValue(customer, "tribute_id") ?? 0,
+  );
   const customerTributeId =
     rawCustomerTributeId > 0 && rawCustomerTributeId !== 1
       ? rawCustomerTributeId
@@ -517,19 +538,28 @@ async function readInvoicePayload(
     },
     customer: {
       identification_document_id:
-        Number(customer.identification_document_id ?? 0) || undefined,
-      identification: String(customer.identification ?? "222222222222"),
+        Number(
+          getSnapshotFiscalValue(customer, "identification_document_id") ?? 0,
+        ) || undefined,
+      identification: String(
+        customer.identification ?? customer.tax_id ?? "222222222222",
+      ),
       dv:
-        customer.dv === null || customer.dv === undefined
+        getSnapshotFiscalValue(customer, "dv") === null ||
+        getSnapshotFiscalValue(customer, "dv") === undefined
           ? null
-          : String(customer.dv),
-      company: String(customer.company ?? ""),
-      trade_name: String(customer.trade_name ?? ""),
-      names: String(customer.names ?? ""),
+          : String(getSnapshotFiscalValue(customer, "dv")),
+      company: String(customer.company ?? customer.legal_name ?? ""),
+      trade_name: String(customer.trade_name ?? customer.trade_name ?? ""),
+      names: String(customer.names ?? customer.full_name ?? ""),
       address: String(customer.address ?? ""),
-      email: String(customer.email ?? ""),
-      phone: String(customer.phone ?? ""),
-      legal_organization_id: Number(customer.legal_organization_id ?? 0) || 2,
+      email: String(customer.billing_email ?? customer.email ?? ""),
+      phone: String(customer.billing_phone ?? customer.phone ?? ""),
+      legal_organization_id:
+        Number(customer.legal_organization_id ?? 0) ||
+        (String(getSnapshotFiscalValue(customer, "organization_type_id")) === "1"
+          ? 1
+          : 2),
       tribute_id: customerTributeId,
       municipality_id: customerMunicipalityId,
     },
@@ -565,6 +595,7 @@ async function readInvoicePayload(
 async function readCreditNotePayload(
   creditNoteId: string,
   environment: FiscalEnvironment,
+  preferStoredPayload = true,
 ) {
   const supabase = createServiceSupabase();
   const { data, error } = await supabase
@@ -580,7 +611,7 @@ async function readCreditNotePayload(
   }
 
   const payload = (data as any).request_payload as FiscalCreditNotePayload | null;
-  if (payload) return payload;
+  if (payload && preferStoredPayload) return payload;
 
   const { data: itemsData, error: itemsError } = await supabase
     .from("electronic_credit_note_items")
@@ -609,14 +640,16 @@ async function readCreditNotePayload(
     return Number(gross.toFixed(2));
   };
   const establishmentMunicipalityId = await resolveMunicipalityId(
-    company.municipality_id,
+    getSnapshotFiscalValue(company, "municipality_id"),
     environment,
   );
   const customerMunicipalityId = await resolveMunicipalityId(
-    customer.municipality_id,
+    getSnapshotFiscalValue(customer, "municipality_id"),
     environment,
   );
-  const rawCustomerTributeId = Number(customer.tribute_id ?? 0);
+  const rawCustomerTributeId = Number(
+    getSnapshotFiscalValue(customer, "tribute_id") ?? 0,
+  );
   const customerTributeId =
     rawCustomerTributeId > 0 && rawCustomerTributeId !== 1
       ? rawCustomerTributeId
@@ -639,19 +672,28 @@ async function readCreditNotePayload(
     },
     customer: {
       identification_document_id:
-        Number(customer.identification_document_id ?? 0) || undefined,
-      identification: String(customer.identification ?? "222222222222"),
+        Number(
+          getSnapshotFiscalValue(customer, "identification_document_id") ?? 0,
+        ) || undefined,
+      identification: String(
+        customer.identification ?? customer.tax_id ?? "222222222222",
+      ),
       dv:
-        customer.dv === null || customer.dv === undefined
+        getSnapshotFiscalValue(customer, "dv") === null ||
+        getSnapshotFiscalValue(customer, "dv") === undefined
           ? null
-          : String(customer.dv),
-      company: String(customer.company ?? ""),
-      trade_name: String(customer.trade_name ?? ""),
-      names: String(customer.names ?? ""),
+          : String(getSnapshotFiscalValue(customer, "dv")),
+      company: String(customer.company ?? customer.legal_name ?? ""),
+      trade_name: String(customer.trade_name ?? customer.trade_name ?? ""),
+      names: String(customer.names ?? customer.full_name ?? ""),
       address: String(customer.address ?? ""),
-      email: String(customer.email ?? ""),
-      phone: String(customer.phone ?? ""),
-      legal_organization_id: Number(customer.legal_organization_id ?? 0) || 2,
+      email: String(customer.billing_email ?? customer.email ?? ""),
+      phone: String(customer.billing_phone ?? customer.phone ?? ""),
+      legal_organization_id:
+        Number(customer.legal_organization_id ?? 0) ||
+        (String(getSnapshotFiscalValue(customer, "organization_type_id")) === "1"
+          ? 1
+          : 2),
       tribute_id: customerTributeId,
       municipality_id: customerMunicipalityId,
     },
@@ -750,7 +792,7 @@ export async function processFiscalInvoiceForSale(input: {
   try {
     const requestPayload =
       input.requestPayloadOverride ??
-      (await readInvoicePayload(invoiceId, environment));
+      (await readInvoicePayload(invoiceId, environment, false));
     console.info("[FISCAL][invoice] payload summary", {
       invoiceId,
       numbering_range_id: requestPayload.numbering_range_id,
@@ -924,7 +966,7 @@ export async function processFiscalCreditNote(input: {
   try {
     const requestPayload =
       input.requestPayloadOverride ??
-      (await readCreditNotePayload(creditNoteId, environment));
+      (await readCreditNotePayload(creditNoteId, environment, false));
     console.info("[FISCAL][credit-note] payload ready", {
       creditNoteId,
       fromOverride: Boolean(input.requestPayloadOverride),
@@ -1026,13 +1068,7 @@ export async function processExistingFiscalInvoice(input: {
   try {
     const requestPayload =
       input.requestPayloadOverride ??
-      ((data as any).request_payload as FiscalInvoicePayload | null);
-
-    if (!requestPayload) {
-      throw new Error(
-        "Invoice request_payload is missing in electronic_invoices.",
-      );
-    }
+      (await readInvoicePayload(invoiceId, environment, false));
 
     const submitted = await supabase.rpc("fiscal_mark_invoice_submitted", {
       p_invoice_id: invoiceId,
@@ -1047,6 +1083,21 @@ export async function processExistingFiscalInvoice(input: {
     if (submitted.error) {
       throw submitted.error;
     }
+
+    console.info("[FISCAL][invoice-retry] payload debug", {
+      invoiceId,
+      establishmentMunicipalityId:
+        requestPayload.establishment?.municipality_id ?? null,
+      customerTributeId: requestPayload.customer?.tribute_id ?? null,
+      firstItemTributeId:
+        Array.isArray(requestPayload.items) && requestPayload.items.length > 0
+          ? requestPayload.items[0]?.tribute_id ?? null
+          : null,
+      firstItem:
+        Array.isArray(requestPayload.items) && requestPayload.items.length > 0
+          ? requestPayload.items[0]
+          : null,
+    });
 
     const factusResponse = await fiscalProvider.submitInvoice(
       environment,

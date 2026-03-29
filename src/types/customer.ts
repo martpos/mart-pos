@@ -2,6 +2,7 @@ export type Customer = {
   id: string;
   store_id: string;
   business_id: string;
+  country_code: string;
   full_name: string;
   legal_name: string | null;
   trade_name: string | null;
@@ -10,13 +11,8 @@ export type Customer = {
   address?: string | null;
   email: string | null;
   billing_email: string | null;
-  document_type_code: string | null;
-  document_number: string | null;
-  dv: string | null;
-  municipality_id: number | null;
-  organization_type_id: number | null;
-  tribute_id: number | null;
-  fiscal_responsibilities: unknown[] | null;
+  tax_id: string | null;
+  country_fiscal_data: Record<string, unknown>;
   is_fiscal_complete: boolean;
   notes: string | null;
   is_active: boolean;
@@ -39,20 +35,16 @@ export interface CustomerCreateInput {
   actorEmployeeId: string;
   fullName: string;
   phone: string;
+  countryCode: string;
   email?: string | null;
+  notes?: string | null;
   legalName?: string | null;
   tradeName?: string | null;
   billingEmail?: string | null;
   billingPhone?: string | null;
+  taxId?: string | null;
+  countryFiscalData?: Record<string, unknown>;
   address?: string | null;
-  documentTypeCode?: string | null;
-  documentNumber?: string | null;
-  dv?: string | null;
-  municipalityId?: number | null;
-  organizationTypeId?: number | null;
-  tributeId?: number | null;
-  fiscalResponsibilities?: unknown[] | null;
-  notes?: string | null;
 }
 
 export interface CustomerUpdateInput {
@@ -60,18 +52,14 @@ export interface CustomerUpdateInput {
   actorEmployeeId: string;
   fullName?: string | null;
   phone?: string | null;
+  countryCode?: string | null;
   email?: string | null;
+  notes?: string | null;
   legalName?: string | null;
   tradeName?: string | null;
   billingEmail?: string | null;
   billingPhone?: string | null;
+  taxId?: string | null;
+  countryFiscalData?: Record<string, unknown>;
   address?: string | null;
-  documentTypeCode?: string | null;
-  documentNumber?: string | null;
-  dv?: string | null;
-  municipalityId?: number | null;
-  organizationTypeId?: number | null;
-  tributeId?: number | null;
-  fiscalResponsibilities?: unknown[] | null;
-  notes?: string | null;
 }

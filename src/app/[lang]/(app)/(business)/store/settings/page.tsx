@@ -19,6 +19,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
 import { StoreLogoPicker } from "@/components/store-logo-picker";
 import {
   Select,
@@ -30,21 +31,16 @@ import {
 import { useStore } from "@/hooks/pos/use-stores";
 import { useStoreById } from "@/hooks/pos/use-store-by-id";
 import { useStoreSettingsActions } from "@/hooks/pos/use-store-settings-actions";
+import {
+  useFeMunicipalities,
+  useFeMunicipalityLabel,
+} from "@/hooks/pos/use-fe-municipalities";
 import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
 import {
   getFiscalSetupStatusAction,
   getStoreFiscalProviderAccountAction,
   getStoreNumberingRangesAction,
 } from "@/actions/fiscal";
-import {
-  calculateNitDv,
-  sanitizeDigits,
-  validateNitBasic,
-} from "@/lib/fiscal/nit-utils";
-import {
-  useFeMunicipalities,
-  useFeMunicipalityLabel,
-} from "@/hooks/pos/use-fe-municipalities";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -54,11 +50,9 @@ import {
   Text,
 } from "@/components/typography";
 import { toast } from "sonner";
-import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
 import {
   Building2,
   Camera,
-  Hash,
   KeyRound,
   Mail,
   MapPin,
@@ -76,12 +70,20 @@ import { useTranslation } from "react-i18next";
 import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import flags from "react-phone-number-input/flags";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import {
+  buildFiscalCountryPayload,
+  getDefaultFiscalCountryFormValues,
+  getFiscalCountryConfig,
+  getFiscalTaxIdLabel,
+  getFiscalTaxIdMaxLength,
+  type FiscalCountryFormValues,
+} from "@/lib/fiscal/country-config";
 
-type ContributorType = "person" | "company";
-type VatResponsibility = "iva_responsible" | "iva_not_responsible";
 type FiscalValidationValues = {
   legalName: string;
-  nit: string;
+  taxId: string;
+  countryCode: string;
   billingEmail: string;
   fiscalAddress: string;
   municipalityId: string;
@@ -101,12 +103,6 @@ type FiscalScope = {
   provider: FiscalProvider;
   environment: "sandbox" | "production";
 };
-
-function deriveContributorType(
-  organizationTypeId?: number | null,
-): ContributorType {
-  return organizationTypeId === 1 ? "company" : "person";
-}
 
 function resolveCountryDisplay(countryCode?: string | null) {
   const normalized = String(countryCode || "CO").trim().toUpperCase();
@@ -132,6 +128,9 @@ export default function Page() {
     saveFiscalProviderAccount,
     clearFiscalProviderAccount,
   } = useStoreSettingsActions();
+  const currentStoreCountryCode = String(activeStore?.country || "CO")
+    .trim()
+    .toUpperCase();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -151,6 +150,7 @@ export default function Page() {
   const [savingCredentials, setSavingCredentials] = useState(false);
   const [clearingCredentials, setClearingCredentials] = useState(false);
   const [legalName, setLegalName] = useState("");
+  const [fiscalCommercialName, setFiscalCommercialName] = useState("");
   const [environment, setEnvironment] = useState<"sandbox" | "production">(
     "sandbox",
   );
@@ -163,25 +163,24 @@ export default function Page() {
     username: "",
     password: "",
   });
-  const [nit, setNit] = useState("");
+  const [countryCode, setCountryCode] = useState("CO");
+  const [taxId, setTaxId] = useState("");
   const [billingEmail, setBillingEmail] = useState("");
   const [billingPhone, setBillingPhone] = useState("");
   const [fiscalAddress, setFiscalAddress] = useState("");
-  const [dv, setDv] = useState("");
   const [municipalityId, setMunicipalityId] = useState("");
   const [municipalityQuery, setMunicipalityQuery] = useState("");
   const [contributorType, setContributorType] =
-    useState<ContributorType>("person");
-  const [vatResponsibility, setVatResponsibility] = useState<VatResponsibility>(
-    "iva_not_responsible",
-  );
-  const isNit = true;
+    useState<FiscalCountryFormValues["contributorType"]>("company");
+  const [vatResponsibility, setVatResponsibility] =
+    useState<FiscalCountryFormValues["vatResponsibility"]>("iva_responsible");
   const fiscalValidationForm = useForm<FiscalValidationValues>({
     mode: "onChange",
     reValidateMode: "onChange",
     defaultValues: {
       legalName: "",
-      nit: "",
+      taxId: "",
+      countryCode: "CO",
       billingEmail: "",
       fiscalAddress: "",
       municipalityId: "",
@@ -203,8 +202,6 @@ export default function Page() {
     enabled: !!storeId,
     staleTime: 10_000,
   });
-  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
-  const selectedMunicipality = useFeMunicipalityLabel(municipalityId);
   const invoiceRangesQuery = useQuery({
     queryKey: [
       "store-numbering-ranges",
@@ -273,42 +270,68 @@ export default function Page() {
     enabled: !!storeId,
     staleTime: 10_000,
   });
+  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
+  const municipalityLabelQuery = useFeMunicipalityLabel(municipalityId);
 
   useEffect(() => {
     if (!singleStore) return;
     setName(singleStore.name || "");
     setPhone(singleStore.phone || "");
     setAddress(singleStore.address || "");
+    setCountryCode(currentStoreCountryCode);
     setLogoPreview(singleStore.logo_url || null);
     setRemoveLogo(false);
-  }, [singleStore]);
+  }, [currentStoreCountryCode, singleStore]);
 
   useEffect(() => {
     const profile = fiscalProfileQuery.data;
-    if (!profile || profile.exists === false) return;
+    if (!profile || profile.exists === false) {
+      setLegalName("");
+      setFiscalCommercialName("");
+      setCountryCode(currentStoreCountryCode);
+      setTaxId("");
+      setBillingEmail("");
+      setBillingPhone("");
+      setFiscalAddress("");
+      setMunicipalityId("");
+      setMunicipalityQuery("");
+      setContributorType("company");
+      setVatResponsibility("iva_responsible");
+      fiscalValidationForm.reset({
+        legalName: "",
+        taxId: "",
+        countryCode: currentStoreCountryCode,
+        billingEmail: "",
+        fiscalAddress: "",
+        municipalityId: "",
+      });
+      return;
+    }
     setLegalName(profile.legal_name || "");
-    setNit(profile.nit || "");
+    setFiscalCommercialName(profile.commercial_name || "");
+    setCountryCode(profile.country_code || currentStoreCountryCode);
+    setTaxId(profile.tax_id || "");
     setBillingEmail(profile.email || "");
     setBillingPhone(profile.phone || "");
     setFiscalAddress(profile.address || "");
-    setDv(profile.dv || "");
-    setMunicipalityId(profile.municipality_id?.toString() || "");
+    const countryFormValues = getDefaultFiscalCountryFormValues(
+      profile.country_code || currentStoreCountryCode,
+      profile.country_fiscal_data ?? null,
+    );
+    setMunicipalityId(countryFormValues.municipalityId);
     setMunicipalityQuery("");
+    setContributorType(countryFormValues.contributorType);
+    setVatResponsibility(countryFormValues.vatResponsibility);
     fiscalValidationForm.setValue("legalName", profile.legal_name || "");
-    fiscalValidationForm.setValue("nit", profile.nit || "");
+    fiscalValidationForm.setValue("taxId", profile.tax_id || "");
+    fiscalValidationForm.setValue(
+      "countryCode",
+      profile.country_code || currentStoreCountryCode,
+    );
     fiscalValidationForm.setValue("billingEmail", profile.email || "");
     fiscalValidationForm.setValue("fiscalAddress", profile.address || "");
-    fiscalValidationForm.setValue(
-      "municipalityId",
-      profile.municipality_id?.toString() || "",
-    );
-    setContributorType(deriveContributorType(profile.organization_type_id));
-    setVatResponsibility(
-      Number(profile.tribute_id ?? 21) === 1
-        ? "iva_responsible"
-        : "iva_not_responsible",
-    );
-  }, [fiscalProfileQuery.data, fiscalValidationForm]);
+    fiscalValidationForm.setValue("municipalityId", countryFormValues.municipalityId);
+  }, [currentStoreCountryCode, fiscalProfileQuery.data, fiscalValidationForm]);
 
   useEffect(() => {
     const metadata = fiscalProviderAccountQuery.data;
@@ -320,20 +343,6 @@ export default function Page() {
       password: "",
     });
   }, [fiscalProviderAccountQuery.data]);
-
-  useEffect(() => {
-    if (!nit.trim()) {
-      setDv("");
-      return;
-    }
-    setDv(calculateNitDv(nit));
-  }, [nit]);
-
-  useEffect(() => {
-    setVatResponsibility(
-      contributorType === "company" ? "iva_responsible" : "iva_not_responsible",
-    );
-  }, [contributorType]);
 
   const hasInfoChanges = useMemo(() => {
     if (!singleStore) return false;
@@ -353,49 +362,53 @@ export default function Page() {
 
   const hasFiscalChanges = useMemo(() => {
     const source = fiscalProfileQuery.data;
-    if (!source) return false;
-    const sourceContributorType = deriveContributorType(
-      source.organization_type_id,
+    const normalizedCountryCode =
+      countryCode.trim().toUpperCase() || currentStoreCountryCode;
+    const currentCountryFiscalData = buildFiscalCountryPayload(
+      normalizedCountryCode,
+      {
+        municipalityId,
+        contributorType,
+        vatResponsibility,
+      },
     );
-    const sourceVatResponsibility =
-      Number(source.tribute_id ?? 21) === 1
-        ? "iva_responsible"
-        : "iva_not_responsible";
-
+    if (!source) return false;
     if (source.exists === false) {
       return (
         legalName.trim().length > 0 ||
-        nit.trim().length > 0 ||
+        taxId.trim().length > 0 ||
         billingEmail.trim().length > 0 ||
-        municipalityId.trim().length > 0 ||
-        fiscalAddress.trim().length > 0
+        fiscalAddress.trim().length > 0 ||
+        municipalityId.trim().length > 0
       );
     }
     return (
       environment !==
         (source.environment === "production" ? "production" : "sandbox") ||
       legalName.trim() !== (source.legal_name || "") ||
-      nit.trim() !== (source.nit || "") ||
+      fiscalCommercialName.trim() !== (source.commercial_name || "") ||
+      countryCode.trim().toUpperCase() !== (source.country_code || "") ||
+      taxId.trim() !== (source.tax_id || "") ||
       billingEmail.trim() !== (source.email || "") ||
       billingPhone.trim() !== (source.phone || "") ||
       fiscalAddress.trim() !== (source.address || "") ||
-      dv.trim() !== (source.dv || "") ||
-      municipalityId.trim() !== (source.municipality_id?.toString() || "") ||
-      contributorType !== sourceContributorType ||
-      vatResponsibility !== sourceVatResponsibility
+      JSON.stringify(currentCountryFiscalData) !==
+        JSON.stringify(source.country_fiscal_data ?? {})
     );
   }, [
     fiscalProfileQuery.data,
     environment,
     legalName,
-    nit,
+    fiscalCommercialName,
+    countryCode,
+    taxId,
     billingEmail,
     billingPhone,
     fiscalAddress,
-    dv,
     municipalityId,
     contributorType,
     vatResponsibility,
+    currentStoreCountryCode,
   ]);
 
   const hasCredentialInput = useMemo(
@@ -426,27 +439,52 @@ export default function Page() {
     return t("fiscal.options.providerFactus");
   }, [provider, t]);
 
-  const selectedMunicipalityLabel = useMemo(() => {
-    if (!municipalityId) return "";
-    if (municipalityQuery.trim()) return municipalityQuery.trim();
-    if (!selectedMunicipality.data) {
-      return t("fiscal.fields.municipalityIdFallback", { id: municipalityId });
-    }
-    return `${selectedMunicipality.data.name}${
-      selectedMunicipality.data.department
-        ? ` - ${selectedMunicipality.data.department}`
-        : ""
-    }`;
-  }, [municipalityId, municipalityQuery, selectedMunicipality.data, t]);
-
   const storeCountry = useMemo(
     () => resolveCountryDisplay((singleStore as { country?: string | null } | null)?.country),
+    [singleStore],
+  );
+  const canUseElectronicInvoicing = useMemo(
+    () =>
+      supportsElectronicInvoicingByCountry(
+        (singleStore as { country?: string | null } | null)?.country,
+      ),
     [singleStore],
   );
   const CountryFlag =
     (flags as Record<string, React.ComponentType<{ title?: string }>>)[
       storeCountry.code
     ] ?? null;
+  const fiscalCountryConfig = useMemo(
+    () => getFiscalCountryConfig(countryCode),
+    [countryCode],
+  );
+  const fiscalTaxIdLabel = useMemo(
+    () => getFiscalTaxIdLabel(countryCode),
+    [countryCode],
+  );
+  const fiscalTaxIdMaxLength = useMemo(
+    () => getFiscalTaxIdMaxLength(countryCode),
+    [countryCode],
+  );
+  const hasMunicipalityField = Boolean(
+    fiscalCountryConfig?.fields.some((field) => field.key === "municipalityId"),
+  );
+  const hasContributorTypeField = Boolean(
+    fiscalCountryConfig?.fields.some((field) => field.key === "contributorType"),
+  );
+  const hasVatResponsibilityField = Boolean(
+    fiscalCountryConfig?.fields.some(
+      (field) => field.key === "vatResponsibility",
+    ),
+  );
+  const selectedMunicipalityLabel = useMemo(() => {
+    if (municipalityQuery.trim()) return municipalityQuery;
+    const municipality = municipalityLabelQuery.data;
+    if (!municipality) return "";
+    return municipality.department
+      ? `${municipality.name} - ${municipality.department}`
+      : municipality.name;
+  }, [municipalityLabelQuery.data, municipalityQuery]);
 
   const missingReadinessItems = useMemo(() => {
     const setup = fiscalSetupQuery.data;
@@ -627,44 +665,31 @@ export default function Page() {
     if (!storeId || !singleStore) return;
     const isValid = await fiscalValidationForm.trigger([
       "legalName",
-      "nit",
+      "taxId",
       "billingEmail",
       "fiscalAddress",
-      "municipalityId",
+      ...(hasMunicipalityField ? (["municipalityId"] as const) : []),
     ]);
     if (!isValid) {
       toast.error(t("errors.reviewFiscalFields"));
       return;
     }
-    const mappedFiscalValues =
-      contributorType === "company"
-        ? {
-            organizationTypeId: 1,
-            tributeId: 1,
-            fiscalResponsibilities: ["O-13"],
-          }
-        : {
-            organizationTypeId: 2,
-            tributeId: 21,
-            fiscalResponsibilities: ["R-99-PN"],
-          };
     const isCreateMode = fiscalProfileQuery.data?.exists === false;
-    const cleanNit = sanitizeDigits(nit);
-    const nitValidation = validateNitBasic(cleanNit);
-    if (!nitValidation.isValid) {
-      toast.error(nitValidation.error || t("errors.invalidNit"));
-      return;
-    }
-    const computedDv = calculateNitDv(cleanNit);
+    const parsedCountryFiscalData = buildFiscalCountryPayload(
+      countryCode.trim().toUpperCase() || storeCountry.code,
+      {
+        municipalityId,
+        contributorType,
+        vatResponsibility,
+      },
+    );
 
     if (
       isCreateMode &&
       (!legalName.trim() ||
-        !nit.trim() ||
-        !computedDv.trim() ||
+        !taxId.trim() ||
         !billingEmail.trim() ||
-        !fiscalAddress.trim() ||
-        !municipalityId.trim())
+        !fiscalAddress.trim())
     ) {
       toast.error(
         t("errors.completeFiscalRequired"),
@@ -678,18 +703,14 @@ export default function Page() {
       storeId,
       environment,
       provider,
+      countryCode: countryCode.trim().toUpperCase() || storeCountry.code,
       legalName: legalName.trim() || null,
-      tradeName: name.trim() || null,
-      nit: cleanNit || null,
-      billingEmail: billingEmail.trim() || null,
-      billingPhone: billingPhone.trim() || null,
+      commercialName: fiscalCommercialName.trim() || name.trim() || null,
+      taxId: taxId.trim() || null,
+      email: billingEmail.trim() || null,
+      phone: billingPhone.trim() || null,
       address: fiscalAddress.trim() || null,
-      identificationDocumentId: 6,
-      dv: computedDv || null,
-      municipalityId: municipalityId.trim() ? Number(municipalityId) : null,
-      organizationTypeId: mappedFiscalValues.organizationTypeId,
-      tributeId: mappedFiscalValues.tributeId,
-      fiscalResponsibilities: mappedFiscalValues.fiscalResponsibilities,
+      countryFiscalData: parsedCountryFiscalData,
     });
 
     setSavingFiscal(false);
@@ -959,6 +980,7 @@ export default function Page() {
           </AlertDialogContent>
         </AlertDialog>
 
+        {canUseElectronicInvoicing ? (
         <Card>
           <CardHeader>
             <TypoCardTitle>{t("fiscal.title")}</TypoCardTitle>
@@ -1041,67 +1063,31 @@ export default function Page() {
             )}
             <Form {...fiscalValidationForm}>
               <section className="space-y-3 pt-2">
-                <div className="space-y-2">
-                  <Label>{t("fiscal.fields.legalName")}</Label>
-                  <FormField
-                    control={fiscalValidationForm.control}
-                    name="legalName"
-                    rules={{
-                      validate: (value) =>
-                        String(value || "").trim().length > 0 ||
-                        t("fiscal.validation.legalNameRequired"),
-                    }}
-                    render={({ field }) => (
-                      <FormItem className="gap-1">
-                        <FormControl>
-                          <InputGroup>
-                            <InputGroupAddon>
-                              <Building2 className="size-4" />
-                            </InputGroupAddon>
-                            <InputGroupInput
-                              value={legalName}
-                              onChange={(e) => {
-                                setLegalName(e.target.value);
-                                field.onChange(e.target.value);
-                              }}
-                              placeholder={t("fiscal.fields.legalNamePlaceholder")}
-                            />
-                          </InputGroup>
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>{t("fiscal.fields.nit")}</Label>
+                    <Label>{t("fiscal.fields.legalName")}</Label>
                     <FormField
                       control={fiscalValidationForm.control}
-                      name="nit"
+                      name="legalName"
                       rules={{
-                        validate: (value) => {
-                          const validation = validateNitBasic(String(value || ""));
-                          return validation.isValid
-                            ? true
-                            : validation.error || t("errors.invalidNit");
-                        },
+                        validate: (value) =>
+                          String(value || "").trim().length > 0 ||
+                          t("fiscal.validation.legalNameRequired"),
                       }}
                       render={({ field }) => (
                         <FormItem className="gap-1">
                           <FormControl>
                             <InputGroup>
                               <InputGroupAddon>
-                                <Hash className="size-4" />
+                                <Building2 className="size-4" />
                               </InputGroupAddon>
                               <InputGroupInput
-                                value={nit}
+                                value={legalName}
                                 onChange={(e) => {
-                                  const clean = sanitizeDigits(e.target.value);
-                                  setNit(clean);
-                                  field.onChange(clean);
+                                  setLegalName(e.target.value);
+                                  field.onChange(e.target.value);
                                 }}
-                                placeholder={t("fiscal.fields.nitPlaceholder")}
+                                placeholder={t("fiscal.fields.legalNamePlaceholder")}
                               />
                             </InputGroup>
                           </FormControl>
@@ -1110,26 +1096,68 @@ export default function Page() {
                       )}
                     />
                   </div>
-                  {isNit && (
-                    <div className="space-y-2">
-                      <Label>{t("fiscal.fields.dv")}</Label>
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <Hash className="size-4" />
-                        </InputGroupAddon>
-                        <InputGroupInput
-                          value={dv}
-                          readOnly
-                          placeholder={t("fiscal.fields.dvPlaceholder")}
-                        />
-                      </InputGroup>
-                    </div>
-                  )}
+                  <div className="space-y-2">
+                    <Label>
+                      {fiscalTaxIdLabel || t("fiscal.fields.taxId")}
+                    </Label>
+                    <FormField
+                      control={fiscalValidationForm.control}
+                      name="taxId"
+                      rules={{
+                        validate: (value) =>
+                          String(value || "").trim().length > 0 ||
+                          t("fiscal.validation.taxIdRequired"),
+                      }}
+                      render={({ field }) => (
+                        <FormItem className="gap-1">
+                          <FormControl>
+                            <InputGroup>
+                              <InputGroupAddon>
+                                <KeyRound className="size-4" />
+                              </InputGroupAddon>
+                              <InputGroupInput
+                                maxLength={fiscalTaxIdMaxLength ?? undefined}
+                                value={taxId}
+                                onChange={(e) => {
+                                  const nextValue = fiscalTaxIdMaxLength
+                                    ? e.target.value.slice(0, fiscalTaxIdMaxLength)
+                                    : e.target.value;
+                                  setTaxId(nextValue);
+                                  field.onChange(nextValue);
+                                }}
+                                placeholder={
+                                  fiscalTaxIdLabel
+                                    ? t("fiscal.fields.taxIdPlaceholderWithLabel", {
+                                        label: fiscalTaxIdLabel,
+                                      })
+                                    : t("fiscal.fields.taxIdPlaceholder")
+                                }
+                              />
+                            </InputGroup>
+                          </FormControl>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </div>
               </section>
 
               <section className="space-y-3 pt-2">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("fiscal.fields.commercialName")}</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <Building2 className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={fiscalCommercialName}
+                        onChange={(e) => setFiscalCommercialName(e.target.value)}
+                        placeholder={t("fiscal.fields.commercialNamePlaceholder")}
+                      />
+                    </InputGroup>
+                  </div>
                   <div className="space-y-2">
                     <Label>{t("fiscal.fields.billingEmail")}</Label>
                     <FormField
@@ -1168,15 +1196,77 @@ export default function Page() {
                       )}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.billingPhone")}</Label>
-                    <PhoneNumberInput
-                      value={billingPhone}
-                      onChange={setBillingPhone}
-                      placeholder={t("fiscal.fields.billingPhonePlaceholder")}
-                    />
-                  </div>
                 </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {hasMunicipalityField ? (
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.municipality")}</Label>
+                      <FormField
+                        control={fiscalValidationForm.control}
+                        name="municipalityId"
+                        rules={{
+                          validate: (value) =>
+                            !hasMunicipalityField ||
+                            String(value || "").trim().length > 0 ||
+                            t("fiscal.validation.municipalityRequired"),
+                        }}
+                        render={({ field }) => (
+                          <FormItem className="gap-1">
+                            <FormControl>
+                              <MunicipalitySearchSelect
+                                value={field.value ?? ""}
+                                search={municipalityQuery}
+                                selectedLabel={selectedMunicipalityLabel}
+                                options={municipalitiesQuery.data ?? []}
+                                isLoading={municipalitiesQuery.isFetching}
+                                onSearchChange={setMunicipalityQuery}
+                                onValueChange={(id, label) => {
+                                  setMunicipalityId(id);
+                                  setMunicipalityQuery(label);
+                                  field.onChange(id);
+                                }}
+                                onClear={() => {
+                                  setMunicipalityId("");
+                                  setMunicipalityQuery("");
+                                  field.onChange("");
+                                }}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ) : null}
+                  {hasContributorTypeField ? (
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.contributorType")}</Label>
+                      <Select
+                        value={contributorType}
+                        onValueChange={(value) =>
+                          setContributorType(
+                            value === "person" ? "person" : "company",
+                          )
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue
+                            placeholder={t("fiscal.fields.contributorTypePlaceholder")}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="company">
+                            {t("fiscal.options.company")}
+                          </SelectItem>
+                          <SelectItem value="person">
+                            {t("fiscal.options.person")}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : null}
+                </div>
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label>{t("fiscal.fields.fiscalAddress")}</Label>
@@ -1211,94 +1301,45 @@ export default function Page() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("fiscal.fields.municipality")}</Label>
-                    <FormField
-                      control={fiscalValidationForm.control}
-                      name="municipalityId"
-                      rules={{
-                        validate: (value) =>
-                          String(value || "").trim().length > 0 ||
-                          t("fiscal.validation.municipalityRequired"),
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <MunicipalitySearchSelect
-                              value={municipalityId}
-                              search={municipalityQuery}
-                              selectedLabel={selectedMunicipalityLabel}
-                              options={municipalitiesQuery.data ?? []}
-                              isLoading={municipalitiesQuery.isFetching}
-                              onSearchChange={setMunicipalityQuery}
-                              onValueChange={(id, label) => {
-                                setMunicipalityId(id);
-                                setMunicipalityQuery(label);
-                                field.onChange(id);
-                              }}
-                              onClear={() => {
-                                setMunicipalityId("");
-                                setMunicipalityQuery("");
-                                field.onChange("");
-                              }}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
+                    <Label>{t("fiscal.fields.billingPhone")}</Label>
+                    <PhoneNumberInput
+                      value={billingPhone}
+                      onChange={setBillingPhone}
+                      placeholder={t("fiscal.fields.billingPhonePlaceholder")}
                     />
                   </div>
                 </div>
+                {hasVatResponsibilityField ? (
+                  <div className="space-y-2">
+                    <Label>{t("fiscal.fields.vatResponsibility")}</Label>
+                    <Select
+                      value={vatResponsibility}
+                      onValueChange={(value) =>
+                        setVatResponsibility(
+                          value === "iva_not_responsible"
+                            ? "iva_not_responsible"
+                            : "iva_responsible",
+                        )
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={t("fiscal.fields.vatResponsibilityPlaceholder")}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="iva_responsible">
+                          {t("fiscal.options.ivaResponsible")}
+                        </SelectItem>
+                        <SelectItem value="iva_not_responsible">
+                          {t("fiscal.options.ivaNotResponsible")}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
               </section>
             </Form>
-
-            <section className="space-y-3 pt-2">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>{t("fiscal.fields.contributorType")}</Label>
-                  <Select
-                    value={contributorType}
-                    onValueChange={(value) =>
-                      setContributorType(
-                        value === "company" ? "company" : "person",
-                      )
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("fiscal.fields.contributorTypePlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="person">{t("fiscal.options.person")}</SelectItem>
-                      <SelectItem value="company">{t("fiscal.options.company")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("fiscal.fields.vatResponsibility")}</Label>
-                  <Select
-                    value={vatResponsibility}
-                    onValueChange={(value) =>
-                      setVatResponsibility(
-                        value === "iva_responsible"
-                          ? "iva_responsible"
-                          : "iva_not_responsible",
-                      )
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("fiscal.fields.vatResponsibilityPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="iva_responsible">
-                        {t("fiscal.options.ivaResponsible")}
-                      </SelectItem>
-                      <SelectItem value="iva_not_responsible">
-                        {t("fiscal.options.ivaNotResponsible")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </section>
 
             <div className="flex justify-end">
               <Button
@@ -1519,6 +1560,7 @@ export default function Page() {
             </section>
           </CardContent>
         </Card>
+        ) : null}
       </div>
     </div>
   );

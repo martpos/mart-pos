@@ -20,6 +20,7 @@ import {
   getRolePanelRoute,
   getRoleRouteAccess,
 } from "@/lib/pos/pos-role-access";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { cn } from "@/lib/utils";
 import { CardTitle, Text } from "@/components/typography";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
@@ -367,6 +368,9 @@ export function POSSidebar({
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
   const activeStoreId = activeStore?.id;
+  const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
+    activeStore?.country,
+  );
   const { status: cashStatus } = usePOSCashSession(
     activeStoreId,
     selectedRegister?.id,
@@ -437,13 +441,33 @@ export function POSSidebar({
   const isOwner = employeeRole === "owner";
   const panelRoute = getRolePanelRoute(employeeRole || "owner");
   const filteredNavMain = React.useMemo(() => {
-    if (!employeeRole) return navMain;
-    if (isOwner) return navMain;
+    const navMainWithCountryFilter = navMain.map((item) => {
+      if (item.url !== "/store") return item;
+
+      const nextGroups = item.groups
+        ?.map((group) => ({
+          ...group,
+          items: group.items.filter(
+            (sub) =>
+              sub.url !== "/store/electronic-invoicing" ||
+              canUseElectronicInvoicing,
+          ),
+        }))
+        .filter((group) => group.items.length > 0) as NavGroup[] | undefined;
+
+      return {
+        ...item,
+        groups: nextGroups,
+      } as NavMainItem;
+    });
+
+    if (!employeeRole) return navMainWithCountryFilter;
+    if (isOwner) return navMainWithCountryFilter;
     const roleAccess = getRoleRouteAccess(employeeRole);
     const allowedTopLevel = new Set(roleAccess.topLevel);
     const allowedStoreUrls = new Set(roleAccess.storePaths);
 
-    return navMain
+    return navMainWithCountryFilter
       .map((item) => {
         if (!item.url || !allowedTopLevel.has(item.url)) return null;
         if (item.url !== "/store") return item;
@@ -454,7 +478,9 @@ export function POSSidebar({
               return {
                 ...group,
                 items: group.items.filter((sub) =>
-                  allowedStoreUrls.has(sub.url),
+                  allowedStoreUrls.has(sub.url) &&
+                  (sub.url !== "/store/electronic-invoicing" ||
+                    canUseElectronicInvoicing),
                 ),
               };
             }
@@ -468,7 +494,7 @@ export function POSSidebar({
         } as NavMainItem;
       })
       .filter(Boolean) as NavMain;
-  }, [isOwner, employeeRole]);
+  }, [canUseElectronicInvoicing, isOwner, employeeRole]);
 
   const findParentByPath = React.useCallback(
     (path: string) =>

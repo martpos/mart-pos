@@ -142,7 +142,7 @@ export function buildBridgeReceiptDocument(
   const barcodeValue = getReceiptBarcodeValue(input);
   const content: ReceiptContentNode[] = [];
 
-  if (input.storeLogoDataUrl?.trim()) {
+  if (receiptPreferences?.showLogo !== false && input.storeLogoDataUrl?.trim()) {
     content.push({
       type: "image",
       data: input.storeLogoDataUrl.trim(),

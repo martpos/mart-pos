@@ -45,12 +45,6 @@ export async function createPlanCheckoutSession(formData: FormData) {
 
   const subscriptionPayload =
     subscriptionData as MySubscriptionRpcResult | null;
-  const customerId =
-    subscriptionPayload?.subscription?.provider_customer_id ?? null;
-  if (!customerId) {
-    throw new Error("No Stripe customer found in get_my_subscription");
-  }
-
   const siteConfig = getSiteConfig(lang);
   const successPath = `/${lang}/subscriptions/plans?status=success`;
   const cancelPath = `/${lang}/subscriptions/plans?status=cancel`;
@@ -58,6 +52,16 @@ export async function createPlanCheckoutSession(formData: FormData) {
     user_auth_id: user.id,
     business_id: subscriptionPayload?.business_id || null,
   };
+  let customerId =
+    subscriptionPayload?.subscription?.provider_customer_id ?? null;
+
+  if (!customerId) {
+    const stripeCustomer = await stripe.customers.create({
+      email: user.email || undefined,
+      metadata: baseMetadata,
+    });
+    customerId = stripeCustomer.id;
+  }
 
   let discounts: { coupon?: string; promotion_code?: string }[] | undefined =
     undefined;

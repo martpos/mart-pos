@@ -38,6 +38,7 @@ import {
   useElectronicInvoicingFilters,
 } from "@/hooks/pos/use-electronic-invoicing-filters";
 import { useStore } from "@/hooks/pos/use-stores";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -57,7 +58,7 @@ import {
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -104,10 +105,9 @@ function hasFiscalProfileConfigured(profile: any) {
   if (!profile || profile.exists !== true) return false;
   return Boolean(
     String(profile.legal_name || "").trim() &&
-      String(profile.nit || "").trim() &&
+      String(profile.tax_id || "").trim() &&
       String(profile.email || "").trim() &&
-      String(profile.address || "").trim() &&
-      profile.municipality_id,
+      String(profile.address || "").trim(),
   );
 }
 
@@ -883,12 +883,17 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
 export default function ElectronicInvoicingPage() {
   const { t } = useTranslation("app-store-electronic-invoicing");
+  const router = useRouter();
   const [page, setPage] = useState(1);
-  const storeId = useStore((state) => state.activeStore?.id);
+  const activeStore = useStore((state) => state.activeStore);
+  const storeId = activeStore?.id;
   const storesHydrated = useStore((state) => state._hasHydrated);
   const storesLoaded = useStore((state) => state.isLoaded);
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
+    activeStore?.country,
+  );
   const locale = lang === "en" ? "en-US" : "es-CO";
   const formatLocalDateTimeByLocale = (value?: string | null) => {
     if (!value) return "-";
@@ -960,6 +965,15 @@ export default function ElectronicInvoicingPage() {
     cashPaymentMethod: t("pdf.cashPaymentMethod"),
     noNumber: t("pdf.noNumber"),
   };
+
+  useEffect(() => {
+    if (!storeId || canUseElectronicInvoicing) return;
+    router.replace(`/${lang}/store/dashboard`);
+  }, [canUseElectronicInvoicing, lang, router, storeId]);
+
+  if (storeId && !canUseElectronicInvoicing) {
+    return null;
+  }
   const { status, search, setSearch, setStatus } =
     useElectronicInvoicingFilters();
   const queryClient = useQueryClient();
@@ -1114,8 +1128,8 @@ export default function ElectronicInvoicingPage() {
         fallbackCustomerName: invoice.customer_name || null,
         fallbackCustomerDocument: invoice.customer_document || null,
         fallbackCompanyName: fiscalProfile?.legal_name || null,
-        fallbackCompanyNit: fiscalProfile?.nit || null,
-        fallbackCompanyDv: fiscalProfile?.dv || null,
+        fallbackCompanyNit: fiscalProfile?.tax_id || null,
+        fallbackCompanyDv: null,
         fallbackCompanyPhone: fiscalProfile?.phone || null,
         fallbackCompanyEmail: fiscalProfile?.email || null,
         fallbackCompanyAddress: fiscalProfile?.address || null,

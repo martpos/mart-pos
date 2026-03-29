@@ -23,6 +23,7 @@ import {
 import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
 import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { Customer } from "@/types/customer";
 import { useStore } from "@/hooks/pos/use-stores";
 import {
@@ -48,6 +49,7 @@ export default function CustomersPage() {
   const { t } = useTranslation("app-store-customers");
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
+  const storeCountry = useStore((state) => state.activeStore?.country);
   const { currentEmployee } = usePOSSession();
   const actorEmployeeId = currentEmployee?.id;
   const search = useCustomerSearchStore((state) => state.search);
@@ -73,6 +75,8 @@ export default function CustomersPage() {
   const canCreateCustomer = permissions.create;
   const canUpdateCustomer = permissions.update;
   const canChangeStatus = permissions.deactivate;
+  const canUseElectronicInvoicing =
+    supportsElectronicInvoicingByCountry(storeCountry);
 
   const refreshCustomers = () => {
     if (!storeId) return;
@@ -209,27 +213,37 @@ export default function CustomersPage() {
                     ? item.email || t("labels.none")
                     : maskEmail(item.email),
               },
-              {
-                label: t("columns.fiscal"),
-              render: (item) =>
-                item.is_fiscal_complete ? t("status.complete") : t("status.pending"),
-            },
+              ...(canUseElectronicInvoicing
+                ? [
+                    {
+                      label: t("columns.fiscal"),
+                      render: (item: Customer) =>
+                        item.is_fiscal_complete
+                          ? t("status.complete")
+                          : t("status.pending"),
+                    },
+                  ]
+                : []),
           ]}
           statusBadge={(item) => (
             <div className="flex items-center gap-1">
               <Badge variant={item.is_active ? "default" : "secondary"}>
                 {item.is_active ? t("status.active") : t("status.inactive")}
               </Badge>
-              <Badge
-                variant={item.is_fiscal_complete ? "default" : "outline"}
-                className={
-                  item.is_fiscal_complete
-                    ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
-                    : ""
-                }
-              >
-                {item.is_fiscal_complete ? t("status.fiscalOk") : t("status.fiscalPending")}
-              </Badge>
+              {canUseElectronicInvoicing ? (
+                <Badge
+                  variant={item.is_fiscal_complete ? "default" : "outline"}
+                  className={
+                    item.is_fiscal_complete
+                      ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                      : ""
+                  }
+                >
+                  {item.is_fiscal_complete
+                    ? t("status.fiscalOk")
+                    : t("status.fiscalPending")}
+                </Badge>
+              ) : null}
             </div>
           )}
           actions={[
@@ -260,8 +274,8 @@ export default function CustomersPage() {
                   label: t("columns.document"),
                   render: (item) =>
                     canViewFullPII
-                      ? item.document_number || t("labels.none")
-                      : maskDocumentId(item.document_number),
+                      ? item.tax_id || t("labels.none")
+                      : maskDocumentId(item.tax_id),
                 },
               ],
             },
@@ -295,6 +309,8 @@ export default function CustomersPage() {
           customer={editCustomer}
           storeId={storeId}
           actorEmployeeId={actorEmployeeId}
+          allowFiscalFields={canUseElectronicInvoicing}
+          defaultCountryCode={storeCountry ?? "CO"}
           onCompleted={() => {
             setEditCustomer(null);
             refreshCustomers();

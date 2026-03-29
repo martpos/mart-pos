@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Search } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { useStore } from "@/hooks/pos/use-stores";
 import { getRoleRouteAccess } from "@/lib/pos/pos-role-access";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import {
   IconBug,
   IconBuildingStore,
@@ -159,6 +161,10 @@ export function CommandMenu({ role }: { role?: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
+  const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
+    activeStoreCountry,
+  );
 
   React.useEffect(() => {
     setIsMac(navigator.platform.toLowerCase().includes("mac"));
@@ -188,14 +194,23 @@ export function CommandMenu({ role }: { role?: string | null }) {
 
     return COMMAND_ROUTES.filter(
       (route) =>
-        topLevelExact.has(route.href) ||
-        secondaryExact.has(route.href) ||
-        Array.from(storePrefixes).some(
-          (prefix) =>
-            route.href === prefix || route.href.startsWith(`${prefix}/`),
-        ),
+        route.href !== "/store/electronic-invoicing" &&
+          (topLevelExact.has(route.href) ||
+            secondaryExact.has(route.href) ||
+            Array.from(storePrefixes).some(
+              (prefix) =>
+                route.href === prefix || route.href.startsWith(`${prefix}/`),
+            )) ||
+        (route.href === "/store/electronic-invoicing" &&
+          canUseElectronicInvoicing &&
+          (topLevelExact.has(route.href) ||
+            secondaryExact.has(route.href) ||
+            Array.from(storePrefixes).some(
+              (prefix) =>
+                route.href === prefix || route.href.startsWith(`${prefix}/`),
+            )))
     );
-  }, [role]);
+  }, [canUseElectronicInvoicing, role]);
 
   const groupedRoutes = React.useMemo(() => {
     return allowedRoutes.reduce<Record<string, CommandRoute[]>>(

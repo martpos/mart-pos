@@ -12,6 +12,7 @@ import POSNav from "@/components/pos/pos-nav";
 import POSHeader from "@/components/pos/pos-header";
 import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ export function HeaderNavCustomers() {
   const searchValue = useCustomerSearchStore((state) => state.search);
   const setSearch = useCustomerSearchStore((state) => state.setSearch);
   const storeId = useStore((state) => state.activeStore?.id);
+  const storeCountry = useStore((state) => state.activeStore?.country);
   const { currentEmployee } = usePOSSession();
   const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
   const customerLimit = usePlanLimit("customers");
@@ -49,6 +51,8 @@ export function HeaderNavCustomers() {
   const canCreate = Boolean(
     storeId && currentEmployee?.id && customerPermissions.create,
   );
+  const canUseElectronicInvoicing =
+    supportsElectronicInvoicingByCountry(storeCountry);
 
   const headerButtons = [
     ...(canCreate
@@ -88,6 +92,8 @@ export function HeaderNavCustomers() {
           onOpenChange={setOpenCreate}
           storeId={storeId!}
           actorEmployeeId={currentEmployee!.id}
+          allowFiscalFields={canUseElectronicInvoicing}
+          defaultCountryCode={storeCountry ?? "CO"}
           onCompleted={() => {
             queryClient.invalidateQueries({ queryKey: ["store-customers", storeId] });
           }}

@@ -66,7 +66,7 @@ export function MunicipalitySearchSelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="h-10 w-full justify-between px-3 font-normal shadow-none"
+          className="h-9 w-full justify-between px-3 font-normal shadow-none"
         >
           <span
             className={cn(

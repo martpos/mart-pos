@@ -10,6 +10,7 @@ import {
 } from "@/actions/sales";
 import { processFiscalInvoiceForSaleSafeAction } from "@/actions/fiscal";
 import { getPOSContextAction } from "@/actions/sales";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { useStore } from "@/hooks/pos/use-stores";
 import { toast } from "sonner";
@@ -163,6 +164,9 @@ export const usePOSSales = create<POSSalesState>()(
 
         if (!target) return;
         if (target.status === "synced" || target.status === "syncing") return;
+        const storeCountry = useStore.getState().activeStore?.country;
+        const canUseElectronicInvoicing =
+          supportsElectronicInvoicingByCountry(storeCountry);
         console.info("[SALE_SYNC] start", {
           localSaleId: saleId,
           storeId: target.storeId,
@@ -245,7 +249,12 @@ export const usePOSSales = create<POSSalesState>()(
             error: null,
           });
 
-          if (target.issueElectronicInvoice && target.customerId && remoteSaleId) {
+          if (
+            canUseElectronicInvoicing &&
+            target.issueElectronicInvoice &&
+            target.customerId &&
+            remoteSaleId
+          ) {
             console.info("[SALE_SYNC][FISCAL] start", {
               localSaleId: target.id,
               remoteSaleId,
@@ -310,6 +319,7 @@ export const usePOSSales = create<POSSalesState>()(
           } else if (target.issueElectronicInvoice) {
             console.warn("[SALE_SYNC][FISCAL] skipped", {
               localSaleId: target.id,
+              canUseElectronicInvoicing,
               hasCustomer: Boolean(target.customerId),
               remoteSaleId,
             });

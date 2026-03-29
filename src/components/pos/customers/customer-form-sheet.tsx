@@ -2,13 +2,14 @@
 
 import { getCustomerByIdAction } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
 import { PhoneNumberInput } from "@/components/ui/phone-number-input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -33,20 +34,12 @@ import {
   useFeMunicipalities,
   useFeMunicipalityLabel,
 } from "@/hooks/pos/use-fe-municipalities";
-import { IDENTIFICATION_DOCUMENT_OPTIONS } from "@/lib/fiscal/catalogs";
-import {
-  calculateNitDv,
-  normalizeFiscalDocumentByType,
-  sanitizeDigits,
-  validateFiscalDocumentByType,
-} from "@/lib/fiscal/nit-utils";
 import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
 import { Customer } from "@/types/customer";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useTranslation } from "react-i18next";
@@ -57,19 +50,40 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { IdCardIcon, MailIcon, MapPinIcon, UserIcon } from "lucide-react";
+import {
+  buildFiscalCountryPayload,
+  getDefaultFiscalCountryFormValues,
+  getFiscalCountryConfig,
+  type FiscalCountryFormValues,
+} from "@/lib/fiscal/country-config";
+import { IDENTIFICATION_DOCUMENT_OPTIONS } from "@/lib/fiscal/catalogs";
+import {
+  Building2,
+  IdCardIcon,
+  MailIcon,
+  MapPinIcon,
+  UserIcon,
+} from "lucide-react";
+
+const CUSTOMER_NOTES_MAX_LENGTH = 240;
 
 type CustomerFormValues = {
   fullName: string;
   phone: string;
   email: string;
   requiresElectronicInvoice: boolean;
-  documentTypeCode: string;
-  documentNumber: string;
-  dv: string;
+  countryCode: string;
+  taxId: string;
+  legalName: string;
+  tradeName: string;
+  billingEmail: string;
+  billingPhone: string;
   address: string;
+  notes: string;
+  identificationDocumentId: string;
   municipalityId: string;
-  municipalityQuery: string;
+  contributorType: FiscalCountryFormValues["contributorType"];
+  vatResponsibility: FiscalCountryFormValues["vatResponsibility"];
 };
 
 interface CustomerFormSheetProps {
@@ -79,25 +93,42 @@ interface CustomerFormSheetProps {
   actorEmployeeId: string;
   customer?: Customer | null;
   onCompleted?: () => void;
+  allowFiscalFields?: boolean;
+  defaultCountryCode?: string;
 }
 
-function buildDefaults(base?: Customer | null): CustomerFormValues {
+function buildDefaults(
+  base?: Customer | null,
+  allowFiscalFields = true,
+  defaultCountryCode = "CO",
+): CustomerFormValues {
+  const countryCode = String(base?.country_code ?? defaultCountryCode)
+    .trim()
+    .toUpperCase();
+  const countryFiscalDefaults = getDefaultFiscalCountryFormValues(
+    countryCode,
+    base?.country_fiscal_data ?? null,
+  );
+
   return {
     fullName: base?.full_name ?? "",
     phone: base?.phone ?? "",
     email: base?.email ?? "",
-    requiresElectronicInvoice: Boolean(
-      base?.document_type_code ||
-        base?.document_number ||
-        base?.municipality_id ||
-        base?.is_fiscal_complete,
-    ),
-    documentTypeCode: base?.document_type_code ?? "",
-    documentNumber: base?.document_number ?? "",
-    dv: base?.dv ?? "",
+    requiresElectronicInvoice: allowFiscalFields
+      ? Boolean(base?.tax_id || base?.is_fiscal_complete)
+      : false,
+    countryCode,
+    taxId: base?.tax_id ?? "",
+    legalName: base?.legal_name ?? "",
+    tradeName: base?.trade_name ?? "",
+    billingEmail: base?.billing_email ?? base?.email ?? "",
+    billingPhone: base?.billing_phone ?? base?.phone ?? "",
     address: base?.address ?? "",
-    municipalityId: base?.municipality_id?.toString() ?? "",
-    municipalityQuery: "",
+    notes: base?.notes ?? "",
+    identificationDocumentId: countryFiscalDefaults.identificationDocumentId,
+    municipalityId: countryFiscalDefaults.municipalityId,
+    contributorType: countryFiscalDefaults.contributorType,
+    vatResponsibility: countryFiscalDefaults.vatResponsibility,
   };
 }
 
@@ -108,6 +139,8 @@ export function CustomerFormSheet({
   actorEmployeeId,
   customer,
   onCompleted,
+  allowFiscalFields = true,
+  defaultCountryCode = "CO",
 }: CustomerFormSheetProps) {
   const { t } = useTranslation("app-store-customers");
   const isEdit = Boolean(customer);
@@ -124,7 +157,7 @@ export function CustomerFormSheet({
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
 
   const form = useForm<CustomerFormValues>({
-    defaultValues: buildDefaults(customer),
+    defaultValues: buildDefaults(customer, allowFiscalFields, defaultCountryCode),
     mode: "onChange",
     reValidateMode: "onChange",
   });
@@ -142,11 +175,58 @@ export function CustomerFormSheet({
   } = form;
 
   const values = watch();
-  const isNit = values.documentTypeCode === "6";
-  const isCedula = values.documentTypeCode === "3";
-
-  const municipalitySearch = useFeMunicipalities(values.municipalityQuery || "");
-  const selectedMunicipality = useFeMunicipalityLabel(values.municipalityId);
+  const fiscalCountryConfig = useMemo(
+    () => getFiscalCountryConfig(values.countryCode),
+    [values.countryCode],
+  );
+  const hasIdentificationDocumentField = Boolean(
+    fiscalCountryConfig?.fields.some(
+      (field) => field.key === "identificationDocumentId",
+    ),
+  );
+  const selectedIdentificationDocument = useMemo(
+    () =>
+      IDENTIFICATION_DOCUMENT_OPTIONS.find(
+        (option) => option.value === values.identificationDocumentId,
+      ) ?? null,
+    [values.identificationDocumentId],
+  );
+  const fiscalTaxIdLabel = useMemo(() => {
+    if (!selectedIdentificationDocument) return t("form.fields.taxId");
+    return selectedIdentificationDocument.label.replace(/^\d+\s*-\s*/, "");
+  }, [selectedIdentificationDocument, t]);
+  const fiscalTaxIdMaxLength = useMemo(
+    () => (values.identificationDocumentId === "6" ? 10 : 20),
+    [values.identificationDocumentId],
+  );
+  const legalNameLabel = useMemo(
+    () =>
+      values.contributorType === "person"
+        ? t("form.fields.fiscalName")
+        : t("form.fields.legalName"),
+    [t, values.contributorType],
+  );
+  const legalNamePlaceholder = useMemo(
+    () =>
+      values.contributorType === "person"
+        ? t("form.placeholders.fiscalName")
+        : t("form.placeholders.legalName"),
+    [t, values.contributorType],
+  );
+  const hasMunicipalityField = Boolean(
+    fiscalCountryConfig?.fields.some((field) => field.key === "municipalityId"),
+  );
+  const hasContributorTypeField = Boolean(
+    fiscalCountryConfig?.fields.some((field) => field.key === "contributorType"),
+  );
+  const hasVatResponsibilityField = Boolean(
+    fiscalCountryConfig?.fields.some(
+      (field) => field.key === "vatResponsibility",
+    ),
+  );
+  const [municipalityQuery, setMunicipalityQuery] = useState("");
+  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
+  const municipalityLabelQuery = useFeMunicipalityLabel(values.municipalityId);
 
   const customerDetailQuery = useQuery({
     queryKey: ["customer-detail-sheet", customer?.id, actorEmployeeId],
@@ -164,58 +244,117 @@ export function CustomerFormSheet({
   });
 
   const fiscalReady = useMemo(() => {
-    if (!values.requiresElectronicInvoice) return false;
+    if (!allowFiscalFields || !values.requiresElectronicInvoice) return false;
     return Boolean(
-      values.documentTypeCode.trim() &&
-        values.documentNumber.trim() &&
+      values.taxId.trim() &&
+        values.legalName.trim() &&
+        values.billingEmail.trim() &&
         values.address.trim() &&
-        values.municipalityId.trim() &&
-        values.email.trim(),
+        (!hasIdentificationDocumentField ||
+          values.identificationDocumentId.trim()) &&
+        (!hasMunicipalityField || values.municipalityId.trim()),
     );
-  }, [values]);
+  }, [
+    allowFiscalFields,
+    hasIdentificationDocumentField,
+    hasMunicipalityField,
+    values,
+  ]);
 
   useEffect(() => {
     if (!open) return;
-    reset(buildDefaults(customer));
-  }, [open, customer, reset]);
+    reset(buildDefaults(customer, allowFiscalFields, defaultCountryCode));
+  }, [open, customer, reset, allowFiscalFields, defaultCountryCode]);
 
   useEffect(() => {
-    if (!open || !isEdit) return;
-    if (!customerDetailQuery.data) return;
-    reset(buildDefaults(customerDetailQuery.data));
-  }, [open, isEdit, customerDetailQuery.data, reset]);
+    if (!open || !isEdit || !customerDetailQuery.data) return;
+    reset(
+      buildDefaults(
+        customerDetailQuery.data,
+        allowFiscalFields,
+        defaultCountryCode,
+      ),
+    );
+  }, [
+    open,
+    isEdit,
+    customerDetailQuery.data,
+    reset,
+    allowFiscalFields,
+    defaultCountryCode,
+  ]);
 
   useEffect(() => {
-    if (!isNit) {
-      setValue("dv", "");
-      return;
-    }
-    const nitValue = sanitizeDigits(values.documentNumber);
-    setValue("dv", nitValue ? calculateNitDv(nitValue) : "");
-  }, [isNit, values.documentNumber, setValue]);
+    if (allowFiscalFields) return;
+    setValue("requiresElectronicInvoice", false);
+    setValue("countryCode", defaultCountryCode);
+    setValue("taxId", "");
+    setValue("legalName", "");
+    setValue("tradeName", "");
+    setValue("billingEmail", "");
+    setValue("billingPhone", "");
+    setValue("address", "");
+    setValue("notes", "");
+    setValue("identificationDocumentId", "6");
+    setValue("municipalityId", "");
+    setValue("contributorType", "company");
+    setValue("vatResponsibility", "iva_responsible");
+    clearErrors([
+      "taxId",
+      "legalName",
+      "billingEmail",
+      "address",
+      "identificationDocumentId",
+      "municipalityId",
+    ]);
+  }, [allowFiscalFields, clearErrors, defaultCountryCode, setValue]);
 
   useEffect(() => {
     if (!values.requiresElectronicInvoice) {
       clearErrors([
-        "documentTypeCode",
-        "documentNumber",
+        "taxId",
+        "legalName",
+        "billingEmail",
         "address",
+        "identificationDocumentId",
         "municipalityId",
-        "email",
       ]);
       return;
     }
+
+    if (!values.billingEmail.trim() && values.email.trim()) {
+      setValue("billingEmail", values.email.trim(), { shouldDirty: true });
+    }
+
+    if (!values.billingPhone.trim() && values.phone.trim()) {
+      setValue("billingPhone", values.phone.trim(), { shouldDirty: true });
+    }
+
     void trigger([
-      "documentTypeCode",
-      "documentNumber",
+      "taxId",
+      "legalName",
+      "billingEmail",
       "address",
-      "municipalityId",
-      "email",
+      ...(hasIdentificationDocumentField
+        ? (["identificationDocumentId"] as const)
+        : []),
+      ...(hasMunicipalityField ? (["municipalityId"] as const) : []),
     ]);
-  }, [values.requiresElectronicInvoice, clearErrors, trigger]);
+  }, [
+    values.requiresElectronicInvoice,
+    values.billingEmail,
+    values.billingPhone,
+    values.email,
+    values.phone,
+    hasIdentificationDocumentField,
+    hasMunicipalityField,
+    clearErrors,
+    setValue,
+    trigger,
+  ]);
 
   const closeAndReset = () => {
-    reset(buildDefaults(customer));
+    reset(buildDefaults(customer, allowFiscalFields, defaultCountryCode));
     onOpenChange(false);
   };
 
@@ -231,57 +370,32 @@ export function CustomerFormSheet({
       return;
     }
 
-    const nameValue = raw.fullName.trim();
-    const phoneValue = raw.phone.trim();
-    const emailValue = raw.email.trim();
-    const documentTypeValue = raw.documentTypeCode.trim();
-    const documentNumberValue = raw.documentNumber.trim();
-    const sanitizedDocumentNumber = normalizeFiscalDocumentByType(
-      documentTypeValue,
-      documentNumberValue,
-    );
-    const dvValue = raw.dv.trim();
-    const addressValue = raw.address.trim();
-    const municipalityValue = raw.municipalityId.trim();
+    const shouldUseFiscalFields =
+      allowFiscalFields && raw.requiresElectronicInvoice;
 
-    const resolvedOrganizationTypeId = raw.requiresElectronicInvoice
-      ? isNit
-        ? 1
-        : 2
-      : null;
-    const resolvedTributeId = raw.requiresElectronicInvoice
-      ? isNit
-        ? 1
-        : 21
-      : null;
-    const resolvedFiscalResponsibilities = raw.requiresElectronicInvoice
-      ? isNit
-        ? ["O-13"]
-        : ["R-99-PN"]
-      : null;
+    const countryFiscalData = shouldUseFiscalFields
+      ? buildFiscalCountryPayload(raw.countryCode, raw)
+      : {};
 
     const payload = {
-      fullName: nameValue,
-      phone: phoneValue,
-      email: emailValue || null,
-      legalName: nameValue,
-      tradeName: null,
-      billingEmail: emailValue || null,
-      billingPhone: phoneValue,
-      documentTypeCode: raw.requiresElectronicInvoice ? documentTypeValue : null,
-      documentNumber: raw.requiresElectronicInvoice
-        ? sanitizedDocumentNumber
-        : null,
-      dv: raw.requiresElectronicInvoice && isNit ? dvValue || null : null,
-      address: raw.requiresElectronicInvoice ? addressValue : null,
-      municipalityId:
-        raw.requiresElectronicInvoice && municipalityValue
-          ? Number(municipalityValue)
-          : null,
-      organizationTypeId: resolvedOrganizationTypeId,
-      tributeId: resolvedTributeId,
-      fiscalResponsibilities: resolvedFiscalResponsibilities,
-      notes: null,
+      fullName: raw.fullName.trim(),
+      phone: raw.phone.trim(),
+      countryCode: (raw.countryCode.trim() || defaultCountryCode).toUpperCase(),
+      email: raw.email.trim() || null,
+      notes: raw.notes.trim() || null,
+      legalName: shouldUseFiscalFields
+        ? raw.legalName.trim() || raw.fullName.trim()
+        : raw.fullName.trim(),
+      tradeName: shouldUseFiscalFields ? raw.tradeName.trim() || null : null,
+      billingEmail: shouldUseFiscalFields
+        ? raw.billingEmail.trim() || raw.email.trim() || null
+        : raw.email.trim() || null,
+      billingPhone: shouldUseFiscalFields
+        ? raw.billingPhone.trim() || raw.phone.trim() || null
+        : raw.phone.trim() || null,
+      taxId: shouldUseFiscalFields ? raw.taxId.trim() || null : null,
+      countryFiscalData: shouldUseFiscalFields ? countryFiscalData : {},
+      address: shouldUseFiscalFields ? raw.address.trim() || null : raw.address.trim() || null,
     };
 
     try {
@@ -313,19 +427,6 @@ export function CustomerFormSheet({
     }
   };
 
-  const selectedMunicipalityLabel = useMemo(() => {
-    if (!values.municipalityId) return "";
-    if (values.municipalityQuery.trim()) return values.municipalityQuery.trim();
-    if (selectedMunicipality.data) {
-      return `${selectedMunicipality.data.name}${
-        selectedMunicipality.data.department
-          ? ` - ${selectedMunicipality.data.department}`
-          : ""
-      }`;
-    }
-    return `ID ${values.municipalityId}`;
-  }, [values.municipalityId, values.municipalityQuery, selectedMunicipality.data]);
-
   return (
     <Sheet
       open={open}
@@ -337,7 +438,7 @@ export function CustomerFormSheet({
         onOpenChange(next);
       }}
     >
-      <SheetContent className="sm:max-w-lg max-h-screen overflow-y-auto">
+      <SheetContent className="h-full overflow-hidden sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>
             {isEdit ? t("form.titleEdit") : t("form.titleCreate")}
@@ -350,259 +451,90 @@ export function CustomerFormSheet({
         </SheetHeader>
 
         <Form {...form}>
-          <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-1 space-y-5">
-          <section className="space-y-3">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              {t("form.sections.customerData")}
-            </div>
-            <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">
-                {t("form.fields.fullName")}
+          <form onSubmit={handleSubmit(onSubmit)} className="flex h-full min-h-0 flex-col">
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-1">
+              <section className="space-y-4">
+              <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                {t("form.sections.customerData")}
               </div>
-              <InputGroup>
-                <InputGroupInput
-                  placeholder={t("form.placeholders.fullName")}
-                  {...register("fullName", {
-                    validate: (value) =>
-                      value.trim().length > 0 || t("form.validation.nameRequired"),
-                  })}
-                />
-                <InputGroupAddon align="inline-start">
-                  <UserIcon className="size-4" />
-                </InputGroupAddon>
-              </InputGroup>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
-                  {t("form.fields.phone")}
-                </div>
-                <FormField
-                  control={control}
-                  name="phone"
-                  rules={{
-                    validate: (value) =>
-                      value.trim().length > 0 || t("form.validation.phoneRequired"),
-                  }}
-                  render={({ field }) => (
-                    <FormItem className="gap-1">
-                      <FormControl>
-                        <PhoneNumberInput
-                          value={field.value ?? ""}
-                          onChange={field.onChange}
-                          placeholder={t("form.placeholders.phone")}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
-                  {t("form.fields.email")}
-                </div>
-                <FormField
-                  control={control}
-                  name="email"
-                  rules={{
-                    validate: (value) => {
-                      const email = String(value || "").trim();
-                      if (values.requiresElectronicInvoice && !email) {
-                        return t("form.validation.emailRequiredForInvoice");
-                      }
-                      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                        return t("form.validation.invalidEmail");
-                      }
-                      return true;
-                    },
-                  }}
-                  render={({ field }) => (
-                    <FormItem className="gap-1">
-                      <FormControl>
-                        <InputGroup>
-                          <InputGroupInput
-                            type="email"
-                            placeholder={t("form.placeholders.email")}
-                            value={field.value ?? ""}
-                            onChange={field.onChange}
-                          />
-                          <InputGroupAddon align="inline-start">
-                            <MailIcon className="size-4" />
-                          </InputGroupAddon>
-                        </InputGroup>
-                      </FormControl>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className="space-y-3 border-t pt-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t("form.sections.fiscalData")}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {t("form.sections.fiscalDescription")}
-                </div>
-              </div>
-              <Switch
-                checked={values.requiresElectronicInvoice}
-                onCheckedChange={(checked) =>
-                  setValue("requiresElectronicInvoice", checked)
-                }
-              />
-            </div>
-
-            {values.requiresElectronicInvoice ? (
-              <>
-                <div
-                  className={`rounded-md border px-3 py-2 text-xs ${
-                    fiscalReady
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                      : "border-amber-300 bg-amber-50 text-amber-800"
-                  }`}
-                >
-                  {fiscalReady
-                    ? t("form.fiscal.ready")
-                    : t("form.fiscal.missing")}
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      {t("form.fields.documentType")}
-                    </div>
-                    <FormField
-                      control={control}
-                      name="documentTypeCode"
-                      rules={{
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2 sm:col-span-2">
+                  <div className="text-sm text-muted-foreground">
+                    {t("form.fields.fullName")}
+                  </div>
+                  <InputGroup>
+                    <InputGroupInput
+                      placeholder={t("form.placeholders.fullName")}
+                      {...register("fullName", {
                         validate: (value) =>
-                          !values.requiresElectronicInvoice ||
-                          String(value || "").trim().length > 0 ||
-                          t("form.validation.documentTypeRequired"),
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <Select
-                              value={field.value}
-                              onValueChange={(nextValue) => {
-                                field.onChange(nextValue);
-                                if (nextValue !== "6") setValue("dv", "");
-                              }}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder={t("form.placeholders.documentType")} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {IDENTIFICATION_DOCUMENT_OPTIONS.map((option) => (
-                                  <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
+                          value.trim().length > 0 ||
+                          t("form.validation.nameRequired"),
+                      })}
                     />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      {t("form.fields.documentNumber")}
-                    </div>
-                    <FormField
-                      control={control}
-                      name="documentNumber"
-                      rules={{
-                        validate: (value) => {
-                          if (!values.requiresElectronicInvoice) return true;
-                          const rawValue = String(value || "").trim();
-                          if (!rawValue)
-                            return t("form.validation.documentNumberRequired");
-                          const validation = validateFiscalDocumentByType({
-                            documentTypeCode: values.documentTypeCode,
-                            documentNumber: rawValue,
-                          });
-                          return validation.isValid
-                            ? true
-                            : validation.error || t("form.validation.invalidDocument");
-                        },
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupInput
-                                value={field.value ?? ""}
-                                placeholder={t("form.placeholders.documentNumber")}
-                                onChange={(event) =>
-                                  field.onChange(
-                                    normalizeFiscalDocumentByType(
-                                      values.documentTypeCode,
-                                      isNit || isCedula
-                                        ? sanitizeDigits(event.target.value)
-                                        : event.target.value,
-                                    ),
-                                  )
-                                }
-                              />
-                              <InputGroupAddon align="inline-start">
-                                <IdCardIcon className="size-4" />
-                              </InputGroupAddon>
-                            </InputGroup>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                    <InputGroupAddon align="inline-start">
+                      <UserIcon className="size-4" />
+                    </InputGroupAddon>
+                  </InputGroup>
                 </div>
-
-                {isNit && (
-                  <div className="space-y-2">
-                    <div className="text-sm text-muted-foreground">
-                      {t("form.fields.dv")}
-                    </div>
-                    <Input
-                      value={values.dv}
-                      readOnly
-                      placeholder={t("form.placeholders.dv")}
-                    />
-                  </div>
-                )}
 
                 <div className="space-y-2">
                   <div className="text-sm text-muted-foreground">
-                    {t("form.fields.address")}
+                    {t("form.fields.phone")}
                   </div>
                   <FormField
                     control={control}
-                    name="address"
+                    name="phone"
                     rules={{
                       validate: (value) =>
-                        !values.requiresElectronicInvoice ||
-                        String(value || "").trim().length > 0 ||
-                        t("form.validation.addressRequired"),
+                        value.trim().length > 0 ||
+                        t("form.validation.phoneRequired"),
+                    }}
+                    render={({ field }) => (
+                      <FormItem className="gap-1">
+                        <FormControl>
+                          <PhoneNumberInput
+                            value={field.value ?? ""}
+                            onChange={field.onChange}
+                            placeholder={t("form.placeholders.phone")}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs" />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-sm text-muted-foreground">
+                    {t("form.fields.email")}
+                  </div>
+                  <FormField
+                    control={control}
+                    name="email"
+                    rules={{
+                      validate: (value) => {
+                        const email = String(value || "").trim();
+                        if (values.requiresElectronicInvoice && !email) {
+                          return t("form.validation.emailRequiredForInvoice");
+                        }
+                        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                          return t("form.validation.invalidEmail");
+                        }
+                        return true;
+                      },
                     }}
                     render={({ field }) => (
                       <FormItem className="gap-1">
                         <FormControl>
                           <InputGroup>
                             <InputGroupInput
+                              type="email"
+                              placeholder={t("form.placeholders.email")}
                               value={field.value ?? ""}
                               onChange={field.onChange}
-                              placeholder={t("form.placeholders.address")}
                             />
                             <InputGroupAddon align="inline-start">
-                              <MapPinIcon className="size-4" />
+                              <MailIcon className="size-4" />
                             </InputGroupAddon>
                           </InputGroup>
                         </FormControl>
@@ -612,84 +544,407 @@ export function CustomerFormSheet({
                   />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 sm:col-span-2">
                   <div className="text-sm text-muted-foreground">
-                    {t("form.fields.municipality")}
+                    {t("form.fields.notes")}
                   </div>
-                  <FormField
-                    control={control}
-                    name="municipalityId"
-                    rules={{
-                      validate: (value) =>
-                        !values.requiresElectronicInvoice ||
-                        String(value || "").trim().length > 0 ||
-                        t("form.validation.municipalityRequired"),
-                    }}
-                    render={() => (
-                      <FormItem className="gap-1">
-                        <FormControl>
-                          <MunicipalitySearchSelect
-                            value={values.municipalityId}
-                            search={values.municipalityQuery}
-                            selectedLabel={selectedMunicipalityLabel}
-                            options={municipalitySearch.data ?? []}
-                            isLoading={municipalitySearch.isFetching}
-                            onSearchChange={(nextValue) =>
-                              setValue("municipalityQuery", nextValue)
-                            }
-                            onValueChange={(id, label) => {
-                              setValue("municipalityId", id, {
-                                shouldDirty: true,
-                                shouldTouch: true,
-                                shouldValidate: true,
-                              });
-                              setValue("municipalityQuery", label);
-                            }}
-                            onClear={() => {
-                              setValue("municipalityId", "", {
-                                shouldDirty: true,
-                                shouldTouch: true,
-                                shouldValidate: true,
-                              });
-                              setValue("municipalityQuery", "");
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
+                  <div className="space-y-2">
+                    <Textarea
+                      rows={3}
+                      maxLength={CUSTOMER_NOTES_MAX_LENGTH}
+                      className="min-h-24 max-h-36 resize-y"
+                      value={values.notes}
+                      onChange={(event) =>
+                        setValue(
+                          "notes",
+                          event.target.value.slice(0, CUSTOMER_NOTES_MAX_LENGTH),
+                          { shouldDirty: true },
+                        )
+                      }
+                      placeholder={t("form.placeholders.notes")}
+                    />
+                    <p className="text-right text-xs tabular-nums text-muted-foreground">
+                      {values.notes.length}/{CUSTOMER_NOTES_MAX_LENGTH}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              </section>
+
+              {allowFiscalFields ? (
+                <section className="space-y-4 border-t pt-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      {t("form.sections.fiscalData")}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("form.sections.fiscalDescription")}
+                    </div>
+                  </div>
+                  <Switch
+                    checked={values.requiresElectronicInvoice}
+                    onCheckedChange={(checked) =>
+                      setValue("requiresElectronicInvoice", checked)
+                    }
                   />
                 </div>
-              </>
-            ) : (
-              <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                {t("form.fiscal.basicInfoOnly")}
-              </div>
-            )}
-          </section>
+
+                {values.requiresElectronicInvoice ? (
+                  <>
+                    <div
+                      className={`rounded-md border px-3 py-2 text-xs ${
+                        fiscalReady
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                          : "border-amber-300 bg-amber-50 text-amber-800"
+                      }`}
+                    >
+                      {fiscalReady
+                        ? t("form.fiscal.ready")
+                        : t("form.fiscal.missing")}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {hasIdentificationDocumentField ? (
+                        <div className="space-y-2">
+                          <div className="text-sm text-muted-foreground">
+                            {t("form.fields.identificationDocument")}
+                          </div>
+                          <FormField
+                            control={control}
+                            name="identificationDocumentId"
+                            rules={{
+                              validate: (value) =>
+                                !values.requiresElectronicInvoice ||
+                                !hasIdentificationDocumentField ||
+                                String(value || "").trim().length > 0 ||
+                                t("form.validation.identificationDocumentRequired"),
+                            }}
+                            render={({ field }) => (
+                              <FormItem className="gap-1">
+                                <FormControl>
+                                  <Select
+                                    value={field.value ?? ""}
+                                    onValueChange={field.onChange}
+                                  >
+                                    <SelectTrigger className="w-full">
+                                      <SelectValue
+                                        placeholder={t(
+                                          "form.placeholders.identificationDocument",
+                                        )}
+                                      />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {IDENTIFICATION_DOCUMENT_OPTIONS.map((option) => (
+                                        <SelectItem
+                                          key={option.value}
+                                          value={option.value}
+                                        >
+                                          {option.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </FormControl>
+                                <FormMessage className="text-xs" />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      <div className="space-y-2">
+                        <div className="text-sm text-muted-foreground">
+                          {fiscalTaxIdLabel}
+                        </div>
+                        <FormField
+                          control={control}
+                          name="taxId"
+                          rules={{
+                            validate: (value) =>
+                              !values.requiresElectronicInvoice ||
+                              String(value || "").trim().length > 0 ||
+                              t("form.validation.taxIdRequired"),
+                          }}
+                          render={({ field }) => (
+                            <FormItem className="gap-1">
+                              <FormControl>
+                                <InputGroup>
+                                  <InputGroupInput
+                                    maxLength={fiscalTaxIdMaxLength ?? undefined}
+                                    value={field.value ?? ""}
+                                    onChange={(event) =>
+                                      field.onChange(
+                                        fiscalTaxIdMaxLength
+                                          ? event.target.value.slice(
+                                              0,
+                                              fiscalTaxIdMaxLength,
+                                            )
+                                          : event.target.value,
+                                      )
+                                    }
+                                    placeholder={t("form.placeholders.taxIdWithLabel", {
+                                      label: fiscalTaxIdLabel,
+                                    })}
+                                  />
+                                  <InputGroupAddon align="inline-start">
+                                    <IdCardIcon className="size-4" />
+                                  </InputGroupAddon>
+                                </InputGroup>
+                              </FormControl>
+                              <FormMessage className="text-xs" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <div className="text-sm text-muted-foreground">
+                          {legalNameLabel}
+                        </div>
+                        <FormField
+                          control={control}
+                          name="legalName"
+                          rules={{
+                            validate: (value) =>
+                              !values.requiresElectronicInvoice ||
+                              String(value || "").trim().length > 0 ||
+                              t("form.validation.legalNameRequired"),
+                          }}
+                          render={({ field }) => (
+                            <FormItem className="gap-1">
+                              <FormControl>
+                                <InputGroup>
+                                  <InputGroupInput
+                                    value={field.value ?? ""}
+                                    onChange={field.onChange}
+                                    placeholder={legalNamePlaceholder}
+                                  />
+                                  <InputGroupAddon align="inline-start">
+                                    <Building2 className="size-4" />
+                                  </InputGroupAddon>
+                                </InputGroup>
+                              </FormControl>
+                              <FormMessage className="text-xs" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {hasMunicipalityField || hasContributorTypeField ? (
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        {hasMunicipalityField ? (
+                          <div className="space-y-2">
+                            <div className="text-sm text-muted-foreground">
+                              {t("form.fields.municipality")}
+                            </div>
+                            <FormField
+                              control={control}
+                              name="municipalityId"
+                              rules={{
+                                validate: (value) =>
+                                  !values.requiresElectronicInvoice ||
+                                  !hasMunicipalityField ||
+                                  String(value || "").trim().length > 0 ||
+                                  t("form.validation.municipalityRequired"),
+                              }}
+                              render={({ field }) => (
+                                <FormItem className="gap-1">
+                                  <FormControl>
+                                    <MunicipalitySearchSelect
+                                      value={field.value ?? ""}
+                                      search={municipalityQuery}
+                                      selectedLabel={
+                                        municipalityLabelQuery.data?.name ?? null
+                                      }
+                                      options={municipalitiesQuery.data ?? []}
+                                      isLoading={municipalitiesQuery.isFetching}
+                                      onSearchChange={setMunicipalityQuery}
+                                      onValueChange={(id, label) => {
+                                        setMunicipalityQuery(label);
+                                        field.onChange(id);
+                                      }}
+                                      onClear={() => {
+                                        setMunicipalityQuery("");
+                                        field.onChange("");
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormMessage className="text-xs" />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        ) : (
+                          <div />
+                        )}
+
+                        {hasContributorTypeField ? (
+                          <div className="space-y-2">
+                            <div className="text-sm text-muted-foreground">
+                              {t("form.fields.contributorType")}
+                            </div>
+                            <Select
+                              value={values.contributorType}
+                              onValueChange={(value) =>
+                                setValue(
+                                  "contributorType",
+                                  value === "person" ? "person" : "company",
+                                  { shouldDirty: true },
+                                )
+                              }
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue
+                                  placeholder={t("form.placeholders.contributorType")}
+                                />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="company">
+                                  {t("form.options.company")}
+                                </SelectItem>
+                                <SelectItem value="person">
+                                  {t("form.options.person")}
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        ) : (
+                          <div />
+                        )}
+                      </div>
+                    ) : null}
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {values.contributorType === "company" ? (
+                        <div className="space-y-2">
+                          <div className="text-sm text-muted-foreground">
+                            {t("form.fields.tradeName")}
+                          </div>
+                          <InputGroup>
+                            <InputGroupInput
+                              value={values.tradeName}
+                              onChange={(event) =>
+                                setValue("tradeName", event.target.value, {
+                                  shouldDirty: true,
+                                })
+                              }
+                              placeholder={t("form.placeholders.tradeName")}
+                            />
+                            <InputGroupAddon align="inline-start">
+                              <Building2 className="size-4" />
+                            </InputGroupAddon>
+                          </InputGroup>
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      {hasVatResponsibilityField ? (
+                        <div className="space-y-2">
+                          <div className="text-sm text-muted-foreground">
+                            {t("form.fields.vatResponsibility")}
+                          </div>
+                          <Select
+                            value={values.vatResponsibility}
+                            onValueChange={(value) =>
+                              setValue(
+                                "vatResponsibility",
+                                value === "iva_not_responsible"
+                                  ? "iva_not_responsible"
+                                  : "iva_responsible",
+                                { shouldDirty: true },
+                              )
+                            }
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue
+                              placeholder={t("form.placeholders.vatResponsibility")}
+                            />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="iva_responsible">
+                                {t("form.options.ivaResponsible")}
+                              </SelectItem>
+                              <SelectItem value="iva_not_responsible">
+                                {t("form.options.ivaNotResponsible")}
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      <div className="space-y-2 sm:col-span-2">
+                        <div className="text-sm text-muted-foreground">
+                          {t("form.fields.address")}
+                        </div>
+                        <FormField
+                          control={control}
+                          name="address"
+                          rules={{
+                            validate: (value) =>
+                              !values.requiresElectronicInvoice ||
+                              String(value || "").trim().length > 0 ||
+                              t("form.validation.addressRequired"),
+                          }}
+                          render={({ field }) => (
+                            <FormItem className="gap-1">
+                              <FormControl>
+                                <InputGroup>
+                                  <InputGroupInput
+                                    value={field.value ?? ""}
+                                    onChange={field.onChange}
+                                    placeholder={t("form.placeholders.address")}
+                                  />
+                                  <InputGroupAddon align="inline-start">
+                                    <MapPinIcon className="size-4" />
+                                  </InputGroupAddon>
+                                </InputGroup>
+                              </FormControl>
+                              <FormMessage className="text-xs" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                    {t("form.fiscal.basicInfoOnly")}
+                  </div>
+                )}
+                </section>
+              ) : null}
+            </div>
+
+            <SheetFooter className="flex flex-row justify-end gap-2 px-0">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={closeAndReset}
+                disabled={isSubmitting}
+              >
+                {t("actions.cancel")}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting
+                  ? isEdit
+                    ? t("form.actions.saving")
+                    : t("form.actions.creating")
+                  : isEdit
+                    ? t("form.actions.save")
+                    : t("form.actions.create")}
+              </Button>
+            </SheetFooter>
           </form>
         </Form>
-
-        <SheetFooter>
-          <div className="flex w-full items-center justify-end gap-2">
-            <Button type="button" variant="outline" onClick={closeAndReset}>
-              {t("actions.cancel")}
-            </Button>
-            <Button
-              type="button"
-              onClick={handleSubmit(onSubmit)}
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? isEdit
-                  ? t("form.actions.saving")
-                  : t("form.actions.creating")
-                : isEdit
-                  ? t("form.actions.save")
-                  : t("form.actions.create")}
-            </Button>
-          </div>
-        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
