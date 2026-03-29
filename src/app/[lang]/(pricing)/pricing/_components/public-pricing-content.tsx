@@ -340,7 +340,6 @@ export async function PublicPricingContent({
                     <input type="hidden" name="priceId" value={plan.priceId} />
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="employeeId" value={employeeId} />
-                    <input type="hidden" name="couponCode" value="PAMICAVI" />
                     <input
                       type="hidden"
                       name="allowPromotionCodes"

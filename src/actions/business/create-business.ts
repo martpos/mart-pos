@@ -4,7 +4,6 @@ import { createServer } from "@/lib/supabase/server";
 import { PostgrestError } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import crypto from "crypto";
-import Stripe from "stripe";
 
 interface CreateBusinessArgs {
   storeName: string;
@@ -55,10 +54,6 @@ export async function createBusinessAction(
   args: CreateBusinessArgs,
 ): Promise<{ data: any | null; error: PostgrestError | null }> {
   const supabase = await createServer();
-
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: "2025-10-29.clover",
-  });
 
   const resend = process.env.RESEND_API_KEY
     ? new Resend(process.env.RESEND_API_KEY)
@@ -126,39 +121,6 @@ export async function createBusinessAction(
     if (!user) {
       throw new Error("USER_NOT_FOUND");
     }
-
-    const customer = await stripe.customers.create({
-      email: user.email ?? undefined,
-      name: args.employeeName,
-      business_name: args.storeName,
-      metadata: {
-        user_auth_id: user.id,
-        business_id: data.business_id,
-        lang: args.lang,
-      },
-    });
-
-    const trialDays = 30;
-    const trialEnd = Math.floor(Date.now() / 1000) + trialDays * 86400;
-
-    await stripe.subscriptions.create({
-      customer: customer.id,
-      items: [
-        {
-          price: process.env.STRIPE_PRICE_TRIAL_PLAN,
-        },
-      ],
-
-      trial_end: trialEnd,
-      cancel_at: trialEnd,
-      payment_behavior: "default_incomplete",
-      collection_method: "charge_automatically",
-      metadata: {
-        user_auth_id: user.id,
-        business_id: data.business_id,
-        lang: args.lang,
-      },
-    });
 
     return { data, error: null };
   } catch (error: any) {

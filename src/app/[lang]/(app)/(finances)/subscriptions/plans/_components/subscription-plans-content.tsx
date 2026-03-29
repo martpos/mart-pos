@@ -11,6 +11,7 @@ import {
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { createPlanCheckoutSession } from "../actions";
 
 interface SubscriptionPlansContentProps {
@@ -394,9 +395,18 @@ export function SubscriptionPlansContent({
       formData.append("priceId", action.priceId);
       formData.append("lang", lang);
       formData.append("employeeId", employeeId);
-      formData.append("couponCode", "PAMICAVI");
       formData.append("allowPromotionCodes", "true");
       await createPlanCheckoutSession(formData);
+    } catch (error) {
+      console.error("[billing][checkout] failed", {
+        planId,
+        priceId: action.priceId,
+        employeeId,
+        error,
+      });
+      toast.error(
+        error instanceof Error ? error.message : t("plans.errors.loadFailed"),
+      );
     } finally {
       setProcessingPlanId(null);
     }
