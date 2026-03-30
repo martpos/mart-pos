@@ -381,6 +381,7 @@ export function CustomerFormSheet({
       : {};
 
     const payload = {
+      environment,
       fullName: raw.fullName.trim(),
       phone: raw.phone.trim(),
       countryCode: (raw.countryCode.trim() || defaultCountryCode).toUpperCase(),

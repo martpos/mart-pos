@@ -250,7 +250,6 @@ export function useCreateCustomerMutation(
       if (!storeId || !actorEmployeeId) throw new Error("Missing actor/store");
       const result = await createCustomerAction({
         storeId,
-        environment,
         actorEmployeeId,
         ...input,
       });
@@ -343,7 +342,6 @@ export function useUpdateCustomerMutation(
     mutationFn: async (input: Omit<CustomerUpdateInput, "actorEmployeeId">) => {
       if (!actorEmployeeId) throw new Error("Missing actor");
       const result = await setCustomerDataAction({
-        environment,
         actorEmployeeId,
         ...input,
       });
