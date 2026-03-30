@@ -40,6 +40,7 @@ interface SaleItem {
 
 interface GetSalesHistoryProps {
   store_id: string;
+  environment: "sandbox" | "production";
   startDate: string | null;
   endDate: string | null;
   status: string | null;
@@ -63,6 +64,7 @@ export const getSalesHistoryAction = cache(
     startDate,
     status,
     store_id,
+    environment,
   }: GetSalesHistoryProps): Promise<{
     error: PostgrestError | null;
     data: SaleItem[] | null;
@@ -71,6 +73,7 @@ export const getSalesHistoryAction = cache(
 
     const rpcParams = {
       p_store_id: store_id,
+      p_environment: environment,
       p_start_date: startDate || null,
       p_end_date: endDate || null,
       p_status: status === "all" ? null : status || null,

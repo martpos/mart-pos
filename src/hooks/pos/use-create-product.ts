@@ -6,6 +6,7 @@ import { useStore } from "./use-stores";
 import { createProductAction } from "@/actions/product/create-product";
 import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useStoreEnvironment } from "./use-store-environment";
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -38,6 +39,9 @@ export function useCreateProduct() {
           ...values,
           store_id: activeStore.id,
           image_file: imageFile,
+          environment: useStoreEnvironment.getState().getEnvironment(
+            activeStore.id,
+          ),
         });
 
         if (response.error) {

@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { CardTitle, Text } from "@/components/typography";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { usePOSCashSession } from "@/hooks/pos/use-pos-cash-session";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import type { POSSessionEmployee } from "@/hooks/pos/use-pos-session";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import type { StoreData } from "@/hooks/pos/use-stores";
@@ -368,18 +369,22 @@ export function POSSidebar({
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
   const activeStoreId = activeStore?.id;
+  const { environment } = useActiveStoreEnvironment(activeStoreId);
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
     activeStore?.country,
   );
   const { status: cashStatus } = usePOSCashSession(
     activeStoreId,
     selectedRegister?.id,
+    environment,
   );
   const hasOpenCashSession = cashStatus === "open";
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const selectedSessionEntry =
     activeStoreId && selectedRegister
-      ? (sessionsByKey[`${activeStoreId}:${selectedRegister.id}`] ?? null)
+      ? (sessionsByKey[
+          `${activeStoreId}:${selectedRegister.id}:${environment}`
+        ] ?? null)
       : null;
 
   React.useEffect(() => {

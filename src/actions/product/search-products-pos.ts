@@ -24,6 +24,7 @@ interface SearchProductsPOS {
 export const searchProductsPOSAction = cache(
   async (
     store_id: string,
+    environment: "sandbox" | "production",
     mode: "scan" | "search",
     search_value: string,
   ): Promise<{
@@ -35,6 +36,7 @@ export const searchProductsPOSAction = cache(
     try {
       const { data, error } = await supabase.rpc("search_products", {
         p_store_id: store_id,
+        p_environment: environment,
         p_term: search_value,
         p_mode: mode,
       });

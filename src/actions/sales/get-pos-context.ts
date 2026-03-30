@@ -6,9 +6,11 @@ import { PostgrestError } from "@supabase/supabase-js";
 export async function getPOSContextAction({
   storeId,
   cashRegisterId,
+  environment,
 }: {
   storeId: string;
   cashRegisterId: string;
+  environment: "sandbox" | "production";
 }): Promise<{
   data: {
     sessionStatus: string;
@@ -20,9 +22,10 @@ export async function getPOSContextAction({
   const supabase = await createServer();
 
   try {
-    const { data, error } = await supabase.rpc("get_cash_register_session", {
+    const { data, error } = await supabase.rpc("get_pos_context", {
       p_store_id: storeId,
       p_cash_register_id: cashRegisterId,
+      p_environment: environment,
     });
     if (error) {
       const message = String(error.message || "").toUpperCase();
@@ -41,9 +44,9 @@ export async function getPOSContextAction({
 
     return {
       data: {
-        sessionStatus: data?.status ?? "SESSION_CLOSED",
-        sessionId: data?.session_id ?? null,
-        openedAt: data?.opened_at ?? null,
+        sessionStatus: data?.session?.status ?? "SESSION_NOT_FOUND",
+        sessionId: data?.session?.session_id ?? null,
+        openedAt: data?.session?.opened_at ?? null,
       },
       error: null,
     };

@@ -45,6 +45,7 @@ export interface CreateSaleItem {
 
 export async function createSalePOSAction({
   storeId,
+  environment,
   sessionId,
   employeeId,
   customerId,
@@ -58,6 +59,7 @@ export async function createSalePOSAction({
   changeAmount,
 }: {
   storeId: string;
+  environment: "sandbox" | "production";
   sessionId: string | null;
   employeeId: string;
   customerId?: string | null;
@@ -73,8 +75,6 @@ export async function createSalePOSAction({
   const supabase = await createServer();
   const shouldAutoSubmitFiscal =
     process.env.FACTUS_AUTO_SUBMIT_ON_SALE === "true";
-  const fiscalEnvironment =
-    process.env.FACTUS_DEFAULT_ENV === "production" ? "production" : "sandbox";
   console.info("[SALE][createSalePOSAction] start", {
     storeId,
     sessionId,
@@ -89,6 +89,7 @@ export async function createSalePOSAction({
   try {
     const { data, error } = await supabase.rpc("create_sale_pos", {
       p_store_id: storeId,
+      p_environment: environment,
       p_cash_session_id: sessionId,
       p_items: items,
       p_method: method,
@@ -116,12 +117,12 @@ export async function createSalePOSAction({
         console.info("[FISCAL][auto-submit] start", {
           storeId,
           saleId,
-          environment: fiscalEnvironment,
+          environment,
         });
         await processFiscalInvoiceForSale({
           storeId,
           saleId,
-          environment: fiscalEnvironment,
+          environment,
         });
         console.info("[FISCAL][auto-submit] success", {
           storeId,

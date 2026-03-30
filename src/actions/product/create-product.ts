@@ -4,6 +4,7 @@ import { createServer } from "@/lib/supabase/server";
 
 interface CreateProductProps {
   store_id: string;
+  environment?: "sandbox" | "production";
   image_file: File | null;
   name: string;
   sku?: string;
@@ -20,6 +21,7 @@ interface CreateProductProps {
 const defaultValues: CreateProductProps = {
   image_file: null,
   store_id: "",
+  environment: "sandbox",
   name: "",
   barcode: undefined,
   cost_price: 0,
@@ -50,6 +52,7 @@ export const createProductAction = async (
       p_secondary_price: product.price2,
       p_sku: product.sku,
       p_store_id: product.store_id,
+      p_environment: product.environment ?? "sandbox",
       p_tax: product.tax,
       p_tertiary_price: product.price3,
     },

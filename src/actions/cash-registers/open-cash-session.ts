@@ -8,11 +8,13 @@ export async function openCashSessionAction({
   openingCash,
   pin,
   actorEmployeeId,
+  environment,
 }: {
   cashRegisterId: string;
   openingCash: number;
   pin: string | null;
   actorEmployeeId: string;
+  environment: "sandbox" | "production";
 }): Promise<{ error: PostgrestError | null }> {
   const supabase = await createServer();
 
@@ -24,6 +26,7 @@ export async function openCashSessionAction({
       p_opening_cash: openingCash,
       p_pin: pin ?? null,
       p_actor_employee_id: actorEmployeeId,
+      p_environment: environment,
     });
 
     console.log(error);

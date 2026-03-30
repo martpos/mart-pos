@@ -13,6 +13,7 @@ export default async function Layout({
     "app-common",
     "app-business-nav",
     "app-store-electronic-invoicing",
+    "app-sandbox-banner",
   ];
 
   return (

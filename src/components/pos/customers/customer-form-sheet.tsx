@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useTranslation } from "react-i18next";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import {
   Form,
   FormControl,
@@ -143,6 +144,7 @@ export function CustomerFormSheet({
   defaultCountryCode = "CO",
 }: CustomerFormSheetProps) {
   const { t } = useTranslation("app-store-customers");
+  const { environment } = useActiveStoreEnvironment(storeId);
   const isEdit = Boolean(customer);
   const createCustomerMutation = useCreateCustomerMutation(
     storeId,
@@ -229,11 +231,12 @@ export function CustomerFormSheet({
   const municipalityLabelQuery = useFeMunicipalityLabel(values.municipalityId);
 
   const customerDetailQuery = useQuery({
-    queryKey: ["customer-detail-sheet", customer?.id, actorEmployeeId],
+    queryKey: ["customer-detail-sheet", customer?.id, actorEmployeeId, environment],
     queryFn: async () => {
       if (!customer?.id || !actorEmployeeId) return null;
       const { data, error } = await getCustomerByIdAction(
         customer.id,
+        environment,
         actorEmployeeId,
       );
       if (error) throw error;

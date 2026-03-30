@@ -14,6 +14,7 @@ import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-avail
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { useStore } from "@/hooks/pos/use-stores";
 import { toast } from "sonner";
+import { useStoreEnvironment } from "./use-store-environment";
 
 function parseFiscalErrorMessage(input: unknown) {
   const raw =
@@ -78,6 +79,7 @@ export type SaleStatus = "pending" | "syncing" | "synced" | "failed";
 export interface LocalSale {
   id: string;
   storeId: string;
+  environment: "sandbox" | "production";
   cashRegisterId: string;
   sessionId: string | null;
   invoiceId: number;
@@ -117,7 +119,8 @@ interface POSSalesState {
 
 function resolveSalesKey(cashRegisterId: string) {
   const storeId = useStore.getState().activeStore?.id ?? "global";
-  return `${storeId}:${cashRegisterId}`;
+  const environment = useStoreEnvironment.getState().getEnvironment(storeId);
+  return `${storeId}:${cashRegisterId}:${environment}`;
 }
 
 export const usePOSSales = create<POSSalesState>()(
@@ -127,7 +130,7 @@ export const usePOSSales = create<POSSalesState>()(
 
       addSale: (sale) =>
         set((state) => {
-          const key = `${sale.storeId}:${sale.cashRegisterId}`;
+          const key = `${sale.storeId}:${sale.cashRegisterId}:${sale.environment}`;
           const current = state.salesByKey[key] || [];
           return {
             salesByKey: {
@@ -186,13 +189,18 @@ export const usePOSSales = create<POSSalesState>()(
           if (!sessionId) {
             const stored = useCashRegisterStore
               .getState()
-              .getSession(target.storeId, target.cashRegisterId);
+              .getSession(
+                target.storeId,
+                target.cashRegisterId,
+                target.environment,
+              );
             if (stored?.sessionId) sessionId = stored.sessionId;
           }
           if (!sessionId) {
             const { data } = await getPOSContextAction({
               storeId: target.storeId,
               cashRegisterId: target.cashRegisterId,
+              environment: target.environment,
             });
             if (data?.sessionStatus === "SESSION_OPEN" && data.sessionId) {
               sessionId = data.sessionId;
@@ -221,6 +229,7 @@ export const usePOSSales = create<POSSalesState>()(
 
           const { data, error } = await createSalePOSAction({
             storeId: target.storeId,
+            environment: target.environment,
             sessionId,
             employeeId: target.employeeId,
             customerId: target.customerId ?? null,
@@ -258,10 +267,7 @@ export const usePOSSales = create<POSSalesState>()(
             console.info("[SALE_SYNC][FISCAL] start", {
               localSaleId: target.id,
               remoteSaleId,
-              environment:
-                process.env.NEXT_PUBLIC_FACTUS_DEFAULT_ENV === "production"
-                  ? "production"
-                  : "sandbox",
+              environment: target.environment,
             });
             updateSale(target.id, {
               fiscalStatus: "pending",
@@ -271,10 +277,7 @@ export const usePOSSales = create<POSSalesState>()(
               const fiscalResult = await processFiscalInvoiceForSaleSafeAction({
                 storeId: target.storeId,
                 saleId: remoteSaleId,
-                environment:
-                  process.env.NEXT_PUBLIC_FACTUS_DEFAULT_ENV === "production"
-                    ? "production"
-                    : "sandbox",
+                environment: target.environment,
               });
               if (!fiscalResult.ok) {
                 throw new Error(
@@ -395,6 +398,7 @@ export function buildLocalSale(input: {
   return {
     id: uuidv4(),
     storeId: input.storeId,
+    environment: useStoreEnvironment.getState().getEnvironment(input.storeId),
     cashRegisterId: input.cashRegisterId,
     sessionId: input.sessionId,
     invoiceId: input.invoiceId,

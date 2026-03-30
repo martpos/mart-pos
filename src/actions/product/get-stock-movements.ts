@@ -21,6 +21,7 @@ export interface StockMovements {
 
 interface getStockMovementsActionProps {
   store_id: string;
+  environment: "sandbox" | "production";
   type: "all" | "in" | "out" | "adjust";
   product_id: string | null;
   min_qty: number | null;
@@ -36,11 +37,13 @@ const defaultProps: getStockMovementsActionProps = {
   offset: 1,
   product_id: null,
   store_id: "",
+  environment: "sandbox",
   type: "all",
 };
 
 export const getStockMovementsAction = async ({
   store_id,
+  environment,
   product_id,
   limit,
   max_qty,
@@ -55,6 +58,7 @@ export const getStockMovementsAction = async ({
 
   const { data, error } = await supabase.rpc("get_stock_movements", {
     p_store_id: store_id,
+    p_environment: environment,
     p_type: type === "all" ? null : type,
     p_from_date: null,
     p_to_date: null,

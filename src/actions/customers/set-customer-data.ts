@@ -6,6 +6,7 @@ import { PostgrestError } from "@supabase/supabase-js";
 
 export async function setCustomerDataAction({
   customerId,
+  environment,
   actorEmployeeId,
   fullName,
   phone,
@@ -27,6 +28,7 @@ export async function setCustomerDataAction({
   try {
     const { data, error } = await supabase.rpc("set_customer_data", {
       p_customer_id: customerId,
+      p_environment: environment,
       p_actor_employee_id: actorEmployeeId,
       p_full_name: fullName ?? null,
       p_phone: phone ?? null,

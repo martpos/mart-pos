@@ -21,7 +21,12 @@ export default async function LayoutBusiness({
 }) {
   const { lang } = await params;
   const { data: activeStore } = await getActiveStoreSessionAction();
-  const namespaces = ["app-common", "app-general-settings", "app-sidebar"];
+  const namespaces = [
+    "app-common",
+    "app-general-settings",
+    "app-sidebar",
+    "app-sandbox-banner",
+  ];
   const { t } = await initTranslations(lang, namespaces);
 
   return (

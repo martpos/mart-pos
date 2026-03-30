@@ -68,12 +68,15 @@ import {
 } from "@tabler/icons-react";
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useTranslation } from "react-i18next";
+import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
 
 interface SaleDetailItem {
   id: string;
@@ -1189,14 +1192,23 @@ export default function PaymentsPage() {
     null,
   );
   const activeStore = useStore((state) => state.activeStore);
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
     activeStore?.country,
   );
+  const { t: tAccess } = useTranslation("app-store-access");
+  const storeAccess = useStoreAccess();
   const { currentEmployee, isReady, hasHydrated } = usePOSSession();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
   const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
-  const { status, search, employee_id, sale_id, setFilter } = useSalesFilters();
+  const { status, search, employee_id, sale_id, setFilter, syncScope } =
+    useSalesFilters();
+
+  useEffect(() => {
+    syncScope(activeStore?.id);
+    setPage(1);
+  }, [activeStore?.id, environment, syncScope]);
 
   const { data, isLoading, isFetching, refetch } = useSalesHistory({
     storeId: activeStore?.id || "",
@@ -1207,6 +1219,28 @@ export default function PaymentsPage() {
     page,
     limit: 20,
   });
+
+  if (!storeAccess.loading && !storeAccess.salesHistoryUnlocked) {
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("salesHistory.title")}
+        description={tAccess("salesHistory.description")}
+        details={[
+          tAccess("salesHistory.steps.sale", {
+            status: storeAccess.hasCompletedSale
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+        ]}
+        actions={[
+          {
+            label: tAccess("actions.goSell"),
+            href: `/${lang}/sell`,
+          },
+        ]}
+      />
+    );
+  }
 
   const formatPaymentMethodLabel = (method?: string | null) => {
     const normalized = String(method || "").toLowerCase();
@@ -1273,6 +1307,7 @@ export default function PaymentsPage() {
     try {
       const result = await getSaleByIdOrNumberAction({
         store_id: activeStore.id,
+        environment,
         actor_employee_id: currentEmployee.id,
         sale_id: item.sale_id,
         sale_number: item.sale_number ?? null,
@@ -1304,7 +1339,7 @@ export default function PaymentsPage() {
       saleId,
       limit: 1,
       offset: 0,
-      environment: "sandbox",
+      environment,
       provider: "factus",
       status: null,
       search: null,

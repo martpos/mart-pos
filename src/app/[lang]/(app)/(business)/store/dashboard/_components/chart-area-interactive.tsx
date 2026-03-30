@@ -31,12 +31,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardMetris } from "@/actions/dashboard";
 import { useDashboard } from "@/hooks/pos/use-dashboard";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useTranslation } from "react-i18next";
 
 export function ChartAreaInteractive() {
   const { t, i18n } = useTranslation("app-store-dashboard");
   const isMobile = useIsMobile();
   const { activeStore, isLoaded, _hasHydrated, fetchStores } = useStore();
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const { currentEmployee } = usePOSSession();
   const { trends, setTrend } = useDashboard();
   const chartConfig = {
@@ -48,7 +50,9 @@ export function ChartAreaInteractive() {
 
   const [timeRange, setTimeRange] = React.useState("3m");
 
-  const trendKey = activeStore?.id ? `${activeStore.id}-${timeRange}` : null;
+  const trendKey = activeStore?.id
+    ? `${activeStore.id}:${environment}-${timeRange}`
+    : null;
   const cachedData = trendKey ? trends[trendKey] : null;
   const displayData = React.useMemo(() => {
     if (!cachedData?.length) return cachedData ?? undefined;
@@ -238,6 +242,7 @@ export function ChartAreaInteractive() {
       try {
         const result = await getDashboardMetris(
           activeStore.id,
+          environment,
           timeRange,
           currentEmployee?.id ?? null,
         );
@@ -256,7 +261,7 @@ export function ChartAreaInteractive() {
         }));
 
         if (active) {
-          setTrend(activeStore.id, timeRange, formatted);
+          setTrend(activeStore.id, environment, timeRange, formatted);
         }
       } catch (error) {
         if (!isIgnorableNavigationError(error)) {
@@ -274,7 +279,14 @@ export function ChartAreaInteractive() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStore?.id, currentEmployee?.id, timeRange, isLoaded, _hasHydrated]);
+  }, [
+    activeStore?.id,
+    environment,
+    currentEmployee?.id,
+    timeRange,
+    isLoaded,
+    _hasHydrated,
+  ]);
 
   React.useEffect(() => {
     if (isMobile) setTimeRange("7d");

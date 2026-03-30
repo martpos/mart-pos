@@ -121,6 +121,13 @@
       "sales": "Ventas"
     }
   },
+  "sandboxMode": {
+    "badge": "Modo sandbox",
+    "title": "Estás en modo de pruebas",
+    "description": "Aquí puedes crear productos, abrir caja, vender y probar el sistema completo sin preocupaciones. Nada de este entorno afecta tu operación real.",
+    "link": "Leer más en el blog",
+    "close": "Cerrar banner de modo de pruebas"
+  },
   "invoices": {
     "errors": {
       "loadFailed": "No se pudieron cargar las facturas"

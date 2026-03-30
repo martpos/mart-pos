@@ -1,9 +1,9 @@
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { ReactNode } from "react";
-import { Metadata } from "next";
-import { POSSidebar } from "@/components/pos/pos-sidebar";
 import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
+import { POSSidebar } from "@/components/pos/pos-sidebar";
+import { SidebarInset } from "@/components/ui/sidebar";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
+import { Metadata } from "next";
+import { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Mart POS",

@@ -78,12 +78,14 @@ import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
 import { useProductSearch } from "@/hooks/pos/use-product-search";
 import { Product, useProductsStore } from "@/hooks/pos/use-products";
 import { useStore, type StoreData } from "@/hooks/pos/use-stores";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import {
   usePOSSession,
   type POSSessionEmployee,
 } from "@/hooks/pos/use-pos-session";
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
+import { SandboxModeBanner } from "@/components/sandbox-mode-banner";
 
 export default function SellLayoutClient({
   children,
@@ -125,6 +127,7 @@ export default function SellLayoutClient({
     _hasHydrated,
     setActiveStoreLocal,
   } = useStore();
+  const { environment } = useActiveStoreEnvironment(storeActive?.id);
   const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
   const isCashier = displayEmployee?.role === "cashier";
   const panelRoute = getRolePanelRoute(displayEmployee?.role);
@@ -140,6 +143,8 @@ export default function SellLayoutClient({
   const { addItem, undoLastAction, canUndo } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts, totalCount } = useProductsStore();
+  const fetchProducts = useProductsStore((state) => state.fetchProducts);
+  const syncProductsScope = useProductsStore((state) => state.syncScope);
   const { isOnline } = useOnlineStatus();
   const { getSales } = usePOSSales();
   const {
@@ -147,7 +152,7 @@ export default function SellLayoutClient({
     sessionId,
     refresh: refreshCashSession,
     isLoading: cashSessionLoading,
-  } = usePOSCashSession(storeActive?.id, selectedRegister?.id);
+  } = usePOSCashSession(storeActive?.id, selectedRegister?.id, environment);
 
   const { data: registers, isLoading: loadingRegisters } = useCashRegisters(
     storeActive?.id,
@@ -162,20 +167,12 @@ export default function SellLayoutClient({
 
     if (selectedStillExists) return;
 
-    const fallback =
-      registers.find((reg) => reg.is_active) ??
-      registers[0];
+    const fallback = registers.find((reg) => reg.is_active) ?? registers[0];
 
     if (!fallback) return;
 
     setRegister({ id: fallback.id, name: fallback.name });
-  }, [
-    _hasHydrated,
-    registers,
-    selectedRegister,
-    setRegister,
-    storeActive?.id,
-  ]);
+  }, [_hasHydrated, registers, selectedRegister, setRegister, storeActive?.id]);
 
   useEffect(() => {
     if (!storeActive?.id || !registers?.length) return;
@@ -187,6 +184,7 @@ export default function SellLayoutClient({
           const { data, error } = await getPOSContextAction({
             storeId: storeActive.id,
             cashRegisterId: register.id,
+            environment,
           });
 
           if (cancelled || error || !data) return;
@@ -195,6 +193,7 @@ export default function SellLayoutClient({
           setSession(
             storeActive.id,
             register.id,
+            environment,
             isOpen ? "open" : "closed",
             data.sessionId ?? null,
             data.openedAt ?? null,
@@ -207,7 +206,7 @@ export default function SellLayoutClient({
     return () => {
       cancelled = true;
     };
-  }, [storeActive?.id, registers, setSession]);
+  }, [environment, storeActive?.id, registers, setSession]);
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -236,16 +235,18 @@ export default function SellLayoutClient({
   const sessionCache = useCashRegisterStore((state) => {
     if (!storeActive || !selectedRegister) return null;
     return (
-      state.sessionsByKey[`${storeActive.id}:${selectedRegister.id}`] ?? null
+      state.sessionsByKey[
+        `${storeActive.id}:${selectedRegister.id}:${environment}`
+      ] ?? null
     );
   });
-  const cachedOpen =
-    sessionCache?.status === "open" && !!sessionCache.sessionId;
+  const cachedOpen = sessionCache?.status === "open";
   const cachedClosed = sessionCache?.status === "closed";
   const isSessionOpen = cachedOpen || cashSessionStatus === "open";
-  const badgeState = cachedOpen
+  const isSessionClosed = cachedClosed || cashSessionStatus === "closed";
+  const badgeState = isSessionOpen
     ? "open"
-    : cachedClosed
+    : isSessionClosed
       ? "closed"
       : cashSessionLoading || cashSessionStatus === "unknown"
         ? "verifying"
@@ -262,6 +263,7 @@ export default function SellLayoutClient({
   const {
     isSearching,
     searchMode,
+    syncScope: syncSearchScope,
     setSearchQuery,
     setIsSearching,
     setSearchResults,
@@ -305,6 +307,26 @@ export default function SellLayoutClient({
     pendingFocusRef.current = false;
     window.requestAnimationFrame(() => inputRef.current?.focus());
   }, [isSearching, cachedOpen, searchMode]);
+
+  useEffect(() => {
+    if (!storeActive?.id || !_hasHydrated) return;
+    syncProductsScope(storeActive.id);
+    syncSearchScope(storeActive.id);
+    setSearchQuery("");
+    setSearchResults([]);
+    setIsRemotePending(false);
+    void fetchProducts(true);
+  }, [
+    environment,
+    fetchProducts,
+    syncProductsScope,
+    setIsRemotePending,
+    setSearchQuery,
+    setSearchResults,
+    syncSearchScope,
+    storeActive?.id,
+    _hasHydrated,
+  ]);
 
   useKeyboardShortcuts([
     (event) => {
@@ -504,6 +526,7 @@ export default function SellLayoutClient({
     >
       <SidebarInset className="flex flex-col h-dvh overflow-hidden">
         <div className="sticky top-0 z-30 bg-background">
+          <SandboxModeBanner showLink={false} />
           {/* TOP BAR: Stores & Employee */}
           <div className="h-14 gap-1 flex justify-between items-center p-3">
             <div className="flex items-center gap-0.5">

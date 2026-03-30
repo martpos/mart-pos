@@ -53,6 +53,8 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
 import { useTranslation } from "react-i18next";
 import { UserIcon } from "lucide-react";
+import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
 
 export interface Employee {
   id: string;
@@ -73,7 +75,9 @@ export interface Employee {
 
 export default function EmployeesPage() {
   const { t } = useTranslation("app-store-employees");
+  const { t: tAccess } = useTranslation("app-store-access");
   const storeId = useStore((state) => state.activeStore?.id);
+  const storeAccess = useStoreAccess();
   const { data: employees, isLoading } = useEmployees(storeId);
   const {
     toggleStatus,
@@ -148,6 +152,48 @@ export default function EmployeesPage() {
     if (!storeId) return;
     queryClient.invalidateQueries({ queryKey: ["store-employees", storeId] });
   };
+
+  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("teamSetup.title")}
+        description={tAccess("teamSetup.description")}
+        details={[
+          tAccess("teamSetup.steps.product", {
+            status: storeAccess.hasCreatedProduct
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.sale", {
+            status: storeAccess.hasCompletedSale
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.profile", {
+            status: storeAccess.basicProfileCompleted
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+        ]}
+        actions={[
+          {
+            label: tAccess("actions.goProducts"),
+            href: `/${lang}/store/products`,
+          },
+          {
+            label: tAccess("actions.goSell"),
+            href: `/${lang}/sell`,
+            variant: "outline",
+          },
+          {
+            label: tAccess("actions.goSettings"),
+            href: `/${lang}/store/settings`,
+            variant: "outline",
+          },
+        ]}
+      />
+    );
+  }
 
   const handleEditEmployee = async () => {
     if (!editingEmployee) return;

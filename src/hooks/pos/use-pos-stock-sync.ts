@@ -5,6 +5,8 @@ import { persist, StorageValue } from "zustand/middleware";
 import { del, get, set as idbSet } from "idb-keyval";
 import { v4 as uuidv4 } from "uuid";
 import { addStockAction } from "@/actions/product/update-product";
+import { useStoreEnvironment } from "./use-store-environment";
+import { FiscalEnvironment } from "@/lib/fiscal/environment";
 
 export type StockSyncStatus = "pending" | "failed" | "synced";
 
@@ -12,6 +14,7 @@ export interface PendingStockUpdate {
   id: string;
   productId: string;
   storeId: string;
+  environment: FiscalEnvironment;
   employeeId: string;
   qty: number;
   cost: number;
@@ -24,11 +27,14 @@ export interface PendingStockUpdate {
 interface POSStockSyncState {
   pending: PendingStockUpdate[];
   addPending: (
-    input: Omit<PendingStockUpdate, "id" | "status" | "createdAt">,
+    input: Omit<
+      PendingStockUpdate,
+      "id" | "status" | "createdAt" | "environment"
+    >,
   ) => string;
   updatePending: (id: string, patch: Partial<PendingStockUpdate>) => void;
   removePending: (id: string) => void;
-  syncPending: (productId?: string) => Promise<void>;
+  syncPending: (storeId: string, productId?: string) => Promise<void>;
   clearAll: () => Promise<void>;
 }
 
@@ -39,10 +45,14 @@ export const usePOSStockSync = create<POSStockSyncState>()(
 
       addPending: (input) => {
         const id = uuidv4();
+        const environment = useStoreEnvironment
+          .getState()
+          .getEnvironment(input.storeId);
         const next: PendingStockUpdate = {
           id,
           productId: input.productId,
           storeId: input.storeId,
+          environment,
           qty: input.qty,
           cost: input.cost,
           expirationDate: input.expirationDate,
@@ -67,9 +77,14 @@ export const usePOSStockSync = create<POSStockSyncState>()(
           pending: state.pending.filter((p) => p.id !== id),
         })),
 
-      syncPending: async (productId) => {
+      syncPending: async (storeId, productId) => {
+        const environment = useStoreEnvironment
+          .getState()
+          .getEnvironment(storeId);
         const list = get().pending.filter(
           (p) =>
+            p.storeId === storeId &&
+            p.environment === environment &&
             (p.status === "pending" || p.status === "failed") &&
             (!productId || p.productId === productId),
         );
@@ -92,6 +107,7 @@ export const usePOSStockSync = create<POSStockSyncState>()(
             const result = await addStockAction({
               product_id: item.productId,
               store_id: item.storeId,
+              environment: item.environment,
               qty: item.qty,
               cost: item.cost,
               has_expiration: !!item.expirationDate,

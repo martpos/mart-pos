@@ -1,0 +1,27 @@
+{
+  "status": {
+    "done": "Completed",
+    "pending": "Pending"
+  },
+  "actions": {
+    "goProducts": "Create product",
+    "goSell": "Go to sell",
+    "goSettings": "Complete store"
+  },
+  "teamSetup": {
+    "title": "Complete store onboarding",
+    "description": "This screen unlocks after you create a product, register a sale, and complete the store basic profile.",
+    "steps": {
+      "product": "Initial product: {{status}}",
+      "sale": "First sale: {{status}}",
+      "profile": "Basic store profile: {{status}}"
+    }
+  },
+  "salesHistory": {
+    "title": "History is not available yet",
+    "description": "Sales and movement history unlock after the first sale is registered in this environment.",
+    "steps": {
+      "sale": "First sale: {{status}}"
+    }
+  }
+}

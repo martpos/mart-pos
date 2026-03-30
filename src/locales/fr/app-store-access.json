@@ -1,0 +1,27 @@
+{
+  "status": {
+    "done": "Termine",
+    "pending": "En attente"
+  },
+  "actions": {
+    "goProducts": "Creer un produit",
+    "goSell": "Aller vendre",
+    "goSettings": "Completer la boutique"
+  },
+  "teamSetup": {
+    "title": "Completez l'onboarding de la boutique",
+    "description": "Cet ecran se debloque apres la creation d'un produit, l'enregistrement d'une vente et la completion du profil de base de la boutique.",
+    "steps": {
+      "product": "Produit initial : {{status}}",
+      "sale": "Premiere vente : {{status}}",
+      "profile": "Profil de base de la boutique : {{status}}"
+    }
+  },
+  "salesHistory": {
+    "title": "L'historique n'est pas encore disponible",
+    "description": "L'historique des ventes et des mouvements se debloque apres la premiere vente enregistree dans cet environnement.",
+    "steps": {
+      "sale": "Premiere vente : {{status}}"
+    }
+  }
+}

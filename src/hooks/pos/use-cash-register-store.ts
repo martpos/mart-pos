@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
+import type { FiscalEnvironment } from "@/lib/fiscal/environment";
 
 interface SelectedCashRegister {
   id: string;
@@ -16,6 +17,14 @@ type CashSessionEntry = {
   openedAt: string | null;
 };
 
+export function getCashSessionKey(
+  storeId: string,
+  cashRegisterId: string,
+  environment: FiscalEnvironment = "sandbox",
+) {
+  return `${storeId}:${cashRegisterId}:${environment}`;
+}
+
 interface CashRegisterSessionState {
   selectedRegister: SelectedCashRegister | null;
   sessionsByKey: Record<string, CashSessionEntry>;
@@ -26,6 +35,7 @@ interface CashRegisterSessionState {
   setSession: (
     storeId: string,
     cashRegisterId: string,
+    environment: FiscalEnvironment,
     status: CashSessionStatus,
     sessionId: string | null,
     openedAt?: string | null,
@@ -33,6 +43,7 @@ interface CashRegisterSessionState {
   getSession: (
     storeId: string,
     cashRegisterId: string,
+    environment: FiscalEnvironment,
   ) => CashSessionEntry | null;
 }
 
@@ -55,9 +66,16 @@ export const useCashRegisterStore = create<CashRegisterSessionState>()(
 
       clearRegister: () => set({ selectedRegister: null }),
 
-      setSession: (storeId, cashRegisterId, status, sessionId, openedAt) =>
+      setSession: (
+        storeId,
+        cashRegisterId,
+        environment,
+        status,
+        sessionId,
+        openedAt,
+      ) =>
         set((state) => {
-          const key = `${storeId}:${cashRegisterId}`;
+          const key = getCashSessionKey(storeId, cashRegisterId, environment);
           const previous = state.sessionsByKey[key];
           const nextOpenedAt =
             status === "open"
@@ -72,8 +90,10 @@ export const useCashRegisterStore = create<CashRegisterSessionState>()(
           };
         }),
 
-      getSession: (storeId, cashRegisterId) =>
-        get().sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null,
+      getSession: (storeId, cashRegisterId, environment) =>
+        get().sessionsByKey[
+          getCashSessionKey(storeId, cashRegisterId, environment)
+        ] ?? null,
     }),
     {
       name: "cash-register-session",

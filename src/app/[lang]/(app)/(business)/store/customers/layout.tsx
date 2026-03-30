@@ -9,7 +9,13 @@ export default async function Layout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const namespaces = ["app-common", "app-business-nav", "app-store-customers"];
+  const namespaces = [
+    "app-common",
+    "app-business-nav",
+    "app-store-customers",
+    "app-store-access",
+    "app-sandbox-banner",
+  ];
 
   return (
     <RouteTranslationsProvider lang={lang} namespaces={namespaces}>

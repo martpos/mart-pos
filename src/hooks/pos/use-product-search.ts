@@ -4,10 +4,12 @@ import { useProductsStore, Product } from "@/hooks/pos/use-products";
 import { useStore } from "@/hooks/pos/use-stores";
 import { searchProductsPOSAction } from "@/actions/product/search-products-pos";
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 
 export function useProductSearch() {
   const { allProducts, upsertProduct } = useProductsStore();
   const { activeStore } = useStore();
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
 
   const toProduct = (remote: any): Product => ({
     id: remote.id,
@@ -52,6 +54,7 @@ export function useProductSearch() {
       try {
         const { data, error } = await searchProductsPOSAction(
           activeStore.id,
+          environment,
           "scan",
           value,
         );
@@ -95,6 +98,7 @@ export function useProductSearch() {
       try {
         const { data, error } = await searchProductsPOSAction(
           activeStore.id,
+          environment,
           "search",
           value,
         );
@@ -138,6 +142,7 @@ export function useProductSearch() {
       try {
         const { data, error } = await searchProductsPOSAction(
           activeStore.id,
+          environment,
           "search",
           value,
         );

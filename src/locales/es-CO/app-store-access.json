@@ -1,0 +1,27 @@
+{
+  "status": {
+    "done": "Completado",
+    "pending": "Pendiente"
+  },
+  "actions": {
+    "goProducts": "Crear producto",
+    "goSell": "Ir a vender",
+    "goSettings": "Completar tienda"
+  },
+  "teamSetup": {
+    "title": "Completa el onboarding de la tienda",
+    "description": "Esta pantalla se desbloquea cuando creas un producto, registras una venta y completas los datos basicos de la tienda.",
+    "steps": {
+      "product": "Producto inicial: {{status}}",
+      "sale": "Primera venta: {{status}}",
+      "profile": "Perfil basico de tienda: {{status}}"
+    }
+  },
+  "salesHistory": {
+    "title": "Aun no hay historial disponible",
+    "description": "El historial de ventas y movimientos se activa despues de registrar la primera venta en este entorno.",
+    "steps": {
+      "sale": "Primera venta: {{status}}"
+    }
+  }
+}

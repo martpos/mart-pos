@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useStoreEnvironment } from "./use-store-environment";
 
 export function useRemoveStock() {
   const [isPending, setIsPending] = useState(false);
@@ -66,6 +67,7 @@ export function useRemoveStock() {
       const result = await removeStockProductAction({
         product_id: productId,
         store_id: storeId,
+        environment: useStoreEnvironment.getState().getEnvironment(storeId),
         qty,
         reason,
         batch_id: batchId,
@@ -101,6 +103,7 @@ export function useRemoveStock() {
   const fetchBatches = async (storeId: string, productId: string) => {
     const { data, error } = await getBatchesWithStockProduct({
       store_id: storeId,
+      environment: useStoreEnvironment.getState().getEnvironment(storeId),
       product_id: productId,
     });
     if (error) {

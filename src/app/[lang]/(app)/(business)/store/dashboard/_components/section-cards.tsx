@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { getDashboardSummary } from "@/actions/dashboard";
 import { useDashboard } from "@/hooks/pos/use-dashboard";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
 import {
   IconAlertCircle,
@@ -35,10 +36,13 @@ function mapDashboardText(
 export function SectionCards() {
   const { t } = useTranslation("app-store-dashboard");
   const { activeStore, _hasHydrated, isLoaded, fetchStores } = useStore();
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const { currentEmployee } = usePOSSession();
   const { summaries, setSummary } = useDashboard();
 
-  const cachedData = activeStore?.id ? summaries[activeStore.id] : null;
+  const cachedData = activeStore?.id
+    ? summaries[`${activeStore.id}:${environment}`]
+    : null;
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -52,6 +56,7 @@ export function SectionCards() {
       try {
         const summary = await getDashboardSummary(
           activeStore.id,
+          environment,
           currentEmployee?.id ?? null,
         );
         if (!active) return;
@@ -65,7 +70,7 @@ export function SectionCards() {
         }
 
         if (active) {
-          setSummary(activeStore.id, summary.data);
+          setSummary(activeStore.id, environment, summary.data);
         }
       } catch (err: any) {
         if (!isIgnorableNavigationError(err) && err) {
@@ -83,7 +88,7 @@ export function SectionCards() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStore?.id, currentEmployee?.id, _hasHydrated, isLoaded]);
+  }, [activeStore?.id, environment, currentEmployee?.id, _hasHydrated, isLoaded]);
 
   if (!isLoaded || (isLoading && !cachedData) || !_hasHydrated) {
     return <SectionCardsSkeleton />;

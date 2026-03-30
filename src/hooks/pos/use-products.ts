@@ -7,6 +7,7 @@ import { getProductsAction } from "@/actions/product/get-products";
 import { useStore } from "./use-stores";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
+import { useStoreEnvironment } from "./use-store-environment";
 
 export interface Product {
   id: string;
@@ -31,6 +32,17 @@ export interface Product {
   pendingPayload?: any;
 }
 
+type ProductsScopeState = {
+  paginatedProducts: Product[];
+  allProducts: Product[];
+  paginationCache: Record<string, { data: Product[]; total: number }>;
+  totalCount: number;
+  lastFetched: number | null;
+  syncErrors: Record<string, string | null>;
+};
+
+const DEFAULT_LIMIT = 20;
+
 const normalizeProduct = (product: any): Product => ({
   ...product,
   image_url: normalizePublicStorageUrl(product?.image_url ?? ""),
@@ -45,6 +57,33 @@ const normalizeProduct = (product: any): Product => ({
   on_hand: typeof product?.on_hand === "number" ? product.on_hand : 0,
 });
 
+function createEmptyScope(): ProductsScopeState {
+  return {
+    paginatedProducts: [],
+    allProducts: [],
+    paginationCache: {},
+    totalCount: 0,
+    lastFetched: null,
+    syncErrors: {},
+  };
+}
+
+function getProductsScopeKey(storeId?: string | null) {
+  const normalizedStoreId = storeId ?? "global";
+  const environment = useStoreEnvironment.getState().getEnvironment(storeId);
+  return `${normalizedStoreId}:${environment}`;
+}
+
+function getPaginationKey(
+  storeId: string,
+  environment: "sandbox" | "production",
+  status: string,
+  search: string,
+  page: number,
+) {
+  return `${storeId}-${environment}-${status}-${search}-${page}`;
+}
+
 interface ProductsState {
   paginatedProducts: Product[];
   allProducts: Product[];
@@ -58,9 +97,11 @@ interface ProductsState {
   status: string;
   limit: number;
   offset: number;
-  lastStoreId: string | null;
+  activeScopeKey: string | null;
+  scopes: Record<string, ProductsScopeState>;
 
   setHasHydrated: (state: boolean) => void;
+  syncScope: (storeId?: string | null) => void;
   setSearch: (search: string) => void;
   setStatus: (status: string) => void;
   setPage: (page: number) => void;
@@ -72,6 +113,33 @@ interface ProductsState {
   removeProduct: (id: string) => void;
   setSyncError: (tempId: string, error: string | null) => void;
   updateProductAfterSync: (tempId: string, realProduct: Product) => void;
+}
+
+function readScopeState(
+  state: ProductsState,
+  scopeKey: string,
+): ProductsScopeState {
+  return state.scopes[scopeKey] ?? createEmptyScope();
+}
+
+function applyScopeState(
+  state: ProductsState,
+  scopeKey: string,
+  scopeState: ProductsScopeState,
+) {
+  return {
+    activeScopeKey: scopeKey,
+    scopes: {
+      ...state.scopes,
+      [scopeKey]: scopeState,
+    },
+    paginatedProducts: scopeState.paginatedProducts,
+    allProducts: scopeState.allProducts,
+    paginationCache: scopeState.paginationCache,
+    syncErrors: scopeState.syncErrors,
+    lastFetched: scopeState.lastFetched,
+    totalCount: scopeState.totalCount,
+  };
 }
 
 export const useProductsStore = create<ProductsState>()(
@@ -87,11 +155,20 @@ export const useProductsStore = create<ProductsState>()(
       totalCount: 0,
       search: "",
       status: "all",
-      limit: 20,
+      limit: DEFAULT_LIMIT,
       offset: 0,
-      lastStoreId: null,
+      activeScopeKey: null,
+      scopes: {},
 
       setHasHydrated: (state) => set({ _hasHydrated: state }),
+      syncScope: (storeId) =>
+        set((state) => {
+          const scopeKey = getProductsScopeKey(
+            storeId ?? useStore.getState().activeStore?.id ?? null,
+          );
+
+          return applyScopeState(state, scopeKey, readScopeState(state, scopeKey));
+        }),
 
       setSearch: (search) => {
         set({ search, offset: 0 });
@@ -108,76 +185,105 @@ export const useProductsStore = create<ProductsState>()(
         get().searchProducts();
       },
 
-      // Lógica de Sincronización
       setSyncError: (tempId, error) =>
-        set((state) => ({
-          syncErrors: { ...state.syncErrors, [tempId]: error },
-        })),
+        set((state) => {
+          const scopeKey = getProductsScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+          const nextScopeState = {
+            ...scopeState,
+            syncErrors: { ...scopeState.syncErrors, [tempId]: error },
+          };
+
+          return applyScopeState(state, scopeKey, nextScopeState);
+        }),
 
       addProduct: (product) => {
         const normalized = normalizeProduct(product);
-        set((state) => ({
-          allProducts: [normalized, ...state.allProducts].slice(0, 2000),
-          // Forzamos actualización visual inmediata
-          paginatedProducts: [normalized, ...state.paginatedProducts],
-        }));
+        set((state) => {
+          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeState = readScopeState(state, scopeKey);
+          const nextScopeState = {
+            ...scopeState,
+            allProducts: [normalized, ...scopeState.allProducts].slice(0, 2000),
+            paginatedProducts: [normalized, ...scopeState.paginatedProducts],
+          };
+
+          return applyScopeState(state, scopeKey, nextScopeState);
+        });
       },
 
       upsertProduct: (product) => {
         const normalized = normalizeProduct(product);
         set((state) => {
-          const existsInAll = state.allProducts.some(
+          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeState = readScopeState(state, scopeKey);
+          const existsInAll = scopeState.allProducts.some(
             (p) => p.id === normalized.id,
           );
-          const existsInPage = state.paginatedProducts.some(
+          const existsInPage = scopeState.paginatedProducts.some(
             (p) => p.id === normalized.id,
           );
 
-          return {
+          const nextScopeState = {
+            ...scopeState,
             allProducts: existsInAll
-              ? state.allProducts.map((p) =>
+              ? scopeState.allProducts.map((p) =>
                   p.id === normalized.id ? { ...p, ...normalized } : p,
                 )
-              : [normalized, ...state.allProducts].slice(0, 2000),
+              : [normalized, ...scopeState.allProducts].slice(0, 2000),
             paginatedProducts: existsInPage
-              ? state.paginatedProducts.map((p) =>
+              ? scopeState.paginatedProducts.map((p) =>
                   p.id === normalized.id ? { ...p, ...normalized } : p,
                 )
-              : state.paginatedProducts,
+              : scopeState.paginatedProducts,
           };
+
+          return applyScopeState(state, scopeKey, nextScopeState);
         });
       },
 
       removeProduct: (id) => {
         set((state) => {
-          const { [id]: _, ...remainingErrors } = state.syncErrors;
-          return {
-            allProducts: state.allProducts.filter((p) => p.id !== id),
-            paginatedProducts: state.paginatedProducts.filter(
+          const scopeKey = getProductsScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+          const { [id]: _removed, ...remainingErrors } = scopeState.syncErrors;
+          const nextScopeState = {
+            ...scopeState,
+            allProducts: scopeState.allProducts.filter((p) => p.id !== id),
+            paginatedProducts: scopeState.paginatedProducts.filter(
               (p) => p.id !== id,
             ),
             syncErrors: remainingErrors,
           };
+
+          return applyScopeState(state, scopeKey, nextScopeState);
         });
       },
 
       updateProductAfterSync: (tempId, realProduct) => {
         const normalized = normalizeProduct(realProduct);
         set((state) => {
-          const { [tempId]: _, ...remainingErrors } = state.syncErrors;
+          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeState = readScopeState(state, scopeKey);
+          const { [tempId]: _removed, ...remainingErrors } =
+            scopeState.syncErrors;
           const updateFn = (p: Product) => (p.id === tempId ? normalized : p);
-
-          return {
-            allProducts: state.allProducts.map(updateFn),
-            paginatedProducts: state.paginatedProducts.map(updateFn),
+          const nextScopeState = {
+            ...scopeState,
+            allProducts: scopeState.allProducts.map(updateFn),
+            paginatedProducts: scopeState.paginatedProducts.map(updateFn),
             syncErrors: remainingErrors,
-            // Limpiamos caché de paginación para forzar refresco del servidor
             paginationCache: {},
           };
+
+          return applyScopeState(state, scopeKey, nextScopeState);
         });
       },
 
-      // Lógica Principal de Carga (Stale-While-Revalidate)
       searchProducts: async () => {
         await get().fetchProducts();
       },
@@ -186,28 +292,37 @@ export const useProductsStore = create<ProductsState>()(
         const activeStoreId = useStore.getState().activeStore?.id;
         if (!activeStoreId) return;
 
-        const { search, status, limit, offset, paginationCache, lastStoreId } =
-          get();
+        const { search, status, limit, offset } = get();
+        const environment = useStoreEnvironment.getState().getEnvironment(
+          activeStoreId,
+        );
+        const scopeKey = `${activeStoreId}:${environment}`;
         const page = Math.floor(offset / limit) + 1;
-        const queryKey = `${activeStoreId}-${status}-${search}-${page}`;
+        const paginationKey = getPaginationKey(
+          activeStoreId,
+          environment,
+          status,
+          search,
+          page,
+        );
 
-        if (lastStoreId !== activeStoreId) {
-          set({
-            allProducts: [],
-            paginatedProducts: [],
-            paginationCache: {},
-            lastStoreId: activeStoreId,
-            offset: 0,
-          });
+        const currentState = get();
+        const currentScopeState = readScopeState(currentState, scopeKey);
+
+        if (currentState.activeScopeKey !== scopeKey) {
+          set((state) => applyScopeState(state, scopeKey, currentScopeState));
         }
 
-        const cached = paginationCache[queryKey];
+        const cached = currentScopeState.paginationCache[paginationKey];
         if (cached && !forceRefresh) {
-          set({
-            paginatedProducts: cached.data,
-            totalCount: cached.total,
-            isLoading: false,
-          });
+          set((state) =>
+            applyScopeState(state, scopeKey, {
+              ...readScopeState(state, scopeKey),
+              paginatedProducts: cached.data,
+              totalCount: cached.total,
+            }),
+          );
+          set({ isLoading: false });
           return;
         }
 
@@ -216,6 +331,7 @@ export const useProductsStore = create<ProductsState>()(
         try {
           const response = await getProductsAction(
             activeStoreId,
+            environment,
             search,
             status === "all" ? null : status,
             limit,
@@ -229,19 +345,15 @@ export const useProductsStore = create<ProductsState>()(
           );
           const total = fetchedProducts[0]?.total_count || 0;
 
-          // ... dentro de fetchProducts, después del getProductsAction
-
           set((state) => {
-            // 1. Mantener productos temporales
-            const tempProducts = state.allProducts.filter((p) =>
+            const scopeState = readScopeState(state, scopeKey);
+            const tempProducts = scopeState.allProducts.filter((p) =>
               p.id.startsWith("temp-"),
             );
-
             const fetchedIds = new Set(fetchedProducts.map((p) => p.id));
-            const otherProducts = state.allProducts.filter(
+            const otherProducts = scopeState.allProducts.filter(
               (p) => !fetchedIds.has(p.id) && !p.id.startsWith("temp-"),
             );
-
             const updatedAllProducts = [
               ...tempProducts,
               ...otherProducts,
@@ -254,16 +366,21 @@ export const useProductsStore = create<ProductsState>()(
               )
               .slice(0, 2000);
 
-            return {
-              isLoading: false,
+            const nextScopeState = {
+              ...scopeState,
               paginatedProducts: fetchedProducts,
               totalCount: total,
               lastFetched: Date.now(),
               paginationCache: {
-                ...state.paginationCache,
-                [queryKey]: { data: fetchedProducts, total },
+                ...scopeState.paginationCache,
+                [paginationKey]: { data: fetchedProducts, total },
               },
               allProducts: updatedAllProducts,
+            };
+
+            return {
+              ...applyScopeState(state, scopeKey, nextScopeState),
+              isLoading: false,
             };
           });
         } catch (error) {
@@ -281,6 +398,9 @@ export const useProductsStore = create<ProductsState>()(
           totalCount: 0,
           paginationCache: {},
           syncErrors: {},
+          lastFetched: null,
+          activeScopeKey: null,
+          scopes: {},
         });
         await del("products-database");
       },
@@ -294,12 +414,16 @@ export const useProductsStore = create<ProductsState>()(
         removeItem: async (name) => await del(name),
       },
       partialize: (state: ProductsState) => ({
-        allProducts: state.allProducts,
-        syncErrors: state.syncErrors,
-        totalCount: state.totalCount,
-        lastStoreId: state.lastStoreId,
+        scopes: state.scopes,
+        activeScopeKey: state.activeScopeKey,
+        search: state.search,
+        status: state.status,
+        limit: state.limit,
+        offset: state.offset,
       }),
-      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     },
   ),
 );

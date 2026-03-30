@@ -15,11 +15,13 @@ import {
 import GenericExpandableList from "@/components/pos/expandable-list";
 import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
 import PaginationTable from "@/components/pos/pagination-table";
+import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
 import { useStore } from "@/hooks/pos/use-stores";
 import {
   useStockFilters,
   useStockMovements,
 } from "@/hooks/pos/use-stock-movements";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
 import {
   IconPackage,
   IconTrendingUp,
@@ -31,22 +33,33 @@ import {
   IconPlus,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { useParams } from "next/navigation";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 
 export default function InventoryAdjustmentsPage() {
   const { t } = useTranslation("app-store-stock-movements");
+  const { t: tAccess } = useTranslation("app-store-access");
+  const params = useParams<{ lang: string }>();
+  const lang = typeof params?.lang === "string" ? params.lang : "es";
   const [page, setPage] = useState(1);
   const [mounted, setMounted] = useState(false);
 
   const activeStoreId = useStore((state) => state.activeStore?.id);
-  const { type, search, setFilter } = useStockFilters();
+  const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const storeAccess = useStoreAccess();
+  const { type, search, setFilter, syncScope } = useStockFilters();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
+    syncScope(activeStoreId);
+  }, [activeStoreId, environment, syncScope]);
+
+  useEffect(() => {
     setPage(1);
-  }, [type, search]);
+  }, [type, search, environment]);
 
   const { data, isLoading, isError, isFetching, isPlaceholderData } =
     useStockMovements({
@@ -61,6 +74,28 @@ export default function InventoryAdjustmentsPage() {
       <div className="p-4 flex h-full flex-col w-full gap-4">
         <GenericListSkeleton rows={10} />
       </div>
+    );
+  }
+
+  if (!storeAccess.loading && !storeAccess.stockHistoryUnlocked) {
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("salesHistory.title")}
+        description={tAccess("salesHistory.description")}
+        details={[
+          tAccess("salesHistory.steps.sale", {
+            status: storeAccess.hasCompletedSale
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+        ]}
+        actions={[
+          {
+            label: tAccess("actions.goSell"),
+            href: `/${lang}/sell`,
+          },
+        ]}
+      />
     );
   }
 

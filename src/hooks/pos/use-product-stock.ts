@@ -71,7 +71,7 @@ export function useProductStock() {
 
       // Intenta sincronizar inmediatamente para capturar errores de permisos
       // y revertir el optimista en este flujo.
-      await syncPending(productId);
+      await syncPending(originalProduct.store_id, productId);
 
       const pendingItem = usePOSStockSync
         .getState()

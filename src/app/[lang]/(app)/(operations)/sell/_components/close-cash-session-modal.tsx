@@ -19,6 +19,7 @@ import {
 import { closeCashSessionPOSAction } from "@/actions/cash-registers";
 import { toast } from "sonner";
 import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { useTranslation } from "react-i18next";
@@ -46,6 +47,7 @@ export function CloseCashSessionModal({
   const [loading, setLoading] = useState(false);
   const { setSession } = useCashRegisterStore();
   const { currentEmployee } = usePOSSession();
+  const { environment } = useActiveStoreEnvironment(storeId);
   const currencyConfig = POS_COUNTRY_CONFIG.CO;
 
   const handleSubmit = async () => {
@@ -74,6 +76,7 @@ export function CloseCashSessionModal({
       closingCash: value,
       pin: requirePin ? pin : null,
       actorEmployeeId: currentEmployee.id,
+      environment,
     });
     setLoading(false);
 
@@ -83,7 +86,7 @@ export function CloseCashSessionModal({
     }
 
     // Optimistic: marcar caja cerrada
-    setSession(storeId, cashRegisterId, "closed", null);
+    setSession(storeId, cashRegisterId, environment, "closed", null);
 
     setClosingCash(null);
     setPin("");

@@ -16,7 +16,12 @@ export default async function Layout({
 }) {
   const { lang } = await params;
   const { data: activeStore } = await getActiveStoreSessionAction();
-  const namespaces = ["app-common", "app-sidebar", "settings"];
+  const namespaces = [
+    "app-common",
+    "app-sidebar",
+    "settings",
+    "app-sandbox-banner",
+  ];
   await initTranslations(lang, namespaces);
 
   return (

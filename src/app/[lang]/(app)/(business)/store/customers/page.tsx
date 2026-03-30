@@ -26,6 +26,9 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { Customer } from "@/types/customer";
 import { useStore } from "@/hooks/pos/use-stores";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import {
   IconEdit,
   IconPower,
@@ -44,15 +47,21 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { useTranslation } from "react-i18next";
+import { useParams } from "next/navigation";
 
 export default function CustomersPage() {
   const { t } = useTranslation("app-store-customers");
+  const { t: tAccess } = useTranslation("app-store-access");
+  const params = useParams<{ lang: string }>();
+  const lang = typeof params?.lang === "string" ? params.lang : "es";
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(storeId);
   const storeCountry = useStore((state) => state.activeStore?.country);
   const { currentEmployee } = usePOSSession();
   const actorEmployeeId = currentEmployee?.id;
   const search = useCustomerSearchStore((state) => state.search);
+  const storeAccess = useStoreAccess();
 
   const { data: customers, isLoading } = useCustomers({
     storeId,
@@ -80,7 +89,9 @@ export default function CustomersPage() {
 
   const refreshCustomers = () => {
     if (!storeId) return;
-    queryClient.invalidateQueries({ queryKey: ["store-customers", storeId] });
+    queryClient.invalidateQueries({
+      queryKey: ["store-customers", storeId, environment],
+    });
   };
 
   const handleToggleStatus = async (customer: Customer) => {
@@ -156,6 +167,48 @@ export default function CustomersPage() {
           {t("permissions.viewDenied")}
         </div>
       </div>
+    );
+  }
+
+  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("teamSetup.title")}
+        description={tAccess("teamSetup.description")}
+        details={[
+          tAccess("teamSetup.steps.product", {
+            status: storeAccess.hasCreatedProduct
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.sale", {
+            status: storeAccess.hasCompletedSale
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.profile", {
+            status: storeAccess.basicProfileCompleted
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+        ]}
+        actions={[
+          {
+            label: tAccess("actions.goProducts"),
+            href: `/${lang}/store/products`,
+          },
+          {
+            label: tAccess("actions.goSell"),
+            href: `/${lang}/sell`,
+            variant: "outline",
+          },
+          {
+            label: tAccess("actions.goSettings"),
+            href: `/${lang}/store/settings`,
+            variant: "outline",
+          },
+        ]}
+      />
     );
   }
 

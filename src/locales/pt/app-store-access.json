@@ -1,0 +1,27 @@
+{
+  "status": {
+    "done": "Concluido",
+    "pending": "Pendente"
+  },
+  "actions": {
+    "goProducts": "Criar produto",
+    "goSell": "Ir vender",
+    "goSettings": "Completar loja"
+  },
+  "teamSetup": {
+    "title": "Conclua o onboarding da loja",
+    "description": "Esta tela e liberada depois de criar um produto, registrar uma venda e completar o perfil basico da loja.",
+    "steps": {
+      "product": "Produto inicial: {{status}}",
+      "sale": "Primeira venda: {{status}}",
+      "profile": "Perfil basico da loja: {{status}}"
+    }
+  },
+  "salesHistory": {
+    "title": "O historico ainda nao esta disponivel",
+    "description": "O historico de vendas e movimentos e liberado depois da primeira venda registrada neste ambiente.",
+    "steps": {
+      "sale": "Primeira venda: {{status}}"
+    }
+  }
+}

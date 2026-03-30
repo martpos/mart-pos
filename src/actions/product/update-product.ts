@@ -187,6 +187,7 @@ export const toggleProductStatus = async ({
 interface AddStockProps {
   product_id: string;
   store_id: string;
+  environment: "sandbox" | "production";
   qty: number;
   cost: number | null;
   has_expiration: boolean;
@@ -197,6 +198,7 @@ interface AddStockProps {
 export const addStockAction = async ({
   product_id,
   store_id,
+  environment,
   qty,
   cost,
   has_expiration,
@@ -222,6 +224,7 @@ export const addStockAction = async ({
       ? await supabase.rpc("create_product_stock_in_with_expiration", {
           p_store_id: store_id,
           p_product_id: product_id,
+          p_environment: environment,
           p_qty: qty,
           p_expiration_date: expiration_date,
           p_cost: cost,
@@ -230,6 +233,7 @@ export const addStockAction = async ({
       : await supabase.rpc("create_product_stock_in", {
           p_store_id: store_id,
           p_product_id: product_id,
+          p_environment: environment,
           p_qty: qty,
           p_cost: cost,
           p_employee_id: employee_id,
@@ -253,6 +257,7 @@ export const addStockAction = async ({
 interface RemoveStockProductProps {
   store_id: string;
   product_id: string;
+  environment: "sandbox" | "production";
   qty: number;
   reason: string;
   batch_id?: string;
@@ -263,6 +268,7 @@ export const removeStockProductAction = async ({
   batch_id,
   product_id,
   store_id,
+  environment,
   qty,
   reason,
   employee_id,
@@ -273,6 +279,7 @@ export const removeStockProductAction = async ({
       ? await supabase.rpc("create_product_stock_out_from_batch", {
           p_store_id: store_id,
           p_batch_id: batch_id,
+          p_environment: environment,
           p_qty: Number(qty),
           p_reason: reason,
           p_employee_id: employee_id,
@@ -280,6 +287,7 @@ export const removeStockProductAction = async ({
       : await supabase.rpc("create_product_stock_out", {
           p_store_id: store_id,
           p_product_id: product_id,
+          p_environment: environment,
           p_qty: qty,
           p_reason: reason,
           p_employee_id: employee_id,
@@ -300,9 +308,11 @@ export const removeStockProductAction = async ({
 
 export const getBatchesWithStockProduct = async ({
   store_id,
+  environment,
   product_id,
 }: {
   store_id: string;
+  environment: "sandbox" | "production";
   product_id?: string;
 }) => {
   const supabase = await createServer();
@@ -310,6 +320,7 @@ export const getBatchesWithStockProduct = async ({
   try {
     const { data, error } = await supabase.rpc("get_batches_with_stock", {
       p_store_id: store_id,
+      p_environment: environment,
       p_product_id: product_id || null,
     });
 

@@ -64,6 +64,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { useSalesHistory } from "@/hooks/pos/use-sales-history";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import {
   Sheet,
   SheetContent,
@@ -533,6 +534,7 @@ export function SidebarRight({
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const storeCountry = (activeStore as any)?.country ?? "US";
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const canUseElectronicInvoicing =
     supportsElectronicInvoicingByCountry(storeCountry);
   const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
@@ -541,7 +543,7 @@ export function SidebarRight({
   const isBridgeConnected = hasBridgeCredentials;
   const resolvedSessionId =
     activeStore && selectedRegister
-      ? (getSession(activeStore.id, selectedRegister.id)?.sessionId ??
+      ? (getSession(activeStore.id, selectedRegister.id, environment)?.sessionId ??
         sessionId)
       : (sessionId ?? null);
   const historyQuery = useSalesHistory({
@@ -555,6 +557,7 @@ export function SidebarRight({
   const { status: cashStatus, refresh: refreshCashSession } = usePOSCashSession(
     activeStore?.id,
     selectedRegister?.id,
+    environment,
   );
   const mergedSales = useMemo<HistorySaleListItem[]>(() => {
     const remoteSales = (historyQuery.data ?? [])
@@ -1133,6 +1136,7 @@ export function SidebarRight({
     try {
       const result = await getSaleByIdOrNumberAction({
         store_id: activeStore.id,
+        environment,
         actor_employee_id: currentEmployee.id,
         sale_id: sale.source === "remote" ? sale.saleId : null,
         sale_number: sale.saleNumber ?? sale.invoiceId ?? null,
@@ -1205,7 +1209,7 @@ export function SidebarRight({
       saleId,
       limit: 1,
       offset: 0,
-      environment: "sandbox",
+      environment,
       provider: "factus",
       status: null,
       search: null,
@@ -2283,7 +2287,7 @@ export function SidebarRight({
           defaultCountryCode={activeStore.country ?? "CO"}
           onCompleted={() => {
             queryClient.invalidateQueries({
-              queryKey: ["store-customers", activeStore.id],
+              queryKey: ["store-customers", activeStore.id, environment],
             });
           }}
         />

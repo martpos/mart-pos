@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPOSContextAction } from "@/actions/sales";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import {
+  getCashSessionKey,
+  useCashRegisterStore,
+} from "@/hooks/pos/use-cash-register-store";
+import type { FiscalEnvironment } from "@/lib/fiscal/environment";
 import { useShallow } from "zustand/shallow";
 
 type SessionState = "unknown" | "open" | "closed" | "error";
@@ -10,12 +14,15 @@ type SessionState = "unknown" | "open" | "closed" | "error";
 export function usePOSCashSession(
   storeId: string | undefined,
   cashRegisterId: string | undefined,
+  environment: FiscalEnvironment,
 ) {
   const { getSession } = useCashRegisterStore();
   const sessionEntry = useCashRegisterStore(
     useShallow((state) =>
       storeId && cashRegisterId
-        ? (state.sessionsByKey[`${storeId}:${cashRegisterId}`] ?? null)
+        ? (state.sessionsByKey[
+            getCashSessionKey(storeId, cashRegisterId, environment)
+          ] ?? null)
         : null,
     ),
   );
@@ -23,7 +30,7 @@ export function usePOSCashSession(
     if (!storeId || !cashRegisterId) {
       return { status: "unknown" as SessionState, sessionId: null };
     }
-    const cached = getSession(storeId, cashRegisterId);
+    const cached = getSession(storeId, cashRegisterId, environment);
     if (cached?.status === "open" || cached?.sessionId) {
       return {
         status: "open" as SessionState,
@@ -54,6 +61,7 @@ export function usePOSCashSession(
     const { data, error } = await getPOSContextAction({
       storeId,
       cashRegisterId,
+      environment,
     });
 
     if (requestId !== requestIdRef.current) return;
@@ -72,16 +80,18 @@ export function usePOSCashSession(
     sessionStore.setSession(
       storeId,
       cashRegisterId,
+      environment,
       isOpen ? "open" : "closed",
       data.sessionId ?? null,
       data.openedAt ?? null,
     );
     setIsLoading(false);
-  }, [storeId, cashRegisterId]);
+  }, [storeId, cashRegisterId, environment]);
 
   useEffect(() => {
     if (!storeId || !cashRegisterId) return;
-    const cached = sessionEntry ?? getSession(storeId, cashRegisterId);
+    const cached =
+      sessionEntry ?? getSession(storeId, cashRegisterId, environment);
     if (cached?.status === "open" || cached?.sessionId) {
       setStatus("open");
       setSessionId(cached?.sessionId ?? null);
@@ -92,12 +102,12 @@ export function usePOSCashSession(
       setStatus("unknown");
       setSessionId(null);
     }
-  }, [storeId, cashRegisterId, getSession, sessionEntry]);
+  }, [storeId, cashRegisterId, environment, getSession, sessionEntry]);
 
   useEffect(() => {
     if (!storeId || !cashRegisterId) return;
     refresh();
-  }, [refresh, storeId, cashRegisterId]);
+  }, [refresh, storeId, cashRegisterId, environment]);
 
   return { status, sessionId, refresh, isLoading };
 }

@@ -17,6 +17,7 @@ import PaginationTable from "@/components/pos/pagination-table";
 import { useCreateProduct } from "@/hooks/pos/use-create-product";
 import { Product, useProductsStore } from "@/hooks/pos/use-products";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useToggleProductStatus } from "@/hooks/pos/use-toggle-product-status";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
@@ -56,7 +57,7 @@ export default function ProductsList() {
     allProducts,
     paginatedProducts,
     fetchProducts,
-    lastStoreId,
+    syncScope,
     setSearch,
   } = useProductsStore();
 
@@ -75,6 +76,7 @@ export default function ProductsList() {
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const { performSync } = useCreateProduct();
   const activeStoreId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(activeStoreId);
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
 
@@ -94,18 +96,19 @@ export default function ProductsList() {
   const totalPages = Math.ceil(totalCount / limit) || 1;
 
   useEffect(() => {
-    if (_hasHydrated && activeStoreId !== lastStoreId) {
+    if (_hasHydrated) {
+      syncScope(activeStoreId);
       setPage(1);
       setSearch("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStoreId, _hasHydrated]);
+  }, [activeStoreId, environment, _hasHydrated]);
 
   useEffect(() => {
     if (activeStoreId && _hasHydrated) {
-      searchProducts();
+      fetchProducts(true);
     }
-  }, [activeStoreId, _hasHydrated, offset, search, status, searchProducts]);
+  }, [activeStoreId, environment, _hasHydrated, offset, search, status, fetchProducts]);
 
   useEffect(() => {
     fetchProducts(true);

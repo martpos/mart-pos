@@ -20,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { useProductStock } from "@/hooks/pos/use-product-stock";
 import { toast } from "sonner";
 import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
+import { useStore } from "@/hooks/pos/use-stores";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import {
   usePOSStockSync,
   type PendingStockUpdate,
@@ -49,14 +51,19 @@ export function ProductCardSearch({
   storeCountry,
 }: ProductCardProps) {
   const { t } = useTranslation("app-sell");
+  const { activeStore } = useStore();
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const { addStock, isPending } = useProductStock();
   const { updateSearchProduct } = usePOSSearchStore();
   const pendingList = usePOSStockSync(
     (state) => state.pending,
   ) as PendingStockUpdate[];
   const pendingForProduct = useMemo(
-    () => pendingList.filter((p) => p.productId === product.id),
-    [pendingList, product.id],
+    () =>
+      pendingList.filter(
+        (p) => p.productId === product.id && p.environment === environment,
+      ),
+    [environment, pendingList, product.id],
   );
   const retryPending = usePOSStockSync((state) => state.syncPending);
 

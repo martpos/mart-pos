@@ -14,15 +14,20 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, set } from "idb-keyval";
 import { useEffect, useMemo } from "react";
+import { useActiveStoreEnvironment } from "./use-store-environment";
 
 const CUSTOMERS_CACHE_PREFIX = "pos-customers:";
 
-function getCustomersKey(storeId?: string) {
-  return ["store-customers", storeId] as const;
+function getCustomersKey(
+  storeId?: string,
+  environment: "sandbox" | "production" = "sandbox",
+) {
+  return ["store-customers", storeId, environment] as const;
 }
 
 function getCustomersSearchKey(
   storeId?: string,
+  environment?: "sandbox" | "production",
   actorEmployeeId?: string,
   search?: string,
   isActive?: boolean | null,
@@ -31,6 +36,7 @@ function getCustomersSearchKey(
   return [
     "store-customers-search",
     storeId,
+    environment ?? "sandbox",
     actorEmployeeId,
     search ?? "",
     isActive ?? "all",
@@ -38,8 +44,11 @@ function getCustomersSearchKey(
   ] as const;
 }
 
-function getCustomersStorageKey(storeId: string) {
-  return `${CUSTOMERS_CACHE_PREFIX}${storeId}`;
+function getCustomersStorageKey(
+  storeId: string,
+  environment: "sandbox" | "production",
+) {
+  return `${CUSTOMERS_CACHE_PREFIX}${storeId}:${environment}`;
 }
 
 function mergeCustomers(base: Customer[], incoming: Customer[]) {
@@ -60,11 +69,12 @@ function mergeCustomers(base: Customer[], incoming: Customer[]) {
 function persistCustomers(
   queryClient: ReturnType<typeof useQueryClient>,
   storeId?: string,
+  environment: "sandbox" | "production" = "sandbox",
 ) {
   if (!storeId) return;
   const customers =
-    (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
-  set(getCustomersStorageKey(storeId), { data: customers });
+    (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
+  set(getCustomersStorageKey(storeId, environment), { data: customers });
 }
 
 function filterCustomers(
@@ -117,28 +127,30 @@ export function useCustomers({
 }) {
   const queryClient = useQueryClient();
   const trimmedSearch = (search || "").trim();
+  const { environment } = useActiveStoreEnvironment(storeId);
 
   useEffect(() => {
     if (!storeId) return;
     let active = true;
 
-    get<{ data: Customer[] }>(getCustomersStorageKey(storeId)).then((cached) => {
+    get<{ data: Customer[] }>(getCustomersStorageKey(storeId, environment)).then((cached) => {
       if (!active || !cached?.data?.length) return;
-      queryClient.setQueryData(getCustomersKey(storeId), cached.data);
+      queryClient.setQueryData(getCustomersKey(storeId, environment), cached.data);
     });
 
     return () => {
       active = false;
     };
-  }, [storeId, queryClient]);
+  }, [environment, storeId, queryClient]);
 
   const baseQuery = useQuery({
-    queryKey: getCustomersKey(storeId),
+    queryKey: getCustomersKey(storeId, environment),
     queryFn: async () => {
       if (!storeId || !actorEmployeeId) return [] as Customer[];
 
       const { data, error } = await getCustomersAction({
         storeId,
+        environment,
         actorEmployeeId,
         search: null,
         isActive: null,
@@ -149,7 +161,7 @@ export function useCustomers({
       if (error) throw error;
 
       const list = data || [];
-      await set(getCustomersStorageKey(storeId), { data: list });
+      await set(getCustomersStorageKey(storeId, environment), { data: list });
       return list;
     },
     enabled: enabled && !!storeId && !!actorEmployeeId,
@@ -160,6 +172,7 @@ export function useCustomers({
   const remoteSearchQuery = useQuery({
     queryKey: getCustomersSearchKey(
       storeId,
+      environment,
       actorEmployeeId,
       trimmedSearch,
       isActive,
@@ -170,6 +183,7 @@ export function useCustomers({
 
       const { data, error } = await getCustomersAction({
         storeId,
+        environment,
         actorEmployeeId,
         search: trimmedSearch,
         isActive: isActive ?? null,
@@ -181,11 +195,11 @@ export function useCustomers({
 
       const list = data || [];
       const currentBase =
-        (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
+        (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
       const merged = mergeCustomers(currentBase, list);
 
-      queryClient.setQueryData(getCustomersKey(storeId), merged);
-      await set(getCustomersStorageKey(storeId), { data: merged });
+      queryClient.setQueryData(getCustomersKey(storeId, environment), merged);
+      await set(getCustomersStorageKey(storeId, environment), { data: merged });
 
       return list;
     },
@@ -227,6 +241,7 @@ export function useCreateCustomerMutation(
   actorEmployeeId: string | undefined,
 ) {
   const queryClient = useQueryClient();
+  const { environment } = useActiveStoreEnvironment(storeId);
 
   return useMutation({
     mutationFn: async (
@@ -235,6 +250,7 @@ export function useCreateCustomerMutation(
       if (!storeId || !actorEmployeeId) throw new Error("Missing actor/store");
       const result = await createCustomerAction({
         storeId,
+        environment,
         actorEmployeeId,
         ...input,
       });
@@ -244,16 +260,19 @@ export function useCreateCustomerMutation(
     onMutate: async (input) => {
       if (!storeId) return { previous: [] as Customer[] };
 
-      await queryClient.cancelQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.cancelQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
 
       const previous =
-        (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
+        (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
 
       const now = new Date().toISOString();
       const optimisticId = `temp-customer-${crypto.randomUUID()}`;
       const optimistic: Customer = {
         id: optimisticId,
         store_id: storeId,
+        environment,
         business_id: "",
         country_code: input.countryCode,
         full_name: input.fullName,
@@ -273,34 +292,42 @@ export function useCreateCustomerMutation(
         updated_at: now,
       };
 
-      queryClient.setQueryData(getCustomersKey(storeId), [optimistic, ...previous]);
-      persistCustomers(queryClient, storeId);
+      queryClient.setQueryData(getCustomersKey(storeId, environment), [
+        optimistic,
+        ...previous,
+      ]);
+      persistCustomers(queryClient, storeId, environment);
 
       return { previous, optimisticId };
     },
     onError: (_error, _input, context) => {
       if (!storeId) return;
-      queryClient.setQueryData(getCustomersKey(storeId), context?.previous || []);
-      persistCustomers(queryClient, storeId);
+      queryClient.setQueryData(
+        getCustomersKey(storeId, environment),
+        context?.previous || [],
+      );
+      persistCustomers(queryClient, storeId, environment);
     },
     onSuccess: (createdCustomer, _input, context) => {
       if (!storeId) return;
       const current =
-        (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
+        (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
 
       queryClient.setQueryData(
-        getCustomersKey(storeId),
+        getCustomersKey(storeId, environment),
         current.map((customer) =>
           customer.id === context?.optimisticId && createdCustomer?.id
             ? { ...customer, ...createdCustomer, id: createdCustomer.id }
             : customer,
         ),
       );
-      persistCustomers(queryClient, storeId);
+      persistCustomers(queryClient, storeId, environment);
     },
     onSettled: async () => {
       if (!storeId) return;
-      await queryClient.invalidateQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.invalidateQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
     },
   });
 }
@@ -310,11 +337,13 @@ export function useUpdateCustomerMutation(
   actorEmployeeId: string | undefined,
 ) {
   const queryClient = useQueryClient();
+  const { environment } = useActiveStoreEnvironment(storeId);
 
   return useMutation({
     mutationFn: async (input: Omit<CustomerUpdateInput, "actorEmployeeId">) => {
       if (!actorEmployeeId) throw new Error("Missing actor");
       const result = await setCustomerDataAction({
+        environment,
         actorEmployeeId,
         ...input,
       });
@@ -323,13 +352,15 @@ export function useUpdateCustomerMutation(
     },
     onMutate: async (input) => {
       if (!storeId) return { previous: [] as Customer[] };
-      await queryClient.cancelQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.cancelQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
 
       const previous =
-        (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
+        (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
 
       queryClient.setQueryData(
-        getCustomersKey(storeId),
+        getCustomersKey(storeId, environment),
         previous.map((customer) =>
           customer.id === input.customerId
             ? {
@@ -353,18 +384,23 @@ export function useUpdateCustomerMutation(
         ),
       );
 
-      persistCustomers(queryClient, storeId);
+      persistCustomers(queryClient, storeId, environment);
 
       return { previous };
     },
     onError: (_error, _input, context) => {
       if (!storeId) return;
-      queryClient.setQueryData(getCustomersKey(storeId), context?.previous || []);
-      persistCustomers(queryClient, storeId);
+      queryClient.setQueryData(
+        getCustomersKey(storeId, environment),
+        context?.previous || [],
+      );
+      persistCustomers(queryClient, storeId, environment);
     },
     onSettled: async () => {
       if (!storeId) return;
-      await queryClient.invalidateQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.invalidateQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
     },
   });
 }
@@ -374,12 +410,14 @@ export function useSetCustomerStatusMutation(
   actorEmployeeId: string | undefined,
 ) {
   const queryClient = useQueryClient();
+  const { environment } = useActiveStoreEnvironment(storeId);
 
   return useMutation({
     mutationFn: async (input: { customerId: string; isActive: boolean }) => {
       if (!actorEmployeeId) throw new Error("Missing actor");
       const result = await setCustomerStatusAction(
         input.customerId,
+        environment,
         input.isActive,
         actorEmployeeId,
       );
@@ -388,13 +426,15 @@ export function useSetCustomerStatusMutation(
     },
     onMutate: async (input) => {
       if (!storeId) return { previous: [] as Customer[] };
-      await queryClient.cancelQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.cancelQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
 
       const previous =
-        (queryClient.getQueryData(getCustomersKey(storeId)) as Customer[]) || [];
+        (queryClient.getQueryData(getCustomersKey(storeId, environment)) as Customer[]) || [];
 
       queryClient.setQueryData(
-        getCustomersKey(storeId),
+        getCustomersKey(storeId, environment),
         previous.map((customer) =>
           customer.id === input.customerId
             ? {
@@ -406,18 +446,23 @@ export function useSetCustomerStatusMutation(
         ),
       );
 
-      persistCustomers(queryClient, storeId);
+      persistCustomers(queryClient, storeId, environment);
 
       return { previous };
     },
     onError: (_error, _input, context) => {
       if (!storeId) return;
-      queryClient.setQueryData(getCustomersKey(storeId), context?.previous || []);
-      persistCustomers(queryClient, storeId);
+      queryClient.setQueryData(
+        getCustomersKey(storeId, environment),
+        context?.previous || [],
+      );
+      persistCustomers(queryClient, storeId, environment);
     },
     onSettled: async () => {
       if (!storeId) return;
-      await queryClient.invalidateQueries({ queryKey: getCustomersKey(storeId) });
+      await queryClient.invalidateQueries({
+        queryKey: getCustomersKey(storeId, environment),
+      });
     },
   });
 }

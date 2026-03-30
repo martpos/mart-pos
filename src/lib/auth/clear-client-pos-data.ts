@@ -49,6 +49,8 @@ export async function clearClientPOSData() {
     isSearching: false,
     isRemotePending: false,
     searchMode: "search",
+    activeScopeKey: null,
+    scopes: {},
   });
   usePOSSalePreferences.setState({ method: "cash", receiptType: "ticket" });
 

@@ -1,6 +1,7 @@
 export type Customer = {
   id: string;
   store_id: string;
+  environment?: "sandbox" | "production";
   business_id: string;
   country_code: string;
   full_name: string;
@@ -23,6 +24,7 @@ export type Customer = {
 
 export interface CustomerQueryParams {
   storeId: string;
+  environment: "sandbox" | "production";
   actorEmployeeId: string;
   search?: string | null;
   isActive?: boolean | null;
@@ -32,6 +34,7 @@ export interface CustomerQueryParams {
 
 export interface CustomerCreateInput {
   storeId: string;
+  environment: "sandbox" | "production";
   actorEmployeeId: string;
   fullName: string;
   phone: string;
@@ -49,6 +52,7 @@ export interface CustomerCreateInput {
 
 export interface CustomerUpdateInput {
   customerId: string;
+  environment: "sandbox" | "production";
   actorEmployeeId: string;
   fullName?: string | null;
   phone?: string | null;

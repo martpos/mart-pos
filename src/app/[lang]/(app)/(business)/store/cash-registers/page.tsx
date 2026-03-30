@@ -36,11 +36,20 @@ import {
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { getPOSContextAction } from "@/actions/sales";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useTranslation } from "react-i18next";
+import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { useParams } from "next/navigation";
 
 export default function RegistersPage() {
   const { t } = useTranslation("app-store-cash-registers");
+  const { t: tAccess } = useTranslation("app-store-access");
+  const params = useParams<{ lang: string }>();
+  const lang = typeof params?.lang === "string" ? params.lang : "es";
   const activeStoreId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const storeAccess = useStoreAccess();
 
   const {
     data: registers,
@@ -96,6 +105,7 @@ export default function RegistersPage() {
           const { data, error } = await getPOSContextAction({
             storeId: activeStoreId,
             cashRegisterId: register.id,
+            environment,
           });
 
           if (cancelled || error || !data) return;
@@ -103,6 +113,7 @@ export default function RegistersPage() {
           setSession(
             activeStoreId,
             register.id,
+            environment,
             isOpen ? "open" : "closed",
             data.sessionId ?? null,
             data.openedAt ?? null,
@@ -115,7 +126,7 @@ export default function RegistersPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeStoreId, registers, setSession]);
+  }, [activeStoreId, environment, registers, setSession]);
 
   const handleSelectRegister = (reg: any) => {
     setRegister({ id: reg.id, name: reg.name });
@@ -128,6 +139,48 @@ export default function RegistersPage() {
       queryKey: ["cash-registers", activeStoreId],
     });
   };
+
+  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("teamSetup.title")}
+        description={tAccess("teamSetup.description")}
+        details={[
+          tAccess("teamSetup.steps.product", {
+            status: storeAccess.hasCreatedProduct
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.sale", {
+            status: storeAccess.hasCompletedSale
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+          tAccess("teamSetup.steps.profile", {
+            status: storeAccess.basicProfileCompleted
+              ? tAccess("status.done")
+              : tAccess("status.pending"),
+          }),
+        ]}
+        actions={[
+          {
+            label: tAccess("actions.goProducts"),
+            href: `/${lang}/store/products`,
+          },
+          {
+            label: tAccess("actions.goSell"),
+            href: `/${lang}/sell`,
+            variant: "outline",
+          },
+          {
+            label: tAccess("actions.goSettings"),
+            href: `/${lang}/store/settings`,
+            variant: "outline",
+          },
+        ]}
+      />
+    );
+  }
 
   const getRegistersCache = () => {
     if (!activeStoreId) return [];
@@ -362,7 +415,8 @@ export default function RegistersPage() {
             render: (item) => (
               <span>
                 {activeStoreId &&
-                sessionsByKey[`${activeStoreId}:${item.id}`]?.status === "open"
+                sessionsByKey[`${activeStoreId}:${item.id}:${environment}`]
+                  ?.status === "open"
                   ? t("session.open")
                   : t("session.closed")}
               </span>

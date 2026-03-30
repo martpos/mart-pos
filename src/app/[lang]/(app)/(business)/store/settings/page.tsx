@@ -42,6 +42,7 @@ import {
   getStoreNumberingRangesAction,
 } from "@/actions/fiscal";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
@@ -151,9 +152,7 @@ export default function Page() {
   const [clearingCredentials, setClearingCredentials] = useState(false);
   const [legalName, setLegalName] = useState("");
   const [fiscalCommercialName, setFiscalCommercialName] = useState("");
-  const [environment, setEnvironment] = useState<"sandbox" | "production">(
-    "sandbox",
-  );
+  const { environment, setEnvironment } = useActiveStoreEnvironment(storeId);
   const [provider, setProvider] =
     useState<FiscalProvider>(DEFAULT_FISCAL_PROVIDER);
   const [credentialsEnabled, setCredentialsEnabled] = useState(true);

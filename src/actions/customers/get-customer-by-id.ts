@@ -6,6 +6,7 @@ import { PostgrestError } from "@supabase/supabase-js";
 
 export async function getCustomerByIdAction(
   customerId: string,
+  environment: "sandbox" | "production",
   actorEmployeeId: string,
 ): Promise<{ error: PostgrestError | null; data: Customer | null }> {
   const supabase = await createServer();
@@ -13,6 +14,7 @@ export async function getCustomerByIdAction(
   try {
     const { data, error } = await supabase.rpc("get_customer_by_id", {
       p_customer_id: customerId,
+      p_environment: environment,
       p_actor_employee_id: actorEmployeeId,
     });
 

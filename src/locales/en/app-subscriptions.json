@@ -121,6 +121,13 @@
       "sales": "Sales"
     }
   },
+  "sandboxMode": {
+    "badge": "Sandbox mode",
+    "title": "You're in test mode",
+    "description": "Here you can create products, open a register, sell, and explore the full system without worries. Nothing in this environment affects your real operation.",
+    "link": "Read more on the blog",
+    "close": "Close sandbox mode banner"
+  },
   "invoices": {
     "errors": {
       "loadFailed": "Could not load invoices"

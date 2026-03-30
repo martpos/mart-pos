@@ -1,19 +1,34 @@
 // @/hooks/pos/use-pos-search-store.ts
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { useStore } from "./use-stores";
+import { useStoreEnvironment } from "./use-store-environment";
+
+type SearchMode = "search" | "scan";
+
+interface POSSearchScopeState {
+  searchQuery: string;
+  searchResults: any[];
+  isSearching: boolean;
+  isRemotePending: boolean;
+  searchMode: SearchMode;
+}
 
 interface POSSearchState {
   searchQuery: string;
   searchResults: any[];
   isSearching: boolean;
   isRemotePending: boolean;
-  searchMode: "search" | "scan";
+  searchMode: SearchMode;
+  activeScopeKey: string | null;
+  scopes: Record<string, POSSearchScopeState>;
   setSearchQuery: (query: string) => void;
   setSearchResults: (results: any[]) => void;
   setIsSearching: (loading: boolean) => void;
   setIsRemotePending: (pending: boolean) => void;
-  setSearchMode: (mode: "search" | "scan") => void;
+  setSearchMode: (mode: SearchMode) => void;
   updateSearchProduct: (productId: string, patch: Record<string, any>) => void;
+  syncScope: (storeId?: string | null) => void;
 }
 
 const safeStorage = createJSONStorage(() =>
@@ -26,6 +41,48 @@ const safeStorage = createJSONStorage(() =>
       },
 );
 
+function createEmptyScope(): POSSearchScopeState {
+  return {
+    searchQuery: "",
+    searchResults: [],
+    isSearching: false,
+    isRemotePending: false,
+    searchMode: "search",
+  };
+}
+
+function getSearchScopeKey(storeId?: string | null) {
+  const normalizedStoreId = storeId ?? "global";
+  const environment = useStoreEnvironment.getState().getEnvironment(storeId);
+  return `${normalizedStoreId}:${environment}`;
+}
+
+function readScopeState(
+  state: POSSearchState,
+  scopeKey: string,
+): POSSearchScopeState {
+  return state.scopes[scopeKey] ?? createEmptyScope();
+}
+
+function applyScopeState(
+  state: POSSearchState,
+  scopeKey: string,
+  scopeState: POSSearchScopeState,
+) {
+  return {
+    activeScopeKey: scopeKey,
+    scopes: {
+      ...state.scopes,
+      [scopeKey]: scopeState,
+    },
+    searchQuery: scopeState.searchQuery,
+    searchResults: scopeState.searchResults,
+    isSearching: scopeState.isSearching,
+    isRemotePending: scopeState.isRemotePending,
+    searchMode: scopeState.searchMode,
+  };
+}
+
 export const usePOSSearchStore = create<POSSearchState>()(
   persist(
     (set) => ({
@@ -34,7 +91,28 @@ export const usePOSSearchStore = create<POSSearchState>()(
       isSearching: false,
       isRemotePending: false,
       searchMode: "search",
-      setSearchQuery: (query) => set({ searchQuery: query }),
+      activeScopeKey: null,
+      scopes: {},
+      syncScope: (storeId) =>
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            storeId ?? useStore.getState().activeStore?.id ?? null,
+          );
+
+          return applyScopeState(state, scopeKey, readScopeState(state, scopeKey));
+        }),
+      setSearchQuery: (query) =>
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            searchQuery: query,
+          });
+        }),
       setSearchResults: (results) => {
         const unique = Array.from(
           new Map(results.map((p) => [p.id, p])).values(),
@@ -46,23 +124,74 @@ export const usePOSSearchStore = create<POSSearchState>()(
           if (nameA > nameB) return 1;
           return String(a.id).localeCompare(String(b.id));
         });
-        set({ searchResults: unique });
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            searchResults: unique,
+          });
+        });
       },
-      setIsSearching: (loading) => set({ isSearching: loading }),
-      setIsRemotePending: (pending) => set({ isRemotePending: pending }),
-      setSearchMode: (mode) => set({ searchMode: mode }),
+      setIsSearching: (loading) =>
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            isSearching: loading,
+          });
+        }),
+      setIsRemotePending: (pending) =>
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            isRemotePending: pending,
+          });
+        }),
+      setSearchMode: (mode) =>
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            searchMode: mode,
+          });
+        }),
       updateSearchProduct: (productId, patch) =>
-        set((state) => ({
-          searchResults: state.searchResults.map((p) =>
-            p.id === productId ? { ...p, ...patch } : p,
-          ),
-        })),
+        set((state) => {
+          const scopeKey = getSearchScopeKey(
+            useStore.getState().activeStore?.id ?? null,
+          );
+          const scopeState = readScopeState(state, scopeKey);
+
+          return applyScopeState(state, scopeKey, {
+            ...scopeState,
+            searchResults: scopeState.searchResults.map((p) =>
+              p.id === productId ? { ...p, ...patch } : p,
+            ),
+          });
+        }),
     }),
     {
       name: "pos-search-store",
       storage: safeStorage,
       partialize: (state) => ({
-        searchMode: state.searchMode,
+        scopes: state.scopes,
       }),
     },
   ),

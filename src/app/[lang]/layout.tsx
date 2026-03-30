@@ -9,7 +9,8 @@ import {
   constructMetadata,
   getOpenGraphLocale,
 } from "@/lib/utils";
-import { GeistSans } from "geist/font/sans";
+import PageTracker from "@/providers/page-tracker";
+import { QueryProvider } from "@/providers/query-provider";
 import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -17,8 +18,6 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StrictMode } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
-import PageTracker from "@/providers/page-tracker";
-import { QueryProvider } from "@/providers/query-provider";
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -97,7 +96,7 @@ export default async function RootLayout({
     ? allParams.lang
     : i18nConfig.defaultLocale;
 
-  const namespaces = ["landing", "settings"];
+  const namespaces = ["landing", "settings", "app-sandbox-banner"];
   const { resources } = await initTranslations(lang, namespaces);
   const urlBase = "https://martpos.app";
 

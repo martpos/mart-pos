@@ -6,6 +6,7 @@ import { PostgrestError } from "@supabase/supabase-js";
 
 export async function getCustomersAction({
   storeId,
+  environment,
   search,
   isActive,
   limit = 50,
@@ -17,6 +18,7 @@ export async function getCustomersAction({
   try {
     const { data, error } = await supabase.rpc("get_customers", {
       p_store_id: storeId,
+      p_environment: environment,
       p_search: search ?? null,
       p_is_active: isActive ?? null,
       p_limit: limit,

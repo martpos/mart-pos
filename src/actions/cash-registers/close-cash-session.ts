@@ -8,11 +8,13 @@ export async function closeCashSessionPOSAction({
   closingCash,
   pin,
   actorEmployeeId,
+  environment,
 }: {
   sessionId: string;
   closingCash: number;
   pin: string | null;
   actorEmployeeId: string;
+  environment: "sandbox" | "production";
 }): Promise<{ error: PostgrestError | null }> {
   const supabase = await createServer();
 
@@ -22,6 +24,7 @@ export async function closeCashSessionPOSAction({
       p_closing_cash: closingCash,
       p_pin: pin ?? null,
       p_actor_employee_id: actorEmployeeId,
+      p_environment: environment,
     });
 
     return { error };

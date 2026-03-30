@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/input-group";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { useStore } from "@/hooks/pos/use-stores";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useCustomerSearchStore } from "@/hooks/pos/use-customer-search-store";
 import POSNav from "@/components/pos/pos-nav";
 import POSHeader from "@/components/pos/pos-header";
@@ -27,6 +28,7 @@ export function HeaderNavCustomers() {
   const searchValue = useCustomerSearchStore((state) => state.search);
   const setSearch = useCustomerSearchStore((state) => state.setSearch);
   const storeId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(storeId);
   const storeCountry = useStore((state) => state.activeStore?.country);
   const { currentEmployee } = usePOSSession();
   const customerPermissions = getRolePermissionPolicy(currentEmployee?.role).customers;
@@ -95,7 +97,9 @@ export function HeaderNavCustomers() {
           allowFiscalFields={canUseElectronicInvoicing}
           defaultCountryCode={storeCountry ?? "CO"}
           onCompleted={() => {
-            queryClient.invalidateQueries({ queryKey: ["store-customers", storeId] });
+            queryClient.invalidateQueries({
+              queryKey: ["store-customers", storeId, environment],
+            });
           }}
         />
       )}

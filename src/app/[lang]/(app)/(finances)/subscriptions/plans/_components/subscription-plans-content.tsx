@@ -130,7 +130,7 @@ function getCapacityItems(
 
   return order.map((key) => {
     const value = limits[key];
-      const parsed =
+    const parsed =
       typeof value === "number"
         ? value.toLocaleString()
         : value === null
@@ -424,5 +424,9 @@ export function SubscriptionPlansContent({
     );
   }
 
-  return <PricingTableSix plans={plans} onPlanSelect={handlePlanSelect} />;
+  return (
+    <div className="pb-8">
+      <PricingTableSix plans={plans} onPlanSelect={handlePlanSelect} />
+    </div>
+  );
 }

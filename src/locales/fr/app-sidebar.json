@@ -81,5 +81,11 @@
     "employee": "Employé",
     "switchEmployee": "Changer d'employé",
     "selectBusiness": "Sélectionnez votre entreprise"
+  },
+  "environment": {
+    "label": "Environnement",
+    "sandbox": "Sandbox",
+    "production": "Production",
+    "switch": "Changer"
   }
 }
