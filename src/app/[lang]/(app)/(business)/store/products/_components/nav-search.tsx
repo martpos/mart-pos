@@ -29,6 +29,9 @@ export function NavSearch() {
 
   return (
     <InputGroup className="h-10 w-full">
+      <InputGroupAddon align="inline-start">
+        <IconSearch className="size-4 opacity-60" />
+      </InputGroupAddon>
       <InputGroupInput
         placeholder={t("search.placeholder")}
         value={value}
@@ -44,9 +47,7 @@ export function NavSearch() {
               searchProducts();
             }}
           />
-        ) : (
-          <IconSearch className="size-4 opacity-60" />
-        )}
+        ) : null}
       </InputGroupAddon>
     </InputGroup>
   );

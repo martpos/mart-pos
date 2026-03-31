@@ -39,9 +39,9 @@ export function useCreateProduct() {
           ...values,
           store_id: activeStore.id,
           image_file: imageFile,
-          environment: useStoreEnvironment.getState().getEnvironment(
-            activeStore.id,
-          ),
+          environment:
+            values.environment ??
+            useStoreEnvironment.getState().getEnvironment(activeStore.id),
         });
 
         if (response.error) {
@@ -61,7 +61,11 @@ export function useCreateProduct() {
   );
 
   const createProduct = useCallback(
-    async (values: any, imageFile: File | null) => {
+    async (
+      values: any,
+      imageFile: File | null,
+      options?: { environmentOverride?: "sandbox" | "production" },
+    ) => {
       if (!activeStore) return { success: false, error: "No active store" };
       if (!canCreateProducts) {
         return {
@@ -81,9 +85,14 @@ export function useCreateProduct() {
         }
       }
 
+      const targetEnvironment =
+        options?.environmentOverride ??
+        useStoreEnvironment.getState().getEnvironment(activeStore.id);
+
       const optimisticProduct: Product = {
         id: tempId,
         store_id: activeStore.id,
+        environment: targetEnvironment,
         name: values.name,
         sku: values.sku || null,
         barcode: values.barcode || null,
@@ -98,6 +107,7 @@ export function useCreateProduct() {
         category_name: null,
         on_hand: 0,
         has_expiration: !!values.has_expiration,
+        is_deleted: false,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         total_count: 0,
@@ -107,7 +117,14 @@ export function useCreateProduct() {
       addProductLocal(optimisticProduct);
       if (isMounted.current) setIsSyncing(true);
 
-      const result = await performSync(tempId, values, imageFile);
+      const result = await performSync(
+        tempId,
+        {
+          ...values,
+          environment: targetEnvironment,
+        },
+        imageFile,
+      );
 
       if (tempImageUrl.startsWith("blob:")) URL.revokeObjectURL(tempImageUrl);
       if (isMounted.current) setIsSyncing(false);

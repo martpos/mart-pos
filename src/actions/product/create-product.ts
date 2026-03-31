@@ -59,6 +59,13 @@ export const createProductAction = async (
   );
 
   const newProduct = newProducts ? newProducts[0] : null;
+  const productEnvironment = product.environment ?? "sandbox";
+  const normalizedNewProduct = newProduct
+    ? {
+        ...newProduct,
+        environment: productEnvironment,
+      }
+    : null;
 
   const productId = newProduct?.id;
 
@@ -77,7 +84,7 @@ export const createProductAction = async (
 
     if (uploadError) {
       return {
-        data: newProduct,
+        data: normalizedNewProduct,
         error: uploadError,
       };
     } else {
@@ -92,14 +99,14 @@ export const createProductAction = async (
 
       if (imageError)
         return {
-          data: newProduct,
+          data: normalizedNewProduct,
           error: imageError,
         };
     }
   }
 
   return {
-    data: newProduct || [],
+    data: normalizedNewProduct || [],
     error: newProductError,
   };
 };

@@ -128,6 +128,7 @@ async function syncReferenceCatalogsFromFactus(environment: FiscalEnvironment) {
 
   if (municipalitiesResult.status === "fulfilled" && municipalitiesResult.value.length > 0) {
     await supabase.rpc("upsert_fe_municipalities", {
+      p_country_code: "CO",
       p_rows: municipalitiesResult.value,
     });
   }

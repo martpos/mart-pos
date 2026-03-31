@@ -43,6 +43,15 @@
       "months_other": "{{count}} meses"
     }
   },
+  "cashSessionReminder": {
+    "shortTitle": "Você tem uma sessão de caixa aberta",
+    "shortDescription": "A caixa {{register}} está aberta há {{duration}}. Você pode continuar vendendo, mas vale a pena revisar essa sessão ao terminar o seu dia.",
+    "longTitle": "É melhor fechar esta caixa",
+    "longDescription": "A caixa {{register}} está aberta há {{duration}}. Não é recomendável deixar uma sessão aberta por muitos dias porque algumas métricas e fechamentos podem ser afetados.",
+    "goSell": "Ir vender",
+    "goClose": "Ir fechar caixa",
+    "cancel": "Agora não"
+  },
   "command": {
     "openAriaLabel": "Abrir menu de comandos",
     "search": "Buscar",

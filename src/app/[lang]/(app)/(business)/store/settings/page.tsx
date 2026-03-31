@@ -190,6 +190,7 @@ export default function Page() {
     .toUpperCase();
 
   const [name, setName] = useState("");
+  const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -327,12 +328,19 @@ export default function Page() {
     enabled: !!storeId,
     staleTime: 10_000,
   });
-  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
-  const municipalityLabelQuery = useFeMunicipalityLabel(municipalityId);
+  const municipalitiesQuery = useFeMunicipalities(
+    municipalityQuery,
+    countryCode,
+  );
+  const municipalityLabelQuery = useFeMunicipalityLabel(
+    municipalityId,
+    countryCode,
+  );
 
   useEffect(() => {
     if (!singleStore) return;
     setName(singleStore.name || "");
+    setCity((singleStore as any).city || "");
     setPhone(singleStore.phone || "");
     setAddress(singleStore.address || "");
     setCountryCode(currentStoreCountryCode);
@@ -405,10 +413,11 @@ export default function Page() {
     if (!singleStore) return false;
     return (
       name.trim() !== (singleStore.name || "") ||
+      city.trim() !== (((singleStore as any).city as string | undefined) || "") ||
       phone.trim() !== (singleStore.phone || "") ||
       address.trim() !== (singleStore.address || "")
     );
-  }, [singleStore, name, phone, address]);
+  }, [singleStore, name, city, phone, address]);
 
   const hasLogoChanges = useMemo(() => {
     if (!singleStore) return false;
@@ -480,21 +489,6 @@ export default function Page() {
     const currentIsActive = fiscalProviderAccountQuery.data?.is_active ?? true;
     return currentIsActive !== credentialsEnabled || hasCredentialInput;
   }, [credentialsEnabled, fiscalProviderAccountQuery.data?.is_active, hasCredentialInput]);
-
-  const selectedEnvironmentLabel = useMemo(
-    () =>
-      environment === "production"
-        ? t("fiscal.options.environmentProduction")
-        : t("fiscal.options.environmentSandbox"),
-    [environment, t],
-  );
-
-  const selectedProviderLabel = useMemo(() => {
-    if (provider === "siigo") return "Siigo";
-    if (provider === "alegra") return "Alegra";
-    if (provider === "custom") return t("fiscal.options.providerCustom");
-    return t("fiscal.options.providerFactus");
-  }, [provider, t]);
 
   const storeCountry = useMemo(
     () => resolveCountryDisplay((singleStore as { country?: string | null } | null)?.country),
@@ -708,16 +702,18 @@ export default function Page() {
     setSavingInfo(true);
     const prev = {
       name: singleStore.name,
+      city: (singleStore as any).city,
       phone: singleStore.phone,
       address: singleStore.address,
     };
 
-    updateActiveStore({ name: trimmedName, phone, address });
+    updateActiveStore({ name: trimmedName, city, phone, address });
 
     const { error, data } = await editStore({
       storeId,
       employeeId: currentEmployee.id,
       name: trimmedName,
+      city: city.trim(),
       address: address.trim(),
       phone: phone.trim(),
       logoUrl: singleStore.logo_url,
@@ -729,6 +725,7 @@ export default function Page() {
     if (error) {
       updateActiveStore({
         name: prev.name,
+        city: prev.city,
         phone: prev.phone,
         address: prev.address,
       });
@@ -740,6 +737,7 @@ export default function Page() {
     if (updatedStore) {
       updateActiveStore({
         name: updatedStore.name ?? trimmedName,
+        city: updatedStore.city ?? city.trim(),
         phone: updatedStore.phone ?? phone.trim(),
         address: updatedStore.address ?? address.trim(),
         logo_url: updatedStore.logo_url ?? singleStore.logo_url ?? undefined,
@@ -750,6 +748,7 @@ export default function Page() {
         ...updatedStore,
       }));
       setName(updatedStore.name ?? trimmedName);
+      setCity(updatedStore.city ?? city.trim());
       setPhone(updatedStore.phone ?? phone.trim());
       setAddress(updatedStore.address ?? address.trim());
       setLogoPreview(updatedStore.logo_url ?? null);
@@ -1027,6 +1026,20 @@ export default function Page() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t("posData.commercialNamePlaceholder")}
+                    disabled={isSandboxEnvironment}
+                  />
+                </InputGroup>
+              </div>
+              <div className="space-y-2">
+                <Label>{t("posData.cityLabel")}</Label>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <MapPin className="size-4" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder={t("posData.cityPlaceholder")}
                     disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
@@ -1487,13 +1500,6 @@ export default function Page() {
               <div>
                 <TypoCardTitle>{t("providerAccount.title")}</TypoCardTitle>
                 <Text variant="muted">{t("providerAccount.description")}</Text>
-              </div>
-
-              <div className="rounded-md bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-                {t("providerAccount.scope", {
-                  provider: selectedProviderLabel,
-                  environment: selectedEnvironmentLabel,
-                })}
               </div>
 
               {fiscalProviderAccountQuery.data?.has_credentials ? (

@@ -43,6 +43,15 @@
       "months_other": "{{count}} months"
     }
   },
+  "cashSessionReminder": {
+    "shortTitle": "You have an open register session",
+    "shortDescription": "The register {{register}} has been open for {{duration}}. You can keep selling, but it is still a good idea to review that session when you finish your day.",
+    "longTitle": "It is a good time to close this register",
+    "longDescription": "The register {{register}} has been open for {{duration}}. Keeping a session open for too many days is not recommended because some metrics and closing data may be affected.",
+    "goSell": "Go to sell",
+    "goClose": "Go close register",
+    "cancel": "Not now"
+  },
   "command": {
     "openAriaLabel": "Open command menu",
     "search": "Search",

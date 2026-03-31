@@ -24,14 +24,14 @@ function AppLayoutClientContent({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
-  const { setActiveStoreLocal } = useStore();
+  const { activeStore: storeActive, setActiveStoreLocal } = useStore();
   const didHydrateEmployee = useRef(false);
 
   useEffect(() => {
-    if (activeStore) {
+    if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
       setActiveStoreLocal(activeStore);
     }
-  }, [activeStore, setActiveStoreLocal]);
+  }, [activeStore, setActiveStoreLocal, storeActive]);
 
   useEffect(() => {
     if (!currentEmployee) return;

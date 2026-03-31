@@ -44,6 +44,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useStore } from "@/hooks/pos/use-stores";
 
 export default function ProductSheet({
   children,
@@ -70,12 +72,26 @@ export default function ProductSheet({
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
   const { currentEmployee } = usePOSSession();
+  const activeStoreId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(activeStoreId);
   const productPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
   ).products;
   const productLimit = usePlanLimit("products");
   const usageData = useBillingUsageStore((state) => state.usage);
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
+
+  function extractRpcCode(value: unknown) {
+    const message =
+      typeof value === "string"
+        ? value
+        : value && typeof value === "object" && "message" in value
+          ? String((value as { message?: unknown }).message ?? "")
+          : "";
+
+    const matches = message.match(/[A-Z_]{3,}/g);
+    return matches?.[0] ?? null;
+  }
 
   const productSchema = z.object({
     name: z.string().min(2, t("form.errors.nameRequired")),
@@ -249,7 +265,11 @@ export default function ProductSheet({
       toast.error(t("form.errors.noCreatePermission"));
       return;
     }
-    if (productLimit.hasLimit && productLimit.reached) {
+    if (
+      environment !== "sandbox" &&
+      productLimit.hasLimit &&
+      productLimit.reached
+    ) {
       toast.error(
         t("form.errors.productsLimitReached", {
           used: productLimit.used,
@@ -291,7 +311,17 @@ export default function ProductSheet({
       skuManualOverrideRef.current = false;
       toast.success(t("form.messages.created"));
     } else {
-      toast.error(t("form.messages.createError"));
+      const rpcCode = extractRpcCode(result?.error);
+      if (environment === "sandbox" && rpcCode === "PLAN_LIMIT_REACHED_PRODUCTS") {
+        toast.error(
+          t("form.errors.productsLimitReached", {
+            used: 10,
+            limit: 10,
+          }),
+        );
+      } else {
+        toast.error(t("form.messages.createError"));
+      }
     }
 
     setLoading(false);

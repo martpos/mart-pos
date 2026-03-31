@@ -50,6 +50,7 @@ import {
 import { sendInvoiceByEmailAction } from "@/actions/fiscal/send-invoice-email";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@/hooks/pos/use-pos-sales";
+import { applyOptimisticSaleToStoreBusinessOverview } from "@/hooks/pos/use-store-access";
 import { useStore } from "@/hooks/pos/use-stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { downloadSalePdf } from "@/lib/pos/sale-pdf";
@@ -981,6 +982,17 @@ export function SidebarRight({
     });
 
     addSale(sale);
+    applyOptimisticSaleToStoreBusinessOverview(
+      activeStore.id,
+      environment,
+      sale.saleDate,
+    );
+    queryClient.invalidateQueries({
+      queryKey: ["sales-history", activeStore.id, environment],
+    });
+    queryClient.invalidateQueries({
+      queryKey: ["stock-movements", activeStore.id, environment],
+    });
     if (usageData) {
       setBillingUsage({
         ...usageData,

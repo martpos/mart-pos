@@ -184,6 +184,29 @@ export const toggleProductStatus = async ({
   };
 };
 
+export const setProductDeletedStatusAction = async ({
+  product_id,
+  is_deleted,
+  employee_id,
+}: {
+  product_id: string;
+  is_deleted: boolean;
+  employee_id: string;
+}) => {
+  const supabase = await createServer();
+
+  const { error, data } = await supabase.rpc("set_product_deleted_status", {
+    p_product_id: product_id,
+    p_is_deleted: is_deleted,
+    p_employee_id: employee_id,
+  });
+
+  return {
+    error,
+    data,
+  };
+};
+
 interface AddStockProps {
   product_id: string;
   store_id: string;

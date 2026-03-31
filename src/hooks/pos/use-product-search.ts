@@ -14,6 +14,7 @@ export function useProductSearch() {
   const toProduct = (remote: any): Product => ({
     id: remote.id,
     store_id: activeStore?.id ?? "",
+    environment: remote.environment === "production" ? "production" : environment,
     name: remote.name ?? "",
     sku:
       remote.sku !== null && remote.sku !== undefined
@@ -34,6 +35,7 @@ export function useProductSearch() {
     category_name: remote.category_name ?? null,
     on_hand: remote.on_hand ?? 0,
     has_expiration: remote.has_expiration ?? false,
+    is_deleted: Boolean(remote.is_deleted),
     created_at: remote.created_at ?? new Date().toISOString(),
     updated_at: remote.updated_at ?? new Date().toISOString(),
     total_count: remote.total_count ?? 0,
@@ -43,9 +45,8 @@ export function useProductSearch() {
     if (!activeStore?.id || !value) return null;
 
     // 1. BUSQUEDA LOCAL (Inmediata)
-    const term = value.toLowerCase();
     const localMatch = allProducts.find((p) => {
-      return p.barcode === value || p.sku === value;
+      return !p.is_deleted && (p.barcode === value || p.sku === value);
     });
 
     // 2. BUSQUEDA / ACTUALIZACIÓN EN SEGUNDO PLANO
@@ -64,7 +65,7 @@ export function useProductSearch() {
         if (data && data.length > 0) {
           const remoteProduct = toProduct(data[0]);
           upsertProduct(remoteProduct);
-          return remoteProduct;
+          return remoteProduct.is_deleted ? null : remoteProduct;
         }
       } catch (err) {
         console.error("Error en sincronización de producto:", err);
@@ -91,7 +92,7 @@ export function useProductSearch() {
     const localMatches = allProducts.filter((p) => {
       const barcode = p.barcode != null ? String(p.barcode).trim() : "";
       const sku = p.sku != null ? String(p.sku) : "";
-      return barcode.trim() === value || sku.trim() === value;
+      return !p.is_deleted && (barcode.trim() === value || sku.trim() === value);
     });
 
     const backgroundSync = async () => {
@@ -107,7 +108,7 @@ export function useProductSearch() {
 
         const remoteResults = (data || []).map(toProduct);
         const exactMatches = remoteResults.filter(
-          (p) => p.barcode === value || p.sku === value,
+          (p) => !p.is_deleted && (p.barcode === value || p.sku === value),
         );
         remoteResults.forEach(upsertProduct);
         onUpdate?.(exactMatches);
@@ -131,6 +132,7 @@ export function useProductSearch() {
 
     const term = value.toLowerCase();
     const localResults = allProducts.filter((p) => {
+      if (p.is_deleted) return false;
       return (
         p.name.toLowerCase().includes(term) ||
         p.barcode?.includes(term) ||
@@ -151,8 +153,9 @@ export function useProductSearch() {
 
         const remoteResults = (data || []).map(toProduct);
         remoteResults.forEach(upsertProduct);
-        onUpdate?.(remoteResults);
-        return remoteResults;
+        const activeRemoteResults = remoteResults.filter((product) => !product.is_deleted);
+        onUpdate?.(activeRemoteResults);
+        return activeRemoteResults;
       } catch (err) {
         console.error("Error en sincronización de productos:", err);
         onUpdate?.([]);

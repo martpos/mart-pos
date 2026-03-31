@@ -3,6 +3,16 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -381,6 +391,7 @@ export function POSSidebar({
     environment,
   );
   const hasOpenCashSession = cashStatus === "open";
+  const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const selectedSessionEntry =
     activeStoreId && selectedRegister
@@ -402,6 +413,14 @@ export function POSSidebar({
     return formatCashSessionDuration(diffMs, t);
   }, [selectedSessionEntry?.openedAt, nowTs, t]);
 
+  const openedSessionDiffMs = React.useMemo(() => {
+    const openedAt = selectedSessionEntry?.openedAt;
+    if (!openedAt) return 0;
+    return Math.max(0, nowTs - new Date(openedAt).getTime());
+  }, [selectedSessionEntry?.openedAt, nowTs]);
+
+  const hasLongOpenCashSession = openedSessionDiffMs >= 86_400_000;
+
   const openedSessionTone = React.useMemo(() => {
     const openedAt = selectedSessionEntry?.openedAt;
     if (!openedAt) {
@@ -413,8 +432,7 @@ export function POSSidebar({
       };
     }
 
-    const diffMs = Math.max(0, nowTs - new Date(openedAt).getTime());
-    const totalDays = diffMs / 86_400_000;
+    const totalDays = openedSessionDiffMs / 86_400_000;
 
     if (totalDays >= 2) {
       return {
@@ -440,7 +458,7 @@ export function POSSidebar({
       subtitle: "text-blue-700/90 dark:text-blue-300/90",
       meta: "text-blue-700/75 dark:text-blue-300/75",
     };
-  }, [selectedSessionEntry?.openedAt, nowTs]);
+  }, [openedSessionDiffMs, selectedSessionEntry?.openedAt]);
   const employeeRole = resolveLeastPrivilegeRole(
     sessionEmployee?.role,
     currentEmployee?.role,
@@ -726,10 +744,11 @@ export function POSSidebar({
       <SidebarFooter className="flex flex-col gap-0 px-0">
         {hasOpenCashSession && selectedRegister && (
           <div className="px-2">
-            <Link
-              href={`/${lang}/sell`}
+            <button
+              type="button"
+              onClick={() => setCashReminderOpen(true)}
               className={cn(
-                "flex cursor-pointer justify-between rounded-lg border px-3 py-2 transition-colors",
+                "flex w-full cursor-pointer justify-between rounded-lg border px-3 py-2 text-left transition-colors",
                 openedSessionTone.card,
               )}
             >
@@ -755,7 +774,7 @@ export function POSSidebar({
                   {openedDurationLabel}
                 </Text>
               )}
-            </Link>
+            </button>
           </div>
         )}
         <div className="p-1">
@@ -776,6 +795,42 @@ export function POSSidebar({
           />
         </div>
       </SidebarFooter>
+      <AlertDialog open={cashReminderOpen} onOpenChange={setCashReminderOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {hasLongOpenCashSession
+                ? t("cashSessionReminder.longTitle")
+                : t("cashSessionReminder.shortTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {hasLongOpenCashSession
+                ? t("cashSessionReminder.longDescription", {
+                    register: selectedRegister?.name ?? t("status.openCash"),
+                    duration: openedDurationLabel ?? "",
+                  })
+                : t("cashSessionReminder.shortDescription", {
+                    register: selectedRegister?.name ?? t("status.openCash"),
+                    duration: openedDurationLabel ?? "",
+                  })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cashSessionReminder.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setCashReminderOpen(false);
+                closeMobileSidebar();
+                router.push(`/${lang}/sell`);
+              }}
+            >
+              {hasLongOpenCashSession
+                ? t("cashSessionReminder.goClose")
+                : t("cashSessionReminder.goSell")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Sidebar>
   );
 }

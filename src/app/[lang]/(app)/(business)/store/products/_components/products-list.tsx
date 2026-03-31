@@ -1,7 +1,16 @@
 "use client";
 
+import GenericExpandableList from "@/components/pos/expandable-list";
+import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import PaginationTable from "@/components/pos/pagination-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Empty,
   EmptyContent,
@@ -10,19 +19,28 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { cn } from "@/lib/utils";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import PaginationTable from "@/components/pos/pagination-table";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { useCreateProduct } from "@/hooks/pos/use-create-product";
-import { Product, useProductsStore } from "@/hooks/pos/use-products";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { Product, useProductsStore } from "@/hooks/pos/use-products";
+import { useSetProductDeletedStatus } from "@/hooks/pos/use-set-product-deleted-status";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useToggleProductStatus } from "@/hooks/pos/use-toggle-product-status";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { cn } from "@/lib/utils";
 import {
-  IconAlertCircle,
+  IconAlertTriangle,
+  IconCopy,
+  IconDotsVertical,
   IconEdit,
   IconFilterOff,
   IconPackageExport,
@@ -33,14 +51,21 @@ import {
   IconRefresh,
   IconSearchOff,
   IconTag,
+  IconTrash,
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { useQuery } from "@tanstack/react-query";
+import { getProductsAction } from "@/actions/product/get-products";
 import { AddStockSheet } from "./add-stock-modal";
+import { CreateProductInSandboxModal } from "./create-product-in-sandbox-modal";
 import ProductSheet from "./create-product-modal";
+import { DeleteProductModal } from "./delete-product-modal";
 import { ProductDetailsSheet } from "./product-details-sheet";
 import { RemoveStockSheet } from "./remove-stock-sheet";
 import { ToggleStatusModal } from "./toggle-status-modal";
-import { useTranslation } from "react-i18next";
 
 export default function ProductsList() {
   const { t } = useTranslation("app-store-products");
@@ -65,6 +90,9 @@ export default function ProductsList() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [productToToggle, setProductToToggle] = useState<Product | null>(null);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  const [productToCopyToSandbox, setProductToCopyToSandbox] =
+    useState<Product | null>(null);
   const [productToAddStock, setProductToAddStock] = useState<Product | null>(
     null,
   );
@@ -72,13 +100,52 @@ export default function ProductsList() {
     useState<Product | null>(null);
 
   const { toggleStatus, isPending } = useToggleProductStatus();
+  const { setDeletedStatus, isPending: isDeleting } =
+    useSetProductDeletedStatus();
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
-  const { performSync } = useCreateProduct();
+  const { performSync, createProduct } = useCreateProduct();
   const activeStoreId = useStore((state) => state.activeStore?.id);
-  const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const { environment, setEnvironment: setStoreEnvironment } =
+    useActiveStoreEnvironment(activeStoreId);
   const { currentEmployee } = usePOSSession();
-  const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
+  const productPermissions = getRolePermissionPolicy(
+    currentEmployee?.role,
+  ).products;
+  const productLimit = usePlanLimit("products");
+  const sandboxProductsCountQuery = useQuery({
+    queryKey: ["sandbox-products-count", activeStoreId],
+    queryFn: async () => {
+      if (!activeStoreId) return 0;
+      const response = await getProductsAction(
+        activeStoreId,
+        "sandbox",
+        "",
+        null,
+        null,
+        1,
+        0,
+      );
+      return Number(response.data?.[0]?.total_count ?? 0);
+    },
+    enabled: Boolean(activeStoreId),
+    staleTime: 30_000,
+  });
+  const isCreateDisabled =
+    environment === "sandbox" &&
+    ((sandboxProductsCountQuery.data ?? 0) >= 10 ||
+      (productLimit.isReady &&
+        productLimit.hasLimit &&
+        productLimit.reached));
+
+  const getSyncErrorLabel = (product: Product) => {
+    const rawError = String(syncErrors[product.id] || "").trim();
+    if (!rawError) return t("sync.networkError");
+    if (rawError.includes("PLAN_LIMIT_REACHED_PRODUCTS")) {
+      return t("sync.limitReachedProducts");
+    }
+    return rawError;
+  };
 
   const productsWithErrors = useMemo(() => {
     return allProducts.filter(
@@ -108,7 +175,15 @@ export default function ProductsList() {
     if (activeStoreId && _hasHydrated) {
       fetchProducts(true);
     }
-  }, [activeStoreId, environment, _hasHydrated, offset, search, status, fetchProducts]);
+  }, [
+    activeStoreId,
+    environment,
+    _hasHydrated,
+    offset,
+    search,
+    status,
+    fetchProducts,
+  ]);
 
   useEffect(() => {
     fetchProducts(true);
@@ -122,6 +197,40 @@ export default function ProductsList() {
 
   const calculateFinalPrice = (price: number, tax: number) =>
     price + price * (tax / 100);
+
+  const handleCreateInSandbox = async (product: Product) => {
+    const result = await createProduct(
+      {
+        name: product.name,
+        sku: product.sku ?? undefined,
+        barcode: product.barcode ?? undefined,
+        price: product.price,
+        price_2: product.secondary_price ?? undefined,
+        price_3: product.tertiary_price ?? undefined,
+        cost_price: product.cost_price ?? undefined,
+        tax: product.tax,
+        has_expiration: product.has_expiration,
+        employee_id: currentEmployee?.id,
+      },
+      null,
+      { environmentOverride: "sandbox" },
+    );
+
+    if (result?.success) {
+      toast.success(t("form.messages.createdInSandbox"), {
+        action: {
+          label: t("actions.goToSandbox"),
+          onClick: () => {
+            setStoreEnvironment("sandbox");
+            void fetchProducts(true);
+          },
+        },
+      });
+      return;
+    }
+
+    toast.error(t("form.messages.createSandboxError"));
+  };
 
   const showSkeleton =
     !_hasHydrated || (isLoading && paginatedProducts.length === 0);
@@ -183,6 +292,7 @@ export default function ProductsList() {
             {!isSearching && !isFiltered && productPermissions.create && (
               <Button
                 className="gap-2"
+                disabled={isCreateDisabled}
                 onClick={() => setIsCreateModalOpen(true)}
               >
                 <IconPlus className="size-4" /> {t("list.empty.createFirst")}
@@ -212,6 +322,27 @@ export default function ProductsList() {
         }}
         isPending={isPending}
       />
+      <DeleteProductModal
+        product={productToDelete}
+        onClose={() => setProductToDelete(null)}
+        onConfirm={async () => {
+          if (productToDelete) {
+            await setDeletedStatus(productToDelete.id, true);
+          }
+          setProductToDelete(null);
+        }}
+        isPending={isDeleting}
+      />
+      <CreateProductInSandboxModal
+        product={productToCopyToSandbox}
+        onClose={() => setProductToCopyToSandbox(null)}
+        onConfirm={async () => {
+          if (productToCopyToSandbox) {
+            await handleCreateInSandbox(productToCopyToSandbox);
+          }
+          setProductToCopyToSandbox(null);
+        }}
+      />
       <RemoveStockSheet
         product={productToRemoveStock}
         isOpen={!!productToRemoveStock}
@@ -233,48 +364,85 @@ export default function ProductsList() {
 
       {/* Sección de Errores de Sincronización */}
       {productsWithErrors.length > 0 && (
-        <div className="flex flex-col gap-3 p-4 border-2 border-destructive/20 rounded-xl bg-destructive/5">
-          <div className="flex items-center gap-2 px-1">
-            <IconAlertCircle className="size-5 text-destructive" />
-            <h3 className="font-semibold text-destructive uppercase text-xs tracking-widest">
-              {t("sync.failedTitle")}
-            </h3>
-            <Badge variant="destructive" className="ml-auto">
-              {t("sync.pendingCount", { count: productsWithErrors.length })}
-            </Badge>
+        <section className="space-y-4 rounded-md border bg-background p-4">
+          <div className="flex items-start gap-3">
+            <div className="rounded-md bg-amber-100 p-2 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+              <IconAlertTriangle className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground">
+                {t("sync.failedTitle")}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("sync.pendingCount", { count: productsWithErrors.length })}
+              </p>
+            </div>
           </div>
-          <GenericExpandableList
-            columns={[]}
-            statusBadge={() => {
-              return <div></div>;
-            }}
-            detailGroups={[]}
-            items={productsWithErrors}
-            identifier={(p) => p.id}
-            mainInfo={{
-              title: (p) => p.name,
-              subtitle: (p) => syncErrors[p.id] || t("sync.networkError"),
-              image: (p) => p.image_url,
-              fallbackIcon: <IconTag className="size-5 text-destructive/40" />,
-              mobileSubtitle(item) {
-                return "";
-              },
-            }}
-            actions={[
-              {
-                label: () => t("actions.retry"),
-                icon: () => <IconRefresh className="size-4" />,
-                onClick: (p) => performSync(p.id, p.pendingPayload, null),
-              },
-              {
-                label: () => t("actions.discard"),
-                icon: () => <IconPackageOff className="size-4" />,
-                onClick: (p) => removeProduct(p.id),
-                variant: "destructive",
-              },
-            ]}
-          />
-        </div>
+          <ItemGroup className="gap-3">
+            {productsWithErrors.map((product) => (
+              <Item
+                key={product.id}
+                variant="outline"
+                className="rounded-md bg-background"
+              >
+                <ItemMedia
+                  variant={product.image_url ? "image" : "icon"}
+                  className={
+                    product.image_url
+                      ? "rounded-md"
+                      : "rounded-md border bg-muted text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
+                  }
+                >
+                    {product.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="size-full rounded-md object-cover"
+                      />
+                    ) : (
+                      <IconTag className="size-5" />
+                    )}
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="w-full truncate">
+                    <span className="truncate">{product.name}</span>
+                  </ItemTitle>
+                  <ItemDescription className="text-amber-700 dark:text-amber-300">
+                    {getSyncErrorLabel(product)}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions className="ml-auto self-start">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 text-muted-foreground"
+                      >
+                        <IconDotsVertical className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() =>
+                          performSync(product.id, product.pendingPayload, null)
+                        }
+                      >
+                        <IconRefresh className="size-4" />
+                        <span>{t("actions.retry")}</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => removeProduct(product.id)}>
+                        <IconPackageOff className="size-4" />
+                        <span>{t("actions.discard")}</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+        </section>
       )}
 
       {/* Lista Principal */}
@@ -288,19 +456,22 @@ export default function ProductsList() {
               label: () => t("actions.edit"),
               icon: () => <IconEdit className="size-4" />,
               onClick: (p) => openDetails(p),
-              hidden: () => !productPermissions.update,
+              hidden: (p) => !productPermissions.update || p.is_deleted,
             },
             {
               label: () => t("actions.addStock"),
               icon: () => <IconPackageImport className="size-4" />,
               onClick: (p) => setProductToAddStock(p),
-              hidden: () => !productPermissions.stockIn,
+              hidden: (p) => !productPermissions.stockIn || p.is_deleted,
             },
             {
               label: () => t("actions.removeStock"),
               icon: () => <IconPackageExport className="size-4" />,
               onClick: (p) => setProductToRemoveStock(p),
-              hidden: () => !productPermissions.stockOut,
+              hidden: (p) =>
+                !productPermissions.stockOut ||
+                p.is_deleted ||
+                (p.on_hand ?? 0) <= 0,
             },
             {
               label: (p) =>
@@ -312,7 +483,29 @@ export default function ProductsList() {
                 p.status === "active"
                   ? setProductToToggle(p)
                   : toggleStatus(p.id, p.status),
-              hidden: () => !productPermissions.deactivate,
+              hidden: (p) => !productPermissions.deactivate || p.is_deleted,
+            },
+            {
+              label: () => t("actions.delete"),
+              icon: () => <IconTrash className="size-4" />,
+              onClick: (p) => setProductToDelete(p),
+              hidden: (p) => !productPermissions.deactivate || p.is_deleted,
+              variant: "destructive",
+            },
+            {
+              label: () => t("actions.restore"),
+              icon: () => <IconRefresh className="size-4" />,
+              onClick: (p) => setDeletedStatus(p.id, false),
+              hidden: (p) => !productPermissions.deactivate || !p.is_deleted,
+            },
+            {
+              label: () => t("actions.createInSandbox"),
+              icon: () => <IconCopy className="size-4" />,
+              onClick: (p) => setProductToCopyToSandbox(p),
+              hidden: (p) =>
+                p.is_deleted ||
+                environment !== "production" ||
+                !productPermissions.create,
             },
           ]}
           mainInfo={{
@@ -371,7 +564,8 @@ export default function ProductsList() {
                 { label: t("list.details.sku"), render: (p) => p.sku || "N/A" },
                 {
                   label: t("list.details.category"),
-                  render: (p) => p.category_name || t("list.details.noCategory"),
+                  render: (p) =>
+                    p.category_name || t("list.details.noCategory"),
                 },
                 {
                   label: t("list.details.cost"),

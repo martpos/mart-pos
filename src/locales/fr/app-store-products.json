@@ -6,10 +6,14 @@
     "close": "Fermer",
     "confirm": "Confirmer",
     "deactivate": "Désactiver",
+    "delete": "Supprimer",
     "discard": "Ignorer",
+    "createInSandbox": "Créer en sandbox",
     "edit": "Modifier",
+    "goToSandbox": "Aller au sandbox",
     "processing": "Traitement...",
     "removeStock": "Retirer du stock",
+    "restore": "Restaurer",
     "retry": "Réessayer",
     "saveChanges": "Enregistrer les modifications",
     "saveProduct": "Enregistrer le produit",
@@ -23,7 +27,8 @@
       "placeholder": "Statut",
       "all": "Tous",
       "active": "Actifs",
-      "inactive": "Inactifs"
+      "inactive": "Inactifs",
+      "deleted": "Supprimes"
     }
   },
   "toggleStatus": {
@@ -34,12 +39,30 @@
     "descriptionActivatePrefix": "Le produit",
     "descriptionActivateSuffix": "sera de nouveau affiché au point de vente.",
     "confirmDeactivate": "Oui, désactiver",
-    "confirmActivate": "Oui, activer"
+    "confirmActivate": "Oui, activer",
+    "deletedProductError": "Ce produit est supprimé. Restaurez-le si vous voulez changer son statut à nouveau.",
+    "changeErrorPrefix": "Impossible de changer le statut :",
+    "changeErrorFallback": "une erreur inattendue est survenue."
+  },
+  "deleteProduct": {
+    "title": "Supprimer le produit ?",
+    "descriptionPrefix": "Si vous supprimez",
+    "descriptionSuffix": "il ne pourra plus etre vendu, mais vous pourrez le restaurer plus tard si vous le souhaitez.",
+    "confirm": "Oui, supprimer"
+  },
+  "createInSandbox": {
+    "title": "Creer le produit en sandbox ?",
+    "descriptionPrefix": "Une copie de",
+    "descriptionSuffix": "sera creee dans le sandbox pour que vous puissiez l'utiliser sans affecter la production.",
+    "confirm": "Oui, creer en sandbox"
   },
   "sync": {
-    "failedTitle": "Synchronisation échouée",
+    "failedTitle": "Produits en attente de synchronisation",
     "networkError": "Erreur réseau",
-    "pendingCount": "{{count}} en attente"
+    "pendingCount": "{{count}} en attente",
+    "pendingStatus": "Synchronisation en attente",
+    "pendingBadge": "En attente",
+    "limitReachedProducts": "Vous avez atteint la limite de produits en mode test."
   },
   "list": {
     "actionsLabel": "Options",
@@ -159,13 +182,22 @@
     "errors": {
       "nameRequired": "Le nom est obligatoire",
       "noCreatePermission": "Vous n'avez pas la permission de créer des produits",
+      "noDeletePermission": "Vous n'avez pas la permission de supprimer ou restaurer des produits",
       "noUpdatePermission": "Vous n'avez pas la permission de modifier des produits",
+      "currentEmployeeMissing": "Impossible d'identifier l'employé actuel",
+      "productNotFound": "Produit introuvable",
       "productsLimitReached": "Limite de produits atteinte ({{used}} sur {{limit}})."
     },
     "messages": {
       "created": "Produit créé correctement",
+      "createdInSandbox": "Produit créé en sandbox",
       "createError": "Une erreur est survenue lors de la création du produit",
+      "createSandboxError": "Impossible de créer le produit en sandbox",
+      "deleted": "Produit supprimé",
+      "deleteError": "Impossible de supprimer le produit",
       "updated": "Produit mis à jour",
+      "restored": "Produit restauré",
+      "restoreError": "Impossible de restaurer le produit",
       "errorPrefix": "Erreur"
     }
   }

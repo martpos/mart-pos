@@ -37,14 +37,14 @@ export function HeaderNavCustomers() {
   const customerSearchInput = useMemo(
     () => (
       <InputGroup>
+        <InputGroupAddon align="inline-start">
+          <IconSearch className="size-4" />
+        </InputGroupAddon>
         <InputGroupInput
           placeholder={t("search.customers")}
           value={searchValue}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <InputGroupAddon align="inline-end">
-          <IconSearch className="size-4" />
-        </InputGroupAddon>
       </InputGroup>
     ),
     [searchValue, setSearch, t],

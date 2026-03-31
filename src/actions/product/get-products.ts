@@ -7,6 +7,7 @@ export const getProductsAction = async (
   environment: "sandbox" | "production" = "sandbox",
   search: string = "",
   status: string | null = null,
+  isDeleted: boolean | null = false,
   limit: number = 20,
   offset: number = 0,
 ) => {
@@ -17,6 +18,7 @@ export const getProductsAction = async (
     p_environment: environment,
     p_search: search,
     p_status: status,
+    p_is_deleted: isDeleted,
     p_limit: limit,
     p_offset: offset,
   });

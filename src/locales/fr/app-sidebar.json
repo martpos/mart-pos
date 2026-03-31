@@ -43,6 +43,15 @@
       "months_other": "{{count}} mois"
     }
   },
+  "cashSessionReminder": {
+    "shortTitle": "Vous avez une session de caisse ouverte",
+    "shortDescription": "La caisse {{register}} est ouverte depuis {{duration}}. Vous pouvez continuer a vendre, mais pensez a verifier cette session a la fin de votre journee.",
+    "longTitle": "Il vaut mieux fermer cette caisse",
+    "longDescription": "La caisse {{register}} est ouverte depuis {{duration}}. Il n'est pas recommande de laisser une session ouverte trop longtemps car certaines metriques et clotures peuvent etre affectees.",
+    "goSell": "Aller vendre",
+    "goClose": "Aller fermer la caisse",
+    "cancel": "Pas maintenant"
+  },
   "command": {
     "openAriaLabel": "Ouvrir le menu de commandes",
     "search": "Rechercher",

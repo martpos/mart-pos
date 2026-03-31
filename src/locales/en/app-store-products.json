@@ -6,10 +6,14 @@
     "close": "Close",
     "confirm": "Confirm",
     "deactivate": "Deactivate",
+    "delete": "Delete",
     "discard": "Discard",
+    "createInSandbox": "Create in sandbox",
     "edit": "Edit",
+    "goToSandbox": "Go to sandbox",
     "processing": "Processing...",
     "removeStock": "Remove stock",
+    "restore": "Restore",
     "retry": "Retry",
     "saveChanges": "Save changes",
     "saveProduct": "Save product",
@@ -23,7 +27,8 @@
       "placeholder": "Status",
       "all": "All",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "deleted": "Deleted"
     }
   },
   "toggleStatus": {
@@ -34,12 +39,30 @@
     "descriptionActivatePrefix": "Product",
     "descriptionActivateSuffix": "will be shown again at point of sale.",
     "confirmDeactivate": "Yes, deactivate",
-    "confirmActivate": "Yes, activate"
+    "confirmActivate": "Yes, activate",
+    "deletedProductError": "This product is deleted. Restore it if you want to change its status again.",
+    "changeErrorPrefix": "Could not change the status:",
+    "changeErrorFallback": "an unexpected error occurred."
+  },
+  "deleteProduct": {
+    "title": "Delete product?",
+    "descriptionPrefix": "If you delete",
+    "descriptionSuffix": "it will no longer be available for sale, but you can restore it later if you want.",
+    "confirm": "Yes, delete"
+  },
+  "createInSandbox": {
+    "title": "Create product in sandbox?",
+    "descriptionPrefix": "A copy of",
+    "descriptionSuffix": "will be created in sandbox so you can use it there without affecting production.",
+    "confirm": "Yes, create in sandbox"
   },
   "sync": {
-    "failedTitle": "Sync failed",
+    "failedTitle": "Products pending sync",
     "networkError": "Network error",
-    "pendingCount": "{{count}} pending"
+    "pendingCount": "{{count}} pending",
+    "pendingStatus": "Pending sync",
+    "pendingBadge": "Pending",
+    "limitReachedProducts": "You reached the sandbox product limit."
   },
   "list": {
     "actionsLabel": "Options",
@@ -159,13 +182,22 @@
     "errors": {
       "nameRequired": "Name is required",
       "noCreatePermission": "You do not have permission to create products",
+      "noDeletePermission": "You do not have permission to delete or restore products",
       "noUpdatePermission": "You do not have permission to edit products",
+      "currentEmployeeMissing": "We could not identify the current employee",
+      "productNotFound": "Product not found",
       "productsLimitReached": "Products limit reached ({{used}} of {{limit}})."
     },
     "messages": {
       "created": "Product created successfully",
+      "createdInSandbox": "Product created in sandbox",
       "createError": "An error occurred while creating product",
+      "createSandboxError": "The product could not be created in sandbox",
+      "deleted": "Product deleted",
+      "deleteError": "The product could not be deleted",
       "updated": "Product updated",
+      "restored": "Product restored",
+      "restoreError": "The product could not be restored",
       "errorPrefix": "Error"
     }
   }

@@ -15,6 +15,7 @@ export interface StoreData {
   name: string;
   logo_url: string;
   country?: string | null;
+  city?: string | null;
   address?: string | null;
   phone?: string | null;
   is_active: boolean;
@@ -97,6 +98,7 @@ export const useStore = create<StoreState>()(
                 name: nextActive.name,
                 logo_url: nextActive.logo_url,
                 country: nextActive.country ?? null,
+                city: nextActive.city ?? null,
                 address: nextActive.address ?? null,
                 phone: nextActive.phone ?? null,
                 is_active: nextActive.is_active,
@@ -145,6 +147,7 @@ export const useStore = create<StoreState>()(
             name: updatedActive.name,
             logo_url: updatedActive.logo_url,
             country: updatedActive.country ?? null,
+            city: updatedActive.city ?? null,
             address: updatedActive.address ?? null,
             phone: updatedActive.phone ?? null,
             is_active: updatedActive.is_active,
@@ -167,6 +170,7 @@ export const useStore = create<StoreState>()(
           name: store.name,
           logo_url: store.logo_url,
           country: store.country ?? null,
+          city: store.city ?? null,
           address: store.address ?? null,
           phone: store.phone ?? null,
           is_active: store.is_active,
@@ -205,6 +209,7 @@ export const useStore = create<StoreState>()(
             name: nextActiveStore.name,
             logo_url: nextActiveStore.logo_url,
             country: nextActiveStore.country ?? null,
+            city: nextActiveStore.city ?? null,
             address: nextActiveStore.address ?? null,
             phone: nextActiveStore.phone ?? null,
             is_active: nextActiveStore.is_active,
@@ -258,6 +263,7 @@ export const useStore = create<StoreState>()(
             name: latest.name,
             logo_url: latest.logo_url,
             country: latest.country ?? null,
+            city: latest.city ?? null,
             address: latest.address ?? null,
             phone: latest.phone ?? null,
             is_active: latest.is_active,

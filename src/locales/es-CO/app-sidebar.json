@@ -43,6 +43,15 @@
       "months_other": "{{count}} meses"
     }
   },
+  "cashSessionReminder": {
+    "shortTitle": "Tienes una sesión de caja abierta",
+    "shortDescription": "La caja {{register}} sigue abierta desde hace {{duration}}. Puedes seguir vendiendo con normalidad, pero recuerda revisar la sesión cuando termines tu jornada.",
+    "longTitle": "Conviene cerrar esta caja",
+    "longDescription": "La caja {{register}} lleva abierta {{duration}}. No es recomendable dejar una sesión abierta por muchos días porque algunas métricas y cierres pueden verse afectados.",
+    "goSell": "Ir a vender",
+    "goClose": "Ir a cerrar caja",
+    "cancel": "Ahora no"
+  },
   "command": {
     "openAriaLabel": "Abrir menú de comandos",
     "search": "Buscar",

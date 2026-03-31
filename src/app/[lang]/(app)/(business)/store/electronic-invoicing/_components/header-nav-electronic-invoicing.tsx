@@ -14,19 +14,57 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
-import { IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconChecks,
+  IconFileInvoice,
+  IconFilePencil,
+  IconProgress,
+  IconSearch,
+  IconX,
+  IconAlertCircle,
+} from "@tabler/icons-react";
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
 } from "@/hooks/pos/use-electronic-invoicing-filters";
 import { useTranslation } from "react-i18next";
 
+const ELECTRONIC_STATUS_OPTIONS = [
+  {
+    value: "all",
+    labelKey: "electronicInvoicing.all",
+    icon: IconFileInvoice,
+  },
+  {
+    value: "draft",
+    labelKey: "electronicInvoicing.draft",
+    icon: IconFilePencil,
+  },
+  {
+    value: "submitted",
+    labelKey: "electronicInvoicing.submitted",
+    icon: IconProgress,
+  },
+  {
+    value: "validated",
+    labelKey: "electronicInvoicing.validated",
+    icon: IconChecks,
+  },
+  {
+    value: "failed",
+    labelKey: "electronicInvoicing.failed",
+    icon: IconAlertCircle,
+  },
+] as const;
+
 export function HeaderNavElectronicInvoicing() {
   const { t } = useTranslation("app-business-nav");
   const { status, search, setSearch, setStatus } =
     useElectronicInvoicingFilters();
+  const currentStatus =
+    ELECTRONIC_STATUS_OPTIONS.find((option) => option.value === status) ??
+    ELECTRONIC_STATUS_OPTIONS[0];
 
   return (
     <div className="sticky top-0 z-30">
@@ -55,24 +93,24 @@ export function HeaderNavElectronicInvoicing() {
                 }
               >
                 <SelectTrigger className="h-10! w-full">
-                  <SelectValue placeholder={t("electronicInvoicing.status")} />
+                  <div className="flex items-center gap-2 truncate">
+                    <currentStatus.icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{t(currentStatus.labelKey)}</span>
+                  </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">
-                    {t("electronicInvoicing.all")}
-                  </SelectItem>
-                  <SelectItem value="draft">
-                    {t("electronicInvoicing.draft")}
-                  </SelectItem>
-                  <SelectItem value="submitted">
-                    {t("electronicInvoicing.submitted")}
-                  </SelectItem>
-                  <SelectItem value="validated">
-                    {t("electronicInvoicing.validated")}
-                  </SelectItem>
-                  <SelectItem value="failed">
-                    {t("electronicInvoicing.failed")}
-                  </SelectItem>
+                  {ELECTRONIC_STATUS_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+
+                    return (
+                      <SelectItem key={option.value} value={option.value}>
+                        <div className="flex items-center gap-2">
+                          <Icon className="size-4 shrink-0 text-muted-foreground" />
+                          <span>{t(option.labelKey)}</span>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             ),

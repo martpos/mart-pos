@@ -35,7 +35,7 @@ export function SandboxModeBanner({ showLink = true }: { showLink?: boolean }) {
           </div>
           {showLink && (
             <a
-              className="group hidden whitespace-nowrap font-medium text-sm md:inline-flex"
+              className="group hidden whitespace-nowrap font-medium items-center text-sm md:inline-flex"
               href={articleUrl}
               target="_blank"
               rel="noreferrer noopener"

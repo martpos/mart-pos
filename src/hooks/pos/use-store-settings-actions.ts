@@ -13,6 +13,7 @@ export function useStoreSettingsActions() {
     storeId: string;
     employeeId: string;
     name: string;
+    city: string;
     address: string;
     phone: string;
     logoUrl: string | null;

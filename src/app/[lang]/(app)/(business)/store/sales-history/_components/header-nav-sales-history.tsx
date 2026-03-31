@@ -12,17 +12,49 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import POSNav from "@/components/pos/pos-nav";
 import { useSalesFilters } from "@/hooks/pos/use-sales-history";
 import POSHeader from "@/components/pos/pos-header";
-import { IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconSearch,
+  IconShoppingBag,
+  IconX,
+  IconCircleX,
+  IconArrowBackUp,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+
+const SALES_STATUS_OPTIONS = [
+  {
+    value: "all",
+    labelKey: "salesStatus.all",
+    icon: IconShoppingBag,
+  },
+  {
+    value: "completed",
+    labelKey: "salesStatus.completed",
+    icon: IconCheck,
+  },
+  {
+    value: "returned",
+    labelKey: "salesStatus.returned",
+    icon: IconArrowBackUp,
+  },
+  {
+    value: "canceled",
+    labelKey: "salesStatus.canceled",
+    icon: IconCircleX,
+  },
+] as const;
 
 export function HeaderNavSalesHistory() {
   const { t } = useTranslation("app-business-nav");
   const { status, search, setFilter } = useSalesFilters();
+  const currentStatus =
+    SALES_STATUS_OPTIONS.find((option) => option.value === status) ??
+    SALES_STATUS_OPTIONS[0];
 
   return (
     <div className="sticky top-0 z-30">
@@ -84,21 +116,24 @@ export function HeaderNavSalesHistory() {
                 onValueChange={(value) => setFilter("status", value)}
               >
                 <SelectTrigger className="h-10! w-full">
-                  <SelectValue placeholder={t("salesStatus.placeholder")} />
+                  <div className="flex items-center gap-2 truncate">
+                    <currentStatus.icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{t(currentStatus.labelKey)}</span>
+                  </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">
-                    {t("salesStatus.all")}
-                  </SelectItem>
-                  <SelectItem value="completed">
-                    {t("salesStatus.completed")}
-                  </SelectItem>
-                  <SelectItem value="returned">
-                    {t("salesStatus.returned")}
-                  </SelectItem>
-                  <SelectItem value="canceled">
-                    {t("salesStatus.canceled")}
-                  </SelectItem>
+                  {SALES_STATUS_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+
+                    return (
+                      <SelectItem key={option.value} value={option.value}>
+                        <div className="flex items-center gap-2">
+                          <Icon className="size-4 shrink-0 text-muted-foreground" />
+                          <span>{t(option.labelKey)}</span>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             ),

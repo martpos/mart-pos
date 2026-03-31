@@ -6,10 +6,14 @@
     "close": "Fechar",
     "confirm": "Confirmar",
     "deactivate": "Desativar",
+    "delete": "Excluir",
     "discard": "Descartar",
+    "createInSandbox": "Criar em testes",
     "edit": "Editar",
+    "goToSandbox": "Ir para testes",
     "processing": "Procesando...",
     "removeStock": "Remover estoque",
+    "restore": "Restaurar",
     "retry": "Tentar novamente",
     "saveChanges": "Salvar cambios",
     "saveProduct": "Salvar produto",
@@ -23,7 +27,8 @@
       "placeholder": "Estado",
       "all": "Todos",
       "active": "Activos",
-      "inactive": "Inactivos"
+      "inactive": "Inactivos",
+      "deleted": "Excluidos"
     }
   },
   "toggleStatus": {
@@ -34,12 +39,31 @@
     "descriptionActivatePrefix": "El produto",
     "descriptionActivateSuffix": "voltará a ser exibido no ponto de venda.",
     "confirmDeactivate": "Sim, desativar",
-    "confirmActivate": "Sim, ativar"
+    "confirmActivate": "Sim, ativar",
+    "deletedProductError": "Este produto esta excluido. Restaure-o se quiser mudar o status novamente.",
+    "changeErrorPrefix": "Nao foi possivel mudar o status:",
+    "changeErrorFallback": "ocorreu um erro inesperado."
+  },
+  "deleteProduct": {
+    "title": "Excluir produto?",
+    "descriptionPrefix": "Se voce excluir",
+    "descriptionSuffix": "ele nao podera mais ser vendido, mas voce podera restaurar depois se quiser.",
+    "confirm": "Sim, excluir"
+  },
+  "createInSandbox": {
+    "title": "Criar produto em testes?",
+    "descriptionPrefix": "Uma copia de",
+    "descriptionSuffix": "sera criada no ambiente de testes para que voce possa usar la sem afetar a producao.",
+    "confirm": "Sim, criar em testes"
   },
   "sync": {
-    "failedTitle": "Sincronização falhou",
+    "failedTitle": "Produtos pendentes para sincronizar",
     "networkErro": "Erro de red",
-    "pendingCount": "{{count}} pendente(s)"
+    "networkError": "Erro de rede",
+    "pendingCount": "{{count}} pendente(s)",
+    "pendingStatus": "Pendente de sincronização",
+    "pendingBadge": "Pendente",
+    "limitReachedProducts": "Você atingiu o limite de produtos em testes."
   },
   "list": {
     "actionsLabel": "Opções",
@@ -159,13 +183,24 @@
     "errors": {
       "nameRequired": "O nome é obrigatório",
       "noCrietePermission": "Você não tem permissão para criar produtos",
+      "noCreatePermission": "Você não tem permissão para criar produtos",
+      "noDeletePermission": "Você não tem permissão para excluir ou restaurar produtos",
       "noUpdatePermission": "Você não tem permissão para editar produtos",
+      "currentEmployeeMissing": "Não foi possível identificar o funcionário atual",
+      "productNotFound": "Produto não encontrado",
       "productsLimitReached": "Límite de produtos alcanzado ({{used}} de {{limit}})."
     },
     "messages": {
       "created": "Produto creado correctamente",
+      "createdInSandbox": "Produto criado em testes",
       "createErro": "Ocorreu um erro ao criar o produto",
+      "createError": "Ocorreu um erro ao criar o produto",
+      "createSandboxError": "Não foi possível criar o produto em testes",
+      "deleted": "Produto excluído",
+      "deleteError": "Não foi possível excluir o produto",
       "updated": "Produto actualizado",
+      "restored": "Produto restaurado",
+      "restoreError": "Não foi possível restaurar o produto",
       "errorPrefix": "Erro"
     }
   }

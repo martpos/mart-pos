@@ -36,6 +36,7 @@ interface ButtonType {
   href?: string;
   onClick?: () => void;
   dataDemo?: string;
+  disabled?: boolean;
 
   separatorBefore?: boolean; // NEW
 }
@@ -232,8 +233,9 @@ export default function POSHeader({
                   }
                   onClick={btn.onClick}
                   data-demo={btn.dataDemo}
+                  disabled={btn.disabled}
                   size="icon-lg"
-                  asChild={Boolean(btn.href)}
+                  asChild={Boolean(btn.href) && !btn.disabled}
                 >
                   {btn.href ? (
                     <Link
@@ -309,8 +311,9 @@ export default function POSHeader({
                     return (
                       <DropdownMenuItem
                         key={idx + btn.title}
-                        onClick={btn.onClick}
-                        className="cursor-pointer"
+                        onClick={btn.disabled ? undefined : btn.onClick}
+                        className={btn.disabled ? "opacity-50" : "cursor-pointer"}
+                        disabled={btn.disabled}
                       >
                         {itemIcon}
                         <span>{btn.title}</span>
@@ -339,8 +342,9 @@ export default function POSHeader({
                   }
                   onClick={primaryButton.onClick}
                   data-demo={primaryButton.dataDemo}
+                  disabled={primaryButton.disabled}
                   size="icon-lg"
-                  asChild
+                  asChild={Boolean(primaryButton.href) && !primaryButton.disabled}
                 >
                   {primaryButton.href ? (
                     <Link

@@ -169,6 +169,18 @@ export function CustomerFormSheet({
   const usageData = useBillingUsageStore((state) => state.usage);
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
 
+  const extractRpcCode = (value: unknown) => {
+    const message =
+      typeof value === "string"
+        ? value
+        : value && typeof value === "object" && "message" in value
+          ? String((value as { message?: unknown }).message ?? "")
+          : "";
+
+    const matches = message.match(/[A-Z_]{3,}/g);
+    return matches?.[0] ?? null;
+  };
+
   const form = useForm<CustomerFormValues>({
     defaultValues: buildDefaults(customer, allowFiscalFields, defaultCountryCode),
     mode: "onChange",
@@ -242,8 +254,14 @@ export function CustomerFormSheet({
     ),
   );
   const [municipalityQuery, setMunicipalityQuery] = useState("");
-  const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
-  const municipalityLabelQuery = useFeMunicipalityLabel(values.municipalityId);
+  const municipalitiesQuery = useFeMunicipalities(
+    municipalityQuery,
+    values.countryCode,
+  );
+  const municipalityLabelQuery = useFeMunicipalityLabel(
+    values.municipalityId,
+    values.countryCode,
+  );
   const factusAcquirerSuggestionQuery = useFactusAcquirerSuggestion({
     environment,
     identificationDocumentId: deferredIdentificationDocumentId,
@@ -454,7 +472,12 @@ export function CustomerFormSheet({
 
   const onSubmit = async (raw: CustomerFormValues) => {
     if (!storeId || !actorEmployeeId) return;
-    if (!isEdit && customerLimit.hasLimit && customerLimit.reached) {
+    if (
+      !isEdit &&
+      environment !== "sandbox" &&
+      customerLimit.hasLimit &&
+      customerLimit.reached
+    ) {
       toast.error(
         t("form.limitReached", {
           used: customerLimit.used,
@@ -518,6 +541,17 @@ export function CustomerFormSheet({
       onCompleted?.();
       closeAndReset();
     } catch (error) {
+      const rpcCode = extractRpcCode(error);
+      if (!isEdit && environment === "sandbox" && rpcCode === "PLAN_LIMIT_REACHED") {
+        toast.error(
+          t("form.limitReached", {
+            used: 3,
+            limit: 3,
+          }),
+        );
+        return;
+      }
+
       toast.error(mapCustomerRpcError(error));
     }
   };

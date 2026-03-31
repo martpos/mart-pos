@@ -160,7 +160,7 @@ function createSaleDetailPlaceholder(item: SaleListItem): SaleDetailPayload {
     has_electronic_invoice: false,
     sale: {
       id: item.sale_id,
-    sale_number: item.sale_number,
+      sale_number: item.sale_number,
       cash_register_id: item.cash_register_id,
       customer_name: item.customer_name,
       employee_name: item.employee_name,
@@ -733,7 +733,12 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     drawText(itemDesc[0], xProduct, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
     drawTextRight(formatQuantity(qtyValue), xQty, y, TYPE.body);
-    drawTextRight(formatCurrencyTwoDecimals(discountRate), xDiscount, y, TYPE.body);
+    drawTextRight(
+      formatCurrencyTwoDecimals(discountRate),
+      xDiscount,
+      y,
+      TYPE.body,
+    );
     drawTextRight(formatPercent(ivaRate), xIva, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(itemTotal), xItemTotal, y, TYPE.body);
 
@@ -756,7 +761,14 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   y -= 8;
   drawText("Observaciones", margin, y, TYPE.section, true);
   y -= 7;
-  drawText(clampText(String(observation), 90), margin, y, TYPE.body, false, mutedColor);
+  drawText(
+    clampText(String(observation), 90),
+    margin,
+    y,
+    TYPE.body,
+    false,
+    mutedColor,
+  );
   y -= 8;
 
   drawRightPair("Valor Bruto", mpFormatMoney(grossValue), TYPE.body);
@@ -764,7 +776,12 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   drawRightPair("IVA", mpFormatMoney(taxValue), TYPE.body);
   drawRightPair("Descuento global(-)", mpFormatMoney(discountValue), TYPE.body);
   drawRightPair("Recargo global(+)", mpFormatMoney(surchargeValue), TYPE.body);
-  drawRightPair("Total Factura", mpFormatMoney(total), TYPE.totalHighlight, true);
+  drawRightPair(
+    "Total Factura",
+    mpFormatMoney(total),
+    TYPE.totalHighlight,
+    true,
+  );
 
   y -= 6;
   drawText("Tipo de operacion", margin, y, TYPE.section, true);
@@ -807,9 +824,23 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const poweredByText =
     "Powered by martpos.app — Sistema POS y Facturación Electrónica";
   const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
-  drawText(poweredByText, (pageWidth - poweredByWidth) / 2, footerY, 5.8, false, mutedColor);
+  drawText(
+    poweredByText,
+    (pageWidth - poweredByWidth) / 2,
+    footerY,
+    5.8,
+    false,
+    mutedColor,
+  );
 
-  drawText("Pagina 1 de 1", pageWidth - margin - 56, 24, TYPE.small, false, mutedColor);
+  drawText(
+    "Pagina 1 de 1",
+    pageWidth - margin - 56,
+    24,
+    TYPE.small,
+    false,
+    mutedColor,
+  );
 
   const pdfBytes = await pdfDoc.save();
   const normalizedBytes = Uint8Array.from(pdfBytes);
@@ -936,7 +967,10 @@ async function buildSalesHistoryPdf(input: {
     { label: "Subtotal", value: formatMoney(input.sale.subtotal) },
     { label: "Impuestos", value: formatMoney(input.sale.tax) },
     { label: "Descuento", value: formatMoney(input.sale.discount) },
-    { label: "Pago", value: formatMoney(input.sale.payment_amount ?? input.sale.total) },
+    {
+      label: "Pago",
+      value: formatMoney(input.sale.payment_amount ?? input.sale.total),
+    },
     { label: "Recibido", value: formatMoney(input.sale.money_received ?? 0) },
     { label: "Cambio", value: formatMoney(input.sale.change_amount ?? 0) },
     { label: "Total", value: formatMoney(input.sale.total) },
@@ -944,10 +978,9 @@ async function buildSalesHistoryPdf(input: {
 
   rows.forEach((row, idx) => {
     drawText(row.label, margin, y, 8.2, idx === rows.length - 1);
-    const valueWidth = (idx === rows.length - 1 ? bold : font).widthOfTextAtSize(
-      row.value,
-      8.2,
-    );
+    const valueWidth = (
+      idx === rows.length - 1 ? bold : font
+    ).widthOfTextAtSize(row.value, 8.2);
     drawText(
       row.value,
       pageWidth - margin - valueWidth,
@@ -959,12 +992,22 @@ async function buildSalesHistoryPdf(input: {
   });
 
   y -= 16;
-  const poweredByText = "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+  const poweredByText =
+    "Powered by martpos.app — Sistema POS y Facturación Electrónica";
   const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
-  drawText(poweredByText, (pageWidth - poweredByWidth) / 2, y, 5.8, false, mutedColor);
+  drawText(
+    poweredByText,
+    (pageWidth - poweredByWidth) / 2,
+    y,
+    5.8,
+    false,
+    mutedColor,
+  );
 
   const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([Uint8Array.from(pdfBytes)], { type: "application/pdf" });
+  const blob = new Blob([Uint8Array.from(pdfBytes)], {
+    type: "application/pdf",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -1063,7 +1106,12 @@ async function buildSaleDetailPdf(input: {
   drawText(`Cajero: ${sale.employee_name || "-"}`, leftX, y, 7.3);
   drawText(`Caja: ${sale.cash_register_name || "-"}`, rightX, y, 7.3);
   y -= 9;
-  drawText(`Método: ${formatSalePaymentMethod(sale.payment_method)}`, leftX, y, 7.3);
+  drawText(
+    `Método: ${formatSalePaymentMethod(sale.payment_method)}`,
+    leftX,
+    y,
+    7.3,
+  );
   drawText(
     `Fecha: ${new Date(sale.sale_date || sale.created_at).toLocaleString("es-CO")}`,
     rightX,
@@ -1135,7 +1183,13 @@ async function buildSaleDetailPdf(input: {
     drawText(row.label, margin, y, 8.4, Boolean(row.bold));
     const activeFont = row.bold ? bold : font;
     const valueWidth = activeFont.widthOfTextAtSize(row.value, 8.4);
-    drawText(row.value, pageWidth - margin - valueWidth, y, 8.4, Boolean(row.bold));
+    drawText(
+      row.value,
+      pageWidth - margin - valueWidth,
+      y,
+      8.4,
+      Boolean(row.bold),
+    );
     y -= 10.2;
   });
 
@@ -1145,14 +1199,25 @@ async function buildSaleDetailPdf(input: {
     y -= 10;
     drawText("Datos fiscales", margin, y, 7.3, true, mutedColor);
     y -= 8;
-    drawText(`Estado fiscal: ${input.detail.fiscal?.status || "-"}`, margin, y, 7.3);
+    drawText(
+      `Estado fiscal: ${input.detail.fiscal?.status || "-"}`,
+      margin,
+      y,
+      7.3,
+    );
     y -= 8;
-    drawText(`Consecutivo: ${input.detail.fiscal?.invoice_number || "-"}`, margin, y, 7.3);
+    drawText(
+      `Consecutivo: ${input.detail.fiscal?.invoice_number || "-"}`,
+      margin,
+      y,
+      7.3,
+    );
     y -= 8;
     drawText(`CUFE: ${input.detail.fiscal?.cufe || "-"}`, margin, y, 7.3);
   }
 
-  const poweredByText = "Powered by martpos.app — Sistema POS y Facturación Electrónica";
+  const poweredByText =
+    "Powered by martpos.app — Sistema POS y Facturación Electrónica";
   const poweredByWidth = font.widthOfTextAtSize(poweredByText, 5.8);
   drawText(
     poweredByText,
@@ -1220,7 +1285,31 @@ export default function PaymentsPage() {
     limit: 20,
   });
 
-  if (!storeAccess.loading && !storeAccess.salesHistoryUnlocked) {
+  const formatPaymentMethodLabel = (method?: string | null) => {
+    const normalized = String(method || "").toLowerCase();
+    if (normalized === "cash") return t("paymentMethods.cash");
+    if (normalized === "card") return t("paymentMethods.card");
+    if (normalized === "transfer") return t("paymentMethods.transfer");
+    return method || "-";
+  };
+
+  const formatStatusLabel = (status?: string | null) => {
+    const normalized = String(status || "").toLowerCase();
+    if (normalized === "completed") return t("status.completed");
+    if (normalized === "returned") return t("status.returned");
+    if (normalized === "canceled") return t("status.canceled");
+    return status || "-";
+  };
+
+  if (!hasHydrated || !isReady || storeAccess.loading) {
+    return (
+      <div className="p-4">
+        <GenericListSkeleton rows={6} />
+      </div>
+    );
+  }
+
+  if (!storeAccess.salesHistoryUnlocked) {
     return (
       <StoreAccessBlockedState
         title={tAccess("salesHistory.title")}
@@ -1239,30 +1328,6 @@ export default function PaymentsPage() {
           },
         ]}
       />
-    );
-  }
-
-  const formatPaymentMethodLabel = (method?: string | null) => {
-    const normalized = String(method || "").toLowerCase();
-    if (normalized === "cash") return t("paymentMethods.cash");
-    if (normalized === "card") return t("paymentMethods.card");
-    if (normalized === "transfer") return t("paymentMethods.transfer");
-    return method || "-";
-  };
-
-  const formatStatusLabel = (status?: string | null) => {
-    const normalized = String(status || "").toLowerCase();
-    if (normalized === "completed") return t("status.completed");
-    if (normalized === "returned") return t("status.returned");
-    if (normalized === "canceled") return t("status.canceled");
-    return status || "-";
-  };
-
-  if (!hasHydrated || !isReady) {
-    return (
-      <div className="p-4">
-        <GenericListSkeleton rows={6} />
-      </div>
     );
   }
 
@@ -1507,11 +1572,15 @@ export default function PaymentsPage() {
                     fallbackCustomerName:
                       invoice.customer_name || item.customer_name || null,
                     fallbackCustomerDocument: invoice.customer_document || null,
-                    fallbackCompanyName: fiscalProfileResult.data?.legal_name || null,
-                    fallbackCompanyNit: fiscalProfileResult.data?.tax_id || null,
+                    fallbackCompanyName:
+                      fiscalProfileResult.data?.legal_name || null,
+                    fallbackCompanyNit:
+                      fiscalProfileResult.data?.tax_id || null,
                     fallbackCompanyDv: null,
-                    fallbackCompanyPhone: fiscalProfileResult.data?.phone || null,
-                    fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
+                    fallbackCompanyPhone:
+                      fiscalProfileResult.data?.phone || null,
+                    fallbackCompanyEmail:
+                      fiscalProfileResult.data?.email || null,
                     fallbackCompanyAddress:
                       fiscalProfileResult.data?.address || null,
                   });
@@ -1573,7 +1642,10 @@ export default function PaymentsPage() {
                     toast.error(t("errors.invoiceMissingCufe"));
                     return;
                   }
-                  const dianUrl = buildDianDocumentUrl(cufe, invoice?.environment);
+                  const dianUrl = buildDianDocumentUrl(
+                    cufe,
+                    invoice?.environment,
+                  );
                   window.open(dianUrl, "_blank", "noopener,noreferrer");
                 } catch (error: any) {
                   toast.error(error?.message || t("errors.openDianFailed"));
@@ -1686,7 +1758,10 @@ export default function PaymentsPage() {
             },
             {
               items: [
-                { label: t("columns.register"), render: (item) => item.cash_register_name },
+                {
+                  label: t("columns.register"),
+                  render: (item) => item.cash_register_name,
+                },
                 {
                   label: t("columns.cashier"),
                   render: (item) => item.employee_name || "-",
@@ -1716,7 +1791,9 @@ export default function PaymentsPage() {
                 {
                   label: t("columns.electronicInvoice"),
                   render: (item) =>
-                    item.has_electronic_invoice ? t("labels.yes") : t("labels.no"),
+                    item.has_electronic_invoice
+                      ? t("labels.yes")
+                      : t("labels.no"),
                   hidden: () => !canUseElectronicInvoicing,
                 },
                 {
@@ -1799,55 +1876,70 @@ export default function PaymentsPage() {
               </div>
             ) : (
               <>
-                {canUseElectronicInvoicing && saleDetail.has_electronic_invoice && (
-                  <div className="space-y-1 text-sm">
-                    <Text>{t("sheet.electronicInvoiceTitle")}</Text>
-                    <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.status")}: </span>
-                      {loadingSaleDetail ? (
-                        <Skeleton className="inline-flex h-4 w-20 align-middle" />
-                      ) : (
-                        saleDetail.fiscal?.status || "-"
-                      )}
-                    </Text>
-                    <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.sequence")}: </span>
-                      {loadingSaleDetail ? (
-                        <Skeleton className="inline-flex h-4 w-28 align-middle" />
-                      ) : (
-                        saleDetail.fiscal?.invoice_number || "-"
-                      )}
-                    </Text>
-                    <Text className="break-all">
-                      <span className="text-muted-foreground">{t("sheet.labels.cufe")}: </span>
-                      {loadingSaleDetail ? (
-                        <Skeleton className="inline-flex h-4 w-56 align-middle" />
-                      ) : (
-                        saleDetail.fiscal?.cufe || "-"
-                      )}
-                    </Text>
-                  </div>
-                )}
+                {canUseElectronicInvoicing &&
+                  saleDetail.has_electronic_invoice && (
+                    <div className="space-y-1 text-sm">
+                      <Text>{t("sheet.electronicInvoiceTitle")}</Text>
+                      <Text>
+                        <span className="text-muted-foreground">
+                          {t("sheet.labels.status")}:{" "}
+                        </span>
+                        {loadingSaleDetail ? (
+                          <Skeleton className="inline-flex h-4 w-20 align-middle" />
+                        ) : (
+                          saleDetail.fiscal?.status || "-"
+                        )}
+                      </Text>
+                      <Text>
+                        <span className="text-muted-foreground">
+                          {t("sheet.labels.sequence")}:{" "}
+                        </span>
+                        {loadingSaleDetail ? (
+                          <Skeleton className="inline-flex h-4 w-28 align-middle" />
+                        ) : (
+                          saleDetail.fiscal?.invoice_number || "-"
+                        )}
+                      </Text>
+                      <Text className="break-all">
+                        <span className="text-muted-foreground">
+                          {t("sheet.labels.cufe")}:{" "}
+                        </span>
+                        {loadingSaleDetail ? (
+                          <Skeleton className="inline-flex h-4 w-56 align-middle" />
+                        ) : (
+                          saleDetail.fiscal?.cufe || "-"
+                        )}
+                      </Text>
+                    </div>
+                  )}
 
                 <div className="grid gap-4 sm:grid-cols-2 pt-1">
                   <div className="space-y-1 text-sm">
                     <Text>{t("sheet.saleDataTitle")}</Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.saleNumber")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.saleNumber")}:{" "}
+                      </span>
                       #{saleDetail.sale.sale_number ?? "-"}
                     </Text>
                     <Text className="capitalize">
-                      <span className="text-muted-foreground">{t("sheet.labels.paymentMethod")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.paymentMethod")}:{" "}
+                      </span>
                       {formatPaymentMethodLabel(saleDetail.sale.payment_method)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.date")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.date")}:{" "}
+                      </span>
                       {new Date(
                         saleDetail.sale.sale_date || saleDetail.sale.created_at,
                       ).toLocaleString("es-CO")}
                     </Text>
                     <Text className="capitalize">
-                      <span className="text-muted-foreground">{t("sheet.labels.saleStatus")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.saleStatus")}:{" "}
+                      </span>
                       {formatStatusLabel(saleDetail.sale.status)}
                     </Text>
                   </div>
@@ -1855,15 +1947,21 @@ export default function PaymentsPage() {
                   <div className="space-y-1 text-sm">
                     <Text>{t("sheet.serviceDataTitle")}</Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.customer")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.customer")}:{" "}
+                      </span>
                       {saleDetail.sale.customer_name || t("labels.none")}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.cashier")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.cashier")}:{" "}
+                      </span>
                       {saleDetail.sale.employee_name || "-"}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.labels.register")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.labels.register")}:{" "}
+                      </span>
                       {saleDetail.sale.cash_register_name || "-"}
                     </Text>
                   </div>
@@ -1871,7 +1969,9 @@ export default function PaymentsPage() {
 
                 <div className="space-y-2">
                   <SectionTitle className="font-medium">
-                    {t("sheet.productsTitle", { count: saleDetail.items.length })}
+                    {t("sheet.productsTitle", {
+                      count: saleDetail.items.length,
+                    })}
                   </SectionTitle>
                   {loadingSaleDetail && saleDetail.items.length === 0 ? (
                     <div className="space-y-2">
@@ -1907,20 +2007,35 @@ export default function PaymentsPage() {
                       <table className="w-full min-w-190 text-sm">
                         <thead>
                           <tr className="border-b text-muted-foreground font-normal">
-                            <th className="py-2 text-left">{t("sheet.table.product")}</th>
-                            <th className="py-2 text-right">{t("sheet.table.quantity")}</th>
-                            <th className="py-2 text-right">{t("sheet.table.unit")}</th>
-                            <th className="py-2 text-right">{t("sheet.table.discount")}</th>
-                            <th className="py-2 text-right">{t("sheet.table.total")}</th>
+                            <th className="py-2 text-left">
+                              {t("sheet.table.product")}
+                            </th>
+                            <th className="py-2 text-right">
+                              {t("sheet.table.quantity")}
+                            </th>
+                            <th className="py-2 text-right">
+                              {t("sheet.table.unit")}
+                            </th>
+                            <th className="py-2 text-right">
+                              {t("sheet.table.discount")}
+                            </th>
+                            <th className="py-2 text-right">
+                              {t("sheet.table.total")}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {saleDetail.items.map((line, index) => (
-                            <tr key={line.id} className="border-b last:border-0">
+                            <tr
+                              key={line.id}
+                              className="border-b last:border-0"
+                            >
                               <td className="py-2">
                                 {index + 1}. {line.name}
                               </td>
-                              <td className="py-2 text-right">{line.quantity}</td>
+                              <td className="py-2 text-right">
+                                {line.quantity}
+                              </td>
                               <td className="py-2 text-right">
                                 {formatMoney(line.unit_price)}
                               </td>
@@ -1941,27 +2056,39 @@ export default function PaymentsPage() {
                 <div className="flex">
                   <div className="ml-auto w-full max-w-xs space-y-1 text-sm text-right">
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.summary.subtotal")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.subtotal")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.subtotal)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.summary.taxes")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.taxes")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.tax_total)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.summary.discount")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.discount")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.discount_total)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.summary.received")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.received")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.money_received ?? 0)}
                     </Text>
                     <Text>
-                      <span className="text-muted-foreground">{t("sheet.summary.change")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.change")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.change_amount ?? 0)}
                     </Text>
                     <Text className="text-base font-semibold">
-                      <span className="text-muted-foreground">{t("sheet.summary.total")}: </span>
+                      <span className="text-muted-foreground">
+                        {t("sheet.summary.total")}:{" "}
+                      </span>
                       {formatMoney(saleDetail.sale.grand_total)}
                     </Text>
                   </div>

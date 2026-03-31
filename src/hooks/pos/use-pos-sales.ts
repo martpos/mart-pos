@@ -15,6 +15,10 @@ import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
 import { useStore } from "@/hooks/pos/use-stores";
 import { toast } from "sonner";
 import { useStoreEnvironment } from "./use-store-environment";
+import {
+  applyOptimisticSaleToStoreBusinessOverview,
+  refreshStoreBusinessOverview,
+} from "./use-store-access";
 
 function parseFiscalErrorMessage(input: unknown) {
   const raw =
@@ -257,6 +261,12 @@ export const usePOSSales = create<POSSalesState>()(
             remoteSaleId: remoteSaleId ?? String(data),
             error: null,
           });
+          applyOptimisticSaleToStoreBusinessOverview(
+            target.storeId,
+            target.environment,
+            target.saleDate,
+          );
+          void refreshStoreBusinessOverview(target.storeId);
 
           if (
             canUseElectronicInvoicing &&

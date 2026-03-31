@@ -10,6 +10,7 @@ export interface ActiveStoreSessionPayload {
   name: string;
   logo_url: string;
   country?: string | null;
+  city?: string | null;
   address?: string | null;
   phone?: string | null;
   is_active: boolean;

@@ -6,8 +6,10 @@ import { toggleProductStatus } from "@/actions/product/update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useTranslation } from "react-i18next";
 
 export function useToggleProductStatus() {
+  const { t } = useTranslation("app-store-products");
   const [isPending, setIsPending] = useState(false);
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
@@ -27,6 +29,11 @@ export function useToggleProductStatus() {
       .getState()
       .allProducts.find((p) => p.id === productId);
     if (!originalProduct) return;
+    if (originalProduct.is_deleted) {
+      toast.error(t("toggleStatus.deletedProductError"));
+      setIsPending(false);
+      return;
+    }
     if (!currentEmployee?.id) {
       toast.error("No se pudo identificar el empleado actual");
       return;
@@ -51,7 +58,14 @@ export function useToggleProductStatus() {
       );
     } catch (error: any) {
       updateProductSync(productId, originalProduct);
-      toast.error("No se pudo cambiar el estado: " + error.message);
+      const message = String(error?.message || "");
+      if (message.includes("PRODUCT_DELETED")) {
+        toast.error(t("toggleStatus.deletedProductError"));
+      } else {
+        toast.error(
+          `${t("toggleStatus.changeErrorPrefix")} ${error?.message || t("toggleStatus.changeErrorFallback")}`,
+        );
+      }
     } finally {
       setIsPending(false);
     }

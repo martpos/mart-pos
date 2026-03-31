@@ -12,6 +12,7 @@ import { useStoreEnvironment } from "./use-store-environment";
 export interface Product {
   id: string;
   store_id: string;
+  environment: "sandbox" | "production";
   name: string;
   sku: string | null;
   barcode: string | null;
@@ -26,6 +27,7 @@ export interface Product {
   category_name: string | null;
   on_hand: number;
   has_expiration: boolean;
+  is_deleted: boolean;
   created_at: string;
   updated_at: string;
   total_count: number;
@@ -45,6 +47,10 @@ const DEFAULT_LIMIT = 20;
 
 const normalizeProduct = (product: any): Product => ({
   ...product,
+  environment:
+    product?.environment === "production" || product?.environment === "sandbox"
+      ? product.environment
+      : useStoreEnvironment.getState().getEnvironment(product?.store_id ?? null),
   image_url: normalizePublicStorageUrl(product?.image_url ?? ""),
   sku:
     product?.sku !== null && product?.sku !== undefined
@@ -55,6 +61,7 @@ const normalizeProduct = (product: any): Product => ({
       ? String(product.barcode)
       : null,
   on_hand: typeof product?.on_hand === "number" ? product.on_hand : 0,
+  is_deleted: Boolean(product?.is_deleted),
 });
 
 function createEmptyScope(): ProductsScopeState {
@@ -68,10 +75,14 @@ function createEmptyScope(): ProductsScopeState {
   };
 }
 
-function getProductsScopeKey(storeId?: string | null) {
+function getProductsScopeKey(
+  storeId?: string | null,
+  environment?: "sandbox" | "production",
+) {
   const normalizedStoreId = storeId ?? "global";
-  const environment = useStoreEnvironment.getState().getEnvironment(storeId);
-  return `${normalizedStoreId}:${environment}`;
+  const resolvedEnvironment =
+    environment ?? useStoreEnvironment.getState().getEnvironment(storeId);
+  return `${normalizedStoreId}:${resolvedEnvironment}`;
 }
 
 function getPaginationKey(
@@ -111,6 +122,7 @@ interface ProductsState {
   addProduct: (product: Product) => void;
   upsertProduct: (product: Product) => void;
   removeProduct: (id: string) => void;
+  setProductDeletedState: (id: string, isDeleted: boolean) => void;
   setSyncError: (tempId: string, error: string | null) => void;
   updateProductAfterSync: (tempId: string, realProduct: Product) => void;
 }
@@ -133,6 +145,34 @@ function applyScopeState(
       ...state.scopes,
       [scopeKey]: scopeState,
     },
+    paginatedProducts: scopeState.paginatedProducts,
+    allProducts: scopeState.allProducts,
+    paginationCache: scopeState.paginationCache,
+    syncErrors: scopeState.syncErrors,
+    lastFetched: scopeState.lastFetched,
+    totalCount: scopeState.totalCount,
+  };
+}
+
+function updateScopeWithoutSwitch(
+  state: ProductsState,
+  scopeKey: string,
+  scopeState: ProductsScopeState,
+) {
+  const nextState = {
+    ...state,
+    scopes: {
+      ...state.scopes,
+      [scopeKey]: scopeState,
+    },
+  };
+
+  if (state.activeScopeKey !== scopeKey) {
+    return nextState;
+  }
+
+  return {
+    ...nextState,
     paginatedProducts: scopeState.paginatedProducts,
     allProducts: scopeState.allProducts,
     paginationCache: scopeState.paginationCache,
@@ -196,28 +236,35 @@ export const useProductsStore = create<ProductsState>()(
             syncErrors: { ...scopeState.syncErrors, [tempId]: error },
           };
 
-          return applyScopeState(state, scopeKey, nextScopeState);
+          return updateScopeWithoutSwitch(state, scopeKey, nextScopeState);
         }),
 
       addProduct: (product) => {
         const normalized = normalizeProduct(product);
         set((state) => {
-          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeKey = getProductsScopeKey(
+            normalized.store_id,
+            normalized.environment,
+          );
           const scopeState = readScopeState(state, scopeKey);
           const nextScopeState = {
             ...scopeState,
             allProducts: [normalized, ...scopeState.allProducts].slice(0, 2000),
             paginatedProducts: [normalized, ...scopeState.paginatedProducts],
+            totalCount: scopeState.totalCount + (normalized.is_deleted ? 0 : 1),
           };
 
-          return applyScopeState(state, scopeKey, nextScopeState);
+          return updateScopeWithoutSwitch(state, scopeKey, nextScopeState);
         });
       },
 
       upsertProduct: (product) => {
         const normalized = normalizeProduct(product);
         set((state) => {
-          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeKey = getProductsScopeKey(
+            normalized.store_id,
+            normalized.environment,
+          );
           const scopeState = readScopeState(state, scopeKey);
           const existsInAll = scopeState.allProducts.some(
             (p) => p.id === normalized.id,
@@ -237,10 +284,12 @@ export const useProductsStore = create<ProductsState>()(
               ? scopeState.paginatedProducts.map((p) =>
                   p.id === normalized.id ? { ...p, ...normalized } : p,
                 )
-              : scopeState.paginatedProducts,
+              : normalized.is_deleted
+                ? scopeState.paginatedProducts
+                : scopeState.paginatedProducts,
           };
 
-          return applyScopeState(state, scopeKey, nextScopeState);
+          return updateScopeWithoutSwitch(state, scopeKey, nextScopeState);
         });
       },
 
@@ -260,14 +309,94 @@ export const useProductsStore = create<ProductsState>()(
             syncErrors: remainingErrors,
           };
 
-          return applyScopeState(state, scopeKey, nextScopeState);
+          return updateScopeWithoutSwitch(state, scopeKey, nextScopeState);
+        });
+      },
+
+      setProductDeletedState: (id, isDeleted) => {
+        set((state) => {
+          const nextScopes = Object.fromEntries(
+            Object.entries(state.scopes).map(([scopeKey, scopeState]) => {
+              const existing = scopeState.allProducts.find((product) => product.id === id);
+              if (!existing) {
+                return [scopeKey, scopeState];
+              }
+
+              const nextAllProducts = scopeState.allProducts.map((product) =>
+                product.id === id
+                  ? {
+                      ...product,
+                      is_deleted: isDeleted,
+                      updated_at: new Date().toISOString(),
+                    }
+                  : product,
+              );
+              const nextPaginatedProducts = isDeleted
+                ? scopeState.paginatedProducts.filter((product) => product.id !== id)
+                : scopeState.paginatedProducts;
+              const nextPaginationCache = Object.fromEntries(
+                Object.entries(scopeState.paginationCache).map(([key, cache]) => [
+                  key,
+                  {
+                    ...cache,
+                    data: isDeleted
+                      ? cache.data.filter((product) => product.id !== id)
+                      : cache.data,
+                  },
+                ]),
+              );
+
+              return [
+                scopeKey,
+                {
+                  ...scopeState,
+                  allProducts: nextAllProducts,
+                  paginatedProducts: nextPaginatedProducts,
+                  paginationCache: nextPaginationCache,
+                  totalCount: Math.max(
+                    0,
+                    scopeState.totalCount +
+                      (isDeleted && !existing.is_deleted
+                        ? -1
+                        : !isDeleted && existing.is_deleted
+                          ? 1
+                          : 0),
+                  ),
+                },
+              ];
+            }),
+          ) as ProductsState["scopes"];
+
+          const activeScopeKey =
+            state.activeScopeKey &&
+            nextScopes[state.activeScopeKey]
+              ? state.activeScopeKey
+              : state.activeScopeKey;
+
+          const activeScopeState = activeScopeKey
+            ? nextScopes[activeScopeKey] ?? createEmptyScope()
+            : createEmptyScope();
+
+          return {
+            ...state,
+            scopes: nextScopes,
+            paginatedProducts: activeScopeState.paginatedProducts,
+            allProducts: activeScopeState.allProducts,
+            paginationCache: activeScopeState.paginationCache,
+            syncErrors: activeScopeState.syncErrors,
+            lastFetched: activeScopeState.lastFetched,
+            totalCount: activeScopeState.totalCount,
+          };
         });
       },
 
       updateProductAfterSync: (tempId, realProduct) => {
         const normalized = normalizeProduct(realProduct);
         set((state) => {
-          const scopeKey = getProductsScopeKey(normalized.store_id);
+          const scopeKey = getProductsScopeKey(
+            normalized.store_id,
+            normalized.environment,
+          );
           const scopeState = readScopeState(state, scopeKey);
           const { [tempId]: _removed, ...remainingErrors } =
             scopeState.syncErrors;
@@ -280,7 +409,7 @@ export const useProductsStore = create<ProductsState>()(
             paginationCache: {},
           };
 
-          return applyScopeState(state, scopeKey, nextScopeState);
+          return updateScopeWithoutSwitch(state, scopeKey, nextScopeState);
         });
       },
 
@@ -333,7 +462,8 @@ export const useProductsStore = create<ProductsState>()(
             activeStoreId,
             environment,
             search,
-            status === "all" ? null : status,
+            status === "all" || status === "deleted" ? null : status,
+            status === "deleted" ? true : false,
             limit,
             offset,
           );
