@@ -1,0 +1,90 @@
+---
+title: Qu est ce que MPOS Core et a quoi sert il dans Mart POS
+publishedAt: "2026-03-31"
+summary: Decouvrez ce qu est MPOS Core, comment il connecte Mart POS aux imprimantes USB et pourquoi il est important pour imprimer localement tickets et recus.
+author: "Jefferson López"
+category: "Produit"
+image: "/pos.png"
+tags:
+  - mpos core
+  - imprimantes
+  - usb
+  - recus
+  - point de vente
+  - mart pos
+---
+
+Mart POS fonctionne sur le web, mais beaucoup de magasins ont encore besoin d imprimer des tickets et recus sur une imprimante connectee a l ordinateur.
+
+C est exactement le role de **MPOS Core**.
+
+---
+
+## Qu est ce que MPOS Core
+
+MPOS Core est l application locale qui sert de pont entre Mart POS et les imprimantes USB connectees a votre appareil.
+
+En pratique :
+
+- Mart POS tourne dans le navigateur
+- MPOS Core tourne sur l ordinateur
+- MPOS Core detecte les imprimantes USB
+- Mart POS envoie les impressions via ce pont local
+
+---
+
+## A quoi sert MPOS Core
+
+Son objectif principal est d activer l impression locale depuis Mart POS.
+
+Avec MPOS Core, vous pouvez :
+
+- detecter les imprimantes USB connectees
+- lier Mart POS a l appareil
+- choisir une imprimante par defaut
+- envoyer des impressions de test
+- imprimer de vrais recus de vente
+
+---
+
+## Comment il se connecte a Mart POS
+
+La connexion se fait par une liaison locale ou pairing.
+
+Une fois la liaison etablie :
+
+- Mart POS peut verifier l etat du bridge
+- il peut lister les imprimantes disponibles
+- il peut utiliser l imprimante par defaut
+- il peut envoyer les impressions a la machine locale
+
+---
+
+## Que se passe t il si MPOS Core n est pas ouvert
+
+Mart POS peut continuer a fonctionner meme si MPOS Core n est pas disponible.  
+Ce qui change, c est l impression locale.
+
+Cela signifie :
+
+- le POS reste utilisable
+- mais l impression ne sera pas possible tant que MPOS Core n est pas rouvert
+
+---
+
+## Pourquoi c est utile en magasin
+
+MPOS Core rend l impression plus pratique car il permet :
+
+- d utiliser des imprimantes thermiques USB
+- d integrer l impression au flux de vente
+- d eviter des etapes manuelles supplementaires
+- de verifier l imprimante avant l ouverture
+
+---
+
+## Conclusion
+
+MPOS Core est la piece qui relie le monde web de Mart POS au materiel local du magasin.
+
+Si Mart POS vous aide a vendre dans le navigateur, MPOS Core vous aide a transformer cette vente en ticket imprime.

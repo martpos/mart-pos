@@ -1,0 +1,85 @@
+---
+title: Comment fonctionnent les imprimantes dans Mart POS
+publishedAt: "2026-03-31"
+summary: Decouvrez comment Mart POS fonctionne avec les imprimantes thermiques via MPOS Core, comment choisir une imprimante et quels elements du recu peuvent etre personnalises.
+author: "Jefferson López"
+category: "Guides"
+image: "/pos.png"
+tags:
+  - imprimantes
+  - imprimante thermique
+  - recus
+  - tickets
+  - mpos core
+  - mart pos
+---
+
+Imprimer rapidement un recu reste un besoin concret pour beaucoup de commerces.
+
+Dans Mart POS, l impression locale est pensee comme une partie du flux de vente grace a **MPOS Core**.
+
+---
+
+## Quel type d imprimantes Mart POS utilise
+
+Mart POS fonctionne avec des imprimantes detectees localement via MPOS Core, en particulier des imprimantes USB et thermiques.
+
+L idee est de pouvoir :
+
+- detecter l imprimante
+- savoir si elle est prete
+- la definir comme imprimante par defaut
+- envoyer des tests et des impressions reelles
+
+---
+
+## Pourquoi MPOS Core est important pour l impression
+
+Comme Mart POS tourne dans le navigateur, il a besoin d un pont local pour communiquer avec l imprimante branchee sur l appareil.
+
+Ce pont est MPOS Core.
+
+Grace a lui, Mart POS peut :
+
+- lister les imprimantes detectees
+- lier l appareil
+- envoyer les recus au bridge local
+- garder une impression integree a l operation
+
+---
+
+## Ce que vous pouvez faire dans les reglages d impression
+
+Dans Mart POS, vous pouvez verifier :
+
+- l etat de connexion a MPOS Core
+- les imprimantes detectees
+- l imprimante par defaut
+- l impression de test
+- les details de l imprimante
+
+---
+
+## Ce que vous pouvez personnaliser dans les recus
+
+Mart POS permet d ajuster plusieurs elements du recu, par exemple :
+
+- l entete commercial
+- le message final
+- le texte commercial
+- le texte legal ou fiscal
+- la taille du logo
+- une mise en page compacte ou large
+- une structure groupee ou detaillee
+- l affichage du logo, du QR ou du code barres
+
+Il existe aussi des regles selon le type de document.
+
+---
+
+## Conclusion
+
+Les imprimantes dans Mart POS ne sont pas traitees comme un accessoire isole.  
+Elles font partie du flux reel de vente.
+
+Avec MPOS Core, une imprimante par defaut et des options de personnalisation, l impression devient plus pratique pour le quotidien du magasin.
