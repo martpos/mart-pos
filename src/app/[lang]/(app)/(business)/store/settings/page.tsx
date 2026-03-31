@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogFooter,
@@ -12,6 +14,12 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { PhoneNumberInput } from "@/components/ui/phone-number-input";
 import {
@@ -52,11 +60,13 @@ import {
 } from "@/components/typography";
 import { toast } from "sonner";
 import {
+  AlertTriangleIcon,
   Building2,
   Camera,
   KeyRound,
   Mail,
   MapPin,
+  ShieldCheckIcon,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -72,6 +82,8 @@ import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import flags from "react-phone-number-input/flags";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { useFactusAcquirerSuggestion } from "@/hooks/use-factus-acquirer-suggestion";
 import {
   buildFiscalCountryPayload,
   getDefaultFiscalCountryFormValues,
@@ -114,10 +126,54 @@ function resolveCountryDisplay(countryCode?: string | null) {
   };
 }
 
+function StoreSettingsSkeleton() {
+  return (
+    <div className="mx-auto w-full p-4 sm:p-6">
+      <div className="mb-6 space-y-2">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-4 w-full max-w-xl" />
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="rounded-xl border p-6">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-full max-w-lg" />
+          </div>
+          <div className="mt-6 flex items-start gap-4">
+            <Skeleton className="size-24 rounded-md" />
+            <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full sm:col-span-2" />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border p-6">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-4 w-full max-w-lg" />
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full sm:col-span-2" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Page() {
   const { t } = useTranslation("app-store-settings");
+  const { t: tSidebar } = useTranslation("app-sidebar");
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
+  const storeAccess = useStoreAccess();
   const { currentEmployee } = usePOSSession();
   const queryClient = useQueryClient();
   const storeId = activeStore?.id;
@@ -140,6 +196,7 @@ export default function Page() {
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [removeLogo, setRemoveLogo] = useState(false);
   const [logoDialogOpen, setLogoDialogOpen] = useState(false);
+  const [confirmProductionOpen, setConfirmProductionOpen] = useState(false);
   const [logoDraftSnapshot, setLogoDraftSnapshot] = useState<{
     logoPreview: string | null;
     pendingLogoFile: File | null;
@@ -185,6 +242,7 @@ export default function Page() {
       municipalityId: "",
     },
   });
+  const deferredTaxId = useDeferredValue(taxId.trim());
 
   const fiscalProfileQuery = useQuery({
     queryKey: ["store-fiscal-profile", storeId, environment, provider],
@@ -449,6 +507,15 @@ export default function Page() {
       ),
     [singleStore],
   );
+  const factusAcquirerSuggestionQuery = useFactusAcquirerSuggestion({
+    environment,
+    identificationDocumentId: "6",
+    identificationNumber: deferredTaxId,
+    enabled:
+      canUseElectronicInvoicing &&
+      currentStoreCountryCode === "CO" &&
+      deferredTaxId.length > 0,
+  });
   const CountryFlag =
     (flags as Record<string, React.ComponentType<{ title?: string }>>)[
       storeCountry.code
@@ -465,6 +532,28 @@ export default function Page() {
     () => getFiscalTaxIdMaxLength(countryCode),
     [countryCode],
   );
+  const fiscalAutofillSuggestion = useMemo(() => {
+    const suggestion = factusAcquirerSuggestionQuery.data;
+    if (!suggestion) return null;
+
+    const suggestedName = String(suggestion.name || "").trim();
+    const suggestedEmail = String(suggestion.email || "").trim();
+    const currentName = String(legalName || "").trim();
+    const currentEmail = String(billingEmail || "").trim();
+
+    if (!suggestedName && !suggestedEmail) return null;
+    if (
+      suggestedName === currentName &&
+      (!suggestedEmail || suggestedEmail === currentEmail)
+    ) {
+      return null;
+    }
+
+    return {
+      name: suggestedName,
+      email: suggestedEmail,
+    };
+  }, [billingEmail, factusAcquirerSuggestionQuery.data, legalName]);
   const hasMunicipalityField = Boolean(
     fiscalCountryConfig?.fields.some((field) => field.key === "municipalityId"),
   );
@@ -581,6 +670,11 @@ export default function Page() {
   };
 
   const openLogoDialog = () => {
+    if (environment === "sandbox") {
+      toast.error(t("errors.sandboxBusinessProfileLocked"));
+      return;
+    }
+
     setLogoDraftSnapshot({
       logoPreview,
       pendingLogoFile,
@@ -601,6 +695,10 @@ export default function Page() {
 
   const handleSaveInfo = async () => {
     if (!storeId || !singleStore || !currentEmployee?.id) return;
+    if (environment === "sandbox") {
+      toast.error(t("errors.sandboxBusinessProfileLocked"));
+      return;
+    }
     const trimmedName = name.trim();
     if (!trimmedName) {
       toast.error(t("errors.storeNameRequired"));
@@ -726,6 +824,32 @@ export default function Page() {
     toast.success(t("toasts.fiscalProfileUpdated"));
   };
 
+  const applyFiscalAutofillSuggestion = () => {
+    if (!fiscalAutofillSuggestion) return;
+
+    if (fiscalAutofillSuggestion.name) {
+      setLegalName(fiscalAutofillSuggestion.name);
+      fiscalValidationForm.setValue("legalName", fiscalAutofillSuggestion.name, {
+        shouldDirty: true,
+      });
+
+      if (!fiscalCommercialName.trim()) {
+        setFiscalCommercialName(fiscalAutofillSuggestion.name);
+      }
+    }
+
+    if (fiscalAutofillSuggestion.email) {
+      setBillingEmail(fiscalAutofillSuggestion.email);
+      fiscalValidationForm.setValue(
+        "billingEmail",
+        fiscalAutofillSuggestion.email,
+        { shouldDirty: true },
+      );
+    }
+
+    void fiscalValidationForm.trigger(["legalName", "billingEmail"]);
+  };
+
   const handleSaveCredentials = async () => {
     if (!fiscalScope) return;
 
@@ -792,21 +916,11 @@ export default function Page() {
     toast.success(t("toasts.fiscalProviderAccountCleared"));
   };
 
-  if (!storeId) {
-    return (
-      <div className="mx-auto w-full p-4 sm:p-6">
-        <Text variant="muted">{t("states.selectStore")}</Text>
-      </div>
-    );
+  if (!storeId || isLoading || !singleStore) {
+    return <StoreSettingsSkeleton />;
   }
 
-  if (isLoading || !singleStore) {
-    return (
-      <div className="mx-auto w-full p-4 sm:p-6">
-        <Text variant="muted">{t("states.loading")}</Text>
-      </div>
-    );
-  }
+  const isSandboxEnvironment = environment === "sandbox";
 
   return (
     <div className="mx-auto w-full p-4 sm:p-6">
@@ -822,13 +936,28 @@ export default function Page() {
             <Text variant="muted">{t("posData.description")}</Text>
           </CardHeader>
           <CardContent className="space-y-4">
+            {isSandboxEnvironment ? (
+              <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+                <AlertTriangleIcon />
+                <AlertTitle>{t("posData.sandboxAlert.title")}</AlertTitle>
+                <AlertDescription>
+                  {t("posData.sandboxAlert.description")}
+                </AlertDescription>
+              </Alert>
+            ) : null}
             <div className="flex items-start gap-3">
               <div className="space-y-2">
                 <button
                   type="button"
                   onClick={openLogoDialog}
-                  className="group relative inline-flex cursor-pointer rounded-md border"
+                  className={cn(
+                    "group relative inline-flex rounded-md border",
+                    isSandboxEnvironment
+                      ? "cursor-not-allowed opacity-70"
+                      : "cursor-pointer",
+                  )}
                   aria-label={t("logo.changeAriaLabel")}
+                  disabled={isSandboxEnvironment}
                 >
                   {logoPreview ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -857,6 +986,7 @@ export default function Page() {
                   variant="secondary"
                   onClick={openLogoDialog}
                   className="w-fit"
+                  disabled={isSandboxEnvironment}
                 >
                   {t("logo.changeButton")}
                 </Button>
@@ -897,6 +1027,7 @@ export default function Page() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t("posData.commercialNamePlaceholder")}
+                    disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
               </div>
@@ -906,6 +1037,7 @@ export default function Page() {
                   value={phone}
                   onChange={setPhone}
                   placeholder={t("posData.phonePlaceholder")}
+                  disabled={isSandboxEnvironment}
                 />
               </div>
               <div className="space-y-2">
@@ -918,13 +1050,14 @@ export default function Page() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder={t("posData.addressPlaceholder")}
+                    disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
               </div>
               <div className="flex justify-end">
                 <Button
                   onClick={handleSaveInfo}
-                  disabled={!hasInfoChanges || savingInfo}
+                  disabled={!hasInfoChanges || savingInfo || isSandboxEnvironment}
                   className="cursor-pointer"
                 >
                   {savingInfo ? t("actions.saving") : t("actions.saveChanges")}
@@ -979,6 +1112,35 @@ export default function Page() {
           </AlertDialogContent>
         </AlertDialog>
 
+        <AlertDialog
+          open={confirmProductionOpen}
+          onOpenChange={setConfirmProductionOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {tSidebar("environment.confirmProductionTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {tSidebar("environment.confirmProductionDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>
+                {tSidebar("environment.cancel")}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  setEnvironment("production");
+                  setConfirmProductionOpen(false);
+                }}
+              >
+                {tSidebar("environment.confirmProductionAction")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         {canUseElectronicInvoicing ? (
         <Card>
           <CardHeader>
@@ -986,79 +1148,14 @@ export default function Page() {
             <Text variant="muted">{t("fiscal.description")}</Text>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              {t("fiscal.testingWarning")}
-            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label>{t("fiscal.fields.environment")}</Label>
-                <Select
-                  value={environment}
-                  onValueChange={(value) =>
-                    setEnvironment(
-                      value === "production" ? "production" : "sandbox",
-                    )
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("fiscal.fields.environmentPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="sandbox">
-                      {t("fiscal.options.environmentSandbox")}
-                    </SelectItem>
-                    <SelectItem value="production">
-                      {t("fiscal.options.environmentProduction")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{t("fiscal.fields.provider")}</Label>
-                <Select
-                  value={provider}
-                  onValueChange={(value) =>
-                    setProvider((value as FiscalProvider) ?? DEFAULT_FISCAL_PROVIDER)
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("fiscal.fields.provider")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="factus">
-                      {t("fiscal.options.providerFactus")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
             </div>
-            {invoiceRangesQuery.isFetched &&
-              (invoiceRangesQuery.data?.length ?? 0) === 0 && (
-                <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                  {t("fiscal.noInvoiceRange")}
-                </div>
-              )}
             {fiscalSetupQuery.data && (
-              <div
-                className={`rounded-md px-3 py-2 text-sm ${
-                  fiscalSetupQuery.data.is_ready
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "bg-amber-50 text-amber-800"
-                }`}
-              >
-                {t("fiscal.statusLabel")}{" "}
-                {fiscalSetupQuery.data.is_ready
-                  ? t("fiscal.statusReady")
-                  : t("fiscal.statusIncomplete")}
-                .
-                {!fiscalSetupQuery.data.is_ready &&
-                  missingReadinessItems.length > 0 && (
-                  <span>
-                    {" "}{t("fiscal.missingPrefix")} {missingReadinessItems.join(", ")}
-                    .
-                  </span>
-                )}
-              </div>
+              fiscalSetupQuery.data.is_ready ? (
+                <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                  {t("fiscal.statusLabel")} {t("fiscal.statusReady")}.
+                </div>
+              ) : null
             )}
             <Form {...fiscalValidationForm}>
               <section className="space-y-3 pt-2">
@@ -1141,6 +1238,42 @@ export default function Page() {
                   </div>
                 </div>
               </section>
+
+              {fiscalAutofillSuggestion ? (
+                <Alert>
+                  <ShieldCheckIcon />
+                  <AlertTitle>{t("fiscal.autofill.title")}</AlertTitle>
+                  <AlertDescription>
+                    <p>
+                      {t("fiscal.autofill.description")}{" "}
+                      {fiscalAutofillSuggestion.name
+                        ? t("fiscal.autofill.detectedName", {
+                            value: fiscalAutofillSuggestion.name,
+                          })
+                        : null}
+                      {fiscalAutofillSuggestion.name &&
+                      fiscalAutofillSuggestion.email
+                        ? " "
+                        : null}
+                      {fiscalAutofillSuggestion.email
+                        ? t("fiscal.autofill.detectedEmail", {
+                            value: fiscalAutofillSuggestion.email,
+                          })
+                        : null}
+                    </p>
+                  </AlertDescription>
+                  <AlertAction>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="default"
+                      onClick={applyFiscalAutofillSuggestion}
+                    >
+                      {t("fiscal.autofill.apply")}
+                    </Button>
+                  </AlertAction>
+                </Alert>
+              ) : null}
 
               <section className="space-y-3 pt-2">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1363,17 +1496,19 @@ export default function Page() {
                 })}
               </div>
 
-              <div
-                className={`rounded-md px-3 py-2 text-sm ${
-                  fiscalProviderAccountQuery.data?.has_credentials
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "bg-amber-50 text-amber-800"
-                }`}
-              >
-                {fiscalProviderAccountQuery.data?.has_credentials
-                  ? t("providerAccount.statusConfigured")
-                  : t("providerAccount.statusMissing")}
-              </div>
+              {fiscalProviderAccountQuery.data?.has_credentials ? (
+                <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                  {t("providerAccount.statusConfigured")}
+                </div>
+              ) : (
+                <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+                  <AlertTriangleIcon />
+                  <AlertTitle>{t("providerAccount.statusMissingTitle")}</AlertTitle>
+                  <AlertDescription>
+                    {t("providerAccount.statusMissing")}
+                  </AlertDescription>
+                </Alert>
+              )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -1521,15 +1656,18 @@ export default function Page() {
 
               {(fiscalProviderAccountQuery.data?.last_error_code ||
                 fiscalProviderAccountQuery.data?.last_error_message) && (
-                <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                  <strong>{t("providerAccount.lastErrorTitle")}</strong>{" "}
-                  {[
-                    fiscalProviderAccountQuery.data?.last_error_code,
-                    fiscalProviderAccountQuery.data?.last_error_message,
-                  ]
-                    .filter(Boolean)
-                    .join(": ")}
-                </div>
+                <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+                  <AlertTriangleIcon />
+                  <AlertTitle>{t("providerAccount.lastErrorTitle")}</AlertTitle>
+                  <AlertDescription>
+                    {[
+                      fiscalProviderAccountQuery.data?.last_error_code,
+                      fiscalProviderAccountQuery.data?.last_error_message,
+                    ]
+                      .filter(Boolean)
+                      .join(": ")}
+                  </AlertDescription>
+                </Alert>
               )}
 
               <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

@@ -84,8 +84,21 @@
   },
   "environment": {
     "label": "Environnement",
-    "sandbox": "Sandbox",
-    "production": "Production",
-    "switch": "Changer"
+    "sandbox": "Essais",
+    "production": "Activite reelle",
+    "switch": "Changer",
+    "openSwitcher": "Changer d'environnement",
+    "popoverTitle": "Mode actuel",
+    "popoverDescription": "Utilisez Essais pour apprendre le systeme et Activite reelle pour travailler pour de vrai.",
+    "sandboxDescription": "Un espace sur pour tester ventes, produits et caisses sans affecter votre activite reelle.",
+    "productionDescription": "Utilisez ce mode quand vous connaissez deja le flux et voulez travailler avec votre vraie boutique.",
+    "productionLockedDescription": "Disponible apres avoir cree au moins un produit et enregistre une vente.",
+    "confirmSandboxTitle": "Passer en sandbox",
+    "confirmSandboxDescription": "L'environnement sandbox est votre espace sur pour tester des processus, revoir des reglages et valider des changements sans toucher a l'operation reelle.",
+    "confirmSandboxAction": "Aller au sandbox",
+    "confirmProductionTitle": "Passer a l'activite reelle",
+    "confirmProductionDescription": "Vous etes sur le point d'entrer dans le mode utilise pour l'activite reelle de votre boutique. Verifiez bien ce que vous allez faire avant de continuer.",
+    "confirmProductionAction": "Aller a l'activite reelle",
+    "cancel": "Annuler"
   }
 }

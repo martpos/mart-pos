@@ -84,8 +84,21 @@
   },
   "environment": {
     "label": "Environment",
-    "sandbox": "Sandbox",
-    "production": "Production",
-    "switch": "Switch"
+    "sandbox": "Practice",
+    "production": "Live business",
+    "switch": "Switch",
+    "openSwitcher": "Change environment",
+    "popoverTitle": "Current mode",
+    "popoverDescription": "Use Practice to learn the system and Live business when you are ready to work for real.",
+    "sandboxDescription": "A safe place to test sales, products, and registers without affecting your real business.",
+    "productionDescription": "Use this mode when you already know the flow and want to work with your real store.",
+    "productionLockedDescription": "It unlocks after you create at least one product and register one sale.",
+    "confirmSandboxTitle": "Switch to sandbox",
+    "confirmSandboxDescription": "The sandbox environment is your safe place to rehearse processes, review settings, and validate changes without touching the real operation.",
+    "confirmSandboxAction": "Go to sandbox",
+    "confirmProductionTitle": "Switch to live business",
+    "confirmProductionDescription": "You are about to enter the mode used for your store's real operation. Review what you are about to do before continuing.",
+    "confirmProductionAction": "Go to live business",
+    "cancel": "Cancel"
   }
 }

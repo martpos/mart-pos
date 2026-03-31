@@ -39,7 +39,12 @@ export default async function Layout({
   return (
     <RouteTranslationsProvider
       lang={lang}
-      namespaces={["app-common", "app-sidebar", "app-sandbox-banner"]}
+      namespaces={[
+        "app-common",
+        "app-sidebar",
+        "app-sandbox-banner",
+        "app-general-settings",
+      ]}
     >
       <QueryProvider>
         <AppLayoutClient activeStore={activeStore}>{children}</AppLayoutClient>

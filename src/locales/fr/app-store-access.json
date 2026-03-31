@@ -8,6 +8,28 @@
     "goSell": "Aller vendre",
     "goSettings": "Completer la boutique"
   },
+  "customersAccess": {
+    "title": "Debloquez d'abord les clients",
+    "description": "Terminez la configuration initiale de la boutique et vous pourrez gerer vos clients ici."
+  },
+  "employeesAccess": {
+    "title": "Preparez l'equipe avant d'entrer",
+    "description": "Cet ecran devient disponible une fois la base de la boutique prete pour gerer les employes."
+  },
+  "cashRegistersAccess": {
+    "title": "Terminez la configuration avant les caisses",
+    "description": "Completez la configuration initiale de la boutique puis vous pourrez gerer les caisses ici."
+  },
+  "sandboxLocks": {
+    "employees": {
+      "title": "Modification desactivee en sandbox",
+      "description": "Dans l'environnement de test vous pouvez consulter les informations des employes, mais les modifications et actions d'administration sont reservees a la production."
+    },
+    "cashRegisters": {
+      "title": "Changements desactives en sandbox",
+      "description": "Dans l'environnement de test vous pouvez consulter vos caisses, mais pour modifier ou gerer des changements ici vous devez passer en production."
+    }
+  },
   "teamSetup": {
     "title": "Completez l'onboarding de la boutique",
     "description": "Cet ecran se debloque apres la creation d'un produit, l'enregistrement d'une vente et la completion du profil de base de la boutique.",

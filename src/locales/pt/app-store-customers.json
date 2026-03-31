@@ -128,6 +128,13 @@
       "missing": "Faltam dados fiscais",
       "basicInfoOnly": "Somente as informações básicas do cliente serão salvas no POS."
     },
+    "autofill": {
+      "title": "Dados detectados",
+      "description": "Detectamos dados para este documento.",
+      "detectedName": "Nome: {{value}}",
+      "detectedEmail": "E-mail: {{value}}",
+      "apply": "Autocompletar"
+    },
     "actions": {
       "saving": "Salvando...",
       "creating": "Criando...",

@@ -39,8 +39,8 @@ export function StoreAccessBlockedState({
   className,
 }: StoreAccessBlockedStateProps) {
   return (
-    <div className={cn("p-4 h-full", className)}>
-      <Empty className="min-h-[calc(100vh-16rem)] border bg-muted/20">
+    <div className={cn("h-full", className)}>
+      <Empty className="min-h-[calc(100vh-16rem)]">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             {icon ?? <IconLockAccess className="size-5" />}

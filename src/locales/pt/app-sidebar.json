@@ -84,8 +84,21 @@
   },
   "environment": {
     "label": "Ambiente",
-    "sandbox": "Sandbox",
-    "production": "Producao",
-    "switch": "Alterar"
+    "sandbox": "Testes",
+    "production": "Loja real",
+    "switch": "Alterar",
+    "openSwitcher": "Mudar ambiente",
+    "popoverTitle": "Modo atual",
+    "popoverDescription": "Use Testes para conhecer o sistema e Loja real quando estiver pronto para operar de verdade.",
+    "sandboxDescription": "Um espaco seguro para testar vendas, produtos e caixas sem afetar sua operacao real.",
+    "productionDescription": "Use este modo quando ja entender o fluxo e quiser trabalhar com sua loja real.",
+    "productionLockedDescription": "Ele libera quando voce cria pelo menos um produto e registra uma venda.",
+    "confirmSandboxTitle": "Mudar para sandbox",
+    "confirmSandboxDescription": "O ambiente sandbox e seu espaco seguro para testar processos, revisar configuracoes e validar mudancas sem tocar na operacao real.",
+    "confirmSandboxAction": "Ir para sandbox",
+    "confirmProductionTitle": "Mudar para loja real",
+    "confirmProductionDescription": "Voce esta prestes a entrar no modo usado para a operacao real da sua loja. Revise bem o que vai fazer antes de continuar.",
+    "confirmProductionAction": "Ir para loja real",
+    "cancel": "Cancelar"
   }
 }

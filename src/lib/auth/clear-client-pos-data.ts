@@ -13,6 +13,7 @@ import { usePOSSessionStore } from "@/hooks/pos/use-pos-session-store";
 import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
 import { usePOSStockSync } from "@/hooks/pos/use-pos-stock-sync";
 import { useProductsStore } from "@/hooks/pos/use-products";
+import { useStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 
@@ -40,6 +41,7 @@ const LOCAL_STORAGE_KEYS = [
 
 export async function clearClientPOSData() {
   useStore.setState({ stores: [], activeStore: null, isLoaded: false });
+  useStoreEnvironment.setState({ environmentByStore: {}, _hasHydrated: false });
   useCashRegisterStore.setState({ selectedRegister: null, sessionsByKey: {} });
   useCartStore.setState({ items: {}, lastSnapshotByKey: {} });
   usePOSSessionStore.setState({ sessionsByKey: {}, statusByKey: {} });
@@ -62,6 +64,7 @@ export async function clearClientPOSData() {
 
   await Promise.allSettled([
     useStore.persist.clearStorage?.() ?? Promise.resolve(),
+    useStoreEnvironment.persist.clearStorage?.() ?? Promise.resolve(),
     useCashRegisterStore.persist.clearStorage?.() ?? Promise.resolve(),
     useCartStore.persist.clearStorage?.() ?? Promise.resolve(),
     usePOSSessionStore.persist.clearStorage?.() ?? Promise.resolve(),
@@ -93,5 +96,15 @@ export async function clearClientPOSData() {
     for (const key of LOCAL_STORAGE_KEYS) {
       localStorage.removeItem(key);
     }
+
+    Object.keys(window.localStorage)
+      .filter(
+        (key) =>
+          key.startsWith("store-access-summary:") ||
+          key.startsWith("store-business-overview:"),
+      )
+      .forEach((key) => {
+        window.localStorage.removeItem(key);
+      });
   }
 }

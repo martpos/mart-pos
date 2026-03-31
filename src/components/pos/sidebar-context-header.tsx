@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { bgGradient } from "@/lib/ui/bg-gradient";
@@ -10,7 +9,6 @@ import {
   type POSSessionEmployee,
 } from "@/hooks/pos/use-pos-session";
 import { useStore, type StoreData } from "@/hooks/pos/use-stores";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { AnimatePresence, motion } from "framer-motion";
 import { IconSelector, IconSmartHome } from "@tabler/icons-react";
 import Image from "next/image";
@@ -33,14 +31,7 @@ export function SidebarContextHeader({
   const { currentEmployee } = usePOSSession();
   const [isHovering, setIsHovering] = useState(false);
   const canSwitchEmployee = !!onClick;
-  const {
-    activeStore: storeActive,
-    _hasHydrated,
-    setActiveStoreLocal,
-  } = useStore();
-  const { environment, setEnvironment } = useActiveStoreEnvironment(
-    activeStore?.id,
-  );
+  const { activeStore: storeActive } = useStore();
 
   if (!config) return null;
   if (config.type === "switch" && !activeStore) {
@@ -193,30 +184,6 @@ export function SidebarContextHeader({
             </motion.div>
           )}
         </motion.button>
-
-        {activeStore?.id ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-full justify-between border-dashed text-xs"
-            onClick={() =>
-              setEnvironment(
-                environment === "production" ? "sandbox" : "production",
-              )
-            }
-          >
-            <span>
-              {t("environment.label")}:{" "}
-              {environment === "production"
-                ? t("environment.production")
-                : t("environment.sandbox")}
-            </span>
-            <span className="text-muted-foreground">
-              {t("environment.switch")}
-            </span>
-          </Button>
-        ) : null}
       </div>
     );
   }

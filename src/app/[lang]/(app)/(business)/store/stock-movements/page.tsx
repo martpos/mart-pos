@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -166,8 +167,10 @@ export default function InventoryAdjustmentsPage() {
                 {t("actions.clearFilters")}
               </Button>
             ) : (
-              <Button variant="outline" className="gap-2">
-                <IconPlus className="size-4" /> {t("actions.registerFirst")}
+              <Button asChild variant="default" className="gap-2">
+                <Link href={`/${lang}/store/products`}>
+                  <IconPlus className="size-4" /> {tAccess("actions.goProducts")}
+                </Link>
               </Button>
             )}
           </EmptyContent>

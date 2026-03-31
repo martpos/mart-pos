@@ -128,6 +128,13 @@
       "missing": "Missing fiscal data",
       "basicInfoOnly": "Only the customer's basic information will be saved for POS."
     },
+    "autofill": {
+      "title": "We found data",
+      "description": "We detected data for this document.",
+      "detectedName": "Name: {{value}}",
+      "detectedEmail": "Email: {{value}}",
+      "apply": "Autofill"
+    },
     "actions": {
       "saving": "Saving...",
       "creating": "Creating...",

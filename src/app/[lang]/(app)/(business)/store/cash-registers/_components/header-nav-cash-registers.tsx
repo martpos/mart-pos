@@ -24,6 +24,7 @@ import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
 import { useTranslation } from "react-i18next";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 
 export function HeaderNavCashRegister() {
   const { t } = useTranslation("app-business-nav");
@@ -32,6 +33,7 @@ export function HeaderNavCashRegister() {
   const [pin, setPin] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const storeId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(storeId);
   const queryClient = useQueryClient();
   const { createRegister } = useCreateCashRegister();
   const { currentEmployee } = usePOSSession();
@@ -39,7 +41,12 @@ export function HeaderNavCashRegister() {
   const registerLimit = usePlanLimit("registers");
   const usageData = useBillingUsageStore((state) => state.usage);
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
-  const canCreate = Boolean(storeId && currentEmployee?.id && permissions.create);
+  const canCreate = Boolean(
+    storeId &&
+      currentEmployee?.id &&
+      permissions.create &&
+      environment !== "sandbox",
+  );
 
   const showRegisterLimitReachedToast = () => {
     if (!registerLimit.hasLimit || !registerLimit.reached) return;

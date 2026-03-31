@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import GenericExpandableList from "@/components/pos/expandable-list";
@@ -141,43 +142,27 @@ export default function RegistersPage() {
   };
 
   if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("teamSetup.title")}
-        description={tAccess("teamSetup.description")}
-        details={[
-          tAccess("teamSetup.steps.product", {
-            status: storeAccess.hasCreatedProduct
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.sale", {
-            status: storeAccess.hasCompletedSale
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.profile", {
-            status: storeAccess.basicProfileCompleted
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-        ]}
-        actions={[
-          {
-            label: tAccess("actions.goProducts"),
-            href: `/${lang}/store/products`,
-          },
-          {
+    const nextAction =
+      storeAccess.nextTeamSetupStep === "sale"
+        ? {
             label: tAccess("actions.goSell"),
             href: `/${lang}/sell`,
-            variant: "outline",
-          },
-          {
-            label: tAccess("actions.goSettings"),
-            href: `/${lang}/store/settings`,
-            variant: "outline",
-          },
-        ]}
+          }
+        : storeAccess.nextTeamSetupStep === "profile"
+          ? {
+              label: tAccess("actions.goSettings"),
+              href: `/${lang}/store/settings`,
+            }
+          : {
+              label: tAccess("actions.goProducts"),
+              href: `/${lang}/store/products`,
+            };
+
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("cashRegistersAccess.title")}
+        description={tAccess("cashRegistersAccess.description")}
+        actions={[nextAction]}
       />
     );
   }
@@ -329,8 +314,20 @@ export default function RegistersPage() {
     );
   }
 
+  const isSandboxEnvironment = environment === "sandbox";
+
   return (
     <div className="p-4 flex h-full flex-col w-full gap-4">
+      {isSandboxEnvironment ? (
+        <Alert>
+          <IconLock className="size-4" />
+          <AlertTitle>{tAccess("sandboxLocks.cashRegisters.title")}</AlertTitle>
+          <AlertDescription>
+            {tAccess("sandboxLocks.cashRegisters.description")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <GenericExpandableList
         items={registers || []}
         identifier={(item) => item.id}
@@ -344,53 +341,61 @@ export default function RegistersPage() {
             <IconDeviceDesktop className="size-5 text-muted-foreground" />
           ),
         }}
-        actions={[
-          {
-            label: (item) =>
-              selectedRegister?.id === item.id
-                ? t("actions.registerSelected")
-                : t("actions.select"),
-            icon: (item) =>
-              selectedRegister?.id === item.id ? (
-                <IconCheck className="size-4 text-green-500" />
-              ) : (
-                <IconDeviceDesktopAnalytics className="size-4" />
-              ),
-            onClick: (item) => handleSelectRegister(item),
-          },
-          {
-            label: () => t("actions.editName"),
-            icon: () => <IconEdit className="size-4" />,
-            onClick: (item) => {
-              setEditingRegister(item);
-              setNameValue(item.name);
-            },
-            hidden: () => !permissions.update,
-          },
-          {
-            label: () => t("actions.changePin"),
-            icon: () => <IconKey className="size-4" />,
-            onClick: (item) => {
-              setPinRegister(item);
-              setPinValue("");
-            },
-            hidden: () => !permissions.changePin,
-          },
-          {
-            label: (item) =>
-              item.is_active ? t("actions.deactivate") : t("actions.activate"),
-            icon: () => <IconPower className="size-4" />,
-            variant: (item) => (item.is_active ? "destructive" : "default"),
-            onClick: (item) => {
-              if (item.is_active) {
-                setToggleRegister(item);
-              } else {
-                handleToggle(item, true);
-              }
-            },
-            hidden: () => !permissions.deactivate,
-          },
-        ]}
+        actions={
+          isSandboxEnvironment
+            ? []
+            : [
+                {
+                  label: (item) =>
+                    selectedRegister?.id === item.id
+                      ? t("actions.registerSelected")
+                      : t("actions.select"),
+                  icon: (item) =>
+                    selectedRegister?.id === item.id ? (
+                      <IconCheck className="size-4 text-green-500" />
+                    ) : (
+                      <IconDeviceDesktopAnalytics className="size-4" />
+                    ),
+                  onClick: (item) => handleSelectRegister(item),
+                },
+                {
+                  label: () => t("actions.editName"),
+                  icon: () => <IconEdit className="size-4" />,
+                  onClick: (item) => {
+                    setEditingRegister(item);
+                    setNameValue(item.name);
+                  },
+                  hidden: () => !permissions.update,
+                },
+                {
+                  label: () => t("actions.changePin"),
+                  icon: () => <IconKey className="size-4" />,
+                  onClick: (item) => {
+                    setPinRegister(item);
+                    setPinValue("");
+                  },
+                  hidden: () => !permissions.changePin,
+                },
+                {
+                  label: (item) =>
+                    item.is_active
+                      ? t("actions.deactivate")
+                      : t("actions.activate"),
+                  icon: () => <IconPower className="size-4" />,
+                  variant: (item) =>
+                    item.is_active ? "destructive" : "default",
+                  onClick: (item) => {
+                    if (item.is_active) {
+                      setToggleRegister(item);
+                    } else {
+                      handleToggle(item, true);
+                    }
+                  },
+                  hidden: () => !permissions.deactivate,
+                },
+              ]
+        }
+        disableExpand={isSandboxEnvironment}
         columns={[
           {
             label: t("list.columns.current"),

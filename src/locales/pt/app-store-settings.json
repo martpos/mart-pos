@@ -31,7 +31,9 @@
     "clearFiscalProviderAccountFailed": "Não foi possível apagar a conta do provedor",
     "completeCredentialsRequired": "Informe as credenciais ou desative este escopo antes de salvar.",
     "saveFiscalCredentialsFailed": "Não foi possível salvar as credenciais fiscais",
-    "clearFiscalCredentialsFailed": "Não foi possível apagar as credenciais fiscais"
+    "clearFiscalCredentialsFailed": "Não foi possível apagar as credenciais fiscais",
+    "sandboxBusinessProfileLocked": "O perfil do negocio so pode ser editado em producao.",
+    "productionEnvironmentLocked": "Antes de mudar para producao, crie um produto e registre uma venda no sandbox."
   },
   "toasts": {
     "logoUpdated": "Logo atualizado",
@@ -65,13 +67,26 @@
     "phoneLabel": "Telefone (POS)",
     "phonePlaceholder": "Digite o telefone",
     "addressLabel": "Endereço (POS)",
-    "addressPlaceholder": "Digite o endereço"
+    "addressPlaceholder": "Digite o endereço",
+    "sandboxAlert": {
+      "title": "Edicao bloqueada no sandbox.",
+      "description": "Mude para producao para atualizar o perfil do negocio."
+    }
   },
   "fiscal": {
     "title": "Empresa",
     "description": "Dados usados para faturação eletrônica DIAN.",
-    "testingWarning": "As faturas eletrônicas geradas aqui são de teste, não são documentos fiscais reais, e o faturamento eletrônico ainda não está pronto para uso em produção.",
-    "noInvoiceRange": "Ainda não há uma faixa de numeração ativa para faturação eletrônica. Isso normalmente é concluído quando você sincroniza ou gera sua primeira fatura eletrônica de teste.",
+    "testingWarningTitle": "Modo de teste",
+    "testingWarning": "Estas faturas são de teste e não têm validade fiscal.",
+    "noInvoiceRangeTitle": "Faixa pendente",
+    "noInvoiceRange": "Sincronize ou crie uma fatura de teste para ativá-la.",
+    "autofill": {
+      "title": "Dados detectados",
+      "description": "Detectamos dados para este NIT.",
+      "detectedName": "Nome: {{value}}",
+      "detectedEmail": "E-mail: {{value}}",
+      "apply": "Autocompletar"
+    },
     "statusLabel": "Status fiscal:",
     "statusReady": "Configuração base pronta para testes de faturação eletrônica",
     "statusIncomplete": "Configuração incompleta",
@@ -137,7 +152,8 @@
     "description": "Configure a conta do provedor para este ambiente. O sistema mostrará apenas metadados seguros após salvar.",
     "scope": "Escopo ativo: {{provider}} em {{environment}}.",
     "statusConfigured": "As credenciais deste ambiente estão configuradas.",
-    "statusMissing": "Este ambiente ainda não tem credenciais configuradas.",
+    "statusMissingTitle": "Credenciais pendentes",
+    "statusMissing": "Este ambiente ainda não tem credenciais.",
     "emptyKeys": "Sem metadados disponíveis",
     "notValidated": "Ainda não validado",
     "lastErrorTitle": "Último erro",

@@ -8,6 +8,28 @@
     "goSell": "Go to sell",
     "goSettings": "Complete store"
   },
+  "customersAccess": {
+    "title": "Unlock customers first",
+    "description": "Finish the initial store setup and you will be able to manage your customer base here."
+  },
+  "employeesAccess": {
+    "title": "Prepare the team before entering",
+    "description": "This screen becomes available once the store foundation is ready for employee management."
+  },
+  "cashRegistersAccess": {
+    "title": "Finish setup before managing registers",
+    "description": "Complete the initial store setup and then you can manage cash registers from this module."
+  },
+  "sandboxLocks": {
+    "employees": {
+      "title": "Editing is disabled in sandbox",
+      "description": "In the testing environment you can review employee information, but changes and admin actions are only available in production."
+    },
+    "cashRegisters": {
+      "title": "Changes are disabled in sandbox",
+      "description": "In the testing environment you can review your registers, but to edit or manage changes here you need to switch to production."
+    }
+  },
   "teamSetup": {
     "title": "Complete store onboarding",
     "description": "This screen unlocks after you create a product, register a sale, and complete the store basic profile.",

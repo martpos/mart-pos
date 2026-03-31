@@ -171,43 +171,27 @@ export default function CustomersPage() {
   }
 
   if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("teamSetup.title")}
-        description={tAccess("teamSetup.description")}
-        details={[
-          tAccess("teamSetup.steps.product", {
-            status: storeAccess.hasCreatedProduct
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.sale", {
-            status: storeAccess.hasCompletedSale
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.profile", {
-            status: storeAccess.basicProfileCompleted
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-        ]}
-        actions={[
-          {
-            label: tAccess("actions.goProducts"),
-            href: `/${lang}/store/products`,
-          },
-          {
+    const nextAction =
+      storeAccess.nextTeamSetupStep === "sale"
+        ? {
             label: tAccess("actions.goSell"),
             href: `/${lang}/sell`,
-            variant: "outline",
-          },
-          {
-            label: tAccess("actions.goSettings"),
-            href: `/${lang}/store/settings`,
-            variant: "outline",
-          },
-        ]}
+          }
+        : storeAccess.nextTeamSetupStep === "profile"
+          ? {
+              label: tAccess("actions.goSettings"),
+              href: `/${lang}/store/settings`,
+            }
+          : {
+              label: tAccess("actions.goProducts"),
+              href: `/${lang}/store/products`,
+            };
+
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("customersAccess.title")}
+        description={tAccess("customersAccess.description")}
+        actions={[nextAction]}
       />
     );
   }

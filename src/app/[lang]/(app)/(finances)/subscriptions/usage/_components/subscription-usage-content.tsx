@@ -1,10 +1,34 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useBillingUsageQuery } from "@/hooks/use-billing-data";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+
+function SubscriptionUsageSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-7 w-40" />
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-3">
+          {Array.from({ length: 7 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between border-b pb-2"
+            >
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function SubscriptionUsageContent() {
   const { t } = useTranslation("app-subscriptions");
@@ -28,8 +52,8 @@ export function SubscriptionUsageContent() {
     refetchOnMount: "always",
   });
 
-  if (usageLoading) {
-    return <div className="h-40 rounded-xl border bg-card/40 animate-pulse" />;
+  if (!enabled || usageLoading) {
+    return <SubscriptionUsageSkeleton />;
   }
 
   if (usageError || !usageData) {

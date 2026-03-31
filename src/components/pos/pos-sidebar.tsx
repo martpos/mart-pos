@@ -62,6 +62,8 @@ import { useTranslation } from "react-i18next";
 import { CommandMenu } from "./command-menu";
 import { SidebarContextHeader } from "./sidebar-context-header";
 import { Separator } from "@/components/ui/separator";
+import { EnvironmentSwitcher } from "./environment-switcher";
+import { QuickSettingsSwitcher } from "./quick-settings-switcher";
 
 function formatCashSessionDuration(
   diffMs: number,
@@ -529,7 +531,7 @@ export function POSSidebar({
   return (
     <Sidebar collapsible="icon" className="z-50 gap-0" {...props}>
       <SidebarHeader className="gap-2 space-y-0 mb-0 pb-0!">
-        <div className="flex items-center gap-2 py-1">
+        <div className="flex items-center justify-between gap-2 py-1">
           <Image
             src={"/logo-light.svg"}
             alt="Mart POS"
@@ -537,13 +539,25 @@ export function POSSidebar({
             height={30}
             className="invert dark:invert-0 shrink-0"
           />
-          <Image
-            src={"/mart-pos-logotipo-light.svg"}
-            alt="Mart POS"
-            width={40}
-            height={10}
-            className="invert dark:invert-0 h-auto w-28"
-          />
+          <div className="flex items-center">
+            <Button
+              asChild
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+            >
+              <Link
+                href={`/${lang}/sell`}
+                aria-label={t("menu.sell")}
+                title={t("menu.sell")}
+                onClick={closeMobileSidebar}
+              >
+                <IconShoppingCart className="size-4" />
+              </Link>
+            </Button>
+            <QuickSettingsSwitcher />
+            <EnvironmentSwitcher />
+          </div>
         </div>
         <CommandMenu role={employeeRole || null} />
       </SidebarHeader>

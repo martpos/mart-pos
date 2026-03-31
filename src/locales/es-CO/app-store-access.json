@@ -8,6 +8,28 @@
     "goSell": "Ir a vender",
     "goSettings": "Completar tienda"
   },
+  "customersAccess": {
+    "title": "Activa tus clientes primero",
+    "description": "Cuando completes la configuracion inicial de la tienda podras administrar tu base de clientes desde aqui."
+  },
+  "employeesAccess": {
+    "title": "Prepara el equipo antes de entrar",
+    "description": "Esta vista se habilita cuando dejas lista la base de la tienda para trabajar con empleados."
+  },
+  "cashRegistersAccess": {
+    "title": "Deja lista la operacion antes de crear cajas",
+    "description": "Termina la configuracion inicial y luego podras administrar cajas registradoras desde este modulo."
+  },
+  "sandboxLocks": {
+    "employees": {
+      "title": "Edicion desactivada en pruebas",
+      "description": "En el entorno de pruebas puedes revisar la informacion de empleados, pero los cambios y acciones administrativas solo estan disponibles en produccion."
+    },
+    "cashRegisters": {
+      "title": "Cambios desactivados en pruebas",
+      "description": "En el entorno de pruebas puedes revisar tus cajas, pero para editar o administrar cambios aqui debes cambiar a produccion."
+    }
+  },
   "teamSetup": {
     "title": "Completa el onboarding de la tienda",
     "description": "Esta pantalla se desbloquea cuando creas un producto, registras una venta y completas los datos basicos de la tienda.",

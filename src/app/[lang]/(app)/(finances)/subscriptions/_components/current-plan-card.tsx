@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { useBillingSubscriptionQuery } from "@/hooks/use-billing-data";
 import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
@@ -26,6 +27,52 @@ function formatDate(date: Date | null, locale: Locale, notAvailable: string) {
   return format(date, "dd MMM yyyy", { locale });
 }
 
+function CurrentPlanCardSkeleton() {
+  return (
+    <>
+      <Card className="overflow-hidden border border-border bg-card shadow-none">
+        <CardHeader className="pb-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-5 rounded-full" />
+                <Skeleton className="h-7 w-36" />
+                <Skeleton className="h-6 w-20 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-full max-w-xl" />
+            </div>
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+        </CardHeader>
+
+        <CardContent className="pt-0">
+          <div className="space-y-3">
+            <Skeleton className="h-5 w-32" />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="py-4">
+        <Separator />
+      </div>
+    </>
+  );
+}
+
 export function CurrentPlanCard() {
   const { i18n, t } = useTranslation("app-subscriptions");
   const locale = i18n.language.startsWith("es") ? es : enUS;
@@ -44,15 +91,8 @@ export function CurrentPlanCard() {
     enabled ? employeeId : null,
   );
 
-  if (isLoading) {
-    return (
-      <>
-        <div className="h-36 rounded-xl border bg-card/40 animate-pulse" />
-        <div className="py-4">
-          <Separator />
-        </div>
-      </>
-    );
+  if (!enabled || isLoading) {
+    return <CurrentPlanCardSkeleton />;
   }
 
   if (error || !data) {

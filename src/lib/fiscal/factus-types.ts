@@ -130,3 +130,10 @@ export type FactusMunicipality = {
   name: string;
   department?: string;
 };
+
+export type FactusAcquirerData = {
+  identificationDocumentId: string;
+  identificationNumber: string;
+  name: string | null;
+  email: string | null;
+};

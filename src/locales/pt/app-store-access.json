@@ -8,6 +8,28 @@
     "goSell": "Ir vender",
     "goSettings": "Completar loja"
   },
+  "customersAccess": {
+    "title": "Libere os clientes primeiro",
+    "description": "Conclua a configuracao inicial da loja e voce podera gerenciar seus clientes aqui."
+  },
+  "employeesAccess": {
+    "title": "Prepare a equipe antes de entrar",
+    "description": "Esta tela fica disponivel quando a base da loja estiver pronta para gerenciar funcionarios."
+  },
+  "cashRegistersAccess": {
+    "title": "Conclua a configuracao antes dos caixas",
+    "description": "Finalize a configuracao inicial da loja e depois voce podera gerenciar caixas registradoras aqui."
+  },
+  "sandboxLocks": {
+    "employees": {
+      "title": "Edicao desativada no sandbox",
+      "description": "No ambiente de testes voce pode revisar as informacoes dos funcionarios, mas alteracoes e acoes administrativas so ficam disponiveis em producao."
+    },
+    "cashRegisters": {
+      "title": "Alteracoes desativadas no sandbox",
+      "description": "No ambiente de testes voce pode revisar seus caixas, mas para editar ou gerenciar alteracoes aqui e preciso mudar para producao."
+    }
+  },
   "teamSetup": {
     "title": "Conclua o onboarding da loja",
     "description": "Esta tela e liberada depois de criar um produto, registrar uma venda e completar o perfil basico da loja.",

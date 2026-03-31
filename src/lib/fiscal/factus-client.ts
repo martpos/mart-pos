@@ -1,4 +1,5 @@
 import {
+  FactusAcquirerData,
   FactusApiResponse,
   FactusBillResponseData,
   FactusCreditNotePayload,
@@ -337,6 +338,59 @@ export async function getFactusTributesCatalog(environment: FactusEnvironment) {
     code: row?.code,
     name: row?.name,
   }));
+}
+
+export async function getFactusAcquirerByDocument(
+  environment: FactusEnvironment,
+  input: {
+    identificationDocumentId: string | number;
+    identificationNumber: string | number;
+  },
+) {
+  const params = new URLSearchParams({
+    identification_document_id: String(input.identificationDocumentId).trim(),
+    identification_number: String(input.identificationNumber).trim(),
+  });
+  const payload = await factusGetRequest<any>(
+    environment,
+    `/v1/dian/acquirer?${params.toString()}`,
+  );
+
+  const candidate =
+    payload?.data?.data?.[0] ??
+    payload?.data?.[0] ??
+    payload?.data ??
+    payload;
+
+  if (!candidate || Array.isArray(candidate)) {
+    return null;
+  }
+
+  const name = String(
+    candidate?.name ??
+      candidate?.names ??
+      candidate?.company ??
+      candidate?.legal_name ??
+      "",
+  ).trim();
+  const email = String(candidate?.email ?? candidate?.mail ?? "").trim();
+
+  if (!name && !email) {
+    return null;
+  }
+
+  return {
+    identificationDocumentId: String(
+      candidate?.identification_document_id ?? input.identificationDocumentId,
+    ).trim(),
+    identificationNumber: String(
+      candidate?.identification_number ??
+        candidate?.identification ??
+        input.identificationNumber,
+    ).trim(),
+    name: name || null,
+    email: email || null,
+  } satisfies FactusAcquirerData;
 }
 
 function extractDownloadBase64(data: any, format: "pdf" | "xml") {

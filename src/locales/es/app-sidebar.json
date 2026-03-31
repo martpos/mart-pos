@@ -84,8 +84,21 @@
   },
   "environment": {
     "label": "Ambiente",
-    "sandbox": "Sandbox",
-    "production": "Produccion",
-    "switch": "Cambiar"
+    "sandbox": "Pruebas",
+    "production": "Negocio real",
+    "switch": "Cambiar",
+    "openSwitcher": "Cambiar entorno",
+    "popoverTitle": "Modo actual",
+    "popoverDescription": "Usa Pruebas para familiarizarte con el sistema y Negocio real para trabajar de verdad.",
+    "sandboxDescription": "Un espacio seguro para probar ventas, productos y caja sin afectar tu operacion real.",
+    "productionDescription": "Usa este modo cuando ya entiendes el flujo y quieres trabajar con tu tienda real.",
+    "productionLockedDescription": "Se habilita cuando creas al menos un producto y registras una venta.",
+    "confirmSandboxTitle": "Cambiar a pruebas",
+    "confirmSandboxDescription": "El entorno de pruebas es tu espacio seguro para ensayar procesos, revisar configuraciones y validar cambios sin tocar la operacion real.",
+    "confirmSandboxAction": "Ir a pruebas",
+    "confirmProductionTitle": "Cambiar a negocio real",
+    "confirmProductionDescription": "Estas a punto de entrar al modo donde trabajas con la operacion real de tu tienda. Revisa bien lo que vas a hacer antes de continuar.",
+    "confirmProductionAction": "Ir a negocio real",
+    "cancel": "Cancelar"
   }
 }

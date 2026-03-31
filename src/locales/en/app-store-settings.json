@@ -31,7 +31,9 @@
     "clearFiscalProviderAccountFailed": "Could not clear provider account",
     "completeCredentialsRequired": "Enter credentials or disable this scope before saving.",
     "saveFiscalCredentialsFailed": "Could not save fiscal credentials",
-    "clearFiscalCredentialsFailed": "Could not clear fiscal credentials"
+    "clearFiscalCredentialsFailed": "Could not clear fiscal credentials",
+    "sandboxBusinessProfileLocked": "The business profile can only be edited in production.",
+    "productionEnvironmentLocked": "Before switching to production, create a product and register a sale in sandbox."
   },
   "toasts": {
     "logoUpdated": "Logo updated",
@@ -65,13 +67,26 @@
     "phoneLabel": "Phone (POS)",
     "phonePlaceholder": "Enter phone",
     "addressLabel": "Address (POS)",
-    "addressPlaceholder": "Enter address"
+    "addressPlaceholder": "Enter address",
+    "sandboxAlert": {
+      "title": "Editing is locked in sandbox.",
+      "description": "Switch to production to update the business profile."
+    }
   },
   "fiscal": {
     "title": "Company",
     "description": "Data used for DIAN electronic invoicing.",
-    "testingWarning": "Electronic invoices generated here are test documents, not real fiscal documents, and electronic invoicing is not yet ready for production use.",
-    "noInvoiceRange": "There is no active numbering range for electronic invoices yet. This is usually completed once you sync or generate your first test electronic invoice.",
+    "testingWarningTitle": "Test mode",
+    "testingWarning": "These invoices are for testing and have no fiscal validity.",
+    "noInvoiceRangeTitle": "Range pending",
+    "noInvoiceRange": "Sync or create a test invoice to activate it.",
+    "autofill": {
+      "title": "We found data",
+      "description": "We detected data for this tax ID.",
+      "detectedName": "Name: {{value}}",
+      "detectedEmail": "Email: {{value}}",
+      "apply": "Autofill"
+    },
     "statusLabel": "Fiscal status:",
     "statusReady": "Base configuration ready for electronic invoicing tests",
     "statusIncomplete": "Incomplete configuration",
@@ -137,7 +152,8 @@
     "description": "Configure the provider account for this environment. The system will only show safe metadata after saving.",
     "scope": "Active scope: {{provider}} on {{environment}}.",
     "statusConfigured": "Credentials for this environment are configured.",
-    "statusMissing": "This environment does not have credentials configured yet.",
+    "statusMissingTitle": "Credentials pending",
+    "statusMissing": "This environment does not have credentials yet.",
     "emptyKeys": "No metadata available",
     "notValidated": "Not validated yet",
     "lastErrorTitle": "Last error",

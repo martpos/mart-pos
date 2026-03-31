@@ -31,7 +31,9 @@
     "clearFiscalProviderAccountFailed": "Impossible de supprimer le compte fournisseur",
     "completeCredentialsRequired": "Saisissez les identifiants ou desactivez cette portee avant d'enregistrer.",
     "saveFiscalCredentialsFailed": "Impossible d'enregistrer les identifiants fiscaux",
-    "clearFiscalCredentialsFailed": "Impossible de supprimer les identifiants fiscaux"
+    "clearFiscalCredentialsFailed": "Impossible de supprimer les identifiants fiscaux",
+    "sandboxBusinessProfileLocked": "Le profil de l'entreprise peut seulement etre modifie en production.",
+    "productionEnvironmentLocked": "Avant de passer en production, creez un produit et enregistrez une vente en sandbox."
   },
   "toasts": {
     "logoUpdated": "Logo mis a jour",
@@ -65,13 +67,26 @@
     "phoneLabel": "Telephone (POS)",
     "phonePlaceholder": "Saisissez le telephone",
     "addressLabel": "Adresse (POS)",
-    "addressPlaceholder": "Saisissez l'adresse"
+    "addressPlaceholder": "Saisissez l'adresse",
+    "sandboxAlert": {
+      "title": "Modification bloquee en sandbox.",
+      "description": "Passez en production pour mettre a jour le profil de l'entreprise."
+    }
   },
   "fiscal": {
     "title": "Entreprise",
     "description": "Donnees utilisees pour la facturation electronique DIAN.",
-    "testingWarning": "Les factures electroniques generees ici sont des documents de test, pas des documents fiscaux reels, et la facturation electronique n est pas encore prete pour une utilisation en production.",
-    "noInvoiceRange": "Il n y a pas encore de plage de numerotation active pour les factures electroniques. Cela se complete generalement lorsque vous synchronisez ou generez votre premiere facture electronique de test.",
+    "testingWarningTitle": "Mode test",
+    "testingWarning": "Ces factures sont de test et n ont aucune validite fiscale.",
+    "noInvoiceRangeTitle": "Plage en attente",
+    "noInvoiceRange": "Synchronisez ou creez une facture de test pour l activer.",
+    "autofill": {
+      "title": "Donnees detectees",
+      "description": "Nous avons détecté des données pour ce NIT.",
+      "detectedName": "Nom : {{value}}",
+      "detectedEmail": "E-mail : {{value}}",
+      "apply": "Remplir"
+    },
     "statusLabel": "Statut fiscal :",
     "statusReady": "Configuration de base prete pour les tests de facturation electronique",
     "statusIncomplete": "Configuration incomplete",
@@ -137,7 +152,8 @@
     "description": "Configurez le compte fournisseur pour cet environnement. Le systeme n affichera que des metadonnees sures apres l'enregistrement.",
     "scope": "Portee active : {{provider}} sur {{environment}}.",
     "statusConfigured": "Les identifiants de cet environnement sont configures.",
-    "statusMissing": "Cet environnement n'a pas encore d'identifiants configures.",
+    "statusMissingTitle": "Identifiants en attente",
+    "statusMissing": "Cet environnement n a pas encore d identifiants.",
     "emptyKeys": "Aucune metadonnee disponible",
     "notValidated": "Pas encore valide",
     "lastErrorTitle": "Derniere erreur",

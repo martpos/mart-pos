@@ -40,13 +40,43 @@ function AppLayoutClientContent({
     didHydrateEmployee.current = true;
   }, [currentEmployee, activeStore, hydrateEmployee]);
 
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    const previousHtmlOverflow = html.style.overflow;
+    const previousHtmlOverscroll = html.style.overscrollBehavior;
+    const previousHtmlHeight = html.style.height;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyOverscroll = body.style.overscrollBehavior;
+    const previousBodyHeight = body.style.height;
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    html.style.height = "100%";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    body.style.height = "100%";
+
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      html.style.overscrollBehavior = previousHtmlOverscroll;
+      html.style.height = previousHtmlHeight;
+      body.style.overflow = previousBodyOverflow;
+      body.style.overscrollBehavior = previousBodyOverscroll;
+      body.style.height = previousBodyHeight;
+    };
+  }, []);
+
   return (
     <FocusModeProvider>
       <AuthSessionSync />
       <BillingUsageBootstrap />
       <StoresHydrator />
       <POSRoleGuard currentEmployee={currentEmployee}>
-        {children}
+        <div className="fixed inset-0 h-dvh min-h-0 overflow-hidden overscroll-none">
+          {children}
+        </div>
       </POSRoleGuard>
       <POSLockOverlay currentEmployee={currentEmployee} />
     </FocusModeProvider>

@@ -55,6 +55,7 @@ import { useTranslation } from "react-i18next";
 import { UserIcon } from "lucide-react";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
 import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 
 export interface Employee {
   id: string;
@@ -77,6 +78,7 @@ export default function EmployeesPage() {
   const { t } = useTranslation("app-store-employees");
   const { t: tAccess } = useTranslation("app-store-access");
   const storeId = useStore((state) => state.activeStore?.id);
+  const { environment } = useActiveStoreEnvironment(storeId);
   const storeAccess = useStoreAccess();
   const { data: employees, isLoading } = useEmployees(storeId);
   const {
@@ -154,43 +156,27 @@ export default function EmployeesPage() {
   };
 
   if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("teamSetup.title")}
-        description={tAccess("teamSetup.description")}
-        details={[
-          tAccess("teamSetup.steps.product", {
-            status: storeAccess.hasCreatedProduct
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.sale", {
-            status: storeAccess.hasCompletedSale
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-          tAccess("teamSetup.steps.profile", {
-            status: storeAccess.basicProfileCompleted
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-        ]}
-        actions={[
-          {
-            label: tAccess("actions.goProducts"),
-            href: `/${lang}/store/products`,
-          },
-          {
+    const nextAction =
+      storeAccess.nextTeamSetupStep === "sale"
+        ? {
             label: tAccess("actions.goSell"),
             href: `/${lang}/sell`,
-            variant: "outline",
-          },
-          {
-            label: tAccess("actions.goSettings"),
-            href: `/${lang}/store/settings`,
-            variant: "outline",
-          },
-        ]}
+          }
+        : storeAccess.nextTeamSetupStep === "profile"
+          ? {
+              label: tAccess("actions.goSettings"),
+              href: `/${lang}/store/settings`,
+            }
+          : {
+              label: tAccess("actions.goProducts"),
+              href: `/${lang}/store/products`,
+            };
+
+    return (
+      <StoreAccessBlockedState
+        title={tAccess("employeesAccess.title")}
+        description={tAccess("employeesAccess.description")}
+        actions={[nextAction]}
       />
     );
   }
@@ -404,6 +390,7 @@ export default function EmployeesPage() {
     (employee) => employee.is_active && !employee.is_fired,
   ).length;
   const isPosLockEnabled = activeEmployeesCount > 1;
+  const isSandboxEnvironment = environment === "sandbox";
 
   if (!employeePermissions.view) {
     return (
@@ -417,6 +404,16 @@ export default function EmployeesPage() {
 
   return (
     <div className="p-4 gap-4 flex h-full flex-col w-full">
+      {isSandboxEnvironment ? (
+        <Alert>
+          <IconLock className="size-4" />
+          <AlertTitle>{tAccess("sandboxLocks.employees.title")}</AlertTitle>
+          <AlertDescription>
+            {tAccess("sandboxLocks.employees.description")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <Alert className="bg-muted/20 border-border/70">
         {isPosLockEnabled ? (
           <IconLock className="size-4 text-foreground" />
@@ -472,83 +469,91 @@ export default function EmployeesPage() {
             {formatInvitationStatus(e)}
           </Badge>
         )}
-        actions={[
-          {
-            label: () => t("actions.editEmployee"),
-            icon: () => <IconEdit className="size-4" />,
-            onClick: (item) => {
-              setEditingEmployee(item);
-              setNameValue(item.full_name || "");
-              setPhoneValue(item.phone_number || "");
-              setSecondPhoneValue(item.second_phone_number || "");
-              setRequiresPin(!!item.requieres_pin_cash_register);
-            },
-            hidden: (item) =>
-              item.invitation_status === "pending" || !canUpdateEmployees,
-          },
-          {
-            label: () => t("actions.resendInvitation"),
-            icon: () => <IconUserCog className="size-4" />,
-            onClick: (item) => {
-              handleResendInvitation(item);
-            },
-            hidden: (item) => item.invitation_status !== "pending",
-          },
-          {
-            label: () => t("actions.deleteInvitation"),
-            icon: () => <IconTrash className="size-4" />,
-            variant: () => "destructive",
-            onClick: (item) => {
-              setPendingDeletionEmployee(item);
-            },
-            hidden: (item) =>
-              item.invitation_status !== "pending" ||
-              !canDeactivateEmployees,
-          },
-          {
-            label: () => t("actions.changeRole"),
-            icon: () => <IconUserCog className="size-4" />,
-            onClick: (item) => {
-              setRoleEmployee(item);
-              setRoleValue(item.role);
-            },
-            hidden: (item) =>
-              item.role === "owner" ||
-              item.invitation_status === "pending" ||
-              !canChangeEmployeeRole,
-          },
-          {
-            label: () => t("actions.changePin"),
-            icon: () => <IconKey className="size-4" />,
-            onClick: (item) => {
-              setPinEmployee(item);
-              setPinValue("");
-              regenerateFixedPinDigits();
-            },
-            hidden: (item) =>
-              item.invitation_status !== "accepted" ||
-              !item.is_active ||
-              !!item.is_fired ||
-              !canChangeEmployeePin,
-          },
-          {
-            label: (item) =>
-              item.is_active ? t("actions.deactivate") : t("actions.activate"),
-            icon: () => <IconPower className="size-4" />,
-            variant: (item) => (item.is_active ? "destructive" : "default"),
-            onClick: (item) => {
-              if (item.is_active) {
-                setToggleEmployee(item);
-              } else {
-                handleToggleEmployee(item);
-              }
-            },
-            hidden: (item) =>
-              item.role === "owner" ||
-              item.invitation_status === "pending" ||
-              !canDeactivateEmployees,
-          },
-        ]}
+        actions={
+          isSandboxEnvironment
+            ? []
+            : [
+                {
+                  label: () => t("actions.editEmployee"),
+                  icon: () => <IconEdit className="size-4" />,
+                  onClick: (item) => {
+                    setEditingEmployee(item);
+                    setNameValue(item.full_name || "");
+                    setPhoneValue(item.phone_number || "");
+                    setSecondPhoneValue(item.second_phone_number || "");
+                    setRequiresPin(!!item.requieres_pin_cash_register);
+                  },
+                  hidden: (item) =>
+                    item.invitation_status === "pending" || !canUpdateEmployees,
+                },
+                {
+                  label: () => t("actions.resendInvitation"),
+                  icon: () => <IconUserCog className="size-4" />,
+                  onClick: (item) => {
+                    handleResendInvitation(item);
+                  },
+                  hidden: (item) => item.invitation_status !== "pending",
+                },
+                {
+                  label: () => t("actions.deleteInvitation"),
+                  icon: () => <IconTrash className="size-4" />,
+                  variant: () => "destructive" as const,
+                  onClick: (item) => {
+                    setPendingDeletionEmployee(item);
+                  },
+                  hidden: (item) =>
+                    item.invitation_status !== "pending" ||
+                    !canDeactivateEmployees,
+                },
+                {
+                  label: () => t("actions.changeRole"),
+                  icon: () => <IconUserCog className="size-4" />,
+                  onClick: (item) => {
+                    setRoleEmployee(item);
+                    setRoleValue(item.role);
+                  },
+                  hidden: (item) =>
+                    item.role === "owner" ||
+                    item.invitation_status === "pending" ||
+                    !canChangeEmployeeRole,
+                },
+                {
+                  label: () => t("actions.changePin"),
+                  icon: () => <IconKey className="size-4" />,
+                  onClick: (item) => {
+                    setPinEmployee(item);
+                    setPinValue("");
+                    regenerateFixedPinDigits();
+                  },
+                  hidden: (item) =>
+                    item.invitation_status !== "accepted" ||
+                    !item.is_active ||
+                    !!item.is_fired ||
+                    !canChangeEmployeePin,
+                },
+                {
+                  label: (item) =>
+                    item.is_active
+                      ? t("actions.deactivate")
+                      : t("actions.activate"),
+                  icon: () => <IconPower className="size-4" />,
+                  variant: (item) =>
+                    item.is_active ? "destructive" : "default",
+                  onClick: (item) => {
+                    if (item.is_active) {
+                      setToggleEmployee(item);
+                    } else {
+                      handleToggleEmployee(item);
+                    }
+                  },
+                  hidden: (item) =>
+                    item.role === "owner" ||
+                    item.invitation_status === "pending" ||
+                    !canDeactivateEmployees,
+                },
+              ]
+        }
+        disableExpand={isSandboxEnvironment}
         detailGroups={[
           {
             items: [

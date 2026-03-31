@@ -1,6 +1,12 @@
 "use client";
 
 import { getCustomerByIdAction } from "@/actions/customers";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -30,6 +36,7 @@ import {
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
 } from "@/hooks/pos/use-customers";
+import { useFactusAcquirerSuggestion } from "@/hooks/use-factus-acquirer-suggestion";
 import {
   useFeMunicipalities,
   useFeMunicipalityLabel,
@@ -37,7 +44,7 @@ import {
 import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
 import { Customer } from "@/types/customer";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
@@ -63,6 +70,7 @@ import {
   IdCardIcon,
   MailIcon,
   MapPinIcon,
+  ShieldCheckIcon,
   UserIcon,
 } from "lucide-react";
 
@@ -145,6 +153,9 @@ export function CustomerFormSheet({
 }: CustomerFormSheetProps) {
   const { t } = useTranslation("app-store-customers");
   const { environment } = useActiveStoreEnvironment(storeId);
+  const normalizedStoreCountryCode = String(defaultCountryCode || "CO")
+    .trim()
+    .toUpperCase();
   const isEdit = Boolean(customer);
   const createCustomerMutation = useCreateCustomerMutation(
     storeId,
@@ -177,6 +188,10 @@ export function CustomerFormSheet({
   } = form;
 
   const values = watch();
+  const deferredTaxId = useDeferredValue(values.taxId.trim());
+  const deferredIdentificationDocumentId = useDeferredValue(
+    values.identificationDocumentId.trim(),
+  );
   const fiscalCountryConfig = useMemo(
     () => getFiscalCountryConfig(values.countryCode),
     [values.countryCode],
@@ -229,6 +244,17 @@ export function CustomerFormSheet({
   const [municipalityQuery, setMunicipalityQuery] = useState("");
   const municipalitiesQuery = useFeMunicipalities(municipalityQuery);
   const municipalityLabelQuery = useFeMunicipalityLabel(values.municipalityId);
+  const factusAcquirerSuggestionQuery = useFactusAcquirerSuggestion({
+    environment,
+    identificationDocumentId: deferredIdentificationDocumentId,
+    identificationNumber: deferredTaxId,
+    enabled:
+      open &&
+      allowFiscalFields &&
+      values.requiresElectronicInvoice &&
+      normalizedStoreCountryCode === "CO" &&
+      deferredIdentificationDocumentId.length > 0,
+  });
 
   const customerDetailQuery = useQuery({
     queryKey: ["customer-detail-sheet", customer?.id, actorEmployeeId, environment],
@@ -262,6 +288,32 @@ export function CustomerFormSheet({
     hasIdentificationDocumentField,
     hasMunicipalityField,
     values,
+  ]);
+  const customerAutofillSuggestion = useMemo(() => {
+    const suggestion = factusAcquirerSuggestionQuery.data;
+    if (!suggestion) return null;
+
+    const suggestedName = String(suggestion.name || "").trim();
+    const suggestedEmail = String(suggestion.email || "").trim();
+    const currentName = String(values.legalName || "").trim();
+    const currentEmail = String(values.billingEmail || "").trim();
+
+    if (!suggestedName && !suggestedEmail) return null;
+    if (
+      suggestedName === currentName &&
+      (!suggestedEmail || suggestedEmail === currentEmail)
+    ) {
+      return null;
+    }
+
+    return {
+      name: suggestedName,
+      email: suggestedEmail,
+    };
+  }, [
+    factusAcquirerSuggestionQuery.data,
+    values.billingEmail,
+    values.legalName,
   ]);
 
   useEffect(() => {
@@ -359,6 +411,45 @@ export function CustomerFormSheet({
   const closeAndReset = () => {
     reset(buildDefaults(customer, allowFiscalFields, defaultCountryCode));
     onOpenChange(false);
+  };
+
+  const applyCustomerAutofillSuggestion = () => {
+    if (!customerAutofillSuggestion) return;
+
+    if (customerAutofillSuggestion.name) {
+      setValue("legalName", customerAutofillSuggestion.name, {
+        shouldDirty: true,
+      });
+
+      if (!values.fullName.trim()) {
+        setValue("fullName", customerAutofillSuggestion.name, {
+          shouldDirty: true,
+        });
+      }
+
+      if (
+        values.contributorType === "company" &&
+        !values.tradeName.trim()
+      ) {
+        setValue("tradeName", customerAutofillSuggestion.name, {
+          shouldDirty: true,
+        });
+      }
+    }
+
+    if (customerAutofillSuggestion.email) {
+      setValue("billingEmail", customerAutofillSuggestion.email, {
+        shouldDirty: true,
+      });
+
+      if (!values.email.trim()) {
+        setValue("email", customerAutofillSuggestion.email, {
+          shouldDirty: true,
+        });
+      }
+    }
+
+    void trigger(["legalName", "billingEmail"]);
   };
 
   const onSubmit = async (raw: CustomerFormValues) => {
@@ -704,6 +795,42 @@ export function CustomerFormSheet({
                         />
                       </div>
                     </div>
+
+                    {customerAutofillSuggestion ? (
+                      <Alert>
+                        <ShieldCheckIcon />
+                        <AlertTitle>{t("form.autofill.title")}</AlertTitle>
+                        <AlertDescription>
+                          <p>
+                            {t("form.autofill.description")}{" "}
+                            {customerAutofillSuggestion.name
+                              ? t("form.autofill.detectedName", {
+                                  value: customerAutofillSuggestion.name,
+                                })
+                              : null}
+                            {customerAutofillSuggestion.name &&
+                            customerAutofillSuggestion.email
+                              ? " "
+                              : null}
+                            {customerAutofillSuggestion.email
+                              ? t("form.autofill.detectedEmail", {
+                                  value: customerAutofillSuggestion.email,
+                                })
+                              : null}
+                          </p>
+                        </AlertDescription>
+                        <AlertAction>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="default"
+                            onClick={applyCustomerAutofillSuggestion}
+                          >
+                            {t("form.autofill.apply")}
+                          </Button>
+                        </AlertAction>
+                      </Alert>
+                    ) : null}
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">

@@ -73,6 +73,7 @@ interface GenericExpandableListProps<T> {
   actions?: ActionOption<T>[];
   actionsLabel?: string;
   getItemProps?: (item: T) => ExpandableListItemProps;
+  disableExpand?: boolean;
 }
 
 export default function GenericExpandableList<T>({
@@ -90,6 +91,7 @@ export default function GenericExpandableList<T>({
   actions = undefined,
   actionsLabel = "Acciones",
   getItemProps,
+  disableExpand = false,
 }: GenericExpandableListProps<T>) {
   const [internalExpandedId, setInternalExpandedId] = useState<string | null>(
     initialExpandedId ??
@@ -110,6 +112,7 @@ export default function GenericExpandableList<T>({
   ].join(" ");
 
   const toggleExpand = (id: string) => {
+    if (disableExpand) return;
     const nextValue = resolvedExpandedId === id ? null : id;
     if (expandedId !== undefined) {
       onExpandedIdChange?.(nextValue);
@@ -192,7 +195,8 @@ export default function GenericExpandableList<T>({
                 style={{ gridTemplateColumns }}
                 className={cn(
                   itemProps?.className,
-                  "flex w-full flex-col gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50 data-[demo-hovered=true]:bg-muted/50 [&_*]:cursor-pointer",
+                  "flex w-full flex-col gap-4 p-4 transition-colors hover:bg-muted/50 data-[demo-hovered=true]:bg-muted/50",
+                  disableExpand ? "[&_*]:cursor-default" : "cursor-pointer [&_*]:cursor-pointer",
                   isStaticMode
                     ? "grid items-center gap-4 p-2"
                     : "lg:grid lg:w-full lg:items-center lg:gap-4 lg:p-2",
@@ -213,12 +217,16 @@ export default function GenericExpandableList<T>({
                       <>
                         <div className="flex items-center gap-3 min-w-0 w-full overflow-hidden">
                           <span className="text-muted-foreground/50 shrink-0">
-                            <IconChevronRight
-                              className={cn(
-                                "size-4! transition-all group-hover:text-primary",
-                                isExpanded && "rotate-90 text-muted-foreground",
-                              )}
-                            />
+                            {!disableExpand ? (
+                              <IconChevronRight
+                                className={cn(
+                                  "size-4! transition-all group-hover:text-primary",
+                                  isExpanded && "rotate-90 text-muted-foreground",
+                                )}
+                              />
+                            ) : (
+                              <span className="block size-4" />
+                            )}
                           </span>
                           {mainInfo.showImageContainer !== false && (
                             <div
@@ -329,7 +337,7 @@ export default function GenericExpandableList<T>({
                   )}
               </div>
 
-              {isExpanded && (
+              {isExpanded && !disableExpand && (
                 <div className="bg-muted/50 px-4 py-6 border-t animate-in fade-in slide-in-from-top-1">
                   <div
                     className={cn(
