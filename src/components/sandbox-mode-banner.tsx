@@ -30,11 +30,12 @@ export function SandboxModeBanner({ showLink = true }: { showLink?: boolean }) {
             size={16}
           />
           <div className="flex grow w-full flex-col justify-between gap-2 md:flex-row">
-            <p className="text-sm">{t("description")}</p>
+            <p className="text-sm md:hidden">{t("mobileDescription")}</p>
+            <p className="hidden text-sm md:block">{t("description")}</p>
           </div>
           {showLink && (
             <a
-              className="group whitespace-nowrap font-medium text-sm"
+              className="group hidden whitespace-nowrap font-medium text-sm md:inline-flex"
               href={articleUrl}
               target="_blank"
               rel="noreferrer noopener"
