@@ -20,16 +20,21 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import {
+  invalidateStoreBusinessOverviewQuery,
+  useStoreAccess,
+} from "@/hooks/pos/use-store-access";
 import { cn } from "@/lib/utils";
 import { IconFlask2, IconWorld, IconExchange } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function EnvironmentSwitcher() {
   const { t } = useTranslation("app-sidebar");
   const activeStoreId = useStore((state) => state.activeStore?.id);
   const { environment, setEnvironment, hasHydrated } =
     useActiveStoreEnvironment(activeStoreId);
+  const queryClient = useQueryClient();
   const storeAccess = useStoreAccess();
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [confirmSandboxOpen, setConfirmSandboxOpen] = useState(false);
@@ -159,8 +164,14 @@ export function EnvironmentSwitcher() {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("environment.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              onClick={async () => {
                 setEnvironment("sandbox");
+                if (activeStoreId) {
+                  await invalidateStoreBusinessOverviewQuery(
+                    queryClient,
+                    activeStoreId,
+                  );
+                }
                 setConfirmSandboxOpen(false);
                 setPopoverOpen(false);
               }}
@@ -187,8 +198,14 @@ export function EnvironmentSwitcher() {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("environment.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              onClick={async () => {
                 setEnvironment("production");
+                if (activeStoreId) {
+                  await invalidateStoreBusinessOverviewQuery(
+                    queryClient,
+                    activeStoreId,
+                  );
+                }
                 setConfirmProductionOpen(false);
                 setPopoverOpen(false);
               }}

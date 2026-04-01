@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
@@ -37,6 +38,9 @@ type StoreAccessOverviewCacheState = {
 };
 
 const STORE_ACCESS_CACHE_PREFIX = "store-business-overview:";
+
+export const getStoreBusinessOverviewQueryKey = (storeId?: string | null) =>
+  ["store-business-overview", storeId ?? null] as const;
 
 const useStoreAccessOverviewCache = create<StoreAccessOverviewCacheState>(
   (set) => ({
@@ -126,6 +130,15 @@ export async function refreshStoreBusinessOverview(storeId: string) {
   return { data, error };
 }
 
+export async function invalidateStoreBusinessOverviewQuery(
+  queryClient: QueryClient,
+  storeId: string,
+) {
+  await queryClient.invalidateQueries({
+    queryKey: getStoreBusinessOverviewQueryKey(storeId),
+  });
+}
+
 function buildSummary(
   overview: StoreBusinessOverview | null,
   environment: "sandbox" | "production",
@@ -173,7 +186,7 @@ export function useStoreAccess() {
   );
 
   const query = useQuery({
-    queryKey: ["store-business-overview", activeStore?.id],
+    queryKey: getStoreBusinessOverviewQueryKey(activeStore?.id),
     queryFn: async () => {
       if (!activeStore?.id) return null;
       const { data, error } = await trackRpcCall(
@@ -189,9 +202,10 @@ export function useStoreAccess() {
       return data;
     },
     enabled: Boolean(activeStore?.id) && hasHydrated,
-    staleTime: 30_000,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
+    staleTime: 120_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
     placeholderData: (previousData) => previousData,
     initialData: () => {
       if (!activeStore?.id) return undefined;

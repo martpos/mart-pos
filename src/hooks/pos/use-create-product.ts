@@ -8,10 +8,13 @@ import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { useStoreEnvironment } from "./use-store-environment";
 import type { ProductTaxSubmitPayload } from "@/lib/product-tax/product-tax";
+import { useQueryClient } from "@tanstack/react-query";
+import { invalidateStoreBusinessOverviewQuery } from "./use-store-access";
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
   const isMounted = useRef(true);
+  const queryClient = useQueryClient();
 
   const addProductLocal = useProductsStore((state) => state.addProduct);
   const updateProductSync = useProductsStore(
@@ -52,6 +55,7 @@ export function useCreateProduct() {
 
         if (response.error && hasPersistedProduct) {
           updateProductSync(tempId, resolvedData);
+          await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
           return {
             success: true,
             data: resolvedData,
@@ -65,6 +69,7 @@ export function useCreateProduct() {
         }
 
         updateProductSync(tempId, resolvedData);
+        await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
         return { success: true, data: resolvedData };
       } catch (error: any) {
         const errorMsg = error?.message || "Error de conexión";
@@ -72,7 +77,7 @@ export function useCreateProduct() {
         return { success: false, error: errorMsg };
       }
     },
-    [activeStore, updateProductSync, setSyncError],
+    [activeStore, queryClient, updateProductSync, setSyncError],
   );
 
   const createProduct = useCallback(
