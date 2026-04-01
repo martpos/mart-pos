@@ -14,18 +14,9 @@ interface UpdateProductProps {
   tertiary_price?: number;
   cost_price?: number;
   barcode?: string;
-  tax_code: string;
+  tax_code: string | null;
   tax_type: string;
   tax_rate_manual?: number | null;
-}
-
-function isMissingRpcSignature(error: unknown) {
-  const message =
-    error && typeof error === "object" && "message" in error
-      ? String((error as { message?: unknown }).message ?? "")
-      : "";
-
-  return message.includes("Could not find the function");
 }
 
 function toNullableNumber(value: unknown) {
@@ -51,7 +42,7 @@ const defaultValues: UpdateProductProps = {
   secondary_price: 0,
   tertiary_price: 0,
   sku: undefined,
-  tax_code: "01",
+  tax_code: null,
   tax_type: "vat",
   tax_rate_manual: null,
 };
@@ -61,10 +52,8 @@ export const updateProductAction = async (
 ) => {
   const supabase = await createServer();
 
-  let updateProductError: any = null;
-  let updateProductData: any = null;
-
-  const nextSignatureResponse = await supabase.rpc("set_product_data", {
+  const { error: updateProductError, data: updateProductData } =
+    await supabase.rpc("set_product_data", {
     p_product_id: product.id,
     p_employee_id: product.employee_id,
     p_name: product.name,
@@ -78,29 +67,6 @@ export const updateProductAction = async (
     p_tax_rate_manual: toNullableNumber(product.tax_rate_manual),
     p_barcode: product.barcode || null,
   });
-
-  if (nextSignatureResponse.error && isMissingRpcSignature(nextSignatureResponse.error)) {
-    const legacyResponse = await supabase.rpc("set_product_data", {
-      p_product_id: product.id,
-      p_employee_id: product.employee_id,
-      p_name: product.name,
-      p_sku: product.sku || null,
-      p_price: toRequiredNumber(product.price),
-      p_secondary_price: toNullableNumber(product.secondary_price),
-      p_tertiary_price: toNullableNumber(product.tertiary_price),
-      p_cost_price: toNullableNumber(product.cost_price),
-      p_tax: toNullableNumber(product.tax_rate_manual) ?? 0,
-      p_barcode: product.barcode || null,
-    });
-
-    updateProductError = legacyResponse.error;
-    updateProductData = legacyResponse.data;
-  } else {
-    updateProductError = nextSignatureResponse.error;
-    updateProductData = nextSignatureResponse.data;
-  }
-
-  console.log(updateProductError, updateProductData);
 
   if (updateProductError) {
     return {

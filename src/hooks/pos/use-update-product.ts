@@ -116,11 +116,15 @@ export function useUpdateProduct() {
               : null,
         });
 
-        if (response?.error) throw response.error;
-
         const serverData = Array.isArray(response.data)
           ? response.data[0]
           : response.data;
+        const hasPersistedProduct = Boolean(
+          serverData &&
+            typeof serverData === "object" &&
+            "id" in serverData &&
+            serverData.id,
+        );
 
         const serverPatch = isProductObject(serverData) ? serverData : {};
         const finalProduct: Product = {
@@ -132,10 +136,24 @@ export function useUpdateProduct() {
             typeof serverPatch.on_hand === "number"
               ? serverPatch.on_hand
               : originalProduct.on_hand,
-          image_url: imageFile
-            ? tempImageUrl
-            : (serverPatch.image_url ?? optimisticProduct.image_url),
+          image_url:
+            imageFile && response?.error
+              ? (serverPatch.image_url ?? originalProduct.image_url)
+              : imageFile
+                ? tempImageUrl
+                : (serverPatch.image_url ?? optimisticProduct.image_url),
         };
+
+        if (response?.error && hasPersistedProduct) {
+          updateProductSync(productId, finalProduct);
+          void useProductsStore.getState().fetchProducts(true);
+          return {
+            success: true,
+            warning: response.error.message || "La imagen no se pudo subir",
+          };
+        }
+
+        if (response?.error) throw response.error;
 
         updateProductSync(productId, finalProduct);
         // Reconcile any server-side stock/derived fields after local optimistic merge

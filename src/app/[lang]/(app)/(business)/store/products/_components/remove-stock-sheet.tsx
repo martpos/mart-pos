@@ -33,8 +33,11 @@ import {
 import { cn } from "@/lib/utils";
 import { Product } from "@/hooks/pos/use-products";
 import { useRemoveStock } from "@/hooks/pos/use-remove-stock";
+import { useStore } from "@/hooks/pos/use-stores";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { NumericFormat } from "react-number-format";
 import { useTranslation } from "react-i18next";
 
 const formSchema = z.object({
@@ -42,6 +45,8 @@ const formSchema = z.object({
   reason: z.string().min(3, "Debe indicar un motivo (ej. Merma, Ajuste)"),
   batchId: z.string().optional(),
 });
+const MAX_QTY_DIGITS = 9;
+const MAX_QTY_VALUE = 999_999_999;
 
 interface RemoveStockSheetProps {
   product: Product | null;
@@ -56,17 +61,24 @@ export function RemoveStockSheet({
 }: RemoveStockSheetProps) {
   const { t } = useTranslation("app-store-products");
   const { removeStock, fetchBatches, isPending } = useRemoveStock();
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
+  const currencyConfig =
+    POS_COUNTRY_CONFIG[activeStoreCountry ?? "CO"] ?? POS_COUNTRY_CONFIG.CO;
+  const maxRemovableQty = Math.min(
+    MAX_QTY_VALUE,
+    Math.max(0, Math.floor(Number(product?.on_hand ?? 0))),
+  );
   const [batches, setBatches] = useState<any[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { qty: 1, reason: "", batchId: "" },
+    defaultValues: { qty: undefined, reason: "", batchId: "" },
   });
 
   useEffect(() => {
     if (product && isOpen) {
-      form.reset({ qty: 1, reason: "", batchId: "" });
+      form.reset({ qty: undefined, reason: "", batchId: "" });
       if (product.has_expiration) {
         setLoadingBatches(true);
         fetchBatches(product.store_id, product.id).then((data) => {
@@ -127,14 +139,20 @@ export function RemoveStockSheet({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full h-12 cursor-pointer transition-all hover:bg-muted/50">
-                          <SelectValue placeholder={t("stockOut.fields.selectBatchPlaceholder")}>
+                          <SelectValue
+                            placeholder={t(
+                              "stockOut.fields.selectBatchPlaceholder",
+                            )}
+                          >
                             {field.value ? (
                               (() => {
                                 const selected = batches.find(
                                   (b) => b.batch_id === field.value,
                                 );
                                 if (!selected)
-                                  return t("stockOut.fields.selectBatchPlaceholder");
+                                  return t(
+                                    "stockOut.fields.selectBatchPlaceholder",
+                                  );
                                 return (
                                   <div className="flex items-center gap-2">
                                     <span className="font-medium text-sm">
@@ -148,9 +166,10 @@ export function RemoveStockSheet({
                                     <span className="text-muted-foreground text-xs">
                                       •
                                     </span>
-                                      <span className="text-xs text-muted-foreground">
+                                    <span className="text-xs text-muted-foreground">
                                       {t("stockOut.labels.units", {
-                                        count: selected.quantity,
+                                        count:
+                                          selected.quantity.toLocaleString(),
                                       })}
                                     </span>
                                   </div>
@@ -197,7 +216,7 @@ export function RemoveStockSheet({
                                     className="text-[10px] h-4.5 border-muted-foreground/20"
                                   >
                                     {t("stockOut.labels.available", {
-                                      count: b.quantity,
+                                      count: b.quantity.toLocaleString(),
                                     })}
                                   </Badge>
                                 </div>
@@ -234,15 +253,37 @@ export function RemoveStockSheet({
                 render={({ field }) => (
                   <FormItem className="w-full">
                     <FormLabel className="flex justify-between w-full">
-                      <span className="flex-nowrap text-nowrap!">
+                      <span className="flex-nowrap text-nowrap! inline-flex items-center gap-1">
                         {t("stockOut.fields.quantityToRemove")}
+                        <span className="text-destructive">*</span>
                       </span>
                       <Badge variant="outline">
-                        {t("stockOut.labels.current")}: {product?.on_hand}
+                        {t("stockOut.labels.current")}:{" "}
+                        {product?.on_hand.toLocaleString()}
                       </Badge>
                     </FormLabel>
                     <FormControl className="w-full">
-                      <Input className="w-full!" type="number" {...field} />
+                      <NumericFormat
+                        value={field.value ?? ""}
+                        thousandSeparator={currencyConfig.thousandSeparator}
+                        decimalSeparator={currencyConfig.decimalSeparator}
+                        decimalScale={0}
+                        allowNegative={false}
+                        fixedDecimalScale={false}
+                        customInput={Input}
+                        className="w-full!"
+                        placeholder="0"
+                        required
+                        isAllowed={(values) => {
+                          const raw = values.value ?? "";
+                          if (raw.length > MAX_QTY_DIGITS) return false;
+                          if (values.floatValue === undefined) return true;
+                          return values.floatValue <= maxRemovableQty;
+                        }}
+                        onValueChange={(values) => {
+                          field.onChange(values.floatValue ?? "");
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -5,7 +5,7 @@ export type ProductTaxType = "vat" | "exempt" | "excluded";
 export interface ProductTaxOption {
   id: string;
   label: string;
-  taxCode: string;
+  taxCode: string | null;
   taxType: ProductTaxType;
   previewRate: number | null;
   requiresManualRate: boolean;
@@ -17,7 +17,7 @@ export interface ProductTaxUiState {
 }
 
 export interface ProductTaxSubmitPayload {
-  tax_code: string;
+  tax_code: string | null;
   tax_type: ProductTaxType;
   tax_rate_manual: number | null;
   tax_rate_preview: number;
@@ -106,7 +106,7 @@ const PRODUCT_TAX_FALLBACK_OPTIONS: ProductTaxOptionTemplate[] = [
   {
     id: "generic_standard",
     labelKey: "form.taxUi.options.standard",
-    taxCode: DEFAULT_TAX_CODE,
+    taxCode: null,
     taxType: "vat",
     previewRate: null,
     requiresManualRate: true,
@@ -114,7 +114,7 @@ const PRODUCT_TAX_FALLBACK_OPTIONS: ProductTaxOptionTemplate[] = [
   {
     id: "generic_reduced",
     labelKey: "form.taxUi.options.reduced",
-    taxCode: DEFAULT_TAX_CODE,
+    taxCode: null,
     taxType: "vat",
     previewRate: null,
     requiresManualRate: true,
@@ -122,7 +122,7 @@ const PRODUCT_TAX_FALLBACK_OPTIONS: ProductTaxOptionTemplate[] = [
   {
     id: "generic_zero",
     labelKey: "form.taxUi.options.zero",
-    taxCode: DEFAULT_TAX_CODE,
+    taxCode: null,
     taxType: "vat",
     previewRate: 0,
     requiresManualRate: false,
@@ -130,7 +130,7 @@ const PRODUCT_TAX_FALLBACK_OPTIONS: ProductTaxOptionTemplate[] = [
   {
     id: "generic_exempt",
     labelKey: "form.taxUi.options.exempt",
-    taxCode: DEFAULT_TAX_CODE,
+    taxCode: null,
     taxType: "exempt",
     previewRate: 0,
     requiresManualRate: false,
@@ -138,7 +138,7 @@ const PRODUCT_TAX_FALLBACK_OPTIONS: ProductTaxOptionTemplate[] = [
   {
     id: "generic_other",
     labelKey: "form.taxUi.options.other",
-    taxCode: DEFAULT_TAX_CODE,
+    taxCode: null,
     taxType: "vat",
     previewRate: null,
     requiresManualRate: true,

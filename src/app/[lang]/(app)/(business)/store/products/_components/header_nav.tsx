@@ -21,6 +21,7 @@ export function HeaderNav() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { currentEmployee } = usePOSSession();
   const activeStoreId = useStore((state) => state.activeStore?.id);
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
   const { environment } = useActiveStoreEnvironment(activeStoreId);
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const productLimit = usePlanLimit("products");
@@ -89,7 +90,7 @@ export function HeaderNav() {
         <ProductSheet
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          storeCountry="CO"
+          storeCountry={activeStoreCountry ?? "US"}
         />
       )}
       <POSHeader buttons={headerButtons} />

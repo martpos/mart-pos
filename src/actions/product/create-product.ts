@@ -13,20 +13,11 @@ interface CreateProductProps {
   price3?: number;
   cost_price?: number;
   barcode?: string;
-  tax_code: string;
+  tax_code: string | null;
   tax_type: string;
   tax_rate_manual?: number | null;
   has_expiration?: boolean;
   employee_id: string;
-}
-
-function isMissingRpcSignature(error: unknown) {
-  const message =
-    error && typeof error === "object" && "message" in error
-      ? String((error as { message?: unknown }).message ?? "")
-      : "";
-
-  return message.includes("Could not find the function");
 }
 
 function toNullableNumber(value: unknown) {
@@ -52,7 +43,7 @@ const defaultValues: CreateProductProps = {
   price2: 0,
   price3: 0,
   sku: undefined,
-  tax_code: "01",
+  tax_code: null,
   tax_type: "vat",
   tax_rate_manual: null,
   employee_id: "",
@@ -62,9 +53,6 @@ export const createProductAction = async (
   product: CreateProductProps = defaultValues,
 ) => {
   const supabase = await createServer();
-
-  let newProducts: any[] | null = null;
-  let newProductError: any = null;
 
   const nextArgs = {
     p_barcode: product.barcode,
@@ -84,34 +72,10 @@ export const createProductAction = async (
     p_tertiary_price: toNullableNumber(product.price3),
   };
 
-  const nextSignatureResponse = await supabase.rpc(
+  const { data: newProducts, error: newProductError } = await supabase.rpc(
     "create_product_secure",
     nextArgs,
   );
-
-  if (nextSignatureResponse.error && isMissingRpcSignature(nextSignatureResponse.error)) {
-    const legacyResponse = await supabase.rpc("create_product_secure", {
-      p_barcode: product.barcode,
-      p_category_id: null,
-      p_cost_price: toNullableNumber(product.cost_price),
-      p_employee_id: product.employee_id,
-      p_has_expiration: product.has_expiration,
-      p_name: product.name,
-      p_price: toRequiredNumber(product.price),
-      p_secondary_price: toNullableNumber(product.price2),
-      p_sku: product.sku,
-      p_store_id: product.store_id,
-      p_environment: product.environment ?? "sandbox",
-      p_tax: toNullableNumber(product.tax_rate_manual) ?? 0,
-      p_tertiary_price: toNullableNumber(product.price3),
-    });
-
-    newProducts = legacyResponse.data;
-    newProductError = legacyResponse.error;
-  } else {
-    newProducts = nextSignatureResponse.data;
-    newProductError = nextSignatureResponse.error;
-  }
 
   const newProduct = newProducts ? newProducts[0] : null;
   const productEnvironment = product.environment ?? "sandbox";

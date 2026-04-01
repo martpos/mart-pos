@@ -118,6 +118,7 @@ interface POSSalesState {
   getSales: (cashRegisterId: string, sessionId?: string | null) => LocalSale[];
   syncSale: (saleId: string) => Promise<void>;
   syncPending: (cashRegisterId: string) => Promise<void>;
+  syncAllPending: () => Promise<void>;
   clearAll: () => Promise<void>;
 }
 
@@ -355,6 +356,16 @@ export const usePOSSales = create<POSSalesState>()(
         const pending = (get().salesByKey[key] || []).filter(
           (s) => s.status === "pending" || s.status === "failed",
         );
+        for (const sale of pending) {
+          await get().syncSale(sale.id);
+        }
+      },
+
+      syncAllPending: async () => {
+        const pending = Object.values(get().salesByKey)
+          .flat()
+          .filter((sale) => sale.status === "pending" || sale.status === "failed");
+
         for (const sale of pending) {
           await get().syncSale(sale.id);
         }

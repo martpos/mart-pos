@@ -56,51 +56,6 @@ import {
   useSandboxProductQuota,
 } from "@/hooks/use-sandbox-product-quota";
 
-const CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY =
-  "martpos:create-product-image-preview";
-
-function readStoredProductImagePreview(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(
-      CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY,
-    );
-  } catch {
-    return null;
-  }
-}
-
-function persistProductImagePreview(value: string | null) {
-  if (typeof window === "undefined") return;
-  try {
-    const storage = window.localStorage;
-    if (value) {
-      storage.setItem(CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY, value);
-    } else {
-      storage.removeItem(CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY);
-    }
-  } catch {
-    // ignore
-  }
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("Unable to read file"));
-      }
-    };
-    reader.onerror = () => {
-      reject(reader.error ?? new Error("Unable to read file"));
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function ProductSheet({
   children,
   storeCountry,
@@ -154,16 +109,8 @@ export default function ProductSheet({
 
   const clearImagePreview = useCallback(() => {
     cleanupTemporaryPreviewUrl();
-    persistProductImagePreview(null);
     setImagePreview(null);
   }, [cleanupTemporaryPreviewUrl]);
-
-  useEffect(() => {
-    const storedPreview = readStoredProductImagePreview();
-    if (storedPreview) {
-      setImagePreview(storedPreview);
-    }
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -185,26 +132,16 @@ export default function ProductSheet({
   );
 
   const handleCropConfirm = useCallback(
-    async (file: File) => {
+    (file: File) => {
       setImageFile(file);
       cleanupRawImageUrl();
+      cleanupTemporaryPreviewUrl();
       const temporaryPreview = URL.createObjectURL(file);
       tempPreviewUrlRef.current = temporaryPreview;
       setImagePreview(temporaryPreview);
-      persistProductImagePreview(null);
-
-      try {
-        const dataUrl = await readFileAsDataUrl(file);
-        setImagePreview(dataUrl);
-        persistProductImagePreview(dataUrl);
-        cleanupTemporaryPreviewUrl();
-      } catch {
-        persistProductImagePreview(null);
-      } finally {
-        setCropOpen(false);
-        setRawImage(null);
-        cleanupRawImageUrl();
-      }
+      setCropOpen(false);
+      setRawImage(null);
+      cleanupRawImageUrl();
     },
     [cleanupRawImageUrl, cleanupTemporaryPreviewUrl],
   );
@@ -262,6 +199,29 @@ export default function ProductSheet({
       has_expiration: false,
     },
   });
+
+  const resetCreateForm = useCallback(() => {
+    form.reset({
+      name: "",
+      price: "",
+      price_2: undefined,
+      price_3: undefined,
+      sku: "",
+      barcode: "",
+      cost_price: "",
+      tax_option_id: getDefaultProductTaxUiState().taxOptionId,
+      tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
+      has_expiration: false,
+    });
+    setImageFile(null);
+    clearImagePreview();
+    setShowPrice2(false);
+    setShowPrice3(false);
+    setCropOpen(false);
+    setRawImage(null);
+    cleanupRawImageUrl();
+    skuManualOverrideRef.current = false;
+  }, [clearImagePreview, cleanupRawImageUrl, form]);
 
   useEffect(() => {
     if (productsCompleted === 0) {
@@ -460,11 +420,11 @@ export default function ProductSheet({
           },
         });
       }
-      setImageFile(null);
-      clearImagePreview();
-      form.reset();
-      skuManualOverrideRef.current = false;
+      resetCreateForm();
       toast.success(t("form.messages.created"));
+      if (result.warning) {
+        toast.error(result.warning);
+      }
     } else {
       const rpcCode = extractRpcCode(result?.error);
       if (
@@ -521,7 +481,7 @@ export default function ProductSheet({
                       <div className="flex items-center gap-4">
                         <ImageUploader
                           previewUrl={imagePreview}
-                          maxSizeMB={2}
+                          maxSizeMB={3}
                           onRemove={() => {
                             setImageFile(null);
                             clearImagePreview();

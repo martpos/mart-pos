@@ -2,6 +2,8 @@
 
 import { clearPosEmployeeSessionAction } from "@/actions/employees";
 import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { getStoreBusinessOverviewAction } from "@/actions/store/get-store-business-overview";
+import { getStoresAction } from "@/actions/store/get-store";
 import { FloatingPaths } from "@/components/floating-paths";
 import { Icons } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -16,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
 import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
+import { useStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import i18nConfig from "@/i18n-config";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
@@ -54,6 +57,24 @@ const initialState: LoginState = {
   title: "MART",
   type: "info",
 };
+
+async function syncRecommendedEnvironmentOnLogin() {
+  const { data: stores, error: storesError } = await getStoresAction();
+  if (storesError || !Array.isArray(stores) || stores.length === 0) return;
+
+  const primaryStore = stores[0];
+  if (!primaryStore?.id) return;
+
+  const { data: overview, error: overviewError } =
+    await getStoreBusinessOverviewAction(primaryStore.id);
+  if (overviewError || !overview) return;
+
+  const recommendedEnvironment =
+    overview.recommended_environment === "live" ? "production" : "sandbox";
+  useStoreEnvironment
+    .getState()
+    .setEnvironment(primaryStore.id, recommendedEnvironment);
+}
 
 function LoginInner() {
   const { t } = useTranslation("login");
@@ -111,6 +132,7 @@ function LoginInner() {
 
       setStoreId("");
       setRegisterId("");
+      await syncRecommendedEnvironmentOnLogin();
 
       if (nextPath) {
         router.push(nextPath);

@@ -2,7 +2,6 @@
 
 import { createServer } from "@/lib/supabase/server";
 import { PostgrestError } from "@supabase/supabase-js";
-import { cache } from "react";
 
 interface SaleItem {
   id: string;
@@ -52,60 +51,55 @@ interface GetSalesHistoryProps {
   offset: number;
 }
 
-export const getSalesHistoryAction = cache(
-  async ({
-    actor_employee_id,
-    employee_id,
-    endDate,
-    limit,
-    offset,
-    sale_id,
-    search,
-    startDate,
-    status,
-    store_id,
-    environment,
-  }: GetSalesHistoryProps): Promise<{
-    error: PostgrestError | null;
-    data: SaleItem[] | null;
-  }> => {
-    const supabase = await createServer();
+export const getSalesHistoryAction = async ({
+  actor_employee_id,
+  employee_id,
+  endDate,
+  limit,
+  offset,
+  sale_id,
+  search,
+  startDate,
+  status,
+  store_id,
+  environment,
+}: GetSalesHistoryProps): Promise<{
+  error: PostgrestError | null;
+  data: SaleItem[] | null;
+}> => {
+  const supabase = await createServer();
 
-    const rpcParams = {
-      p_store_id: store_id,
-      p_environment: environment,
-      p_start_date: startDate || null,
-      p_end_date: endDate || null,
-      p_status: status === "all" ? null : status || null,
-      p_employee_id: employee_id || null,
-      p_actor_employee_id: actor_employee_id || null,
-      p_limit: limit,
-      p_offset: offset,
-      p_sale_id: sale_id || null,
-      p_search: search?.trim() || null,
-    };
+  const rpcParams = {
+    p_store_id: store_id,
+    p_environment: environment,
+    p_start_date: startDate || null,
+    p_end_date: endDate || null,
+    p_status: status === "all" ? null : status || null,
+    p_employee_id: employee_id || null,
+    p_actor_employee_id: actor_employee_id || null,
+    p_limit: limit,
+    p_offset: offset,
+    p_sale_id: sale_id || null,
+    p_search: search?.trim() || null,
+  };
 
-    try {
-      const { data, error } = await supabase.rpc(
-        "get_sales_history",
-        rpcParams,
-      );
+  try {
+    const { data, error } = await supabase.rpc("get_sales_history", rpcParams);
 
-      if (error) {
-        console.error("RPC Error (get_sales_history):", error);
-        return { error: error, data: [] };
-      }
-
-      return {
-        error: null,
-        data: data || [],
-      };
-    } catch (err) {
-      console.error("Server Action Error:", err);
-      return { error: err as any, data: [] };
+    if (error) {
+      console.error("RPC Error (get_sales_history):", error);
+      return { error: error, data: [] };
     }
-  },
-);
+
+    return {
+      error: null,
+      data: data || [],
+    };
+  } catch (err) {
+    console.error("Server Action Error:", err);
+    return { error: err as any, data: [] };
+  }
+};
 
 interface updateSaleStatusSecureProps {
   store_id: string;

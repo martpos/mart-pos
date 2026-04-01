@@ -41,7 +41,7 @@ const LOCAL_STORAGE_KEYS = [
 
 export async function clearClientPOSData() {
   useStore.setState({ stores: [], activeStore: null, isLoaded: false });
-  useStoreEnvironment.setState({ environmentByStore: {}, _hasHydrated: false });
+  useStoreEnvironment.setState({ environmentByStore: {} });
   useCashRegisterStore.setState({ selectedRegister: null, sessionsByKey: {} });
   useCartStore.setState({ items: {}, lastSnapshotByKey: {} });
   usePOSSessionStore.setState({ sessionsByKey: {}, statusByKey: {} });

@@ -34,7 +34,9 @@ export function ImageUploader({
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) onFileSelect(file);
+    if (!file) return;
+    if (file.size > maxSize) return;
+    onFileSelect(file);
   };
 
   const handleRemove = () => {

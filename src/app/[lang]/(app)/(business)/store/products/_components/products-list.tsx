@@ -139,9 +139,7 @@ export default function ProductsList() {
   const isCreateDisabled =
     environment === "sandbox" &&
     ((sandboxProductsCountQuery.data ?? 0) >= 10 ||
-      (productLimit.isReady &&
-        productLimit.hasLimit &&
-        productLimit.reached));
+      (productLimit.isReady && productLimit.hasLimit && productLimit.reached));
 
   const getSyncErrorLabel = (product: Product) => {
     const rawError = String(syncErrors[product.id] || "").trim();
@@ -279,7 +277,7 @@ export default function ProductsList() {
           <ProductSheet
             isOpen={isCreateModalOpen}
             onClose={() => setIsCreateModalOpen(false)}
-            storeCountry="CO"
+            storeCountry={activeStore?.country ?? "US"}
           />
         )}
         <Empty>
@@ -413,16 +411,16 @@ export default function ProductsList() {
                       : "rounded-md border bg-muted text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
                   }
                 >
-                    {product.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="size-full rounded-md object-cover"
-                      />
-                    ) : (
-                      <IconTag className="size-5" />
-                    )}
+                  {product.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="size-full rounded-md object-cover"
+                    />
+                  ) : (
+                    <IconTag className="size-5" />
+                  )}
                 </ItemMedia>
                 <ItemContent className="min-w-0">
                   <ItemTitle className="w-full truncate">
@@ -452,7 +450,9 @@ export default function ProductsList() {
                         <IconRefresh className="size-4" />
                         <span>{t("actions.retry")}</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => removeProduct(product.id)}>
+                      <DropdownMenuItem
+                        onClick={() => removeProduct(product.id)}
+                      >
                         <IconPackageOff className="size-4" />
                         <span>{t("actions.discard")}</span>
                       </DropdownMenuItem>
@@ -555,7 +555,7 @@ export default function ProductsList() {
                         : "text-primary",
                   )}
                 >
-                  {p.on_hand}
+                  {p.on_hand.toLocaleString()}
                 </span>
               ),
             },

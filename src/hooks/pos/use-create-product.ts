@@ -45,13 +45,27 @@ export function useCreateProduct() {
             useStoreEnvironment.getState().getEnvironment(activeStore.id),
         });
 
+        const resolvedData = Array.isArray(response.data)
+          ? response.data[0]
+          : response.data;
+        const hasPersistedProduct = Boolean(resolvedData?.id);
+
+        if (response.error && hasPersistedProduct) {
+          updateProductSync(tempId, resolvedData);
+          return {
+            success: true,
+            data: resolvedData,
+            warning: response.error.message,
+          };
+        }
+
         if (response.error) {
           setSyncError(tempId, response.error.message);
           return { success: false, error: response.error.message };
         }
 
-        updateProductSync(tempId, response.data);
-        return { success: true, data: response.data };
+        updateProductSync(tempId, resolvedData);
+        return { success: true, data: resolvedData };
       } catch (error: any) {
         const errorMsg = error?.message || "Error de conexión";
         setSyncError(tempId, errorMsg);

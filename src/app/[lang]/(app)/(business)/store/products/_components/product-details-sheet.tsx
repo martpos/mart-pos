@@ -267,6 +267,9 @@ export function ProductDetailsSheet({
 
     if (result.success) {
       toast.success(t("form.messages.updated"));
+      if (result.warning) {
+        toast.error(result.warning);
+      }
     } else {
       console.log(result.error);
       toast.error(`${t("form.messages.errorPrefix")}: ${result.error}`);
@@ -368,7 +371,7 @@ export function ProductDetailsSheet({
                       <div className="flex items-center gap-4">
                         <ImageUploader
                           previewUrl={imagePreview}
-                          maxSizeMB={2}
+                          maxSizeMB={3}
                           onRemove={() => {
                             setImageFile(null);
                             setImagePreview(null);
@@ -408,10 +411,14 @@ export function ProductDetailsSheet({
                                 field.onChange(nextName);
 
                                 if (!skuManualOverrideRef.current) {
-                                  form.setValue("sku", toSkuFromName(nextName), {
-                                    shouldDirty: true,
-                                    shouldTouch: true,
-                                  });
+                                  form.setValue(
+                                    "sku",
+                                    toSkuFromName(nextName),
+                                    {
+                                      shouldDirty: true,
+                                      shouldTouch: true,
+                                    },
+                                  );
                                 }
                               }}
                               onBlur={field.onBlur}
@@ -509,7 +516,7 @@ export function ProductDetailsSheet({
                   {!showPrice2 && (
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="secondary"
                       className="w-full"
                       onClick={() => {
                         setShowPrice2(true);
@@ -552,7 +559,7 @@ export function ProductDetailsSheet({
                       {!showPrice3 && (
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="secondary"
                           className="w-full"
                           onClick={() => {
                             setShowPrice3(true);

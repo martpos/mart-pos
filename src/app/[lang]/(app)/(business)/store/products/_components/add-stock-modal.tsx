@@ -32,9 +32,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { CurrencyField } from "@/components/pos/currency-field";
 import { Product } from "@/hooks/pos/use-products";
 import { useProductStock } from "@/hooks/pos/use-product-stock";
+import { useStore } from "@/hooks/pos/use-stores";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
+import { NumericFormat } from "react-number-format";
 import { useTranslation } from "react-i18next";
 
 const formSchema = z.object({
@@ -42,6 +46,8 @@ const formSchema = z.object({
   cost: z.coerce.number().min(0),
   expirationDate: z.date().nullable().optional(),
 });
+const MAX_QTY_DIGITS = 9;
+const MAX_QTY_VALUE = 999_999_999;
 
 interface AddStockSheetProps {
   product: Product | null;
@@ -56,8 +62,11 @@ export function AddStockSheet({
 }: AddStockSheetProps) {
   const { t } = useTranslation("app-store-products");
   const { addStock, isPending } = useProductStock();
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
   const today = new Date();
   const [month, setMonth] = useState(today);
+  const currencyConfig =
+    POS_COUNTRY_CONFIG[activeStoreCountry ?? "CO"] ?? POS_COUNTRY_CONFIG.CO;
 
   const dynamicSchema = formSchema.superRefine((data, ctx) => {
     if (product?.has_expiration && !data.expirationDate) {
@@ -72,8 +81,8 @@ export function AddStockSheet({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(dynamicSchema),
     defaultValues: {
-      qty: 1,
-      cost: 0,
+      qty: undefined,
+      cost: undefined,
       expirationDate: null,
     },
   });
@@ -81,8 +90,8 @@ export function AddStockSheet({
   useEffect(() => {
     if (product && isOpen) {
       form.reset({
-        qty: 1,
-        cost: product.cost_price || 0,
+        qty: undefined,
+        cost: product.cost_price ?? undefined,
         expirationDate: null,
       });
       setMonth(today);
@@ -124,10 +133,32 @@ export function AddStockSheet({
                 control={form.control}
                 name="qty"
                 render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t("stockIn.fields.quantity")}</FormLabel>
+                  <FormItem>
+                    <FormLabel className="gap-1">
+                      {t("stockIn.fields.quantity")}
+                      <span className="text-destructive">*</span>
+                    </FormLabel>
                     <FormControl>
-                      <Input type="number" {...field} />
+                      <NumericFormat
+                        value={field.value ?? ""}
+                        thousandSeparator={currencyConfig.thousandSeparator}
+                        decimalSeparator={currencyConfig.decimalSeparator}
+                        decimalScale={0}
+                        allowNegative={false}
+                        fixedDecimalScale={false}
+                        customInput={Input}
+                        placeholder="0"
+                        required
+                        isAllowed={(values) => {
+                          const raw = values.value ?? "";
+                          if (raw.length > MAX_QTY_DIGITS) return false;
+                          if (values.floatValue === undefined) return true;
+                          return values.floatValue <= MAX_QTY_VALUE;
+                        }}
+                        onValueChange={(values) => {
+                          field.onChange(values.floatValue ?? "");
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -137,13 +168,15 @@ export function AddStockSheet({
                 control={form.control}
                 name="cost"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("stockIn.fields.unitCost")}</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  <CurrencyField
+                    label={t("stockIn.fields.unitCost")}
+                    value={typeof field.value === "number" ? field.value : null}
+                    config={currencyConfig}
+                    onChange={(value) => field.onChange(value ?? "")}
+                    placeholder="0"
+                    required
+                    showSymbol={true}
+                  />
                 )}
               />
             </div>
@@ -170,7 +203,10 @@ export function AddStockSheet({
                           <div className="h-full sm:border-e">
                             <div className="flex flex-col px-2 gap-0.5">
                               {[
-                                { label: t("stockIn.presets.today"), date: today },
+                                {
+                                  label: t("stockIn.presets.today"),
+                                  date: today,
+                                },
                                 {
                                   label: t("stockIn.presets.nextMonth"),
                                   date: startOfMonth(addMonths(today, 1)),
