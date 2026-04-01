@@ -27,9 +27,17 @@ export interface CartItem {
   last_updated?: string;
 }
 
+interface CartTotalsCache {
+  itemsHash: string;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
 interface CartState {
   items: Record<string, CartItem[]>;
   lastSnapshotByKey: Record<string, CartItem[] | null>;
+  _totalsCache: Record<string, CartTotalsCache>;
   addItem: (
     cashRegisterId: string,
     item: CartItem,
@@ -76,11 +84,30 @@ function getCartForKey(all: Record<string, CartItem[]>, key: string) {
   return { all, cart: [], key };
 }
 
+function computeItemsHash(items: CartItem[]): string {
+  if (items.length === 0) return "empty";
+  return items
+    .map((i) => `${i.id}:${i.quantity}:${i.price}:${i.tax}`)
+    .join("|");
+}
+
+function computeTotals(items: CartItem[]) {
+  let subtotal = 0;
+  let tax = 0;
+  for (const item of items) {
+    const lineSubtotal = item.price * item.quantity;
+    subtotal += lineSubtotal;
+    tax += lineSubtotal * (item.tax / 100);
+  }
+  return { subtotal, tax, total: subtotal + tax };
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: {},
       lastSnapshotByKey: {},
+      _totalsCache: {},
 
       getItems: (cashRegisterId) => {
         const key = resolveCartKey(cashRegisterId);
@@ -287,25 +314,66 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      subtotal: (cashRegisterId) =>
-        (
-          get().items[resolveCartKey(cashRegisterId)] ||
-          get().items[cashRegisterId] ||
-          []
-        ).reduce((sum, i) => sum + i.price * i.quantity, 0),
+      subtotal: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        const items = get().items[key] || get().items[cashRegisterId] || [];
+        const hash = computeItemsHash(items);
+        const cached = get()._totalsCache[key];
+        if (cached && cached.itemsHash === hash) {
+          return cached.subtotal;
+        }
+        const totals = computeTotals(items);
+        set((state) => ({
+          _totalsCache: {
+            ...state._totalsCache,
+            [key]: { itemsHash: hash, ...totals },
+          },
+        }));
+        return totals.subtotal;
+      },
 
-      tax: (cashRegisterId) =>
-        (
-          get().items[resolveCartKey(cashRegisterId)] ||
-          get().items[cashRegisterId] ||
-          []
-        ).reduce((sum, i) => sum + i.price * i.quantity * (i.tax / 100), 0),
+      tax: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        const items = get().items[key] || get().items[cashRegisterId] || [];
+        const hash = computeItemsHash(items);
+        const cached = get()._totalsCache[key];
+        if (cached && cached.itemsHash === hash) {
+          return cached.tax;
+        }
+        const totals = computeTotals(items);
+        set((state) => ({
+          _totalsCache: {
+            ...state._totalsCache,
+            [key]: { itemsHash: hash, ...totals },
+          },
+        }));
+        return totals.tax;
+      },
 
-      total: (cashRegisterId) =>
-        get().subtotal(cashRegisterId) + get().tax(cashRegisterId),
+      total: (cashRegisterId) => {
+        const key = resolveCartKey(cashRegisterId);
+        const items = get().items[key] || get().items[cashRegisterId] || [];
+        const hash = computeItemsHash(items);
+        const cached = get()._totalsCache[key];
+        if (cached && cached.itemsHash === hash) {
+          return cached.total;
+        }
+        const totals = computeTotals(items);
+        set((state) => ({
+          _totalsCache: {
+            ...state._totalsCache,
+            [key]: { itemsHash: hash, ...totals },
+          },
+        }));
+        return totals.total;
+      },
     }),
     {
       name: "mart-pos-carts",
+      partialize: (state) => ({
+        items: state.items,
+        lastSnapshotByKey: state.lastSnapshotByKey,
+      }),
     },
   ),
 );

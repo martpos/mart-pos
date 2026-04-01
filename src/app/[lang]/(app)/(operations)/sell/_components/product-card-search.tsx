@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { IconTag, IconLoader } from "@tabler/icons-react";
@@ -45,7 +45,7 @@ function resolvePrice(product: Product, level: PriceLevel) {
   return product.price;
 }
 
-export function ProductCardSearch({
+export const ProductCardSearch = memo(function ProductCardSearch({
   product,
   onAddToCart,
   storeCountry,
@@ -407,4 +407,4 @@ export function ProductCardSearch({
       </Dialog>
     </div>
   );
-}
+});

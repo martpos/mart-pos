@@ -2325,7 +2325,8 @@ export function SidebarRight({
           allowFiscalFields={canUseElectronicInvoicing}
           defaultCountryCode={activeStore.country ?? "CO"}
           onCompleted={() => {
-            queryClient.invalidateQueries({
+            // Invalidate in background to avoid blocking UI
+            void queryClient.invalidateQueries({
               queryKey: ["store-customers", activeStore.id, environment],
             });
           }}

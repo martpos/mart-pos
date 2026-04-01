@@ -99,8 +99,9 @@ export function usePOSContext(
       return fetchPOSContext(storeId, cashRegisterId, environment);
     },
     enabled: canRun,
-    staleTime: 5_000,
-    refetchOnWindowFocus: true,
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
   });
 
   useEffect(() => {

@@ -167,10 +167,10 @@ export function useSalesHistory({
       return result.data || [];
     },
     enabled: enabled && !!storeId,
-    staleTime: 5_000,
-    refetchOnMount: "always",
-    refetchOnReconnect: "always",
-    refetchOnWindowFocus: "always",
+    staleTime: 30_000,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
     placeholderData: (previousData) => previousData,
   });
 }
