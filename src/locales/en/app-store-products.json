@@ -179,8 +179,29 @@
       "title": "Price summary",
       "includesTax": "Includes tax %"
     },
+    "taxUi": {
+      "selectPlaceholder": "Select a tax option",
+      "manualLabel": "Manual rate (%)",
+      "manualPlaceholder": "0.00",
+      "manualHelp": "Enter only the percentage, without the % symbol.",
+      "options": {
+        "standard": "Standard tax",
+        "reduced": "Reduced tax",
+        "zero": "Zero tax",
+        "exempt": "Exempt",
+        "other": "Other"
+      },
+      "errors": {
+        "selectionRequired": "Select a tax option",
+        "manualRequired": "Enter a manual tax rate",
+        "manualNumber": "Enter a valid percentage",
+        "manualRange": "The rate must be between 0 and 100",
+        "manualDecimals": "Use at most 2 decimals"
+      }
+    },
     "errors": {
       "nameRequired": "Name is required",
+      "priceRequired": "Price is required",
       "noCreatePermission": "You do not have permission to create products",
       "noDeletePermission": "You do not have permission to delete or restore products",
       "noUpdatePermission": "You do not have permission to edit products",

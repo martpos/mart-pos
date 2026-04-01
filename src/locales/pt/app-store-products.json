@@ -180,8 +180,29 @@
       "title": "Resumo de precios",
       "includesTax": "Inclui % de imposto"
     },
+    "taxUi": {
+      "selectPlaceholder": "Selecione uma opção fiscal",
+      "manualLabel": "Alíquota manual (%)",
+      "manualPlaceholder": "0.00",
+      "manualHelp": "Informe apenas o percentual, sem o símbolo %.",
+      "options": {
+        "standard": "Imposto padrão",
+        "reduced": "Imposto reduzido",
+        "zero": "Imposto 0%",
+        "exempt": "Isento",
+        "other": "Outra"
+      },
+      "errors": {
+        "selectionRequired": "Selecione uma opção fiscal",
+        "manualRequired": "Informe uma alíquota manual",
+        "manualNumber": "Informe um percentual válido",
+        "manualRange": "A alíquota deve estar entre 0 e 100",
+        "manualDecimals": "Use no máximo 2 casas decimais"
+      }
+    },
     "errors": {
       "nameRequired": "O nome é obrigatório",
+      "priceRequired": "O preço é obrigatório",
       "noCrietePermission": "Você não tem permissão para criar produtos",
       "noCreatePermission": "Você não tem permissão para criar produtos",
       "noDeletePermission": "Você não tem permissão para excluir ou restaurar produtos",

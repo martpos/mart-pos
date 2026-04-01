@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -41,7 +41,7 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
 async function getCroppedImage(
   imageSrc: string,
   pixelCrop: Area,
-  size: number
+  size: number,
 ): Promise<File | null> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement("canvas");
@@ -51,26 +51,41 @@ async function getCroppedImage(
   canvas.width = size;
   canvas.height = size;
 
+  ctx.clearRect(0, 0, size, size);
+
+  const cropAspect = pixelCrop.width / pixelCrop.height;
+  let targetWidth = size;
+  let targetHeight = size;
+  let targetX = 0;
+  let targetY = 0;
+
+  if (cropAspect > 1) {
+    targetHeight = size / cropAspect;
+    targetY = (size - targetHeight) / 2;
+  } else if (cropAspect < 1) {
+    targetWidth = size * cropAspect;
+    targetX = (size - targetWidth) / 2;
+  }
+
   ctx.drawImage(
     image,
     pixelCrop.x,
     pixelCrop.y,
     pixelCrop.width,
     pixelCrop.height,
-    0,
-    0,
-    size,
-    size
+    targetX,
+    targetY,
+    targetWidth,
+    targetHeight,
   );
 
   return new Promise((resolve) => {
     canvas.toBlob(
       (blob) => {
         if (!blob) return resolve(null);
-        resolve(new File([blob], "image.jpg", { type: "image/jpeg" }));
+        resolve(new File([blob], "image.png", { type: "image/png" }));
       },
-      "image/jpeg",
-      0.9
+      "image/png",
     );
   });
 }
@@ -78,17 +93,49 @@ async function getCroppedImage(
 export function ImageCropModal({
   open,
   imageSrc,
-  size = 512,
+  aspect = 1,
+  size = 1900,
   loading = false,
   onClose,
   onConfirm,
 }: ImageCropModalProps) {
   const [zoom, setZoom] = useState(1);
+  const [minZoom, setMinZoom] = useState(0.25);
   const [cropArea, setCropArea] = useState<Area | null>(null);
 
   const onCropComplete = useCallback((area: Area | null) => {
     setCropArea(area);
   }, []);
+
+  useEffect(() => {
+    if (!open || !imageSrc) return;
+
+    let isMounted = true;
+
+    createImage(imageSrc)
+      .then((image) => {
+        if (!isMounted) return;
+
+        const naturalAspect = image.width / image.height;
+        const fitZoom =
+          naturalAspect >= aspect
+            ? aspect / naturalAspect
+            : naturalAspect / aspect;
+        const nextMinZoom = Math.max(0.05, Math.min(1, fitZoom));
+
+        setMinZoom(nextMinZoom);
+        setZoom(nextMinZoom);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setMinZoom(0.25);
+        setZoom(1);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [aspect, imageSrc, open]);
 
   async function handleConfirm() {
     if (!imageSrc || !cropArea) return;
@@ -96,7 +143,7 @@ export function ImageCropModal({
     const file = await getCroppedImage(imageSrc, cropArea, size);
     if (!file) return;
     onConfirm(file);
-    setZoom(1);
+    setZoom(minZoom);
     setCropArea(null);
   }
 
@@ -115,6 +162,9 @@ export function ImageCropModal({
             <Cropper
               className="h-64"
               image={imageSrc}
+              aspectRatio={aspect}
+              minZoom={minZoom}
+              maxZoom={5}
               zoom={zoom}
               onZoomChange={setZoom}
               onCropChange={onCropComplete}
@@ -126,7 +176,7 @@ export function ImageCropModal({
 
             <div className="flex items-center gap-2">
               <Slider
-                min={1}
+                min={minZoom}
                 max={5}
                 step={0.1}
                 value={[zoom]}

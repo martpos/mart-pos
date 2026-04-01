@@ -12,7 +12,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -31,21 +30,76 @@ import { useProgressStore } from "@/hooks/use-progress-store";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CurrencyField } from "@/components/pos/currency-field";
+import { ProductTaxFields } from "@/components/pos/products/product-tax-fields";
 import { useCreateProduct } from "@/hooks/pos/use-create-product";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
 import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import {
+  getDefaultProductTaxUiState,
+  getProductTaxPreviewRate,
+  mapProductTaxUiStateToPayload,
+} from "@/lib/product-tax/product-tax";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { Barcode, Package2, Percent, Tag } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Barcode, Package2, Tag } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
+import {
+  getSandboxProductLimitByStatus,
+  useSandboxProductQuota,
+} from "@/hooks/use-sandbox-product-quota";
+
+const CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY =
+  "martpos:create-product-image-preview";
+
+function readStoredProductImagePreview(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(
+      CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY,
+    );
+  } catch {
+    return null;
+  }
+}
+
+function persistProductImagePreview(value: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    const storage = window.localStorage;
+    if (value) {
+      storage.setItem(CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY, value);
+    } else {
+      storage.removeItem(CREATE_PRODUCT_IMAGE_PREVIEW_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Unable to read file"));
+      }
+    };
+    reader.onerror = () => {
+      reject(reader.error ?? new Error("Unable to read file"));
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function ProductSheet({
   children,
@@ -67,7 +121,11 @@ export default function ProductSheet({
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
   const skuManualOverrideRef = useRef(false);
-  const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
+  const tempPreviewUrlRef = useRef<string | null>(null);
+  const rawImageUrlRef = useRef<string | null>(null);
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
+  const resolvedStoreCountry = activeStoreCountry ?? storeCountry;
+  const countryConfig = POS_COUNTRY_CONFIG[resolvedStoreCountry];
   const { productsCompleted } = useProgressStore();
   const { trackStep } = useOnboardingTracker();
   const { createProduct } = useCreateProduct();
@@ -80,6 +138,76 @@ export default function ProductSheet({
   const productLimit = usePlanLimit("products");
   const usageData = useBillingUsageStore((state) => state.usage);
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
+  const sandboxQuota = useSandboxProductQuota(currentEmployee?.id, activeStoreId);
+
+  const cleanupTemporaryPreviewUrl = useCallback(() => {
+    if (!tempPreviewUrlRef.current) return;
+    URL.revokeObjectURL(tempPreviewUrlRef.current);
+    tempPreviewUrlRef.current = null;
+  }, []);
+
+  const cleanupRawImageUrl = useCallback(() => {
+    if (!rawImageUrlRef.current) return;
+    URL.revokeObjectURL(rawImageUrlRef.current);
+    rawImageUrlRef.current = null;
+  }, []);
+
+  const clearImagePreview = useCallback(() => {
+    cleanupTemporaryPreviewUrl();
+    persistProductImagePreview(null);
+    setImagePreview(null);
+  }, [cleanupTemporaryPreviewUrl]);
+
+  useEffect(() => {
+    const storedPreview = readStoredProductImagePreview();
+    if (storedPreview) {
+      setImagePreview(storedPreview);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cleanupTemporaryPreviewUrl();
+      cleanupRawImageUrl();
+    };
+  }, [cleanupRawImageUrl, cleanupTemporaryPreviewUrl]);
+
+  const handleFileSelect = useCallback(
+    (file: File | null) => {
+      if (!file) return;
+      cleanupRawImageUrl();
+      const url = URL.createObjectURL(file);
+      rawImageUrlRef.current = url;
+      setRawImage(url);
+      setCropOpen(true);
+    },
+    [cleanupRawImageUrl],
+  );
+
+  const handleCropConfirm = useCallback(
+    async (file: File) => {
+      setImageFile(file);
+      cleanupRawImageUrl();
+      const temporaryPreview = URL.createObjectURL(file);
+      tempPreviewUrlRef.current = temporaryPreview;
+      setImagePreview(temporaryPreview);
+      persistProductImagePreview(null);
+
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        setImagePreview(dataUrl);
+        persistProductImagePreview(dataUrl);
+        cleanupTemporaryPreviewUrl();
+      } catch {
+        persistProductImagePreview(null);
+      } finally {
+        setCropOpen(false);
+        setRawImage(null);
+        cleanupRawImageUrl();
+      }
+    },
+    [cleanupRawImageUrl, cleanupTemporaryPreviewUrl],
+  );
 
   function extractRpcCode(value: unknown) {
     const message =
@@ -93,16 +221,27 @@ export default function ProductSheet({
     return matches?.[0] ?? null;
   }
 
+  function toNumberOrNull(value: unknown) {
+    if (value === "" || value === undefined || value === null) return null;
+    const n = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
   const productSchema = z.object({
     name: z.string().min(2, t("form.errors.nameRequired")),
     sku: z.string().optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
-    price: z.union([z.number(), z.string()]),
+    price: z
+      .union([z.number(), z.string()])
+      .refine((value) => toNumberOrNull(value) !== null, {
+        message: t("form.errors.priceRequired"),
+      }),
     price_2: z.union([z.number(), z.string()]).optional(),
     price_3: z.union([z.number(), z.string()]).optional(),
     cost_price: z.union([z.number(), z.string()]).optional(),
-    tax: z.union([z.number(), z.string()]).optional(),
+    tax_option_id: z.string().optional(),
+    tax_rate_manual: z.string().optional(),
     image: z.any().optional(),
   });
 
@@ -112,13 +251,14 @@ export default function ProductSheet({
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: "",
-      price: 0,
+      price: "",
       price_2: undefined,
       price_3: undefined,
       sku: "",
       barcode: "",
-      cost_price: 0,
-      tax: 0,
+      cost_price: "",
+      tax_option_id: getDefaultProductTaxUiState().taxOptionId,
+      tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
     },
   });
@@ -130,36 +270,20 @@ export default function ProductSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function parseMoneyInput(value: string): number | "" {
-    if (value === "") return "";
-
-    if (value === "." || value === ",") {
-      return 0;
-    }
-
-    const normalized = value.replace(/\./g, "").replace(",", ".");
-
-    if (normalized.endsWith(".")) {
-      const n = Number(normalized.slice(0, -1));
-      return Number.isNaN(n) ? "" : n;
-    }
-
-    const num = Number(normalized);
-    return Number.isNaN(num) ? "" : num;
-  }
-
   const price = form.watch("price");
   const price2Raw = form.watch("price_2");
   const price3Raw = form.watch("price_3");
-  const taxRaw = form.watch("tax");
+  const taxOptionId = form.watch("tax_option_id");
+  const taxRateManual = form.watch("tax_rate_manual");
 
-  const toNumberOrNull = (v: unknown) => {
-    if (v === "" || v === undefined || v === null) return null;
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-
-  const tax = toNumberOrNull(taxRaw) ?? 0;
+  const tax = getProductTaxPreviewRate(
+    resolvedStoreCountry,
+    {
+      taxOptionId: taxOptionId ?? "",
+      taxRateManual: taxRateManual ?? "",
+    },
+    t,
+  );
 
   const withTax = (v: unknown) => {
     const base = toNumberOrNull(v);
@@ -172,7 +296,7 @@ export default function ProductSheet({
 
   function formatSummary(value: number | null) {
     if (value === null) return "";
-    return formatMoneyDisplay(value, storeCountry);
+    return formatMoneyDisplay(value, resolvedStoreCountry);
   }
 
   const price2 = toNumberOrNull(price2Raw);
@@ -278,19 +402,50 @@ export default function ProductSheet({
       );
       return;
     }
-    setLoading(true);
-    onClose();
-
     const normalizedSku = normalizeSkuInput(String(values.sku || ""));
     const fallbackSku = toSkuFromName(values.name);
     const finalSku =
       normalizedSku || fallbackSku || `SKU-${Date.now().toString().slice(-6)}`;
+
+    const fiscalPayload = mapProductTaxUiStateToPayload(
+      resolvedStoreCountry,
+      {
+        taxOptionId: values.tax_option_id ?? "",
+        taxRateManual: values.tax_rate_manual ?? "",
+      },
+      t,
+    );
+
+    if (!fiscalPayload.success) {
+      form.setError(fiscalPayload.field, {
+        message: t(`form.taxUi.errors.${fiscalPayload.errorKey}`),
+      });
+      return;
+    }
+
+    if (
+      environment === "sandbox" &&
+      sandboxQuota.limit !== null &&
+      sandboxQuota.used >= sandboxQuota.limit
+    ) {
+      toast.error(
+        t("form.errors.productsLimitReached", {
+          used: sandboxQuota.used,
+          limit: sandboxQuota.limit,
+        }),
+      );
+      return;
+    }
+
+    setLoading(true);
+    onClose();
 
     const result = await createProduct(
       {
         ...values,
         sku: finalSku || undefined,
         employee_id: currentEmployee?.id,
+        ...fiscalPayload.payload,
       },
       imageFile,
     );
@@ -306,17 +461,24 @@ export default function ProductSheet({
         });
       }
       setImageFile(null);
-      setImagePreview(null);
+      clearImagePreview();
       form.reset();
       skuManualOverrideRef.current = false;
       toast.success(t("form.messages.created"));
     } else {
       const rpcCode = extractRpcCode(result?.error);
-      if (environment === "sandbox" && rpcCode === "PLAN_LIMIT_REACHED_PRODUCTS") {
+      if (
+        environment === "sandbox" &&
+        rpcCode === "PLAN_LIMIT_REACHED_PRODUCTS"
+      ) {
+        const fallbackLimit =
+          sandboxQuota.limit ??
+          getSandboxProductLimitByStatus(sandboxQuota.status) ??
+          100;
         toast.error(
           t("form.errors.productsLimitReached", {
-            used: 10,
-            limit: 10,
+            used: sandboxQuota.used,
+            limit: fallbackLimit,
           }),
         );
       } else {
@@ -332,17 +494,12 @@ export default function ProductSheet({
       <ImageCropModal
         open={cropOpen}
         imageSrc={rawImage}
-        size={512}
         onClose={() => {
           setCropOpen(false);
           setRawImage(null);
+          cleanupRawImageUrl();
         }}
-        onConfirm={(file) => {
-          setImageFile(file);
-          setImagePreview(URL.createObjectURL(file));
-          setCropOpen(false);
-          setRawImage(null);
-        }}
+        onConfirm={handleCropConfirm}
       />
       <Sheet open={isOpen} onOpenChange={onClose}>
         <SheetTrigger asChild>{children}</SheetTrigger>
@@ -359,10 +516,6 @@ export default function ProductSheet({
                 className="mt-6 space-y-8"
               >
                 <section className="space-y-4">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("form.sections.basicData")}
-                  </h4>
-
                   <FormItem>
                     <FormControl>
                       <div className="flex items-center gap-4">
@@ -371,14 +524,9 @@ export default function ProductSheet({
                           maxSizeMB={2}
                           onRemove={() => {
                             setImageFile(null);
-                            setImagePreview(null);
+                            clearImagePreview();
                           }}
-                          onFileSelect={(file) => {
-                            if (!file) return;
-                            const url = URL.createObjectURL(file);
-                            setRawImage(url);
-                            setCropOpen(true);
-                          }}
+                          onFileSelect={handleFileSelect}
                         />
                       </div>
                     </FormControl>
@@ -389,7 +537,10 @@ export default function ProductSheet({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("form.fields.name")}</FormLabel>
+                        <FormLabel className="gap-1">
+                          {t("form.fields.name")}
+                          <span className="text-destructive">*</span>
+                        </FormLabel>
                         <FormControl>
                           <InputGroup>
                             <InputGroupAddon>
@@ -486,10 +637,6 @@ export default function ProductSheet({
                Precios
             ─────────────────────── */}
                 <section className="space-y-4">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("form.sections.prices")}
-                  </h4>
-
                   <FormField
                     control={form.control}
                     name="price"
@@ -501,6 +648,7 @@ export default function ProductSheet({
                         }
                         config={countryConfig}
                         onChange={field.onChange}
+                        required
                       />
                     )}
                   />
@@ -591,8 +739,8 @@ export default function ProductSheet({
                   )}
 
                   {/* Cost & Tax */}
-                  <div className="grid grid-cols-2 gap-3">
-                    {productPermissions.viewCost && (
+                  {productPermissions.viewCost ? (
+                    <div className="w-full">
                       <FormField
                         control={form.control}
                         name="cost_price"
@@ -609,34 +757,19 @@ export default function ProductSheet({
                           />
                         )}
                       />
-                    )}
+                    </div>
+                  ) : null}
 
-                    <FormField
+                  <div className="max-w-xl">
+                    <ProductTaxFields
                       control={form.control}
-                      name="tax"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("form.fields.tax")}</FormLabel>
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <Percent className="size-4" />
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                type="text"
-                                inputMode="decimal"
-                                placeholder={t("form.fields.tax")}
-                                value={field.value ?? ""}
-                                onChange={(e) =>
-                                  field.onChange(
-                                    parseMoneyInput(e.target.value),
-                                  )
-                                }
-                              />
-                            </InputGroup>
-                          </FormControl>
-                        </FormItem>
-                      )}
+                      setValue={form.setValue}
+                      setFocus={form.setFocus}
+                      clearErrors={form.clearErrors}
+                      country={resolvedStoreCountry}
+                      t={t}
+                      optionFieldName="tax_option_id"
+                      manualRateFieldName="tax_rate_manual"
                     />
                   </div>
                 </section>
@@ -696,10 +829,6 @@ export default function ProductSheet({
                Configuración
             ─────────────────────── */}
                 <section className="space-y-3">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("form.sections.configuration")}
-                  </h4>
-
                   <FormField
                     control={form.control}
                     name="has_expiration"
@@ -725,9 +854,7 @@ export default function ProductSheet({
                 </section>
 
                 <Button type="submit" disabled={loading} className="w-full">
-                  {loading
-                    ? t("actions.saving")
-                    : t("actions.saveProduct")}
+                  {loading ? t("actions.saving") : t("actions.saveProduct")}
                 </Button>
               </form>
             </Form>

@@ -179,8 +179,29 @@
       "title": "Résumé des prix",
       "includesTax": "Inclut % de taxe"
     },
+    "taxUi": {
+      "selectPlaceholder": "Sélectionnez une option fiscale",
+      "manualLabel": "Taux manuel (%)",
+      "manualPlaceholder": "0.00",
+      "manualHelp": "Saisissez uniquement le pourcentage, sans le symbole %.",
+      "options": {
+        "standard": "Taxe standard",
+        "reduced": "Taxe réduite",
+        "zero": "Taxe 0 %",
+        "exempt": "Exonéré",
+        "other": "Autre"
+      },
+      "errors": {
+        "selectionRequired": "Sélectionnez une option fiscale",
+        "manualRequired": "Saisissez un taux manuel",
+        "manualNumber": "Saisissez un pourcentage valide",
+        "manualRange": "Le taux doit être entre 0 et 100",
+        "manualDecimals": "Utilisez au maximum 2 décimales"
+      }
+    },
     "errors": {
       "nameRequired": "Le nom est obligatoire",
+      "priceRequired": "Le prix est obligatoire",
       "noCreatePermission": "Vous n'avez pas la permission de créer des produits",
       "noDeletePermission": "Vous n'avez pas la permission de supprimer ou restaurer des produits",
       "noUpdatePermission": "Vous n'avez pas la permission de modifier des produits",

@@ -36,6 +36,10 @@ import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useToggleProductStatus } from "@/hooks/pos/use-toggle-product-status";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import {
+  mapProductTaxRecordToUiState,
+  mapProductTaxUiStateToPayload,
+} from "@/lib/product-tax/product-tax";
 import { cn } from "@/lib/utils";
 import {
   IconAlertTriangle,
@@ -105,7 +109,8 @@ export default function ProductsList() {
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const { performSync, createProduct } = useCreateProduct();
-  const activeStoreId = useStore((state) => state.activeStore?.id);
+  const activeStore = useStore((state) => state.activeStore);
+  const activeStoreId = activeStore?.id;
   const { environment, setEnvironment: setStoreEnvironment } =
     useActiveStoreEnvironment(activeStoreId);
   const { currentEmployee } = usePOSSession();
@@ -199,6 +204,21 @@ export default function ProductsList() {
     price + price * (tax / 100);
 
   const handleCreateInSandbox = async (product: Product) => {
+    const fiscalUiState = mapProductTaxRecordToUiState(
+      activeStore?.country,
+      product,
+    );
+    const fiscalPayload = mapProductTaxUiStateToPayload(
+      activeStore?.country,
+      fiscalUiState,
+      t,
+    );
+
+    if (!fiscalPayload.success) {
+      toast.error(t(`form.taxUi.errors.${fiscalPayload.errorKey}`));
+      return;
+    }
+
     const result = await createProduct(
       {
         name: product.name,
@@ -208,9 +228,9 @@ export default function ProductsList() {
         price_2: product.secondary_price ?? undefined,
         price_3: product.tertiary_price ?? undefined,
         cost_price: product.cost_price ?? undefined,
-        tax: product.tax,
         has_expiration: product.has_expiration,
         employee_id: currentEmployee?.id,
+        ...fiscalPayload.payload,
       },
       null,
       { environmentOverride: "sandbox" },

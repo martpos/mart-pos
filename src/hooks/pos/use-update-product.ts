@@ -8,6 +8,7 @@ import {
 } from "@/actions/product/update-product";
 import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import type { ProductTaxSubmitPayload } from "@/lib/product-tax/product-tax";
 
 export function useUpdateProduct() {
   const [isUpdating, setIsUpdating] = useState(false);
@@ -23,7 +24,7 @@ export function useUpdateProduct() {
   const updateProduct = useCallback(
     async (
       productId: string,
-      values: any,
+      values: any & ProductTaxSubmitPayload,
       imageFile: File | null,
       imageWasRemoved: boolean,
     ) => {
@@ -61,7 +62,15 @@ export function useUpdateProduct() {
         barcode: values.barcode,
         sku: values.sku,
         tax:
-          values.tax !== undefined ? Number(values.tax) : originalProduct.tax,
+          values.tax_rate_preview !== undefined
+            ? Number(values.tax_rate_preview)
+            : originalProduct.tax,
+        tax_code: values.tax_code ?? originalProduct.tax_code ?? null,
+        tax_type: values.tax_type ?? originalProduct.tax_type ?? null,
+        tax_rate:
+          values.tax_rate_preview !== undefined
+            ? Number(values.tax_rate_preview)
+            : originalProduct.tax_rate ?? originalProduct.tax,
         image_url: tempImageUrl,
         updated_at: new Date().toISOString(),
       };
@@ -99,7 +108,12 @@ export function useUpdateProduct() {
           cost_price: productPermissions.viewCost
             ? toNullable(values.cost_price)
             : toNullable(originalProduct.cost_price),
-          tax: values.tax ?? 0,
+          tax_code: values.tax_code,
+          tax_type: values.tax_type,
+          tax_rate_manual:
+            values.tax_rate_manual !== undefined
+              ? toNullable(values.tax_rate_manual)
+              : null,
         });
 
         if (response?.error) throw response.error;

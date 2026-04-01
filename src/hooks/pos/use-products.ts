@@ -8,6 +8,7 @@ import { useStore } from "./use-stores";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 import { useStoreEnvironment } from "./use-store-environment";
+import type { ProductTaxType } from "@/lib/product-tax/product-tax";
 
 export interface Product {
   id: string;
@@ -22,6 +23,9 @@ export interface Product {
   tertiary_price: number | null;
   cost_price: number | null;
   tax: number;
+  tax_code?: string | null;
+  tax_type?: ProductTaxType | null;
+  tax_rate?: number | null;
   status: string;
   category_id: string | null;
   category_name: string | null;
@@ -45,6 +49,12 @@ type ProductsScopeState = {
 
 const DEFAULT_LIMIT = 20;
 
+function toNumericTaxRate(value: unknown) {
+  if (value === null || value === undefined || value === "") return 0;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : 0;
+}
+
 const normalizeProduct = (product: any): Product => ({
   ...product,
   environment:
@@ -60,6 +70,18 @@ const normalizeProduct = (product: any): Product => ({
     product?.barcode !== null && product?.barcode !== undefined
       ? String(product.barcode)
       : null,
+  tax: toNumericTaxRate(product?.tax_rate ?? product?.tax ?? 0),
+  tax_code:
+    product?.tax_code !== null && product?.tax_code !== undefined
+      ? String(product.tax_code)
+      : null,
+  tax_type:
+    product?.tax_type === "vat" ||
+    product?.tax_type === "exempt" ||
+    product?.tax_type === "excluded"
+      ? product.tax_type
+      : null,
+  tax_rate: toNumericTaxRate(product?.tax_rate ?? product?.tax ?? 0),
   on_hand: typeof product?.on_hand === "number" ? product.on_hand : 0,
   is_deleted: Boolean(product?.is_deleted),
 });

@@ -7,6 +7,7 @@ import { createProductAction } from "@/actions/product/create-product";
 import { usePOSSession } from "./use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
 import { useStoreEnvironment } from "./use-store-environment";
+import type { ProductTaxSubmitPayload } from "@/lib/product-tax/product-tax";
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -62,7 +63,7 @@ export function useCreateProduct() {
 
   const createProduct = useCallback(
     async (
-      values: any,
+      values: any & ProductTaxSubmitPayload,
       imageFile: File | null,
       options?: { environmentOverride?: "sandbox" | "production" },
     ) => {
@@ -101,7 +102,10 @@ export function useCreateProduct() {
         secondary_price: values.price_2 ? Number(values.price_2) : null,
         tertiary_price: values.price_3 ? Number(values.price_3) : null,
         cost_price: values.cost_price ? Number(values.cost_price) : null,
-        tax: Number(values.tax) || 0,
+        tax: Number(values.tax_rate_preview) || 0,
+        tax_code: values.tax_code,
+        tax_type: values.tax_type,
+        tax_rate: Number(values.tax_rate_preview) || 0,
         status: "active",
         category_id: null,
         category_name: null,
@@ -121,6 +125,8 @@ export function useCreateProduct() {
         tempId,
         {
           ...values,
+          price2: values.price_2,
+          price3: values.price_3,
           environment: targetEnvironment,
         },
         imageFile,

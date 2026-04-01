@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { useFileUpload } from "@/hooks/use-file-upload";
-import { AlertCircleIcon, ImageIcon, UploadIcon, XIcon } from "lucide-react";
-import Image from "next/image";
+import { IconPhoto } from "@tabler/icons-react";
+import { AlertCircleIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface ImageUploaderProps {
@@ -25,26 +25,12 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const { t } = useTranslation("app-common");
   const maxSize = maxSizeMB * 1024 * 1024;
-  const [
-    { files, isDragging, errors },
-    {
-      handleDragEnter,
-      handleDragLeave,
-      handleDragOver,
-      handleDrop: originalHandleDrop,
-      openFileDialog,
-      removeFile,
-      getInputProps,
-    },
-  ] = useFileUpload({ accept, maxSize });
+  const [{ files, errors }, { openFileDialog, removeFile, getInputProps }] =
+    useFileUpload({ accept, maxSize });
 
-  const previewUrl = files[0]?.preview || initialPreview;
-
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    originalHandleDrop(event);
-    const file = event.dataTransfer.files?.[0];
-    if (file) onFileSelect(file);
-  };
+  const previewUrl = initialPreview ?? files[0]?.preview;
+  const fileName =
+    files[0]?.file instanceof File ? files[0].file.name : files[0]?.file?.name;
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -58,78 +44,84 @@ export function ImageUploader({
   };
 
   return (
-    <div className="flex w-full items-center justify-center flex-col gap-2">
-      <div
-        className="relative w-full flex min-h-52 flex-col items-center justify-center overflow-hidden rounded-xl border border-input border-dashed p-4 transition-colors data-[dragging=true]:bg-accent/50"
-        data-dragging={isDragging || undefined}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
-        <input
-          {...getInputProps()}
-          onChange={handleInputChange}
-          className="sr-only"
-        />
+    <div className="flex flex-col items-start gap-2">
+      <div className="relative inline-flex">
+        <Button
+          aria-label={
+            previewUrl
+              ? t("imageUploader.changeImage", {
+                  defaultValue: "Change image",
+                })
+              : t("imageUploader.selectImage", {
+                  defaultValue: "Select image",
+                })
+          }
+          className="relative h-20 w-20 overflow-hidden rounded-xl border-input bg-background p-0 shadow-none"
+          onClick={openFileDialog}
+          type="button"
+          variant="outline"
+        >
+          {previewUrl ? (
+            <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] bg-background">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt={
+                  fileName ||
+                  t("imageUploader.uploadedImageAlt", {
+                    defaultValue: "Uploaded image",
+                  })
+                }
+                className="block max-h-full max-w-full"
+                height={80}
+                src={previewUrl}
+                style={{ objectFit: "contain" }}
+                width={80}
+              />
+            </span>
+          ) : (
+            <div aria-hidden="true">
+              <IconPhoto className="size-5 opacity-60" />
+            </div>
+          )}
+        </Button>
 
         {previewUrl ? (
-          <div className="inset-0 w-full flex items-center justify-center p-4">
-            <Image
-              alt={
-                files[0]?.file?.name ||
-                t("imageUploader.uploadedImageAlt", {
-                  defaultValue: "Uploaded image",
-                })
-              }
-              className="mx-auto max-h-full rounded object-contain"
-              src={previewUrl}
-              width={150}
-              height={150}
-            />
-          </div>
-        ) : (
-          <div className="flex w-full flex-col items-center justify-center text-center">
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full border bg-background">
-              <ImageIcon className="h-4 w-4 opacity-60" />
-            </div>
-            <p className="mb-1.5 font-medium text-sm">
-              {label ||
-                t("imageUploader.dropHere", {
-                  defaultValue: "Drag your image here",
-                })}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {accept.replace(/image\//g, "").replace(/,/g, ", ")} (max.{" "}
-              {maxSizeMB}MB)
-            </p>
-            <Button
-              type="button"
-              className="mt-4"
-              onClick={openFileDialog}
-              variant="outline"
-            >
-              <UploadIcon className="h-4 w-4 mr-1 opacity-60" />
-              {t("imageUploader.selectImage", {
-                defaultValue: "Select image",
-              })}
-            </Button>
-          </div>
-        )}
-
-        {previewUrl && (
-          <button
-            type="button"
+          <Button
             aria-label={t("imageUploader.removeImage", {
               defaultValue: "Remove image",
             })}
-            className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+            className="-right-2 -top-2 absolute size-6 rounded-full border-2 border-background shadow-none focus-visible:border-background"
             onClick={handleRemove}
+            size="icon"
+            type="button"
           >
-            <XIcon className="h-4 w-4" />
-          </button>
-        )}
+            <XIcon className="size-3.5" />
+          </Button>
+        ) : null}
+
+        <input
+          {...getInputProps()}
+          onChange={handleInputChange}
+          aria-label={t("imageUploader.selectImage", {
+            defaultValue: "Select image",
+          })}
+          className="sr-only"
+          tabIndex={-1}
+        />
       </div>
+
+      {fileName ? (
+        <p className="max-w-48 truncate text-xs text-muted-foreground">
+          {fileName}
+        </p>
+      ) : null}
+
+      <p className="text-xs text-muted-foreground">
+        {label ||
+          t("imageUploader.recommendedImage", {
+            defaultValue: `Recommended image up to ${maxSizeMB}MB.`,
+          })}
+      </p>
 
       {errors.length > 0 && (
         <div

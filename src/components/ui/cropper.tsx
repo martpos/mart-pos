@@ -40,7 +40,7 @@ function CropperImage({
   return (
     <CropperPrimitive.Image
       className={cn(
-        "pointer-events-none h-full w-full object-cover",
+        "pointer-events-none h-full w-full object-contain",
         className,
       )}
       data-slot="cropper-image"

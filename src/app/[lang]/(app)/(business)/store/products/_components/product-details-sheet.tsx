@@ -27,10 +27,11 @@ import {
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CurrencyField } from "@/components/pos/currency-field";
+import { ProductTaxFields } from "@/components/pos/products/product-tax-fields";
 import { Product } from "@/hooks/pos/use-products";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
-import { Barcode, Package2, Percent, Tag } from "lucide-react";
+import { Barcode, Package2, Tag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -38,8 +39,14 @@ import { useUpdateProduct } from "@/hooks/pos/use-update-product";
 import { toast } from "sonner";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { Input } from "@/components/ui/input";
 import { useTranslation } from "react-i18next";
+import { useStore } from "@/hooks/pos/use-stores";
+import {
+  getDefaultProductTaxUiState,
+  getProductTaxPreviewRate,
+  mapProductTaxRecordToUiState,
+  mapProductTaxUiStateToPayload,
+} from "@/lib/product-tax/product-tax";
 
 function normalizeSkuInput(value: string) {
   return String(value || "")
@@ -119,8 +126,10 @@ export function ProductDetailsSheet({
   const [cropOpen, setCropOpen] = useState(false);
   const [rawImage, setRawImage] = useState<string | null>(null);
   const skuManualOverrideRef = useRef(false);
-  const countryConfig = POS_COUNTRY_CONFIG[storeCountry];
-  const { updateProduct, isUpdating } = useUpdateProduct();
+  const activeStoreCountry = useStore((state) => state.activeStore?.country);
+  const resolvedStoreCountry = activeStoreCountry ?? storeCountry;
+  const countryConfig = POS_COUNTRY_CONFIG[resolvedStoreCountry];
+  const { updateProduct } = useUpdateProduct();
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
@@ -128,16 +137,27 @@ export function ProductDetailsSheet({
   const [loading, setLoading] = useState(false);
   const [imageWasRemoved, setImageWasRemoved] = useState(false);
 
+  function toNumberOrNull(value: unknown) {
+    if (value === "" || value === undefined || value === null) return null;
+    const n = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
   const productSchema = z.object({
     name: z.string().min(2, t("form.errors.nameRequired")),
     sku: z.string().optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
-    price: z.union([z.number(), z.string()]),
+    price: z
+      .union([z.number(), z.string()])
+      .refine((value) => toNumberOrNull(value) !== null, {
+        message: t("form.errors.priceRequired"),
+      }),
     price_2: z.union([z.number(), z.string()]).nullable(),
     price_3: z.union([z.number(), z.string()]).nullable(),
     cost_price: z.union([z.number(), z.string()]).optional(),
-    tax: z.union([z.number(), z.string()]).optional(),
+    tax_option_id: z.string().optional(),
+    tax_rate_manual: z.string().optional(),
     image: z.any().optional(),
   });
 
@@ -153,41 +173,26 @@ export function ProductDetailsSheet({
       sku: "",
       barcode: "",
       cost_price: 0,
-      tax: 0,
+      tax_option_id: getDefaultProductTaxUiState().taxOptionId,
+      tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
     },
   });
 
-  function parseMoneyInput(value: string): number | "" {
-    if (value === "") return "";
-
-    if (value === "." || value === ",") {
-      return 0;
-    }
-
-    const normalized = value.replace(/\./g, "").replace(",", ".");
-
-    if (normalized.endsWith(".")) {
-      const n = Number(normalized.slice(0, -1));
-      return Number.isNaN(n) ? "" : n;
-    }
-
-    const num = Number(normalized);
-    return Number.isNaN(num) ? "" : num;
-  }
-
   const price = form.watch("price");
   const price2Raw = form.watch("price_2");
   const price3Raw = form.watch("price_3");
-  const taxRaw = form.watch("tax");
+  const taxOptionId = form.watch("tax_option_id");
+  const taxRateManual = form.watch("tax_rate_manual");
 
-  const toNumberOrNull = (v: unknown) => {
-    if (v === "" || v === undefined || v === null) return null;
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-
-  const tax = toNumberOrNull(taxRaw) ?? 0;
+  const tax = getProductTaxPreviewRate(
+    resolvedStoreCountry,
+    {
+      taxOptionId: taxOptionId ?? "",
+      taxRateManual: taxRateManual ?? "",
+    },
+    t,
+  );
 
   const withTax = (v: unknown) => {
     const base = toNumberOrNull(v);
@@ -200,7 +205,7 @@ export function ProductDetailsSheet({
 
   function formatSummary(value: number | null) {
     if (value === null) return "";
-    return formatMoneyDisplay(value, storeCountry);
+    return formatMoneyDisplay(value, resolvedStoreCountry);
   }
 
   const price2 = toNumberOrNull(price2Raw);
@@ -225,20 +230,36 @@ export function ProductDetailsSheet({
       return;
     }
 
-    setLoading(true);
-
-    onClose();
-
     const normalizedSku = normalizeSkuInput(String(values.sku || ""));
     const fallbackSku = toSkuFromName(values.name);
     const finalSku =
       normalizedSku || fallbackSku || `SKU-${Date.now().toString().slice(-6)}`;
+
+    const fiscalPayload = mapProductTaxUiStateToPayload(
+      resolvedStoreCountry,
+      {
+        taxOptionId: values.tax_option_id ?? "",
+        taxRateManual: values.tax_rate_manual ?? "",
+      },
+      t,
+    );
+
+    if (!fiscalPayload.success) {
+      form.setError(fiscalPayload.field, {
+        message: t(`form.taxUi.errors.${fiscalPayload.errorKey}`),
+      });
+      return;
+    }
+
+    setLoading(true);
+    onClose();
 
     const result = await updateProduct(
       product.id,
       {
         ...values,
         sku: finalSku,
+        ...fiscalPayload.payload,
       },
       imageFile,
       imageWasRemoved,
@@ -269,10 +290,13 @@ export function ProductDetailsSheet({
   }, [product, isOpen, form]);
 
   useEffect(() => {
-    console.log(product);
     if (product && isOpen) {
       const incomingSku = normalizeSkuInput(product.sku || "");
       const suggestedSku = toSkuFromName(product.name || "");
+      const taxUiState = mapProductTaxRecordToUiState(
+        resolvedStoreCountry,
+        product,
+      );
       skuManualOverrideRef.current =
         incomingSku !== "" && incomingSku !== suggestedSku;
 
@@ -284,7 +308,8 @@ export function ProductDetailsSheet({
         price_2: product.secondary_price,
         price_3: product.tertiary_price,
         cost_price: product.cost_price ?? 0,
-        tax: product.tax,
+        tax_option_id: taxUiState.taxOptionId,
+        tax_rate_manual: taxUiState.taxRateManual,
         has_expiration: product.has_expiration,
         image: product.image_url,
       });
@@ -296,7 +321,7 @@ export function ProductDetailsSheet({
     if (product?.tertiary_price) {
       setShowPrice3(true);
     }
-  }, [product, isOpen, form]);
+  }, [product, isOpen, form, resolvedStoreCountry]);
 
   return (
     <>
@@ -338,10 +363,6 @@ export function ProductDetailsSheet({
                 className="mt-6 space-y-8"
               >
                 <section className="space-y-4">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("form.sections.basicData")}
-                  </h4>
-
                   <FormItem>
                     <FormControl>
                       <div className="flex items-center gap-4">
@@ -370,7 +391,10 @@ export function ProductDetailsSheet({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("form.fields.name")}</FormLabel>
+                        <FormLabel>
+                          {t("form.fields.name")}
+                          <span className="text-destructive">*</span>
+                        </FormLabel>
                         <FormControl>
                           <InputGroup>
                             <InputGroupAddon>
@@ -465,10 +489,6 @@ export function ProductDetailsSheet({
                Precios
             ─────────────────────── */}
                 <section className="space-y-4">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    {t("form.sections.prices")}
-                  </h4>
-
                   <FormField
                     control={form.control}
                     name="price"
@@ -480,6 +500,7 @@ export function ProductDetailsSheet({
                         }
                         config={countryConfig}
                         onChange={field.onChange}
+                        required
                       />
                     )}
                   />
@@ -576,8 +597,8 @@ export function ProductDetailsSheet({
                   )}
 
                   {/* Cost & Tax */}
-                  <div className="grid grid-cols-2 gap-3">
-                    {productPermissions.viewCost && (
+                  {productPermissions.viewCost ? (
+                    <div className="w-full">
                       <FormField
                         control={form.control}
                         name="cost_price"
@@ -594,27 +615,19 @@ export function ProductDetailsSheet({
                           />
                         )}
                       />
-                    )}
+                    </div>
+                  ) : null}
 
-                    <FormField
+                  <div className="max-w-xl">
+                    <ProductTaxFields
                       control={form.control}
-                      name="tax"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("form.fields.tax")}</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="text"
-                              inputMode="decimal"
-                              placeholder="0"
-                              value={field.value}
-                              onChange={(e) =>
-                                field.onChange(parseMoneyInput(e.target.value))
-                              }
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
+                      setValue={form.setValue}
+                      setFocus={form.setFocus}
+                      clearErrors={form.clearErrors}
+                      country={resolvedStoreCountry}
+                      t={t}
+                      optionFieldName="tax_option_id"
+                      manualRateFieldName="tax_rate_manual"
                     />
                   </div>
                 </section>

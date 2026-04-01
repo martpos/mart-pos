@@ -12,13 +12,14 @@ import { cn } from "@/lib/utils";
 import { NumericFormat } from "react-number-format";
 
 type CurrencyFieldProps = {
-  label: string;
+  label: React.ReactNode;
   value: number | null;
   config: POSCountryConfig;
   onChange: (v: number | null) => void;
   hasForm?: boolean;
   className?: string;
   placeholder?: string;
+  required?: boolean;
 };
 
 export function CurrencyField({
@@ -29,10 +30,14 @@ export function CurrencyField({
   hasForm = true,
   className,
   placeholder = "0",
+  required = false,
 }: CurrencyFieldProps) {
   return hasForm ? (
     <FormItem>
-      <FormLabel>{label}</FormLabel>
+      <FormLabel className="gap-1">
+        {label}
+        {required ? <span className="text-destructive">*</span> : null}
+      </FormLabel>
       <FormControl>
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">

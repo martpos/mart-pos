@@ -6,6 +6,12 @@ import { searchProductsPOSAction } from "@/actions/product/search-products-pos";
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 
+function toNumericTaxRate(value: unknown) {
+  if (value === null || value === undefined || value === "") return 0;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : 0;
+}
+
 export function useProductSearch() {
   const { allProducts, upsertProduct } = useProductsStore();
   const { activeStore } = useStore();
@@ -29,7 +35,18 @@ export function useProductSearch() {
     secondary_price: remote.secondary_price ?? null,
     tertiary_price: remote.tertiary_price ?? null,
     cost_price: remote.cost_price ?? null,
-    tax: remote.tax ?? 0,
+    tax: toNumericTaxRate(remote.tax_rate ?? remote.tax ?? 0),
+    tax_code:
+      remote.tax_code !== null && remote.tax_code !== undefined
+        ? String(remote.tax_code)
+        : null,
+    tax_type:
+      remote.tax_type === "vat" ||
+      remote.tax_type === "exempt" ||
+      remote.tax_type === "excluded"
+        ? remote.tax_type
+        : null,
+    tax_rate: toNumericTaxRate(remote.tax_rate ?? remote.tax ?? 0),
     status: remote.status ?? "active",
     category_id: remote.category_id ?? null,
     category_name: remote.category_name ?? null,
