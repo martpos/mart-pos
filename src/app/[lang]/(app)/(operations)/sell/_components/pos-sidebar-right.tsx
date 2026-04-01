@@ -901,7 +901,7 @@ export function SidebarRight({
     setActiveTab("checkout");
   };
 
-  const handleConfirmSale = async () => {
+  const handleConfirmSale = () => {
     if (!selectedRegister || cartItems.length === 0 || !activeStore) return;
     if (!resolvedSessionId) {
       toast.error(t("sidebar.messages.openRegisterToCharge"));
@@ -961,6 +961,23 @@ export function SidebarRight({
       name: item.name,
     }));
 
+    // Capture values needed for background tasks before clearing state
+    const capturedCartItems = [...cartItems];
+    const capturedCustomerEmail = selectedCustomer?.email ?? null;
+    const capturedCustomerName = selectedCustomer?.full_name ?? null;
+    const capturedReceiptUiType = receiptUiType;
+    const capturedPaymentUiMethod = paymentUiMethod;
+    const capturedStoreName = activeStore.name || t("sidebar.header.sale");
+    const capturedStoreLogoUrl = activeStore.logo_url ?? null;
+    const capturedStoreAddress =
+      (activeStore as { address?: string | null }).address ?? null;
+    const capturedStorePhone =
+      (activeStore as { phone?: string | null }).phone ?? null;
+    const capturedCashierName = currentEmployee?.full_name ?? null;
+    const capturedRegisterName = selectedRegister.name || null;
+    const capturedRegisterId = selectedRegister.id;
+    const capturedStoreId = activeStore.id;
+
     const sale = buildLocalSale({
       storeId: activeStore.id,
       cashRegisterId: selectedRegister.id,
@@ -981,18 +998,17 @@ export function SidebarRight({
       saleDate,
     });
 
+    // 1. Save sale locally (synchronous, instant)
     addSale(sale);
+
+    // 2. Optimistic UI update
     applyOptimisticSaleToStoreBusinessOverview(
       activeStore.id,
       environment,
       sale.saleDate,
     );
-    queryClient.invalidateQueries({
-      queryKey: ["sales-history", activeStore.id, environment],
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["stock-movements", activeStore.id, environment],
-    });
+
+    // 3. Update billing usage locally
     if (usageData) {
       setBillingUsage({
         ...usageData,
@@ -1003,79 +1019,7 @@ export function SidebarRight({
       });
     }
 
-    if (receiptUiType === "pdf") {
-      try {
-        await downloadSalePdf({
-          saleId: sale.id,
-          invoiceId: sale.invoiceId ?? null,
-          format: "a4",
-          storeName: activeStore.name || t("sidebar.header.sale"),
-          createdAt: sale.saleDate || new Date().toISOString(),
-          method: sale.method ?? "cash",
-          items: (sale.items || []).map((i) => ({
-            name: i.name,
-            qty: i.qty,
-            price: i.unit_price,
-            total: i.unit_price * i.qty,
-          })),
-          subtotal: sale.subtotal || 0,
-          tax: sale.tax || 0,
-          total: sale.total,
-          currencySymbol,
-        });
-      } catch {
-        toast.error(t("sidebar.messages.pdfGenerationError"));
-      }
-    }
-
-    if (receiptUiType === "ticket") {
-      try {
-        if (!isBridgeConnected) {
-          toast.error(tSettings("agent-card.repair_required"));
-          return;
-        }
-
-        const storeLogoDataUrl = await toDataUrlFromImageUrl(
-          activeStore.logo_url ?? null,
-        );
-
-        const receiptDocument = buildBridgeReceiptDocument({
-          sale,
-          cartItems,
-          storeName: activeStore.name || t("sidebar.header.sale"),
-          storeLogoDataUrl,
-          storeAddress: (activeStore as { address?: string | null }).address ?? null,
-          storePhone: (activeStore as { phone?: string | null }).phone ?? null,
-          storeCountry,
-          cashierName: currentEmployee?.full_name ?? null,
-          cashRegisterName: selectedRegister.name || null,
-          customerName: selectedCustomer?.full_name ?? null,
-          currencyCode: POS_COUNTRY_CONFIG[storeCountry]?.currency ?? "USD",
-          language: lang,
-          receiptPreferences: getStoredMposCoreReceiptPreferences(),
-          labels: {
-            saleNumber: t("sidebar.receipt.ticket.saleNumber"),
-            date: t("sidebar.receipt.ticket.date"),
-            customer: t("sidebar.receipt.ticket.customer"),
-            cashier: t("sidebar.receipt.ticket.cashier"),
-            register: t("sidebar.receipt.ticket.register"),
-            address: t("sidebar.receipt.ticket.address"),
-            phone: t("sidebar.receipt.ticket.phone"),
-            subtotal: t("sidebar.receipt.ticket.subtotal"),
-            tax: t("sidebar.receipt.ticket.tax"),
-            total: t("sidebar.receipt.ticket.total"),
-            thankYou: t("sidebar.receipt.ticket.thankYou"),
-            poweredBy: t("sidebar.receipt.ticket.poweredBy"),
-          },
-        });
-
-        await getDefaultMposCoreClient().printBridgeReceipt(receiptDocument);
-        toast.success(t("sidebar.messages.bridgeReceiptPrinted"));
-      } catch (error) {
-        toast.error(getMposCoreErrorDisplayMessage(error, tSettings));
-      }
-    }
-
+    // 4. Show confirmation immediately (critical for POS UX)
     setSaleSummary({
       total: totalValue,
       change: changeAmount,
@@ -1093,19 +1037,103 @@ export function SidebarRight({
     setReceived(null);
     setSelectedCustomer(null);
     resetUndo(selectedRegister.id);
+    onSaleComplete?.();
 
-    if (receiptUiType === "email" && selectedCustomer?.email) {
-      const customerEmail = selectedCustomer.email;
-      const customerName = selectedCustomer.full_name;
-      const paymentMethodLabel = formatSalePaymentMethod(paymentUiMethod);
-      void (async () => {
+    // 5. Background tasks (non-blocking) - PDF, ticket, email, sync
+    void (async () => {
+      // Invalidate queries in background
+      queryClient.invalidateQueries({
+        queryKey: ["sales-history", capturedStoreId, environment],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["stock-movements", capturedStoreId, environment],
+      });
+
+      // Generate PDF receipt in background
+      if (capturedReceiptUiType === "pdf") {
+        try {
+          await downloadSalePdf({
+            saleId: sale.id,
+            invoiceId: sale.invoiceId ?? null,
+            format: "a4",
+            storeName: capturedStoreName,
+            createdAt: sale.saleDate || new Date().toISOString(),
+            method: sale.method ?? "cash",
+            items: (sale.items || []).map((i) => ({
+              name: i.name,
+              qty: i.qty,
+              price: i.unit_price,
+              total: i.unit_price * i.qty,
+            })),
+            subtotal: sale.subtotal || 0,
+            tax: sale.tax || 0,
+            total: sale.total,
+            currencySymbol,
+          });
+        } catch {
+          toast.error(t("sidebar.messages.pdfGenerationError"));
+        }
+      }
+
+      // Print ticket receipt in background
+      if (capturedReceiptUiType === "ticket") {
+        try {
+          if (!isBridgeConnected) {
+            toast.error(tSettings("agent-card.repair_required"));
+            return;
+          }
+
+          const storeLogoDataUrl = await toDataUrlFromImageUrl(
+            capturedStoreLogoUrl,
+          );
+
+          const receiptDocument = buildBridgeReceiptDocument({
+            sale,
+            cartItems: capturedCartItems,
+            storeName: capturedStoreName,
+            storeLogoDataUrl,
+            storeAddress: capturedStoreAddress,
+            storePhone: capturedStorePhone,
+            storeCountry,
+            cashierName: capturedCashierName,
+            cashRegisterName: capturedRegisterName,
+            customerName: capturedCustomerName,
+            currencyCode: POS_COUNTRY_CONFIG[storeCountry]?.currency ?? "USD",
+            language: lang,
+            receiptPreferences: getStoredMposCoreReceiptPreferences(),
+            labels: {
+              saleNumber: t("sidebar.receipt.ticket.saleNumber"),
+              date: t("sidebar.receipt.ticket.date"),
+              customer: t("sidebar.receipt.ticket.customer"),
+              cashier: t("sidebar.receipt.ticket.cashier"),
+              register: t("sidebar.receipt.ticket.register"),
+              address: t("sidebar.receipt.ticket.address"),
+              phone: t("sidebar.receipt.ticket.phone"),
+              subtotal: t("sidebar.receipt.ticket.subtotal"),
+              tax: t("sidebar.receipt.ticket.tax"),
+              total: t("sidebar.receipt.ticket.total"),
+              thankYou: t("sidebar.receipt.ticket.thankYou"),
+              poweredBy: t("sidebar.receipt.ticket.poweredBy"),
+            },
+          });
+
+          await getDefaultMposCoreClient().printBridgeReceipt(receiptDocument);
+          toast.success(t("sidebar.messages.bridgeReceiptPrinted"));
+        } catch (error) {
+          toast.error(getMposCoreErrorDisplayMessage(error, tSettings));
+        }
+      }
+
+      // Send email receipt in background
+      if (capturedReceiptUiType === "email" && capturedCustomerEmail) {
+        const paymentMethodLabel = formatSalePaymentMethod(capturedPaymentUiMethod);
         try {
           await sendInvoiceByEmailAction({
-            storeId: activeStore.id,
+            storeId: capturedStoreId,
             lang,
-            toEmail: customerEmail,
+            toEmail: capturedCustomerEmail,
             documentId: String(invoiceId),
-            customerName,
+            customerName: capturedCustomerName,
             saleNumber: invoiceId,
             totalAmount: totalValue,
             issuedAt: saleDate,
@@ -1114,20 +1142,19 @@ export function SidebarRight({
             subtotal: subtotalValue,
             taxAmount: taxValue,
             discountAmount: 0,
-            employeeName: currentEmployee?.full_name || null,
-            cashRegisterName: selectedRegister.name || null,
+            employeeName: capturedCashierName,
+            cashRegisterName: capturedRegisterName,
           });
           toast.success(t("sidebar.messages.invoiceSentByEmail"));
         } catch (error: any) {
           toast.error(error?.message || t("sidebar.messages.emailSendError"));
         }
-      })();
-    }
+      }
 
-    // Sync in background
-    syncSale(sale.id);
-    syncPending(selectedRegister.id);
-    onSaleComplete?.();
+      // Sync sale to server in background
+      syncSale(sale.id);
+      syncPending(capturedRegisterId);
+    })();
   };
 
   const fetchRemoteSales = async () => {
