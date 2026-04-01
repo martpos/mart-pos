@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getProductsAction } from "@/actions/product/get-products";
 import { useBillingSubscriptionQuery } from "./use-billing-data";
 import { useBillingUsageStore } from "./use-billing-usage-store";
+import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 
 const SANDBOX_ACTIVE_LIMIT = 500;
 const SANDBOX_FALLBACK_LIMIT = 100;
@@ -22,24 +23,7 @@ export function useSandboxProductQuota(
 ) {
   const { data: subscriptionData } = useBillingSubscriptionQuery(employeeId);
   const subscriptionStatus = subscriptionData?.subscription?.status ?? null;
-  const quotaQuery = useQuery({
-    queryKey: ["sandbox-products-count", storeId],
-    queryFn: async () => {
-      if (!storeId) return 0;
-      const response = await getProductsAction(
-        storeId,
-        "sandbox",
-        "",
-        null,
-        null,
-        1,
-        0,
-      );
-      return Number(response.data?.[0]?.total_count ?? 0);
-    },
-    enabled: Boolean(storeId),
-    staleTime: 30_000,
-  });
+  const quotaQuery = useSandboxProductsCount(storeId);
 
   const usage = useBillingUsageStore((state) => state.usage);
   const usageCount = usage?.usage.products;
@@ -56,4 +40,27 @@ export function useSandboxProductQuota(
     status: subscriptionStatus,
     isReady: limit !== null || quotaQuery.isSuccess,
   } as const;
+}
+
+export function useSandboxProductsCount(storeId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["sandbox-products-count", storeId],
+    queryFn: async () => {
+      if (!storeId) return 0;
+      const response = await trackRpcCall("get_store_products", () =>
+        getProductsAction(
+          storeId,
+          "sandbox",
+          "",
+          null,
+          null,
+          1,
+          0,
+        ),
+      );
+      return Number(response.data?.[0]?.total_count ?? 0);
+    },
+    enabled: Boolean(storeId),
+    staleTime: 30_000,
+  });
 }

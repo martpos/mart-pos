@@ -9,6 +9,7 @@ import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 import { useStoreEnvironment } from "./use-store-environment";
 import type { ProductTaxType } from "@/lib/product-tax/product-tax";
+import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 
 export interface Product {
   id: string;
@@ -480,14 +481,16 @@ export const useProductsStore = create<ProductsState>()(
         set({ isLoading: true });
 
         try {
-          const response = await getProductsAction(
-            activeStoreId,
-            environment,
-            search,
-            status === "all" || status === "deleted" ? null : status,
-            status === "deleted" ? true : false,
-            limit,
-            offset,
+          const response = await trackRpcCall("get_store_products", () =>
+            getProductsAction(
+              activeStoreId,
+              environment,
+              search,
+              status === "all" || status === "deleted" ? null : status,
+              status === "deleted" ? true : false,
+              limit,
+              offset,
+            ),
           );
 
           if (response.error) throw response.error;

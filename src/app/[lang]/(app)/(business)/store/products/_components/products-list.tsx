@@ -61,8 +61,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useQuery } from "@tanstack/react-query";
-import { getProductsAction } from "@/actions/product/get-products";
+import { useSandboxProductsCount } from "@/hooks/use-sandbox-product-quota";
 import { AddStockSheet } from "./add-stock-modal";
 import { CreateProductInSandboxModal } from "./create-product-in-sandbox-modal";
 import ProductSheet from "./create-product-modal";
@@ -118,24 +117,7 @@ export default function ProductsList() {
     currentEmployee?.role,
   ).products;
   const productLimit = usePlanLimit("products");
-  const sandboxProductsCountQuery = useQuery({
-    queryKey: ["sandbox-products-count", activeStoreId],
-    queryFn: async () => {
-      if (!activeStoreId) return 0;
-      const response = await getProductsAction(
-        activeStoreId,
-        "sandbox",
-        "",
-        null,
-        null,
-        1,
-        0,
-      );
-      return Number(response.data?.[0]?.total_count ?? 0);
-    },
-    enabled: Boolean(activeStoreId),
-    staleTime: 30_000,
-  });
+  const sandboxProductsCountQuery = useSandboxProductsCount(activeStoreId);
   const isCreateDisabled =
     environment === "sandbox" &&
     ((sandboxProductsCountQuery.data ?? 0) >= 10 ||

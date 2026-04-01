@@ -19,6 +19,7 @@ import {
   applyOptimisticSaleToStoreBusinessOverview,
   refreshStoreBusinessOverview,
 } from "./use-store-access";
+import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 
 function parseFiscalErrorMessage(input: unknown) {
   const raw =
@@ -202,11 +203,13 @@ export const usePOSSales = create<POSSalesState>()(
             if (stored?.sessionId) sessionId = stored.sessionId;
           }
           if (!sessionId) {
-            const { data } = await getPOSContextAction({
-              storeId: target.storeId,
-              cashRegisterId: target.cashRegisterId,
-              environment: target.environment,
-            });
+            const { data } = await trackRpcCall("get_pos_context", () =>
+              getPOSContextAction({
+                storeId: target.storeId,
+                cashRegisterId: target.cashRegisterId,
+                environment: target.environment,
+              }),
+            );
             if (data?.sessionStatus === "SESSION_OPEN" && data.sessionId) {
               sessionId = data.sessionId;
               updateSale(target.id, { sessionId });
@@ -232,21 +235,23 @@ export const usePOSSales = create<POSSalesState>()(
             return;
           }
 
-          const { data, error } = await createSalePOSAction({
-            storeId: target.storeId,
-            environment: target.environment,
-            sessionId,
-            employeeId: target.employeeId,
-            customerId: target.customerId ?? null,
-            items: target.items,
-            method: target.method,
-            amount: target.total,
-            invoiceId: target.invoiceId,
-            moneyReceived: target.moneyReceived,
-            saleDate: target.saleDate,
-            isOffline: target.isOffline,
-            changeAmount: target.changeAmount,
-          });
+          const { data, error } = await trackRpcCall("create_sale_pos", () =>
+            createSalePOSAction({
+              storeId: target.storeId,
+              environment: target.environment,
+              sessionId,
+              employeeId: target.employeeId,
+              customerId: target.customerId ?? null,
+              items: target.items,
+              method: target.method,
+              amount: target.total,
+              invoiceId: target.invoiceId,
+              moneyReceived: target.moneyReceived,
+              saleDate: target.saleDate,
+              isOffline: target.isOffline,
+              changeAmount: target.changeAmount,
+            }),
+          );
 
           if (error) throw error;
           const remoteSaleId = extractSaleId(data);

@@ -13,8 +13,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useStore } from "@/hooks/pos/use-stores";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useQuery } from "@tanstack/react-query";
-import { getProductsAction } from "@/actions/product/get-products";
+import { useSandboxProductsCount } from "@/hooks/use-sandbox-product-quota";
 
 export function HeaderNav() {
   const { t } = useTranslation("app-business-nav");
@@ -25,24 +24,7 @@ export function HeaderNav() {
   const { environment } = useActiveStoreEnvironment(activeStoreId);
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const productLimit = usePlanLimit("products");
-  const sandboxProductsCountQuery = useQuery({
-    queryKey: ["sandbox-products-count", activeStoreId],
-    queryFn: async () => {
-      if (!activeStoreId) return 0;
-      const response = await getProductsAction(
-        activeStoreId,
-        "sandbox",
-        "",
-        null,
-        null,
-        1,
-        0,
-      );
-      return Number(response.data?.[0]?.total_count ?? 0);
-    },
-    enabled: Boolean(activeStoreId),
-    staleTime: 30_000,
-  });
+  const sandboxProductsCountQuery = useSandboxProductsCount(activeStoreId);
   const isCreateDisabled =
     environment === "sandbox" &&
     ((sandboxProductsCountQuery.data ?? 0) >= 10 ||

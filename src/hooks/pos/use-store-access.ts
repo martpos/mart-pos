@@ -10,6 +10,7 @@ import {
   type StoreBusinessOverview,
   type StoreBusinessOverviewEnvironmentSummary,
 } from "@/actions/store/get-store-business-overview";
+import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 
 type TeamSetupStep = "product" | "sale" | "profile" | null;
 
@@ -115,7 +116,9 @@ export function applyOptimisticSaleToStoreBusinessOverview(
 }
 
 export async function refreshStoreBusinessOverview(storeId: string) {
-  const { data, error } = await getStoreBusinessOverviewAction(storeId);
+  const { data, error } = await trackRpcCall("get_store_business_overview", () =>
+    getStoreBusinessOverviewAction(storeId),
+  );
   if (!error) {
     persistStoreBusinessOverview(storeId, data);
   }
@@ -173,7 +176,10 @@ export function useStoreAccess() {
     queryKey: ["store-business-overview", activeStore?.id],
     queryFn: async () => {
       if (!activeStore?.id) return null;
-      const { data, error } = await getStoreBusinessOverviewAction(activeStore.id);
+      const { data, error } = await trackRpcCall(
+        "get_store_business_overview",
+        () => getStoreBusinessOverviewAction(activeStore.id),
+      );
       if (error) {
         throw error;
       }

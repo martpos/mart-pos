@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getPOSContextAction } from "@/actions/sales";
+import { useCallback, useMemo } from "react";
 import {
   getCashSessionKey,
   useCashRegisterStore,
 } from "@/hooks/pos/use-cash-register-store";
 import type { FiscalEnvironment } from "@/lib/fiscal/environment";
 import { useShallow } from "zustand/shallow";
+import { readCachedPOSContext, usePOSContext } from "./use-pos-context";
 
 type SessionState = "unknown" | "open" | "closed" | "error";
 
@@ -26,88 +26,44 @@ export function usePOSCashSession(
         : null,
     ),
   );
-  const initial = (() => {
-    if (!storeId || !cashRegisterId) {
-      return { status: "unknown" as SessionState, sessionId: null };
-    }
-    const cached = getSession(storeId, cashRegisterId, environment);
-    if (cached?.status === "open" || cached?.sessionId) {
-      return {
-        status: "open" as SessionState,
-        sessionId: cached?.sessionId ?? null,
-      };
-    }
-    if (cached?.status === "closed") {
-      return { status: "closed" as SessionState, sessionId: null };
-    }
-    return { status: "unknown" as SessionState, sessionId: null };
-  })();
+  const query = usePOSContext(storeId, cashRegisterId, environment, true);
+  const cachedContext = useMemo(() => {
+    if (!storeId || !cashRegisterId) return null;
+    if (query.data) return query.data;
+    return readCachedPOSContext(storeId, cashRegisterId, environment);
+  }, [cashRegisterId, environment, query.data, storeId]);
 
-  const [status, setStatus] = useState<SessionState>(initial.status);
-  const [sessionId, setSessionId] = useState<string | null>(initial.sessionId);
-  const [isLoading, setIsLoading] = useState(false);
-  const requestIdRef = useRef(0);
+  const status: SessionState = useMemo(() => {
+    if (!storeId || !cashRegisterId) return "unknown";
+    if (query.isError) return "error";
+    const sessionStatus = cachedContext?.sessionStatus;
+    if (!sessionStatus) {
+      const cached = sessionEntry ?? getSession(storeId, cashRegisterId, environment);
+      if (cached?.status === "open" || cached?.sessionId) return "open";
+      if (cached?.status === "closed") return "closed";
+      return "unknown";
+    }
+    return sessionStatus === "SESSION_OPEN" ? "open" : "closed";
+  }, [
+    cashRegisterId,
+    cachedContext?.sessionStatus,
+    environment,
+    getSession,
+    query.isError,
+    sessionEntry,
+    storeId,
+  ]);
+
+  const sessionId =
+    cachedContext?.sessionId ??
+    sessionEntry?.sessionId ??
+    (storeId && cashRegisterId
+      ? (getSession(storeId, cashRegisterId, environment)?.sessionId ?? null)
+      : null);
 
   const refresh = useCallback(async () => {
-    if (!storeId || !cashRegisterId) {
-      setStatus("unknown");
-      setSessionId(null);
-      setIsLoading(false);
-      return;
-    }
+    await query.refetch();
+  }, [query]);
 
-    const requestId = ++requestIdRef.current;
-    setIsLoading(true);
-    const { data, error } = await getPOSContextAction({
-      storeId,
-      cashRegisterId,
-      environment,
-    });
-
-    if (requestId !== requestIdRef.current) return;
-
-    if (error || !data) {
-      setStatus("error");
-      setSessionId(null);
-      setIsLoading(false);
-      return;
-    }
-
-    const isOpen = data.sessionStatus === "SESSION_OPEN";
-    setStatus(isOpen ? "open" : "closed");
-    setSessionId(data.sessionId);
-    const sessionStore = useCashRegisterStore.getState();
-    sessionStore.setSession(
-      storeId,
-      cashRegisterId,
-      environment,
-      isOpen ? "open" : "closed",
-      data.sessionId ?? null,
-      data.openedAt ?? null,
-    );
-    setIsLoading(false);
-  }, [storeId, cashRegisterId, environment]);
-
-  useEffect(() => {
-    if (!storeId || !cashRegisterId) return;
-    const cached =
-      sessionEntry ?? getSession(storeId, cashRegisterId, environment);
-    if (cached?.status === "open" || cached?.sessionId) {
-      setStatus("open");
-      setSessionId(cached?.sessionId ?? null);
-    } else if (cached?.status === "closed") {
-      setStatus("closed");
-      setSessionId(null);
-    } else {
-      setStatus("unknown");
-      setSessionId(null);
-    }
-  }, [storeId, cashRegisterId, environment, getSession, sessionEntry]);
-
-  useEffect(() => {
-    if (!storeId || !cashRegisterId) return;
-    refresh();
-  }, [refresh, storeId, cashRegisterId, environment]);
-
-  return { status, sessionId, refresh, isLoading };
+  return { status, sessionId, refresh, isLoading: query.isFetching };
 }

@@ -36,12 +36,12 @@ import {
 } from "@/components/ui/input-otp";
 import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { getPOSContextAction } from "@/actions/sales";
 import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import { useTranslation } from "react-i18next";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
 import { useStoreAccess } from "@/hooks/pos/use-store-access";
 import { useParams } from "next/navigation";
+import { fetchPOSContextWithQueryClient } from "@/hooks/pos/use-pos-context";
 
 export default function RegistersPage() {
   const { t } = useTranslation("app-store-cash-registers");
@@ -103,22 +103,25 @@ export default function RegistersPage() {
     const syncSessionStatuses = async () => {
       await Promise.all(
         registers.map(async (register) => {
-          const { data, error } = await getPOSContextAction({
-            storeId: activeStoreId,
-            cashRegisterId: register.id,
-            environment,
-          });
-
-          if (cancelled || error || !data) return;
-          const isOpen = data.sessionStatus === "SESSION_OPEN";
-          setSession(
-            activeStoreId,
-            register.id,
-            environment,
-            isOpen ? "open" : "closed",
-            data.sessionId ?? null,
-            data.openedAt ?? null,
-          );
+          try {
+            const data = await fetchPOSContextWithQueryClient(queryClient, {
+              storeId: activeStoreId,
+              cashRegisterId: register.id,
+              environment,
+            });
+            if (cancelled || !data) return;
+            const isOpen = data.sessionStatus === "SESSION_OPEN";
+            setSession(
+              activeStoreId,
+              register.id,
+              environment,
+              isOpen ? "open" : "closed",
+              data.sessionId ?? null,
+              data.openedAt ?? null,
+            );
+          } catch {
+            return;
+          }
         }),
       );
     };
@@ -127,7 +130,7 @@ export default function RegistersPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeStoreId, environment, registers, setSession]);
+  }, [activeStoreId, environment, queryClient, registers, setSession]);
 
   const handleSelectRegister = (reg: any) => {
     setRegister({ id: reg.id, name: reg.name });

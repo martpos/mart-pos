@@ -13,9 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RainbowButton } from "@/components/ui/rainbow-button";
-import { useDeviceLogStore } from "@/hooks/use-device-log";
 import { useOnboardingStep } from "@/hooks/use-onboarding-step";
-import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -52,9 +50,7 @@ export default function SignUpPage() {
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
     : (params?.lang as string | undefined) || "es";
-  const { trackDeviceLog } = useDeviceLogStore();
   const { completeStep } = useOnboardingStep("signup");
-  const { trackNetworkEvent } = useUserNetworkLogStore();
 
   const plan = searchParams.get("plan");
   const nextPath = searchParams.get("next");
@@ -91,8 +87,6 @@ export default function SignUpPage() {
 
       if (state.type === "success") {
         completeStep();
-        trackDeviceLog("login");
-        trackNetworkEvent("signup");
 
         await Promise.allSettled([
           clearPosEmployeeSessionAction(),
@@ -112,7 +106,6 @@ export default function SignUpPage() {
       }
 
       if (state.type === "info") {
-        trackDeviceLog("signup");
         toast(state.title, { description: state.message });
       }
     };
@@ -124,9 +117,7 @@ export default function SignUpPage() {
     isPending,
     state,
     navigation,
-    trackDeviceLog,
     completeStep,
-    trackNetworkEvent,
   ]);
 
   if (authChecked && user) {

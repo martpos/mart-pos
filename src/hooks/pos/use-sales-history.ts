@@ -7,6 +7,7 @@ import { usePOSSession } from "@/hooks/pos/use-pos-session";
 import { useActiveStoreEnvironment } from "./use-store-environment";
 import { useStore } from "./use-stores";
 import { useStoreEnvironment } from "./use-store-environment";
+import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 
 type SalesFilterKey = "status" | "search" | "employee_id" | "sale_id";
 
@@ -146,19 +147,21 @@ export function useSalesHistory({
     queryFn: async () => {
       if (!storeId) return [];
 
-      const result = await getSalesHistoryAction({
-        store_id: storeId,
-        environment,
-        status,
-        search: search?.trim() || null,
-        employee_id: effectiveEmployeeFilter,
-        actor_employee_id: actorEmployeeId,
-        sale_id,
-        limit,
-        offset,
-        startDate: null,
-        endDate: null,
-      });
+      const result = await trackRpcCall("get_sales_history", () =>
+        getSalesHistoryAction({
+          store_id: storeId,
+          environment,
+          status,
+          search: search?.trim() || null,
+          employee_id: effectiveEmployeeFilter,
+          actor_employee_id: actorEmployeeId,
+          sale_id,
+          limit,
+          offset,
+          startDate: null,
+          endDate: null,
+        }),
+      );
 
       if (result.error) throw new Error(result.error.message);
       return result.data || [];

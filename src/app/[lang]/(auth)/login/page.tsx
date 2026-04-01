@@ -16,8 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { useDeviceLogStore } from "@/hooks/use-device-log";
-import { useUserNetworkLogStore } from "@/hooks/use-user-network-log-store";
 import { useStoreEnvironment } from "@/hooks/pos/use-store-environment";
 import i18nConfig from "@/i18n-config";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
@@ -86,8 +84,6 @@ function LoginInner() {
   const [showPassword, setShowPassword] = useState(false);
   const { setRegisterId, setStoreId } = useCheckoutStore();
   const router = useRouter();
-  const { trackDeviceLog } = useDeviceLogStore();
-  const { trackNetworkEvent } = useUserNetworkLogStore();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
   const supabase = createClient();
@@ -122,9 +118,6 @@ function LoginInner() {
       if (state.type === "success") {
         toast.success(state.title, { description: state.message });
       }
-      trackDeviceLog("login");
-      trackNetworkEvent("login");
-
       await Promise.allSettled([
         clearPosEmployeeSessionAction(),
         clearActiveStoreSessionAction(),
@@ -150,8 +143,6 @@ function LoginInner() {
     isPending,
     setStoreId,
     setRegisterId,
-    trackDeviceLog,
-    trackNetworkEvent,
   ]);
 
   if (authChecked && user) {

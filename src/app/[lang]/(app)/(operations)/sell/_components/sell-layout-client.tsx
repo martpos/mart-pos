@@ -32,8 +32,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getPOSContextAction } from "@/actions/sales";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
@@ -86,6 +86,7 @@ import {
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
 import { SandboxModeBanner } from "@/components/sandbox-mode-banner";
+import { fetchPOSContextWithQueryClient } from "@/hooks/pos/use-pos-context";
 
 export default function SellLayoutClient({
   children,
@@ -118,6 +119,7 @@ export default function SellLayoutClient({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const router = useRouter();
   const { t } = useTranslation("app-sell");
+  const queryClient = useQueryClient();
 
   const lang = useCurrentLocale(i18nConfig);
 
@@ -181,23 +183,26 @@ export default function SellLayoutClient({
     const syncRegisterStatuses = async () => {
       await Promise.all(
         registers.map(async (register) => {
-          const { data, error } = await getPOSContextAction({
-            storeId: storeActive.id,
-            cashRegisterId: register.id,
-            environment,
-          });
+          try {
+            const data = await fetchPOSContextWithQueryClient(queryClient, {
+              storeId: storeActive.id,
+              cashRegisterId: register.id,
+              environment,
+            });
+            if (cancelled || !data) return;
 
-          if (cancelled || error || !data) return;
-
-          const isOpen = data.sessionStatus === "SESSION_OPEN";
-          setSession(
-            storeActive.id,
-            register.id,
-            environment,
-            isOpen ? "open" : "closed",
-            data.sessionId ?? null,
-            data.openedAt ?? null,
-          );
+            const isOpen = data.sessionStatus === "SESSION_OPEN";
+            setSession(
+              storeActive.id,
+              register.id,
+              environment,
+              isOpen ? "open" : "closed",
+              data.sessionId ?? null,
+              data.openedAt ?? null,
+            );
+          } catch {
+            return;
+          }
         }),
       );
     };
@@ -206,7 +211,7 @@ export default function SellLayoutClient({
     return () => {
       cancelled = true;
     };
-  }, [environment, storeActive?.id, registers, setSession]);
+  }, [environment, queryClient, storeActive?.id, registers, setSession]);
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {

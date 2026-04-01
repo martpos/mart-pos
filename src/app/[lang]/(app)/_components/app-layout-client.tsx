@@ -11,6 +11,7 @@ import {
 import { useStore, type StoreData } from "@/hooks/pos/use-stores";
 import { StoresHydrator } from "@/components/pos/stores-hydrator";
 import { POSSalesSyncBootstrap } from "@/components/pos/pos-sales-sync-bootstrap";
+import { RPCMetricsBootstrap } from "@/components/metrics/rpc-metrics-bootstrap";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
 import { BillingUsageBootstrap } from "@/components/billing/billing-usage-bootstrap";
 import { QueryProvider } from "@/providers/query-provider";
@@ -75,6 +76,7 @@ function AppLayoutClientContent({
       <BillingUsageBootstrap />
       <StoresHydrator />
       <POSSalesSyncBootstrap />
+      <RPCMetricsBootstrap />
       <POSRoleGuard currentEmployee={currentEmployee}>
         <div className="fixed inset-0 h-dvh min-h-0 overflow-hidden overscroll-none">
           {children}
