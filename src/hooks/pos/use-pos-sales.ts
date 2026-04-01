@@ -227,7 +227,8 @@ export const usePOSSales = create<POSSalesState>()(
             return;
           }
 
-          if (!target.employeeId) {
+          const employeeId = target.employeeId;
+          if (!employeeId) {
             updateSale(target.id, {
               status: "failed",
               error: "employee_missing",
@@ -240,7 +241,7 @@ export const usePOSSales = create<POSSalesState>()(
               storeId: target.storeId,
               environment: target.environment,
               sessionId,
-              employeeId: target.employeeId,
+              employeeId,
               customerId: target.customerId ?? null,
               items: target.items,
               method: target.method,

@@ -7,7 +7,11 @@ import {
 } from "@/hooks/pos/use-cash-register-store";
 import type { FiscalEnvironment } from "@/lib/fiscal/environment";
 import { useShallow } from "zustand/shallow";
-import { readCachedPOSContext, usePOSContext } from "./use-pos-context";
+import {
+  readCachedPOSContext,
+  usePOSContext,
+  type POSContextResult,
+} from "./use-pos-context";
 
 type SessionState = "unknown" | "open" | "closed" | "error";
 
@@ -27,11 +31,12 @@ export function usePOSCashSession(
     ),
   );
   const query = usePOSContext(storeId, cashRegisterId, environment, true);
-  const cachedContext = useMemo(() => {
+  const queryData = query.data as POSContextResult | undefined;
+  const cachedContext = useMemo<POSContextResult | null>(() => {
     if (!storeId || !cashRegisterId) return null;
-    if (query.data) return query.data;
+    if (queryData) return queryData;
     return readCachedPOSContext(storeId, cashRegisterId, environment);
-  }, [cashRegisterId, environment, query.data, storeId]);
+  }, [cashRegisterId, environment, queryData, storeId]);
 
   const status: SessionState = useMemo(() => {
     if (!storeId || !cashRegisterId) return "unknown";

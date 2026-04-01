@@ -4,6 +4,7 @@ import { getPOSContextAction } from "@/actions/sales";
 import { getCashSessionKey, useCashRegisterStore } from "./use-cash-register-store";
 import type { FiscalEnvironment } from "@/lib/fiscal/environment";
 import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
+import { useEffect } from "react";
 import {
   QueryClient,
   useQuery,
@@ -76,14 +77,16 @@ export function usePOSContext(
   cashRegisterId: string | undefined,
   environment: FiscalEnvironment,
   enabled = true,
-) {
+){
   const canRun = Boolean(storeId && cashRegisterId && enabled);
 
-  return useQuery({
-    queryKey:
-      canRun && storeId && cashRegisterId
-        ? getPOSContextQueryKey(storeId, cashRegisterId, environment)
-        : ["pos-context", "idle"],
+  const query = useQuery<POSContextResult, Error>({
+    queryKey: [
+      "pos-context",
+      storeId ?? "unknown-store",
+      cashRegisterId ?? "unknown-register",
+      environment,
+    ],
     queryFn: async () => {
       if (!storeId || !cashRegisterId) {
         return {
@@ -98,19 +101,23 @@ export function usePOSContext(
     enabled: canRun,
     staleTime: 5_000,
     refetchOnWindowFocus: true,
-    onSuccess: (data) => {
-      if (!storeId || !cashRegisterId) return;
-      const isOpen = data.sessionStatus === "SESSION_OPEN";
-      useCashRegisterStore.getState().setSession(
-        storeId,
-        cashRegisterId,
-        environment,
-        isOpen ? "open" : "closed",
-        data.sessionId ?? null,
-        data.openedAt ?? null,
-      );
-    },
   });
+
+  useEffect(() => {
+    if (!storeId || !cashRegisterId) return;
+    if (!query.data) return;
+    const isOpen = query.data.sessionStatus === "SESSION_OPEN";
+    useCashRegisterStore.getState().setSession(
+      storeId,
+      cashRegisterId,
+      environment,
+      isOpen ? "open" : "closed",
+      query.data.sessionId ?? null,
+      query.data.openedAt ?? null,
+    );
+  }, [cashRegisterId, environment, query.data, storeId]);
+
+  return query;
 }
 
 export function readCachedPOSContext(
