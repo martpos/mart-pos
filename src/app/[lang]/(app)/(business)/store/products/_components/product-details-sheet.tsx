@@ -1,7 +1,7 @@
 "use client";
 
-import { ImageCropModal } from "@/components/image-crop-modal";
-import { ImageUploader } from "@/components/image-uploader";
+import { ImageCropModal } from "@/components/common/image-crop-modal";
+import { ImageUploader } from "@/components/common/image-uploader";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -26,21 +26,21 @@ import {
 } from "@/components/ui/sheet";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { formatMoneyDisplay } from "@/lib/finance/money";
-import { CurrencyField } from "@/components/pos/currency-field";
-import { ProductTaxFields } from "@/components/pos/products/product-tax-fields";
-import { Product } from "@/hooks/pos/use-products";
+import { CurrencyField } from "@features/pos";
+import { ProductTaxFields } from "@features/inventory";
+import { Product } from "@features/inventory";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
 import { Barcode, Package2, Tag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useUpdateProduct } from "@/hooks/pos/use-update-product";
+import { useUpdateProduct } from "@features/inventory";
 import { toast } from "sonner";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { usePOSSession } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
 import { useTranslation } from "react-i18next";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useStore } from "@features/stores";
 import {
   getDefaultProductTaxUiState,
   getProductTaxPreviewRate,

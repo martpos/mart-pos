@@ -38,7 +38,7 @@ import { useQueryClient } from "@tanstack/react-query";
 // Icons & Utils
 import i18nConfig from "@/i18n-config";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
-import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
+import { getRolePanelRoute } from "@features/pos";
 import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import { useSellFocusMode } from "../_hooks/use-sell-focus-mode";
@@ -60,8 +60,8 @@ import {
 } from "@tabler/icons-react";
 
 // Hooks & Stores
-import { useOnlineStatus } from "@/hooks/use-online-status";
-import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useOnlineStatus } from "@shared/hooks";
+import { useKeyboardShortcuts } from "@shared/hooks";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import {
   Dialog,
@@ -69,24 +69,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCartStore } from "@/hooks/pos/use-cart-checkout";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
-import { useCashRegisters } from "@/hooks/pos/use-cash-registers";
-import { usePOSCashSession } from "@/hooks/pos/use-pos-cash-session";
-import { usePOSSales } from "@/hooks/pos/use-pos-sales";
-import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
-import { useProductSearch } from "@/hooks/pos/use-product-search";
-import { Product, useProductsStore } from "@/hooks/pos/use-products";
-import { useStore, type StoreData } from "@/hooks/pos/use-stores";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import {
-  usePOSSession,
-  type POSSessionEmployee,
-} from "@/hooks/pos/use-pos-session";
+import { useCartStore, usePOSSales, usePOSSession, type POSSessionEmployee, fetchPOSContextWithQueryClient } from "@features/pos";
+import { useCashRegisterStore, useCashRegisters, usePOSCashSession } from "@features/cash-registers";
+import { usePOSSearchStore } from "@features/pos";
+import { useProductSearch, Product, useProductsStore } from "@features/inventory";
+import { useStore, type StoreData, useActiveStoreEnvironment } from "@features/stores";
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
-import { SandboxModeBanner } from "@/components/sandbox-mode-banner";
-import { fetchPOSContextWithQueryClient } from "@/hooks/pos/use-pos-context";
+import { SandboxModeBanner } from "@/components/common/sandbox-mode-banner";
 
 export default function SellLayoutClient({
   children,

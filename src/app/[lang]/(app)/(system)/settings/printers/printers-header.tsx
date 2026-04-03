@@ -1,6 +1,6 @@
 "use client";
 
-import POSHeader from "@/components/pos/pos-header";
+import { POSHeader } from "@features/pos";
 import { useMposCoreBridgeController } from "@/lib/mpos-core/bridge-controller";
 import { useTranslation } from "react-i18next";
 

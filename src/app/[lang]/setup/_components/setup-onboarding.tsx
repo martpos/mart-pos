@@ -1,6 +1,6 @@
 "use client";
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -22,8 +22,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Icons } from "@/components/icons";
-import { PageTitle, Text } from "@/components/typography";
+import { Icons } from "@/components/common/icons";
+import { PageTitle, Text } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -51,12 +51,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useSetupOnboardingStore } from "@/hooks/use-setup-onboarding-store";
+import { useSetupOnboardingStore } from "@shared/hooks";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { COUNTRY_CITIES } from "@/lib/geo/country-cities";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
-import { useCreateBusiness } from "@/hooks/pos/use-create-business";
+import { useCreateBusiness } from "@features/stores";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslation } from "react-i18next";
 

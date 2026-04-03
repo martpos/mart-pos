@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

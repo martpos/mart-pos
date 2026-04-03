@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import AppLayoutClient from "./_components/app-layout-client";
-import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
-import { getStoresAction } from "@/actions/store/get-store";
-import { checkUserBusinessStatusAction } from "@/actions/business";
+import { getActiveStoreSessionAction } from "@features/stores";
+import { getStoresAction } from "@features/stores";
+import { checkUserBusinessStatusAction } from "@features/stores";
 import { QueryProvider } from "@/providers/query-provider";
 import { redirect } from "next/navigation";
 import RouteTranslationsProvider from "@/components/route-translations-provider";

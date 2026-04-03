@@ -27,8 +27,8 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { MunicipalitySearchSelect } from "@/components/pos/municipality-search-select";
-import { StoreLogoPicker } from "@/components/store-logo-picker";
+import { MunicipalitySearchSelect } from "@features/pos";
+import { StoreLogoPicker } from "@/components/common/store-logo-picker";
 import {
   Select,
   SelectContent,
@@ -36,28 +36,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useStoreById } from "@/hooks/pos/use-store-by-id";
-import { useStoreSettingsActions } from "@/hooks/pos/use-store-settings-actions";
+import { useStore } from "@features/stores";
+import { useStoreById } from "@features/stores";
+import { useStoreSettingsActions } from "@features/stores";
 import {
   useFeMunicipalities,
   useFeMunicipalityLabel,
-} from "@/hooks/pos/use-fe-municipalities";
-import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
+} from "@features/pos";
+import { getStoreFiscalProfileAction } from "@features/stores";
 import {
   getFiscalSetupStatusAction,
   getStoreFiscalProviderAccountAction,
   getStoreNumberingRangesAction,
-} from "@/actions/fiscal";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+} from "@features/fiscal";
+import { usePOSSession } from "@features/pos";
+import { useActiveStoreEnvironment } from "@features/stores";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
   CardTitle as TypoCardTitle,
   PageTitle,
   Text,
-} from "@/components/typography";
+} from "@/components/common/typography";
 import { toast } from "sonner";
 import {
   AlertTriangleIcon,
@@ -82,8 +82,8 @@ import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import flags from "react-phone-number-input/flags";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
-import { useFactusAcquirerSuggestion } from "@/hooks/use-factus-acquirer-suggestion";
+import { useStoreAccess } from "@features/stores";
+import { useFactusAcquirerSuggestion } from "@features/fiscal";
 import {
   buildFiscalCountryPayload,
   getDefaultFiscalCountryFormValues,

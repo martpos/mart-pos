@@ -1,9 +1,12 @@
 "use client";
 
-import Section from "@/components/section";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import POSHeader from "@/components/pos/pos-header";
-import POSNav, { type POSNavItem } from "@/components/pos/pos-nav";
+import Section from "@/components/marketing/section";
+import {
+  GenericExpandableList,
+  POSHeader,
+  POSNav,
+  type POSNavItem,
+} from "@features/pos";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import {

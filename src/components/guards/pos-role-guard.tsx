@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { getRoleRouteAccess } from "@/lib/pos/pos-role-access";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { useStore } from "@/hooks/pos/use-stores";
+import { getRoleRouteAccess } from "@features/pos";
+import { usePOSSession } from "@features/pos";
+import { useStore } from "@features/stores";
 import { useFocusMode } from "@/providers/focus-mode-provider";
 
 export function POSRoleGuard({

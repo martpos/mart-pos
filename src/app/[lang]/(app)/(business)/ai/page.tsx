@@ -1,9 +1,9 @@
-import { ComingSoon } from "@/components/pos/coming-soon";
+import { ComingSoon } from "@features/pos";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CardTitle, Text } from "@/components/typography";
+import { CardTitle, Text } from "@/components/common/typography";
 import { IconBrain, IconRobot, IconSend } from "@tabler/icons-react";
 import initTranslations from "@/i18n";
 

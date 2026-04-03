@@ -1,9 +1,9 @@
 "use client";
 
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
-import { Icons } from "@/components/icons";
-import { Logo } from "@/components/logo";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
+import { Icons } from "@/components/common/icons";
+import { Logo } from "@/components/common/logo";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RainbowButton } from "@/components/ui/rainbow-button";
-import { useOnboardingStep } from "@/hooks/use-onboarding-step";
+import { useOnboardingStep } from "@shared/hooks";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";

@@ -2,7 +2,7 @@ import initTranslations from "@/i18n";
 import {
   LegalDocumentPage,
   type LegalDocument,
-} from "@/components/legal-document-page";
+} from "@/components/marketing/legal-document-page";
 
 export default async function PrivacyPage({
   params,

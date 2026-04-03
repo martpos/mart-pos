@@ -1,5 +1,5 @@
-import { Icons } from "@/components/icons";
-import { PageTitle, Text } from "@/components/typography";
+import { Icons } from "@/components/common/icons";
+import { PageTitle, Text } from "@/components/common/typography";
 import Link from "next/link";
 import { SaleSearchForm } from "./_components/sale-search-form";
 import initTranslations from "@/i18n";

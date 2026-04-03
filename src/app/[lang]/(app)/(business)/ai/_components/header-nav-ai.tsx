@@ -1,6 +1,6 @@
 "use client";
 
-import POSHeader from "@/components/pos/pos-header";
+import { POSHeader } from "@features/pos";
 import { useTranslation } from "react-i18next";
 
 export function HeaderNavAI() {

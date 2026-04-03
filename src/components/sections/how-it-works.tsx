@@ -45,7 +45,7 @@ import { MoreHorizontalIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CartesianGrid, Line, LineChart, Pie, PieChart, XAxis } from "recharts";
-import { SectionTitle, Text } from "../typography";
+import { SectionTitle, Text } from "@/components/common/typography";
 import {
   InputGroup,
   InputGroupAddon,

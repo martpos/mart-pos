@@ -27,7 +27,7 @@ import {
   usePrintBridgeTestMutation,
   useRefreshBridgePrintersMutation,
   useSetBridgeDefaultPrinterMutation,
-} from "@/hooks/use-mpos-core-bridge";
+} from "@features/pos";
 import {
   getMposCoreErrorDisplayMessage,
   isMissingDefaultPrinterError,

@@ -1,7 +1,7 @@
 "use client";
 
-import { Icons } from "@/components/icons";
-import { PageTitle, SectionTitle, Text } from "@/components/typography";
+import { Icons } from "@/components/common/icons";
+import { PageTitle, SectionTitle, Text } from "@/components/common/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";

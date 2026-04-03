@@ -1,5 +1,5 @@
-import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
-import { POSSidebar } from "@/components/pos/pos-sidebar";
+import { getActiveStoreSessionAction } from "@features/stores";
+import { POSSidebar } from "@features/pos";
 import { SidebarInset } from "@/components/ui/sidebar";
 import { SidebarProviderApp } from "@/providers/sidebar-provider";
 import { Metadata } from "next";

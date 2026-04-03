@@ -20,8 +20,8 @@ import {
   CardTitle,
   Text,
   SectionTitle,
-} from "@/components/typography";
-import { LanguageChanger } from "@/components/language-changer";
+} from "@/components/common/typography";
+import { LanguageChanger } from "@/components/common/language-changer";
 import {
   Dialog,
   DialogContent,
@@ -47,12 +47,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { getRolePanelRoute } from "@/lib/pos/pos-role-access";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useEmployeeActions } from "@/hooks/pos/use-employee-actions";
+import { getRolePanelRoute } from "@features/pos";
+import { usePOSSession } from "@features/pos";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
+import { useStore } from "@features/stores";
+import { useEmployeeActions } from "@features/employees";
 import { useTranslation } from "react-i18next";
 
 export default function EmployeePage() {

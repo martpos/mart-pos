@@ -1,7 +1,7 @@
 "use client";
 
 import Marquee from "@/components/magicui/marquee";
-import Section from "@/components/section";
+import Section from "@/components/marketing/section";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { IconStar } from "@tabler/icons-react";

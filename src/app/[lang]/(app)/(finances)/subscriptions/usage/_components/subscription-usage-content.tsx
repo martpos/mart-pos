@@ -2,8 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useBillingUsageQuery } from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+import { useBillingUsageQuery } from "@features/billing";
+import { useUserBusinessStatus } from "@features/stores";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 

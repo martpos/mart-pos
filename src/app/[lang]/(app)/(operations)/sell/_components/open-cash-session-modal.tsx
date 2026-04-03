@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CurrencyField } from "@/components/pos/currency-field";
+import { CurrencyField } from "@features/pos";
 import {
   Dialog,
   DialogContent,
@@ -16,11 +16,11 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { openCashSessionAction } from "@/actions/cash-registers";
+import { openCashSessionAction } from "@features/cash-registers";
 import { toast } from "sonner";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { useCashRegisterStore } from "@features/cash-registers";
+import { useActiveStoreEnvironment } from "@features/stores";
+import { usePOSSession } from "@features/pos";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { useTranslation } from "react-i18next";
 

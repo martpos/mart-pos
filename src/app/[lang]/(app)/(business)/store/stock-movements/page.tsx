@@ -13,16 +13,16 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import PaginationTable from "@/components/pos/pagination-table";
+import { GenericExpandableList } from "@features/pos";
+import { GenericListSkeleton } from "@features/pos";
+import { PaginationTable } from "@features/pos";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useStore } from "@features/stores";
 import {
   useStockFilters,
   useStockMovements,
-} from "@/hooks/pos/use-stock-movements";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
+} from "@features/inventory";
+import { useStoreAccess } from "@features/stores";
 import {
   IconPackage,
   IconTrendingUp,
@@ -35,7 +35,7 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "next/navigation";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useActiveStoreEnvironment } from "@features/stores";
 
 export default function InventoryAdjustmentsPage() {
   const { t } = useTranslation("app-store-stock-movements");

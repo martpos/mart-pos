@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@shared/hooks";
 import {
   Card,
   CardAction,
@@ -26,12 +26,10 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useStore, useActiveStoreEnvironment } from "@features/stores";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboardMetris } from "@/actions/dashboard";
-import { useDashboard } from "@/hooks/pos/use-dashboard";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { getDashboardMetris, useDashboard } from "@features/dashboard";
+import { usePOSSession } from "@features/pos";
 import { useTranslation } from "react-i18next";
 
 export function ChartAreaInteractive() {
@@ -292,8 +290,9 @@ export function ChartAreaInteractive() {
     if (isMobile) setTimeRange("7d");
   }, [isMobile]);
 
-  const formatXAxisLabel = (value: string) => {
-    if (!value) return "";
+  const formatXAxisLabel = (value: React.ReactNode) => {
+    const stringValue = String(value ?? "");
+    if (!stringValue) return "";
     const locale =
       i18n.resolvedLanguage === "en"
         ? "en-US"
@@ -304,14 +303,14 @@ export function ChartAreaInteractive() {
             : "es-CO";
 
     if (timeRange === "3m") {
-      const date = new Date(`${value}-01T00:00:00`);
-      if (Number.isNaN(date.getTime())) return value;
+      const date = new Date(`${stringValue}-01T00:00:00`);
+      if (Number.isNaN(date.getTime())) return stringValue;
       return date.toLocaleDateString(locale, { month: "short" });
     }
 
     if (timeRange === "30d" || timeRange === "7d") {
-      const date = new Date(`${value}T00:00:00`);
-      if (Number.isNaN(date.getTime())) return value;
+      const date = new Date(`${stringValue}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return stringValue;
       return date.toLocaleDateString(locale, {
         month: "short",
         day: "numeric",
@@ -319,7 +318,7 @@ export function ChartAreaInteractive() {
     }
 
     if (timeRange === "1d") {
-      const [hours = "00"] = value.split(":");
+      const [hours = "00"] = stringValue.split(":");
       const numericHours = Number(hours);
       const normalizedHour = numericHours % 12 || 12;
       const meridiem = numericHours < 12 ? "AM" : "PM";
@@ -327,14 +326,14 @@ export function ChartAreaInteractive() {
     }
 
     if (timeRange === "1h") {
-      const [hours = "00", minutes = "00"] = value.split(":");
+      const [hours = "00", minutes = "00"] = stringValue.split(":");
       const numericHours = Number(hours);
       const normalizedHour = numericHours % 12 || 12;
       const meridiem = numericHours < 12 ? "AM" : "PM";
       return `${normalizedHour}:${minutes} ${meridiem}`;
     }
 
-    return value;
+    return stringValue;
   };
 
   const visibleTicks = React.useMemo(() => {

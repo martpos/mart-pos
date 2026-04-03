@@ -26,12 +26,12 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCreateEmployee } from "@/hooks/pos/use-create-employee";
+import { useCreateEmployee } from "@features/employees";
 import { toast } from "sonner";
 import { useParams } from "next/navigation";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { usePOSSession } from "@features/pos";
+import { usePlanLimit } from "@features/billing";
+import { useBillingUsageStore } from "@features/billing";
 import { useTranslation } from "react-i18next";
 import { MailIcon, UserIcon } from "lucide-react";
 

@@ -11,24 +11,24 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { useCustomerSearchStore } from "@/hooks/pos/use-customer-search-store";
+import { GenericExpandableList } from "@features/pos";
+import { GenericListSkeleton } from "@features/pos";
+import { CustomerFormSheet } from "@features/customers";
+import { usePOSSession } from "@features/pos";
+import { useCustomerSearchStore } from "@features/customers";
 import {
   useCustomers,
   useSetCustomerStatusMutation,
-} from "@/hooks/pos/use-customers";
-import { mapCustomerRpcError } from "@/lib/pos/customer-errors";
-import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+} from "@features/customers";
+import { mapCustomerRpcError } from "@features/pos";
+import { maskDocumentId, maskEmail, maskPhone } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { Customer } from "@/types/customer";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { useStore } from "@features/stores";
+import { useStoreAccess } from "@features/stores";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useActiveStoreEnvironment } from "@features/stores";
 import {
   IconEdit,
   IconPower,

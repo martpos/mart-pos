@@ -1,7 +1,7 @@
 "use client";
 
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";

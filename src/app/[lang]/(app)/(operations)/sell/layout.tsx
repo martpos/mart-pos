@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
+import { getActiveStoreSessionAction } from "@features/stores";
 import SellLayoutClient from "./_components/sell-layout-client";
 import RouteTranslationsProvider from "@/components/route-translations-provider";
 

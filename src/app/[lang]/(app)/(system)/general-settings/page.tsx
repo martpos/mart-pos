@@ -5,7 +5,7 @@ import {
   CardTitle as TypoCardTitle,
   PageTitle,
   Text,
-} from "@/components/typography";
+} from "@/components/common/typography";
 import { LogoutSessionButton } from "./_components/logout-session-button";
 import { ThemeModeSelector } from "./_components/theme-mode-selector";
 import initTranslations from "@/i18n";

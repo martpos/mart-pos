@@ -2,8 +2,8 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
+import { GenericExpandableList } from "@features/pos";
+import { GenericListSkeleton } from "@features/pos";
 import {
   IconUserSquare,
   IconEdit,
@@ -15,13 +15,13 @@ import {
   IconKey,
 } from "@tabler/icons-react";
 import React, { useState } from "react";
-import { useEmployees } from "@/hooks/pos/use-employees";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useEmployeeActions } from "@/hooks/pos/use-employee-actions";
+import { useEmployees } from "@features/employees";
+import { useStore } from "@features/stores";
+import { useEmployeeActions } from "@features/employees";
 import { useQueryClient } from "@tanstack/react-query";
-import { useResendEmployeeInvitation } from "@/hooks/pos/use-resend-employee-invitation";
+import { useResendEmployeeInvitation } from "@features/employees";
 import { useParams } from "next/navigation";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
+import { usePOSSession } from "@features/pos";
 import {
   Dialog,
   DialogContent,
@@ -49,13 +49,13 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
+import { getRolePermissionPolicy } from "@features/pos";
+import { maskEmail, maskPhone } from "@features/pos";
 import { useTranslation } from "react-i18next";
 import { UserIcon } from "lucide-react";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useStoreAccess } from "@features/stores";
+import { useActiveStoreEnvironment } from "@features/stores";
 
 export interface Employee {
   id: string;

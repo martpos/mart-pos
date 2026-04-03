@@ -1,4 +1,4 @@
-import { ComingSoon } from "@/components/pos/coming-soon";
+import { ComingSoon } from "@features/pos";
 import { SuppliersListPreview } from "./_components/suppliers-list-preview";
 import initTranslations from "@/i18n";
 

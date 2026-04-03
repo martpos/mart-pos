@@ -1,8 +1,6 @@
 "use client";
 
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import PaginationTable from "@/components/pos/pagination-table";
+import { ExpandableList as GenericExpandableList, ExpandableListSkeleton as GenericListSkeleton, PaginationTable } from "@features/pos";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,14 +26,9 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { useCreateProduct } from "@/hooks/pos/use-create-product";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { Product, useProductsStore } from "@/hooks/pos/use-products";
-import { useSetProductDeletedStatus } from "@/hooks/pos/use-set-product-deleted-status";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useToggleProductStatus } from "@/hooks/pos/use-toggle-product-status";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useCreateProduct, useProductsStore, useSetProductDeletedStatus, useToggleProductStatus, type Product } from "@features/inventory";
+import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
+import { useActiveStoreEnvironment, useStore } from "@features/stores";
 import {
   mapProductTaxRecordToUiState,
   mapProductTaxUiStateToPayload,
@@ -60,8 +53,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useSandboxProductsCount } from "@/hooks/use-sandbox-product-quota";
+import { usePlanLimit } from "@features/billing";
+import { useSandboxProductsCount } from "@features/inventory";
 import { AddStockSheet } from "./add-stock-modal";
 import { CreateProductInSandboxModal } from "./create-product-in-sandbox-modal";
 import ProductSheet from "./create-product-modal";

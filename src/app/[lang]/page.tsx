@@ -16,7 +16,7 @@ import Solution from "@/components/sections/solution";
 import { Spotlight } from "@/components/ui/spotlight";
 import { headers } from "next/headers";
 import { Suspense } from "react";
-import { RecommendedLanguageAlert } from "@/components/recommended-language-alert";
+import { RecommendedLanguageAlert } from "@/components/common/recommended-language-alert";
 
 export default async function Home({
   params,

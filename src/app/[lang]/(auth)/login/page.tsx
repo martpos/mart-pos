@@ -1,12 +1,12 @@
 "use client";
 
-import { clearPosEmployeeSessionAction } from "@/actions/employees";
-import { clearActiveStoreSessionAction } from "@/actions/store/clear-active-store-session";
-import { getStoreBusinessOverviewAction } from "@/actions/store/get-store-business-overview";
-import { getStoresAction } from "@/actions/store/get-store";
-import { FloatingPaths } from "@/components/floating-paths";
-import { Icons } from "@/components/icons";
-import { Logo } from "@/components/logo";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
+import { getStoreBusinessOverviewAction } from "@features/stores";
+import { getStoresAction } from "@features/stores";
+import { FloatingPaths } from "@/components/marketing/floating-paths";
+import { Icons } from "@/components/common/icons";
+import { Logo } from "@/components/common/logo";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/input-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { useStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useCheckoutStore } from "@features/billing";
+import { useStoreEnvironment } from "@features/stores";
 import i18nConfig from "@/i18n-config";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";

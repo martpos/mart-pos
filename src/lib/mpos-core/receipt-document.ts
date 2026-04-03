@@ -1,5 +1,5 @@
-import type { CartItem } from "@/hooks/pos/use-cart-checkout";
-import type { LocalSale } from "@/hooks/pos/use-pos-sales";
+import type { CartItem } from "@features/pos";
+import type { LocalSale } from "@features/pos";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import type { MposCoreReceiptPreferences } from "./receipt-preferences";
 import type { ReceiptContentNode, ReceiptDocumentPayload } from "./types.ts";

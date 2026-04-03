@@ -1,6 +1,6 @@
 import { createServer } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Text } from "@/components/typography";
+import { Text } from "@/components/common/typography";
 import Link from "next/link";
 import { PublicSaleResult } from "../_components/public-sale-result";
 import initTranslations from "@/i18n";

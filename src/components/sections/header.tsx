@@ -5,11 +5,11 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { DesktopNav } from "@/components/desktop-nav";
-import { Logo } from "@/components/logo";
-import { MobileNav } from "@/components/mobile-nav";
+import { DesktopNav } from "@/components/marketing/desktop-nav";
+import { Logo } from "@/components/common/logo";
+import { MobileNav } from "@/components/marketing/mobile-nav";
 import { Button } from "@/components/ui/button";
-import { useScroll } from "@/hooks/use-scroll";
+import { useScroll } from "@shared/hooks";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 

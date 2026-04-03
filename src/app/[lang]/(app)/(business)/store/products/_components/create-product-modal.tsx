@@ -1,7 +1,7 @@
 "use client";
 
-import { ImageCropModal } from "@/components/image-crop-modal";
-import { ImageUploader } from "@/components/image-uploader";
+import { ImageCropModal } from "@/components/common/image-crop-modal";
+import { ImageUploader } from "@/components/common/image-uploader";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -25,17 +25,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useOnboardingTracker } from "@/hooks/use-onboarding-tracker";
-import { useProgressStore } from "@/hooks/use-progress-store";
+import { useOnboardingTracker } from "@shared/hooks";
+import { useProgressStore } from "@shared/hooks";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { formatMoneyDisplay } from "@/lib/finance/money";
-import { CurrencyField } from "@/components/pos/currency-field";
-import { ProductTaxFields } from "@/components/pos/products/product-tax-fields";
-import { useCreateProduct } from "@/hooks/pos/use-create-product";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { CurrencyField } from "@features/pos";
+import { ProductTaxFields } from "@features/inventory";
+import { useCreateProduct } from "@features/inventory";
+import { usePOSSession } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
+import { usePlanLimit } from "@features/billing";
+import { useBillingUsageStore } from "@features/billing";
 import {
   getDefaultProductTaxUiState,
   getProductTaxPreviewRate,
@@ -49,12 +49,12 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useActiveStoreEnvironment } from "@features/stores";
+import { useStore } from "@features/stores";
 import {
   getSandboxProductLimitByStatus,
   useSandboxProductQuota,
-} from "@/hooks/use-sandbox-product-quota";
+} from "@features/inventory";
 
 export default function ProductSheet({
   children,

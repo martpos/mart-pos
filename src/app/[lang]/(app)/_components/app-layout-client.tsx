@@ -7,13 +7,13 @@ import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components
 import {
   usePOSSession,
   type POSSessionEmployee,
-} from "@/hooks/pos/use-pos-session";
-import { useStore, type StoreData } from "@/hooks/pos/use-stores";
-import { StoresHydrator } from "@/components/pos/stores-hydrator";
-import { POSSalesSyncBootstrap } from "@/components/pos/pos-sales-sync-bootstrap";
+} from "@features/pos";
+import { useStore, type StoreData } from "@features/stores";
+import { StoresHydrator } from "@features/pos";
+import { POSSalesSyncBootstrap } from "@features/pos";
 import { RPCMetricsBootstrap } from "@/components/metrics/rpc-metrics-bootstrap";
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
-import { BillingUsageBootstrap } from "@/components/billing/billing-usage-bootstrap";
+import { BillingUsageBootstrap } from "@features/billing";
 import { QueryProvider } from "@/providers/query-provider";
 
 function AppLayoutClientContent({

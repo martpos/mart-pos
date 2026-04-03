@@ -1,21 +1,21 @@
 "use client";
 
 import { del, keys } from "idb-keyval";
-import { useBillingPlansStore } from "@/hooks/use-billing-plans-store";
-import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
-import { useCheckoutStore } from "@/hooks/use-checkout-store";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
-import { useCartStore } from "@/hooks/pos/use-cart-checkout";
-import { useDashboard } from "@/hooks/pos/use-dashboard";
-import { usePOSSales } from "@/hooks/pos/use-pos-sales";
-import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
-import { usePOSSessionStore } from "@/hooks/pos/use-pos-session-store";
-import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
-import { usePOSStockSync } from "@/hooks/pos/use-pos-stock-sync";
-import { useProductsStore } from "@/hooks/pos/use-products";
-import { useStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+import { useBillingPlansStore } from "@features/billing";
+import { useBillingUsageStore } from "@features/billing";
+import { useCheckoutStore } from "@features/billing";
+import { useCashRegisterStore } from "@features/cash-registers";
+import { useCartStore } from "@features/pos";
+import { useDashboard } from "@features/dashboard";
+import { usePOSSales } from "@features/pos";
+import { usePOSSearchStore } from "@features/pos";
+import { usePOSSessionStore } from "@features/pos";
+import { usePOSSalePreferences } from "@features/pos";
+import { usePOSStockSync } from "@features/inventory";
+import { useProductsStore } from "@features/inventory";
+import { useStoreEnvironment } from "@features/stores";
+import { useStore } from "@features/stores";
+import { useUserBusinessStatus } from "@features/stores";
 
 const IDB_EXACT_KEYS = new Set([
   "stores-database",

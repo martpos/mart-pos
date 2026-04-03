@@ -5,7 +5,7 @@ import {
   FaqsSection,
   type FaqItem,
   type FaqLabels,
-} from "@/components/faqs-section";
+} from "@/components/marketing/faqs-section";
 
 export default async function FaqsPage({
   params,

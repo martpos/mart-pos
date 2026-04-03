@@ -7,7 +7,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { IconSearch, IconX } from "@tabler/icons-react";
-import { useProductsStore } from "@/hooks/pos/use-products";
+import { useProductsStore } from "@features/inventory";
 import { useDebounce } from "use-debounce";
 import { useTranslation } from "react-i18next";
 

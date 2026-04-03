@@ -11,16 +11,14 @@ import {
   getElectronicInvoicesAction,
   sendInvoiceByEmailAction,
   type ElectronicInvoiceRow,
-} from "@/actions/fiscal";
-import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
+} from "@features/fiscal";
+import { getStoreFiscalProfileAction } from "@features/stores";
 import {
   getSaleByIdOrNumberAction,
   updateSaleStatusSecureAction,
-} from "@/actions/sales";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import PaginationTable from "@/components/pos/pagination-table";
-import { SectionTitle, Text } from "@/components/typography";
+} from "@features/pos";
+import { ExpandableList as GenericExpandableList, ExpandableListSkeleton as GenericListSkeleton, PaginationTable } from "@features/pos";
+import { SectionTitle, Text } from "@/components/common/typography";
 import {
   Empty,
   EmptyContent,
@@ -47,11 +45,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  useSalesFilters,
-  useSalesHistory,
-} from "@/hooks/pos/use-sales-history";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useSalesFilters, useSalesHistory } from "@features/pos";
+import { useStore } from "@features/stores";
 import {
   IconCopy,
   IconExternalLink,
@@ -71,12 +66,9 @@ import fontkit from "@pdf-lib/fontkit";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
+import { useActiveStoreEnvironment, useStoreAccess, StoreAccessBlockedState } from "@features/stores";
 import { useTranslation } from "react-i18next";
-import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
 
 interface SaleDetailItem {
   id: string;

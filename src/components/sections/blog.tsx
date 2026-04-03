@@ -1,5 +1,5 @@
-import BlogCard from "@/components/blog-card";
-import Section from "@/components/section";
+import BlogCard from "@/components/marketing/blog-card";
+import Section from "@/components/marketing/section";
 import initTranslations from "@/i18n";
 import { getBlogPosts } from "@/lib/content/blog";
 

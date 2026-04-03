@@ -3,12 +3,9 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
-import { useCashRegisters } from "@/hooks/pos/use-cash-registers";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useCashRegisterActions } from "@/hooks/pos/use-cash-register-actions";
+import { ExpandableList as GenericExpandableList, ExpandableListSkeleton as GenericListSkeleton } from "@features/pos";
+import { useCashRegisterStore, useCashRegisters, useCashRegisterActions } from "@features/cash-registers";
+import { useStore } from "@features/stores";
 import {
   IconCheck,
   IconEdit,
@@ -34,14 +31,13 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
+import { useActiveStoreEnvironment } from "@features/stores";
 import { useTranslation } from "react-i18next";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStoreAccess } from "@/hooks/pos/use-store-access";
+import { useStoreAccess } from "@features/stores";
 import { useParams } from "next/navigation";
-import { fetchPOSContextWithQueryClient } from "@/hooks/pos/use-pos-context";
+import { fetchPOSContextWithQueryClient } from "@features/pos";
 
 export default function RegistersPage() {
   const { t } = useTranslation("app-store-cash-registers");

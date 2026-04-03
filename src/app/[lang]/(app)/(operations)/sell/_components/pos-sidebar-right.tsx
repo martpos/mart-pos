@@ -1,5 +1,5 @@
 "use client";
-import { useCartStore, type CartItem } from "@/hooks/pos/use-cart-checkout";
+import { useCartStore, type CartItem } from "@features/pos";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,7 +9,7 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { useCashRegisterStore } from "@/hooks/pos/use-cash-register-store";
+import { useCashRegisterStore } from "@features/cash-registers";
 import {
   IconHistory,
   IconMinus,
@@ -46,14 +46,14 @@ import {
   getElectronicInvoiceDetailAction,
   getElectronicInvoicesAction,
   type ElectronicInvoiceRow,
-} from "@/actions/fiscal";
-import { sendInvoiceByEmailAction } from "@/actions/fiscal/send-invoice-email";
+} from "@features/fiscal";
+import { sendInvoiceByEmailAction } from "@features/fiscal";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { usePOSSales, buildLocalSale } from "@/hooks/pos/use-pos-sales";
-import { applyOptimisticSaleToStoreBusinessOverview } from "@/hooks/pos/use-store-access";
-import { useStore } from "@/hooks/pos/use-stores";
+import { usePOSSales, buildLocalSale } from "@features/pos";
+import { applyOptimisticSaleToStoreBusinessOverview } from "@features/stores";
+import { useStore } from "@features/stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
-import { downloadSalePdf } from "@/lib/pos/sale-pdf";
+import { downloadSalePdf } from "@features/pos";
 import { toast } from "sonner";
 import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
@@ -64,8 +64,8 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { useSalesHistory } from "@/hooks/pos/use-sales-history";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useSalesHistory } from "@features/pos";
+import { useActiveStoreEnvironment } from "@features/stores";
 import {
   Sheet,
   SheetContent,
@@ -82,7 +82,7 @@ import {
 import {
   getSaleByIdOrNumberAction,
   updateSaleStatusSecureAction,
-} from "@/actions/sales";
+} from "@features/pos";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -92,29 +92,29 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { CurrencyField } from "@/components/pos/currency-field";
-import { usePOSSalePreferences } from "@/hooks/pos/use-pos-sale-preferences";
+import { CurrencyField } from "@features/pos";
+import { usePOSSalePreferences } from "@features/pos";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
-import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useKeyboardShortcuts } from "@shared/hooks";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { usePOSCashSession } from "@/hooks/pos/use-pos-cash-session";
-import { useCustomers } from "@/hooks/pos/use-customers";
+import { usePOSSession } from "@features/pos";
+import { usePOSCashSession } from "@features/cash-registers";
+import { useCustomers } from "@features/customers";
 import { Customer } from "@/types/customer";
-import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
+import { CustomerFormSheet } from "@features/customers";
 import { OpenCashSessionModal } from "./open-cash-session-modal";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { maskEmail, maskPhone } from "@/lib/pos/customer-mask";
-import { PageTitle, SectionTitle, Text } from "@/components/typography";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { maskEmail, maskPhone } from "@features/pos";
+import { PageTitle, SectionTitle, Text } from "@/components/common/typography";
+import { getRolePermissionPolicy } from "@features/pos";
+import { getStoreFiscalProfileAction } from "@features/stores";
+import { usePlanLimit } from "@features/billing";
+import { useBillingUsageStore } from "@features/billing";
 import { buildDianInvoicePdfFromFactus } from "@/lib/fiscal/dian-invoice-pdf";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { useTranslation } from "react-i18next";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@shared/hooks";
 import { getDefaultMposCoreClient } from "@/lib/mpos-core/client";
 import { getMposCoreErrorDisplayMessage } from "@/lib/mpos-core/error-copy";
 import { getStoredMposCoreReceiptPreferences } from "@/lib/mpos-core/receipt-preferences";

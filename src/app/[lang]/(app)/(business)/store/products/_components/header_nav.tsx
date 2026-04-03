@@ -1,19 +1,19 @@
 "use client";
 
-import POSNav from "@/components/pos/pos-nav";
-import POSHeader from "@/components/pos/pos-header";
+import { POSNav } from "@features/pos";
+import { POSHeader } from "@features/pos";
 import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { usePOSSession } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
+import { usePlanLimit } from "@features/billing";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useSandboxProductsCount } from "@/hooks/use-sandbox-product-quota";
+import { useStore } from "@features/stores";
+import { useActiveStoreEnvironment } from "@features/stores";
+import { useSandboxProductsCount } from "@features/inventory";
 
 export function HeaderNav() {
   const { t } = useTranslation("app-business-nav");

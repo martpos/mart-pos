@@ -3,12 +3,12 @@
 import {
   PricingTableSix,
   type PlanProps,
-} from "@/components/billingsdk/pricing-table-six";
+} from "@features/billing";
 import {
   useBillingSubscriptionQuery,
   useBillingTiersQuery,
-} from "@/hooks/use-billing-data";
-import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+} from "@features/billing";
+import { useUserBusinessStatus } from "@features/stores";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

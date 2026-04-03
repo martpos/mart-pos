@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { CheckIcon, ChevronDownIcon, PhoneIcon } from "lucide-react";
 import type { Country, FlagProps } from "react-phone-number-input";
 import flags from "react-phone-number-input/flags";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useStore } from "@features/stores";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {

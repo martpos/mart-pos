@@ -1,5 +1,5 @@
-import { getActiveStoreSessionAction } from "@/actions/store/get-active-store-session";
-import { POSSidebar } from "@/components/pos/pos-sidebar";
+import { getActiveStoreSessionAction } from "@features/stores";
+import { POSSidebar } from "@features/pos";
 import RouteTranslationsProvider from "@/components/route-translations-provider";
 import { SidebarInset } from "@/components/ui/sidebar";
 import initTranslations from "@/i18n";

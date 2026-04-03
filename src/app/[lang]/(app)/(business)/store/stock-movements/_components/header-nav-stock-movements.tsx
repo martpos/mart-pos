@@ -6,9 +6,9 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import POSNav from "@/components/pos/pos-nav";
-import { useStockFilters } from "@/hooks/pos/use-stock-movements";
-import POSHeader from "@/components/pos/pos-header";
+import { POSNav } from "@features/pos";
+import { useStockFilters } from "@features/inventory";
+import { POSHeader } from "@features/pos";
 import { useTranslation } from "react-i18next";
 import {
   IconArrowsTransferUpDown,

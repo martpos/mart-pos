@@ -1,15 +1,15 @@
 "use client";
 
-import POSHeader from "@/components/pos/pos-header";
+import { POSHeader } from "@features/pos";
 import { useState } from "react";
-import { useStore } from "@/hooks/pos/use-stores";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { useStore } from "@features/stores";
+import { usePOSSession } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
 import { CreateEmployeeModal } from "./create-employee-modal";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { usePlanLimit } from "@features/billing";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useActiveStoreEnvironment } from "@features/stores";
 
 export function HeaderNavEmployee() {
   const { t } = useTranslation("app-business-nav");

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { getOrCreateDeviceId } from "@/lib/device/device-id";
-import { useRegisterDeviceOnce } from "@/hooks/use-register-device-once";
+import { useRegisterDeviceOnce } from "@shared/hooks";
 
 export default function PageTracker() {
   const pathname = usePathname();

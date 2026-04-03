@@ -2,9 +2,12 @@
 
 import DemoPlayer from "@/components/demo/demo-player";
 import DemoControls from "@/components/demo/demo-controls";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import POSHeader from "@/components/pos/pos-header";
-import POSNav, { type POSNavItem } from "@/components/pos/pos-nav";
+import {
+  GenericExpandableList,
+  POSHeader,
+  POSNav,
+  type POSNavItem,
+} from "@features/pos";
 import { Badge } from "@/components/ui/badge";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { BorderBeam } from "@/components/ui/border-beam";

@@ -8,11 +8,11 @@ import {
   retryElectronicInvoiceAction,
   sendInvoiceByEmailAction,
   type ElectronicInvoiceRow,
-} from "@/actions/fiscal";
-import { getStoreFiscalProfileAction } from "@/actions/store/set-store-fiscal-data";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { GenericListSkeleton } from "@/components/pos/expandable-list-skeleton";
-import PaginationTable from "@/components/pos/pagination-table";
+} from "@features/fiscal";
+import { getStoreFiscalProfileAction } from "@features/stores";
+import { GenericExpandableList } from "@features/pos";
+import { GenericListSkeleton } from "@features/pos";
+import { PaginationTable } from "@features/pos";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,8 +36,8 @@ import {
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
-} from "@/hooks/pos/use-electronic-invoicing-filters";
-import { useStore } from "@/hooks/pos/use-stores";
+} from "@features/pos";
+import { useStore } from "@features/stores";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

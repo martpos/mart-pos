@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
 
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/common/logo";
 import { Button } from "@/components/ui/button";
 import {
   Select,

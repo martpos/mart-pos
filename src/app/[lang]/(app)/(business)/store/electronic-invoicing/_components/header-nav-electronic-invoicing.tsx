@@ -1,7 +1,7 @@
 "use client";
 
-import POSNav from "@/components/pos/pos-nav";
-import POSHeader from "@/components/pos/pos-header";
+import { POSNav } from "@features/pos";
+import { POSHeader } from "@features/pos";
 import {
   InputGroup,
   InputGroupAddon,
@@ -27,7 +27,7 @@ import {
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
-} from "@/hooks/pos/use-electronic-invoicing-filters";
+} from "@features/pos";
 import { useTranslation } from "react-i18next";
 
 const ELECTRONIC_STATUS_OPTIONS = [

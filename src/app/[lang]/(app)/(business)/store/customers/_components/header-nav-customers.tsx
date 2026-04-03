@@ -5,16 +5,16 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
-import { useCustomerSearchStore } from "@/hooks/pos/use-customer-search-store";
-import POSNav from "@/components/pos/pos-nav";
-import POSHeader from "@/components/pos/pos-header";
-import { CustomerFormSheet } from "@/components/pos/customers/customer-form-sheet";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
+import { usePOSSession } from "@features/pos";
+import { useStore } from "@features/stores";
+import { useActiveStoreEnvironment } from "@features/stores";
+import { useCustomerSearchStore } from "@features/customers";
+import { POSNav } from "@features/pos";
+import { POSHeader } from "@features/pos";
+import { CustomerFormSheet } from "@features/customers";
+import { getRolePermissionPolicy } from "@features/pos";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
+import { usePlanLimit } from "@features/billing";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";

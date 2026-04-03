@@ -1,8 +1,8 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import GenericExpandableList from "@/components/pos/expandable-list";
-import { maskDocumentId, maskEmail, maskPhone } from "@/lib/pos/customer-mask";
+import { GenericExpandableList } from "@features/pos";
+import { maskDocumentId, maskEmail, maskPhone } from "@features/pos";
 import { IconBuildingStore, IconMail, IconPhone } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 

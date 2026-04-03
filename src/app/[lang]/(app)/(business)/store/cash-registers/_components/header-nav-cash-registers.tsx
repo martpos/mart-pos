@@ -1,6 +1,6 @@
 "use client";
 
-import POSHeader from "@/components/pos/pos-header";
+import { POSHeader } from "@features/pos";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { useStore } from "@/hooks/pos/use-stores";
+import { useStore } from "@features/stores";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -18,13 +18,13 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCreateCashRegister } from "@/hooks/pos/use-create-cash-register";
-import { usePOSSession } from "@/hooks/pos/use-pos-session";
-import { getRolePermissionPolicy } from "@/lib/pos/pos-role-access";
-import { usePlanLimit } from "@/hooks/use-plan-limits";
-import { useBillingUsageStore } from "@/hooks/use-billing-usage-store";
+import { useCreateCashRegister } from "@features/cash-registers";
+import { usePOSSession } from "@features/pos";
+import { getRolePermissionPolicy } from "@features/pos";
+import { usePlanLimit } from "@features/billing";
+import { useBillingUsageStore } from "@features/billing";
 import { useTranslation } from "react-i18next";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { useActiveStoreEnvironment } from "@features/stores";
 
 export function HeaderNavCashRegister() {
   const { t } = useTranslation("app-business-nav");

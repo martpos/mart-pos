@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
+import { useUserBusinessStatus } from "@features/stores";
 import { useTranslation } from "react-i18next";
 
 export function SetupGuard({ children }: { children: React.ReactNode }) {

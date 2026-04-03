@@ -7,7 +7,7 @@ import { IconTag, IconLoader } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CountryCode } from "@/lib/geo/country-config";
-import { Product } from "@/hooks/pos/use-products";
+import { Product } from "@features/inventory";
 import {
   Dialog,
   DialogContent,
@@ -17,15 +17,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useProductStock } from "@/hooks/pos/use-product-stock";
+import { useProductStock } from "@features/inventory";
 import { toast } from "sonner";
-import { usePOSSearchStore } from "@/hooks/pos/use-pos-search-store";
-import { useStore } from "@/hooks/pos/use-stores";
-import { useActiveStoreEnvironment } from "@/hooks/pos/use-store-environment";
+import { usePOSSearchStore } from "@features/pos";
+import { useStore } from "@features/stores";
+import { useActiveStoreEnvironment } from "@features/stores";
 import {
   usePOSStockSync,
   type PendingStockUpdate,
-} from "@/hooks/pos/use-pos-stock-sync";
+} from "@features/inventory";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 

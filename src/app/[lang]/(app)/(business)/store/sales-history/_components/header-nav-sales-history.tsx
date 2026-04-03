@@ -13,9 +13,9 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import POSNav from "@/components/pos/pos-nav";
-import { useSalesFilters } from "@/hooks/pos/use-sales-history";
-import POSHeader from "@/components/pos/pos-header";
+import { POSNav } from "@features/pos";
+import { useSalesFilters } from "@features/pos";
+import { POSHeader } from "@features/pos";
 import {
   IconCheck,
   IconSearch,

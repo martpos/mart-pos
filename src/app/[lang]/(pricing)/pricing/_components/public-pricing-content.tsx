@@ -4,8 +4,8 @@ import { CheckCircleIcon, StarIcon } from "lucide-react";
 import {
   getBillingTiersAction,
   getMySubscriptionAction,
-} from "@/actions/billing-rpc";
-import { checkUserBusinessStatusAction } from "@/actions/business/check-user-business-status";
+} from "@features/billing";
+import { checkUserBusinessStatusAction } from "@features/stores";
 import { Button } from "@/components/ui/button";
 import initTranslations from "@/i18n";
 import { createServer } from "@/lib/supabase/server";

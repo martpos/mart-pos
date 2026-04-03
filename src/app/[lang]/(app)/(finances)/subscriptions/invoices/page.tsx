@@ -3,12 +3,12 @@
 import {
   InvoiceHistory,
   type InvoiceItem,
-} from "@/components/billingsdk/invoice-history";
+} from "@features/billing";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { CurrentPlanCard } from "../_components/current-plan-card";
-import { useUserBusinessStatus } from "@/hooks/pos/use-user-business-status";
-import { getStripeInvoicesAction } from "@/actions/billing-rpc";
+import { useUserBusinessStatus } from "@features/stores";
+import { getStripeInvoicesAction } from "@features/billing";
 import { useTranslation } from "react-i18next";
 
 export default function InvoiceHistoryDemo() {

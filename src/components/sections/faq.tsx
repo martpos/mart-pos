@@ -1,10 +1,10 @@
 import initTranslations from "@/i18n";
-import Section from "@/components/section";
+import Section from "@/components/marketing/section";
 import {
   FaqsSection,
   type FaqItem,
   type FaqLabels,
-} from "@/components/faqs-section";
+} from "@/components/marketing/faqs-section";
 
 export default async function FAQ({ lang }: { lang: string }) {
   const { t } = await initTranslations(lang, ["faq"]);
