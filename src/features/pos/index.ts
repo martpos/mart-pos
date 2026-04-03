@@ -4,6 +4,7 @@ export * from "./actions";
 // Hooks
 export { usePOSSearchStore } from "./hooks/use-pos-search-store";
 export { useSalesHistory, useSalesFilters } from "./hooks/use-sales-history";
+export { useCashSessionsHistory, useCashSessionsFilters } from "./hooks/use-cash-sessions-history";
 export { useCartStore, type CartItem } from "./hooks/use-cart-checkout";
 export { usePOSSessionStore } from "./hooks/use-pos-session-store";
 export {

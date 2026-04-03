@@ -17,7 +17,9 @@
     "invoices": "Faturas",
     "plans": "Planos",
     "ai": "Mart POS AI",
-    "generalSettings": "Configurações gerais"
+    "generalSettings": "Configurações gerais",
+    "BusinessPage": "Página do negócio",
+    "cashClosings": "Histórico de fechamentos"
   },
   "groups": {
     "inventorySales": "Estoque e vendas",

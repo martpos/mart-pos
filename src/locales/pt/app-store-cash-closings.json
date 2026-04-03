@@ -1,0 +1,57 @@
+{
+  "title": "Histórico de fechamentos de caixa",
+  "description": "Consulte todas as sessões de caixa registradas na sua loja.",
+  "filters": {
+    "statusAll": "Todos",
+    "statusClosed": "Fechados",
+    "statusOpen": "Abertos",
+    "searchPlaceholder": "Buscar por caixa ou funcionário...",
+    "clearSearch": "Limpar busca"
+  },
+  "columns": {
+    "sales": "Vendas",
+    "total": "Total",
+    "duration": "Duração"
+  },
+  "statuses": {
+    "open": "Aberto",
+    "closed": "Fechado"
+  },
+  "details": {
+    "openedBy": "Aberto por",
+    "closedBy": "Fechado por",
+    "openedAt": "Hora de abertura",
+    "closedAt": "Hora de fechamento",
+    "notes": "Notas",
+    "openingCash": "Dinheiro inicial",
+    "closingCash": "Dinheiro final",
+    "expectedCash": "Dinheiro esperado",
+    "variance": "Diferença",
+    "refunds": "Devoluções",
+    "cashSales": "Vendas em dinheiro",
+    "cardSales": "Vendas no cartão",
+    "mixedSales": "Vendas mistas",
+    "subtotal": "Subtotal",
+    "taxes": "Impostos",
+    "discounts": "Descontos"
+  },
+  "variance": {
+    "balanced": "Conferido",
+    "surplus": "Sobra",
+    "shortage": "Falta"
+  },
+  "duration": {
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "daysHours": "{{days}} d {{hours}} h"
+  },
+  "empty": {
+    "title": "Sem fechamentos de caixa",
+    "description": "Nenhuma sessão encontrada com os filtros selecionados."
+  }
+}

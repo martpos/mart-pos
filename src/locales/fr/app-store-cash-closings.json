@@ -1,0 +1,57 @@
+{
+  "title": "Historique des clôtures de caisse",
+  "description": "Consultez toutes les sessions de caisse enregistrées dans votre magasin.",
+  "filters": {
+    "statusAll": "Tous",
+    "statusClosed": "Fermées",
+    "statusOpen": "Ouvertes",
+    "searchPlaceholder": "Rechercher par caisse ou employé...",
+    "clearSearch": "Effacer la recherche"
+  },
+  "columns": {
+    "sales": "Ventes",
+    "total": "Total",
+    "duration": "Durée"
+  },
+  "statuses": {
+    "open": "Ouverte",
+    "closed": "Fermée"
+  },
+  "details": {
+    "openedBy": "Ouverte par",
+    "closedBy": "Fermée par",
+    "openedAt": "Heure d'ouverture",
+    "closedAt": "Heure de fermeture",
+    "notes": "Notes",
+    "openingCash": "Fonds d'ouverture",
+    "closingCash": "Fonds de fermeture",
+    "expectedCash": "Fonds attendus",
+    "variance": "Écart",
+    "refunds": "Remboursements",
+    "cashSales": "Ventes en espèces",
+    "cardSales": "Ventes par carte",
+    "mixedSales": "Ventes mixtes",
+    "subtotal": "Sous-total",
+    "taxes": "Taxes",
+    "discounts": "Remises"
+  },
+  "variance": {
+    "balanced": "Équilibré",
+    "surplus": "Excédent",
+    "shortage": "Manque"
+  },
+  "duration": {
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "daysHours": "{{days}} j {{hours}} h"
+  },
+  "empty": {
+    "title": "Aucune clôture de caisse",
+    "description": "Aucune session trouvée avec les filtres sélectionnés."
+  }
+}

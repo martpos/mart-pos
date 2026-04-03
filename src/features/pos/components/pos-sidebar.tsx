@@ -62,6 +62,8 @@ import {
   IconTruck,
   IconUsers,
   IconUserSquare,
+  IconWorld,
+  IconReportMoney,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -208,6 +210,20 @@ const navMain: NavMain = [
             titleKey: "menu.cashRegisters",
             url: "/store/cash-registers",
             icon: IconCashRegister,
+            is_comming: false,
+            is_active: true,
+          },
+          {
+            titleKey: "menu.cashClosings",
+            url: "/store/cash-closings",
+            icon: IconReportMoney,
+            is_comming: false,
+            is_active: true,
+          },
+          {
+            titleKey: "menu.BusinessPage",
+            url: "/store/business-page",
+            icon: IconWorld,
             is_comming: false,
             is_active: true,
           },

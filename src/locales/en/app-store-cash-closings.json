@@ -1,0 +1,57 @@
+{
+  "title": "Cash closing history",
+  "description": "View all cash register sessions recorded in your store.",
+  "filters": {
+    "statusAll": "All",
+    "statusClosed": "Closed",
+    "statusOpen": "Open",
+    "searchPlaceholder": "Search by register or employee...",
+    "clearSearch": "Clear search"
+  },
+  "columns": {
+    "sales": "Sales",
+    "total": "Total",
+    "duration": "Duration"
+  },
+  "statuses": {
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "details": {
+    "openedBy": "Opened by",
+    "closedBy": "Closed by",
+    "openedAt": "Opening time",
+    "closedAt": "Closing time",
+    "notes": "Notes",
+    "openingCash": "Opening cash",
+    "closingCash": "Closing cash",
+    "expectedCash": "Expected cash",
+    "variance": "Variance",
+    "refunds": "Refunds",
+    "cashSales": "Cash sales",
+    "cardSales": "Card sales",
+    "mixedSales": "Mixed sales",
+    "subtotal": "Subtotal",
+    "taxes": "Taxes",
+    "discounts": "Discounts"
+  },
+  "variance": {
+    "balanced": "Balanced",
+    "surplus": "Surplus",
+    "shortage": "Shortage"
+  },
+  "duration": {
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "daysHours": "{{days}} d {{hours}} h"
+  },
+  "empty": {
+    "title": "No cash closings",
+    "description": "No sessions found matching the selected filters."
+  }
+}
