@@ -85,6 +85,47 @@
       "reportBug": "Signaler un bug"
     }
   },
+  "report": {
+    "title": "Signaler un problème",
+    "fields": {
+      "type": "Type",
+      "title": "Titre",
+      "description": "Description",
+      "mood": "Comment vous sentez-vous à ce sujet ?"
+    },
+    "placeholders": {
+      "title": "Ex : Le bouton ne répond pas au clic",
+      "description": "Décrivez le problème avec le plus de détails possible..."
+    },
+    "types": {
+      "bug": "Erreur / Bug",
+      "feedback": "Commentaire",
+      "feature_request": "Demande de fonctionnalité",
+      "complaint": "Réclamation"
+    },
+    "actions": {
+      "submit": "Envoyer le rapport",
+      "submitting": "Envoi en cours...",
+      "cancel": "Annuler"
+    },
+    "toasts": {
+      "submitSuccess": "Rapport envoyé avec succès",
+      "submitError": "Impossible d'envoyer le rapport. Veuillez réessayer."
+    }
+  },
+  "myReports": {
+    "title": "Mes rapports",
+    "loading": "Chargement des rapports...",
+    "loadingMore": "Chargement...",
+    "loadMore": "Voir plus",
+    "empty": "Vous n'avez encore soumis aucun rapport.",
+    "statuses": {
+      "open": "Ouvert",
+      "in_review": "En cours",
+      "resolved": "Résolu",
+      "closed": "Fermé"
+    }
+  },
   "context": {
     "storeLogoAlt": "Logo du magasin",
     "employee": "Employé",

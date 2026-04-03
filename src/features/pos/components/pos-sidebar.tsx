@@ -1,7 +1,6 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Text } from "@/components/common/typography";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,6 +11,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -25,20 +27,20 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { cn } from "@/lib/utils";
+import {
+  useCashRegisterStore,
+  usePOSCashSession,
+} from "@features/cash-registers";
+import type { POSSessionEmployee } from "@features/pos";
 import {
   getRolePanelRoute,
   getRoleRouteAccess,
+  usePOSSession,
 } from "@features/pos";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
-import { cn } from "@/lib/utils";
-import { CardTitle, Text } from "@/components/common/typography";
-import { useCashRegisterStore } from "@features/cash-registers";
-import { usePOSCashSession } from "@features/cash-registers";
-import { useActiveStoreEnvironment } from "@features/stores";
-import type { POSSessionEmployee } from "@features/pos";
-import { usePOSSession } from "@features/pos";
 import type { StoreData } from "@features/stores";
+import { useActiveStoreEnvironment } from "@features/stores";
 import {
   IconBrain,
   IconBuildingStore,
@@ -52,10 +54,9 @@ import {
   IconHistory,
   IconInvoice,
   IconLayoutDashboard,
+  IconMessageReport,
   IconPackage,
-  IconPlus,
   IconPrinter,
-  IconReceipt,
   IconSettings,
   IconShoppingCart,
   IconTruck,
@@ -70,10 +71,10 @@ import type { ComponentType } from "react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { CommandMenu } from "./command-menu";
-import { SidebarContextHeader } from "./sidebar-context-header";
-import { Separator } from "@/components/ui/separator";
 import { EnvironmentSwitcher } from "./environment-switcher";
+import { MyReportsDialog } from "./my-reports-dialog";
 import { QuickSettingsSwitcher } from "./quick-settings-switcher";
+import { SidebarContextHeader } from "./sidebar-context-header";
 
 function formatCashSessionDuration(
   diffMs: number,
@@ -392,6 +393,7 @@ export function POSSidebar({
   );
   const hasOpenCashSession = cashStatus === "open";
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
+  const [myReportsOpen, setMyReportsOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const selectedSessionEntry =
     activeStoreId && selectedRegister
@@ -502,10 +504,11 @@ export function POSSidebar({
             if (group.id === "inventory-sales" || group.id === "people") {
               return {
                 ...group,
-                items: group.items.filter((sub) =>
-                  allowedStoreUrls.has(sub.url) &&
-                  (sub.url !== "/store/electronic-invoicing" ||
-                    canUseElectronicInvoicing),
+                items: group.items.filter(
+                  (sub) =>
+                    allowedStoreUrls.has(sub.url) &&
+                    (sub.url !== "/store/electronic-invoicing" ||
+                      canUseElectronicInvoicing),
                 ),
               };
             }
@@ -558,12 +561,7 @@ export function POSSidebar({
             className="invert dark:invert-0 shrink-0"
           />
           <div className="flex items-center">
-            <Button
-              asChild
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-            >
+            <Button asChild type="button" variant="ghost" size="icon-lg">
               <Link
                 href={`/${lang}/sell`}
                 aria-label={t("menu.sell")}
@@ -572,6 +570,16 @@ export function POSSidebar({
               >
                 <IconShoppingCart className="size-4" />
               </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={t("myReports.title")}
+              title={t("myReports.title")}
+              onClick={() => setMyReportsOpen(true)}
+            >
+              <IconMessageReport className="size-4" />
             </Button>
             <QuickSettingsSwitcher />
             <EnvironmentSwitcher />
@@ -753,10 +761,7 @@ export function POSSidebar({
               )}
             >
               <div>
-                <Text
-                  variant={"default"}
-                  className={openedSessionTone.title}
-                >
+                <Text variant={"default"} className={openedSessionTone.title}>
                   {t("status.openCash")}
                 </Text>
                 <Text
@@ -816,7 +821,9 @@ export function POSSidebar({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("cashSessionReminder.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>
+              {t("cashSessionReminder.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setCashReminderOpen(false);
@@ -831,6 +838,8 @@ export function POSSidebar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <MyReportsDialog open={myReportsOpen} onOpenChange={setMyReportsOpen} />
     </Sidebar>
   );
 }

@@ -322,14 +322,7 @@ export const useCartStore = create<CartState>()(
         if (cached && cached.itemsHash === hash) {
           return cached.subtotal;
         }
-        const totals = computeTotals(items);
-        set((state) => ({
-          _totalsCache: {
-            ...state._totalsCache,
-            [key]: { itemsHash: hash, ...totals },
-          },
-        }));
-        return totals.subtotal;
+        return computeTotals(items).subtotal;
       },
 
       tax: (cashRegisterId) => {
@@ -340,14 +333,7 @@ export const useCartStore = create<CartState>()(
         if (cached && cached.itemsHash === hash) {
           return cached.tax;
         }
-        const totals = computeTotals(items);
-        set((state) => ({
-          _totalsCache: {
-            ...state._totalsCache,
-            [key]: { itemsHash: hash, ...totals },
-          },
-        }));
-        return totals.tax;
+        return computeTotals(items).tax;
       },
 
       total: (cashRegisterId) => {
@@ -358,14 +344,7 @@ export const useCartStore = create<CartState>()(
         if (cached && cached.itemsHash === hash) {
           return cached.total;
         }
-        const totals = computeTotals(items);
-        set((state) => ({
-          _totalsCache: {
-            ...state._totalsCache,
-            [key]: { itemsHash: hash, ...totals },
-          },
-        }));
-        return totals.total;
+        return computeTotals(items).total;
       },
     }),
     {

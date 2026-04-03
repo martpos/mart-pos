@@ -85,6 +85,47 @@
       "reportBug": "Report Bug"
     }
   },
+  "report": {
+    "title": "Report an issue",
+    "fields": {
+      "type": "Type",
+      "title": "Title",
+      "description": "Description",
+      "mood": "How do you feel about it?"
+    },
+    "placeholders": {
+      "title": "E.g: The button doesn't respond when clicked",
+      "description": "Describe the issue in as much detail as possible..."
+    },
+    "types": {
+      "bug": "Bug / Error",
+      "feedback": "Feedback",
+      "feature_request": "Feature request",
+      "complaint": "Complaint"
+    },
+    "actions": {
+      "submit": "Submit report",
+      "submitting": "Submitting...",
+      "cancel": "Cancel"
+    },
+    "toasts": {
+      "submitSuccess": "Report submitted successfully",
+      "submitError": "Could not submit the report. Please try again."
+    }
+  },
+  "myReports": {
+    "title": "My reports",
+    "loading": "Loading reports...",
+    "loadingMore": "Loading more...",
+    "loadMore": "Load more",
+    "empty": "You haven't submitted any reports yet.",
+    "statuses": {
+      "open": "Open",
+      "in_review": "In review",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    }
+  },
   "context": {
     "storeLogoAlt": "Store logo",
     "employee": "Employee",

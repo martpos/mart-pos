@@ -35,10 +35,12 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { ReportBugDialog } from "./report-bug-dialog";
 
 type CommandRoute = {
   titleKey: string;
-  href: string;
+  href?: string;
+  action?: "reportBug";
   groupKey: string;
   icon: Icon;
 };
@@ -148,7 +150,7 @@ const COMMAND_ROUTES: CommandRoute[] = [
   },
   {
     titleKey: "command.routes.reportBug",
-    href: "/support/report-bug",
+    action: "reportBug",
     groupKey: "command.groups.support",
     icon: IconBug,
   },
@@ -157,6 +159,7 @@ const COMMAND_ROUTES: CommandRoute[] = [
 export function CommandMenu({ role }: { role?: string | null }) {
   const { t } = useTranslation("app-sidebar");
   const [open, setOpen] = React.useState(false);
+  const [reportBugOpen, setReportBugOpen] = React.useState(false);
   const [isMac, setIsMac] = React.useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -192,24 +195,27 @@ export function CommandMenu({ role }: { role?: string | null }) {
     const storePrefixes = new Set(roleAccess.storePaths);
     const secondaryExact = new Set(roleAccess.secondaryUrls);
 
-    return COMMAND_ROUTES.filter(
-      (route) =>
-        route.href !== "/store/electronic-invoicing" &&
-          (topLevelExact.has(route.href) ||
-            secondaryExact.has(route.href) ||
-            Array.from(storePrefixes).some(
-              (prefix) =>
-                route.href === prefix || route.href.startsWith(`${prefix}/`),
-            )) ||
-        (route.href === "/store/electronic-invoicing" &&
-          canUseElectronicInvoicing &&
-          (topLevelExact.has(route.href) ||
-            secondaryExact.has(route.href) ||
-            Array.from(storePrefixes).some(
-              (prefix) =>
-                route.href === prefix || route.href.startsWith(`${prefix}/`),
-            )))
-    );
+    return COMMAND_ROUTES.filter((route) => {
+      if (route.action) return true;
+      const href = route.href ?? "";
+      if (href !== "/store/electronic-invoicing") {
+        return (
+          topLevelExact.has(href) ||
+          secondaryExact.has(href) ||
+          Array.from(storePrefixes).some(
+            (prefix) => href === prefix || href.startsWith(`${prefix}/`),
+          )
+        );
+      }
+      return (
+        canUseElectronicInvoicing &&
+        (topLevelExact.has(href) ||
+          secondaryExact.has(href) ||
+          Array.from(storePrefixes).some(
+            (prefix) => href === prefix || href.startsWith(`${prefix}/`),
+          ))
+      );
+    });
   }, [canUseElectronicInvoicing, role]);
 
   const groupedRoutes = React.useMemo(() => {
@@ -261,13 +267,17 @@ export function CommandMenu({ role }: { role?: string | null }) {
           {Object.entries(groupedRoutes).map(([groupName, routes]) => (
             <CommandGroup key={groupName} heading={t(groupName)}>
               {routes.map((route) => {
-                const isActive = pathname === `/${lang}${route.href}`;
+                const isActive = route.href ? pathname === `/${lang}${route.href}` : false;
                 return (
                   <CommandItem
-                    key={route.href}
+                    key={route.href ?? route.action}
                     onSelect={() => {
                       setOpen(false);
-                      router.push(`/${lang}${route.href}`);
+                      if (route.action === "reportBug") {
+                        setReportBugOpen(true);
+                      } else if (route.href) {
+                        router.push(`/${lang}${route.href}`);
+                      }
                     }}
                     className={isActive ? "bg-accent" : undefined}
                   >
@@ -280,6 +290,8 @@ export function CommandMenu({ role }: { role?: string | null }) {
           ))}
         </CommandList>
       </CommandDialog>
+
+      <ReportBugDialog open={reportBugOpen} onOpenChange={setReportBugOpen} />
     </>
   );
 }

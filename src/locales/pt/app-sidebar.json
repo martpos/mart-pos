@@ -85,6 +85,47 @@
       "reportBug": "Reportar erro"
     }
   },
+  "report": {
+    "title": "Reportar um problema",
+    "fields": {
+      "type": "Tipo",
+      "title": "Título",
+      "description": "Descrição",
+      "mood": "Como você se sente sobre isso?"
+    },
+    "placeholders": {
+      "title": "Ex: O botão não responde ao clicar",
+      "description": "Descreva o problema com o máximo de detalhes possível..."
+    },
+    "types": {
+      "bug": "Erro / Bug",
+      "feedback": "Comentário",
+      "feature_request": "Solicitação de recurso",
+      "complaint": "Reclamação"
+    },
+    "actions": {
+      "submit": "Enviar relatório",
+      "submitting": "Enviando...",
+      "cancel": "Cancelar"
+    },
+    "toasts": {
+      "submitSuccess": "Relatório enviado com sucesso",
+      "submitError": "Não foi possível enviar o relatório. Tente novamente."
+    }
+  },
+  "myReports": {
+    "title": "Meus relatórios",
+    "loading": "Carregando relatórios...",
+    "loadingMore": "Carregando mais...",
+    "loadMore": "Ver mais",
+    "empty": "Você ainda não enviou nenhum relatório.",
+    "statuses": {
+      "open": "Aberto",
+      "in_review": "Em análise",
+      "resolved": "Resolvido",
+      "closed": "Fechado"
+    }
+  },
   "context": {
     "storeLogoAlt": "Logo da loja",
     "employee": "Funcionário",
