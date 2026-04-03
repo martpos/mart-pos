@@ -1,0 +1,31 @@
+{
+  "storeName": "{{name}}",
+  "verified": "Verificado",
+  "notFound": {
+    "title": "Tienda no encontrada",
+    "description": "La tienda que buscas no existe o no está disponible."
+  },
+  "products": {
+    "title": "Productos",
+    "searchPlaceholder": "Buscar productos...",
+    "empty": {
+      "title": "Sin productos",
+      "description": "Esta tienda aún no tiene productos publicados."
+    },
+    "loadMore": "Cargar más",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "hours": {
+    "title": "Horarios",
+    "closed": "Cerrado"
+  },
+  "contact": {
+    "title": "Contacto",
+    "phone": "Teléfono",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "website": "Sitio web",
+    "address": "Dirección"
+  }
+}

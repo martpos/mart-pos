@@ -1,4 +1,54 @@
 {
-  "title": "Página do negócio",
-  "description": "Configure as informações públicas do seu negócio."
+  "title": "Página pública do negócio",
+  "description": "Configure as informações públicas do seu negócio para que seus clientes possam encontrá-lo.",
+  "sections": {
+    "publicProfile": "Perfil público",
+    "contact": "Informações de contato",
+    "hours": "Horários de funcionamento"
+  },
+  "fields": {
+    "isPublic": "Página ativa",
+    "isPublicDescription": "Sua loja será visível publicamente",
+    "slug": "URL da sua página",
+    "slugPrefix": "martpos.com/s/",
+    "description": "Descrição",
+    "businessType": "Tipo de negócio",
+    "publicPhone": "Telefone público",
+    "publicEmail": "Email de contato",
+    "whatsappUrl": "WhatsApp",
+    "websiteUrl": "Site",
+    "showAddress": "Mostrar endereço"
+  },
+  "slug": {
+    "checking": "Verificando...",
+    "available": "Disponível",
+    "taken": "Não disponível",
+    "invalid": "Formato inválido",
+    "reserved": "Não permitido"
+  },
+  "hours": {
+    "days": {
+      "0": "Domingo",
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado"
+    },
+    "closed": "Fechado",
+    "open": "Aberto",
+    "openTime": "Abre",
+    "closeTime": "Fecha"
+  },
+  "actions": {
+    "save": "Salvar alterações",
+    "saving": "Salvando...",
+    "preview": "Ver página pública"
+  },
+  "toasts": {
+    "saveSuccess": "Página atualizada com sucesso",
+    "saveError": "Não foi possível salvar. Tente novamente."
+  },
+  "loading": "Carregando configuração..."
 }

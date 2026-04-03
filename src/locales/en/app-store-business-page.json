@@ -1,4 +1,54 @@
 {
-  "title": "Business page",
-  "description": "Configure your business public information."
+  "title": "Public business page",
+  "description": "Configure your business public information so your customers can find you.",
+  "sections": {
+    "publicProfile": "Public profile",
+    "contact": "Contact information",
+    "hours": "Business hours"
+  },
+  "fields": {
+    "isPublic": "Page active",
+    "isPublicDescription": "Your store will be publicly visible",
+    "slug": "Your page URL",
+    "slugPrefix": "martpos.com/s/",
+    "description": "Description",
+    "businessType": "Business type",
+    "publicPhone": "Public phone",
+    "publicEmail": "Contact email",
+    "whatsappUrl": "WhatsApp",
+    "websiteUrl": "Website",
+    "showAddress": "Show address"
+  },
+  "slug": {
+    "checking": "Checking...",
+    "available": "Available",
+    "taken": "Not available",
+    "invalid": "Invalid format",
+    "reserved": "Not allowed"
+  },
+  "hours": {
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "closed": "Closed",
+    "open": "Open",
+    "openTime": "Opens",
+    "closeTime": "Closes"
+  },
+  "actions": {
+    "save": "Save changes",
+    "saving": "Saving...",
+    "preview": "View public page"
+  },
+  "toasts": {
+    "saveSuccess": "Page updated successfully",
+    "saveError": "Could not save. Please try again."
+  },
+  "loading": "Loading configuration..."
 }
