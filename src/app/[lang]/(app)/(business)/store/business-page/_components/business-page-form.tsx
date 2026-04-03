@@ -2,20 +2,42 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { CardTitle, Text } from "@/components/common/typography";
 import {
   upsertStorePublicProfileAction,
   checkSlugAvailableAction,
   type StorePublicProfile,
   type StorePublicHour,
 } from "@features/stores";
-import { IconExternalLink } from "@tabler/icons-react";
+import {
+  IconExternalLink,
+  IconPhone,
+  IconMail,
+  IconBrandWhatsapp,
+  IconWorld,
+  IconMapPin,
+  IconBriefcase,
+  IconLock,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useParams } from "next/navigation";
@@ -49,7 +71,9 @@ const DEFAULT_HOURS: HourFormValue[] = Array.from({ length: 7 }, (_, i) => ({
 
 function buildDefaultValues(profile: StorePublicProfile | null): FormValues {
   const hours: HourFormValue[] = DEFAULT_HOURS.map((defaultHour) => {
-    const existing = profile?.hours?.find((h) => h.day_of_week === defaultHour.day_of_week);
+    const existing = profile?.hours?.find(
+      (h) => h.day_of_week === defaultHour.day_of_week,
+    );
     if (existing) {
       return {
         day_of_week: existing.day_of_week,
@@ -75,7 +99,91 @@ function buildDefaultValues(profile: StorePublicProfile | null): FormValues {
   };
 }
 
-type SlugStatus = "idle" | "checking" | "available" | "taken" | "invalid" | "reserved";
+// Converts "HH:MM" (24h) → { display: "HH:MM" (12h), period: "AM"|"PM" }
+function parse24h(value: string): {
+  h12: string;
+  min: string;
+  period: "AM" | "PM";
+} {
+  const [hStr = "08", mStr = "00"] = value.split(":");
+  const h24 = parseInt(hStr, 10);
+  const period: "AM" | "PM" = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 === 0 ? 12 : h24 > 12 ? h24 - 12 : h24;
+  return { h12: String(h12).padStart(2, "0"), min: mStr, period };
+}
+
+function to24h(h12: string, min: string, period: "AM" | "PM"): string {
+  let h = parseInt(h12, 10);
+  if (period === "AM") h = h === 12 ? 0 : h;
+  else h = h === 12 ? 12 : h + 12;
+  return `${String(h).padStart(2, "0")}:${min}`;
+}
+
+function TimeInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const { h12, min, period } = parse24h(value);
+  const [draft, setDraft] = useState(`${h12}:${min}`);
+
+  // Keep draft in sync when value changes externally
+  useEffect(() => {
+    const { h12: newH, min: newM } = parse24h(value);
+    setDraft(`${newH}:${newM}`);
+  }, [value]);
+
+  const commit = (raw: string) => {
+    const match = raw.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return;
+    const h = parseInt(match[1], 10);
+    const m = match[2];
+    if (h < 1 || h > 12 || !["00", "15", "30", "45"].includes(m)) return;
+    onChange(to24h(String(h).padStart(2, "0"), m, period));
+  };
+
+  return (
+    <InputGroup className="w-fit">
+      <InputGroupInput
+        type="text"
+        inputMode="numeric"
+        placeholder="08:00"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={(e) => commit(e.target.value)}
+        className="text-xs"
+      />
+      <InputGroupAddon align="inline-end" className="pr-[5px]">
+        <Select
+          value={period}
+          onValueChange={(p) => onChange(to24h(h12, min, p as "AM" | "PM"))}
+        >
+          <SelectTrigger className="h-full outline  rounded-l-none border border-y-0 border-r-0 bg-muted px-2 text-xs shadow-none focus:ring-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="AM" className="text-xs">
+              AM
+            </SelectItem>
+            <SelectItem value="PM" className="text-xs">
+              PM
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}
+
+type SlugStatus =
+  | "idle"
+  | "checking"
+  | "available"
+  | "taken"
+  | "invalid"
+  | "reserved";
 
 type BusinessPageFormProps = {
   storeId: string;
@@ -83,7 +191,11 @@ type BusinessPageFormProps = {
   profile: StorePublicProfile | null;
 };
 
-export function BusinessPageForm({ storeId, actorEmployeeId, profile }: BusinessPageFormProps) {
+export function BusinessPageForm({
+  storeId,
+  actorEmployeeId,
+  profile,
+}: BusinessPageFormProps) {
   const { t } = useTranslation("app-store-business-page");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
@@ -92,9 +204,10 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
   const [slugStatus, setSlugStatus] = useState<SlugStatus>("idle");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { register, handleSubmit, watch, setValue, getValues } = useForm<FormValues>({
-    defaultValues: buildDefaultValues(profile),
-  });
+  const { register, handleSubmit, watch, setValue, getValues } =
+    useForm<FormValues>({
+      defaultValues: buildDefaultValues(profile),
+    });
 
   const slugValue = watch("slug");
   const isPublicValue = watch("is_public");
@@ -107,7 +220,10 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
         return;
       }
       setSlugStatus("checking");
-      const { data } = await checkSlugAvailableAction({ slug, store_id: storeId });
+      const { data } = await checkSlugAvailableAction({
+        slug,
+        store_id: storeId,
+      });
       if (!data) {
         setSlugStatus("idle");
         return;
@@ -128,7 +244,6 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
   );
 
   useEffect(() => {
-    // Don't check if slug hasn't changed from saved value
     if (slugValue === (profile?.slug ?? "")) {
       setSlugStatus("idle");
       return;
@@ -201,18 +316,16 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
   const DAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {/* Public profile section */}
       <Card>
         <CardHeader>
           <CardTitle>{t("sections.publicProfile")}</CardTitle>
+          <Text variant="muted">{t("fields.isPublicDescription")}</Text>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <Label>{t("fields.isPublic")}</Label>
-              <p className="text-sm text-muted-foreground">{t("fields.isPublicDescription")}</p>
-            </div>
+            <Label>{t("fields.isPublic")}</Label>
             <Switch
               checked={isPublicValue}
               onCheckedChange={(v) => setValue("is_public", v)}
@@ -223,29 +336,25 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
 
           <div className="space-y-2">
             <Label htmlFor="slug">{t("fields.slug")}</Label>
-            <div className="flex items-center gap-0">
-              <span className="flex h-10 items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">
-                {t("fields.slugPrefix")}
-              </span>
-              <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>{t("fields.slugPrefix")}</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 id="slug"
-                className="rounded-l-none"
                 {...register("slug")}
                 placeholder="mi-tienda"
               />
-            </div>
+            </InputGroup>
             {slugStatusText && (
-              <p className={`text-xs ${slugStatusColor}`}>{slugStatusText}</p>
+              <Text variant="caption" className={slugStatusColor}>
+                {slugStatusText}
+              </Text>
             )}
           </div>
 
           {slugValue && slugStatus !== "checking" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              asChild
-            >
+            <Button type="button" variant="outline" size="sm" asChild>
               <a
                 href={`/${lang}/s/${slugValue}`}
                 target="_blank"
@@ -268,34 +377,77 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="description">{t("fields.description")}</Label>
-            <Textarea
-              id="description"
-              rows={3}
-              {...register("description")}
-            />
+            <InputGroup>
+              <InputGroupTextarea
+                id="description"
+                rows={3}
+                {...register("description")}
+              />
+            </InputGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="business_type">{t("fields.businessType")}</Label>
-            <Input id="business_type" {...register("business_type")} />
+            <InputGroup>
+              <InputGroupAddon>
+                <IconBriefcase className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
+                id="business_type"
+                {...register("business_type")}
+              />
+            </InputGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="public_phone">{t("fields.publicPhone")}</Label>
-            <Input id="public_phone" {...register("public_phone")} />
+            <InputGroup>
+              <InputGroupAddon>
+                <IconPhone className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
+                id="public_phone"
+                {...register("public_phone")}
+              />
+            </InputGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="public_email">{t("fields.publicEmail")}</Label>
-            <Input id="public_email" type="email" {...register("public_email")} />
+            <InputGroup>
+              <InputGroupAddon>
+                <IconMail className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
+                id="public_email"
+                type="email"
+                {...register("public_email")}
+              />
+            </InputGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="whatsapp_url">{t("fields.whatsappUrl")}</Label>
-            <Input id="whatsapp_url" {...register("whatsapp_url")} />
+            <InputGroup>
+              <InputGroupAddon>
+                <IconBrandWhatsapp className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
+                id="whatsapp_url"
+                {...register("whatsapp_url")}
+              />
+            </InputGroup>
           </div>
           <div className="space-y-2">
             <Label htmlFor="website_url">{t("fields.websiteUrl")}</Label>
-            <Input id="website_url" {...register("website_url")} />
+            <InputGroup>
+              <InputGroupAddon>
+                <IconWorld className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput id="website_url" {...register("website_url")} />
+            </InputGroup>
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="show_address">{t("fields.showAddress")}</Label>
+            <div className="flex items-center gap-2">
+              <IconMapPin className="size-4 text-muted-foreground" />
+              <Label htmlFor="show_address">{t("fields.showAddress")}</Label>
+            </div>
             <Switch
               id="show_address"
               checked={watch("show_address")}
@@ -310,45 +462,66 @@ export function BusinessPageForm({ storeId, actorEmployeeId, profile }: Business
         <CardHeader>
           <CardTitle>{t("sections.hours")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="px-0 pb-0">
           {hoursValues.map((hour, index) => {
             const dayKey = DAY_KEYS[hour.day_of_week];
             const dayLabel = t(`hours.days.${dayKey}` as any);
+            const isLast = index === hoursValues.length - 1;
             return (
-              <div key={hour.day_of_week} className="flex flex-wrap items-center gap-3">
-                <span className="w-28 text-sm font-medium">{dayLabel}</span>
+              <div
+                key={hour.day_of_week}
+                className={`flex items-center gap-4 px-6 py-3 ${!isLast ? "border-b" : ""}`}
+              >
+                {/* Toggle */}
                 <Switch
                   checked={!hour.is_closed}
                   onCheckedChange={(open) => {
                     const current = getValues("hours");
-                    const updated = current.map((h, i) =>
+                    setValue("hours", current.map((h, i) =>
                       i === index ? { ...h, is_closed: !open } : h,
-                    );
-                    setValue("hours", updated);
+                    ));
                   }}
                 />
-                <span className="text-xs text-muted-foreground">
-                  {hour.is_closed ? t("hours.closed") : t("hours.open")}
-                </span>
-                {!hour.is_closed && (
-                  <>
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs text-muted-foreground">{t("hours.openTime")}</span>
-                      <Input
-                        type="time"
-                        className="h-8 w-28 text-xs"
-                        {...register(`hours.${index}.open_time`)}
-                      />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs text-muted-foreground">{t("hours.closeTime")}</span>
-                      <Input
-                        type="time"
-                        className="h-8 w-28 text-xs"
-                        {...register(`hours.${index}.close_time`)}
-                      />
-                    </div>
-                  </>
+
+                {/* Day name */}
+                <span className="w-28 text-sm font-medium">{dayLabel}</span>
+
+                {/* Open: From … To … */}
+                {!hour.is_closed ? (
+                  <div className="flex flex-1 items-center gap-3">
+                    <Text variant="muted" asChild>
+                      <span className="text-xs">{t("hours.openTime")}</span>
+                    </Text>
+                    <TimeInput
+                      value={hour.open_time}
+                      onChange={(v) => {
+                        const current = getValues("hours");
+                        setValue("hours", current.map((h, i) =>
+                          i === index ? { ...h, open_time: v } : h,
+                        ));
+                      }}
+                    />
+                    <Text variant="muted" asChild>
+                      <span className="text-xs">{t("hours.closeTime")}</span>
+                    </Text>
+                    <TimeInput
+                      value={hour.close_time}
+                      onChange={(v) => {
+                        const current = getValues("hours");
+                        setValue("hours", current.map((h, i) =>
+                          i === index ? { ...h, close_time: v } : h,
+                        ));
+                      }}
+                    />
+                  </div>
+                ) : (
+                  /* Closed */
+                  <div className="flex flex-1 items-center gap-1.5 text-muted-foreground">
+                    <IconLock className="size-3.5" />
+                    <Text variant="muted" asChild>
+                      <span className="text-xs">{t("hours.closed")}</span>
+                    </Text>
+                  </div>
                 )}
               </div>
             );

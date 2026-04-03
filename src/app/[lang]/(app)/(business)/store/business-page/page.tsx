@@ -7,6 +7,7 @@ import { usePOSSession } from "@features/pos";
 import { getMyStorePublicProfileAction } from "@features/stores";
 import { BusinessPageForm } from "./_components/business-page-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageTitle, Text } from "@/components/common/typography";
 import { useTranslation } from "react-i18next";
 
 export default function BusinessPageConfig() {
@@ -42,10 +43,10 @@ export default function BusinessPageConfig() {
           ]}
         />
       </div>
-      <div className="mx-auto w-full max-w-2xl px-4 py-6">
+      <div className="w-full p-4 sm:p-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p className="mt-1 text-muted-foreground">{t("description")}</p>
+          <PageTitle>{t("title")}</PageTitle>
+          <Text variant="muted">{t("description")}</Text>
         </div>
 
         {isLoading ? (

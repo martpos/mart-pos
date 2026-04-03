@@ -26,7 +26,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { useCreateProduct, useProductsStore, useSetProductDeletedStatus, useToggleProductStatus, type Product } from "@features/inventory";
+import { useCreateProduct, useProductsStore, useSetProductDeletedStatus, useSetProductPublicVisibility, useToggleProductStatus, type Product } from "@features/inventory";
 import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
 import { useActiveStoreEnvironment, useStore } from "@features/stores";
 import {
@@ -39,6 +39,8 @@ import {
   IconCopy,
   IconDotsVertical,
   IconEdit,
+  IconEye,
+  IconEyeOff,
   IconFilterOff,
   IconPackageExport,
   IconPackageImport,
@@ -96,8 +98,8 @@ export default function ProductsList() {
     useState<Product | null>(null);
 
   const { toggleStatus, isPending } = useToggleProductStatus();
-  const { setDeletedStatus, isPending: isDeleting } =
-    useSetProductDeletedStatus();
+  const { setDeletedStatus, isPending: isDeleting } = useSetProductDeletedStatus();
+  const { setPublicVisibility } = useSetProductPublicVisibility();
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const { performSync, createProduct } = useCreateProduct();
@@ -492,6 +494,20 @@ export default function ProductsList() {
               icon: () => <IconRefresh className="size-4" />,
               onClick: (p) => setDeletedStatus(p.id, false),
               hidden: (p) => !productPermissions.deactivate || !p.is_deleted,
+            },
+            {
+              label: (p) =>
+                p.is_visible_public
+                  ? t("actions.hideFromPublic")
+                  : t("actions.showInPublic"),
+              icon: (p) =>
+                p.is_visible_public ? (
+                  <IconEyeOff className="size-4" />
+                ) : (
+                  <IconEye className="size-4" />
+                ),
+              onClick: (p) => setPublicVisibility(p.id, !p.is_visible_public),
+              hidden: (p) => !productPermissions.update || p.is_deleted,
             },
             {
               label: () => t("actions.createInSandbox"),

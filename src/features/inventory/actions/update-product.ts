@@ -199,6 +199,26 @@ export const toggleProductStatus = async ({
   };
 };
 
+export const setProductPublicVisibilityAction = async ({
+  product_id,
+  is_visible,
+  employee_id,
+}: {
+  product_id: string;
+  is_visible: boolean;
+  employee_id: string;
+}) => {
+  const supabase = await createServer();
+
+  const { error, data } = await supabase.rpc("set_product_public_visibility", {
+    p_product_id: product_id,
+    p_employee_id: employee_id,
+    p_visible: is_visible,
+  });
+
+  return { error, data };
+};
+
 export const setProductDeletedStatusAction = async ({
   product_id,
   is_deleted,

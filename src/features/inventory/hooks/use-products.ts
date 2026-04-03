@@ -33,6 +33,7 @@ export interface Product {
   on_hand: number;
   has_expiration: boolean;
   is_deleted: boolean;
+  is_visible_public: boolean;
   created_at: string;
   updated_at: string;
   total_count: number;
@@ -146,6 +147,7 @@ interface ProductsState {
   upsertProduct: (product: Product) => void;
   removeProduct: (id: string) => void;
   setProductDeletedState: (id: string, isDeleted: boolean) => void;
+  setProductPublicVisibilityState: (id: string, isVisible: boolean) => void;
   setSyncError: (tempId: string, error: string | null) => void;
   updateProductAfterSync: (tempId: string, realProduct: Product) => void;
 }
@@ -409,6 +411,44 @@ export const useProductsStore = create<ProductsState>()(
             syncErrors: activeScopeState.syncErrors,
             lastFetched: activeScopeState.lastFetched,
             totalCount: activeScopeState.totalCount,
+          };
+        });
+      },
+
+      setProductPublicVisibilityState: (id, isVisible) => {
+        set((state) => {
+          const nextScopes = Object.fromEntries(
+            Object.entries(state.scopes).map(([scopeKey, scopeState]) => {
+              const existing = scopeState.allProducts.find((p) => p.id === id);
+              if (!existing) return [scopeKey, scopeState];
+              return [
+                scopeKey,
+                {
+                  ...scopeState,
+                  allProducts: scopeState.allProducts.map((p) =>
+                    p.id === id
+                      ? { ...p, is_visible_public: isVisible, updated_at: new Date().toISOString() }
+                      : p,
+                  ),
+                  paginatedProducts: scopeState.paginatedProducts.map((p) =>
+                    p.id === id
+                      ? { ...p, is_visible_public: isVisible, updated_at: new Date().toISOString() }
+                      : p,
+                  ),
+                },
+              ];
+            }),
+          ) as ProductsState["scopes"];
+
+          const activeScopeState = state.activeScopeKey
+            ? nextScopes[state.activeScopeKey] ?? createEmptyScope()
+            : createEmptyScope();
+
+          return {
+            ...state,
+            scopes: nextScopes,
+            paginatedProducts: activeScopeState.paginatedProducts,
+            allProducts: activeScopeState.allProducts,
           };
         });
       },

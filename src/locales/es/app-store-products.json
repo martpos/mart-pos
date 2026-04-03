@@ -17,7 +17,9 @@
     "retry": "Reintentar",
     "saveChanges": "Guardar cambios",
     "saveProduct": "Guardar producto",
-    "saving": "Guardando..."
+    "saving": "Guardando...",
+    "showInPublic": "Mostrar en página pública",
+    "hideFromPublic": "Ocultar de página pública"
   },
   "search": {
     "placeholder": "Buscar por nombre, SKU o código..."
@@ -221,5 +223,10 @@
       "restoreError": "No se pudo restaurar el producto",
       "errorPrefix": "Error"
     }
+  },
+  "publicVisibility": {
+    "enabledSuccess": "Producto visible en la página pública",
+    "disabledSuccess": "Producto ocultado de la página pública",
+    "changeError": "No se pudo cambiar la visibilidad. Intenta de nuevo."
   }
 }

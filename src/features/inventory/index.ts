@@ -5,6 +5,7 @@ export {
   removeImageProductAction,
   toggleProductStatus,
   setProductDeletedStatusAction,
+  setProductPublicVisibilityAction,
   addStockAction,
   removeStockProductAction,
   getBatchesWithStockProduct,
@@ -22,6 +23,7 @@ export { useCreateProduct } from "./hooks/use-create-product";
 export { useUpdateProduct } from "./hooks/use-update-product";
 export { useToggleProductStatus } from "./hooks/use-toggle-product-status";
 export { useSetProductDeletedStatus } from "./hooks/use-set-product-deleted-status";
+export { useSetProductPublicVisibility } from "./hooks/use-set-product-public-visibility";
 export { useRemoveStock } from "./hooks/use-remove-stock";
 export { usePOSStockSync, type PendingStockUpdate } from "./hooks/use-pos-stock-sync";
 export {
