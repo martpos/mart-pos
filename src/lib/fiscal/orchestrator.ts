@@ -327,9 +327,11 @@ async function resolveItemTributeId(
 ) {
   const numericTaxRate = Number(item?.tax_rate ?? 0);
   const isExcluded = Boolean(item?.is_excluded) || numericTaxRate <= 0;
-  // Factus validates invoice line tributes with stable domain ids, not the
-  // catalog row ids we may sync remotely. For taxed lines use IVA=1.
-  const resolved = isExcluded ? customerTributeId || 21 : 1;
+  // Factus requires tribute_id=1 (IVA) for ALL invoice line items, including
+  // excluded ones. The is_excluded=1 flag already communicates the exclusion;
+  // using customerTributeId (e.g. 21 = ZY) on items is rejected by Factus with
+  // "El impuesto excluido solo puede ser aplicado al IVA".
+  const resolved = 1;
   console.info("[FISCAL][item-tribute] resolved", {
     environment,
     itemName: item?.description ?? item?.name ?? null,
@@ -337,7 +339,7 @@ async function resolveItemTributeId(
     itemTaxRate: item?.tax_rate ?? null,
     customerTributeId,
     isExcluded,
-    resolvedTributeId: resolved,
+    resolvedTributeId: resolved, // always 1 (IVA) — Factus rejects any other value on items
   });
   return resolved;
 }

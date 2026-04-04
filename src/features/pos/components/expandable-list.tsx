@@ -198,8 +198,8 @@ export default function GenericExpandableList<T>({
                   itemProps?.className,
                   "flex w-full flex-col gap-4 p-4 transition-colors hover:bg-muted/50 data-[demo-hovered=true]:bg-muted/50",
                   disableExpand
-                    ? "[&_*]:cursor-default"
-                    : "cursor-pointer [&_*]:cursor-pointer",
+                    ? "**:cursor-default"
+                    : "cursor-pointer **:cursor-pointer",
                   isStaticMode
                     ? "grid items-center gap-4 p-2"
                     : "lg:grid lg:w-full lg:items-center lg:gap-4 lg:p-2",
