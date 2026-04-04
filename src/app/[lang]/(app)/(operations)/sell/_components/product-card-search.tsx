@@ -22,12 +22,10 @@ import { toast } from "sonner";
 import { usePOSSearchStore } from "@features/pos";
 import { useStore } from "@features/stores";
 import { useActiveStoreEnvironment } from "@features/stores";
-import {
-  usePOSStockSync,
-  type PendingStockUpdate,
-} from "@features/inventory";
+import { usePOSStockSync, type PendingStockUpdate } from "@features/inventory";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 
 interface ProductCardProps {
   product: Product;
@@ -192,6 +190,9 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                   alt={product.name}
                   fill
                   className="object-cover transition-all overflow-hidden rounded-xl dark:opacity-60! group-hover:opacity-90! opacity-90"
+                  unoptimized={shouldBypassNextImageOptimization(
+                    product.image_url,
+                  )}
                 />
               </>
             ) : (

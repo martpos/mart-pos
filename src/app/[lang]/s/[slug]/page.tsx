@@ -14,6 +14,7 @@ import {
   IconClock,
   IconShieldCheck,
 } from "@tabler/icons-react";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,9 @@ export default async function PublicStorePage({
                   fill
                   className="rounded-2xl object-cover shadow-sm"
                   sizes="80px"
+                  unoptimized={shouldBypassNextImageOptimization(
+                    store.logo_url,
+                  )}
                 />
               </div>
             ) : (
@@ -73,7 +77,9 @@ export default async function PublicStorePage({
                 )}
               </div>
               {store.business_type && (
-                <p className="text-sm text-muted-foreground">{store.business_type}</p>
+                <p className="text-sm text-muted-foreground">
+                  {store.business_type}
+                </p>
               )}
               {store.description && (
                 <p className="text-sm text-foreground">{store.description}</p>
@@ -108,12 +114,23 @@ export default async function PublicStorePage({
               </h2>
               <div className="space-y-1">
                 {store.hours.map((hour) => {
-                  const dayKey = String(hour.day_of_week) as (typeof DAY_KEYS)[number];
+                  const dayKey = String(
+                    hour.day_of_week,
+                  ) as (typeof DAY_KEYS)[number];
                   const dayLabel = t(`hours.days.${dayKey}` as any);
                   return (
-                    <div key={hour.day_of_week} className="flex justify-between text-sm">
+                    <div
+                      key={hour.day_of_week}
+                      className="flex justify-between text-sm"
+                    >
                       <span className="text-muted-foreground">{dayLabel}</span>
-                      <span className={hour.is_closed ? "text-muted-foreground" : "font-medium"}>
+                      <span
+                        className={
+                          hour.is_closed
+                            ? "text-muted-foreground"
+                            : "font-medium"
+                        }
+                      >
                         {hour.is_closed
                           ? t("hours.closed")
                           : `${hour.open_time ?? ""} – ${hour.close_time ?? ""}`}
@@ -128,7 +145,9 @@ export default async function PublicStorePage({
           {/* Contact section */}
           {hasContact && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold">{t("contact.title")}</h2>
+              <h2 className="mb-3 text-lg font-semibold">
+                {t("contact.title")}
+              </h2>
               <div className="space-y-2">
                 {store.public_phone && (
                   <a

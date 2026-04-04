@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { cn } from "@/lib/utils";
 import {
   IconCheck,
@@ -196,7 +197,9 @@ export default function GenericExpandableList<T>({
                 className={cn(
                   itemProps?.className,
                   "flex w-full flex-col gap-4 p-4 transition-colors hover:bg-muted/50 data-[demo-hovered=true]:bg-muted/50",
-                  disableExpand ? "[&_*]:cursor-default" : "cursor-pointer [&_*]:cursor-pointer",
+                  disableExpand
+                    ? "[&_*]:cursor-default"
+                    : "cursor-pointer [&_*]:cursor-pointer",
                   isStaticMode
                     ? "grid items-center gap-4 p-2"
                     : "lg:grid lg:w-full lg:items-center lg:gap-4 lg:p-2",
@@ -221,7 +224,8 @@ export default function GenericExpandableList<T>({
                               <IconChevronRight
                                 className={cn(
                                   "size-4! transition-all group-hover:text-primary",
-                                  isExpanded && "rotate-90 text-muted-foreground",
+                                  isExpanded &&
+                                    "rotate-90 text-muted-foreground",
                                 )}
                               />
                             ) : (
@@ -242,6 +246,9 @@ export default function GenericExpandableList<T>({
                                   width={40}
                                   height={40}
                                   className="object-cover"
+                                  unoptimized={shouldBypassNextImageOptimization(
+                                    mainInfo.image(item)!,
+                                  )}
                                 />
                               ) : (
                                 mainInfo.fallbackIcon || (

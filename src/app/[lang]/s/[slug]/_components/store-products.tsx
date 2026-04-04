@@ -9,6 +9,7 @@ import { getPublicStoreProductsAction } from "@features/stores";
 import { IconPhoto, IconSearch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
+import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 
 const PAGE_LIMIT = 20;
 
@@ -78,7 +79,9 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <IconPhoto className="mb-3 h-12 w-12 text-muted-foreground/40" />
           <p className="font-medium">{t("products.empty.title")}</p>
-          <p className="text-sm text-muted-foreground">{t("products.empty.description")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("products.empty.description")}
+          </p>
         </div>
       ) : (
         <>
@@ -96,6 +99,9 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
                       fill
                       className="object-cover"
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+                      unoptimized={shouldBypassNextImageOptimization(
+                        product.image_url,
+                      )}
                     />
                   </div>
                 ) : (
@@ -104,7 +110,9 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
                   </div>
                 )}
                 <div className="p-3">
-                  <p className="line-clamp-2 text-sm font-medium">{product.name}</p>
+                  <p className="line-clamp-2 text-sm font-medium">
+                    {product.name}
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-primary">
                     {formatPrice(product.price)}
                   </p>
