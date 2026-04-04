@@ -131,6 +131,7 @@ export function useCreateProduct() {
         on_hand: 0,
         has_expiration: !!values.has_expiration,
         is_deleted: false,
+        is_visible_public: null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         total_count: 0,

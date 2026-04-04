@@ -53,6 +53,7 @@ export function useProductSearch() {
     on_hand: remote.on_hand ?? 0,
     has_expiration: remote.has_expiration ?? false,
     is_deleted: Boolean(remote.is_deleted),
+    is_visible_public: remote.is_visible_public ?? null,
     created_at: remote.created_at ?? new Date().toISOString(),
     updated_at: remote.updated_at ?? new Date().toISOString(),
     total_count: remote.total_count ?? 0,

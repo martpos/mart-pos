@@ -57,13 +57,13 @@ import {
   IconMessageReport,
   IconPackage,
   IconPrinter,
+  IconReportMoney,
   IconSettings,
   IconShoppingCart,
   IconTruck,
   IconUsers,
   IconUserSquare,
   IconWorld,
-  IconReportMoney,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -587,17 +587,7 @@ export function POSSidebar({
                 <IconShoppingCart className="size-4" />
               </Link>
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              aria-label={t("myReports.title")}
-              title={t("myReports.title")}
-              onClick={() => setMyReportsOpen(true)}
-            >
-              <IconMessageReport className="size-4" />
-            </Button>
-            <QuickSettingsSwitcher />
+
             <EnvironmentSwitcher />
           </div>
         </div>
@@ -798,7 +788,7 @@ export function POSSidebar({
             </button>
           </div>
         )}
-        <div className="p-1">
+        <div className="px-3 py-2 w-full">
           <SidebarContextHeader
             config={{
               type: "switch",

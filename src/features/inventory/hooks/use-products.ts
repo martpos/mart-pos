@@ -33,7 +33,7 @@ export interface Product {
   on_hand: number;
   has_expiration: boolean;
   is_deleted: boolean;
-  is_visible_public: boolean;
+  is_visible_public: boolean | null;
   created_at: string;
   updated_at: string;
   total_count: number;

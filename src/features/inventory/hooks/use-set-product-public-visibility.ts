@@ -61,7 +61,7 @@ export function useSetProductPublicVisibility() {
           : t("publicVisibility.disabledSuccess"),
       );
     } catch (error: any) {
-      setProductPublicVisibilityState(productId, originalProduct.is_visible_public);
+      setProductPublicVisibilityState(productId, originalProduct.is_visible_public ?? false);
       toast.error(
         error?.message || t("publicVisibility.changeError"),
       );

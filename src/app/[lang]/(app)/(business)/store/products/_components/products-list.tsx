@@ -506,7 +506,7 @@ export default function ProductsList() {
                 ) : (
                   <IconEye className="size-4" />
                 ),
-              onClick: (p) => setPublicVisibility(p.id, !p.is_visible_public),
+              onClick: (p) => setPublicVisibility(p.id, !(p.is_visible_public ?? false)),
               hidden: (p) => !productPermissions.update || p.is_deleted,
             },
             {

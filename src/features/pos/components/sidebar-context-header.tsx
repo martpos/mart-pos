@@ -1,19 +1,52 @@
 "use client";
 
+import { Text } from "@/components/common/typography";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
-import { bgGradient } from "@/lib/ui/bg-gradient";
+import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
+import { useActiveStoreEnvironment } from "@features/stores";
+import { usePOSSession, type POSSessionEmployee } from "@features/pos";
+import { useStore, type StoreData } from "@features/stores";
+import i18nConfig from "@/i18n-config";
 import { cn } from "@/lib/utils";
 import {
-  usePOSSession,
-  type POSSessionEmployee,
-} from "@features/pos";
-import { useStore, type StoreData } from "@features/stores";
-import { AnimatePresence, motion } from "framer-motion";
-import { IconSelector, IconSmartHome } from "@tabler/icons-react";
+  IconBuildingStore,
+  IconBug,
+  IconCheck,
+  IconClipboardList,
+  IconDotsVertical,
+  IconFlask,
+  IconLanguage,
+  IconMoon,
+  IconPalette,
+  IconSun,
+  IconSwitchHorizontal,
+} from "@tabler/icons-react";
+import { useCurrentLocale } from "next-i18n-router/client";
+import { useTheme } from "next-themes";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ReportBugDialog } from "./report-bug-dialog";
+import { MyReportsDialog } from "./my-reports-dialog";
 
 interface SidebarContextHeaderProps {
   config: any;
@@ -22,6 +55,22 @@ interface SidebarContextHeaderProps {
   onClick?: () => void;
 }
 
+const LOCALE_TO_COUNTRY: Record<string, string> = {
+  es: "es",
+  "es-CO": "co",
+  en: "us",
+  pt: "br",
+  fr: "fr",
+};
+
+const LOCALE_NAMES: Record<string, string> = {
+  es: "Español",
+  "es-CO": "Español (Colombia)",
+  en: "English",
+  pt: "Português",
+  fr: "Français",
+};
+
 export function SidebarContextHeader({
   config,
   activeStore,
@@ -29,11 +78,57 @@ export function SidebarContextHeader({
 }: SidebarContextHeaderProps) {
   const { t } = useTranslation("app-sidebar");
   const { currentEmployee } = usePOSSession();
-  const [isHovering, setIsHovering] = useState(false);
-  const canSwitchEmployee = !!onClick;
   const { activeStore: storeActive } = useStore();
+  const activeStoreId = storeActive?.id;
+
+  const { theme, setTheme } = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const currentLocale = useCurrentLocale(i18nConfig) ?? "es";
+  const { environment, setEnvironment } =
+    useActiveStoreEnvironment(activeStoreId);
+
+  const [reportBugOpen, setReportBugOpen] = useState(false);
+  const [myReportsOpen, setMyReportsOpen] = useState(false);
+
+  const resolvedTheme = theme === "dark" ? "dark" : "light";
+
+  const localeOptions = i18nConfig.locales.map((locale) => ({
+    value: locale,
+    country:
+      LOCALE_TO_COUNTRY[locale] ??
+      locale.split("-").at(-1)?.toLowerCase() ??
+      "us",
+    label: LOCALE_NAMES[locale] ?? locale,
+  }));
+
+  const handleLocaleChange = (nextLocale: string) => {
+    const date = new Date();
+    date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000);
+    document.cookie = `NEXT_LOCALE=${nextLocale};expires=${date.toUTCString()};path=/`;
+    const localePattern = new RegExp(
+      `^/(${i18nConfig.locales.join("|")})(?=/|$)`,
+    );
+    const nextPath = localePattern.test(pathname)
+      ? pathname.replace(localePattern, `/${nextLocale}`)
+      : `/${nextLocale}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+    void syncMposCoreBridgePreferences({
+      locale: nextLocale,
+      theme: resolvedTheme,
+    }).catch(() => {});
+    router.replace(nextPath);
+  };
+
+  const handleThemeChange = (next: string) => {
+    setTheme(next);
+    void syncMposCoreBridgePreferences({
+      locale: currentLocale,
+      theme: next as "light" | "dark",
+    }).catch(() => {});
+  };
 
   if (!config) return null;
+
   if (config.type === "switch" && !activeStore) {
     return (
       <div className="h-14 w-full px-4 flex items-center gap-3">
@@ -62,129 +157,157 @@ export function SidebarContextHeader({
 
   if (config.type === "switch") {
     return (
-      <div className="space-y-2">
-        <motion.button
-          type="button"
-          onClick={onClick}
-          onHoverStart={() => setIsHovering(true)}
-          onHoverEnd={() => setIsHovering(false)}
-          whileHover={
-            canSwitchEmployee
-              ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.4)" }
-              : undefined
-          }
-          whileTap={
-            canSwitchEmployee
-              ? { backgroundColor: "hsl(var(--sidebar-accent) / 0.55)" }
-              : undefined
-          }
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          className={cn(
-            "w-full px-2 h-14 flex justify-center items-center gap-3 rounded-md",
-            onClick && "cursor-pointer",
-          )}
-        >
-          <motion.div
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className={cn(
-              "flex size-8 items-center justify-center rounded-md shrink-0 text-sidebar-primary-foreground overflow-hidden",
-              !activeStore?.logo_url &&
-                (bgGradient[activeStore?.name?.[0]?.toLowerCase() ?? ""] ??
-                  bgGradient.default),
-            )}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {activeStore?.logo_url ? (
-                <motion.span
-                  key="store-logo"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12, ease: "easeOut" }}
-                  className="size-full"
-                >
-                  <div
-                    className={cn(
-                      "text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md shrink-0 overflow-hidden",
-                      !storeActive?.logo_url &&
-                        (bgGradient[
-                          storeActive?.name?.[0].toLowerCase() || "q"
-                        ] ??
-                          bgGradient.default),
-                    )}
-                  >
-                    {storeActive?.logo_url ? (
-                      <Image
-                        src={storeActive.logo_url}
-                        alt="Logo"
-                        width={32}
-                        height={32}
-                        unoptimized={shouldBypassNextImageOptimization(
-                          storeActive.logo_url,
-                        )}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <IconSmartHome className="size-3! fill-white text-white" />
-                    )}
-                  </div>
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="home-icon"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12, ease: "easeOut" }}
-                  className="flex size-full items-center justify-center"
-                >
-                  <IconSmartHome className="size-3! fill-white text-white" />
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.div>
+      <>
+        <ReportBugDialog open={reportBugOpen} onOpenChange={setReportBugOpen} />
+        <MyReportsDialog open={myReportsOpen} onOpenChange={setMyReportsOpen} />
 
-          <div className="flex-1 w-full leading-tight text-left">
-            <motion.div className="text-sm font-medium truncate">
-              {currentEmployee?.full_name || t("context.employee")}
-            </motion.div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={
-                  canSwitchEmployee && isHovering
-                    ? "switch-employee"
-                    : "store-role"
-                }
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.12, ease: "easeOut" }}
-                className={cn(
-                  "text-xs truncate",
-                  canSwitchEmployee && isHovering
-                    ? "text-foreground"
-                    : "text-muted-foreground",
+        <div className="flex items-center justify-between w-full">
+          {/* Store logo + info */}
+          <div className="flex gap-2 items-center min-w-0">
+            <div className="w-9 shrink-0 rounded-md overflow-hidden">
+              <AspectRatio ratio={1}>
+                {storeActive?.logo_url ? (
+                  <Image
+                    alt={storeActive.name || ""}
+                    src={storeActive.logo_url}
+                    fill
+                    priority
+                    quality={100}
+                    unoptimized={shouldBypassNextImageOptimization(
+                      storeActive.logo_url,
+                    )}
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="size-full bg-muted" />
                 )}
-              >
-                {canSwitchEmployee && isHovering
-                  ? t("context.switchEmployee")
-                  : `${activeStore?.name || t("context.selectBusiness")} (${currentEmployee?.role})`}
-              </motion.div>
-            </AnimatePresence>
+              </AspectRatio>
+            </div>
+            <div className="min-w-0">
+              <Text className="truncate text-sm font-medium leading-none">
+                {storeActive?.name || "—"}
+              </Text>
+              <Text variant="caption" className="truncate">
+                {currentEmployee?.full_name || "—"}
+              </Text>
+            </div>
           </div>
 
-          {canSwitchEmployee && (
-            <motion.div
-              initial={{ opacity: 0.6 }}
-              animate={{ opacity: isHovering ? 1 : 0.6 }}
-              transition={{ duration: 0.14, ease: "easeOut" }}
-              className="shrink-0 text-muted-foreground"
-            >
-              <IconSelector className="size-4" />
-            </motion.div>
-          )}
-        </motion.button>
-      </div>
+          {/* Dots menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="shrink-0">
+                <IconDotsVertical className="size-4!" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              {/* Preferences */}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  {t("context.preferences", { defaultValue: "Preferencias" })}
+                </DropdownMenuLabel>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconPalette className="size-4" />
+                    {t("context.appearance", { defaultValue: "Apariencia" })}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuRadioGroup
+                        value={resolvedTheme}
+                        onValueChange={handleThemeChange}
+                      >
+                        <DropdownMenuRadioItem value="light">
+                          <IconSun className="size-4" />
+                          {t("theme.light" as any, { defaultValue: "Claro" })}
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="dark">
+                          <IconMoon className="size-4" />
+                          {t("theme.dark" as any, { defaultValue: "Oscuro" })}
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconLanguage className="size-4" />
+                    {t("context.language", { defaultValue: "Idioma" })}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      {localeOptions.map((opt) => (
+                        <DropdownMenuItem
+                          key={opt.value}
+                          onSelect={() => handleLocaleChange(opt.value)}
+                          className="gap-2"
+                        >
+                          <span
+                            className={cn(
+                              "fi rounded-xs shrink-0",
+                              `fi-${opt.country}`,
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span className="flex-1">{opt.label}</span>
+                          {opt.value === currentLocale && (
+                            <IconCheck className="size-3.5 text-primary" />
+                          )}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconSwitchHorizontal className="size-4" />
+                    {t("environment.openSwitcher")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuLabel>
+                        {t("environment.label")}
+                      </DropdownMenuLabel>
+                      <DropdownMenuRadioGroup
+                        value={environment}
+                        onValueChange={(v) =>
+                          setEnvironment(v as "sandbox" | "production")
+                        }
+                      >
+                        <DropdownMenuRadioItem value="production">
+                          <IconBuildingStore className="size-4" />
+                          {t("environment.production")}
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="sandbox">
+                          <IconFlask className="size-4" />
+                          {t("environment.sandbox")}
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              </DropdownMenuGroup>
+
+              <DropdownMenuSeparator />
+
+              {/* Support */}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  {t("context.support", { defaultValue: "Soporte" })}
+                </DropdownMenuLabel>
+                <DropdownMenuItem onSelect={() => setReportBugOpen(true)}>
+                  <IconBug className="size-4" />
+                  {t("command.routes.reportBug")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setMyReportsOpen(true)}>
+                  <IconClipboardList className="size-4" />
+                  {t("myReports.title")}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </>
     );
   }
 
