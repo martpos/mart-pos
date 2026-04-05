@@ -4,7 +4,8 @@
   "sections": {
     "publicProfile": "Perfil público",
     "contact": "Informações de contato",
-    "hours": "Horários de funcionamento"
+    "hours": "Horários de funcionamento",
+    "deactivate": "Desativar página pública"
   },
   "fields": {
     "isPublic": "Página ativa",
@@ -44,11 +45,26 @@
   "actions": {
     "save": "Salvar alterações",
     "saving": "Salvando...",
-    "preview": "Ver página pública"
+    "preview": "Ver página pública",
+    "deactivate": "Desativar página",
+    "deactivating": "Desativando...",
+    "deactivateDescription": "Sua página não ficará mais visível para seus clientes. Você pode reativá-la a qualquer momento.",
+    "activate": "Ativar página",
+    "activating": "Ativando...",
+    "readMore": "Ler mais",
+    "useSuggested": "Usar sugerido"
   },
   "toasts": {
     "saveSuccess": "Página atualizada com sucesso",
     "saveError": "Não foi possível salvar. Tente novamente."
   },
-  "loading": "Carregando configuração..."
+  "loading": "Carregando configuração...",
+  "validation": {
+    "slugRequired": "O nome da sua página é obrigatório",
+    "slugMinLength": "Deve ter pelo menos 5 caracteres"
+  },
+  "inactive": {
+    "title": "Sua página pública está desativada",
+    "description": "Ative sua página para que seus clientes possam encontrá-lo, ver suas informações de contato e seus horários de funcionamento."
+  }
 }

@@ -4,7 +4,8 @@
   "sections": {
     "publicProfile": "Public profile",
     "contact": "Contact information",
-    "hours": "Business hours"
+    "hours": "Business hours",
+    "deactivate": "Deactivate public page"
   },
   "fields": {
     "isPublic": "Page active",
@@ -44,11 +45,26 @@
   "actions": {
     "save": "Save changes",
     "saving": "Saving...",
-    "preview": "View public page"
+    "preview": "View public page",
+    "deactivate": "Deactivate page",
+    "deactivating": "Deactivating...",
+    "deactivateDescription": "Your page will no longer be visible to your customers. You can reactivate it at any time.",
+    "activate": "Activate page",
+    "activating": "Activating...",
+    "readMore": "Read more",
+    "useSuggested": "Use suggested"
   },
   "toasts": {
     "saveSuccess": "Page updated successfully",
     "saveError": "Could not save. Please try again."
   },
-  "loading": "Loading configuration..."
+  "loading": "Loading configuration...",
+  "validation": {
+    "slugRequired": "Your page name is required",
+    "slugMinLength": "Must be at least 5 characters"
+  },
+  "inactive": {
+    "title": "Your public page is deactivated",
+    "description": "Activate your page so your customers can find you, see your contact information, and your business hours."
+  }
 }

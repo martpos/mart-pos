@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
+
 import {
   InputGroup,
   InputGroupAddon,
@@ -21,7 +21,15 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
-import { CardTitle, Text } from "@/components/common/typography";
+import { CardTitle, PageTitle, Text } from "@/components/common/typography";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
   upsertStorePublicProfileAction,
   checkSlugAvailableAction,
@@ -37,10 +45,12 @@ import {
   IconMapPin,
   IconBriefcase,
   IconLock,
+  IconWorldWww,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useParams } from "next/navigation";
+import { useStore } from "@features/stores";
 
 type HourFormValue = {
   day_of_week: number;
@@ -155,7 +165,7 @@ function TimeInput({
         onBlur={(e) => commit(e.target.value)}
         className="text-xs"
       />
-      <InputGroupAddon align="inline-end" className="pr-[5px]">
+      <InputGroupAddon align="inline-end" className="pr-1.25">
         <Select
           value={period}
           onValueChange={(p) => onChange(to24h(h12, min, p as "AM" | "PM"))}
@@ -199,15 +209,34 @@ export function BusinessPageForm({
   const { t } = useTranslation("app-store-business-page");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const storeName = useStore((state) => state.activeStore?.name ?? "");
 
-  const [isSaving, setIsSaving] = useState(false);
+  const suggestedSlug = storeName
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .slice(0, 50);
+
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isSavingContact, setIsSavingContact] = useState(false);
+  const [isSavingHours, setIsSavingHours] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
   const [slugStatus, setSlugStatus] = useState<SlugStatus>("idle");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { register, handleSubmit, watch, setValue, getValues } =
-    useForm<FormValues>({
-      defaultValues: buildDefaultValues(profile),
-    });
+  const {
+    register,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors },
+    trigger,
+  } = useForm<FormValues>({
+    defaultValues: buildDefaultValues(profile),
+  });
 
   const slugValue = watch("slug");
   const isPublicValue = watch("is_public");
@@ -275,48 +304,149 @@ export function BusinessPageForm({
     reserved: t("slug.reserved"),
   }[slugStatus];
 
-  const onSubmit = async (values: FormValues) => {
-    setIsSaving(true);
+  const buildPayload = (values: FormValues) => {
+    const hours: StorePublicHour[] = values.hours.map((h) => ({
+      day_of_week: h.day_of_week,
+      open_time: h.is_closed ? null : h.open_time || null,
+      close_time: h.is_closed ? null : h.close_time || null,
+      is_closed: h.is_closed,
+    }));
+    return {
+      store_id: storeId,
+      actor_employee_id: actorEmployeeId,
+      slug: values.slug || null,
+      is_public: values.is_public,
+      description: values.description || null,
+      public_phone: values.public_phone || null,
+      public_email: values.public_email || null,
+      whatsapp_url: values.whatsapp_url || null,
+      website_url: values.website_url || null,
+      show_address: values.show_address,
+      business_type: values.business_type || null,
+      hours,
+    };
+  };
+
+  const saveSection = async (
+    setLoading: (v: boolean) => void,
+    onSuccess?: () => void,
+  ) => {
+    setLoading(true);
     try {
-      const hours: StorePublicHour[] = values.hours.map((h) => ({
-        day_of_week: h.day_of_week,
-        open_time: h.is_closed ? null : h.open_time || null,
-        close_time: h.is_closed ? null : h.close_time || null,
-        is_closed: h.is_closed,
-      }));
-
-      const { error } = await upsertStorePublicProfileAction({
-        store_id: storeId,
-        actor_employee_id: actorEmployeeId,
-        slug: values.slug || null,
-        is_public: values.is_public,
-        description: values.description || null,
-        public_phone: values.public_phone || null,
-        public_email: values.public_email || null,
-        whatsapp_url: values.whatsapp_url || null,
-        website_url: values.website_url || null,
-        show_address: values.show_address,
-        business_type: values.business_type || null,
-        hours,
-      });
-
+      const { error } = await upsertStorePublicProfileAction(
+        buildPayload(getValues()),
+      );
       if (error) {
         toast.error(t("toasts.saveError"));
       } else {
         toast.success(t("toasts.saveSuccess"));
-        setSlugStatus("idle");
+        onSuccess?.();
       }
     } catch {
       toast.error(t("toasts.saveError"));
     } finally {
-      setIsSaving(false);
+      setLoading(false);
+    }
+  };
+
+  const saveProfile = async () => {
+    const valid = await trigger("slug");
+    if (!valid) return;
+    saveSection(setIsSavingProfile, () => setSlugStatus("idle"));
+  };
+  const saveContact = () => saveSection(setIsSavingContact);
+  const saveHours = () => saveSection(setIsSavingHours);
+
+  const articleLang = ["es", "es-CO", "en"].includes(lang) ? lang : "en";
+  const blogUrl = `https://martpos.app/${articleLang}/blog/public-business-page`;
+
+  const [isActivating, setIsActivating] = useState(false);
+
+  const activatePage = async () => {
+    setIsActivating(true);
+    try {
+      const { error } = await upsertStorePublicProfileAction({
+        ...buildPayload(getValues()),
+        is_public: true,
+      });
+      if (error) {
+        toast.error(t("toasts.saveError"));
+      } else {
+        setValue("is_public", true);
+        toast.success(t("toasts.saveSuccess"));
+      }
+    } catch {
+      toast.error(t("toasts.saveError"));
+    } finally {
+      setIsActivating(false);
+    }
+  };
+
+  const deactivatePage = async () => {
+    setIsDeactivating(true);
+    try {
+      const { error } = await upsertStorePublicProfileAction({
+        ...buildPayload(getValues()),
+        is_public: false,
+      });
+      if (error) {
+        toast.error(t("toasts.saveError"));
+      } else {
+        setValue("is_public", false);
+        toast.success(t("toasts.saveSuccess"));
+      }
+    } catch {
+      toast.error(t("toasts.saveError"));
+    } finally {
+      setIsDeactivating(false);
     }
   };
 
   const DAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
 
+  if (!isPublicValue) {
+    return (
+      <Empty className="min-h-[calc(100svh-10rem)]">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <IconWorldWww />
+          </EmptyMedia>
+          <EmptyTitle>{t("inactive.title")}</EmptyTitle>
+          <EmptyDescription>{t("inactive.description")}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              disabled={isActivating}
+              onClick={activatePage}
+            >
+              {isActivating ? t("actions.activating") : t("actions.activate")}
+            </Button>
+            <Button type="button" variant="outline" asChild>
+              <a
+                href={blogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2"
+              >
+                {t("actions.readMore")}
+                <IconExternalLink className="size-4" />
+              </a>
+            </Button>
+          </div>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <div className="space-y-4 p-4 sm:p-6">
+      <div className="mb-6">
+        <PageTitle>{t("title")}</PageTitle>
+        <Text variant="muted">{t("description")}</Text>
+      </div>
+
       {/* Public profile section */}
       <Card>
         <CardHeader>
@@ -324,48 +454,78 @@ export function BusinessPageForm({
           <Text variant="muted">{t("fields.isPublicDescription")}</Text>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <Label>{t("fields.isPublic")}</Label>
-            <Switch
-              checked={isPublicValue}
-              onCheckedChange={(v) => setValue("is_public", v)}
-            />
-          </div>
-
-          <Separator />
-
           <div className="space-y-2">
             <Label htmlFor="slug">{t("fields.slug")}</Label>
-            <InputGroup>
-              <InputGroupAddon>
-                <InputGroupText>{t("fields.slugPrefix")}</InputGroupText>
-              </InputGroupAddon>
-              <InputGroupInput
-                id="slug"
-                {...register("slug")}
-                placeholder="mi-tienda"
-              />
-            </InputGroup>
-            {slugStatusText && (
+            <div className="flex items-center gap-2">
+              <InputGroup className="gap-0 space-x-0 flex-1">
+                <InputGroupAddon>
+                  <InputGroupText>{t("fields.slugPrefix")}</InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput
+                  className="pl-0!"
+                  id="slug"
+                  {...register("slug", {
+                    required: t("validation.slugRequired"),
+                    minLength: {
+                      value: 5,
+                      message: t("validation.slugMinLength"),
+                    },
+                  })}
+                  placeholder={suggestedSlug || "mi-tienda"}
+                />
+              </InputGroup>
+
+              {slugValue && slugStatus !== "checking" && (
+                <Button type="button" variant="outline" size="icon" asChild>
+                  <a
+                    href={`/${lang}/s/${slugValue}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t("actions.preview")}
+                    title={t("actions.preview")}
+                  >
+                    <IconExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              )}
+            </div>
+
+            {suggestedSlug.length >= 5 && slugValue !== suggestedSlug && (
+              <div className="flex items-center gap-2">
+                <Text variant="caption" className="text-muted-foreground">
+                  {suggestedSlug}
+                </Text>
+                <button
+                  type="button"
+                  className="text-xs text-primary underline underline-offset-2 hover:no-underline"
+                  onClick={() => setValue("slug", suggestedSlug, { shouldValidate: true })}
+                >
+                  {t("actions.useSuggested")}
+                </button>
+              </div>
+            )}
+
+            {errors.slug && (
+              <Text variant="caption" className="text-red-500">
+                {errors.slug.message}
+              </Text>
+            )}
+            {!errors.slug && slugStatusText && (
               <Text variant="caption" className={slugStatusColor}>
                 {slugStatusText}
               </Text>
             )}
           </div>
 
-          {slugValue && slugStatus !== "checking" && (
-            <Button type="button" variant="outline" size="sm" asChild>
-              <a
-                href={`/${lang}/s/${slugValue}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2"
-              >
-                <IconExternalLink className="h-4 w-4" />
-                {t("actions.preview")}
-              </a>
+          <div className="flex justify-end pt-2">
+            <Button
+              type="button"
+              disabled={isSavingProfile}
+              onClick={saveProfile}
+            >
+              {isSavingProfile ? t("actions.saving") : t("actions.save")}
             </Button>
-          )}
+          </div>
         </CardContent>
       </Card>
 
@@ -454,6 +614,16 @@ export function BusinessPageForm({
               onCheckedChange={(v) => setValue("show_address", v)}
             />
           </div>
+
+          <div className="flex justify-end pt-2">
+            <Button
+              type="button"
+              disabled={isSavingContact}
+              onClick={saveContact}
+            >
+              {isSavingContact ? t("actions.saving") : t("actions.save")}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
@@ -477,9 +647,12 @@ export function BusinessPageForm({
                   checked={!hour.is_closed}
                   onCheckedChange={(open) => {
                     const current = getValues("hours");
-                    setValue("hours", current.map((h, i) =>
-                      i === index ? { ...h, is_closed: !open } : h,
-                    ));
+                    setValue(
+                      "hours",
+                      current.map((h, i) =>
+                        i === index ? { ...h, is_closed: !open } : h,
+                      ),
+                    );
                   }}
                 />
 
@@ -496,9 +669,12 @@ export function BusinessPageForm({
                       value={hour.open_time}
                       onChange={(v) => {
                         const current = getValues("hours");
-                        setValue("hours", current.map((h, i) =>
-                          i === index ? { ...h, open_time: v } : h,
-                        ));
+                        setValue(
+                          "hours",
+                          current.map((h, i) =>
+                            i === index ? { ...h, open_time: v } : h,
+                          ),
+                        );
                       }}
                     />
                     <Text variant="muted" asChild>
@@ -508,9 +684,12 @@ export function BusinessPageForm({
                       value={hour.close_time}
                       onChange={(v) => {
                         const current = getValues("hours");
-                        setValue("hours", current.map((h, i) =>
-                          i === index ? { ...h, close_time: v } : h,
-                        ));
+                        setValue(
+                          "hours",
+                          current.map((h, i) =>
+                            i === index ? { ...h, close_time: v } : h,
+                          ),
+                        );
                       }}
                     />
                   </div>
@@ -526,14 +705,38 @@ export function BusinessPageForm({
               </div>
             );
           })}
+
+          <div className="flex justify-end px-6 py-4">
+            <Button type="button" disabled={isSavingHours} onClick={saveHours}>
+              {isSavingHours ? t("actions.saving") : t("actions.save")}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
-      <div className="flex justify-end pb-8">
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? t("actions.saving") : t("actions.save")}
-        </Button>
-      </div>
-    </form>
+      {/* Deactivate section — only shown when page is active */}
+      {isPublicValue && (
+        <Card className="border-destructive/40">
+          <CardHeader>
+            <CardTitle className="text-destructive">
+              {t("sections.deactivate")}
+            </CardTitle>
+            <Text variant="muted">{t("actions.deactivateDescription")}</Text>
+          </CardHeader>
+          <CardContent>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeactivating}
+              onClick={deactivatePage}
+            >
+              {isDeactivating
+                ? t("actions.deactivating")
+                : t("actions.deactivate")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }

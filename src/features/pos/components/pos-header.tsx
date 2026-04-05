@@ -68,6 +68,7 @@ const SEGMENT_TITLE_KEYS: Record<string, string> = {
   plans: "menu.plans",
   ai: "menu.ai",
   "general-settings": "menu.generalSettings",
+  "business-page": "menu.BusinessPage",
 };
 
 const ROUTE_TITLE_KEYS: Record<string, string> = {
