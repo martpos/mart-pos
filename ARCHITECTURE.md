@@ -6,16 +6,16 @@ Este proyecto utiliza una **arquitectura Feature-First** (también conocida como
 
 ## Stack Tecnológico
 
-| Tecnología | Propósito |
-|------------|-----------|
-| Next.js 16 | Framework (App Router, Server Actions) |
-| React 19 | UI Library |
-| TypeScript | Type safety |
-| Zustand | Estado cliente (stores locales) |
-| TanStack Query | Estado servidor (cache, sync) |
-| Supabase | Backend as a Service (Auth, DB, Storage) |
-| Stripe | Pagos y suscripciones |
-| i18next | Internacionalización |
+| Tecnología     | Propósito                                |
+| -------------- | ---------------------------------------- |
+| Next.js 16     | Framework (App Router, Server Actions)   |
+| React 19       | UI Library                               |
+| TypeScript     | Type safety                              |
+| Zustand        | Estado cliente (stores locales)          |
+| TanStack Query | Estado servidor (cache, sync)            |
+| Supabase       | Backend as a Service (Auth, DB, Storage) |
+| Stripe         | Pagos y suscripciones                    |
+| i18next        | Internacionalización                     |
 
 ## Estructura de Directorios
 
@@ -86,24 +86,24 @@ features/pos/
 
 ```typescript
 // Importar desde el barrel de la feature
-import { useCartStore, createSaleAction } from "@features/pos"
-import { useCustomers } from "@features/customers"
+import { useCartStore, createSaleAction } from "@features/pos";
+import { useCustomers } from "@features/customers";
 
 // Importar hooks compartidos
-import { useOnlineStatus } from "@shared/hooks"
+import { useOnlineStatus } from "@shared/hooks";
 
 // Importar componentes UI base
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 ```
 
 ### ❌ Evitar
 
 ```typescript
 // NO importar directamente archivos internos de otra feature
-import { calculateTax } from "@features/pos/lib/tax-utils"
+import { calculateTax } from "@features/pos/lib/tax-utils";
 
 // NO usar paths relativos largos
-import { useCartStore } from "../../../features/pos/hooks/use-cart-store"
+import { useCartStore } from "../../../features/pos/hooks/use-cart-store";
 ```
 
 ## Path Aliases
@@ -131,7 +131,7 @@ Para estado local que no necesita persistencia en servidor:
 export const useCartStore = create<CartState>((set) => ({
   items: [],
   addItem: (item) => set((state) => ({ items: [...state.items, item] })),
-}))
+}));
 ```
 
 ### Estado Servidor (TanStack Query)
@@ -144,7 +144,7 @@ export function useCustomers(storeId: string) {
   return useQuery({
     queryKey: ["customers", storeId],
     queryFn: () => fetchCustomers(storeId),
-  })
+  });
 }
 ```
 
@@ -154,10 +154,10 @@ Para mutaciones:
 
 ```typescript
 // features/pos/actions/create-sale.ts
-"use server"
+"use server";
 
 export async function createSaleAction(data: SaleInput) {
-  const supabase = await createClient()
+  const supabase = await createClient();
   // ... lógica
 }
 ```
@@ -166,19 +166,20 @@ export async function createSaleAction(data: SaleInput) {
 
 ### ¿Dónde pongo este código?
 
-| Tipo de código | Ubicación |
-|----------------|-----------|
-| Componente de UI reutilizable (Button, Input) | `components/ui/` |
-| Componente específico de ventas | `features/pos/components/` |
-| Hook para gestionar carrito | `features/pos/hooks/` |
-| Hook genérico (useDebounce) | `shared/hooks/` |
-| Server Action para crear venta | `features/pos/actions/` |
-| Utilidad de cálculo de impuestos | `features/fiscal/lib/` |
-| Tipos de cliente | `features/customers/types/` |
+| Tipo de código                                | Ubicación                   |
+| --------------------------------------------- | --------------------------- |
+| Componente de UI reutilizable (Button, Input) | `components/ui/`            |
+| Componente específico de ventas               | `features/pos/components/`  |
+| Hook para gestionar carrito                   | `features/pos/hooks/`       |
+| Hook genérico (useDebounce)                   | `shared/hooks/`             |
+| Server Action para crear venta                | `features/pos/actions/`     |
+| Utilidad de cálculo de impuestos              | `features/fiscal/lib/`      |
+| Tipos de cliente                              | `features/customers/types/` |
 
 ### ¿Cuándo crear una nueva feature?
 
 Crea una nueva feature cuando:
+
 - Es un dominio de negocio distinto
 - Tiene su propio conjunto de entidades/tipos
 - Podría potencialmente ser un microservicio separado
@@ -228,27 +229,16 @@ features/pos/
 ```
 
 Mock de features completas:
+
 ```typescript
 jest.mock("@features/pos", () => ({
   useCartStore: jest.fn(),
   createSaleAction: jest.fn(),
-}))
+}));
 ```
 
-## Estado de Migración ✅ COMPLETO
-
-### Completado
-- [x] Features principales creadas (9 dominios)
-- [x] Barrel exports configurados con API pública
-- [x] Todos los imports actualizados a `@features/*` y `@shared/*`
-- [x] `src/hooks/` eliminado (migrado a features/shared)
-- [x] `src/actions/` eliminado (migrado a features)
-- [x] `src/components/pos/` eliminado (migrado a features)
-- [x] `src/lib/pos/` eliminado (migrado a features)
-- [x] `src/shared/lib/` eliminado (duplicado de src/lib)
-- [x] `/store/clients` eliminada (era redirect a `/store/customers`)
-
 ### Estructura Final
+
 ```
 src/
 ├── app/              # Rutas y páginas
@@ -271,6 +261,7 @@ src/
 ```
 
 ### Métricas
+
 - **0** imports desde `@/hooks/` (directorio eliminado)
 - **0** imports desde `@/actions/` (directorio eliminado)
 - **0** imports desde `@/components/pos/` (directorio eliminado)
@@ -278,8 +269,9 @@ src/
 - **100%** de server actions en features
 
 ### Calificación: 10/10
+
 Arquitectura feature-first completamente implementada.
 
 ---
 
-*Última actualización: Abril 2026*
+_Última actualización: Abril 2026_

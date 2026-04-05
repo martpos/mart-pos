@@ -1,94 +1,75 @@
-# Repository Guidelines
+# What is Mart POS?
 
-## Project Structure & Module Organization
-This repository is a Next.js App Router project.
-- `src/app/`: routes, layouts, metadata, and server/client page entry points (including localized routes under `src/app/[lang]`).
-- `src/components/`: shared UI and feature components (`ui`, `sections`, `billing`, guards).
-- `src/pos/`: POS domain modules (`actions`, `hooks`, `components`, `lib`, `types`).
-- `src/lib/`, `src/hooks/`, `src/providers/`: cross-cutting utilities, app hooks, and context providers.
-- `src/locales/`, `blog/`, `legal/`: i18n resources and MDX content.
-- `public/`: static assets and images.
+A SaaS Point-of-Sale platform built for Latin American businesses. Store owners can manage their inventory, process sales, track employees, and issue compliant electronic invoices (DIAN/Colombia). It also includes a public-facing catalog page customers can browse and use to contact the store via WhatsApp.
 
-## Build, Test, and Development Commands
-Use `pnpm` for all workflows:
-- `pnpm dev`: run local dev server with Turbopack.
-- `pnpm build`: create production build (matches CI build check).
-- `pnpm start`: serve the production build locally.
-- `pnpm lint`: run ESLint across the repo.
+Key capabilities:
 
-CI (`.github/workflows/ci.yml`) runs `pnpm install --frozen-lockfile`, then `pnpm lint` and `pnpm build` on pushes/PRs to `main` and `develop`.
+- **POS terminal** — sales sessions, cart, receipts, cash register reconciliation
+- **Inventory** — products, stock movements, public/private visibility
+- **Customers** — customer profiles, purchase history
+- **Employees** — staff accounts with role-based access
+- **Electronic invoicing** — DIAN-compliant fiscal documents via Factus provider
+- **Billing** — subscription plans managed through Stripe
+- **Public store page** — shareable catalog with QR code and WhatsApp integration
+- **Multi-language** — Spanish (default), Colombian Spanish, English, Portuguese, French
 
-## Coding Style & Naming Conventions
-- Language: TypeScript (`strict: true`) with React 19 + Next.js 16.
-- Indentation: 2 spaces; prefer semicolons and double quotes to match existing files.
-- Components/files: kebab-case filenames (for example `pos-header.tsx`), PascalCase exports, and `use-*` naming for hooks.
-- Imports: prefer path aliases like `@/*` and `@pos/components/*` from `tsconfig.json`.
-- Linting: ESLint via `eslint.config.mjs`; run `pnpm lint` before commit.
+## Architecture
 
-## Testing Guidelines
-There is currently no dedicated unit/integration test runner configured (no `test` script yet). Treat lint + production build as the required quality gate:
-1. `pnpm lint`
-2. `pnpm build`
+**Feature-First / Domain-Driven.** All business logic lives in `src/features/`, organized by domain:
 
-When adding tests, colocate as `*.test.ts(x)` or `*.spec.ts(x)` near the feature and add the command to `package.json`.
+| Feature           | Domain                                                |
+| ----------------- | ----------------------------------------------------- |
+| `billing/`        | Subscription plans, usage tracking                    |
+| `cash-registers/` | Cash register operations, reconciliation              |
+| `customers/`      | Customer management, PII masking                      |
+| `dashboard/`      | Analytics, metrics                                    |
+| `employees/`      | Staff, roles, permissions                             |
+| `fiscal/`         | Electronic invoicing (DIAN/Colombia), Factus provider |
+| `inventory/`      | Products, stock movements                             |
+| `pos/`            | Core POS: sales, sessions, cart, receipts             |
+| `stores/`         | Store config, environments, public catalog            |
 
-## Commit & Pull Request Guidelines
-Recent history uses short, imperative commits (often brief Spanish/English messages like `fix`, `mejora ui`). Keep that concise style, but make messages more descriptive, e.g. `fix: validate cash session totals`.
+Each feature exposes its public API through a barrel `index.ts`. **Never import from internal paths of another feature** (e.g., `@features/pos/lib/tax-utils`); always import from the barrel.
 
-For PRs:
-- Include a clear summary and affected areas.
-- Link related issue/task IDs.
-- Attach screenshots/videos for UI changes.
-- Ensure CI passes (`lint` + `build`) before requesting review.
+### Anatomy of a feature
 
-## Security & Configuration Tips
-- Never commit secrets; keep credentials in `.env.local`.
-- Update `.env.example` when adding required variables.
-- Validate external integrations (Supabase/Stripe) in both localized and POS flows before merge.
+```
+features/[domain]/
+├── index.ts          # Barrel export — public API
+├── actions/          # Server Actions ("use server" mutations)
+├── components/       # Domain-specific React components
+├── hooks/
+│   ├── use-*-store.ts    # Zustand stores (client state)
+│   └── use-*-query.ts    # TanStack Query hooks (server state)
+├── lib/              # Pure utilities & helpers
+└── types/            # TypeScript types for this domain
+```
 
-## Translation Workflow Rules
-Follow these rules when continuing app translations:
+### State management pattern
 
-1. Use the correct i18n pattern by component type:
-- Server components/pages: `const { t } = await initTranslations(lang, ["namespace"])`
-- Client components: `const { t } = useTranslation("namespace")`
+```
+Zustand (client-only state: cart, filters, UI)
+  ↓
+TanStack Query (server state: fetching, caching, invalidation)
+  ↓
+Server Actions (mutations → Supabase)
+  ↓
+Supabase (PostgreSQL, Auth, Storage, RPC)
+```
 
-2. Load namespaces at route layout level:
-- Add needed namespaces in the route `layout.tsx` using `RouteTranslationsProvider`.
-- Do not rely on ad-hoc loading inside random children when route-level loading is possible.
+### Supabase clients
 
-3. Namespace convention:
-- Create route/domain namespaces (example: `app-store-suppliers`, `app-setup`, `app-employee`).
-- Keep keys structured and predictable: `actions.*`, `sections.*`, `toasts.*`, `empty.*`, `list.*`, etc.
+Three distinct clients in `src/lib/supabase/`:
 
-4. Locale files required for each new namespace:
-- `src/locales/es/<namespace>.json` (reference/base)
-- `src/locales/es-CO/<namespace>.json`
-- `src/locales/en/<namespace>.json`
-- `src/locales/fr/<namespace>.json`
-- `src/locales/pt/<namespace>.json`
+- **client** — Browser (anon key)
+- **server** — Server Components / Server Actions (uses cookies)
+- **service** — Admin operations (service role key, server-only)
 
-5. No hardcoded UI strings:
-- Replace visible text everywhere: titles, labels, tabs, placeholders, buttons, dialogs, toasts, empty states, loading messages, aria labels.
-- Include secondary generated UI text too (for example PDF labels, helper UI text, confirmation copy).
+## Key conventions
 
-6. Dynamic values and enums:
-- Use interpolation for dynamic strings: `t("key", { value })`.
-- Map statuses/roles/types through translation keys (example: `status.*`, `roles.*`) instead of inline literals.
-
-7. Safety/quality constraints:
-- Do not change business logic unless required to support translation wiring.
-- Do not revert unrelated user changes in dirty worktrees.
-- Avoid duplicate object keys or mixed old/new string props during refactors.
-
-8. Required validation before closing a translation task:
-- Ensure route `layout.tsx` includes all new namespaces.
-- Ensure all used keys exist in `es`, `es-CO`, `en`, `fr`, and `pt`.
-- Run `pnpm lint` and fix errors introduced by the change.
-- Run a targeted `rg` check in touched routes/components to detect remaining hardcoded strings.
-
-## Codex Subagents
-- Project-scoped subagents live in `.codex/agents/` and are intended to keep the main agent focused by delegating narrow tasks.
-- Prefer `code_mapper` first for unfamiliar areas, `reviewer` for risk review, `translation_auditor` for i18n checks, and `worker` only after the target change is well scoped.
-- Keep delegation shallow: gather evidence in subagents, then summarize results back into the main thread instead of copying large file contents.
-- Prefer read-only subagents for exploration and review. Use `worker` for implementation only when a code change is clearly justified.
+- **Server Components by default** — only add `"use client"` where interactivity or browser APIs are required.
+- **Server Actions** live in `features/[domain]/actions/` and always start with `"use server"`.
+- **Forms**: React Hook Form + Zod resolver pattern.
+- **Notifications**: Sonner toasts.
+- **Icons**: Lucide React and Tabler Icons (both are used — check existing components for which to prefer in context).
+- **i18n**: Use `useTranslation()` / `getTranslations()` from i18next. Namespace files are in `src/locales/[lang]/`.
