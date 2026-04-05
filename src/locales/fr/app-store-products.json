@@ -171,7 +171,9 @@
       "cost": "Coût",
       "tax": "Taxe",
       "trackExpiration": "Contrôler l'expiration",
-      "trackExpirationDescription": "Activez cette option si le produit nécessite une date d'expiration"
+      "trackExpirationDescription": "Activez cette option si le produit nécessite une date d'expiration",
+      "visiblePublic": "Visible dans la boutique publique",
+      "visiblePublicDescription": "Le produit apparaîtra sur votre page publique pour que les clients puissent le voir"
     },
     "actions": {
       "addSecondPrice": "Ajouter un deuxième prix",

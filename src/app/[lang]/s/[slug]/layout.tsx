@@ -26,7 +26,7 @@ export async function generateMetadata({
   const store = await getPublicStoreBySlug(slug);
   if (!store) return {};
 
-  const name = `${store.store_name} | MartPOS`;
+  const name = `${store.store_name}`;
   const description =
     store.description ?? `Descubre los productos de ${name} en MartPOS.`;
   const url = `https://martpos.app/es/s/${slug}`;

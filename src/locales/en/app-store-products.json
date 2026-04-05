@@ -171,7 +171,9 @@
       "cost": "Cost",
       "tax": "Tax",
       "trackExpiration": "Track expiration",
-      "trackExpirationDescription": "Enable this if the product requires expiration date"
+      "trackExpirationDescription": "Enable this if the product requires expiration date",
+      "visiblePublic": "Visible in public store",
+      "visiblePublicDescription": "The product will appear on your public page for customers to see"
     },
     "actions": {
       "addSecondPrice": "Add second price",

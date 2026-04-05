@@ -6,6 +6,14 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,14 +45,16 @@ import {
   type StorePublicHour,
 } from "@features/stores";
 import {
-  IconExternalLink,
-  IconPhone,
-  IconMail,
-  IconBrandWhatsapp,
-  IconWorld,
-  IconMapPin,
   IconBriefcase,
+  IconBrandWhatsapp,
+  IconClock,
+  IconEdit,
+  IconExternalLink,
   IconLock,
+  IconMail,
+  IconMapPin,
+  IconPhone,
+  IconWorld,
   IconWorldWww,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -226,6 +236,11 @@ export function BusinessPageForm({
   const [isDeactivating, setIsDeactivating] = useState(false);
   const [slugStatus, setSlugStatus] = useState<SlugStatus>("idle");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [slugDialogOpen, setSlugDialogOpen] = useState(false);
+  const [dialogSlug, setDialogSlug] = useState(profile?.slug ?? "");
+  const [dialogSlugStatus, setDialogSlugStatus] = useState<SlugStatus>("idle");
+  const dialogDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isSavingSlug, setIsSavingSlug] = useState(false);
 
   const {
     register,
@@ -303,6 +318,52 @@ export function BusinessPageForm({
     invalid: t("slug.invalid"),
     reserved: t("slug.reserved"),
   }[slugStatus];
+
+  const checkDialogSlug = useCallback(
+    async (slug: string) => {
+      if (!slug || slug === profile?.slug) {
+        setDialogSlugStatus("idle");
+        return;
+      }
+      setDialogSlugStatus("checking");
+      const { data } = await checkSlugAvailableAction({ slug, store_id: storeId });
+      if (!data) { setDialogSlugStatus("idle"); return; }
+      if (data.available) setDialogSlugStatus("available");
+      else if (data.reason === "TAKEN") setDialogSlugStatus("taken");
+      else if (data.reason === "INVALID_FORMAT") setDialogSlugStatus("invalid");
+      else if (data.reason === "RESERVED") setDialogSlugStatus("reserved");
+      else setDialogSlugStatus("taken");
+    },
+    [storeId, profile?.slug],
+  );
+
+  useEffect(() => {
+    if (dialogDebounceRef.current) clearTimeout(dialogDebounceRef.current);
+    dialogDebounceRef.current = setTimeout(() => checkDialogSlug(dialogSlug), 600);
+    return () => { if (dialogDebounceRef.current) clearTimeout(dialogDebounceRef.current); };
+  }, [dialogSlug, checkDialogSlug]);
+
+  const saveSlugFromDialog = async () => {
+    if (!dialogSlug || dialogSlugStatus === "taken" || dialogSlugStatus === "invalid" || dialogSlugStatus === "reserved") return;
+    setIsSavingSlug(true);
+    try {
+      const { error } = await upsertStorePublicProfileAction(
+        buildPayload({ ...getValues(), slug: dialogSlug }),
+      );
+      if (error) {
+        toast.error(t("toasts.saveError"));
+      } else {
+        setValue("slug", dialogSlug);
+        setSlugDialogOpen(false);
+        setDialogSlugStatus("idle");
+        toast.success(t("toasts.saveSuccess"));
+      }
+    } catch {
+      toast.error(t("toasts.saveError"));
+    } finally {
+      setIsSavingSlug(false);
+    }
+  };
 
   const buildPayload = (values: FormValues) => {
     const hours: StorePublicHour[] = values.hours.map((h) => ({
@@ -455,27 +516,20 @@ export function BusinessPageForm({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="slug">{t("fields.slug")}</Label>
+            <Label>{t("fields.slug")}</Label>
             <div className="flex items-center gap-2">
               <InputGroup className="gap-0 space-x-0 flex-1">
                 <InputGroupAddon>
                   <InputGroupText>{t("fields.slugPrefix")}</InputGroupText>
                 </InputGroupAddon>
                 <InputGroupInput
-                  className="pl-0!"
-                  id="slug"
-                  {...register("slug", {
-                    required: t("validation.slugRequired"),
-                    minLength: {
-                      value: 5,
-                      message: t("validation.slugMinLength"),
-                    },
-                  })}
-                  placeholder={suggestedSlug || "mi-tienda"}
+                  className="pl-0! bg-muted text-muted-foreground cursor-default"
+                  value={slugValue}
+                  readOnly
+                  tabIndex={-1}
                 />
               </InputGroup>
-
-              {slugValue && slugStatus !== "checking" && (
+              {slugValue && (
                 <Button type="button" variant="outline" size="icon" asChild>
                   <a
                     href={`/${lang}/s/${slugValue}`}
@@ -488,33 +542,17 @@ export function BusinessPageForm({
                   </a>
                 </Button>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 shrink-0"
+                onClick={() => { setDialogSlug(slugValue); setDialogSlugStatus("idle"); setSlugDialogOpen(true); }}
+              >
+                <IconEdit className="h-3.5 w-3.5" />
+                {t("actions.changeSlug")}
+              </Button>
             </div>
-
-            {suggestedSlug.length >= 5 && slugValue !== suggestedSlug && (
-              <div className="flex items-center gap-2">
-                <Text variant="caption" className="text-muted-foreground">
-                  {suggestedSlug}
-                </Text>
-                <button
-                  type="button"
-                  className="text-xs text-primary underline underline-offset-2 hover:no-underline"
-                  onClick={() => setValue("slug", suggestedSlug, { shouldValidate: true })}
-                >
-                  {t("actions.useSuggested")}
-                </button>
-              </div>
-            )}
-
-            {errors.slug && (
-              <Text variant="caption" className="text-red-500">
-                {errors.slug.message}
-              </Text>
-            )}
-            {!errors.slug && slugStatusText && (
-              <Text variant="caption" className={slugStatusColor}>
-                {slugStatusText}
-              </Text>
-            )}
           </div>
 
           <div className="flex justify-end pt-2">
@@ -526,6 +564,97 @@ export function BusinessPageForm({
               {isSavingProfile ? t("actions.saving") : t("actions.save")}
             </Button>
           </div>
+
+          {/* Slug change dialog */}
+          <AlertDialog open={slugDialogOpen} onOpenChange={setSlugDialogOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("slug.changeTitle")}</AlertDialogTitle>
+              </AlertDialogHeader>
+
+              {profile?.can_change_slug === false ? (
+                <div className="flex flex-col gap-3 py-2">
+                  <div className="flex items-start gap-3 rounded-lg bg-muted p-4">
+                    <IconClock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">{t("slug.cooldownTitle")}</p>
+                      {profile.slug_next_change_at && (
+                        <p className="text-sm text-muted-foreground">
+                          {t("slug.cooldownDescription", {
+                            date: new Date(profile.slug_next_change_at).toLocaleDateString(lang, {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            }),
+                          })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <InputGroup className="gap-0 space-x-0 flex-1">
+                      <InputGroupAddon>
+                        <InputGroupText>{t("fields.slugPrefix")}</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        className="pl-0!"
+                        value={dialogSlug}
+                        onChange={(e) => setDialogSlug(e.target.value)}
+                        placeholder={suggestedSlug || "mi-tienda"}
+                        autoFocus
+                      />
+                    </InputGroup>
+                  </div>
+                  {dialogSlugStatus !== "idle" && (
+                    <Text
+                      variant="caption"
+                      className={{
+                        checking: "text-muted-foreground",
+                        available: "text-green-600",
+                        taken: "text-red-500",
+                        invalid: "text-red-500",
+                        reserved: "text-red-500",
+                        idle: "",
+                      }[dialogSlugStatus]}
+                    >
+                      {{
+                        checking: t("slug.checking"),
+                        available: t("slug.available"),
+                        taken: t("slug.taken"),
+                        invalid: t("slug.invalid"),
+                        reserved: t("slug.reserved"),
+                        idle: "",
+                      }[dialogSlugStatus]}
+                    </Text>
+                  )}
+                </div>
+              )}
+
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
+                {profile?.can_change_slug !== false && (
+                  <Button
+                    type="button"
+                    disabled={
+                      isSavingSlug ||
+                      !dialogSlug ||
+                      dialogSlug === slugValue ||
+                      dialogSlugStatus === "taken" ||
+                      dialogSlugStatus === "invalid" ||
+                      dialogSlugStatus === "reserved" ||
+                      dialogSlugStatus === "checking"
+                    }
+                    onClick={saveSlugFromDialog}
+                  >
+                    {isSavingSlug ? t("actions.saving") : t("actions.save")}
+                  </Button>
+                )}
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
 

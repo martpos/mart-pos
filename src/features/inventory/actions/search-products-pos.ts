@@ -20,6 +20,7 @@ interface SearchProductsPOS {
   has_expiration: boolean;
   has_expired_stock: boolean;
   is_deleted: boolean;
+  is_visible_public: boolean;
 }
 
 export async function searchProductsPOSAction(

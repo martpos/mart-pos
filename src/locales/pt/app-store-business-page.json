@@ -25,7 +25,10 @@
     "available": "Disponível",
     "taken": "Não disponível",
     "invalid": "Formato inválido",
-    "reserved": "Não permitido"
+    "reserved": "Não permitido",
+    "changeTitle": "Alterar URL da página",
+    "cooldownTitle": "Você não pode alterar o slug agora",
+    "cooldownDescription": "Você poderá alterá-lo em {{date}}"
   },
   "hours": {
     "days": {
@@ -52,7 +55,9 @@
     "activate": "Ativar página",
     "activating": "Ativando...",
     "readMore": "Ler mais",
-    "useSuggested": "Usar sugerido"
+    "useSuggested": "Usar sugerido",
+    "changeSlug": "Alterar",
+    "cancel": "Cancelar"
   },
   "toasts": {
     "saveSuccess": "Página atualizada com sucesso",

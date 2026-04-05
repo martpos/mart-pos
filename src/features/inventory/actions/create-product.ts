@@ -17,6 +17,7 @@ interface CreateProductProps {
   tax_type: string;
   tax_rate_manual?: number | null;
   has_expiration?: boolean;
+  is_visible_public?: boolean;
   employee_id: string;
 }
 
@@ -39,6 +40,7 @@ const defaultValues: CreateProductProps = {
   barcode: undefined,
   cost_price: 0,
   has_expiration: false,
+  is_visible_public: true,
   price: 0,
   price2: 0,
   price3: 0,
@@ -70,6 +72,7 @@ export const createProductAction = async (
     p_tax_type: product.tax_type,
     p_tax_rate_manual: toNullableNumber(product.tax_rate_manual),
     p_tertiary_price: toNullableNumber(product.price3),
+    p_is_visible_public: product.is_visible_public ?? true,
   };
 
   const { data: newProducts, error: newProductError } = await supabase.rpc(

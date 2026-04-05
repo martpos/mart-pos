@@ -23,6 +23,8 @@ export type StorePublicProfile = {
   business_type: string | null;
   is_verified: boolean;
   verification_status: string | null;
+  can_change_slug: boolean;
+  slug_next_change_at: string | null;
   created_at: string | null;
   updated_at: string | null;
   hours: StorePublicHour[];

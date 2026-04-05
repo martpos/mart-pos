@@ -39,8 +39,6 @@ import {
   IconCopy,
   IconDotsVertical,
   IconEdit,
-  IconEye,
-  IconEyeOff,
   IconFilterOff,
   IconPackageExport,
   IconPackageImport,
@@ -51,6 +49,8 @@ import {
   IconSearchOff,
   IconTag,
   IconTrash,
+  IconWorldCheck,
+  IconWorldOff,
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -502,9 +502,9 @@ export default function ProductsList() {
                   : t("actions.showInPublic"),
               icon: (p) =>
                 p.is_visible_public ? (
-                  <IconEyeOff className="size-4" />
+                  <IconWorldOff className="size-4" />
                 ) : (
-                  <IconEye className="size-4" />
+                  <IconWorldCheck className="size-4" />
                 ),
               onClick: (p) => setPublicVisibility(p.id, !(p.is_visible_public ?? false)),
               hidden: (p) => !productPermissions.update || p.is_deleted,

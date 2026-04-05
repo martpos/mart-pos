@@ -66,7 +66,8 @@ export function StoreActionButtons({
           onClick={handleLocation}
         >
           <IconLocationFilled />
-          <span>Cómo llegar</span>
+
+          <span className="max-md:hidden">Cómo llegar</span>
         </Button>
       )}
       {whatsappUrl && (
@@ -77,7 +78,7 @@ export function StoreActionButtons({
           onClick={() => window.open(toWhatsAppUrl(whatsappUrl), "_blank")}
         >
           <IconBrandWhatsappFilled />
-          <span>WhatsApp</span>
+          <span className="max-md:hidden">WhatsApp</span>
         </Button>
       )}
       {websiteUrl && (
@@ -88,7 +89,7 @@ export function StoreActionButtons({
           onClick={() => window.open(toAbsoluteUrl(websiteUrl), "_blank")}
         >
           <IconWorld />
-          <span>Sitio web</span>
+          <span className="max-md:hidden">Sitio web</span>
         </Button>
       )}
       {phone && (
@@ -99,18 +100,18 @@ export function StoreActionButtons({
           onClick={() => window.open(`tel:${phone}`, "_self")}
         >
           <IconPhoneFilled />
-          <span>Llamar</span>
+          <span className="max-md:hidden">Llamar</span>
         </Button>
       )}
       {email && (
         <Button
           size="lg"
-          className="w-full max-md:hidden"
+          className="w-full"
           variant="secondary"
           onClick={() => window.open(`mailto:${email}`, "_self")}
         >
           <IconMailFilled />
-          <span>Email</span>
+          <span className="max-md:hidden">Email</span>
         </Button>
       )}
     </div>

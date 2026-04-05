@@ -19,6 +19,8 @@ import { notFound } from "next/navigation";
 import { ShareButton } from "./_components/share-button";
 import { StoreActionButtons } from "./_components/store-action-buttons";
 import { StoreProducts } from "./_components/store-products";
+import { StoreQrDisplay } from "./_components/store-qr-display";
+import { StoreQrModal } from "./_components/store-qr-modal";
 
 const DAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
 
@@ -63,22 +65,28 @@ export default async function PublicStorePage({
       {/* Store header */}
       <div className="mx-auto flex justify-between max-w-4xl px-4 py-5">
         <div className="flex items-center gap-4">
-          {store.logo_url ? (
-            <div className="relative h-20 w-20 shrink-0">
-              <Image
-                src={store.logo_url}
-                alt={store.store_name}
-                fill
-                className="rounded-2xl object-cover"
-                sizes="80px"
-                unoptimized={shouldBypassNextImageOptimization(store.logo_url)}
-              />
-            </div>
-          ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-muted text-2xl font-bold text-muted-foreground">
-              {store.store_name.charAt(0).toUpperCase()}
-            </div>
-          )}
+          <StoreQrModal
+            storeName={store.store_name}
+            storeUrl={`https://martpos.app/${lang}/s/${slug}`}
+            logoUrl={store.logo_url}
+          >
+            {store.logo_url ? (
+              <div className="relative h-20 w-20 shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
+                <Image
+                  src={store.logo_url}
+                  alt={store.store_name}
+                  fill
+                  className="rounded-2xl object-cover"
+                  sizes="80px"
+                  unoptimized={shouldBypassNextImageOptimization(store.logo_url)}
+                />
+              </div>
+            ) : (
+              <div className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-2xl bg-muted text-2xl font-bold text-muted-foreground hover:opacity-80 transition-opacity">
+                {store.store_name.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </StoreQrModal>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold">{store.store_name}</h1>
@@ -170,61 +178,86 @@ export default async function PublicStorePage({
 
         <section className="space-y-2">
           <SectionTitle>Detalles</SectionTitle>
-          <div className="space-y-2">
-            {store.public_phone && (
-              <a
-                href={`tel:${store.public_phone}`}
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <IconPhone className="h-4 w-4 text-muted-foreground" />
-                {store.public_phone}
-              </a>
-            )}
-            {store.public_email && (
-              <a
-                href={`mailto:${store.public_email}`}
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <IconMail className="h-4 w-4 text-muted-foreground" />
-                {store.public_email}
-              </a>
-            )}
-            {store.whatsapp_url && (
-              <a
-                href={toWhatsAppUrl(store.whatsapp_url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <IconBrandWhatsapp className="h-4 w-4 text-muted-foreground" />
-                WhatsApp
-              </a>
-            )}
-            {store.website_url && (
-              <a
-                href={toAbsoluteUrl(store.website_url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <IconWorld className="h-4 w-4 text-muted-foreground" />
-                {store.website_url}
-              </a>
-            )}
-            {store.address && (
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <IconMapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-                {store.address}
-              </a>
-            )}
+          <div className="flex items-start gap-6">
+            <div className="flex-1 space-y-2">
+              {store.public_phone && (
+                <a
+                  href={`tel:${store.public_phone}`}
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <IconPhone className="h-4 w-4 text-muted-foreground" />
+                  {store.public_phone}
+                </a>
+              )}
+              {store.public_email && (
+                <a
+                  href={`mailto:${store.public_email}`}
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <IconMail className="h-4 w-4 text-muted-foreground" />
+                  {store.public_email}
+                </a>
+              )}
+              {store.whatsapp_url && (
+                <a
+                  href={toWhatsAppUrl(store.whatsapp_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <IconBrandWhatsapp className="h-4 w-4 text-muted-foreground" />
+                  WhatsApp
+                </a>
+              )}
+              {store.website_url && (
+                <a
+                  href={toAbsoluteUrl(store.website_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <IconWorld className="h-4 w-4 text-muted-foreground" />
+                  {store.website_url}
+                </a>
+              )}
+              {store.address && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <IconMapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {store.address}
+                </a>
+              )}
+            </div>
+            <StoreQrModal
+              storeName={store.store_name}
+              storeUrl={`https://martpos.app/${lang}/s/${slug}`}
+              logoUrl={store.logo_url}
+            >
+              <div className="cursor-pointer hover:opacity-80 transition-opacity overflow-hidden rounded-md">
+                <StoreQrDisplay
+                  storeUrl={`https://martpos.app/${lang}/s/${slug}`}
+                  logoUrl={store.logo_url}
+                  size={90}
+                />
+              </div>
+            </StoreQrModal>
           </div>
         </section>
       </div>
+      <footer className="py-6 text-center">
+        <a
+          href="https://martpos.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          Potenciado por <span className="font-medium">martpos.app</span>
+        </a>
+      </footer>
     </div>
   );
 }

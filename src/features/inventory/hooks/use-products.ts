@@ -43,7 +43,7 @@ export interface Product {
 type ProductsScopeState = {
   paginatedProducts: Product[];
   allProducts: Product[];
-  paginationCache: Record<string, { data: Product[]; total: number }>;
+  paginationCache: Record<string, { data: Product[]; total: number; nextCursor: { created_at: string; id: string } | null }>;
   totalCount: number;
   lastFetched: number | null;
   syncErrors: Record<string, string | null>;
@@ -122,7 +122,7 @@ function getPaginationKey(
 interface ProductsState {
   paginatedProducts: Product[];
   allProducts: Product[];
-  paginationCache: Record<string, { data: Product[]; total: number }>;
+  paginationCache: Record<string, { data: Product[]; total: number; nextCursor: { created_at: string; id: string } | null }>;
   isLoading: boolean;
   syncErrors: Record<string, string | null>;
   lastFetched: number | null;
@@ -521,6 +521,13 @@ export const useProductsStore = create<ProductsState>()(
         set({ isLoading: true });
 
         try {
+          // Resolve cursor from the previous page's cache entry
+          let cursor: { created_at: string; id: string } | null = null;
+          if (page > 1) {
+            const prevPageKey = getPaginationKey(activeStoreId, environment, status, search, page - 1);
+            cursor = currentScopeState.paginationCache[prevPageKey]?.nextCursor ?? null;
+          }
+
           const response = await trackRpcCall("get_store_products", () =>
             getProductsAction(
               activeStoreId,
@@ -529,7 +536,7 @@ export const useProductsStore = create<ProductsState>()(
               status === "all" || status === "deleted" ? null : status,
               status === "deleted" ? true : false,
               limit,
-              offset,
+              cursor,
             ),
           );
 
@@ -539,6 +546,10 @@ export const useProductsStore = create<ProductsState>()(
             (p: any) => normalizeProduct(p),
           );
           const total = fetchedProducts[0]?.total_count || 0;
+          const lastItem = fetchedProducts[fetchedProducts.length - 1];
+          const nextCursor = lastItem
+            ? { created_at: lastItem.created_at, id: lastItem.id }
+            : null;
 
           set((state) => {
             const scopeState = readScopeState(state, scopeKey);
@@ -568,7 +579,7 @@ export const useProductsStore = create<ProductsState>()(
               lastFetched: Date.now(),
               paginationCache: {
                 ...scopeState.paginationCache,
-                [paginationKey]: { data: fetchedProducts, total },
+                [paginationKey]: { data: fetchedProducts, total, nextCursor },
               },
               allProducts: updatedAllProducts,
             };

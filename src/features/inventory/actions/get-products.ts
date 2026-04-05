@@ -9,7 +9,7 @@ export const getProductsAction = async (
   status: string | null = null,
   isDeleted: boolean | null = false,
   limit: number = 20,
-  offset: number = 0,
+  cursor?: { created_at: string; id: string } | null,
 ) => {
   const supabase = await createServer();
 
@@ -20,7 +20,9 @@ export const getProductsAction = async (
     p_status: status,
     p_is_deleted: isDeleted,
     p_limit: limit,
-    p_offset: offset,
+    ...(cursor
+      ? { p_cursor_created_at: cursor.created_at, p_cursor_id: cursor.id }
+      : {}),
   });
 
   return { error, data: data || [] };

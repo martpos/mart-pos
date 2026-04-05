@@ -54,7 +54,6 @@ export function useSandboxProductsCount(storeId: string | null | undefined) {
           null,
           null,
           1,
-          0,
         ),
       );
       return Number(response.data?.[0]?.total_count ?? 0);

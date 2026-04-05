@@ -172,7 +172,9 @@
       "cost": "Costo",
       "tax": "Imposto",
       "trackExpiration": "Controlar vencimiento",
-      "trackExpirationDescription": "Ative esta opção se o produto exigir data de vencimento"
+      "trackExpirationDescription": "Ative esta opção se o produto exigir data de vencimento",
+      "visiblePublic": "Visível na loja pública",
+      "visiblePublicDescription": "O produto aparecerá na sua página pública para os clientes verem"
     },
     "actions": {
       "addSecondPrice": "Adicionar segundo preço",

@@ -169,6 +169,7 @@ export default function ProductSheet({
     sku: z.string().optional(),
     barcode: z.string().optional(),
     has_expiration: z.boolean().optional(),
+    is_visible_public: z.boolean().optional(),
     price: z
       .union([z.number(), z.string()])
       .refine((value) => toNumberOrNull(value) !== null, {
@@ -197,6 +198,7 @@ export default function ProductSheet({
       tax_option_id: getDefaultProductTaxUiState().taxOptionId,
       tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
+      is_visible_public: true,
     },
   });
 
@@ -212,6 +214,7 @@ export default function ProductSheet({
       tax_option_id: getDefaultProductTaxUiState().taxOptionId,
       tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
+      is_visible_public: true,
     });
     setImageFile(null);
     clearImagePreview();
@@ -806,6 +809,28 @@ export default function ProductSheet({
                           </FormLabel>
                           <p className="text-sm text-muted-foreground">
                             {t("form.fields.trackExpirationDescription")}
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="is_visible_public"
+                    render={({ field }) => (
+                      <FormItem className="flex items-start gap-3 rounded-md border p-4">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value ?? true}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <div className="space-y-1">
+                          <FormLabel>
+                            {t("form.fields.visiblePublic")}
+                          </FormLabel>
+                          <p className="text-sm text-muted-foreground">
+                            {t("form.fields.visiblePublicDescription")}
                           </p>
                         </div>
                       </FormItem>
