@@ -79,7 +79,9 @@ export default async function PublicStorePage({
                   fill
                   className="rounded-2xl object-cover"
                   sizes="80px"
-                  unoptimized={shouldBypassNextImageOptimization(store.logo_url)}
+                  unoptimized={shouldBypassNextImageOptimization(
+                    store.logo_url,
+                  )}
                 />
               </div>
             ) : (
@@ -140,7 +142,9 @@ export default async function PublicStorePage({
               </Link>
             </Button>
           </div>
-          <StoreProducts slug={slug} currencyCode={store.currency_code} />
+          <div className="h-50">
+            <StoreProducts slug={slug} currencyCode={store.currency_code} />
+          </div>
         </section>
 
         <section>
@@ -241,7 +245,6 @@ export default async function PublicStorePage({
               <div className="cursor-pointer hover:opacity-80 transition-opacity overflow-hidden rounded-md">
                 <StoreQrDisplay
                   storeUrl={`https://martpos.app/${lang}/s/${slug}`}
-                  logoUrl={store.logo_url}
                   size={90}
                 />
               </div>
@@ -249,9 +252,7 @@ export default async function PublicStorePage({
           </div>
         </section>
       </div>
-      {store.whatsapp_url && (
-        <WhatsAppFab whatsappUrl={store.whatsapp_url} />
-      )}
+      {store.whatsapp_url && <WhatsAppFab whatsappUrl={store.whatsapp_url} />}
 
       <footer className="py-6 text-center">
         <a

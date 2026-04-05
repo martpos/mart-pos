@@ -11,11 +11,14 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { getPublicStoreProductsAction } from "@features/stores";
-import { IconPhoto } from "@tabler/icons-react";
+import { IconChevronRight, IconPhoto } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import Image from "next/image";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
+import Link from "next/link";
+import { useCurrentLocale } from "next-i18n-router/client";
+import i18nConfig from "@/i18n-config";
 
 type StoreProductsProps = {
   slug: string;
@@ -26,7 +29,12 @@ function ProductCard({
   product,
   formatPrice,
 }: {
-  product: { id: string; name: string; image_url?: string | null; price: number };
+  product: {
+    id: string;
+    name: string;
+    image_url?: string | null;
+    price: number;
+  };
   formatPrice: (price: number) => string;
 }) {
   return (
@@ -64,6 +72,7 @@ function ProductCard({
 export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
   const { t } = useTranslation("app-public-store");
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const lang = useCurrentLocale(i18nConfig);
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-store-products", slug],
@@ -93,7 +102,7 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
     return (
       <div className="flex space-x-4 p-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="shrink-0 w-40 space-y-2">
+          <div key={i} className="shrink-0 w-40 h-49.5! space-y-2">
             <Skeleton className="aspect-square w-full rounded-xl" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
@@ -118,7 +127,7 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
   if (isDesktop) {
     return (
       <Carousel
-        opts={{ align: "start", dragFree: true, slidesToScroll: 3 }}
+        opts={{ align: "start", dragFree: true, slidesToScroll: 4 }}
         className="w-full"
       >
         <CarouselContent className="-ml-3">
@@ -127,6 +136,13 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
               <ProductCard product={product} formatPrice={formatPrice} />
             </CarouselItem>
           ))}
+          <CarouselItem className="pl-3 basis-50">
+            <Link href={`/${lang}/s/${slug}/products`}>
+              <div className="w-40 flex-1 text-sm cursor-pointer text-muted-foreground flex items-center justify-center h-full bg-card rounded-md">
+                Ver mas <IconChevronRight className="size-4!" />
+              </div>
+            </Link>
+          </CarouselItem>
         </CarouselContent>
         <CarouselPrevious className="-left-4" />
         <CarouselNext className="-right-4" />
@@ -142,6 +158,11 @@ export function StoreProducts({ slug, currencyCode }: StoreProductsProps) {
             <ProductCard product={product} formatPrice={formatPrice} />
           </div>
         ))}
+        <Link href={`/${lang}/s/${slug}/products`}>
+          <div className="w-40 flex-1 h-49.5! text-sm cursor-pointer text-muted-foreground flex items-center justify-center bg-card rounded-md">
+            Ver mas <IconChevronRight className="size-4!" />
+          </div>
+        </Link>
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>
