@@ -25,22 +25,22 @@ export default async function StoreProductsPage({
         <div className="flex items-center gap-3 mb-6">
           <Link
             href={`/${lang}/s/${slug}`}
-            className="flex items-center text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
           >
-            <IconChevronLeft className="h-5 w-5" />
+            <IconChevronLeft className="h-5 w-5 shrink-0" />
+            {store.logo_url ? (
+              <div className="relative h-8 w-8 shrink-0">
+                <Image
+                  src={store.logo_url}
+                  alt={store.store_name}
+                  fill
+                  className="rounded-lg object-cover"
+                  sizes="32px"
+                  unoptimized={shouldBypassNextImageOptimization(store.logo_url)}
+                />
+              </div>
+            ) : null}
           </Link>
-          {store.logo_url ? (
-            <div className="relative h-8 w-8 shrink-0">
-              <Image
-                src={store.logo_url}
-                alt={store.store_name}
-                fill
-                className="rounded-lg object-cover"
-                sizes="32px"
-                unoptimized={shouldBypassNextImageOptimization(store.logo_url)}
-              />
-            </div>
-          ) : null}
           <h1 className="font-semibold">
             {t("products.title")} · {store.store_name}
           </h1>

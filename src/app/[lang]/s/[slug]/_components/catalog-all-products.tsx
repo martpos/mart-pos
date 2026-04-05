@@ -2,10 +2,15 @@
 
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IconPhoto, IconSearch } from "@tabler/icons-react";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { IconPhoto, IconSearch, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getPublicStoreProductsAction } from "@features/stores";
@@ -62,7 +67,7 @@ export function CatalogAllProducts({
   }, []);
 
   const products = data ?? [];
-  const totalCount = products[0]?.total_count ?? 0;
+  const totalCount = products.length ?? 0;
   const hasMore = offset + PAGE_SIZE < totalCount;
 
   const handleLoadMore = () => {
@@ -77,15 +82,31 @@ export function CatalogAllProducts({
     <>
       <div className="space-y-4 pb-28">
         {/* Search */}
-        <div className="relative">
-          <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            className="pl-9 h-10 shadow-none"
+        <InputGroup>
+          <InputGroupAddon>
+            <IconSearch className="size-4" />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder={t("products.searchPlaceholder")}
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
           />
-        </div>
+          {/* Right side: result count + clear button — only when there's a query */}
+          {debouncedSearch && !isLoading && (
+            <InputGroupAddon align="inline-end">
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t("products.resultsCount", { count: totalCount })}
+              </span>
+              <InputGroupButton
+                size="icon-xs"
+                onClick={() => handleSearchChange("")}
+                aria-label="Limpiar búsqueda"
+              >
+                <IconX className="size-3.5" />
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
 
         {/* Grid */}
         {isLoading ? (

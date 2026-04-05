@@ -21,6 +21,7 @@ import { StoreActionButtons } from "./_components/store-action-buttons";
 import { StoreProducts } from "./_components/store-products";
 import { StoreQrDisplay } from "./_components/store-qr-display";
 import { StoreQrModal } from "./_components/store-qr-modal";
+import { WhatsAppFab } from "./_components/whatsapp-fab";
 
 const DAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
 
@@ -178,7 +179,7 @@ export default async function PublicStorePage({
 
         <section className="space-y-2">
           <SectionTitle>Detalles</SectionTitle>
-          <div className="flex items-start gap-6">
+          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:gap-6">
             <div className="flex-1 space-y-2">
               {store.public_phone && (
                 <a
@@ -248,6 +249,10 @@ export default async function PublicStorePage({
           </div>
         </section>
       </div>
+      {store.whatsapp_url && (
+        <WhatsAppFab whatsappUrl={store.whatsapp_url} />
+      )}
+
       <footer className="py-6 text-center">
         <a
           href="https://martpos.app"

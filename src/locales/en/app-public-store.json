@@ -14,6 +14,8 @@
       "description": "This store has no published products yet."
     },
     "loadMore": "Load more",
+    "resultsCount": "{{count}} result",
+    "resultsCount_plural": "{{count}} results",
     "previous": "Previous",
     "next": "Next"
   },

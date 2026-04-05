@@ -42,6 +42,19 @@ export function CatalogStickyBar({
         ) : (
           /* Has items — split bar: left opens cart, right sends to WhatsApp */
           <div className="flex overflow-hidden rounded-2xl shadow-lg shadow-black/20">
+            {/* WhatsApp side — direct shortcut */}
+            <button
+              type="button"
+              onClick={handleWhatsApp}
+              className="flex flex-1 items-center justify-center gap-2 bg-[#25D366] px-5 py-4 text-sm font-semibold text-white transition-opacity active:opacity-80"
+            >
+              <IconBrandWhatsappFilled className="h-5 w-5 shrink-0" />
+              <span>Ordenar por WhatsApp</span>
+            </button>
+
+            {/* Divider */}
+            <div className="w-px bg-white/20 shrink-0" />
+
             {/* Cart side — opens the panel */}
             <button
               type="button"
@@ -53,19 +66,6 @@ export function CatalogStickyBar({
               <span className="text-sm font-bold tabular-nums">
                 {cart.totalUnits}
               </span>
-            </button>
-
-            {/* Divider */}
-            <div className="w-px bg-white/20 shrink-0" />
-
-            {/* WhatsApp side — direct shortcut */}
-            <button
-              type="button"
-              onClick={handleWhatsApp}
-              className="flex flex-1 items-center justify-center gap-2 bg-[#25D366] px-5 py-4 text-sm font-semibold text-white transition-opacity active:opacity-80"
-            >
-              <IconBrandWhatsappFilled className="h-5 w-5 shrink-0" />
-              <span>Ordenar por WhatsApp</span>
             </button>
           </div>
         )}
