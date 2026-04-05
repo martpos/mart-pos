@@ -5,7 +5,7 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AllProducts } from "../_components/all-products";
+import { CatalogAllProducts } from "../_components/catalog-all-products";
 
 export default async function StoreProductsPage({
   params,
@@ -20,8 +20,8 @@ export default async function StoreProductsPage({
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <div className="mx-auto max-w-4xl px-4 py-5">
+        {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Link
             href={`/${lang}/s/${slug}`}
@@ -46,7 +46,12 @@ export default async function StoreProductsPage({
           </h1>
         </div>
 
-        <AllProducts slug={slug} currencyCode={store.currency_code} />
+        <CatalogAllProducts
+          slug={slug}
+          currencyCode={store.currency_code}
+          whatsappUrl={store.whatsapp_url}
+          storeName={store.store_name}
+        />
       </div>
     </div>
   );
