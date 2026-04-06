@@ -1,5 +1,6 @@
 // Actions
 export { createProductAction } from "./actions/create-product";
+export { setProductImageAction } from "./actions/set-product-image";
 export {
   updateProductAction,
   removeImageProductAction,

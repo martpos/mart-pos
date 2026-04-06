@@ -4,12 +4,14 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useProductsStore, Product } from "./use-products";
 import { useStore } from "@features/stores";
 import { createProductAction } from "@features/inventory";
+import { setProductImageAction } from "../actions/set-product-image";
 import { usePOSSession } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
 import { useStoreEnvironment } from "@features/stores";
 import type { ProductTaxSubmitPayload } from "@/lib/product-tax/product-tax";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateStoreBusinessOverviewQuery } from "@features/stores";
+import { createClient } from "@/lib/supabase/client";
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -39,22 +41,14 @@ export function useCreateProduct() {
 
       try {
         setSyncError(tempId, null);
+
+        // Create the product without the image file — file stays on the client
         const response = await createProductAction({
           ...values,
           store_id: activeStore.id,
-          image_file: imageFile,
           environment:
             values.environment ??
             useStoreEnvironment.getState().getEnvironment(activeStore.id),
-        });
-
-        console.log("[CREATE_PRODUCT] response", {
-          hasImageFile: Boolean(imageFile),
-          imageName: imageFile?.name,
-          imageSize: imageFile?.size,
-          imageType: imageFile?.type,
-          responseData: response.data,
-          responseError: response.error,
         });
 
         const resolvedData = Array.isArray(response.data)
@@ -62,9 +56,48 @@ export function useCreateProduct() {
           : response.data;
         const hasPersistedProduct = Boolean(resolvedData?.id);
 
+        if (response.error && !hasPersistedProduct) {
+          setSyncError(tempId, response.error.message);
+          return { success: false, error: response.error.message };
+        }
+
+        const productId = resolvedData?.id;
+
+        // Upload image directly from the client to Supabase Storage,
+        // bypassing the Server Action to avoid Vercel's 4.5MB payload limit.
+        if (imageFile && productId) {
+          try {
+            const ext = imageFile.name.split(".").pop() || "png";
+            const path = `${activeStore.id}/${productId}/main.${ext}`;
+            const supabase = createClient();
+
+            const { error: uploadError } = await supabase.storage
+              .from("product-images")
+              .upload(path, imageFile, { upsert: true, contentType: imageFile.type });
+
+            if (uploadError) {
+              console.warn("[CREATE_PRODUCT] image upload failed", uploadError);
+            } else {
+              const { data: urlData } = supabase.storage
+                .from("product-images")
+                .getPublicUrl(path);
+
+              await setProductImageAction({
+                productId,
+                imageUrl: urlData.publicUrl,
+              });
+
+              if (resolvedData) resolvedData.image_url = urlData.publicUrl;
+            }
+          } catch (imgErr) {
+            console.warn("[CREATE_PRODUCT] image upload error", imgErr);
+          }
+        }
+
+        updateProductSync(tempId, resolvedData);
+        await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
+
         if (response.error && hasPersistedProduct) {
-          updateProductSync(tempId, resolvedData);
-          await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
           return {
             success: true,
             data: resolvedData,
@@ -72,25 +105,8 @@ export function useCreateProduct() {
           };
         }
 
-        if (response.error) {
-          setSyncError(tempId, response.error.message);
-          return { success: false, error: response.error.message };
-        }
-
-        updateProductSync(tempId, resolvedData);
-        await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
         return { success: true, data: resolvedData };
       } catch (error: any) {
-        console.error("[CREATE_PRODUCT] unexpected error", {
-          message: error?.message,
-          name: error?.name,
-          stack: error?.stack,
-          raw: error,
-          hasImageFile: Boolean(imageFile),
-          imageName: imageFile?.name,
-          imageSize: imageFile?.size,
-          imageType: imageFile?.type,
-        });
         const errorMsg = error?.message || "Error de conexión";
         setSyncError(tempId, errorMsg);
         return { success: false, error: errorMsg };

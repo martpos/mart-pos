@@ -5,7 +5,6 @@ import { createServer } from "@/lib/supabase/server";
 interface CreateProductProps {
   store_id: string;
   environment?: "sandbox" | "production";
-  image_file: File | null;
   name: string;
   sku?: string;
   price?: number;
@@ -33,7 +32,6 @@ function toRequiredNumber(value: unknown) {
 }
 
 const defaultValues: CreateProductProps = {
-  image_file: null,
   store_id: "",
   environment: "sandbox",
   name: "",
@@ -82,7 +80,7 @@ export const createProductAction = async (
 
   const newProduct = newProducts ? newProducts[0] : null;
   const productEnvironment = product.environment ?? "sandbox";
-  let normalizedNewProduct = newProduct
+  const normalizedNewProduct = newProduct
     ? {
         ...newProduct,
         environment: productEnvironment,
@@ -96,49 +94,6 @@ export const createProductAction = async (
       data: normalizedNewProduct || [],
       error: newProductError,
     };
-  }
-
-  const imageFile = product.image_file;
-
-  if (imageFile) {
-    const ext = imageFile.name.split(".").pop();
-    const path = `${product.store_id}/${productId}/main.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("product-images")
-      .upload(path, imageFile, {
-        upsert: true,
-        contentType: imageFile.type,
-      });
-
-    if (uploadError) {
-      return {
-        data: normalizedNewProduct,
-        error: uploadError,
-      };
-    } else {
-      const { data } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(path);
-
-      const { error: imageError } = await supabase.rpc("set_product_image", {
-        p_product_id: productId,
-        p_image_url: data.publicUrl,
-      });
-
-      if (imageError)
-        return {
-          data: normalizedNewProduct,
-          error: imageError,
-        };
-
-      normalizedNewProduct = normalizedNewProduct
-        ? {
-            ...normalizedNewProduct,
-            image_url: data.publicUrl,
-          }
-        : normalizedNewProduct;
-    }
   }
 
   return {
