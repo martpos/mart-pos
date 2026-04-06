@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSalesHistoryAction } from "@features/pos";
+import { usePOSSales } from "./use-pos-sales";
 import { create } from "zustand";
 import { usePOSSession } from "@features/pos";
 import { useActiveStoreEnvironment } from "@features/stores";
@@ -132,7 +134,9 @@ export function useSalesHistory({
   const actorEmployeeId = currentEmployee?.id ?? null;
   const effectiveEmployeeFilter = employee_id ?? null;
 
-  return useQuery({
+  const salesByKey = usePOSSales((state) => state.salesByKey);
+
+  const serverQuery = useQuery({
     queryKey: [
       "sales-history",
       storeId,
@@ -173,4 +177,127 @@ export function useSalesHistory({
     refetchOnWindowFocus: false,
     placeholderData: (previousData) => previousData,
   });
+
+  // Refetch when a sale syncs successfully so the server list stays fresh
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ storeId: string }>).detail;
+      if (detail?.storeId === storeId) {
+        void serverQuery.refetch();
+      }
+    };
+    window.addEventListener("pos:sale-synced", handler);
+    return () => window.removeEventListener("pos:sale-synced", handler);
+  }, [storeId, serverQuery.refetch]);
+
+  // Merge local pending/syncing/failed sales into the server result for page 1
+  const data = useMemo(() => {
+    const serverData = serverQuery.data ?? [];
+
+    // Only inject local sales on page 1, when not filtering by a specific status or sale_id
+    const shouldInjectLocal =
+      page === 1 &&
+      (status === "all" || status === "completed") &&
+      !sale_id;
+
+    if (!shouldInjectLocal) return serverData;
+
+    // Collect local non-synced sales for this store/environment
+    const allLocal = Object.values(salesByKey).flat();
+    const localPending = allLocal.filter(
+      (s) =>
+        s.storeId === storeId &&
+        s.environment === environment &&
+        s.status !== "synced",
+    );
+
+    if (localPending.length === 0) return serverData;
+
+    // Deduplicate: skip local sales already returned by the server
+    const serverInvoiceIds = new Set(
+      serverData.map((s) => s.sale_number).filter(Boolean),
+    );
+
+    const searchLower = search?.trim().toLowerCase() ?? "";
+
+    const filtered = localPending.filter((s) => {
+      // Skip ones the server already knows about
+      if (serverInvoiceIds.has(s.invoiceId)) return false;
+      // Apply employee filter
+      if (effectiveEmployeeFilter && s.employeeId !== effectiveEmployeeFilter)
+        return false;
+      // Apply search filter
+      if (searchLower) {
+        const matchesInvoice = String(s.invoiceId).includes(searchLower);
+        const matchesEmployee =
+          s.employeeName?.toLowerCase().includes(searchLower) ?? false;
+        const matchesCustomer =
+          s.customerName?.toLowerCase().includes(searchLower) ?? false;
+        if (!matchesInvoice && !matchesEmployee && !matchesCustomer)
+          return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) return serverData;
+
+    const serverTotalCount = serverData[0]?.total_count ?? 0;
+
+    const localAsSaleItems = filtered.map((s) => ({
+      id: s.remoteSaleId || s.id,
+      sale_id: s.remoteSaleId || s.id,
+      sale_number: s.invoiceId,
+      store_id: s.storeId,
+      cash_register_id: s.cashRegisterId,
+      cash_register_name: "",
+      cash_session_id: s.sessionId,
+      created_at: s.createdAt,
+      sale_date: s.saleDate || s.createdAt,
+      customer_id: s.customerId ?? null,
+      customer_name: s.customerName ?? null,
+      customer_email: null,
+      employee_name: s.employeeName ?? "",
+      payment_method: s.method,
+      payment_amount: s.total,
+      money_received: s.moneyReceived,
+      change_amount: s.changeAmount,
+      currency_code: null,
+      subtotal: s.subtotal,
+      discount: 0,
+      tax: s.tax,
+      total: s.total,
+      total_items_quantity: s.items.reduce((acc, i) => acc + i.qty, 0),
+      status: s.status,
+      has_electronic_invoice: false,
+      electronic_invoice_status: null,
+      cufe: null,
+      is_refund: false,
+      is_offline: s.isOffline,
+      notes: null,
+      total_count: serverTotalCount,
+    }));
+
+    return [...localAsSaleItems, ...serverData];
+  }, [
+    serverQuery.data,
+    salesByKey,
+    storeId,
+    environment,
+    page,
+    status,
+    search,
+    effectiveEmployeeFilter,
+    sale_id,
+  ]);
+
+  // Maintain the same contract as useQuery: data is undefined during initial load
+  // (when there are no local sales to show), so the page's skeleton check works correctly.
+  const isInitialLoading = serverQuery.isLoading && data.length === 0;
+
+  return {
+    data: isInitialLoading ? undefined : data,
+    isLoading: isInitialLoading,
+    isFetching: serverQuery.isFetching,
+    refetch: serverQuery.refetch,
+  };
 }

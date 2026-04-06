@@ -48,6 +48,15 @@ export function useCreateProduct() {
             useStoreEnvironment.getState().getEnvironment(activeStore.id),
         });
 
+        console.log("[CREATE_PRODUCT] response", {
+          hasImageFile: Boolean(imageFile),
+          imageName: imageFile?.name,
+          imageSize: imageFile?.size,
+          imageType: imageFile?.type,
+          responseData: response.data,
+          responseError: response.error,
+        });
+
         const resolvedData = Array.isArray(response.data)
           ? response.data[0]
           : response.data;
@@ -72,6 +81,16 @@ export function useCreateProduct() {
         await invalidateStoreBusinessOverviewQuery(queryClient, activeStore.id);
         return { success: true, data: resolvedData };
       } catch (error: any) {
+        console.error("[CREATE_PRODUCT] unexpected error", {
+          message: error?.message,
+          name: error?.name,
+          stack: error?.stack,
+          raw: error,
+          hasImageFile: Boolean(imageFile),
+          imageName: imageFile?.name,
+          imageSize: imageFile?.size,
+          imageType: imageFile?.type,
+        });
         const errorMsg = error?.message || "Error de conexión";
         setSyncError(tempId, errorMsg);
         return { success: false, error: errorMsg };

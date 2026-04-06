@@ -298,7 +298,7 @@ export function useStoreAccess() {
   });
 
   return useMemo(() => {
-    const resolvedOverview = query.data ?? cachedOverview ?? null;
+    const resolvedOverview = cachedOverview ?? query.data ?? null;
     const summary = buildSummary(resolvedOverview, environment);
     const loading =
       Boolean(activeStore?.id) &&

@@ -285,6 +285,13 @@ export const usePOSSales = create<POSSalesState>()(
             error: null,
           });
           void refreshStoreBusinessOverview(target.storeId);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("pos:sale-synced", {
+                detail: { storeId: target.storeId },
+              }),
+            );
+          }
 
           if (
             canUseElectronicInvoicing &&
