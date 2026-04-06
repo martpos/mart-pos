@@ -507,7 +507,10 @@ export default function ProductsList() {
                   <IconWorldCheck className="size-4" />
                 ),
               onClick: (p) => setPublicVisibility(p.id, !(p.is_visible_public ?? false)),
-              hidden: (p) => !productPermissions.update || p.is_deleted,
+              hidden: (p) =>
+                environment === "sandbox" ||
+                !productPermissions.update ||
+                p.is_deleted,
             },
             {
               label: () => t("actions.createInSandbox"),
