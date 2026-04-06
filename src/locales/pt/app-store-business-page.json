@@ -3,22 +3,44 @@
   "description": "Configure as informações públicas do seu negócio para que seus clientes possam encontrá-lo.",
   "sections": {
     "publicProfile": "Perfil público",
+    "info": "Informações da loja",
+    "publicUrl": "URL pública",
     "contact": "Informações de contato",
     "hours": "Horários de funcionamento",
     "deactivate": "Desativar página pública"
   },
   "fields": {
     "isPublic": "Página ativa",
-    "isPublicDescription": "Sua loja será visível publicamente",
+    "isPublicDescription": "Sua loja é visível publicamente. Em <1>configurações</1> você pode editar essas informações.",
+    "storeName": "Nome da loja",
+    "storeNameDescription": "O nome é gerenciado nas configurações da loja.",
+    "address": "Endereço",
+    "showAddress": "Mostrar endereço",
+    "showAddressDescription": "Exiba seu endereço físico na página pública para que seus clientes possam encontrá-lo.",
     "slug": "URL da sua página",
     "slugPrefix": "martpos.com/s/",
+    "publicUrlDescription": "Compartilhe este link com seus clientes para que visitem sua página.",
+    "copyUrl": "Copiar URL",
     "description": "Descrição",
+    "descriptionPlaceholder": "Conte aos seus clientes o que você oferece...",
+    "descriptionMax": "Máximo {{max}} caracteres",
+    "contactDescription": "Informações visíveis na sua página pública para que os clientes possam entrar em contato.",
     "businessType": "Tipo de negócio",
+    "businessTypePlaceholder": "Selecione o tipo de negócio",
+    "businessTypeDescription": "Ajude seus clientes a identificar que tipo de negócio você é.",
     "publicPhone": "Telefone público",
+    "phonePlaceholder": "Telefone de contato",
+    "phoneDescription": "O número que seus clientes verão na sua página.",
     "publicEmail": "Email de contato",
+    "emailPlaceholder": "contato@sualoja.com",
+    "emailInvalid": "Email inválido",
     "whatsappUrl": "WhatsApp",
+    "whatsappPlaceholder": "Número do WhatsApp",
+    "whatsappDescription": "Os clientes poderão entrar em contato diretamente pelo WhatsApp.",
     "websiteUrl": "Site",
-    "showAddress": "Mostrar endereço"
+    "websitePlaceholder": "suалoja.com",
+    "websiteDescription": "Seu site ou loja online.",
+    "hoursDescription": "Defina os dias e horários em que você atende seus clientes."
   },
   "slug": {
     "checking": "Verificando...",
@@ -43,7 +65,21 @@
     "closed": "Fechado",
     "open": "Aberto",
     "openTime": "Abre",
-    "closeTime": "Fecha"
+    "closeTime": "Fecha",
+    "from": "De",
+    "to": "Até"
+  },
+  "businessTypes": {
+    "retail_clothing": "Loja de roupas e acessórios",
+    "electronics": "Tecnologia e eletrônicos",
+    "food_restaurant": "Restaurante e fast food",
+    "grocery": "Supermercado e mercearia",
+    "pharmacy": "Farmácia e drogaria",
+    "hardware": "Ferragem e construção",
+    "beauty_salon": "Salão de beleza e barbearia",
+    "stationery": "Papelaria e livraria",
+    "pet_shop": "Pet shop",
+    "home_decor": "Casa e decoração"
   },
   "actions": {
     "save": "Salvar alterações",
@@ -59,6 +95,14 @@
     "changeSlug": "Alterar",
     "cancel": "Cancelar"
   },
+  "deactivate": {
+    "dialogTitle": "Desativar página pública?",
+    "dialogDescription": "Seu negócio deixará de aparecer em buscas e seus clientes não poderão mais encontrá-lo pelo seu link. Isso pode afetar:",
+    "consequence1": "Seus clientes não poderão ver seu catálogo nem entrar em contato pela sua página.",
+    "consequence2": "Os QR codes que você imprimiu ou compartilhou deixarão de funcionar.",
+    "consequence3": "Você perderá visibilidade onde compartilhou seu link.",
+    "confirm": "Sim, desativar"
+  },
   "toasts": {
     "saveSuccess": "Página atualizada com sucesso",
     "saveError": "Não foi possível salvar. Tente novamente."
@@ -69,7 +113,8 @@
     "slugMinLength": "Deve ter pelo menos 5 caracteres"
   },
   "inactive": {
-    "title": "Sua página pública está desativada",
-    "description": "Ative sua página para que seus clientes possam encontrá-lo, ver suas informações de contato e seus horários de funcionamento."
+    "title": "Seu negócio merece estar na internet",
+    "description": "Crie sua página gratuita e apareça quando seus clientes procurarem por você. Compartilhe seu catálogo, horários e contato com um único link.",
+    "previewLabel": "É assim que sua página ficará"
   }
 }

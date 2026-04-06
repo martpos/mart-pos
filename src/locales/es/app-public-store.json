@@ -32,6 +32,18 @@
       "6": "Sábado"
     }
   },
+  "businessTypes": {
+    "retail_clothing": "Tienda de ropa y accesorios",
+    "electronics": "Tecnología y electrónicos",
+    "food_restaurant": "Restaurante y comida rápida",
+    "grocery": "Supermercado y tienda de abarrotes",
+    "pharmacy": "Farmacia y droguería",
+    "hardware": "Ferretería y construcción",
+    "beauty_salon": "Salón de belleza y barbería",
+    "stationery": "Papelería y librería",
+    "pet_shop": "Tienda de mascotas (pet shop)",
+    "home_decor": "Hogar y decoración"
+  },
   "contact": {
     "title": "Contacto",
     "phone": "Teléfono",

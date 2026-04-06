@@ -3,22 +3,44 @@
   "description": "Configura la información pública de tu negocio para que tus clientes te encuentren.",
   "sections": {
     "publicProfile": "Perfil público",
+    "info": "Información de la tienda",
+    "publicUrl": "URL pública",
     "contact": "Información de contacto",
     "hours": "Horarios de atención",
     "deactivate": "Desactivar página pública"
   },
   "fields": {
     "isPublic": "Página activa",
-    "isPublicDescription": "Tu tienda será visible públicamente",
+    "isPublicDescription": "Tu tienda es visible públicamente. En <1>configuraciones</1> puedes editar esta información.",
+    "storeName": "Nombre de la tienda",
+    "storeNameDescription": "El nombre se gestiona desde la configuración de la tienda.",
+    "address": "Dirección",
+    "showAddress": "Mostrar dirección",
+    "showAddressDescription": "Muestra tu dirección física en la página pública para que tus clientes puedan encontrarte.",
     "slug": "URL de tu página",
     "slugPrefix": "martpos.com/s/",
+    "publicUrlDescription": "Comparte este enlace con tus clientes para que visiten tu página.",
+    "copyUrl": "Copiar URL",
     "description": "Descripción",
+    "descriptionPlaceholder": "Cuéntales a tus clientes qué ofreces...",
+    "descriptionMax": "Máximo {{max}} caracteres",
+    "contactDescription": "Información visible en tu página pública para que los clientes puedan contactarte.",
     "businessType": "Tipo de negocio",
+    "businessTypePlaceholder": "Selecciona el tipo de negocio",
+    "businessTypeDescription": "Ayuda a tus clientes a identificar qué tipo de negocio eres.",
     "publicPhone": "Teléfono público",
+    "phonePlaceholder": "Teléfono de contacto",
+    "phoneDescription": "Número que tus clientes verán en tu página.",
     "publicEmail": "Email de contacto",
+    "emailPlaceholder": "contacto@tutienda.com",
+    "emailInvalid": "Email inválido",
     "whatsappUrl": "WhatsApp",
+    "whatsappPlaceholder": "Número de WhatsApp",
+    "whatsappDescription": "Los clientes podrán contactarte directamente por WhatsApp.",
     "websiteUrl": "Sitio web",
-    "showAddress": "Mostrar dirección"
+    "websitePlaceholder": "tutienda.com",
+    "websiteDescription": "Tu sitio web o tienda en línea.",
+    "hoursDescription": "Define los días y horarios en que atiendes a tus clientes."
   },
   "slug": {
     "checking": "Verificando...",
@@ -43,7 +65,21 @@
     "closed": "Cerrado",
     "open": "Abierto",
     "openTime": "Abre",
-    "closeTime": "Cierra"
+    "closeTime": "Cierra",
+    "from": "Desde",
+    "to": "Hasta"
+  },
+  "businessTypes": {
+    "retail_clothing": "Tienda de ropa y accesorios",
+    "electronics": "Tecnología y electrónicos",
+    "food_restaurant": "Restaurante y comida rápida",
+    "grocery": "Supermercado y tienda de abarrotes",
+    "pharmacy": "Farmacia y droguería",
+    "hardware": "Ferretería y construcción",
+    "beauty_salon": "Salón de belleza y barbería",
+    "stationery": "Papelería y librería",
+    "pet_shop": "Tienda de mascotas (pet shop)",
+    "home_decor": "Hogar y decoración"
   },
   "actions": {
     "save": "Guardar cambios",
@@ -59,6 +95,14 @@
     "changeSlug": "Cambiar",
     "cancel": "Cancelar"
   },
+  "deactivate": {
+    "dialogTitle": "¿Desactivar página pública?",
+    "dialogDescription": "Tu negocio dejará de aparecer en búsquedas y tus clientes no podrán encontrarte por tu enlace. Esto puede afectar:",
+    "consequence1": "Tus clientes no podrán ver tu catálogo ni contactarte desde tu página.",
+    "consequence2": "Los códigos QR que hayas impreso o compartido dejarán de funcionar.",
+    "consequence3": "Perderás visibilidad donde hayas compartido tu enlace.",
+    "confirm": "Sí, desactivar"
+  },
   "toasts": {
     "saveSuccess": "Página actualizada correctamente",
     "saveError": "No se pudo guardar. Intenta de nuevo."
@@ -69,7 +113,8 @@
     "slugMinLength": "Debe tener al menos 5 caracteres"
   },
   "inactive": {
-    "title": "Tu página pública está desactivada",
-    "description": "Activa tu página para que tus clientes te encuentren, vean tu información de contacto y tus horarios de atención."
+    "title": "Tu negocio merece estar en internet",
+    "description": "Crea tu página gratuita y aparece cuando tus clientes te busquen. Comparte tu catálogo, horarios y contacto con un solo enlace.",
+    "previewLabel": "Así se verá tu página"
   }
 }

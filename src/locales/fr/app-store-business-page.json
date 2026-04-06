@@ -3,22 +3,44 @@
   "description": "Configurez les informations publiques de votre entreprise pour que vos clients puissent vous trouver.",
   "sections": {
     "publicProfile": "Profil public",
+    "info": "Informations de la boutique",
+    "publicUrl": "URL publique",
     "contact": "Informations de contact",
     "hours": "Horaires d'ouverture",
     "deactivate": "Désactiver la page publique"
   },
   "fields": {
     "isPublic": "Page active",
-    "isPublicDescription": "Votre boutique sera visible publiquement",
+    "isPublicDescription": "Votre boutique est visible publiquement. Dans <1>paramètres</1> vous pouvez modifier ces informations.",
+    "storeName": "Nom de la boutique",
+    "storeNameDescription": "Le nom est géré depuis les paramètres de la boutique.",
+    "address": "Adresse",
+    "showAddress": "Afficher l'adresse",
+    "showAddressDescription": "Affichez votre adresse physique sur la page publique pour que vos clients puissent vous trouver.",
     "slug": "URL de votre page",
     "slugPrefix": "martpos.com/s/",
+    "publicUrlDescription": "Partagez ce lien avec vos clients pour qu'ils visitent votre page.",
+    "copyUrl": "Copier l'URL",
     "description": "Description",
+    "descriptionPlaceholder": "Dites à vos clients ce que vous proposez...",
+    "descriptionMax": "Maximum {{max}} caractères",
+    "contactDescription": "Informations visibles sur votre page publique pour que les clients puissent vous contacter.",
     "businessType": "Type d'entreprise",
+    "businessTypePlaceholder": "Sélectionnez le type d'entreprise",
+    "businessTypeDescription": "Aidez vos clients à identifier votre type d'entreprise.",
     "publicPhone": "Téléphone public",
+    "phonePlaceholder": "Numéro de contact",
+    "phoneDescription": "Le numéro que vos clients verront sur votre page.",
     "publicEmail": "Email de contact",
+    "emailPlaceholder": "contact@votreboutique.com",
+    "emailInvalid": "Email invalide",
     "whatsappUrl": "WhatsApp",
+    "whatsappPlaceholder": "Numéro WhatsApp",
+    "whatsappDescription": "Les clients pourront vous contacter directement via WhatsApp.",
     "websiteUrl": "Site web",
-    "showAddress": "Afficher l'adresse"
+    "websitePlaceholder": "votreboutique.com",
+    "websiteDescription": "Votre site web ou boutique en ligne.",
+    "hoursDescription": "Définissez les jours et horaires où vous accueillez vos clients."
   },
   "slug": {
     "checking": "Vérification...",
@@ -43,7 +65,21 @@
     "closed": "Fermé",
     "open": "Ouvert",
     "openTime": "Ouvre",
-    "closeTime": "Ferme"
+    "closeTime": "Ferme",
+    "from": "De",
+    "to": "À"
+  },
+  "businessTypes": {
+    "retail_clothing": "Vêtements et accessoires",
+    "electronics": "Technologie et électronique",
+    "food_restaurant": "Restaurant et restauration rapide",
+    "grocery": "Supermarché et épicerie",
+    "pharmacy": "Pharmacie et droguerie",
+    "hardware": "Quincaillerie et construction",
+    "beauty_salon": "Salon de beauté et barbier",
+    "stationery": "Papeterie et librairie",
+    "pet_shop": "Animalerie",
+    "home_decor": "Maison et décoration"
   },
   "actions": {
     "save": "Enregistrer les modifications",
@@ -59,6 +95,14 @@
     "changeSlug": "Modifier",
     "cancel": "Annuler"
   },
+  "deactivate": {
+    "dialogTitle": "Désactiver la page publique ?",
+    "dialogDescription": "Votre entreprise n'apparaîtra plus dans les recherches et vos clients ne pourront plus vous trouver via votre lien. Cela peut affecter :",
+    "consequence1": "Vos clients ne pourront pas voir votre catalogue ni vous contacter depuis votre page.",
+    "consequence2": "Les QR codes que vous avez imprimés ou partagés ne fonctionneront plus.",
+    "consequence3": "Vous perdrez en visibilité partout où vous avez partagé votre lien.",
+    "confirm": "Oui, désactiver"
+  },
   "toasts": {
     "saveSuccess": "Page mise à jour avec succès",
     "saveError": "Impossible d'enregistrer. Veuillez réessayer."
@@ -69,7 +113,8 @@
     "slugMinLength": "Doit contenir au moins 5 caractères"
   },
   "inactive": {
-    "title": "Votre page publique est désactivée",
-    "description": "Activez votre page pour que vos clients puissent vous trouver, voir vos coordonnées et vos horaires d'ouverture."
+    "title": "Votre entreprise mérite d'être en ligne",
+    "description": "Créez votre page gratuite et apparaissez quand vos clients vous cherchent. Partagez votre catalogue, vos horaires et vos coordonnées en un seul lien.",
+    "previewLabel": "Voici à quoi ressemblera votre page"
   }
 }

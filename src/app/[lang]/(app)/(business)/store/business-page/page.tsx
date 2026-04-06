@@ -5,12 +5,11 @@ import { POSHeader } from "@features/pos";
 import { useStore } from "@features/stores";
 import { usePOSSession } from "@features/pos";
 import { getMyStorePublicProfileAction } from "@features/stores";
-import { BusinessPageForm } from "./_components/business-page-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
+import { BusinessPageCards } from "./_components/busines-cards";
 
 export default function BusinessPageConfig() {
-  const { t } = useTranslation("app-store-business-page");
   const { t: tNav } = useTranslation("app-business-nav");
   const storeId = useStore((state) => state.activeStore?.id);
   const { currentEmployee } = usePOSSession();
@@ -43,20 +42,18 @@ export default function BusinessPageConfig() {
         />
       </div>
       <div className="w-full">
-        {isLoading ? (
+        {isLoading || !storeId || !currentEmployee?.id ? (
           <div className="space-y-4 p-4 sm:p-6">
             <Skeleton className="h-40 w-full rounded-xl" />
             <Skeleton className="h-64 w-full rounded-xl" />
             <Skeleton className="h-80 w-full rounded-xl" />
           </div>
-        ) : storeId && currentEmployee?.id ? (
-          <BusinessPageForm
+        ) : (
+          <BusinessPageCards
             storeId={storeId}
             actorEmployeeId={currentEmployee.id}
             profile={profileData ?? null}
           />
-        ) : (
-          <p className="p-4 sm:p-6 text-sm text-muted-foreground">{t("loading")}</p>
         )}
       </div>
     </>

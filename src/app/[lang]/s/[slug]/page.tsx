@@ -102,7 +102,9 @@ export default async function PublicStorePage({
             </div>
             {store.business_type && (
               <p className="text-sm text-muted-foreground">
-                {store.business_type}
+                {t(`businessTypes.${store.business_type}` as any, {
+                  defaultValue: store.business_type,
+                })}
               </p>
             )}
             {store.address && (

@@ -3,22 +3,44 @@
   "description": "Configure your business public information so your customers can find you.",
   "sections": {
     "publicProfile": "Public profile",
+    "info": "Store information",
+    "publicUrl": "Public URL",
     "contact": "Contact information",
     "hours": "Business hours",
     "deactivate": "Deactivate public page"
   },
   "fields": {
     "isPublic": "Page active",
-    "isPublicDescription": "Your store will be publicly visible",
+    "isPublicDescription": "Your store is publicly visible. In <1>settings</1> you can edit this information.",
+    "storeName": "Store name",
+    "storeNameDescription": "The name is managed from store settings.",
+    "address": "Address",
+    "showAddress": "Show address",
+    "showAddressDescription": "Display your physical address on the public page so customers can find you.",
     "slug": "Your page URL",
     "slugPrefix": "martpos.com/s/",
+    "publicUrlDescription": "Share this link with your customers so they can visit your page.",
+    "copyUrl": "Copy URL",
     "description": "Description",
+    "descriptionPlaceholder": "Tell your customers what you offer...",
+    "descriptionMax": "Maximum {{max}} characters",
+    "contactDescription": "Information visible on your public page so customers can contact you.",
     "businessType": "Business type",
+    "businessTypePlaceholder": "Select business type",
+    "businessTypeDescription": "Help your customers identify what kind of business you are.",
     "publicPhone": "Public phone",
+    "phonePlaceholder": "Contact phone number",
+    "phoneDescription": "The number your customers will see on your page.",
     "publicEmail": "Contact email",
+    "emailPlaceholder": "contact@yourstore.com",
+    "emailInvalid": "Invalid email",
     "whatsappUrl": "WhatsApp",
+    "whatsappPlaceholder": "WhatsApp number",
+    "whatsappDescription": "Customers will be able to contact you directly via WhatsApp.",
     "websiteUrl": "Website",
-    "showAddress": "Show address"
+    "websitePlaceholder": "yourstore.com",
+    "websiteDescription": "Your website or online store.",
+    "hoursDescription": "Set the days and hours when you serve your customers."
   },
   "slug": {
     "checking": "Checking...",
@@ -43,7 +65,21 @@
     "closed": "Closed",
     "open": "Open",
     "openTime": "Opens",
-    "closeTime": "Closes"
+    "closeTime": "Closes",
+    "from": "From",
+    "to": "To"
+  },
+  "businessTypes": {
+    "retail_clothing": "Clothing & accessories store",
+    "electronics": "Technology & electronics",
+    "food_restaurant": "Restaurant & fast food",
+    "grocery": "Supermarket & grocery store",
+    "pharmacy": "Pharmacy & drugstore",
+    "hardware": "Hardware & construction",
+    "beauty_salon": "Beauty salon & barbershop",
+    "stationery": "Stationery & bookstore",
+    "pet_shop": "Pet shop",
+    "home_decor": "Home & décor"
   },
   "actions": {
     "save": "Save changes",
@@ -59,6 +95,14 @@
     "changeSlug": "Change",
     "cancel": "Cancel"
   },
+  "deactivate": {
+    "dialogTitle": "Deactivate public page?",
+    "dialogDescription": "Your business will stop appearing in searches and customers won't be able to find you through your link. This may affect:",
+    "consequence1": "Customers won't be able to view your catalog or contact you from your page.",
+    "consequence2": "Any QR codes you've printed or shared will stop working.",
+    "consequence3": "You'll lose visibility wherever you've shared your link.",
+    "confirm": "Yes, deactivate"
+  },
   "toasts": {
     "saveSuccess": "Page updated successfully",
     "saveError": "Could not save. Please try again."
@@ -69,7 +113,8 @@
     "slugMinLength": "Must be at least 5 characters"
   },
   "inactive": {
-    "title": "Your public page is deactivated",
-    "description": "Activate your page so your customers can find you, see your contact information, and your business hours."
+    "title": "Your business deserves to be online",
+    "description": "Create your free page and show up when customers search for you. Share your catalog, hours, and contact info with a single link.",
+    "previewLabel": "This is how your page will look"
   }
 }
