@@ -15,6 +15,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -40,7 +48,7 @@ import {
   usePOSSession,
 } from "@features/pos";
 import type { StoreData } from "@features/stores";
-import { useActiveStoreEnvironment } from "@features/stores";
+import { useActiveStoreEnvironment, useStoreAccess } from "@features/stores";
 import {
   IconBrain,
   IconBuildingStore,
@@ -49,6 +57,7 @@ import {
   IconChartLine,
   IconChevronLeft,
   IconChevronRight,
+  IconCircleCheck,
   IconCreditCard,
   IconFileInvoice,
   IconHistory,
@@ -64,6 +73,7 @@ import {
   IconUsers,
   IconUserSquare,
   IconWorld,
+  IconX,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -408,9 +418,11 @@ export function POSSidebar({
     environment,
   );
   const hasOpenCashSession = cashStatus === "open";
+  const storeAccess = useStoreAccess();
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [myReportsOpen, setMyReportsOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
   const selectedSessionEntry =
     activeStoreId && selectedRegister
       ? (sessionsByKey[
@@ -752,6 +764,67 @@ export function POSSidebar({
               </motion.div>
             )}
           </AnimatePresence>
+          {(() => {
+            if (storeAccess.loading || environment !== "sandbox" || onboardingDismissed) return null;
+
+            const isCompleted = storeAccess.hasCreatedProduct && storeAccess.hasCompletedSale;
+            const step = storeAccess.nextTeamSetupStep;
+
+            const stepConfig = isCompleted
+              ? {
+                  icon: <IconCircleCheck className="size-4 text-emerald-500 shrink-0" />,
+                  title: "¡Recorrido completo!",
+                  description: "Ya puedes cambiar al entorno de producción.",
+                  progress: null,
+                }
+              : step === "sale"
+                ? {
+                    icon: <IconShoppingCart className="size-4 text-primary shrink-0" />,
+                    title: "Registra tu primera venta",
+                    description: "Ve al POS y procesa una venta de prueba.",
+                    progress: "Paso 2 de 2",
+                  }
+                : {
+                    icon: <IconPackage className="size-4 text-primary shrink-0" />,
+                    title: "Crea tu primer producto",
+                    description: "Agrega un producto a tu inventario.",
+                    progress: "Paso 1 de 2",
+                  };
+
+            return (
+              <div className="px-3 pt-3 pb-2 sticky bottom-0 bg-gradient-to-t from-sidebar via-sidebar/90 to-transparent">
+                <Card className="shadow-sm">
+                  <CardHeader className="p-3 pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        {stepConfig.icon}
+                        <CardTitle className="text-sm">{stepConfig.title}</CardTitle>
+                      </div>
+                      <CardAction>
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingDismissed(true)}
+                          className="text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          <IconX className="size-3.5" />
+                        </button>
+                      </CardAction>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-3 pt-1.5 pb-3">
+                    <CardDescription className="text-xs">
+                      {stepConfig.description}
+                    </CardDescription>
+                    {stepConfig.progress && (
+                      <p className="mt-2 text-xs text-muted-foreground/60">
+                        {stepConfig.progress}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            );
+          })()}
         </ScrollArea>
       </SidebarContent>
 
