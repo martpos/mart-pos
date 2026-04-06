@@ -419,10 +419,23 @@ export function POSSidebar({
   );
   const hasOpenCashSession = cashStatus === "open";
   const storeAccess = useStoreAccess();
+  const completedDismissKey = activeStoreId
+    ? `pos-onboarding-complete-dismissed-${activeStoreId}`
+    : null;
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [myReportsOpen, setMyReportsOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
-  const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(() => {
+    if (!completedDismissKey || typeof window === "undefined") return false;
+    return localStorage.getItem(completedDismissKey) === "true";
+  });
+
+  const handleOnboardingDismiss = (isCompleted: boolean) => {
+    setOnboardingDismissed(true);
+    if (isCompleted && completedDismissKey) {
+      localStorage.setItem(completedDismissKey, "true");
+    }
+  };
   const selectedSessionEntry =
     activeStoreId && selectedRegister
       ? (sessionsByKey[
@@ -803,7 +816,7 @@ export function POSSidebar({
                       <CardAction>
                         <button
                           type="button"
-                          onClick={() => setOnboardingDismissed(true)}
+                          onClick={() => handleOnboardingDismiss(isCompleted)}
                           className="text-muted-foreground hover:text-foreground transition-colors"
                         >
                           <IconX className="size-3.5" />
