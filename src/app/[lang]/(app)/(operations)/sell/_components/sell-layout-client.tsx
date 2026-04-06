@@ -69,11 +69,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCartStore, usePOSSales, usePOSSession, type POSSessionEmployee, fetchPOSContextWithQueryClient } from "@features/pos";
-import { useCashRegisterStore, useCashRegisters, usePOSCashSession } from "@features/cash-registers";
+import {
+  useCartStore,
+  usePOSSales,
+  usePOSSession,
+  type POSSessionEmployee,
+  fetchPOSContextWithQueryClient,
+} from "@features/pos";
+import {
+  useCashRegisterStore,
+  useCashRegisters,
+  usePOSCashSession,
+} from "@features/cash-registers";
 import { usePOSSearchStore } from "@features/pos";
-import { useProductSearch, Product, useProductsStore } from "@features/inventory";
-import { useStore, type StoreData, useActiveStoreEnvironment } from "@features/stores";
+import {
+  useProductSearch,
+  Product,
+  useProductsStore,
+} from "@features/inventory";
+import {
+  useStore,
+  type StoreData,
+  useActiveStoreEnvironment,
+} from "@features/stores";
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
 import { SandboxModeBanner } from "@/components/common/sandbox-mode-banner";
@@ -571,9 +589,7 @@ export default function SellLayoutClient({
                               )}
                               className="size-full object-cover"
                             />
-                          ) : (
-                            <IconSmartHome className="size-3! fill-white text-white" />
-                          )}
+                          ) : null}
                         </div>
                       )}
                       <div className="flex-1 min-w-25">
@@ -613,7 +629,9 @@ export default function SellLayoutClient({
                         (() => {
                           const status =
                             storeActive?.id &&
-                            sessionsByKey[`${storeActive.id}:${reg.id}`]
+                            sessionsByKey[
+                              `${storeActive.id}:${reg.id}:${environment}`
+                            ]
                               ?.status;
                           const sessionLabel =
                             status === "open"

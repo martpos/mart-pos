@@ -1,8 +1,9 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { stripe } from "@/lib/billing/stripe";
+import { sendBusinessOnboardingEmail } from "@/lib/emails/send-business-onboarding-email";
 import { PostgrestError } from "@supabase/supabase-js";
-import { Resend } from "resend";
 import crypto from "crypto";
 
 interface CreateBusinessArgs {
@@ -27,37 +28,29 @@ function hashPin(pin: string) {
   return crypto.createHash("sha256").update(pin).digest("hex");
 }
 
-function getEmailCopy(lang: string) {
-  if (lang === "en") {
-    return {
-      welcomeSubject: "Welcome to Mart POS",
-      welcomeBody:
-        "Your store setup is complete. You can start selling right away.",
-      securitySubject: "Your POS access PIN",
-      securityBody:
-        "This is your initial POS PIN. We recommend changing it after your first login.",
-      actionLabel: "Go to Mart POS",
-    };
+function extractBusinessId(data: unknown): string | null {
+  if (!data) return null;
+  if (Array.isArray(data)) {
+    return extractBusinessId(data[0]);
   }
-
-  return {
-    welcomeSubject: "Bienvenido a Mart POS",
-    welcomeBody: "Tu configuración quedó lista. Ya puedes empezar a vender.",
-    securitySubject: "Tu PIN de acceso al POS",
-    securityBody:
-      "Este es tu PIN inicial. Te recomendamos cambiarlo después del primer ingreso.",
-    actionLabel: "Ir a Mart POS",
-  };
+  if (typeof data === "object") {
+    const record = data as Record<string, unknown>;
+    const candidate =
+      record.business_id ?? record.store_id ?? record.id ?? null;
+    return typeof candidate === "string" ? candidate : null;
+  }
+  return null;
 }
 
 export async function createBusinessAction(
   args: CreateBusinessArgs,
 ): Promise<{ data: any | null; error: PostgrestError | null }> {
   const supabase = await createServer();
+  const trialPlanPriceId = process.env.STRIPE_PRICE_TRIAL_PLAN;
 
-  const resend = process.env.RESEND_API_KEY
-    ? new Resend(process.env.RESEND_API_KEY)
-    : null;
+  if (!trialPlanPriceId) {
+    throw new Error("Missing STRIPE_PRICE_TRIAL_PLAN");
+  }
 
   try {
     const pin = generatePin();
@@ -81,48 +74,73 @@ export async function createBusinessAction(
       return { data: null, error };
     }
 
-    if (resend) {
-      const { data: userData } = await supabase.auth.getUser();
-      const email = userData?.user?.email;
-
-      if (email) {
-        const copy = getEmailCopy(args.lang);
-        const baseUrl =
-          process.env.NEXT_PUBLIC_SITE_URL || "https://martpos.app";
-        const ctaLink = `${baseUrl}/${args.lang}/store`;
-
-        await resend.emails.send({
-          from: "Mart POS <noreply@martpos.app>",
-          to: email,
-          subject: copy.welcomeSubject,
-          html: `
-            <h2>${copy.welcomeSubject}</h2>
-            <p>${copy.welcomeBody}</p>
-            <a href="${ctaLink}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${copy.actionLabel}</a>
-          `,
-        });
-
-        await resend.emails.send({
-          from: "Mart POS <noreply@martpos.app>",
-          to: email,
-          subject: copy.securitySubject,
-          html: `
-            <h2>${copy.securitySubject}</h2>
-            <p>${copy.securityBody}</p>
-            <p style="font-size:18px;font-weight:600;letter-spacing:2px">${pin}</p>
-          `,
-        });
-      }
-    }
-
     const { data: userData } = await supabase.auth.getUser();
     const user = userData?.user;
-
     if (!user) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    return { data, error: null };
+    const businessId = extractBusinessId(data);
+    const trialEndUnix = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+    const trialEndIso = new Date(trialEndUnix * 1000).toISOString();
+    const baseMetadata = {
+      user_auth_id: user.id,
+      business_id: businessId,
+      lang: args.lang,
+      name: args.employeeName,
+      business_name: args.storeName,
+    };
+
+    const stripeCustomer = await stripe.customers.create({
+      email: user.email || undefined,
+      name: args.employeeName,
+      business_name: args.storeName,
+      metadata: baseMetadata,
+    });
+
+    await stripe.subscriptions.create({
+      customer: stripeCustomer.id,
+      items: [{ price: trialPlanPriceId }],
+      trial_end: trialEndUnix,
+      cancel_at_period_end: true,
+      metadata: baseMetadata,
+      trial_settings: {
+        end_behavior: {
+          missing_payment_method: "cancel",
+        },
+      },
+    });
+
+    const email = user.email;
+
+    if (email) {
+      const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://martpos.app";
+      const ctaLink = `${baseUrl}/${args.lang}/store`;
+      const normalizedLocale =
+        args.lang === "en" ||
+        args.lang === "es" ||
+        args.lang === "es-CO" ||
+        args.lang === "pt" ||
+        args.lang === "fr"
+          ? args.lang
+          : "es";
+
+      await sendBusinessOnboardingEmail({
+        to: email,
+        locale: normalizedLocale,
+        trialEnd: new Date(trialEndIso),
+        pin,
+        ctaLink,
+        idempotencyKey: `business-onboarding/${businessId ?? user.id}`,
+      });
+    }
+
+    const responseData =
+      data && !Array.isArray(data) && typeof data === "object"
+        ? { ...(data as Record<string, unknown>), trial_end: trialEndIso }
+        : data;
+
+    return { data: responseData, error: null };
   } catch (error: any) {
     console.log(error);
     return { data: null, error };

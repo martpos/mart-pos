@@ -16,7 +16,7 @@ import { useStore } from "@features/stores";
 import { toast } from "sonner";
 import { useStoreEnvironment } from "@features/stores";
 import {
-  applyOptimisticSaleToStoreBusinessOverview,
+  rollbackOptimisticSaleToStoreBusinessOverview,
   refreshStoreBusinessOverview,
 } from "@features/stores";
 import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
@@ -110,6 +110,7 @@ export interface LocalSale {
   syncedAt?: string | null;
   remoteSaleId?: string | null;
   error?: string | null;
+  optimisticSaleCountApplied?: boolean;
 }
 
 interface POSSalesState {
@@ -173,6 +174,18 @@ export const usePOSSales = create<POSSalesState>()(
 
         if (!target) return;
         if (target.status === "synced" || target.status === "syncing") return;
+        const rollbackOptimisticSaleCountIfNeeded = () => {
+          const latest = Object.values(get().salesByKey).reduce<LocalSale | null>(
+            (acc, list) => acc ?? list.find((sale) => sale.id === saleId) ?? null,
+            null,
+          );
+          if (!latest?.optimisticSaleCountApplied) return;
+          rollbackOptimisticSaleToStoreBusinessOverview(
+            latest.storeId,
+            latest.environment,
+          );
+          updateSale(saleId, { optimisticSaleCountApplied: false });
+        };
         const storeCountry = useStore.getState().activeStore?.country;
         const canUseElectronicInvoicing =
           supportsElectronicInvoicingByCountry(storeCountry);
@@ -214,12 +227,14 @@ export const usePOSSales = create<POSSalesState>()(
               sessionId = data.sessionId;
               updateSale(target.id, { sessionId });
             } else {
+              rollbackOptimisticSaleCountIfNeeded();
               updateSale(target.id, { status: "failed", error: "cash_closed" });
               return;
             }
           }
 
           if (!sessionId) {
+            rollbackOptimisticSaleCountIfNeeded();
             updateSale(target.id, {
               status: "failed",
               error: "cash_session_missing",
@@ -229,6 +244,7 @@ export const usePOSSales = create<POSSalesState>()(
 
           const employeeId = target.employeeId;
           if (!employeeId) {
+            rollbackOptimisticSaleCountIfNeeded();
             updateSale(target.id, {
               status: "failed",
               error: "employee_missing",
@@ -268,11 +284,6 @@ export const usePOSSales = create<POSSalesState>()(
             remoteSaleId: remoteSaleId ?? String(data),
             error: null,
           });
-          applyOptimisticSaleToStoreBusinessOverview(
-            target.storeId,
-            target.environment,
-            target.saleDate,
-          );
           void refreshStoreBusinessOverview(target.storeId);
 
           if (
@@ -350,6 +361,7 @@ export const usePOSSales = create<POSSalesState>()(
             message: err?.message || "sync_failed",
             rawError: err,
           });
+          rollbackOptimisticSaleCountIfNeeded();
           updateSale(target.id, {
             status: "failed",
             error: err?.message || "sync_failed",
@@ -414,6 +426,7 @@ export function buildLocalSale(input: {
   changeAmount: number;
   isOffline: boolean;
   saleDate: string | null;
+  optimisticSaleCountApplied?: boolean;
 }) {
   const subtotal = input.items.reduce(
     (acc, item) => acc + item.unit_price * item.qty,
@@ -450,5 +463,6 @@ export function buildLocalSale(input: {
     total,
     status: "pending" as const,
     createdAt: new Date().toISOString(),
+    optimisticSaleCountApplied: input.optimisticSaleCountApplied ?? false,
   };
 }

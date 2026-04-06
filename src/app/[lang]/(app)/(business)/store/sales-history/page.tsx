@@ -1306,13 +1306,6 @@ export default function PaymentsPage() {
       <StoreAccessBlockedState
         title={tAccess("salesHistory.title")}
         description={tAccess("salesHistory.description")}
-        details={[
-          tAccess("salesHistory.steps.sale", {
-            status: storeAccess.hasCompletedSale
-              ? tAccess("status.done")
-              : tAccess("status.pending"),
-          }),
-        ]}
         actions={[
           {
             label: tAccess("actions.goSell"),

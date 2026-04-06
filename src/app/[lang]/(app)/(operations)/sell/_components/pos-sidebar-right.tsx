@@ -996,6 +996,7 @@ export function SidebarRight({
       changeAmount,
       isOffline,
       saleDate,
+      optimisticSaleCountApplied: true,
     });
 
     // 1. Save sale locally (synchronous, instant)

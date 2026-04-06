@@ -26,8 +26,6 @@ import { getRolePermissionPolicy } from "@features/pos";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { Customer } from "@/types/customer";
 import { useStore } from "@features/stores";
-import { useStoreAccess } from "@features/stores";
-import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
 import { useActiveStoreEnvironment } from "@features/stores";
 import {
   IconEdit,
@@ -47,13 +45,9 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { useTranslation } from "react-i18next";
-import { useParams } from "next/navigation";
 
 export default function CustomersPage() {
   const { t } = useTranslation("app-store-customers");
-  const { t: tAccess } = useTranslation("app-store-access");
-  const params = useParams<{ lang: string }>();
-  const lang = typeof params?.lang === "string" ? params.lang : "es";
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(storeId);
@@ -61,7 +55,6 @@ export default function CustomersPage() {
   const { currentEmployee } = usePOSSession();
   const actorEmployeeId = currentEmployee?.id;
   const search = useCustomerSearchStore((state) => state.search);
-  const storeAccess = useStoreAccess();
 
   const { data: customers, isLoading } = useCustomers({
     storeId,
@@ -167,32 +160,6 @@ export default function CustomersPage() {
           {t("permissions.viewDenied")}
         </div>
       </div>
-    );
-  }
-
-  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    const nextAction =
-      storeAccess.nextTeamSetupStep === "sale"
-        ? {
-            label: tAccess("actions.goSell"),
-            href: `/${lang}/sell`,
-          }
-        : storeAccess.nextTeamSetupStep === "profile"
-          ? {
-              label: tAccess("actions.goSettings"),
-              href: `/${lang}/store/settings`,
-            }
-          : {
-              label: tAccess("actions.goProducts"),
-              href: `/${lang}/store/products`,
-            };
-
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("customersAccess.title")}
-        description={tAccess("customersAccess.description")}
-        actions={[nextAction]}
-      />
     );
   }
 

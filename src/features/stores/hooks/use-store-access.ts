@@ -119,6 +119,89 @@ export function applyOptimisticSaleToStoreBusinessOverview(
   persistStoreBusinessOverview(storeId, nextOverview);
 }
 
+export function rollbackOptimisticSaleToStoreBusinessOverview(
+  storeId: string,
+  environment: "sandbox" | "production",
+) {
+  const current = readPersistedStoreBusinessOverview(storeId);
+  if (!current) return;
+
+  const targetKey = environment === "production" ? "live" : "sandbox";
+  const currentSummary = current[targetKey];
+  const currentSaleCount = Number(currentSummary?.sale_count ?? 0);
+  const nextSaleCount = Math.max(0, currentSaleCount - 1);
+  const hasCompletedSale = nextSaleCount > 0;
+
+  const nextOverview: StoreBusinessOverview = {
+    ...current,
+    [targetKey]: {
+      ...currentSummary,
+      sale_count: nextSaleCount,
+      has_completed_sale: hasCompletedSale,
+      sales_history_unlocked: hasCompletedSale,
+      last_sale_at: hasCompletedSale ? currentSummary?.last_sale_at ?? null : null,
+    },
+  };
+
+  persistStoreBusinessOverview(storeId, nextOverview);
+}
+
+export function applyOptimisticProductToStoreBusinessOverview(
+  storeId: string,
+  environment: "sandbox" | "production",
+  productDate?: string | null,
+) {
+  const current = readPersistedStoreBusinessOverview(storeId);
+  if (!current) return;
+
+  const targetKey = environment === "production" ? "live" : "sandbox";
+  const currentSummary = current[targetKey];
+  const nextProductCount = Math.max(1, Number(currentSummary?.product_count ?? 0) + 1);
+  const nextProductDate = productDate ?? new Date().toISOString();
+
+  const nextOverview: StoreBusinessOverview = {
+    ...current,
+    [targetKey]: {
+      ...currentSummary,
+      product_count: nextProductCount,
+      has_created_product: true,
+      team_setup_unlocked: true,
+      last_product_at: nextProductDate,
+    },
+  };
+
+  persistStoreBusinessOverview(storeId, nextOverview);
+}
+
+export function rollbackOptimisticProductToStoreBusinessOverview(
+  storeId: string,
+  environment: "sandbox" | "production",
+) {
+  const current = readPersistedStoreBusinessOverview(storeId);
+  if (!current) return;
+
+  const targetKey = environment === "production" ? "live" : "sandbox";
+  const currentSummary = current[targetKey];
+  const currentProductCount = Number(currentSummary?.product_count ?? 0);
+  const nextProductCount = Math.max(0, currentProductCount - 1);
+  const hasCreatedProduct = nextProductCount > 0;
+
+  const nextOverview: StoreBusinessOverview = {
+    ...current,
+    [targetKey]: {
+      ...currentSummary,
+      product_count: nextProductCount,
+      has_created_product: hasCreatedProduct,
+      team_setup_unlocked: hasCreatedProduct,
+      last_product_at: hasCreatedProduct
+        ? currentSummary?.last_product_at ?? null
+        : null,
+    },
+  };
+
+  persistStoreBusinessOverview(storeId, nextOverview);
+}
+
 export async function refreshStoreBusinessOverview(storeId: string) {
   const { data, error } = await trackRpcCall("get_store_business_overview", () =>
     getStoreBusinessOverviewAction(storeId),
@@ -150,7 +233,12 @@ function buildSummary(
     : null;
   const basicProfileCompleted = Boolean(overview?.basic_profile_completed);
   const hasCreatedProduct = Boolean(currentEnvironmentSummary?.has_created_product);
-  const hasCompletedSale = Boolean(currentEnvironmentSummary?.has_completed_sale);
+  const hasCompletedSale =
+    Boolean(currentEnvironmentSummary?.has_completed_sale) ||
+    Number(currentEnvironmentSummary?.sale_count ?? 0) > 0;
+  const salesHistoryUnlocked =
+    Boolean(currentEnvironmentSummary?.sales_history_unlocked) ||
+    hasCompletedSale;
   const nextTeamSetupStep = !hasCreatedProduct
     ? "product"
     : !hasCompletedSale
@@ -167,12 +255,8 @@ function buildSummary(
     basicProfileCompleted,
     onboardingCompleted: hasCreatedProduct && hasCompletedSale,
     teamSetupUnlocked: Boolean(currentEnvironmentSummary?.team_setup_unlocked),
-    salesHistoryUnlocked: Boolean(
-      currentEnvironmentSummary?.sales_history_unlocked,
-    ),
-    stockHistoryUnlocked: Boolean(
-      currentEnvironmentSummary?.sales_history_unlocked,
-    ),
+    salesHistoryUnlocked,
+    stockHistoryUnlocked: salesHistoryUnlocked,
     canSwitchToProduction: Boolean(overview?.can_switch_to_live),
     nextTeamSetupStep,
   };

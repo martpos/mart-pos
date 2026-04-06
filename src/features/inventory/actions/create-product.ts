@@ -82,7 +82,7 @@ export const createProductAction = async (
 
   const newProduct = newProducts ? newProducts[0] : null;
   const productEnvironment = product.environment ?? "sandbox";
-  const normalizedNewProduct = newProduct
+  let normalizedNewProduct = newProduct
     ? {
         ...newProduct,
         environment: productEnvironment,
@@ -131,6 +131,13 @@ export const createProductAction = async (
           data: normalizedNewProduct,
           error: imageError,
         };
+
+      normalizedNewProduct = normalizedNewProduct
+        ? {
+            ...normalizedNewProduct,
+            image_url: data.publicUrl,
+          }
+        : normalizedNewProduct;
     }
   }
 

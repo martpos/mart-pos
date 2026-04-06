@@ -10,6 +10,9 @@ export { useUserBusinessStatus } from "./hooks/use-user-business-status";
 export {
   useStoreAccess,
   applyOptimisticSaleToStoreBusinessOverview,
+  rollbackOptimisticSaleToStoreBusinessOverview,
+  applyOptimisticProductToStoreBusinessOverview,
+  rollbackOptimisticProductToStoreBusinessOverview,
   refreshStoreBusinessOverview,
   invalidateStoreBusinessOverviewQuery,
   getStoreBusinessOverviewQueryKey,

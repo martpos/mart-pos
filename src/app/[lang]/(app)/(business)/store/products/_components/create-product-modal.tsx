@@ -49,7 +49,11 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
-import { useActiveStoreEnvironment } from "@features/stores";
+import {
+  applyOptimisticProductToStoreBusinessOverview,
+  rollbackOptimisticProductToStoreBusinessOverview,
+  useActiveStoreEnvironment,
+} from "@features/stores";
 import { useStore } from "@features/stores";
 import {
   getSandboxProductLimitByStatus,
@@ -93,7 +97,10 @@ export default function ProductSheet({
   const productLimit = usePlanLimit("products");
   const usageData = useBillingUsageStore((state) => state.usage);
   const setBillingUsage = useBillingUsageStore((state) => state.setUsage);
-  const sandboxQuota = useSandboxProductQuota(currentEmployee?.id, activeStoreId);
+  const sandboxQuota = useSandboxProductQuota(
+    currentEmployee?.id,
+    activeStoreId,
+  );
 
   const cleanupTemporaryPreviewUrl = useCallback(() => {
     if (!tempPreviewUrlRef.current) return;
@@ -401,7 +408,15 @@ export default function ProductSheet({
     }
 
     setLoading(true);
+    resetCreateForm();
     onClose();
+    const storeIdForOverview = activeStoreId ?? null;
+    if (storeIdForOverview) {
+      applyOptimisticProductToStoreBusinessOverview(
+        storeIdForOverview,
+        environment,
+      );
+    }
 
     const result = await createProduct(
       {
@@ -429,6 +444,12 @@ export default function ProductSheet({
         toast.error(result.warning);
       }
     } else {
+      if (storeIdForOverview) {
+        rollbackOptimisticProductToStoreBusinessOverview(
+          storeIdForOverview,
+          environment,
+        );
+      }
       const rpcCode = extractRpcCode(result?.error);
       if (
         environment === "sandbox" &&

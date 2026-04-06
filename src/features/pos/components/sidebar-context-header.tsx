@@ -21,7 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
-import { useActiveStoreEnvironment } from "@features/stores";
+import { useActiveStoreEnvironment, useStoreAccess } from "@features/stores";
 import { usePOSSession, type POSSessionEmployee } from "@features/pos";
 import { useStore, type StoreData } from "@features/stores";
 import i18nConfig from "@/i18n-config";
@@ -47,6 +47,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ReportBugDialog } from "./report-bug-dialog";
 import { MyReportsDialog } from "./my-reports-dialog";
+import { bgGradient } from "@/lib/ui/bg-gradient";
 
 interface SidebarContextHeaderProps {
   config: any;
@@ -87,6 +88,7 @@ export function SidebarContextHeader({
   const currentLocale = useCurrentLocale(i18nConfig) ?? "es";
   const { environment, setEnvironment } =
     useActiveStoreEnvironment(activeStoreId);
+  const storeAccess = useStoreAccess();
 
   const [reportBugOpen, setReportBugOpen] = useState(false);
   const [myReportsOpen, setMyReportsOpen] = useState(false);
@@ -179,7 +181,13 @@ export function SidebarContextHeader({
                     className="object-cover"
                   />
                 ) : (
-                  <div className="size-full bg-muted" />
+                  <div
+                    className={cn(
+                      "size-24 rounded-md",
+                      bgGradient[storeActive?.name?.[0]?.toLowerCase() ?? ""] ??
+                        bgGradient.default,
+                    )}
+                  />
                 )}
               </AspectRatio>
             </div>
@@ -270,11 +278,20 @@ export function SidebarContextHeader({
                       </DropdownMenuLabel>
                       <DropdownMenuRadioGroup
                         value={environment}
-                        onValueChange={(v) =>
-                          setEnvironment(v as "sandbox" | "production")
-                        }
+                        onValueChange={(v) => {
+                          if (
+                            v === "production" &&
+                            !storeAccess.canSwitchToProduction
+                          ) {
+                            return;
+                          }
+                          setEnvironment(v as "sandbox" | "production");
+                        }}
                       >
-                        <DropdownMenuRadioItem value="production">
+                        <DropdownMenuRadioItem
+                          value="production"
+                          disabled={!storeAccess.canSwitchToProduction}
+                        >
                           <IconBuildingStore className="size-4" />
                           {t("environment.production")}
                         </DropdownMenuRadioItem>

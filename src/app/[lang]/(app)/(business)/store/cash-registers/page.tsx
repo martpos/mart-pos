@@ -34,19 +34,13 @@ import {
 import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
 import { useActiveStoreEnvironment } from "@features/stores";
 import { useTranslation } from "react-i18next";
-import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStoreAccess } from "@features/stores";
-import { useParams } from "next/navigation";
 import { fetchPOSContextWithQueryClient } from "@features/pos";
 
 export default function RegistersPage() {
   const { t } = useTranslation("app-store-cash-registers");
   const { t: tAccess } = useTranslation("app-store-access");
-  const params = useParams<{ lang: string }>();
-  const lang = typeof params?.lang === "string" ? params.lang : "es";
   const activeStoreId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(activeStoreId);
-  const storeAccess = useStoreAccess();
 
   const {
     data: registers,
@@ -139,32 +133,6 @@ export default function RegistersPage() {
       queryKey: ["cash-registers", activeStoreId],
     });
   };
-
-  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    const nextAction =
-      storeAccess.nextTeamSetupStep === "sale"
-        ? {
-            label: tAccess("actions.goSell"),
-            href: `/${lang}/sell`,
-          }
-        : storeAccess.nextTeamSetupStep === "profile"
-          ? {
-              label: tAccess("actions.goSettings"),
-              href: `/${lang}/store/settings`,
-            }
-          : {
-              label: tAccess("actions.goProducts"),
-              href: `/${lang}/store/products`,
-            };
-
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("cashRegistersAccess.title")}
-        description={tAccess("cashRegistersAccess.description")}
-        actions={[nextAction]}
-      />
-    );
-  }
 
   const getRegistersCache = () => {
     if (!activeStoreId) return [];

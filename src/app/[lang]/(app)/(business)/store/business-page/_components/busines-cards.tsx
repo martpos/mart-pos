@@ -532,7 +532,7 @@ export function BusinessPageCards({
     return {
       store_id: storeId,
       actor_employee_id: actorEmployeeId,
-      slug: values.slug || null,
+      slug: values.slug?.trim() || suggestedSlug || null,
       is_public: values.is_public,
       description: values.description || null,
       public_phone: values.public_phone || null,
@@ -594,7 +594,7 @@ export function BusinessPageCards({
   async function activatePage() {
     setIsActivating(true);
     try {
-      const { error } = await upsertStorePublicProfileAction({
+      const { error, data } = await upsertStorePublicProfileAction({
         ...buildPayload(getValues()),
         is_public: true,
       });
@@ -602,6 +602,9 @@ export function BusinessPageCards({
         toast.error(t("toasts.saveError"));
       } else {
         setValue("is_public", true);
+        if (data?.slug) {
+          setValue("slug", data.slug);
+        }
         queryClient.invalidateQueries({ queryKey: ["store-public-profile"] });
         toast.success(t("toasts.saveSuccess"));
       }
@@ -644,28 +647,15 @@ export function BusinessPageCards({
   const DAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const;
   const articleLang = ["es", "es-CO", "en"].includes(lang) ? lang : "en";
   const blogUrl = `https://martpos.app/${articleLang}/blog/public-business-page`;
-  const previewSlug = slugValue || profile?.slug || "";
-
-  const allProducts = useProductsStore((s) => s.allProducts);
-  const previewProducts = allProducts.slice(0, 4);
-
   // ---------------------------------------------------------------------------
   // Inactive state
   // ---------------------------------------------------------------------------
 
   if (!isPublicValue) {
-    const previewBusinessType = watch("business_type");
-    const previewDescription = watch("description");
-    const previewPhone = watch("public_phone");
-    const previewEmail = watch("public_email");
-    const previewWhatsApp = watch("whatsapp_url");
-    const previewWebsite = watch("website_url");
-    const previewHours = watch("hours");
-
     return (
       <div className="flex flex-col lg:flex-row gap-10 p-4 sm:p-8 min-h-[calc(100svh-10rem)] items-center justify-center">
         {/* Left — text + actions */}
-        <div className="flex flex-col max-md:pt-20 items-center text-center lg:items-start lg:text-left gap-6 max-w-sm">
+        <div className="flex flex-col items-center text-center gap-6 max-w-sm">
           <div className="flex flex-col gap-2">
             <h2 className="text-xl font-semibold">{t("inactive.title")}</h2>
             <p className="text-sm text-balance text-muted-foreground">
@@ -691,277 +681,6 @@ export function BusinessPageCards({
                 <IconExternalLink className="size-4" />
               </a>
             </Button>
-          </div>
-        </div>
-
-        {/* Right — real page preview (scaled down) */}
-        <div className="flex flex-col items-center gap-3 shrink-0">
-          {/* Outer clipping frame wrapper — fade sits outside overflow-hidden */}
-          <div className="relative w-[320px] h-130 select-none pointer-events-none">
-            {/* Frame */}
-            <div className="absolute inset-0 rounded-2xl border bg-background overflow-hidden">
-              {/* Browser bar */}
-              <div className="bg-muted/60 px-3 py-2 flex items-center gap-2 border-b z-10 relative">
-                <div className="flex gap-1" />
-                <div className="flex-1 bg-background/80 rounded text-[10px] text-muted-foreground px-2 py-0.5 text-center truncate">
-                  martpos.com/s/{previewSlug || suggestedSlug || "tu-tienda"}
-                </div>
-              </div>
-
-              {/* Scaled real content */}
-              <div
-                className="absolute left-0 right-0 bottom-0"
-                style={{ top: 33 }}
-              >
-                <div
-                  style={{
-                    transform: "scale(0.5)",
-                    transformOrigin: "top left",
-                    width: "200%",
-                    height: "200%",
-                    overflowY: "auto",
-                    background: "var(--background)",
-                  }}
-                >
-                  {/* ── Store header ── */}
-                  <div className="mx-auto flex justify-between max-w-4xl px-4 py-5">
-                    <div className="flex items-center gap-4">
-                      {storeLogo ? (
-                        <div className="relative h-20 w-20 shrink-0">
-                          <Image
-                            src={storeLogo}
-                            alt={storeName}
-                            fill
-                            className="rounded-2xl object-cover"
-                            sizes="80px"
-                            unoptimized={shouldBypassNextImageOptimization(
-                              storeLogo,
-                            )}
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-muted text-2xl font-bold text-muted-foreground">
-                          {(storeName || "M").charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h1 className="text-lg font-semibold">
-                            {storeName || "Tu tienda"}
-                          </h1>
-                          {profile?.is_verified && (
-                            <Badge variant="secondary" className="gap-1">
-                              <IconShieldCheck className="h-3 w-3" />
-                            </Badge>
-                          )}
-                        </div>
-                        {previewBusinessType && (
-                          <p className="text-sm text-muted-foreground">
-                            {t(`businessTypes.${previewBusinessType}` as any)}
-                          </p>
-                        )}
-                        {storeAddress && (
-                          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-                            {storeAddress}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ── Action buttons ── */}
-                  {(previewWhatsApp ||
-                    previewPhone ||
-                    previewWebsite ||
-                    storeAddress ||
-                    previewEmail) &&
-                    (() => {
-                      const items = [
-                        storeAddress,
-                        previewWhatsApp,
-                        previewWebsite,
-                        previewPhone,
-                        previewEmail,
-                      ].filter(Boolean);
-                      const cols = Math.min(items.length, 5);
-                      return (
-                        <div
-                          className="mx-auto max-w-4xl px-4"
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                            gap: "1rem",
-                          }}
-                        >
-                          {storeAddress && (
-                            <button className="inline-flex items-center justify-center gap-2 rounded-md bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                              <IconLocationFilled className="size-4" />
-                            </button>
-                          )}
-                          {previewWhatsApp && (
-                            <button className="inline-flex items-center justify-center gap-2 rounded-md bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                              <IconBrandWhatsappFilled className="size-4" />
-                            </button>
-                          )}
-                          {previewWebsite && (
-                            <button className="inline-flex items-center justify-center gap-2 rounded-md bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                              <IconWorld className="size-4" />
-                            </button>
-                          )}
-                          {previewPhone && (
-                            <button className="inline-flex items-center justify-center gap-2 rounded-md bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                              <IconPhoneFilled className="size-4" />
-                            </button>
-                          )}
-                          {previewEmail && (
-                            <button className="inline-flex items-center justify-center gap-2 rounded-md bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                              <IconMailFilled className="size-4" />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                  <div className="mx-auto max-w-4xl px-4 py-6 space-y-8">
-                    {/* ── Products ── */}
-                    <section>
-                      <SectionTitle>Productos</SectionTitle>
-                      {previewProducts && previewProducts.length > 0 ? (
-                        <div className="flex gap-3 overflow-hidden mt-3">
-                          {previewProducts.slice(0, 4).map((product) => (
-                            <div
-                              key={product.id}
-                              className="shrink-0 w-32 space-y-1.5"
-                            >
-                              <div className="aspect-square rounded-xl overflow-hidden bg-muted">
-                                {product.image_url ? (
-                                  <Image
-                                    src={product.image_url}
-                                    alt={product.name}
-                                    width={128}
-                                    height={128}
-                                    className="w-full h-full object-cover"
-                                    unoptimized={shouldBypassNextImageOptimization(
-                                      product.image_url,
-                                    )}
-                                  />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center">
-                                    <IconPhoto className="size-8 text-muted-foreground/30" />
-                                  </div>
-                                )}
-                              </div>
-                              <p className="text-xs font-medium line-clamp-2">
-                                {product.name}
-                              </p>
-                              <p className="text-xs font-semibold text-primary">
-                                {product.price.toLocaleString()}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="flex gap-3 mt-3">
-                          {[1, 2, 3].map((i) => (
-                            <div key={i} className="shrink-0 w-32 space-y-1.5">
-                              <div className="aspect-square rounded-xl bg-muted" />
-                              <div className="h-3 w-3/4 bg-muted rounded" />
-                              <div className="h-3 w-1/2 bg-muted rounded" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-
-                    {/* ── About ── */}
-                    {previewDescription && (
-                      <section>
-                        <SectionTitle>Sobre nosotros</SectionTitle>
-                        <Text variant="muted">{previewDescription}</Text>
-                      </section>
-                    )}
-
-                    {/* ── Hours ── */}
-                    <section className="space-y-2">
-                      <SectionTitle>Horarios</SectionTitle>
-                      <div className="space-y-1">
-                        {previewHours.map((hour) => {
-                          const dayKey = DAY_KEYS[hour.day_of_week];
-                          return (
-                            <div
-                              key={hour.day_of_week}
-                              className="flex justify-between text-sm"
-                            >
-                              <span className="text-muted-foreground">
-                                {t(`hours.days.${dayKey}` as any)}
-                              </span>
-                              <span
-                                className={
-                                  hour.is_closed
-                                    ? "text-muted-foreground"
-                                    : "font-medium"
-                                }
-                              >
-                                {hour.is_closed
-                                  ? t("hours.closed")
-                                  : `${to12hOption(hour.open_time)} – ${to12hOption(hour.close_time)}`}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
-
-                    {/* ── Details ── */}
-                    <section className="space-y-2">
-                      <SectionTitle>Detalles</SectionTitle>
-                      <div className="space-y-2">
-                        {previewPhone && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <IconPhone className="h-4 w-4 text-muted-foreground" />
-                            <span>{previewPhone}</span>
-                          </div>
-                        )}
-                        {previewEmail && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <IconMail className="h-4 w-4 text-muted-foreground" />
-                            <span>{previewEmail}</span>
-                          </div>
-                        )}
-                        {previewWhatsApp && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <IconBrandWhatsapp className="h-4 w-4 text-muted-foreground" />
-                            <span>WhatsApp</span>
-                          </div>
-                        )}
-                        {previewWebsite && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <IconWorld className="h-4 w-4 text-muted-foreground" />
-                            <span>{previewWebsite}</span>
-                          </div>
-                        )}
-                        {storeAddress && (
-                          <div className="flex items-center gap-2 text-sm">
-                            <IconMapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-                            <span>{storeAddress}</span>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  </div>
-
-                  {/* ── Footer ── */}
-                  <footer className="py-6 text-center">
-                    <p className="text-xs text-muted-foreground">
-                      Potenciado por{" "}
-                      <span className="font-medium">martpos.app</span>
-                    </p>
-                  </footer>
-                </div>
-              </div>
-            </div>
-            {/* Bottom fade — outside overflow-hidden so it covers border + shadow */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background via-background/90 to-transparent rounded-b-2xl" />
           </div>
         </div>
       </div>

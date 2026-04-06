@@ -53,8 +53,6 @@ import { getRolePermissionPolicy } from "@features/pos";
 import { maskEmail, maskPhone } from "@features/pos";
 import { useTranslation } from "react-i18next";
 import { UserIcon } from "lucide-react";
-import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
-import { useStoreAccess } from "@features/stores";
 import { useActiveStoreEnvironment } from "@features/stores";
 
 export interface Employee {
@@ -79,7 +77,6 @@ export default function EmployeesPage() {
   const { t: tAccess } = useTranslation("app-store-access");
   const storeId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(storeId);
-  const storeAccess = useStoreAccess();
   const { data: employees, isLoading } = useEmployees(storeId);
   const {
     toggleStatus,
@@ -154,32 +151,6 @@ export default function EmployeesPage() {
     if (!storeId) return;
     queryClient.invalidateQueries({ queryKey: ["store-employees", storeId] });
   };
-
-  if (!storeAccess.loading && !storeAccess.teamSetupUnlocked) {
-    const nextAction =
-      storeAccess.nextTeamSetupStep === "sale"
-        ? {
-            label: tAccess("actions.goSell"),
-            href: `/${lang}/sell`,
-          }
-        : storeAccess.nextTeamSetupStep === "profile"
-          ? {
-              label: tAccess("actions.goSettings"),
-              href: `/${lang}/store/settings`,
-            }
-          : {
-              label: tAccess("actions.goProducts"),
-              href: `/${lang}/store/products`,
-            };
-
-    return (
-      <StoreAccessBlockedState
-        title={tAccess("employeesAccess.title")}
-        description={tAccess("employeesAccess.description")}
-        actions={[nextAction]}
-      />
-    );
-  }
 
   const handleEditEmployee = async () => {
     if (!editingEmployee) return;
