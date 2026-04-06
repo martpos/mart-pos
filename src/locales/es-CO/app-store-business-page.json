@@ -16,7 +16,7 @@
     "storeNameDescription": "El nombre se gestiona desde la configuración del negocio.",
     "address": "Dirección",
     "showAddress": "Mostrar dirección",
-    "showAddressDescription": "Muestra tu dirección física en la página pública para que tus clientes puedan encontrarte.",
+    "showAddressDescription": "Muestra la dirección de tu local para que tus clientes lleguen fácilmente. Esta dirección es informativa para el POS, no la fiscal.",
     "slug": "URL de tu página",
     "slugPrefix": "martpos.com/s/",
     "publicUrlDescription": "Comparte este enlace con tus clientes para que visiten tu página.",
