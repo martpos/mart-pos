@@ -408,7 +408,7 @@ export function POSSidebar({
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
   const activeStoreId = activeStore?.id;
-  const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const { environment, hasHydrated } = useActiveStoreEnvironment(activeStoreId);
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
     activeStore?.country,
   );
@@ -422,12 +422,20 @@ export function POSSidebar({
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [myReportsOpen, setMyReportsOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
-  // Initialize dismissed from canSwitchToProduction: if on mount the user already
-  // completed onboarding (persisted in the store overview), skip the card entirely.
-  // In-session, the state stays false until the user explicitly closes it.
-  const [onboardingDismissed, setOnboardingDismissed] = React.useState(
-    () => storeAccess.canSwitchToProduction,
-  );
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
+  // Show "felicidades" only when canSwitchToProduction transitions false→true
+  // in this session. prevCanSwitch starts null so the first load (reload with
+  // completed state) never triggers — only a real in-session transition does.
+  const [showCompleted, setShowCompleted] = React.useState(false);
+  const prevCanSwitch = React.useRef<boolean | null>(null);
+  React.useEffect(() => {
+    if (!hasHydrated) return;
+    const curr = storeAccess.canSwitchToProduction;
+    if (prevCanSwitch.current === false && curr === true) {
+      setShowCompleted(true);
+    }
+    prevCanSwitch.current = curr;
+  }, [hasHydrated, storeAccess.canSwitchToProduction]);
   const selectedSessionEntry =
     activeStoreId && selectedRegister
       ? (sessionsByKey[
@@ -770,10 +778,12 @@ export function POSSidebar({
             )}
           </AnimatePresence>
           {(() => {
-            if (storeAccess.loading || environment !== "sandbox" || onboardingDismissed) return null;
-
-            const isCompleted = storeAccess.hasCreatedProduct && storeAccess.hasCompletedSale;
+            if (!hasHydrated || environment !== "sandbox" || onboardingDismissed) return null;
+            // Steps card: show while onboarding is in progress
+            // Completed card: show only when triggered in-session (showCompleted)
+            const isCompleted = showCompleted;
             const step = storeAccess.nextTeamSetupStep;
+            if (!isCompleted && storeAccess.canSwitchToProduction) return null;
 
             const stepConfig = isCompleted
               ? {
