@@ -419,23 +419,15 @@ export function POSSidebar({
   );
   const hasOpenCashSession = cashStatus === "open";
   const storeAccess = useStoreAccess();
-  const completedDismissKey = activeStoreId
-    ? `pos-onboarding-complete-dismissed-${activeStoreId}`
-    : null;
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [myReportsOpen, setMyReportsOpen] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
-  const [onboardingDismissed, setOnboardingDismissed] = React.useState(() => {
-    if (!completedDismissKey || typeof window === "undefined") return false;
-    return localStorage.getItem(completedDismissKey) === "true";
-  });
-
-  const handleOnboardingDismiss = (isCompleted: boolean) => {
-    setOnboardingDismissed(true);
-    if (isCompleted && completedDismissKey) {
-      localStorage.setItem(completedDismissKey, "true");
-    }
-  };
+  // Initialize dismissed from canSwitchToProduction: if on mount the user already
+  // completed onboarding (persisted in the store overview), skip the card entirely.
+  // In-session, the state stays false until the user explicitly closes it.
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(
+    () => storeAccess.canSwitchToProduction,
+  );
   const selectedSessionEntry =
     activeStoreId && selectedRegister
       ? (sessionsByKey[
@@ -816,7 +808,7 @@ export function POSSidebar({
                       <CardAction>
                         <button
                           type="button"
-                          onClick={() => handleOnboardingDismiss(isCompleted)}
+                          onClick={() => setOnboardingDismissed(true)}
                           className="text-muted-foreground hover:text-foreground transition-colors"
                         >
                           <IconX className="size-3.5" />
