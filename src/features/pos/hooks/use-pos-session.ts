@@ -334,6 +334,51 @@ export function usePOSSession() {
   ]);
 
   useEffect(() => {
+    if (!isReady) return;
+    if (!activeStore?.id) return;
+    if (deviceConfig.preferredEntryMode !== "admin") return;
+
+    const storeEmployeeId = activeStore.employee_id;
+    const storeEmployeeRole = activeStore.employee_role;
+    if (!storeEmployeeId || !storeEmployeeRole) return;
+
+    const nextEmployee: POSSessionEmployee = {
+      id: storeEmployeeId,
+      store_id: activeStore.id,
+      full_name: activeStore.name_employee || "Owner",
+      role: storeEmployeeRole,
+      pin_hash: currentEmployee?.pin_hash ?? null,
+      is_active: true,
+      is_fired: false,
+      requieres_pin_cash_register: false,
+    };
+
+    const needsHydration =
+      !currentEmployee ||
+      currentEmployee.id !== nextEmployee.id ||
+      currentEmployee.role !== nextEmployee.role;
+
+    if (needsHydration) {
+      setEmployee(nextEmployee);
+    }
+
+    if (isLocked) {
+      setLocked(false);
+    }
+  }, [
+    activeStore?.employee_id,
+    activeStore?.employee_role,
+    activeStore?.id,
+    activeStore?.name_employee,
+    currentEmployee,
+    deviceConfig.preferredEntryMode,
+    isLocked,
+    isReady,
+    setEmployee,
+    setLocked,
+  ]);
+
+  useEffect(() => {
     syncEmployeeRef.current = syncEmployee;
   }, [syncEmployee]);
 

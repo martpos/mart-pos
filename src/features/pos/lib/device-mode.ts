@@ -153,6 +153,15 @@ export function resolvePOSSecurityPolicy(
   config: POSDeviceConfig,
   activeEmployeesCount: number,
 ): POSResolvedSecurityPolicy {
+  if (config.preferredEntryMode === "admin") {
+    return {
+      usageMode: "personal",
+      requireEmployeePin: false,
+      autoLockTimeoutSeconds: clampAutoLockTimeout(config.autoLockTimeoutSeconds),
+      backendForcedShared: false,
+    };
+  }
+
   const backendForcedShared = activeEmployeesCount > 1;
 
   if (backendForcedShared) {

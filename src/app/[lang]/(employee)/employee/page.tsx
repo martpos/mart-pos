@@ -149,20 +149,24 @@ export default function EmployeePage() {
   const handleLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
+
     try {
       const supabase = createClient();
+
       await clearClientPOSData();
       await Promise.allSettled([
         clearPosEmployeeSessionAction(),
         clearActiveStoreSessionAction(),
       ]);
+
       await supabase.auth.signOut();
-      setOpenLogoutDialog(false);
+
       toast.success(t("toasts.logoutSuccess"));
-      router.replace(`/${lang}/login`);
+      setOpenLogoutDialog(false);
+      router.replace("/login");
       router.refresh();
     } catch (error) {
-      console.error(error);
+      console.error("Error signing out:", error);
       toast.error(t("toasts.logoutError"));
     } finally {
       setIsLoggingOut(false);

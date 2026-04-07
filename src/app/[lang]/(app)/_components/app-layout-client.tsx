@@ -28,7 +28,7 @@ function AppLayoutClientContent({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
-  const { config, hasStoredConfig } = usePOSDeviceMode();
+  const { config } = usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
   const didHydrateEmployee = useRef(false);
   const pathname = usePathname();
@@ -53,25 +53,13 @@ function AppLayoutClientContent({
 
   useEffect(() => {
     const sellBasePath = `/${lang}/sell`;
-    const storeBasePath = `/${lang}/store`;
-    const employeeBasePath = `/${lang}/employee`;
     const isSellRoute =
       pathname === sellBasePath || pathname.startsWith(`${sellBasePath}/`);
-    const isStoreRoute =
-      pathname === storeBasePath || pathname.startsWith(`${storeBasePath}/`);
-    const isEmployeeRoute =
-      pathname === employeeBasePath ||
-      pathname.startsWith(`${employeeBasePath}/`);
 
     if (config.preferredEntryMode === "admin" && isSellRoute) {
       router.replace(`/${lang}/store/dashboard`);
-      return;
     }
-
-    if (!hasStoredConfig && !isStoreRoute && !isEmployeeRoute) {
-      router.replace(`/${lang}/store`);
-    }
-  }, [config.preferredEntryMode, hasStoredConfig, lang, pathname, router]);
+  }, [config.preferredEntryMode, lang, pathname, router]);
 
   useEffect(() => {
     const html = document.documentElement;
