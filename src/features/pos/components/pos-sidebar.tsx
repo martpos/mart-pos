@@ -58,7 +58,6 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconCreditCard,
-
   IconFileInvoice,
   IconHistory,
   IconInvoice,
@@ -794,12 +793,12 @@ export function POSSidebar({
                   icon: (
                     <IconCircleCheck className="size-4 text-emerald-500 shrink-0" />
                   ),
-                  title: "¡Recorrido completo!",
-                  description: "Ya puedes cambiar al entorno de producción.",
+                  title: t("onboarding.completed.title"),
+                  description: t("onboarding.completed.description"),
                   progress: null,
                   button: {
                     url: null,
-                    label: "Cerrar",
+                    label: t("onboarding.completed.button"),
                   },
                 }
               : step === "sale"
@@ -807,30 +806,30 @@ export function POSSidebar({
                     icon: (
                       <IconShoppingCart className="size-4 text-primary shrink-0" />
                     ),
-                    title: "Registra tu primera venta",
-                    description: "Ve al POS y procesa una venta de prueba.",
-                    progress: "Paso 2 de 2",
+                    title: t("onboarding.sale.title"),
+                    description: t("onboarding.sale.description"),
+                    progress: t("onboarding.sale.progress"),
                     button: {
                       url: "/sell",
-                      label: "Crear una venta",
+                      label: t("onboarding.sale.button"),
                     },
                   }
                 : {
                     icon: (
                       <IconPackage className="size-4 text-primary shrink-0" />
                     ),
-                    title: "Crea tu primer producto",
-                    description: "Agrega un producto a tu inventario.",
-                    progress: "Paso 1 de 2",
+                    title: t("onboarding.product.title"),
+                    description: t("onboarding.product.description"),
+                    progress: t("onboarding.product.progress"),
                     button: {
                       url: "/store/products",
-                      label: "Crear una producto",
+                      label: t("onboarding.product.button"),
                     },
                   };
 
             return (
-              <div className="px-3 pt-3 pb-2 sticky bottom-0 bg-linear-to-t from-sidebar via-sidebar/90 to-transparent">
-                <Card>
+              <div className="px-4 pt-3 pb-2 sticky bottom-0 bg-linear-to-t from-sidebar via-sidebar/90 to-transparent">
+                <Card className="bg-background">
                   <CardHeader>
                     <CardTitle>{stepConfig.title}</CardTitle>
                     <CardDescription>{stepConfig.description}</CardDescription>
@@ -838,12 +837,14 @@ export function POSSidebar({
                   <CardContent>
                     {stepConfig.button.url ? (
                       <Button asChild>
-                        <Link href={`${lang}${stepConfig.button.url}`}>
+                        <Link href={`/${lang}${stepConfig.button.url}`}>
                           {stepConfig.button.label}
                         </Link>
                       </Button>
                     ) : (
-                      <Button onClick={() => setOnboardingDismissed(true)}>{stepConfig.button.label}</Button>
+                      <Button onClick={() => setOnboardingDismissed(true)}>
+                        {stepConfig.button.label}
+                      </Button>
                     )}
                     {stepConfig.progress && (
                       <p className="mt-2 text-xs text-muted-foreground/60">

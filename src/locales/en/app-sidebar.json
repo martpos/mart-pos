@@ -134,6 +134,25 @@
     "switchEmployee": "Switch employee",
     "selectBusiness": "Select your business"
   },
+  "onboarding": {
+    "completed": {
+      "title": "Onboarding complete!",
+      "description": "You can now switch to the production environment.",
+      "button": "Close"
+    },
+    "sale": {
+      "title": "Record your first sale",
+      "description": "Go to the POS and process a test sale.",
+      "progress": "Step 2 of 2",
+      "button": "Create a sale"
+    },
+    "product": {
+      "title": "Create your first product",
+      "description": "Add a product to your inventory.",
+      "progress": "Step 1 of 2",
+      "button": "Create a product"
+    }
+  },
   "environment": {
     "label": "Environment",
     "sandbox": "Practice",

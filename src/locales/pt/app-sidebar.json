@@ -134,6 +134,25 @@
     "switchEmployee": "Trocar funcionário",
     "selectBusiness": "Selecione seu negócio"
   },
+  "onboarding": {
+    "completed": {
+      "title": "Percurso completo!",
+      "description": "Agora você pode mudar para o ambiente de produção.",
+      "button": "Fechar"
+    },
+    "sale": {
+      "title": "Registre sua primeira venda",
+      "description": "Vá ao PDV e processe uma venda de teste.",
+      "progress": "Passo 2 de 2",
+      "button": "Criar uma venda"
+    },
+    "product": {
+      "title": "Crie seu primeiro produto",
+      "description": "Adicione um produto ao seu inventário.",
+      "progress": "Passo 1 de 2",
+      "button": "Criar um produto"
+    }
+  },
   "environment": {
     "label": "Ambiente",
     "sandbox": "Testes",
