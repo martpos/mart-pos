@@ -60,6 +60,7 @@ function AppLayoutClientContent({
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
     : (params?.lang as string | undefined) || "es";
+  const productsPath = `/${lang}/store/products`;
   const sellBasePath = `/${lang}/sell`;
   const storeRootPath = `/${lang}/store`;
   const isSellRoute =
@@ -101,19 +102,19 @@ function AppLayoutClientContent({
     if (!employeesResolved) return;
     if (!hasStoredConfig && !sessionEntryMode && activeEmployeesCount <= 1) {
       setPreferredEntryMode("pos");
-      if (!isSellRoute) {
-        router.replace(sellBasePath);
+      if (isStoreRootRoute || isSellRoute) {
+        router.replace(productsPath);
       }
       return;
     }
 
     if (effectiveEntryMode === "admin" && isSellRoute) {
-      router.replace(`/${lang}/store/dashboard`);
+      router.replace(productsPath);
       return;
     }
 
     if (effectiveEntryMode === "pos" && isStoreRootRoute) {
-      router.replace(sellBasePath);
+      router.replace(productsPath);
     }
   }, [
     activeEmployeesCount,
@@ -123,8 +124,8 @@ function AppLayoutClientContent({
     isSellRoute,
     isStoreRootRoute,
     lang,
+    productsPath,
     router,
-    sellBasePath,
     sessionEntryMode,
     setPreferredEntryMode,
   ]);
@@ -136,14 +137,11 @@ function AppLayoutClientContent({
       setSessionEntryMode(mode);
     }
 
-    if (mode === "pos") {
-      router.replace(sellBasePath);
+    if (isSellRoute || isStoreRootRoute) {
+      router.replace(productsPath);
       return;
     }
-
-    if (isSellRoute || isStoreRootRoute) {
-      router.replace(`/${lang}/store/dashboard`);
-    }
+    router.replace(productsPath);
   };
 
   useEffect(() => {

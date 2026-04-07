@@ -18,7 +18,7 @@ export default function StorePage() {
     if (!hasStoredConfig) return;
 
     if (config.preferredEntryMode === "pos") {
-      router.replace(`/${lang}/sell`);
+      router.replace(`/${lang}/store/products`);
       return;
     }
 

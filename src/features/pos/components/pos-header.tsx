@@ -106,9 +106,10 @@ export default function POSHeader({
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
   const { config: deviceConfig } = usePOSDeviceMode();
-  const isAdminDeviceMode = deviceConfig.preferredEntryMode === "admin";
   const isStaticMode = isStatic ?? isStactic ?? false;
   const [hasMounted, setHasMounted] = React.useState(false);
+  const isAdminDeviceMode =
+    hasMounted && deviceConfig.preferredEntryMode === "admin";
 
   React.useEffect(() => {
     setHasMounted(true);

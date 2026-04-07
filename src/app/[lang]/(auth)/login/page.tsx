@@ -102,7 +102,7 @@ function LoginInner() {
 
   useEffect(() => {
     if (!authChecked || !user) return;
-    router.replace(`/${lang}/store`);
+    router.replace(`/${lang}/store/products`);
   }, [authChecked, lang, router, user]);
 
   useEffect(() => {
@@ -131,7 +131,7 @@ function LoginInner() {
         router.push(nextPath);
         return;
       }
-      router.push(`/${lang}/store`);
+      router.push(`/${lang}/store/products`);
     };
 
     void run();
@@ -173,7 +173,9 @@ function LoginInner() {
 
                 <div className="flex gap-2 max-md:flex-wrap">
                   <Button size="sm" className="text-sm" variant="outline" asChild>
-                    <Link href={"/store"}>{t("banner.go_to_pos")}</Link>
+                    <Link href={`/${lang}/store/products`}>
+                      {t("banner.go_to_pos")}
+                    </Link>
                   </Button>
                   <Button
                     size="sm"

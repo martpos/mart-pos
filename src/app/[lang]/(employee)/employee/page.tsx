@@ -47,7 +47,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
-import { getRolePanelRoute } from "@features/pos";
 import { usePOSSession } from "@features/pos";
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction } from "@features/stores";
@@ -84,13 +83,6 @@ export default function EmployeePage() {
     if (isLoaded) return;
     void fetchStores();
   }, [isLoaded, fetchStores]);
-
-  useEffect(() => {
-    const role = activeStore?.employee_role;
-    if (!role || role === "cashier") return;
-    const panelRoute = getRolePanelRoute(role);
-    router.replace(`/${lang}${panelRoute}`);
-  }, [activeStore?.employee_role, lang, router]);
 
   const handleStoreChange = (storeId: string) => {
     const selected = stores.find((store) => store.id === storeId);

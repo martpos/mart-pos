@@ -422,6 +422,7 @@ export function POSSidebar({
   const storeAccess = useStoreAccess();
   const [cashReminderOpen, setCashReminderOpen] = React.useState(false);
   const [myReportsOpen, setMyReportsOpen] = React.useState(false);
+  const [hasMounted, setHasMounted] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
   // Show "felicidades" only when canSwitchToProduction transitions false→true
@@ -447,6 +448,10 @@ export function POSSidebar({
           `${activeStoreId}:${selectedRegister.id}:${environment}`
         ] ?? null)
       : null;
+
+  React.useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   React.useEffect(() => {
     if (!hasOpenCashSession) return;
@@ -513,7 +518,8 @@ export function POSSidebar({
   );
   const isOwner = employeeRole === "owner";
   const panelRoute = getRolePanelRoute(employeeRole || "owner");
-  const isAdminDeviceMode = deviceConfig.preferredEntryMode === "admin";
+  const isAdminDeviceMode =
+    hasMounted && deviceConfig.preferredEntryMode === "admin";
   const filteredNavMain = React.useMemo(() => {
     const navMainWithCountryFilter = navMain.map((item) => {
       if (item.url !== "/store") return item;

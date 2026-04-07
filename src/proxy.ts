@@ -19,9 +19,39 @@ const privateRoutes = [
   "sell",
   "general-settings",
   "setup",
+  "employee",
 ];
 
 const authRoutes = ["login", "signup"];
+
+function decodeBase64Url(input: string) {
+  const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function getEmployeeRoleFromActiveStoreCookie(
+  request: NextRequest,
+): "owner" | "admin" | "cashier" | null {
+  const token = request.cookies.get("pos_active_store")?.value;
+  if (!token) return null;
+
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const payloadRaw = decodeBase64Url(parts[1]);
+    const payload = JSON.parse(payloadRaw) as { employee_role?: string };
+    const role = payload.employee_role;
+    if (role === "owner" || role === "admin" || role === "cashier") {
+      return role;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -60,6 +90,38 @@ export async function proxy(request: NextRequest) {
 
   if (isPrivate || isAuthRoute) {
     response = await updateSession(request);
+  }
+
+  const locationHeader = response.headers.get("location");
+  if (locationHeader) {
+    return response;
+  }
+
+  const employeePathRegex = new RegExp(
+    `^/(?:(${i18nConfig.locales.join("|")})/)?employee(?:/.*)?$`,
+    "i",
+  );
+  const employeeMatch = pathname.match(employeePathRegex);
+  const role = getEmployeeRoleFromActiveStoreCookie(request);
+  response.headers.set("x-proxy-hit", "1");
+  response.headers.set("x-proxy-employee-match", employeeMatch ? "1" : "0");
+  response.headers.set("x-proxy-role", role ?? "none");
+  if (employeeMatch) {
+    if (role === "owner" || role === "admin") {
+      const locale =
+        employeeMatch[1] ||
+        request.cookies.get("NEXT_LOCALE")?.value ||
+        i18nConfig.defaultLocale;
+      const url = request.nextUrl.clone();
+      url.pathname = `/${locale}/store/products`;
+      url.search = "";
+      const redirectResponse = NextResponse.redirect(url, { status: 307 });
+      redirectResponse.headers.set("x-proxy-hit", "1");
+      redirectResponse.headers.set("x-proxy-employee-match", "1");
+      redirectResponse.headers.set("x-proxy-role", role);
+      redirectResponse.headers.set("x-proxy-blocked", "1");
+      return redirectResponse;
+    }
   }
 
   const fullUrl = request.nextUrl.href;
