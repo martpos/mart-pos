@@ -1,0 +1,68 @@
+---
+title: How device mode works in Mart POS
+publishedAt: "2026-04-07"
+summary: Understand in simple terms when to use POS or Administration, and how they affect PIN, lock behavior, and terminal usage.
+author: "Jefferson López"
+category: "Guides"
+image: "/pos.png"
+---
+
+In Mart POS, a device can work in two ways:
+
+- Operational POS
+- Administration
+
+This separation avoids mixing checkout tasks with configuration tasks.
+
+## Operational POS mode
+
+This mode is for selling.
+
+Here you use cash flow, products, and checkout.
+
+Depending on terminal usage type, it can enable PIN lock and employee switching.
+
+## Administration mode
+
+This mode is for managing the business.
+
+Here you review dashboard, products, customers, settings, and security.
+
+It is not intended for checkout operations.
+
+## Personal use vs shared use
+
+Terminal usage defines security behavior:
+
+- Personal use: one person operates that device.
+- Shared use: multiple people use the same device.
+
+In shared use, PIN lock and employee switching are enabled to protect operations.
+
+## Important rule when there is only one active employee
+
+If the store has only one active employee left, Mart POS enforces this behavior:
+
+- POS mode
+- Personal use
+- No checkout PIN prompt
+
+This avoids unnecessary friction when no team is sharing the terminal.
+
+## Inactivity auto-lock timeout
+
+You can define the auto-lock timeout:
+
+- 10 seconds
+- 30 seconds (recommended)
+- 60 seconds
+
+This setting helps balance security and speed.
+
+## Conclusion
+
+Device mode exists so each terminal has a clear purpose.
+
+POS for selling.  
+Administration for managing.  
+And simple rules to keep security without complicating day-to-day work.

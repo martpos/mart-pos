@@ -21,5 +21,22 @@
     "back": "Back",
     "defaultDescription": "This feature will be available soon.",
     "defaultFeatureDescription": "Coming soon in this section."
+  },
+  "deviceModeDialog": {
+    "title": "How do you want to use this device?",
+    "description": "Choose the main mode for this browser. You can change it later.",
+    "continueAction": "Continue",
+    "options": {
+      "pos": {
+        "label": "Operational POS",
+        "badge": "Cashier",
+        "description": "Daily sales, cash flow, PIN lock, and employee switching."
+      },
+      "admin": {
+        "label": "Administration",
+        "badge": "Management",
+        "description": "Admin panel for products, customers, security, and settings."
+      }
+    }
   }
 }

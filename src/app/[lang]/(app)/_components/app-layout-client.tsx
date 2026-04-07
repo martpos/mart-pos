@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
 import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components/pos-lock-overlay";
@@ -14,8 +15,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   usePOSSession,
   usePOSDeviceMode,
@@ -29,6 +30,7 @@ import { RPCMetricsBootstrap } from "@/components/metrics/rpc-metrics-bootstrap"
 import { FocusModeProvider } from "@/providers/focus-mode-provider";
 import { BillingUsageBootstrap } from "@features/billing";
 import { QueryProvider } from "@/providers/query-provider";
+import { IconSettings, IconShoppingCart } from "@tabler/icons-react";
 
 function AppLayoutClientContent({
   children,
@@ -39,6 +41,7 @@ function AppLayoutClientContent({
   currentEmployee?: POSSessionEmployee | null;
   activeStore?: StoreData | null;
 }) {
+  const { t } = useTranslation("app-common");
   const { hydrateEmployee } = usePOSSession();
   const { config, hasStoredConfig, setPreferredEntryMode, update } = usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
@@ -52,10 +55,10 @@ function AppLayoutClientContent({
   const didHydrateEmployee = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
-  const [rememberChoice, setRememberChoice] = useState(true);
-  const [sessionEntryMode, setSessionEntryMode] = useState<"pos" | "admin" | null>(
-    null,
-  );
+  const [selectedDeviceMode, setSelectedDeviceMode] = useState<
+    "pos" | "admin" | null
+  >(null);
+  const modeId = useId();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
@@ -81,12 +84,11 @@ function AppLayoutClientContent({
   const effectiveEntryMode =
     hasSingleActiveEmployee
       ? "pos"
-      : (sessionEntryMode ?? (hasStoredConfig ? config.preferredEntryMode : null));
+      : (hasStoredConfig ? config.preferredEntryMode : null);
   const shouldAskDeviceMode =
     employeesResolved &&
     activeEmployeesCount > 1 &&
-    !hasStoredConfig &&
-    !sessionEntryMode;
+    !hasStoredConfig;
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -118,18 +120,18 @@ function AppLayoutClientContent({
         setPreferredEntryMode("pos");
       }
 
-      if (isStoreRootRoute || isSellRoute) {
+      if (isStoreRootRoute) {
         router.replace(productsPath);
       }
       return;
     }
 
-    if (effectiveEntryMode === "admin" && isSellRoute) {
+    if (!shouldAskDeviceMode && effectiveEntryMode === "admin" && isSellRoute) {
       router.replace(productsPath);
       return;
     }
 
-    if (effectiveEntryMode === "pos" && isStoreRootRoute) {
+    if (!shouldAskDeviceMode && effectiveEntryMode === "pos" && isStoreRootRoute) {
       router.replace(productsPath);
     }
   }, [
@@ -142,25 +144,17 @@ function AppLayoutClientContent({
     lang,
     productsPath,
     router,
-    sessionEntryMode,
     update,
     setPreferredEntryMode,
     config.preferredEntryMode,
     config.usageMode,
     config.requireEmployeePin,
+    shouldAskDeviceMode,
   ]);
 
-  const handlePickDeviceMode = (mode: "pos" | "admin") => {
-    if (rememberChoice) {
-      setPreferredEntryMode(mode);
-    } else {
-      setSessionEntryMode(mode);
-    }
-
-    if (isSellRoute || isStoreRootRoute) {
-      router.replace(productsPath);
-      return;
-    }
+  const handleContinueDeviceMode = () => {
+    if (!selectedDeviceMode) return;
+    setPreferredEntryMode(selectedDeviceMode);
     router.replace(productsPath);
   };
 
@@ -205,41 +199,115 @@ function AppLayoutClientContent({
         </div>
       </POSRoleGuard>
       <AlertDialog open={shouldAskDeviceMode} onOpenChange={() => {}}>
-        <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogContent className="sm:max-w-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle>Como deseas usar este dispositivo?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("deviceModeDialog.title", {
+                defaultValue: "Como deseas usar este dispositivo?",
+              })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Elige el modo principal para este navegador. Puedes cambiarlo luego.
+              {t("deviceModeDialog.description", {
+                defaultValue:
+                  "Elige el modo principal para este navegador. Puedes cambiarlo luego.",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-3">
-            <Button
-              className="w-full justify-start"
-              size="lg"
-              onClick={() => handlePickDeviceMode("pos")}
+          <div className="space-y-4">
+            <RadioGroup
+              className="gap-2"
+              value={selectedDeviceMode ?? undefined}
+              onValueChange={(value) => {
+                if (value === "pos" || value === "admin") {
+                  setSelectedDeviceMode(value);
+                }
+              }}
             >
-              POS operativo
-            </Button>
-            <Button
-              className="w-full justify-start"
-              variant="outline"
-              size="lg"
-              onClick={() => handlePickDeviceMode("admin")}
-            >
-              Administracion
-            </Button>
+              <div className="relative flex w-full items-start gap-2 rounded-md border border-input p-4 shadow-xs outline-none has-data-[state=checked]:border-primary/50">
+                <RadioGroupItem
+                  aria-describedby={`${modeId}-pos-description`}
+                  className="order-1 after:absolute after:inset-0"
+                  id={`${modeId}-pos`}
+                  value="pos"
+                />
+                <div className="flex grow items-start gap-3">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <IconShoppingCart className="size-4" />
+                  </div>
+                  <div className="grid grow gap-2">
+                    <Label htmlFor={`${modeId}-pos`}>
+                      {t("deviceModeDialog.options.pos.label", {
+                        defaultValue: "POS operativo",
+                      })}{" "}
+                      <span className="font-normal text-muted-foreground text-xs leading-[inherit]">
+                        (
+                        {t("deviceModeDialog.options.pos.badge", {
+                          defaultValue: "Caja",
+                        })}
+                        )
+                      </span>
+                    </Label>
+                    <p
+                      className="text-muted-foreground text-xs"
+                      id={`${modeId}-pos-description`}
+                    >
+                      {t("deviceModeDialog.options.pos.description", {
+                        defaultValue:
+                          "Venta diaria, flujo de caja, bloqueo por PIN y cambio de empleado.",
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative flex w-full items-start gap-2 rounded-md border border-input p-4 shadow-xs outline-none has-data-[state=checked]:border-primary/50">
+                <RadioGroupItem
+                  aria-describedby={`${modeId}-admin-description`}
+                  className="order-1 after:absolute after:inset-0"
+                  id={`${modeId}-admin`}
+                  value="admin"
+                />
+                <div className="flex grow items-start gap-3">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                    <IconSettings className="size-4" />
+                  </div>
+                  <div className="grid grow gap-2">
+                    <Label htmlFor={`${modeId}-admin`}>
+                      {t("deviceModeDialog.options.admin.label", {
+                        defaultValue: "Administracion",
+                      })}{" "}
+                      <span className="font-normal text-muted-foreground text-xs leading-[inherit]">
+                        (
+                        {t("deviceModeDialog.options.admin.badge", {
+                          defaultValue: "Gestion",
+                        })}
+                        )
+                      </span>
+                    </Label>
+                    <p
+                      className="text-muted-foreground text-xs"
+                      id={`${modeId}-admin-description`}
+                    >
+                      {t("deviceModeDialog.options.admin.description", {
+                        defaultValue:
+                          "Panel administrativo para productos, clientes, seguridad y configuracion.",
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </RadioGroup>
           </div>
-          <AlertDialogFooter className="items-start justify-start">
-            <div className="flex items-center gap-2 pt-1">
-              <Checkbox
-                id="remember-device-mode-global"
-                checked={rememberChoice}
-                onCheckedChange={(checked) => setRememberChoice(checked === true)}
-              />
-              <Label htmlFor="remember-device-mode-global">
-                Recordar en este dispositivo
-              </Label>
-            </div>
+          <AlertDialogFooter>
+            <Button
+              className="w-full sm:w-auto"
+              onClick={handleContinueDeviceMode}
+              disabled={!selectedDeviceMode}
+            >
+              {t("deviceModeDialog.continueAction", {
+                defaultValue: "Continuar",
+              })}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

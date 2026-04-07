@@ -11,6 +11,8 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +42,7 @@ import { useStore } from "@features/stores";
 import {
   IconBriefcase,
   IconClockHour4,
+  IconExternalLink,
   IconInfoCircle,
   IconShieldLock,
   IconUser,
@@ -62,6 +65,10 @@ function formatTimeoutLabel(seconds: number) {
 
 export function DeviceSecuritySettingsCard() {
   const { t } = useTranslation("app-general-settings");
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params.lang[0]
+    : (params?.lang as string | undefined) || "es";
   const activeStore = useStore((state) => state.activeStore);
   const storesHydrated = useStore((state) => state._hasHydrated);
   const storeId = activeStore?.id;
@@ -137,21 +144,21 @@ export function DeviceSecuritySettingsCard() {
                 defaultValue: "Modo del dispositivo",
               })}
             </FieldLabel>
-          <Select
-            value={config.preferredEntryMode}
-            onValueChange={(value) => {
-              if (value !== "pos" && value !== "admin") return;
-              if (value === "admin") {
-                update({
-                  preferredEntryMode: "admin",
-                  usageMode: "personal",
+            <Select
+              value={config.preferredEntryMode}
+              onValueChange={(value) => {
+                if (value !== "pos" && value !== "admin") return;
+                if (value === "admin") {
+                  update({
+                    preferredEntryMode: "admin",
+                    usageMode: "personal",
                     requireEmployeePin: false,
                   });
                   return;
                 }
-              update({ preferredEntryMode: "pos" });
-            }}
-          >
+                update({ preferredEntryMode: "pos" });
+              }}
+            >
               <SelectTrigger className="w-full h-10">
                 <SelectValue />
               </SelectTrigger>
@@ -255,7 +262,8 @@ export function DeviceSecuritySettingsCard() {
                       <IconClockHour4 className="size-4 text-muted-foreground" />
                       {seconds === POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS
                         ? t("deviceSettings.autoLockRecommended", {
-                            defaultValue: `${formatTimeoutLabel(seconds)} (Recomendado)`,
+                            label: formatTimeoutLabel(seconds),
+                            defaultValue: "{{label}} (Recomendado)",
                           })
                         : formatTimeoutLabel(seconds)}
                     </span>
@@ -281,7 +289,7 @@ export function DeviceSecuritySettingsCard() {
               })}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 text-sm text-muted-foreground">
+          <div className="space-y-2 pl-4 text-sm text-muted-foreground">
             <p>
               {t("deviceSettings.rules.r1", {
                 defaultValue:
@@ -306,6 +314,20 @@ export function DeviceSecuritySettingsCard() {
                   "4. El tiempo de espera define cuando el POS se bloquea por inactividad.",
               })}
             </p>
+          </div>
+          <div className="pt-1">
+            <Button asChild variant="link" size="sm" className="px-0">
+              <Link
+                href={`/${lang}/blog/modo-dispositivo-seguridad-martpos`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("deviceSettings.rules.readMore", {
+                  defaultValue: "Leer más",
+                })}
+                <IconExternalLink className="size-4!" />
+              </Link>
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

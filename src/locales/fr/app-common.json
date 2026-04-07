@@ -21,5 +21,22 @@
     "back": "Retour",
     "defaultDescription": "Cette fonctionnalité sera bientôt disponible.",
     "defaultFeatureDescription": "Bientôt disponible dans cette section."
+  },
+  "deviceModeDialog": {
+    "title": "Comment voulez-vous utiliser cet appareil ?",
+    "description": "Choisissez le mode principal pour ce navigateur. Vous pourrez le modifier plus tard.",
+    "continueAction": "Continuer",
+    "options": {
+      "pos": {
+        "label": "POS operationnel",
+        "badge": "Caisse",
+        "description": "Ventes quotidiennes, flux de caisse, verrouillage PIN et changement d'employe."
+      },
+      "admin": {
+        "label": "Administration",
+        "badge": "Gestion",
+        "description": "Panneau administratif pour produits, clients, securite et configuration."
+      }
+    }
   }
 }

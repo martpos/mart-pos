@@ -49,5 +49,33 @@
     "error": "Impossible de fermer la session",
     "confirmTitle": "Se deconnecter ?",
     "confirmDescription": "Votre session sera fermee et les donnees locales du POS sur cet appareil seront effacees."
+  },
+  "deviceSettings": {
+    "title": "Securite et mode de l'appareil",
+    "description": "Definit comment cet appareil fonctionne pour le POS et l'administration.",
+    "entryMode": "Mode de l'appareil",
+    "entryModeOptions": {
+      "pos": "POS operationnel",
+      "admin": "Administration"
+    },
+    "usageMode": "Utilisation du terminal",
+    "usageModeOptions": {
+      "personal": "Usage personnel",
+      "shared": "Partage"
+    },
+    "usageModeLockedByAdminHint": "En mode administration, l'utilisation du terminal est toujours personnelle.",
+    "usageModeHint": "L'usage partage active le verrouillage PIN et le changement rapide d'employe.",
+    "autoLock": "Delai de verrouillage automatique",
+    "autoLockRecommended": "{{label}} (Recommande)",
+    "rules": {
+      "open": "Comment ca marche",
+      "title": "Regles de mode et de securite",
+      "description": "Ces regles definissent le fonctionnement de cet appareil entre caisse et administration.",
+      "r1": "1. Si vous choisissez Administration, l'usage du terminal devient personnel et ne demande pas le PIN de caisse.",
+      "r2": "2. En mode personnel, le verrou POS et le changement rapide d'employe ne sont pas affiches.",
+      "r3": "3. En mode partage, le verrouillage par PIN et le changement d'employe sont actives.",
+      "r4": "4. Le delai d'attente definit quand le POS se verrouille par inactivite.",
+      "readMore": "Lire plus"
+    }
   }
 }

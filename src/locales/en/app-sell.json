@@ -28,7 +28,16 @@
     "title": "Enter your PIN",
     "description": "Enter employee PIN to continue",
     "clearPin": "Clear PIN",
-    "deleteLastDigit": "Delete last digit"
+    "deleteLastDigit": "Delete last digit",
+    "forgotPin": "Forgot your PIN?",
+    "pinHelpTitle": "How to recover access",
+    "pinHelpBody": "If you need to change your PIN, sign in to your account from another device and choose Administration mode. From there you can manage your PIN. If you are an employee, sign in with your own account to change your PIN.",
+    "readMore": "Read more",
+    "logoutLink": "Still cannot recover your PIN? Sign out here.",
+    "logoutConfirmTitle": "Sign out on this device?",
+    "logoutConfirmBody": "This action will sign out the current session and take you to the login screen.",
+    "loggingOut": "Signing out...",
+    "logoutAction": "Sign out"
   },
   "cashSession": {
     "pin": "PIN",

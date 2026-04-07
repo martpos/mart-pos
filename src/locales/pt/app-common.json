@@ -21,5 +21,22 @@
     "back": "Voltar",
     "defaultDescription": "Esta funcionalidade estará disponível em breve.",
     "defaultFeatureDescription": "Em breve nesta seção."
+  },
+  "deviceModeDialog": {
+    "title": "Como voce deseja usar este dispositivo?",
+    "description": "Escolha o modo principal para este navegador. Voce pode alterar depois.",
+    "continueAction": "Continuar",
+    "options": {
+      "pos": {
+        "label": "POS operacional",
+        "badge": "Caixa",
+        "description": "Vendas diarias, fluxo de caixa, bloqueio por PIN e troca de funcionario."
+      },
+      "admin": {
+        "label": "Administracao",
+        "badge": "Gestao",
+        "description": "Painel administrativo para produtos, clientes, seguranca e configuracoes."
+      }
+    }
   }
 }

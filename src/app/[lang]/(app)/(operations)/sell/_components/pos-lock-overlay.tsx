@@ -3,18 +3,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { usePOSSession } from "@features/pos";
-import { IconBackspace, IconTrash } from "@tabler/icons-react";
+import { IconBackspace, IconExternalLink, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import {
+  DialogClose,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
+import { Loader2 } from "lucide-react";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+const HELP_HINT_THRESHOLD = 3;
+const SHOW_LOGOUT_LINK_THRESHOLD = 5;
 
 export function POSLockOverlay({
   currentEmployee,
@@ -22,6 +33,12 @@ export function POSLockOverlay({
   currentEmployee?: { id?: string } | null;
 }) {
   const { t } = useTranslation("app-sell");
+  const { t: tCommon } = useTranslation("app-common");
+  const params = useParams();
+  const router = useRouter();
+  const lang = Array.isArray(params?.lang)
+    ? params.lang[0]
+    : (params?.lang as string | undefined) || "es";
   const {
     unlockWithPin,
     currentEmployee: sessionEmployee,
@@ -32,6 +49,8 @@ export function POSLockOverlay({
   const [isDesktop, setIsDesktop] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const controls = useAnimationControls();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -154,6 +173,25 @@ export function POSLockOverlay({
     if (!shouldShow || isSubmitting) return;
     const sanitized = value.replace(/\D/g, "").slice(0, 6);
     setPin(sanitized);
+  };
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      const supabase = createClient();
+      await clearClientPOSData();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+      await supabase.auth.signOut();
+      setIsLogoutDialogOpen(false);
+      router.replace(`/${lang}/login`);
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
@@ -294,7 +332,7 @@ export function POSLockOverlay({
                   <IconBackspace className="mx-auto size-4" />
                 </button>
               </div>
-              {failedAttempts >= 3 && (
+              {failedAttempts >= HELP_HINT_THRESHOLD && (
                 <div className="mt-4 text-center">
                   <button
                     type="button"
@@ -327,6 +365,84 @@ export function POSLockOverlay({
                   })}
                 </DialogDescription>
               </DialogHeader>
+              <div className="pt-1 space-y-2">
+                <Button asChild variant="link" size="sm" className="px-0">
+                  <Link
+                    href={`/${lang}/blog/recuperar-pin-martpos`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("lockOverlay.readMore", {
+                      defaultValue: "Leer más",
+                    })}
+                    <IconExternalLink className="size-3.5" />
+                  </Link>
+                </Button>
+                {failedAttempts >= SHOW_LOGOUT_LINK_THRESHOLD ? (
+                  <div>
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                      onClick={() => {
+                        setIsHelpDialogOpen(false);
+                        setIsLogoutDialogOpen(true);
+                      }}
+                    >
+                      {t("lockOverlay.logoutLink", {
+                        defaultValue:
+                          "Aun no puedes recuperar tu PIN? Cierra sesion aqui.",
+                      })}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
+            <DialogContent
+              className="sm:max-w-md z-[133]"
+              overlayClassName="z-[132]"
+            >
+              <DialogHeader>
+                <DialogTitle>
+                  {t("lockOverlay.logoutConfirmTitle", {
+                    defaultValue: "Cerrar sesion en este dispositivo?",
+                  })}
+                </DialogTitle>
+                <DialogDescription>
+                  {t("lockOverlay.logoutConfirmBody", {
+                    defaultValue:
+                      "Esta accion cerrara la sesion actual y te llevara al inicio de sesion.",
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <DialogClose asChild>
+                  <Button variant="outline" disabled={isLoggingOut}>
+                    {tCommon("actions.cancel", { defaultValue: "Cancelar" })}
+                  </Button>
+                </DialogClose>
+                <Button
+                  variant="destructive"
+                  disabled={isLoggingOut}
+                  onClick={() => {
+                    void handleLogout();
+                  }}
+                >
+                  {isLoggingOut ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      {t("lockOverlay.loggingOut", {
+                        defaultValue: "Cerrando sesion...",
+                      })}
+                    </>
+                  ) : (
+                    t("lockOverlay.logoutAction", {
+                      defaultValue: "Cerrar sesion",
+                    })
+                  )}
+                </Button>
+              </div>
             </DialogContent>
           </Dialog>
         </motion.div>

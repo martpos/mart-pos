@@ -28,7 +28,16 @@
     "title": "Saisissez votre PIN",
     "description": "Saisissez le PIN employé pour continuer",
     "clearPin": "Effacer le PIN",
-    "deleteLastDigit": "Supprimer le dernier chiffre"
+    "deleteLastDigit": "Supprimer le dernier chiffre",
+    "forgotPin": "Vous avez oublie votre PIN ?",
+    "pinHelpTitle": "Comment recuperer l'acces",
+    "pinHelpBody": "Si vous devez changer votre PIN, connectez-vous a votre compte depuis un autre appareil et choisissez le mode Administration. De la, vous pourrez gerer votre PIN. Si vous etes employe, connectez-vous avec votre propre compte pour changer votre PIN.",
+    "readMore": "Lire plus",
+    "logoutLink": "Vous ne pouvez toujours pas recuperer votre PIN ? Deconnectez-vous ici.",
+    "logoutConfirmTitle": "Se deconnecter sur cet appareil ?",
+    "logoutConfirmBody": "Cette action fermera la session actuelle et vous redirigera vers l'ecran de connexion.",
+    "loggingOut": "Deconnexion...",
+    "logoutAction": "Se deconnecter"
   },
   "cashSession": {
     "pin": "PIN",

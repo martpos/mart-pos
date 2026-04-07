@@ -28,7 +28,16 @@
     "title": "Digite seu PIN",
     "description": "Digite o PIN do funcionário para continuar",
     "clearPin": "Limpar PIN",
-    "deleteLastDigit": "Apagar último dígito"
+    "deleteLastDigit": "Apagar último dígito",
+    "forgotPin": "Esqueceu seu PIN?",
+    "pinHelpTitle": "Como recuperar o acesso",
+    "pinHelpBody": "Se voce precisar alterar seu PIN, entre na sua conta em outro dispositivo e escolha o modo Administracao. A partir dali voce pode gerenciar seu PIN. Se voce for funcionario, entre com sua propria conta para alterar seu PIN.",
+    "readMore": "Ler mais",
+    "logoutLink": "Ainda nao consegue recuperar seu PIN? Encerre a sessao aqui.",
+    "logoutConfirmTitle": "Encerrar sessao neste dispositivo?",
+    "logoutConfirmBody": "Esta acao encerrara a sessao atual e levara voce para a tela de login.",
+    "loggingOut": "Encerrando sessao...",
+    "logoutAction": "Encerrar sessao"
   },
   "cashSession": {
     "pin": "PIN",

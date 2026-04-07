@@ -28,7 +28,16 @@
     "title": "Ingresa tu PIN",
     "description": "Ingresa el PIN de empleado para continuar",
     "clearPin": "Limpiar PIN",
-    "deleteLastDigit": "Borrar último dígito"
+    "deleteLastDigit": "Borrar último dígito",
+    "forgotPin": "Olvidaste tu PIN?",
+    "pinHelpTitle": "Como recuperar acceso",
+    "pinHelpBody": "Si necesitas cambiar tu PIN, inicia sesion en tu cuenta desde otro dispositivo y elige la opcion Administracion. Desde alli podras gestionar tu PIN. Si eres empleado, entra con tu propia cuenta para cambiar tu PIN.",
+    "readMore": "Leer más",
+    "logoutLink": "Aun no puedes recuperar tu PIN? Cierra sesion aqui.",
+    "logoutConfirmTitle": "Cerrar sesion en este dispositivo?",
+    "logoutConfirmBody": "Esta accion cerrara la sesion actual y te llevara al inicio de sesion.",
+    "loggingOut": "Cerrando sesion...",
+    "logoutAction": "Cerrar sesion"
   },
   "cashSession": {
     "pin": "PIN",

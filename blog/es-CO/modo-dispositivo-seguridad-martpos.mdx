@@ -1,0 +1,69 @@
+---
+title: Como funciona el modo de dispositivo en Mart POS
+publishedAt: "2026-04-07"
+summary: Entiende de forma simple cuando usar POS o Administracion y como afectan PIN, bloqueo y uso del terminal.
+author: "Jefferson Lopez"
+category: "Guías"
+image: "/pos.png"
+---
+
+En Mart POS, un dispositivo puede funcionar de dos formas:
+
+- POS operativo
+- Administracion
+
+Esta separacion evita mezclar tareas de caja con tareas de configuracion.
+
+## Modo POS operativo
+
+Este modo es para vender.
+
+Aqui se usa el flujo de caja, productos y cobro.
+
+Dependiendo del tipo de uso del terminal, puede activar bloqueo por PIN y cambio de empleado.
+
+## Modo Administracion
+
+Este modo es para gestionar el negocio.
+
+Aqui se revisa dashboard, productos, clientes, configuracion y seguridad.
+
+No esta pensado para operar caja.
+
+## Uso personal vs uso compartido
+
+El uso del terminal define el comportamiento de seguridad:
+
+- Uso personal: operacion de una sola persona en ese dispositivo.
+- Uso compartido: dispositivo usado por varias personas.
+
+En uso compartido se activa PIN y cambio de empleado para proteger la operacion.
+
+## Regla importante cuando hay solo un empleado activo
+
+Si en la tienda solo queda un empleado activo, Mart POS fuerza este comportamiento:
+
+- Modo POS
+- Uso personal
+- Sin solicitud de PIN de caja
+
+Eso evita friccion innecesaria cuando no hay equipo compartiendo la terminal.
+
+## Tiempo de bloqueo por inactividad
+
+Puedes definir el tiempo de espera del bloqueo automatico:
+
+- 10 segundos
+- 30 segundos (recomendado)
+- 60 segundos
+
+Este ajuste ayuda a balancear seguridad y velocidad de trabajo.
+
+## Conclusion
+
+El modo de dispositivo existe para que cada terminal tenga un uso claro.
+
+POS para vender.  
+Administracion para gestionar.  
+Y reglas simples para mantener seguridad sin complicar el dia a dia.
+

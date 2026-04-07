@@ -1,0 +1,68 @@
+---
+title: Comment fonctionne le mode appareil dans Mart POS
+publishedAt: "2026-04-07"
+summary: Comprenez simplement quand utiliser POS ou Administration, et comment cela affecte le PIN, le verrouillage et l usage du terminal.
+author: "Jefferson López"
+category: "Guides"
+image: "/pos.png"
+---
+
+Dans Mart POS, un appareil peut fonctionner de deux facons :
+
+- POS operationnel
+- Administration
+
+Cette separation evite de melanger les taches de caisse et les taches de configuration.
+
+## Mode POS operationnel
+
+Ce mode sert a vendre.
+
+Ici, vous utilisez le flux de caisse, les produits et l encaissement.
+
+Selon le type d usage du terminal, il peut activer le verrouillage PIN et le changement d employe.
+
+## Mode Administration
+
+Ce mode sert a gerer le commerce.
+
+Ici, vous consultez le dashboard, les produits, les clients, la configuration et la securite.
+
+Il n est pas concu pour operer la caisse.
+
+## Usage personnel vs usage partage
+
+L usage du terminal definit le comportement de securite :
+
+- Usage personnel : une seule personne opere cet appareil.
+- Usage partage : plusieurs personnes utilisent le meme appareil.
+
+En usage partage, le verrouillage PIN et le changement d employe sont actives pour proteger l operation.
+
+## Regle importante quand il n y a qu un employe actif
+
+S il ne reste qu un employe actif dans le magasin, Mart POS applique ce comportement :
+
+- Mode POS
+- Usage personnel
+- Sans demande de PIN de caisse
+
+Cela evite une friction inutile quand aucune equipe ne partage le terminal.
+
+## Delai de verrouillage par inactivite
+
+Vous pouvez definir le delai du verrouillage automatique :
+
+- 10 secondes
+- 30 secondes (recommande)
+- 60 secondes
+
+Ce reglage aide a equilibrer securite et vitesse de travail.
+
+## Conclusion
+
+Le mode appareil existe pour que chaque terminal ait un usage clair.
+
+POS pour vendre.  
+Administration pour gerer.  
+Et des regles simples pour garder la securite sans compliquer le quotidien.

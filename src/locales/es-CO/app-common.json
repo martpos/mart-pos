@@ -4,5 +4,22 @@
     "goToStore": "Ir a tienda",
     "cancel": "Cancelar",
     "clearSearch": "Limpiar búsqueda"
+  },
+  "deviceModeDialog": {
+    "title": "Como deseas usar este dispositivo?",
+    "description": "Elige el modo principal para este navegador. Puedes cambiarlo luego.",
+    "continueAction": "Continuar",
+    "options": {
+      "pos": {
+        "label": "POS operativo",
+        "badge": "Caja",
+        "description": "Venta diaria, flujo de caja, bloqueo por PIN y cambio de empleado."
+      },
+      "admin": {
+        "label": "Administracion",
+        "badge": "Gestion",
+        "description": "Panel administrativo para productos, clientes, seguridad y configuracion."
+      }
+    }
   }
 }

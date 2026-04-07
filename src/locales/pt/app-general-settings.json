@@ -49,5 +49,33 @@
     "error": "Não foi possível encerrar a sessão",
     "confirmTitle": "Encerrar sessão?",
     "confirmDescription": "Sua sessão será encerrada e os dados locais do POS neste dispositivo serão limpos."
+  },
+  "deviceSettings": {
+    "title": "Seguranca e modo do dispositivo",
+    "description": "Define como este dispositivo funciona para POS e administracao.",
+    "entryMode": "Modo do dispositivo",
+    "entryModeOptions": {
+      "pos": "POS operacional",
+      "admin": "Administracao"
+    },
+    "usageMode": "Uso do terminal",
+    "usageModeOptions": {
+      "personal": "Uso pessoal",
+      "shared": "Compartilhado"
+    },
+    "usageModeLockedByAdminHint": "No modo administracao, o uso do terminal e sempre pessoal.",
+    "usageModeHint": "Uso compartilhado ativa bloqueio por PIN e troca rapida de funcionario.",
+    "autoLock": "Tempo de bloqueio automatico",
+    "autoLockRecommended": "{{label}} (Recomendado)",
+    "rules": {
+      "open": "Como funciona",
+      "title": "Regras de modo e seguranca",
+      "description": "Estas regras definem como este dispositivo funciona entre caixa e administracao.",
+      "r1": "1. Se voce escolher Administracao, o uso do terminal passa para pessoal e nao solicita PIN do caixa.",
+      "r2": "2. No uso pessoal, bloqueio POS e troca rapida de funcionario nao sao exibidos.",
+      "r3": "3. No uso compartilhado, bloqueio por PIN e troca de funcionario sao ativados.",
+      "r4": "4. O tempo de espera define quando o POS e bloqueado por inatividade.",
+      "readMore": "Ler mais"
+    }
   }
 }

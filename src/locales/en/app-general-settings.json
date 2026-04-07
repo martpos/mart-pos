@@ -49,5 +49,33 @@
     "error": "Could not close session",
     "confirmTitle": "Sign out?",
     "confirmDescription": "Your session will be closed and local POS data will be cleared on this device."
+  },
+  "deviceSettings": {
+    "title": "Device security and mode",
+    "description": "Define how this device behaves for POS and administration.",
+    "entryMode": "Device mode",
+    "entryModeOptions": {
+      "pos": "Operational POS",
+      "admin": "Administration"
+    },
+    "usageMode": "Terminal usage",
+    "usageModeOptions": {
+      "personal": "Personal use",
+      "shared": "Shared"
+    },
+    "usageModeLockedByAdminHint": "In administration mode, terminal usage is always personal.",
+    "usageModeHint": "Shared usage enables PIN lock and fast employee switching.",
+    "autoLock": "Auto-lock timeout",
+    "autoLockRecommended": "{{label}} (Recommended)",
+    "rules": {
+      "open": "How it works",
+      "title": "Mode and security rules",
+      "description": "These rules define how this device works between POS and administration.",
+      "r1": "1. If you choose Administration, terminal usage becomes personal and POS PIN is not required.",
+      "r2": "2. In personal mode, POS lock and quick employee switching are not shown.",
+      "r3": "3. In shared mode, PIN lock and employee switching are enabled.",
+      "r4": "4. Timeout defines when POS locks due to inactivity.",
+      "readMore": "Read more"
+    }
   }
 }
