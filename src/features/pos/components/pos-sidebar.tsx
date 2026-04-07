@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -59,6 +58,7 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconCreditCard,
+
   IconFileInvoice,
   IconHistory,
   IconInvoice,
@@ -73,7 +73,6 @@ import {
   IconUsers,
   IconUserSquare,
   IconWorld,
-  IconX,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -778,7 +777,12 @@ export function POSSidebar({
             )}
           </AnimatePresence>
           {(() => {
-            if (!hasHydrated || environment !== "sandbox" || onboardingDismissed) return null;
+            if (
+              !hasHydrated ||
+              environment !== "sandbox" ||
+              onboardingDismissed
+            )
+              return null;
             // Steps card: show while onboarding is in progress
             // Completed card: show only when triggered in-session (showCompleted)
             const isCompleted = showCompleted;
@@ -787,49 +791,60 @@ export function POSSidebar({
 
             const stepConfig = isCompleted
               ? {
-                  icon: <IconCircleCheck className="size-4 text-emerald-500 shrink-0" />,
+                  icon: (
+                    <IconCircleCheck className="size-4 text-emerald-500 shrink-0" />
+                  ),
                   title: "¡Recorrido completo!",
                   description: "Ya puedes cambiar al entorno de producción.",
                   progress: null,
+                  button: {
+                    url: null,
+                    label: "Cerrar",
+                  },
                 }
               : step === "sale"
                 ? {
-                    icon: <IconShoppingCart className="size-4 text-primary shrink-0" />,
+                    icon: (
+                      <IconShoppingCart className="size-4 text-primary shrink-0" />
+                    ),
                     title: "Registra tu primera venta",
                     description: "Ve al POS y procesa una venta de prueba.",
                     progress: "Paso 2 de 2",
+                    button: {
+                      url: "/sell",
+                      label: "Crear una venta",
+                    },
                   }
                 : {
-                    icon: <IconPackage className="size-4 text-primary shrink-0" />,
+                    icon: (
+                      <IconPackage className="size-4 text-primary shrink-0" />
+                    ),
                     title: "Crea tu primer producto",
                     description: "Agrega un producto a tu inventario.",
                     progress: "Paso 1 de 2",
+                    button: {
+                      url: "/store/products",
+                      label: "Crear una producto",
+                    },
                   };
 
             return (
-              <div className="px-3 pt-3 pb-2 sticky bottom-0 bg-gradient-to-t from-sidebar via-sidebar/90 to-transparent">
-                <Card className="shadow-sm">
-                  <CardHeader className="p-3 pb-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {stepConfig.icon}
-                        <CardTitle className="text-sm">{stepConfig.title}</CardTitle>
-                      </div>
-                      <CardAction>
-                        <button
-                          type="button"
-                          onClick={() => setOnboardingDismissed(true)}
-                          className="text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <IconX className="size-3.5" />
-                        </button>
-                      </CardAction>
-                    </div>
+              <div className="px-3 pt-3 pb-2 sticky bottom-0 bg-linear-to-t from-sidebar via-sidebar/90 to-transparent">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{stepConfig.title}</CardTitle>
+                    <CardDescription>{stepConfig.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="px-3 pt-1.5 pb-3">
-                    <CardDescription className="text-xs">
-                      {stepConfig.description}
-                    </CardDescription>
+                  <CardContent>
+                    {stepConfig.button.url ? (
+                      <Button asChild>
+                        <Link href={`${lang}${stepConfig.button.url}`}>
+                          {stepConfig.button.label}
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button onClick={() => setOnboardingDismissed(true)}>{stepConfig.button.label}</Button>
+                    )}
                     {stepConfig.progress && (
                       <p className="mt-2 text-xs text-muted-foreground/60">
                         {stepConfig.progress}
