@@ -16,6 +16,7 @@ export {
 } from "./hooks/use-pos-context";
 export { usePOSSalesHistory, type SaleHistoryItem } from "./hooks/use-pos-sales-history";
 export { usePOSSession, type POSSessionEmployee } from "./hooks/use-pos-session";
+export { usePOSDeviceMode } from "./hooks/use-pos-device-mode";
 export {
   useElectronicInvoicingFilters,
   type ElectronicInvoiceStatusFilter,
@@ -77,6 +78,21 @@ export {
   setPosFocusModeValue,
 } from "./lib/pos-focus-mode";
 export { idbStorage } from "./lib/idb-storage";
+export {
+  POS_DEVICE_CONFIG_STORAGE_KEY,
+  POS_DEVICE_CONFIG_VERSION,
+  POS_DEVICE_CONFIG_CHANGED_EVENT,
+  hasStoredPOSDeviceConfig,
+  getStoredPOSDeviceConfig,
+  readPOSDeviceConfig,
+  savePOSDeviceConfig,
+  setPreferredDeviceEntryMode,
+  resolvePOSSecurityPolicy,
+  type POSDeviceConfig,
+  type POSDeviceEntryMode,
+  type POSDeviceUsageMode,
+  type POSResolvedSecurityPolicy,
+} from "./lib/device-mode";
 export {
   ROLE_ROUTE_ACCESS,
   ROLE_PERMISSION_POLICY,

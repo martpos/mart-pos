@@ -1,41 +1,27 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { GenericExpandableList } from "@features/pos";
-import { GenericListSkeleton } from "@features/pos";
-import {
-  IconUserSquare,
-  IconEdit,
-  IconUserCog,
-  IconPower,
-  IconLock,
-  IconLockOpen,
-  IconTrash,
-  IconKey,
-} from "@tabler/icons-react";
-import React, { useState } from "react";
-import { useEmployees } from "@features/employees";
-import { useStore } from "@features/stores";
-import { useEmployeeActions } from "@features/employees";
-import { useQueryClient } from "@tanstack/react-query";
-import { useResendEmployeeInvitation } from "@features/employees";
-import { useParams } from "next/navigation";
-import { usePOSSession } from "@features/pos";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { PhoneNumberInput } from "@/components/ui/phone-number-input";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -43,17 +29,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createClient } from "@/lib/supabase/client";
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
-import { toast } from "sonner";
-import { getRolePermissionPolicy } from "@features/pos";
-import { maskEmail, maskPhone } from "@features/pos";
-import { useTranslation } from "react-i18next";
+  useEmployeeActions,
+  useEmployees,
+  useResendEmployeeInvitation,
+} from "@features/employees";
+import {
+  GenericExpandableList,
+  GenericListSkeleton,
+  getRolePermissionPolicy,
+  maskEmail,
+  maskPhone,
+  usePOSSession,
+} from "@features/pos";
+import { useActiveStoreEnvironment, useStore } from "@features/stores";
+import {
+  IconEdit,
+  IconKey,
+  IconLock,
+  IconLockOpen,
+  IconPower,
+  IconTrash,
+  IconUserCog,
+  IconUserSquare,
+} from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserIcon } from "lucide-react";
-import { useActiveStoreEnvironment } from "@features/stores";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 export interface Employee {
   id: string;
@@ -95,8 +101,11 @@ export default function EmployeesPage() {
   const canChangeEmployeeRole = employeePermissions.changeRole;
   const canChangeEmployeePin = employeePermissions.changePin;
   const params = useParams();
-  const lang = Array.isArray(params?.lang) ? params?.lang[0] : (params?.lang as string) || "es";
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string) || "es";
   const queryClient = useQueryClient();
+  const supabase = createClient();
 
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [roleEmployee, setRoleEmployee] = useState<Employee | null>(null);
@@ -111,6 +120,7 @@ export default function EmployeesPage() {
   const [roleValue, setRoleValue] = useState("cashier");
   const [pinValue, setPinValue] = useState("");
   const [fixedPinDigits, setFixedPinDigits] = useState("");
+  const [reauthPassword, setReauthPassword] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const formatRoleLabel = (role?: string | null) => {
@@ -246,12 +256,14 @@ export default function EmployeesPage() {
     const prev = getEmployeesCache();
     const nextActive = !emp.is_active;
     setEmployeesCache(
-      prev.map((e) =>
-        e.id === emp.id ? { ...e, is_active: nextActive } : e,
-      ),
+      prev.map((e) => (e.id === emp.id ? { ...e, is_active: nextActive } : e)),
     );
     setIsSaving(true);
-    const { error } = await toggleStatus(emp.id, nextActive, currentEmployee.id);
+    const { error } = await toggleStatus(
+      emp.id,
+      nextActive,
+      currentEmployee.id,
+    );
     setIsSaving(false);
     if (error) {
       setEmployeesCache(prev);
@@ -275,7 +287,9 @@ export default function EmployeesPage() {
         lang,
       });
       toast.success(t("toasts.invitationResent"), {
-        description: t("toasts.invitationResentDescription", { email: emp.email }),
+        description: t("toasts.invitationResentDescription", {
+          email: emp.email,
+        }),
       });
     } catch (error: any) {
       toast.error(t("errors.resendFailed"), {
@@ -320,6 +334,43 @@ export default function EmployeesPage() {
       toast.error(t("errors.currentEmployeeNotIdentified"));
       return;
     }
+    const isOwnerChangingOwnPin =
+      actorRole === "owner" && pinEmployee.id === currentEmployee.id;
+    if (isOwnerChangingOwnPin) {
+      if (!reauthPassword.trim()) {
+        toast.error(
+          t("errors.ownerReauthRequired", {
+            defaultValue:
+              "Para cambiar tu PIN debes reautenticarte con tu contrasena.",
+          }),
+        );
+        return;
+      }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const email = user?.email;
+      if (!email) {
+        toast.error(
+          t("errors.authEmailNotAvailable", {
+            defaultValue: "No pudimos validar tu correo de acceso.",
+          }),
+        );
+        return;
+      }
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email,
+        password: reauthPassword,
+      });
+      if (reauthError) {
+        toast.error(
+          t("errors.ownerReauthFailed", {
+            defaultValue: "No pudimos validar tu identidad. Intenta de nuevo.",
+          }),
+        );
+        return;
+      }
+    }
     if (!/^\d{4}$/.test(pinValue)) {
       toast.error(t("errors.pinMustBe6Digits"));
       return;
@@ -346,6 +397,7 @@ export default function EmployeesPage() {
     setPinEmployee(null);
     setPinValue("");
     setFixedPinDigits("");
+    setReauthPassword("");
     refreshEmployees();
   };
 
@@ -494,6 +546,7 @@ export default function EmployeesPage() {
                   onClick: (item) => {
                     setPinEmployee(item);
                     setPinValue("");
+                    setReauthPassword("");
                     regenerateFixedPinDigits();
                   },
                   hidden: (item) =>
@@ -545,7 +598,8 @@ export default function EmployeesPage() {
             items: [
               {
                 label: t("columns.employmentStatus"),
-                render: (e) => (e.is_fired ? t("status.fired") : t("status.current")),
+                render: (e) =>
+                  e.is_fired ? t("status.fired") : t("status.current"),
               },
               {
                 label: t("columns.secondPhone"),
@@ -556,7 +610,10 @@ export default function EmployeesPage() {
               },
               {
                 label: t("columns.requiresPin"),
-                render: (e) => (e.requieres_pin_cash_register ? t("labels.yes") : t("labels.no")),
+                render: (e) =>
+                  e.requieres_pin_cash_register
+                    ? t("labels.yes")
+                    : t("labels.no"),
               },
             ],
           },
@@ -564,11 +621,17 @@ export default function EmployeesPage() {
             items: [
               {
                 label: t("columns.internalId"),
-                render: (e) => (canViewFullPII ? e.internal_id || "-" : "••••••"),
+                render: (e) =>
+                  canViewFullPII ? e.internal_id || "-" : "••••••",
               },
               {
                 label: t("columns.assignedPin"),
-                render: (e) => (canViewFullPII ? (e.pin_hash ? t("labels.yes") : t("labels.no")) : "••••"),
+                render: (e) =>
+                  canViewFullPII
+                    ? e.pin_hash
+                      ? t("labels.yes")
+                      : t("labels.no")
+                    : "••••",
               },
               {
                 label: t("columns.lastConnection"),
@@ -610,7 +673,9 @@ export default function EmployeesPage() {
               </InputGroup>
             </div>
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">{t("dialogs.edit.phone")}</div>
+              <div className="text-sm text-muted-foreground">
+                {t("dialogs.edit.phone")}
+              </div>
               <PhoneNumberInput
                 value={phoneValue}
                 onChange={setPhoneValue}
@@ -663,7 +728,9 @@ export default function EmployeesPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm text-muted-foreground">{t("dialogs.role.label")}</div>
+              <div className="text-sm text-muted-foreground">
+                {t("dialogs.role.label")}
+              </div>
               <Select value={roleValue} onValueChange={setRoleValue}>
                 <SelectTrigger>
                   <SelectValue placeholder={t("dialogs.role.placeholder")} />
@@ -695,7 +762,11 @@ export default function EmployeesPage() {
             <DialogTitle>{t("dialogs.deactivate.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
-            <p>{t("dialogs.deactivate.description", { name: toggleEmployee?.full_name })}</p>
+            <p>
+              {t("dialogs.deactivate.description", {
+                name: toggleEmployee?.full_name,
+              })}
+            </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setToggleEmployee(null)}>
                 {t("actions.cancel")}
@@ -721,6 +792,7 @@ export default function EmployeesPage() {
             setPinEmployee(null);
             setPinValue("");
             setFixedPinDigits("");
+            setReauthPassword("");
           }
         }}
       >
@@ -758,6 +830,24 @@ export default function EmployeesPage() {
             <p className="text-xs text-muted-foreground">
               {t("dialogs.pin.hint")}
             </p>
+            {actorRole === "owner" &&
+            pinEmployee?.id === currentEmployee?.id ? (
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground">
+                  {t("dialogs.pin.reauthPassword", {
+                    defaultValue: "Confirma tu contrasena para continuar",
+                  })}
+                </p>
+                <Input
+                  type="password"
+                  value={reauthPassword}
+                  onChange={(event) => setReauthPassword(event.target.value)}
+                  placeholder={t("dialogs.pin.reauthPasswordPlaceholder", {
+                    defaultValue: "Contrasena de tu cuenta",
+                  })}
+                />
+              </div>
+            ) : null}
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
@@ -765,6 +855,7 @@ export default function EmployeesPage() {
                   setPinEmployee(null);
                   setPinValue("");
                   setFixedPinDigits("");
+                  setReauthPassword("");
                 }}
               >
                 {t("actions.cancel")}
@@ -789,7 +880,11 @@ export default function EmployeesPage() {
             <DialogTitle>{t("dialogs.deleteInvitation.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm text-muted-foreground">
-            <p>{t("dialogs.deleteInvitation.description", { name: pendingDeletionEmployee?.full_name })}</p>
+            <p>
+              {t("dialogs.deleteInvitation.description", {
+                name: pendingDeletionEmployee?.full_name,
+              })}
+            </p>
             <p>{t("dialogs.deleteInvitation.warning")}</p>
             <div className="flex justify-end gap-2">
               <Button

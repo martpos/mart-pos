@@ -6,6 +6,14 @@ import { usePOSSession } from "@features/pos";
 import { IconBackspace, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useParams, usePathname } from "next/navigation";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
@@ -23,11 +31,21 @@ export function POSLockOverlay({
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const controls = useAnimationControls();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const pathname = usePathname();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string | undefined) || "es";
 
   const canSubmit = useMemo(() => pin.length === 6, [pin.length]);
-  const shouldShow = requiresPinLock && !(sessionEmployee ?? currentEmployee);
+  const isSellRoute =
+    pathname === `/${lang}/sell` || pathname.startsWith(`/${lang}/sell/`);
+  const shouldShow =
+    isSellRoute && requiresPinLock && !(sessionEmployee ?? currentEmployee);
 
   const animateError = async (clearPin = false) => {
     if (clearPin) {
@@ -50,12 +68,14 @@ export function POSLockOverlay({
     const result = await unlockWithPin(pin);
 
     if (!result.ok) {
+      setFailedAttempts((prev) => prev + 1);
       await animateError(true);
       setIsSubmitting(false);
       return;
     }
 
     setPin("");
+    setFailedAttempts(0);
     setIsSubmitting(false);
   };
 
@@ -136,6 +156,7 @@ export function POSLockOverlay({
     if (!shouldShow) return;
     setPin("");
     setIsSubmitting(false);
+    setFailedAttempts(0);
   }, [shouldShow]);
 
   const handleInputValue = (value: string) => {
@@ -282,8 +303,38 @@ export function POSLockOverlay({
                   <IconBackspace className="mx-auto size-4" />
                 </button>
               </div>
+              {failedAttempts >= 3 && (
+                <div className="mt-4 text-center">
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    onClick={() => setIsHelpDialogOpen(true)}
+                  >
+                    {t("lockOverlay.forgotPin", {
+                      defaultValue: "Olvidaste tu PIN?",
+                    })}
+                  </button>
+                </div>
+              )}
             </motion.div>
           </motion.div>
+          <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>
+                  {t("lockOverlay.pinHelpTitle", {
+                    defaultValue: "Como recuperar acceso",
+                  })}
+                </DialogTitle>
+                <DialogDescription>
+                  {t("lockOverlay.pinHelpBody", {
+                    defaultValue:
+                      "Si necesitas cambiar tu PIN, inicia sesion en tu cuenta desde otro dispositivo y elige la opcion Administracion. Desde alli podras gestionar tu PIN. Si eres empleado, entra con tu propia cuenta para cambiar tu PIN.",
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
         </motion.div>
       )}
     </AnimatePresence>

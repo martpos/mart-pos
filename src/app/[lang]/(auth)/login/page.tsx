@@ -102,8 +102,8 @@ function LoginInner() {
 
   useEffect(() => {
     if (!authChecked || !user) return;
-    router.replace("/store/dashboard");
-  }, [authChecked, router, user]);
+    router.replace(`/${lang}/store`);
+  }, [authChecked, lang, router, user]);
 
   useEffect(() => {
     if (!hasSubmitted || isPending) return;
@@ -131,7 +131,7 @@ function LoginInner() {
         router.push(nextPath);
         return;
       }
-      router.push(`/${lang}/store/dashboard`);
+      router.push(`/${lang}/store`);
     };
 
     void run();

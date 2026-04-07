@@ -44,6 +44,8 @@ import type { POSSessionEmployee } from "@features/pos";
 import {
   getRolePanelRoute,
   getRoleRouteAccess,
+  setPreferredDeviceEntryMode,
+  usePOSDeviceMode,
   usePOSSession,
 } from "@features/pos";
 import type { StoreData } from "@features/stores";
@@ -398,6 +400,7 @@ export function POSSidebar({
     currentEmployee: sessionEmployee,
     requiresPinLock,
   } = usePOSSession();
+  const { config: deviceConfig } = usePOSDeviceMode();
   const selectedRegister = useCashRegisterStore(
     (state) => state.selectedRegister,
   );
@@ -427,13 +430,17 @@ export function POSSidebar({
   const [showCompleted, setShowCompleted] = React.useState(false);
   const prevCanSwitch = React.useRef<boolean | null>(null);
   React.useEffect(() => {
-    if (!hasHydrated) return;
+    if (!hasHydrated || storeAccess.loading) return;
     const curr = storeAccess.canSwitchToProduction;
+    if (prevCanSwitch.current === null) {
+      prevCanSwitch.current = curr;
+      return;
+    }
     if (prevCanSwitch.current === false && curr === true) {
       setShowCompleted(true);
     }
     prevCanSwitch.current = curr;
-  }, [hasHydrated, storeAccess.canSwitchToProduction]);
+  }, [hasHydrated, storeAccess]);
   const selectedSessionEntry =
     activeStoreId && selectedRegister
       ? (sessionsByKey[
@@ -506,6 +513,7 @@ export function POSSidebar({
   );
   const isOwner = employeeRole === "owner";
   const panelRoute = getRolePanelRoute(employeeRole || "owner");
+  const isAdminDeviceMode = deviceConfig.preferredEntryMode === "admin";
   const filteredNavMain = React.useMemo(() => {
     const navMainWithCountryFilter = navMain.map((item) => {
       if (item.url !== "/store") return item;
@@ -526,14 +534,17 @@ export function POSSidebar({
         groups: nextGroups,
       } as NavMainItem;
     });
+    const navWithoutSell = isAdminDeviceMode
+      ? navMainWithCountryFilter.filter((item) => item.url !== "/sell")
+      : navMainWithCountryFilter;
 
-    if (!employeeRole) return navMainWithCountryFilter;
-    if (isOwner) return navMainWithCountryFilter;
+    if (!employeeRole) return navWithoutSell;
+    if (isOwner) return navWithoutSell;
     const roleAccess = getRoleRouteAccess(employeeRole);
     const allowedTopLevel = new Set(roleAccess.topLevel);
     const allowedStoreUrls = new Set(roleAccess.storePaths);
 
-    return navMainWithCountryFilter
+    return navWithoutSell
       .map((item) => {
         if (!item.url || !allowedTopLevel.has(item.url)) return null;
         if (item.url !== "/store") return item;
@@ -561,7 +572,7 @@ export function POSSidebar({
         } as NavMainItem;
       })
       .filter(Boolean) as NavMain;
-  }, [canUseElectronicInvoicing, isOwner, employeeRole]);
+  }, [canUseElectronicInvoicing, employeeRole, isAdminDeviceMode, isOwner]);
 
   const findParentByPath = React.useCallback(
     (path: string) =>
@@ -581,6 +592,11 @@ export function POSSidebar({
     if (!isMobile) return;
     setOpenMobile(false);
   }, [isMobile, setOpenMobile]);
+  const switchDeviceToPOSMode = React.useCallback(() => {
+    setPreferredDeviceEntryMode("pos");
+    closeMobileSidebar();
+    router.push(`/${lang}/sell`);
+  }, [closeMobileSidebar, lang, router]);
 
   React.useLayoutEffect(() => {
     const parent = findParentByPath(pathname);
@@ -600,16 +616,35 @@ export function POSSidebar({
             className="invert dark:invert-0 shrink-0"
           />
           <div className="flex items-center">
-            <Button asChild type="button" variant="ghost" size="icon-lg">
-              <Link
-                href={`/${lang}/sell`}
-                aria-label={t("menu.sell")}
-                title={t("menu.sell")}
-                onClick={closeMobileSidebar}
+            {isAdminDeviceMode ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={switchDeviceToPOSMode}
+                title={t("deviceMode.switchToPos", {
+                  defaultValue: "Usar este dispositivo como POS",
+                })}
               >
                 <IconShoppingCart className="size-4" />
-              </Link>
-            </Button>
+                <span className="ml-1 hidden md:inline">
+                  {t("deviceMode.switchToPosShort", {
+                    defaultValue: "Usar como POS",
+                  })}
+                </span>
+              </Button>
+            ) : (
+              <Button asChild type="button" variant="ghost" size="icon-lg">
+                <Link
+                  href={`/${lang}/sell`}
+                  aria-label={t("menu.sell")}
+                  title={t("menu.sell")}
+                  onClick={closeMobileSidebar}
+                >
+                  <IconShoppingCart className="size-4" />
+                </Link>
+              </Button>
+            )}
 
             <EnvironmentSwitcher />
           </div>
@@ -778,6 +813,7 @@ export function POSSidebar({
           {(() => {
             if (
               !hasHydrated ||
+              storeAccess.loading ||
               environment !== "sandbox" ||
               onboardingDismissed
             )
@@ -938,6 +974,10 @@ export function POSSidebar({
               onClick={() => {
                 setCashReminderOpen(false);
                 closeMobileSidebar();
+                if (isAdminDeviceMode) {
+                  switchDeviceToPOSMode();
+                  return;
+                }
                 router.push(`/${lang}/sell`);
               }}
             >

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
 import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components/pos-lock-overlay";
 import {
   usePOSSession,
+  usePOSDeviceMode,
   type POSSessionEmployee,
 } from "@features/pos";
 import { useStore, type StoreData } from "@features/stores";
@@ -26,8 +28,15 @@ function AppLayoutClientContent({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
+  const { config, hasStoredConfig } = usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
   const didHydrateEmployee = useRef(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params?.lang[0]
+    : (params?.lang as string | undefined) || "es";
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -41,6 +50,28 @@ function AppLayoutClientContent({
     hydrateEmployee(currentEmployee);
     didHydrateEmployee.current = true;
   }, [currentEmployee, activeStore, hydrateEmployee]);
+
+  useEffect(() => {
+    const sellBasePath = `/${lang}/sell`;
+    const storeBasePath = `/${lang}/store`;
+    const employeeBasePath = `/${lang}/employee`;
+    const isSellRoute =
+      pathname === sellBasePath || pathname.startsWith(`${sellBasePath}/`);
+    const isStoreRoute =
+      pathname === storeBasePath || pathname.startsWith(`${storeBasePath}/`);
+    const isEmployeeRoute =
+      pathname === employeeBasePath ||
+      pathname.startsWith(`${employeeBasePath}/`);
+
+    if (config.preferredEntryMode === "admin" && isSellRoute) {
+      router.replace(`/${lang}/store/dashboard`);
+      return;
+    }
+
+    if (!hasStoredConfig && !isStoreRoute && !isEmployeeRoute) {
+      router.replace(`/${lang}/store`);
+    }
+  }, [config.preferredEntryMode, hasStoredConfig, lang, pathname, router]);
 
   useEffect(() => {
     const html = document.documentElement;

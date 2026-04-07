@@ -37,6 +37,16 @@ const LOCAL_STORAGE_KEYS = [
   "martpos-checkout",
   "pos-search-store",
   "pos-sale-preferences",
+  "martpos_pos_device_config_v1",
+  "martpos_device_id",
+  "martpos_device_registered",
+];
+
+const LOCAL_STORAGE_PREFIXES = [
+  "store-access-summary:",
+  "store-business-overview:",
+  "martpos_",
+  "mart-pos-",
 ];
 
 export async function clearClientPOSData() {
@@ -98,10 +108,8 @@ export async function clearClientPOSData() {
     }
 
     Object.keys(window.localStorage)
-      .filter(
-        (key) =>
-          key.startsWith("store-access-summary:") ||
-          key.startsWith("store-business-overview:"),
+      .filter((key) =>
+        LOCAL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix)),
       )
       .forEach((key) => {
         window.localStorage.removeItem(key);

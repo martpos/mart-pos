@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useIdleTimer } from "react-idle-timer";
 import { create } from "zustand";
 import { useStore } from "@features/stores";
@@ -11,6 +11,11 @@ import {
   readEmployeeSession,
   saveEmployeeSession,
 } from "@features/pos";
+import {
+  POS_DEVICE_CONFIG_CHANGED_EVENT,
+  readPOSDeviceConfig,
+  resolvePOSSecurityPolicy,
+} from "../lib/device-mode";
 
 export type POSSessionEmployee = {
   id: string;
@@ -105,6 +110,7 @@ export function usePOSSession() {
   const syncingRef = useRef(false);
   const idleLogRef = useRef<number | null>(null);
   const didBootstrapStoreRef = useRef(false);
+  const [deviceConfigTick, setDeviceConfigTick] = useState(0);
   const syncEmployeeRef = useRef<((force?: boolean) => Promise<void>) | null>(
     null,
   );
@@ -118,7 +124,16 @@ export function usePOSSession() {
   const activeEmployeesCount = activeEmployees.length;
   const singleActiveEmployee =
     activeEmployeesCount === 1 ? activeEmployees[0] : null;
-  const requiresPinLock = activeEmployeesCount > 1;
+  const deviceConfig = useMemo(
+    () => readPOSDeviceConfig(),
+    [deviceConfigTick, activeStore?.id],
+  );
+  const securityPolicy = useMemo(
+    () => resolvePOSSecurityPolicy(deviceConfig, activeEmployeesCount),
+    [activeEmployeesCount, deviceConfig],
+  );
+  const requiresPinLock = securityPolicy.requireEmployeePin;
+  const autoLockTimeoutMs = securityPolicy.autoLockTimeoutSeconds * 1000;
 
   const findEmployeeByPinHash = useCallback(
     (list: any[], hashedLower: string) =>
@@ -255,6 +270,19 @@ export function usePOSSession() {
       setValidated,
     ],
   );
+
+  useEffect(() => {
+    const onDeviceConfigChange = () => setDeviceConfigTick((prev) => prev + 1);
+    window.addEventListener(POS_DEVICE_CONFIG_CHANGED_EVENT, onDeviceConfigChange);
+    window.addEventListener("storage", onDeviceConfigChange);
+    return () => {
+      window.removeEventListener(
+        POS_DEVICE_CONFIG_CHANGED_EVENT,
+        onDeviceConfigChange,
+      );
+      window.removeEventListener("storage", onDeviceConfigChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isReady) return;
@@ -465,7 +493,7 @@ export function usePOSSession() {
   }, [requiresPinLock, setEmployee, setLocked]);
 
   const { getRemainingTime } = useIdleTimer({
-    timeout: 600000,
+    timeout: autoLockTimeoutMs,
     events: ["mousemove", "keydown", "touchstart", "mousedown"],
     onIdle: () => {
       const store = usePOSSessionStore.getState();
@@ -519,6 +547,7 @@ export function usePOSSession() {
     hasEmployeesLoaded,
     requiresPinLock,
     hasHydrated: _hasHydrated,
+    securityPolicy,
     lock,
     clearEmployee,
     unlockWithPin,
