@@ -88,7 +88,13 @@ export function SectionCards() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStore?.id, environment, currentEmployee?.id, _hasHydrated, isLoaded]);
+  }, [
+    activeStore?.id,
+    environment,
+    currentEmployee?.id,
+    _hasHydrated,
+    isLoaded,
+  ]);
 
   if (!isLoaded || (isLoading && !cachedData) || !_hasHydrated) {
     return <SectionCardsSkeleton />;
@@ -165,7 +171,7 @@ export function SectionCards() {
             <CardFooter className="flex-col items-start gap-1.5 text-sm">
               <div className="line-clamp-1 flex gap-2 font-medium">
                 {item.description}
-                <TrendIcon className="size-4! opacity-60" />
+                <TrendIcon className="size-4! text-muted-foreground" />
               </div>
               <div className="text-muted-foreground">{item.subDescription}</div>
             </CardFooter>
