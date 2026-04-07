@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
 import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components/pos-lock-overlay";
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
   usePOSSession,
   usePOSDeviceMode,
   type POSSessionEmployee,
 } from "@features/pos";
+import { useEmployees } from "@features/employees";
 import { useStore, type StoreData } from "@features/stores";
 import { StoresHydrator } from "@features/pos";
 import { POSSalesSyncBootstrap } from "@features/pos";
@@ -28,15 +40,49 @@ function AppLayoutClientContent({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
-  const { config } = usePOSDeviceMode();
+  const { config, hasStoredConfig, setPreferredEntryMode } = usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
+  const storeId = storeActive?.id ?? activeStore?.id;
+  const {
+    data: employees = [],
+    isLoading: isEmployeesLoading,
+    isFetching: isEmployeesFetching,
+    status: employeesStatus,
+  } = useEmployees(storeId);
   const didHydrateEmployee = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
+  const [rememberChoice, setRememberChoice] = useState(true);
+  const [sessionEntryMode, setSessionEntryMode] = useState<"pos" | "admin" | null>(
+    null,
+  );
   const params = useParams();
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
     : (params?.lang as string | undefined) || "es";
+  const sellBasePath = `/${lang}/sell`;
+  const storeRootPath = `/${lang}/store`;
+  const isSellRoute =
+    pathname === sellBasePath || pathname.startsWith(`${sellBasePath}/`);
+  const isStoreRootRoute = pathname === storeRootPath;
+  const employeesResolved =
+    Boolean(storeId) &&
+    (employeesStatus === "success" || employeesStatus === "error") &&
+    !isEmployeesLoading &&
+    !isEmployeesFetching;
+  const activeEmployeesCount = useMemo(
+    () =>
+      employees.filter((employee) => employee?.is_active && !employee?.is_fired)
+        .length,
+    [employees],
+  );
+  const effectiveEntryMode =
+    sessionEntryMode ?? (hasStoredConfig ? config.preferredEntryMode : null);
+  const shouldAskDeviceMode =
+    employeesResolved &&
+    activeEmployeesCount > 1 &&
+    !hasStoredConfig &&
+    !sessionEntryMode;
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -52,14 +98,53 @@ function AppLayoutClientContent({
   }, [currentEmployee, activeStore, hydrateEmployee]);
 
   useEffect(() => {
-    const sellBasePath = `/${lang}/sell`;
-    const isSellRoute =
-      pathname === sellBasePath || pathname.startsWith(`${sellBasePath}/`);
+    if (!employeesResolved) return;
+    if (!hasStoredConfig && !sessionEntryMode && activeEmployeesCount <= 1) {
+      setPreferredEntryMode("pos");
+      if (!isSellRoute) {
+        router.replace(sellBasePath);
+      }
+      return;
+    }
 
-    if (config.preferredEntryMode === "admin" && isSellRoute) {
+    if (effectiveEntryMode === "admin" && isSellRoute) {
+      router.replace(`/${lang}/store/dashboard`);
+      return;
+    }
+
+    if (effectiveEntryMode === "pos" && isStoreRootRoute) {
+      router.replace(sellBasePath);
+    }
+  }, [
+    activeEmployeesCount,
+    effectiveEntryMode,
+    employeesResolved,
+    hasStoredConfig,
+    isSellRoute,
+    isStoreRootRoute,
+    lang,
+    router,
+    sellBasePath,
+    sessionEntryMode,
+    setPreferredEntryMode,
+  ]);
+
+  const handlePickDeviceMode = (mode: "pos" | "admin") => {
+    if (rememberChoice) {
+      setPreferredEntryMode(mode);
+    } else {
+      setSessionEntryMode(mode);
+    }
+
+    if (mode === "pos") {
+      router.replace(sellBasePath);
+      return;
+    }
+
+    if (isSellRoute || isStoreRootRoute) {
       router.replace(`/${lang}/store/dashboard`);
     }
-  }, [config.preferredEntryMode, lang, pathname, router]);
+  };
 
   useEffect(() => {
     const html = document.documentElement;
@@ -101,6 +186,45 @@ function AppLayoutClientContent({
           {children}
         </div>
       </POSRoleGuard>
+      <AlertDialog open={shouldAskDeviceMode} onOpenChange={() => {}}>
+        <AlertDialogContent className="sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Como deseas usar este dispositivo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Elige el modo principal para este navegador. Puedes cambiarlo luego.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3">
+            <Button
+              className="w-full justify-start"
+              size="lg"
+              onClick={() => handlePickDeviceMode("pos")}
+            >
+              POS operativo
+            </Button>
+            <Button
+              className="w-full justify-start"
+              variant="outline"
+              size="lg"
+              onClick={() => handlePickDeviceMode("admin")}
+            >
+              Administracion
+            </Button>
+          </div>
+          <AlertDialogFooter className="items-start justify-start">
+            <div className="flex items-center gap-2 pt-1">
+              <Checkbox
+                id="remember-device-mode-global"
+                checked={rememberChoice}
+                onCheckedChange={(checked) => setRememberChoice(checked === true)}
+              />
+              <Label htmlFor="remember-device-mode-global">
+                Recordar en este dispositivo
+              </Label>
+            </div>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <POSLockOverlay currentEmployee={currentEmployee} />
     </FocusModeProvider>
   );

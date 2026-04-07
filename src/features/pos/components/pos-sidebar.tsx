@@ -430,7 +430,7 @@ export function POSSidebar({
   const [showCompleted, setShowCompleted] = React.useState(false);
   const prevCanSwitch = React.useRef<boolean | null>(null);
   React.useEffect(() => {
-    if (!hasHydrated || storeAccess.loading) return;
+    if (!hasHydrated || storeAccess.loading || !storeAccess.overview) return;
     const curr = storeAccess.canSwitchToProduction;
     if (prevCanSwitch.current === null) {
       prevCanSwitch.current = curr;
@@ -814,6 +814,7 @@ export function POSSidebar({
             if (
               !hasHydrated ||
               storeAccess.loading ||
+              !storeAccess.overview ||
               environment !== "sandbox" ||
               onboardingDismissed
             )
