@@ -19,11 +19,10 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import * as Icons from "@tabler/icons-react";
 import Link from "next/link";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SandboxModeBanner } from "@/components/common/sandbox-mode-banner";
-import { setPreferredDeviceEntryMode } from "../lib/device-mode";
 import { usePOSDeviceMode } from "../hooks/use-pos-device-mode";
 
 interface BreadcrumbLinkType {
@@ -103,7 +102,6 @@ export default function POSHeader({
 }: POSHeaderProps) {
   const { t } = useTranslation("app-sidebar");
   const pathname = usePathname();
-  const router = useRouter();
   const { lang }: { lang: string } = useParams();
   const { config: deviceConfig } = usePOSDeviceMode();
   const isStaticMode = isStatic ?? isStactic ?? false;
@@ -175,27 +173,12 @@ export default function POSHeader({
     return <IconComponent className="size-5" />;
   };
 
-  const mapButtonForDeviceMode = React.useCallback(
-    (button: ButtonType): ButtonType => {
-      if (!isAdminDeviceMode || button.href !== "/sell") return button;
-      return {
-        ...button,
-        href: undefined,
-        title: t("deviceMode.useAsPos", {
-          defaultValue: "Usar este dispositivo como POS",
-        }),
-        onClick: () => {
-          setPreferredDeviceEntryMode("pos");
-          router.push(`/${lang}/sell`);
-        },
-      };
-    },
-    [isAdminDeviceMode, lang, router, t],
-  );
-
   const resolvedButtons = React.useMemo(
-    () => (buttons || []).map((button) => mapButtonForDeviceMode(button)),
-    [buttons, mapButtonForDeviceMode],
+    () =>
+      (buttons || []).filter(
+        (button) => !(isAdminDeviceMode && button.href === "/sell"),
+      ),
+    [buttons, isAdminDeviceMode],
   );
   const secondaryButtons = resolvedButtons.filter((b) => !b.isPrimary);
   const primaryButton = resolvedButtons.find((b) => b.isPrimary);

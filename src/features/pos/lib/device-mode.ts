@@ -5,6 +5,8 @@ import { getOrCreateDeviceId } from "@/lib/device/device-id";
 export const POS_DEVICE_CONFIG_STORAGE_KEY = "martpos_pos_device_config_v1";
 export const POS_DEVICE_CONFIG_VERSION = 1;
 export const POS_DEVICE_CONFIG_CHANGED_EVENT = "martpos:pos-device-config-changed";
+export const POS_AUTO_LOCK_TIMEOUT_OPTIONS = [10, 30, 60] as const;
+export const POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS = 30;
 
 export type POSDeviceEntryMode = "pos" | "admin";
 export type POSDeviceUsageMode = "personal" | "shared";
@@ -32,8 +34,13 @@ function nowIso() {
 
 function clampAutoLockTimeout(value: unknown) {
   const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return 300;
-  return Math.min(3600, Math.max(60, Math.floor(parsed)));
+  if (!Number.isFinite(parsed)) return POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS;
+  const normalized = Math.floor(parsed);
+  return POS_AUTO_LOCK_TIMEOUT_OPTIONS.includes(
+    normalized as (typeof POS_AUTO_LOCK_TIMEOUT_OPTIONS)[number],
+  )
+    ? normalized
+    : POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS;
 }
 
 function normalizeEntryMode(value: unknown): POSDeviceEntryMode {
@@ -56,7 +63,7 @@ function createDefaultConfig(): POSDeviceConfig {
     preferredEntryMode: "pos",
     usageMode: "personal",
     requireEmployeePin: false,
-    autoLockTimeoutSeconds: 300,
+    autoLockTimeoutSeconds: POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS,
     updatedAt: nowIso(),
   };
 }
@@ -123,12 +130,14 @@ export function savePOSDeviceConfig(
   patch: Partial<Omit<POSDeviceConfig, "version" | "deviceId" | "updatedAt">>,
 ): POSDeviceConfig {
   const current = readPOSDeviceConfig();
+  const nextUsageMode = normalizeUsageMode(patch.usageMode ?? current.usageMode);
+  const nextPreferredEntryMode = normalizeEntryMode(
+    patch.preferredEntryMode ?? current.preferredEntryMode,
+  );
   const next: POSDeviceConfig = {
     ...current,
-    preferredEntryMode: normalizeEntryMode(
-      patch.preferredEntryMode ?? current.preferredEntryMode,
-    ),
-    usageMode: normalizeUsageMode(patch.usageMode ?? current.usageMode),
+    preferredEntryMode: nextPreferredEntryMode,
+    usageMode: nextUsageMode,
     requireEmployeePin: normalizeBoolean(
       patch.requireEmployeePin,
       current.requireEmployeePin,
@@ -146,12 +155,19 @@ export function savePOSDeviceConfig(
 }
 
 export function setPreferredDeviceEntryMode(mode: POSDeviceEntryMode) {
-  return savePOSDeviceConfig({ preferredEntryMode: mode });
+  if (mode === "admin") {
+    return savePOSDeviceConfig({
+      preferredEntryMode: "admin",
+      usageMode: "personal",
+      requireEmployeePin: false,
+    });
+  }
+  return savePOSDeviceConfig({ preferredEntryMode: "pos" });
 }
 
 export function resolvePOSSecurityPolicy(
   config: POSDeviceConfig,
-  activeEmployeesCount: number,
+  _activeEmployeesCount: number,
 ): POSResolvedSecurityPolicy {
   if (config.preferredEntryMode === "admin") {
     return {
@@ -161,21 +177,15 @@ export function resolvePOSSecurityPolicy(
       backendForcedShared: false,
     };
   }
-
-  const backendForcedShared = activeEmployeesCount > 1;
-
-  if (backendForcedShared) {
-    return {
-      usageMode: "shared",
-      requireEmployeePin: true,
-      autoLockTimeoutSeconds: clampAutoLockTimeout(config.autoLockTimeoutSeconds),
-      backendForcedShared: true,
-    };
-  }
+  const usageMode = normalizeUsageMode(config.usageMode);
+  const requireEmployeePin =
+    usageMode === "shared"
+      ? true
+      : normalizeBoolean(config.requireEmployeePin, false);
 
   return {
-    usageMode: normalizeUsageMode(config.usageMode),
-    requireEmployeePin: normalizeBoolean(config.requireEmployeePin, false),
+    usageMode,
+    requireEmployeePin,
     autoLockTimeoutSeconds: clampAutoLockTimeout(config.autoLockTimeoutSeconds),
     backendForcedShared: false,
   };

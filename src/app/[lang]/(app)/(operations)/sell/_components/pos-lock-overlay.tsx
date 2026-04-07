@@ -6,7 +6,6 @@ import { usePOSSession } from "@features/pos";
 import { IconBackspace, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { useParams, usePathname } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -35,17 +34,9 @@ export function POSLockOverlay({
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const controls = useAnimationControls();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const pathname = usePathname();
-  const params = useParams();
-  const lang = Array.isArray(params?.lang)
-    ? params?.lang[0]
-    : (params?.lang as string | undefined) || "es";
 
   const canSubmit = useMemo(() => pin.length === 6, [pin.length]);
-  const isSellRoute =
-    pathname === `/${lang}/sell` || pathname.startsWith(`/${lang}/sell/`);
-  const shouldShow =
-    isSellRoute && requiresPinLock && !(sessionEmployee ?? currentEmployee);
+  const shouldShow = requiresPinLock && !(sessionEmployee ?? currentEmployee);
 
   const animateError = async (clearPin = false) => {
     if (clearPin) {
@@ -319,7 +310,10 @@ export function POSLockOverlay({
             </motion.div>
           </motion.div>
           <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent
+              className="sm:max-w-md z-[131]"
+              overlayClassName="z-[130]"
+            >
               <DialogHeader>
                 <DialogTitle>
                   {t("lockOverlay.pinHelpTitle", {

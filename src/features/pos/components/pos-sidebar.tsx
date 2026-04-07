@@ -44,7 +44,6 @@ import type { POSSessionEmployee } from "@features/pos";
 import {
   getRolePanelRoute,
   getRoleRouteAccess,
-  setPreferredDeviceEntryMode,
   usePOSDeviceMode,
   usePOSSession,
 } from "@features/pos";
@@ -598,11 +597,6 @@ export function POSSidebar({
     if (!isMobile) return;
     setOpenMobile(false);
   }, [isMobile, setOpenMobile]);
-  const switchDeviceToPOSMode = React.useCallback(() => {
-    setPreferredDeviceEntryMode("pos");
-    closeMobileSidebar();
-    router.push(`/${lang}/sell`);
-  }, [closeMobileSidebar, lang, router]);
 
   React.useLayoutEffect(() => {
     const parent = findParentByPath(pathname);
@@ -622,24 +616,7 @@ export function POSSidebar({
             className="invert dark:invert-0 shrink-0"
           />
           <div className="flex items-center">
-            {isAdminDeviceMode ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={switchDeviceToPOSMode}
-                title={t("deviceMode.switchToPos", {
-                  defaultValue: "Usar este dispositivo como POS",
-                })}
-              >
-                <IconShoppingCart className="size-4" />
-                <span className="ml-1 hidden md:inline">
-                  {t("deviceMode.switchToPosShort", {
-                    defaultValue: "Usar como POS",
-                  })}
-                </span>
-              </Button>
-            ) : (
+            {!isAdminDeviceMode ? (
               <Button asChild type="button" variant="ghost" size="icon-lg">
                 <Link
                   href={`/${lang}/sell`}
@@ -650,7 +627,7 @@ export function POSSidebar({
                   <IconShoppingCart className="size-4" />
                 </Link>
               </Button>
-            )}
+            ) : null}
 
             <EnvironmentSwitcher />
           </div>
@@ -981,10 +958,6 @@ export function POSSidebar({
               onClick={() => {
                 setCashReminderOpen(false);
                 closeMobileSidebar();
-                if (isAdminDeviceMode) {
-                  switchDeviceToPOSMode();
-                  return;
-                }
                 router.push(`/${lang}/sell`);
               }}
             >

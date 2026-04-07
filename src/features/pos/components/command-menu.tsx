@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Search } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { getRoleRouteAccess, usePOSDeviceMode } from "@features/pos";
 import { useStore } from "@features/stores";
-import { getRoleRouteAccess } from "@features/pos";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import {
   IconBug,
@@ -161,16 +161,23 @@ export function CommandMenu({ role }: { role?: string | null }) {
   const [open, setOpen] = React.useState(false);
   const [reportBugOpen, setReportBugOpen] = React.useState(false);
   const [isMac, setIsMac] = React.useState(false);
+  const [hasMounted, setHasMounted] = React.useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const { lang }: { lang: string } = useParams();
+  const { config: deviceConfig } = usePOSDeviceMode();
   const activeStoreCountry = useStore((state) => state.activeStore?.country);
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
     activeStoreCountry,
   );
+  const isAdminDeviceMode =
+    hasMounted && deviceConfig.preferredEntryMode === "admin";
 
   React.useEffect(() => {
     setIsMac(navigator.platform.toLowerCase().includes("mac"));
+  }, []);
+  React.useEffect(() => {
+    setHasMounted(true);
   }, []);
 
   const toggle = React.useCallback(() => {
@@ -198,6 +205,7 @@ export function CommandMenu({ role }: { role?: string | null }) {
     return COMMAND_ROUTES.filter((route) => {
       if (route.action) return true;
       const href = route.href ?? "";
+      if (isAdminDeviceMode && href === "/sell") return false;
       if (href !== "/store/electronic-invoicing") {
         return (
           topLevelExact.has(href) ||
@@ -216,7 +224,7 @@ export function CommandMenu({ role }: { role?: string | null }) {
           ))
       );
     });
-  }, [canUseElectronicInvoicing, role]);
+  }, [canUseElectronicInvoicing, isAdminDeviceMode, role]);
 
   const groupedRoutes = React.useMemo(() => {
     return allowedRoutes.reduce<Record<string, CommandRoute[]>>(

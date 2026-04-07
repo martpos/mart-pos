@@ -336,7 +336,7 @@ export function usePOSSession() {
   useEffect(() => {
     if (!isReady) return;
     if (!activeStore?.id) return;
-    if (deviceConfig.preferredEntryMode !== "admin") return;
+    if (requiresPinLock) return;
 
     const storeEmployeeId = activeStore.employee_id;
     const storeEmployeeRole = activeStore.employee_role;
@@ -371,9 +371,9 @@ export function usePOSSession() {
     activeStore?.id,
     activeStore?.name_employee,
     currentEmployee,
-    deviceConfig.preferredEntryMode,
     isLocked,
     isReady,
+    requiresPinLock,
     setEmployee,
     setLocked,
   ]);

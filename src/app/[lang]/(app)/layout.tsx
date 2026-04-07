@@ -44,6 +44,7 @@ export default async function Layout({
         "app-sidebar",
         "app-sandbox-banner",
         "app-general-settings",
+        "app-sell",
       ]}
     >
       <QueryProvider>

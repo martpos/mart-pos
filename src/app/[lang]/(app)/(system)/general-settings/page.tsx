@@ -10,6 +10,7 @@ import { LogoutSessionButton } from "./_components/logout-session-button";
 import { ThemeModeSelector } from "./_components/theme-mode-selector";
 import initTranslations from "@/i18n";
 import { LanguageSelector } from "./_components/language-selector";
+import { DeviceSecuritySettingsCard } from "./_components/device-security-settings-card";
 
 function formatDateTime(
   value: string | null | undefined,
@@ -149,6 +150,8 @@ export default async function Page({ params }: Props) {
             <ThemeModeSelector />
           </CardContent>
         </Card>
+
+        <DeviceSecuritySettingsCard />
 
         <Card>
           <CardHeader>
