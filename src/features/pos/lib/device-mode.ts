@@ -167,8 +167,17 @@ export function setPreferredDeviceEntryMode(mode: POSDeviceEntryMode) {
 
 export function resolvePOSSecurityPolicy(
   config: POSDeviceConfig,
-  _activeEmployeesCount: number,
+  activeEmployeesCount: number,
 ): POSResolvedSecurityPolicy {
+  if (activeEmployeesCount <= 1) {
+    return {
+      usageMode: "personal",
+      requireEmployeePin: false,
+      autoLockTimeoutSeconds: clampAutoLockTimeout(config.autoLockTimeoutSeconds),
+      backendForcedShared: false,
+    };
+  }
+
   if (config.preferredEntryMode === "admin") {
     return {
       usageMode: "personal",

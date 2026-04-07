@@ -40,7 +40,7 @@ function AppLayoutClientContent({
   activeStore?: StoreData | null;
 }) {
   const { hydrateEmployee } = usePOSSession();
-  const { config, hasStoredConfig, setPreferredEntryMode } = usePOSDeviceMode();
+  const { config, hasStoredConfig, setPreferredEntryMode, update } = usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
   const storeId = storeActive?.id ?? activeStore?.id;
   const {
@@ -77,8 +77,11 @@ function AppLayoutClientContent({
         .length,
     [employees],
   );
+  const hasSingleActiveEmployee = employeesResolved && activeEmployeesCount <= 1;
   const effectiveEntryMode =
-    sessionEntryMode ?? (hasStoredConfig ? config.preferredEntryMode : null);
+    hasSingleActiveEmployee
+      ? "pos"
+      : (sessionEntryMode ?? (hasStoredConfig ? config.preferredEntryMode : null));
   const shouldAskDeviceMode =
     employeesResolved &&
     activeEmployeesCount > 1 &&
@@ -100,8 +103,21 @@ function AppLayoutClientContent({
 
   useEffect(() => {
     if (!employeesResolved) return;
-    if (!hasStoredConfig && !sessionEntryMode && activeEmployeesCount <= 1) {
-      setPreferredEntryMode("pos");
+    if (activeEmployeesCount <= 1) {
+      if (
+        config.preferredEntryMode !== "pos" ||
+        config.usageMode !== "personal" ||
+        config.requireEmployeePin
+      ) {
+        update({
+          preferredEntryMode: "pos",
+          usageMode: "personal",
+          requireEmployeePin: false,
+        });
+      } else {
+        setPreferredEntryMode("pos");
+      }
+
       if (isStoreRootRoute || isSellRoute) {
         router.replace(productsPath);
       }
@@ -127,7 +143,11 @@ function AppLayoutClientContent({
     productsPath,
     router,
     sessionEntryMode,
+    update,
     setPreferredEntryMode,
+    config.preferredEntryMode,
+    config.usageMode,
+    config.requireEmployeePin,
   ]);
 
   const handlePickDeviceMode = (mode: "pos" | "admin") => {
