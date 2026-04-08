@@ -200,7 +200,10 @@ export function CreateQuickProductSheet({
         sku: undefined,
         cost_price: "",
         has_expiration: values.has_expiration ?? false,
-        is_visible_public: values.is_visible_public ?? true,
+        is_visible_public:
+          environment === "sandbox"
+            ? false
+            : (values.is_visible_public ?? true),
         employee_id: currentEmployee?.id,
         ...fiscalPayload.payload,
       },
@@ -340,26 +343,28 @@ export function CreateQuickProductSheet({
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="is_visible_public"
-                  render={({ field }) => (
-                    <FormItem className="flex items-start gap-3 rounded-md border p-4">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value ?? true}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1">
-                        <FormLabel>{t("form.fields.visiblePublic")}</FormLabel>
-                        <p className="text-sm text-muted-foreground">
-                          {t("form.fields.visiblePublicDescription")}
-                        </p>
-                      </div>
-                    </FormItem>
-                  )}
-                />
+                {environment !== "sandbox" && (
+                  <FormField
+                    control={form.control}
+                    name="is_visible_public"
+                    render={({ field }) => (
+                      <FormItem className="flex items-start gap-3 rounded-md border p-4">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value ?? true}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <div className="space-y-1">
+                          <FormLabel>{t("form.fields.visiblePublic")}</FormLabel>
+                          <p className="text-sm text-muted-foreground">
+                            {t("form.fields.visiblePublicDescription")}
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                )}
               </section>
 
               <Button type="submit" disabled={loading} className="w-full">

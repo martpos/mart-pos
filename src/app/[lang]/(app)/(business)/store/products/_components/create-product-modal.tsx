@@ -91,6 +91,7 @@ export default function ProductSheet({
   const { currentEmployee } = usePOSSession();
   const activeStoreId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const isSandboxEnvironment = environment === "sandbox";
   const productPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
   ).products;
@@ -205,7 +206,7 @@ export default function ProductSheet({
       tax_option_id: getDefaultProductTaxUiState().taxOptionId,
       tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
-      is_visible_public: true,
+      is_visible_public: !isSandboxEnvironment,
     },
   });
 
@@ -221,7 +222,7 @@ export default function ProductSheet({
       tax_option_id: getDefaultProductTaxUiState().taxOptionId,
       tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
-      is_visible_public: true,
+      is_visible_public: !isSandboxEnvironment,
     });
     setImageFile(null);
     clearImagePreview();
@@ -231,7 +232,7 @@ export default function ProductSheet({
     setRawImage(null);
     cleanupRawImageUrl();
     skuManualOverrideRef.current = false;
-  }, [clearImagePreview, cleanupRawImageUrl, form]);
+  }, [clearImagePreview, cleanupRawImageUrl, form, isSandboxEnvironment]);
 
   useEffect(() => {
     if (productsCompleted === 0) {
@@ -422,7 +423,7 @@ export default function ProductSheet({
       {
         ...values,
         is_visible_public:
-          environment === "sandbox"
+          isSandboxEnvironment
             ? false
             : (values.is_visible_public ?? true),
         sku: finalSku || undefined,
@@ -839,7 +840,7 @@ export default function ProductSheet({
                       </FormItem>
                     )}
                   />
-                  {environment !== "sandbox" && (
+                  {!isSandboxEnvironment && (
                     <FormField
                       control={form.control}
                       name="is_visible_public"
