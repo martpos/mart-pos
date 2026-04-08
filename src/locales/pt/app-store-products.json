@@ -227,6 +227,10 @@
       "restored": "Produto restaurado",
       "restoreError": "Não foi possível restaurar o produto",
       "errorPrefix": "Erro"
+    },
+    "quickCreate": {
+      "title": "Criar produto rápido",
+      "description": "Registre apenas os dados essenciais do produto"
     }
   },
   "publicVisibility": {

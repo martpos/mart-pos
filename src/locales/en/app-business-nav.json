@@ -7,6 +7,34 @@
     "cancel": "Cancel",
     "clearSearch": "Clear search"
   },
+  "productCreateMenu": {
+    "quickCreate": "Create quick product",
+    "dropdownAriaLabel": "Product creation options",
+    "selectPlaceholder": "Product types",
+    "options": {
+      "quick": {
+        "title": "Create quick product",
+        "description": "Only the essentials to create it in seconds."
+      },
+      "unit": {
+        "title": "Create unit product",
+        "description": "For products sold one by one."
+      },
+      "pack": {
+        "title": "Create pack product",
+        "description": "For bundles or fixed package sizes."
+      },
+      "bulk": {
+        "title": "Create bulk product",
+        "description": "For variable quantity or weight sales."
+      },
+      "variants": {
+        "title": "Product with variants",
+        "description": "Sizes, colors, or option combinations."
+      }
+    },
+    "menuLabel": "Product type"
+  },
   "limits": {
     "productsReached": "Product limit reached ({{used}} of {{limit}}).",
     "customersReached": "Customer limit reached ({{used}} of {{limit}}).",

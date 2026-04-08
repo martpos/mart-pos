@@ -7,6 +7,34 @@
     "cancel": "Cancelar",
     "clearSearch": "Limpiar búsqueda"
   },
+  "productCreateMenu": {
+    "quickCreate": "Crear producto rápido",
+    "dropdownAriaLabel": "Opciones de creación de producto",
+    "selectPlaceholder": "Tipos de producto",
+    "options": {
+      "quick": {
+        "title": "Crear producto rápido",
+        "description": "Solo datos esenciales para crear en segundos."
+      },
+      "unit": {
+        "title": "Crear producto por unidad",
+        "description": "Para artículos vendidos individualmente."
+      },
+      "pack": {
+        "title": "Crear producto por paquete",
+        "description": "Para combos o presentaciones cerradas."
+      },
+      "bulk": {
+        "title": "Crear producto a granel",
+        "description": "Para venta por peso o cantidad variable."
+      },
+      "variants": {
+        "title": "Producto con variantes",
+        "description": "Tallas, colores u opciones del mismo producto."
+      }
+    },
+    "menuLabel": "Tipo de producto"
+  },
   "limits": {
     "productsReached": "Límite de productos alcanzado ({{used}} de {{limit}}).",
     "customersReached": "Límite de clientes alcanzado ({{used}} de {{limit}}).",

@@ -45,6 +45,7 @@ interface ButtonType {
 interface POSHeaderProps {
   links?: BreadcrumbLinkType[];
   buttons?: ButtonType[];
+  customActions?: React.ReactNode;
   isStatic?: boolean;
   isStactic?: boolean;
 }
@@ -97,6 +98,7 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
 export default function POSHeader({
   links,
   buttons,
+  customActions,
   isStatic,
   isStactic,
 }: POSHeaderProps) {
@@ -190,7 +192,7 @@ export default function POSHeader({
         <div className="flex items-center h-14 p-4 w-full justify-between">
           <div className="flex w-full items-center gap-3">
             <div className={isStaticMode ? "hidden" : "md:hidden shrink-0"}>
-              <SidebarTrigger className="size-9 border" variant="outline" />
+              <SidebarTrigger className="size-10 border" variant="outline" />
             </div>
             <Breadcrumb className="min-w-0 flex-1">
               <BreadcrumbList className="min-w-0">
@@ -242,8 +244,8 @@ export default function POSHeader({
                   variant="secondary"
                   className={
                     isStaticMode
-                      ? "flex size-11 w-fit px-3 justify-between border"
-                      : "hidden md:flex size-11 md:w-fit md:px-3 justify-center md:justify-between border"
+                      ? "flex size-10 w-fit px-3 justify-between border"
+                      : "hidden md:flex size-10 md:w-fit md:px-3 justify-center md:justify-between border"
                   }
                   onClick={btn.onClick}
                   data-demo={btn.dataDemo}
@@ -326,7 +328,9 @@ export default function POSHeader({
                       <DropdownMenuItem
                         key={idx + btn.title}
                         onClick={btn.disabled ? undefined : btn.onClick}
-                        className={btn.disabled ? "opacity-50" : "cursor-pointer"}
+                        className={
+                          btn.disabled ? "opacity-50" : "cursor-pointer"
+                        }
                         disabled={btn.disabled}
                       >
                         {itemIcon}
@@ -358,7 +362,9 @@ export default function POSHeader({
                   data-demo={primaryButton.dataDemo}
                   disabled={primaryButton.disabled}
                   size="icon-lg"
-                  asChild={Boolean(primaryButton.href) && !primaryButton.disabled}
+                  asChild={
+                    Boolean(primaryButton.href) && !primaryButton.disabled
+                  }
                 >
                   {primaryButton.href ? (
                     <Link
@@ -399,6 +405,7 @@ export default function POSHeader({
                 </Button>
               </React.Fragment>
             )}
+            {customActions}
           </div>
         </div>
       </div>

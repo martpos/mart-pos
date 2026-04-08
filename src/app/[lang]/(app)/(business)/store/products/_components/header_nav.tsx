@@ -6,6 +6,7 @@ import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
+import { CreateQuickProductSheet } from "./create-quick-product-sheet";
 import { usePOSSession } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
 import { usePlanLimit } from "@features/billing";
@@ -14,9 +15,11 @@ import { useTranslation } from "react-i18next";
 import { useStore } from "@features/stores";
 import { useActiveStoreEnvironment } from "@features/stores";
 import { useSandboxProductsCount } from "@features/inventory";
+import { CreateProductDropdownButton } from "./create-product-dropdown-button";
 
 export function HeaderNav() {
   const { t } = useTranslation("app-business-nav");
+  const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { currentEmployee } = usePOSSession();
   const activeStoreId = useStore((state) => state.activeStore?.id);
@@ -32,7 +35,7 @@ export function HeaderNav() {
         productLimit.hasLimit &&
         productLimit.reached));
 
-  const openCreateProduct = () => {
+  const validateCanCreate = () => {
     if (!productPermissions.create) return;
     if (isCreateDisabled) {
       toast.error(
@@ -41,24 +44,22 @@ export function HeaderNav() {
           limit: productLimit.limit,
         }),
       );
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const openQuickCreateProduct = () => {
+    if (!validateCanCreate()) return;
+    setIsQuickCreateOpen(true);
+  };
+
+  const openDetailedCreateProduct = () => {
+    if (!validateCanCreate()) return;
     setIsCreateModalOpen(true);
   };
 
   const headerButtons = [
-    ...(productPermissions.create
-      ? [
-          {
-            title: t("actions.createProduct"),
-            icon: "IconPlus" as const,
-            isPrimary: true,
-            disabled: isCreateDisabled,
-            separatorBefore: true,
-            onClick: () => openCreateProduct(),
-          },
-        ]
-      : []),
     {
       title: t("actions.goToSell"),
       icon: "IconShoppingCart" as const,
@@ -69,13 +70,31 @@ export function HeaderNav() {
   return (
     <div className="sticky top-0 z-30">
       {productPermissions.create && (
-        <ProductSheet
-          isOpen={isCreateModalOpen}
-          onClose={() => setIsCreateModalOpen(false)}
-          storeCountry={activeStoreCountry ?? "US"}
-        />
+        <>
+          <CreateQuickProductSheet
+            isOpen={isQuickCreateOpen}
+            onClose={() => setIsQuickCreateOpen(false)}
+            storeCountry={activeStoreCountry ?? "US"}
+          />
+          <ProductSheet
+            isOpen={isCreateModalOpen}
+            onClose={() => setIsCreateModalOpen(false)}
+            storeCountry={activeStoreCountry ?? "US"}
+          />
+        </>
       )}
-      <POSHeader buttons={headerButtons} />
+      <POSHeader
+        buttons={headerButtons}
+        customActions={
+          productPermissions.create ? (
+            <CreateProductDropdownButton
+              disabled={isCreateDisabled}
+              onQuickCreate={openQuickCreateProduct}
+              onCreateUnit={openDetailedCreateProduct}
+            />
+          ) : null
+        }
+      />
 
       <POSNav
         items={[
