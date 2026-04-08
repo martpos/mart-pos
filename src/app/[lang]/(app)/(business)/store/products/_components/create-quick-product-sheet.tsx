@@ -201,8 +201,6 @@ export function CreateQuickProductSheet({
         cost_price: "",
         has_expiration: values.has_expiration ?? false,
         is_visible_public: values.is_visible_public ?? true,
-        tax_option_id: values.tax_option_id ?? "",
-        tax_rate_manual: values.tax_rate_manual ?? "",
         employee_id: currentEmployee?.id,
         ...fiscalPayload.payload,
       },
