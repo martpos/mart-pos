@@ -204,6 +204,7 @@ export default function ProductsList() {
         price_3: product.tertiary_price ?? undefined,
         cost_price: product.cost_price ?? undefined,
         has_expiration: product.has_expiration,
+        is_visible_public: false,
         employee_id: currentEmployee?.id,
         ...fiscalPayload.payload,
       },
