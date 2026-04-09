@@ -1271,10 +1271,12 @@ export default function PaymentsPage() {
     storeId: activeStore?.id || "",
     status,
     search,
-    employee_id,
+    employee_id: employee_id ?? currentEmployee?.id ?? "",
+    actor_employee_id: currentEmployee?.id ?? "",
     sale_id,
     page,
     limit: 20,
+    enabled: !!activeStore?.id && !!currentEmployee?.id,
   });
 
   const formatPaymentMethodLabel = (method?: string | null) => {

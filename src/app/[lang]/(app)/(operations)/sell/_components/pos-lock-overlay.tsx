@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { usePOSSession } from "@features/pos";
 import { IconBackspace, IconExternalLink, IconTrash } from "@tabler/icons-react";
-import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { motion, useAnimationControls } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -195,158 +195,155 @@ export function POSLockOverlay({
   };
 
   return (
-    <AnimatePresence initial={false}>
+    <>
       {shouldShow && (
-        <motion.div
-          className="fixed inset-0 select-none z-120 flex items-center justify-center bg-background/80 backdrop-blur-sm"
-          onMouseDown={() => {
-            if (isDesktop) inputRef.current?.focus();
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-        >
-          <motion.div
-            onMouseDownCapture={() => {
-              if (isDesktop) inputRef.current?.focus();
-            }}
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: "easeOut" }}
-            className="w-full max-w-sm rounded-md border border-border/50 bg-card p-6"
-          >
-            {isDesktop && (
-              <input
-                ref={inputRef}
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="one-time-code"
-                value={pin}
-                onChange={(event) => handleInputValue(event.target.value)}
-                onKeyDown={(event) => {
-                  const isDeleteKey =
-                    event.key === "Delete" ||
-                    event.key === "Del" ||
-                    event.key === "Clear" ||
-                    event.code === "Delete";
+        <>
+          <Dialog open={shouldShow} onOpenChange={() => {}}>
+            <DialogContent
+              className="w-full max-w-sm sm:max-w-sm rounded-md border border-border/50 bg-card p-6 z-[120]"
+              overlayClassName="z-[119] bg-background/80 backdrop-blur-sm"
+              showCloseButton={false}
+              onEscapeKeyDown={(event) => event.preventDefault()}
+              onInteractOutside={(event) => event.preventDefault()}
+              onOpenAutoFocus={(event) => event.preventDefault()}
+              onMouseDown={() => {
+                if (isDesktop) inputRef.current?.focus();
+              }}
+              onMouseDownCapture={() => {
+                if (isDesktop) inputRef.current?.focus();
+              }}
+            >
+              {isDesktop && (
+                <input
+                  ref={inputRef}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  value={pin}
+                  onChange={(event) => handleInputValue(event.target.value)}
+                  onKeyDown={(event) => {
+                    const isDeleteKey =
+                      event.key === "Delete" ||
+                      event.key === "Del" ||
+                      event.key === "Clear" ||
+                      event.code === "Delete";
 
-                  if (event.key === "Escape" || isDeleteKey) {
-                    event.preventDefault();
-                    setPin("");
-                    return;
-                  }
+                    if (event.key === "Escape" || isDeleteKey) {
+                      event.preventDefault();
+                      setPin("");
+                      return;
+                    }
 
-                  if (
-                    event.key.length === 1 &&
-                    !/^\d$/.test(event.key) &&
-                    !event.metaKey &&
-                    !event.ctrlKey &&
-                    !event.altKey
-                  ) {
-                    event.preventDefault();
-                  }
-                }}
-                className="sr-only"
-                aria-hidden="true"
-                tabIndex={-1}
-              />
-            )}
+                    if (
+                      event.key.length === 1 &&
+                      !/^\d$/.test(event.key) &&
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.altKey
+                    ) {
+                      event.preventDefault();
+                    }
+                  }}
+                  className="sr-only"
+                  aria-hidden="true"
+                  tabIndex={-1}
+                />
+              )}
 
-            <motion.div animate={controls}>
-              <div className="space-y-2 text-center">
-                <div className="text-md font-semibold tracking-tight">
-                  {t("lockOverlay.title")}
+              <motion.div animate={controls}>
+                <DialogHeader className="space-y-2 text-center">
+                  <DialogTitle className="text-md font-semibold tracking-tight text-center">
+                    {t("lockOverlay.title")}
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-muted-foreground text-center">
+                    {t("lockOverlay.description")}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="mt-6 flex justify-center">
+                  <div className="flex items-center gap-5">
+                    {Array.from({ length: 6 }).map((_, index) => {
+                      const filled = index < pin.length;
+                      return (
+                        <div
+                          key={index}
+                          className={cn(
+                            "h-2.5 w-2.5 rounded-full transition-all duration-150",
+                            filled
+                              ? "bg-foreground scale-100"
+                              : "bg-border scale-90",
+                          )}
+                          aria-hidden="true"
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  {t("lockOverlay.description")}
-                </p>
-              </div>
 
-              <div className="mt-6 flex justify-center">
-                <div className="flex items-center gap-5">
-                  {Array.from({ length: 6 }).map((_, index) => {
-                    const filled = index < pin.length;
-                    return (
-                      <div
-                        key={index}
-                        className={cn(
-                          "h-2.5 w-2.5 rounded-full transition-all duration-150",
-                          filled
-                            ? "bg-foreground scale-100"
-                            : "bg-border scale-90",
-                        )}
-                        aria-hidden="true"
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-3 gap-3">
-                {KEYS.slice(0, 9).map((key) => (
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  {KEYS.slice(0, 9).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setPin((prev) => (prev.length < 6 ? prev + key : prev));
+                        if (isDesktop) inputRef.current?.focus();
+                      }}
+                      className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 bg-background hover:bg-muted cursor-pointer active:scale-110"
+                    >
+                      {key}
+                    </button>
+                  ))}
                   <button
-                    key={key}
                     type="button"
                     onClick={() => {
-                      setPin((prev) => (prev.length < 6 ? prev + key : prev));
+                      setPin("");
+                      if (isDesktop) inputRef.current?.focus();
+                    }}
+                    aria-label={t("lockOverlay.clearPin")}
+                    className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
+                  >
+                    <IconTrash className="mx-auto size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPin((prev) => (prev.length < 6 ? prev + KEYS[9] : prev));
                       if (isDesktop) inputRef.current?.focus();
                     }}
                     className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 bg-background hover:bg-muted cursor-pointer active:scale-110"
                   >
-                    {key}
+                    0
                   </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPin("");
-                    if (isDesktop) inputRef.current?.focus();
-                  }}
-                  aria-label={t("lockOverlay.clearPin")}
-                  className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
-                >
-                  <IconTrash className="mx-auto size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPin((prev) => (prev.length < 6 ? prev + KEYS[9] : prev));
-                    if (isDesktop) inputRef.current?.focus();
-                  }}
-                  className="h-12 rounded-md border border-border/60 text-sm font-medium transition-transform duration-100 bg-background hover:bg-muted cursor-pointer active:scale-110"
-                >
-                  0
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPin((prev) => prev.slice(0, -1));
-                    if (isDesktop) inputRef.current?.focus();
-                  }}
-                  aria-label={t("lockOverlay.deleteLastDigit")}
-                  className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
-                >
-                  <IconBackspace className="mx-auto size-4" />
-                </button>
-              </div>
-              {failedAttempts >= HELP_HINT_THRESHOLD && (
-                <div className="mt-4 text-center">
                   <button
                     type="button"
-                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                    onClick={() => setIsHelpDialogOpen(true)}
+                    onClick={() => {
+                      setPin((prev) => prev.slice(0, -1));
+                      if (isDesktop) inputRef.current?.focus();
+                    }}
+                    aria-label={t("lockOverlay.deleteLastDigit")}
+                    className="h-12 rounded-md text-xs font-medium text-muted-foreground transition-transform duration-100 hover:bg-muted active:scale-110"
                   >
-                    {t("lockOverlay.forgotPin", {
-                      defaultValue: "Olvidaste tu PIN?",
-                    })}
+                    <IconBackspace className="mx-auto size-4" />
                   </button>
                 </div>
-              )}
-            </motion.div>
-          </motion.div>
+                {failedAttempts >= HELP_HINT_THRESHOLD && (
+                  <div className="mt-4 text-center">
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                      onClick={() => setIsHelpDialogOpen(true)}
+                    >
+                      {t("lockOverlay.forgotPin", {
+                        defaultValue: "Olvidaste tu PIN?",
+                      })}
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            </DialogContent>
+          </Dialog>
           <Dialog open={isHelpDialogOpen} onOpenChange={setIsHelpDialogOpen}>
             <DialogContent
               className="sm:max-w-md z-[131]"
@@ -445,8 +442,8 @@ export function POSLockOverlay({
               </div>
             </DialogContent>
           </Dialog>
-        </motion.div>
+        </>
       )}
-    </AnimatePresence>
+    </>
   );
 }

@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getSalesHistoryAction } from "@features/pos";
 import { usePOSSales } from "./use-pos-sales";
 import { create } from "zustand";
-import { usePOSSession } from "@features/pos";
 import { useActiveStoreEnvironment } from "@features/stores";
 import { useStore } from "@features/stores";
 import { useStoreEnvironment } from "@features/stores";
@@ -110,10 +109,11 @@ export const useSalesFilters = create<SalesFilters>((set) => ({
 interface UseSalesHistoryProps {
   storeId: string;
   status: string;
+  employee_id: string;
+  actor_employee_id: string;
   search?: string;
   page: number;
   limit: number;
-  employee_id?: string | null;
   sale_id?: string | null;
   enabled?: boolean;
 }
@@ -121,18 +121,18 @@ interface UseSalesHistoryProps {
 export function useSalesHistory({
   storeId,
   status,
+  employee_id,
+  actor_employee_id,
   search,
   page,
   limit,
-  employee_id,
   sale_id,
   enabled = true,
 }: UseSalesHistoryProps) {
   const { environment } = useActiveStoreEnvironment(storeId);
-  const { currentEmployee } = usePOSSession();
   const offset = (page - 1) * limit;
-  const actorEmployeeId = currentEmployee?.id ?? null;
-  const effectiveEmployeeFilter = employee_id ?? null;
+  const actorEmployeeId = actor_employee_id;
+  const effectiveEmployeeFilter = employee_id;
 
   const salesByKey = usePOSSales((state) => state.salesByKey);
 
@@ -170,7 +170,11 @@ export function useSalesHistory({
       if (result.error) throw new Error(result.error.message);
       return result.data || [];
     },
-    enabled: enabled && !!storeId,
+    enabled:
+      enabled &&
+      !!storeId &&
+      !!effectiveEmployeeFilter &&
+      !!actorEmployeeId,
     staleTime: 30_000,
     refetchOnMount: true,
     refetchOnReconnect: true,

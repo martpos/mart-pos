@@ -8,6 +8,7 @@ interface SaleItem {
   sale_id: string;
   sale_number: number;
   store_id: string;
+  environment: "sandbox" | "production";
   cash_register_id: string;
   cash_register_name: string;
   cash_session_id: string | null;
@@ -44,8 +45,8 @@ interface GetSalesHistoryProps {
   endDate: string | null;
   status: string | null;
   search?: string | null;
-  employee_id?: string | null;
-  actor_employee_id?: string | null;
+  employee_id: string;
+  actor_employee_id: string;
   sale_id?: string | null;
   limit: number;
   offset: number;
@@ -67,6 +68,19 @@ export const getSalesHistoryAction = async ({
   error: PostgrestError | null;
   data: SaleItem[] | null;
 }> => {
+  if (!store_id || !environment || !employee_id || !actor_employee_id) {
+    return {
+      error: {
+        code: "BAD_REQUEST",
+        details: "",
+        hint: "",
+        message:
+          "BAD_REQUEST: p_store_id, p_environment, p_employee_id and p_actor_employee_id are required.",
+      } as PostgrestError,
+      data: [],
+    };
+  }
+
   const supabase = await createServer();
 
   const rpcParams = {
@@ -75,8 +89,8 @@ export const getSalesHistoryAction = async ({
     p_start_date: startDate || null,
     p_end_date: endDate || null,
     p_status: status === "all" ? null : status || null,
-    p_employee_id: employee_id || null,
-    p_actor_employee_id: actor_employee_id || null,
+    p_employee_id: employee_id,
+    p_actor_employee_id: actor_employee_id,
     p_limit: limit,
     p_offset: offset,
     p_sale_id: sale_id || null,

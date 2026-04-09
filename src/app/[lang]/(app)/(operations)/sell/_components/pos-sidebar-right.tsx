@@ -550,10 +550,12 @@ export function SidebarRight({
   const historyQuery = useSalesHistory({
     storeId: activeStore?.id || "",
     status: "all",
+    employee_id: currentEmployee?.id ?? "",
+    actor_employee_id: currentEmployee?.id ?? "",
     search: invoiceFilter.trim() || undefined,
     page: 1,
     limit: 50,
-    enabled: openHistory && !!activeStore?.id,
+    enabled: openHistory && !!activeStore?.id && !!currentEmployee?.id,
   });
   const { status: cashStatus, refresh: refreshCashSession } = usePOSCashSession(
     activeStore?.id,
