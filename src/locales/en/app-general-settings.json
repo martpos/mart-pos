@@ -66,7 +66,11 @@
     "usageModeLockedByAdminHint": "In administration mode, terminal usage is always personal.",
     "usageModeHint": "Shared usage enables PIN lock and fast employee switching.",
     "autoLock": "Auto-lock timeout",
-    "autoLockRecommended": "{{label}} (Recommended)",
+    "autoLockSeconds": "{{count}} seconds",
+    "autoLockMinutes": "{{count}} min",
+    "autoLockMostSecure": "{{label}} — Most secure",
+    "autoLockRecommended": "{{label}} — Recommended",
+    "autoLockLessSecure": "{{label}} — Less secure",
     "rules": {
       "open": "How it works",
       "title": "Mode and security rules",

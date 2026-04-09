@@ -59,6 +59,7 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconCreditCard,
+  IconDialpad,
   IconFileInvoice,
   IconHistory,
   IconInvoice,
@@ -616,6 +617,22 @@ export function POSSidebar({
             className="invert dark:invert-0 shrink-0"
           />
           <div className="flex items-center">
+            {requiresPinLock && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-lg"
+                className="text-muted-foreground"
+                aria-label={t("header.changeEmployee")}
+                title={t("header.changeEmployee")}
+                onClick={() => {
+                  closeMobileSidebar();
+                  clearEmployee();
+                }}
+              >
+                <IconDialpad className="size-4" />
+              </Button>
+            )}
             {!isAdminDeviceMode ? (
               <Button asChild type="button" variant="ghost" size="icon-lg">
                 <Link

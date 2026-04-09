@@ -171,5 +171,8 @@
     "confirmProductionDescription": "Voce esta prestes a entrar no modo usado para a operacao real da sua loja. Revise bem o que vai fazer antes de continuar.",
     "confirmProductionAction": "Ir para loja real",
     "cancel": "Cancelar"
+  },
+  "header": {
+    "changeEmployee": "Trocar funcionário"
   }
 }

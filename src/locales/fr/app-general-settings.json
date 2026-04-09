@@ -66,7 +66,11 @@
     "usageModeLockedByAdminHint": "En mode administration, l'utilisation du terminal est toujours personnelle.",
     "usageModeHint": "L'usage partage active le verrouillage PIN et le changement rapide d'employe.",
     "autoLock": "Delai de verrouillage automatique",
-    "autoLockRecommended": "{{label}} (Recommande)",
+    "autoLockSeconds": "{{count}} secondes",
+    "autoLockMinutes": "{{count}} min",
+    "autoLockMostSecure": "{{label}} — Tres securise",
+    "autoLockRecommended": "{{label}} — Recommande",
+    "autoLockLessSecure": "{{label}} — Peu securise",
     "rules": {
       "open": "Comment ca marche",
       "title": "Regles de mode et de securite",

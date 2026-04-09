@@ -70,7 +70,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
   );
   const [priceLevel, setPriceLevel] = useState<PriceLevel>("primary");
   const [openStockModal, setOpenStockModal] = useState(false);
-  const [qtyValue, setQtyValue] = useState("1");
+  const [qtyValue, setQtyValue] = useState("");
   const lastModalCloseAt = useRef(0);
 
   const activePrice = resolvePrice(product, priceLevel);
@@ -89,7 +89,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
 
   useEffect(() => {
     if (openStockModal) {
-      setQtyValue("1");
+      setQtyValue("");
     }
   }, [openStockModal]);
 
@@ -374,7 +374,10 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                 min="1"
                 max="10"
                 value={qtyValue}
-                onChange={(e) => setQtyValue(e.target.value)}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, "");
+                  if (raw.length <= 2) setQtyValue(raw);
+                }}
               />
               <div className="text-[11px] text-muted-foreground">
                 {t("productCard.stockModal.maxUnits")}

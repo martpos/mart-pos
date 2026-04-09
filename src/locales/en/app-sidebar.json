@@ -171,5 +171,8 @@
     "confirmProductionDescription": "You are about to enter the mode used for your store's real operation. Review what you are about to do before continuing.",
     "confirmProductionAction": "Go to live business",
     "cancel": "Cancel"
+  },
+  "header": {
+    "changeEmployee": "Change employee"
   }
 }

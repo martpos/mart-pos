@@ -171,5 +171,8 @@
     "confirmProductionDescription": "Vous etes sur le point d'entrer dans le mode utilise pour l'activite reelle de votre boutique. Verifiez bien ce que vous allez faire avant de continuer.",
     "confirmProductionAction": "Aller a l'activite reelle",
     "cancel": "Annuler"
+  },
+  "header": {
+    "changeEmployee": "Changer d'employé"
   }
 }

@@ -66,7 +66,11 @@
     "usageModeLockedByAdminHint": "En modo administracion, el uso del terminal siempre es personal.",
     "usageModeHint": "Uso compartido activa bloqueo por PIN y cambio rapido de empleado.",
     "autoLock": "Tiempo de bloqueo automatico",
-    "autoLockRecommended": "{{label}} (Recomendado)",
+    "autoLockSeconds": "{{count}} segundos",
+    "autoLockMinutes": "{{count}} min",
+    "autoLockMostSecure": "{{label}} — Muy seguro",
+    "autoLockRecommended": "{{label}} — Recomendado",
+    "autoLockLessSecure": "{{label}} — Poco seguro",
     "rules": {
       "open": "Como funciona",
       "title": "Reglas de modo y seguridad",

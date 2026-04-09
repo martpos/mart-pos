@@ -41,23 +41,33 @@ import {
 import { useStore } from "@features/stores";
 import {
   IconBriefcase,
-  IconClockHour4,
   IconExternalLink,
   IconInfoCircle,
+  IconShield,
+  IconShieldCheck,
   IconShieldLock,
+  IconShieldOff,
   IconUser,
   IconUsersGroup,
 } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 const TIMEOUT_OPTIONS = [10, 30, 60] as const;
 
-function formatTimeoutLabel(seconds: number) {
-  if (seconds < 60) return `${seconds}s`;
+function formatTimeoutLabel(seconds: number, t: TFunction) {
+  if (seconds < 60)
+    return t("deviceSettings.autoLockSeconds", {
+      count: seconds,
+      defaultValue: "{{count}} segundos",
+    });
   if (seconds < 3600) {
     const mins = Math.floor(seconds / 60);
-    return `${mins} min`;
+    return t("deviceSettings.autoLockMinutes", {
+      count: mins,
+      defaultValue: "{{count}} min",
+    });
   }
   const hours = (seconds / 3600).toFixed(1);
   return `${hours} h`;
@@ -95,8 +105,12 @@ export function DeviceSecuritySettingsCard() {
     !isFetching;
 
   const isOwner = role === "owner";
+  const isAdmin = role === "admin";
   const canShowSettings =
-    storesHydrated && employeesResolved && isOwner && activeEmployeesCount > 1;
+    storesHydrated &&
+    employeesResolved &&
+    (isOwner || isAdmin) &&
+    activeEmployeesCount > 1;
   const isAdminEntryMode = config.preferredEntryMode === "admin";
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -156,7 +170,12 @@ export function DeviceSecuritySettingsCard() {
                   });
                   return;
                 }
-                update({ preferredEntryMode: "pos" });
+                const isMultiEmployee = activeEmployeesCount > 1;
+                update({
+                  preferredEntryMode: "pos",
+                  usageMode: isMultiEmployee ? "shared" : "personal",
+                  requireEmployeePin: isMultiEmployee,
+                });
               }}
             >
               <SelectTrigger className="w-full h-10">
@@ -251,24 +270,44 @@ export function DeviceSecuritySettingsCard() {
                 if (!Number.isFinite(seconds)) return;
                 update({ autoLockTimeoutSeconds: seconds });
               }}
+              disabled={config.usageMode === "personal"}
             >
               <SelectTrigger className="w-full h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {TIMEOUT_OPTIONS.map((seconds) => (
-                  <SelectItem key={seconds} value={String(seconds)}>
-                    <span className="flex items-center gap-2">
-                      <IconClockHour4 className="size-4 text-muted-foreground" />
-                      {seconds === POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS
-                        ? t("deviceSettings.autoLockRecommended", {
-                            label: formatTimeoutLabel(seconds),
-                            defaultValue: "{{label}} (Recomendado)",
-                          })
-                        : formatTimeoutLabel(seconds)}
-                    </span>
-                  </SelectItem>
-                ))}
+                {TIMEOUT_OPTIONS.map((seconds) => {
+                  const isShortest = seconds === TIMEOUT_OPTIONS[0];
+                  const isRecommended =
+                    seconds === POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS;
+                  const SecurityIcon = isShortest
+                    ? IconShieldCheck
+                    : isRecommended
+                      ? IconShield
+                      : IconShieldOff;
+                  const securityLabel = isShortest
+                    ? t("deviceSettings.autoLockMostSecure", {
+                        label: formatTimeoutLabel(seconds, t),
+                        defaultValue: "{{label}} — Muy seguro",
+                      })
+                    : isRecommended
+                      ? t("deviceSettings.autoLockRecommended", {
+                          label: formatTimeoutLabel(seconds, t),
+                          defaultValue: "{{label}} — Recomendado",
+                        })
+                      : t("deviceSettings.autoLockLessSecure", {
+                          label: formatTimeoutLabel(seconds, t),
+                          defaultValue: "{{label}} — Poco seguro",
+                        });
+                  return (
+                    <SelectItem key={seconds} value={String(seconds)}>
+                      <span className="flex items-center gap-2">
+                        <SecurityIcon className="size-4 text-muted-foreground" />
+                        {securityLabel}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </Field>
