@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import i18nConfig from "@/i18n-config";
+import { LocaleTipToast } from "./locale-tip-toast";
 import { useTranslation } from "react-i18next";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
@@ -53,6 +56,7 @@ function AppLayoutClientContent({
     status: employeesStatus,
   } = useEmployees(storeId);
   const didHydrateEmployee = useRef(false);
+  const didShowLocaleTip = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
   const [selectedDeviceMode, setSelectedDeviceMode] = useState<
@@ -102,6 +106,88 @@ function AppLayoutClientContent({
     hydrateEmployee(currentEmployee);
     didHydrateEmployee.current = true;
   }, [currentEmployee, activeStore, hydrateEmployee]);
+
+  useEffect(() => {
+    if (didShowLocaleTip.current) return;
+    const storeLocale = storeActive?.locale;
+    if (!storeLocale) return;
+    if (!i18nConfig.locales.includes(storeLocale)) return;
+    if (storeLocale === lang) return;
+
+    const storageKey = `locale-tip-dismissed:${storeLocale}`;
+    if (typeof window !== "undefined") {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const dismissedAt = parseInt(raw, 10);
+        if (Date.now() - dismissedAt < 24 * 60 * 60 * 1000) return;
+      }
+    }
+
+    didShowLocaleTip.current = true;
+
+    const localePattern = new RegExp(`^/(${i18nConfig.locales.join("|")})(?=/|$)`);
+    const LOCALE_STRINGS: Record<string, { message: string; action: string; dismiss: string }> = {
+      en: {
+        message: "Your store is set to English. Want to switch?",
+        action: "Switch",
+        dismiss: "Keep current",
+      },
+      es: {
+        message: "Tu tienda está configurada en Español. ¿Deseas cambiar?",
+        action: "Cambiar",
+        dismiss: "Mantener actual",
+      },
+      "es-CO": {
+        message: "Tu tienda está configurada en Español Colombia. ¿Deseas cambiar?",
+        action: "Cambiar",
+        dismiss: "Mantener actual",
+      },
+      pt: {
+        message: "Sua loja está configurada em Português. Deseja mudar?",
+        action: "Mudar",
+        dismiss: "Manter atual",
+      },
+      fr: {
+        message: "Votre boutique est configurée en Français. Voulez-vous changer ?",
+        action: "Changer",
+        dismiss: "Garder actuel",
+      },
+    };
+    const strings = LOCALE_STRINGS[storeLocale] ?? LOCALE_STRINGS["en"]!;
+
+    const handleAction = () => {
+      const date = new Date();
+      date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000);
+      document.cookie = `NEXT_LOCALE=${storeLocale};expires=${date.toUTCString()};path=/`;
+      const nextPath = localePattern.test(pathname)
+        ? pathname.replace(localePattern, `/${storeLocale}`)
+        : `/${storeLocale}${pathname}`;
+      router.replace(nextPath);
+    };
+
+    const handleDismiss = () => {
+      if (typeof window !== "undefined") {
+        localStorage.setItem(storageKey, String(Date.now()));
+      }
+    };
+
+    toast.custom(
+      (id) => (
+        <LocaleTipToast
+          toastId={id}
+          message={strings.message}
+          actionLabel={strings.action}
+          dismissLabel={strings.dismiss}
+          onAction={handleAction}
+          onDismiss={handleDismiss}
+        />
+      ),
+      {
+        position: "bottom-center",
+        duration: Infinity,
+      },
+    );
+  }, [storeActive?.locale, lang, pathname, router, t]);
 
   useEffect(() => {
     if (!employeesResolved) return;

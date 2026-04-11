@@ -13,6 +13,12 @@ export interface ActiveStoreSessionPayload {
   city?: string | null;
   address?: string | null;
   phone?: string | null;
+  timezone?: string | null;
+  locale?: string | null;
+  postal_code?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  currency_code?: string | null;
   is_active: boolean;
   is_owner: boolean;
   name_employee: string;

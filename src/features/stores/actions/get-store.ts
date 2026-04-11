@@ -9,7 +9,7 @@ export const getStoresAction = cache(async () => {
   const { data, error } = await supabase
     .rpc("get_user_stores")
     .select(
-      "id, name, logo_url, country, is_active, is_owner, name_employee, employee_id, employee_role, requieres_pin_cash_register",
+      "id, name, logo_url, country, city, address, phone, timezone, locale, postal_code, latitude, longitude, currency_code, is_active, is_owner, name_employee, employee_id, employee_role, requieres_pin_cash_register",
     );
 
   return { error, data: data || [] };

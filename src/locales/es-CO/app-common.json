@@ -21,5 +21,10 @@
         "description": "Panel administrativo para productos, clientes, seguridad y configuracion."
       }
     }
+  },
+  "storeLocaleTip": {
+    "message": "Tu tienda está configurada en otro idioma ({{locale}}). ¿Deseas cambiar?",
+    "action": "Cambiar",
+    "dismiss": "Mantener actual"
   }
 }

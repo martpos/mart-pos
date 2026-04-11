@@ -38,5 +38,10 @@
         "description": "Panneau administratif pour produits, clients, securite et configuration."
       }
     }
+  },
+  "storeLocaleTip": {
+    "message": "Votre boutique est configurée dans une autre langue ({{locale}}). Voulez-vous changer ?",
+    "action": "Changer",
+    "dismiss": "Garder actuel"
   }
 }

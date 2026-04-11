@@ -7,12 +7,15 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCurrentLocale } from "next-i18n-router/client";
 import { useTheme } from "next-themes";
 import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
 import { cn } from "@/lib/utils";
+import { useStore, editStoreAction } from "@features/stores";
+import { usePOSSession } from "@features/pos";
 
 const LOCALE_TO_COUNTRY: Record<string, string> = {
   es: "es",
@@ -28,6 +31,11 @@ export function LanguageSelector() {
   const pathname = usePathname();
   const currentLocale = useCurrentLocale(i18nConfig);
   const { theme } = useTheme();
+  const activeStore = useStore((state) => state.activeStore);
+  const { currentEmployee } = usePOSSession();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const localeOptions = i18nConfig.locales.map((locale) => ({
     value: locale,
     country:
@@ -56,8 +64,19 @@ export function LanguageSelector() {
       theme: theme === "light" || theme === "dark" ? theme : "system",
     }).catch(() => {});
 
+    if (activeStore?.id && currentEmployee?.id) {
+      void editStoreAction({
+        storeId: activeStore.id,
+        employeeId: currentEmployee.id,
+        locale: nextLocale,
+        logoUrl: activeStore.logo_url ?? null,
+      }).catch(() => {});
+    }
+
     router.replace(nextPath);
   };
+
+  if (!mounted) return <div className="h-9 w-28 animate-pulse rounded-md bg-muted" />;
 
   return (
     <Select onValueChange={handleLocaleChange} value={currentLocale}>

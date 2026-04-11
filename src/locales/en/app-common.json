@@ -38,5 +38,10 @@
         "description": "Admin panel for products, customers, security, and settings."
       }
     }
+  },
+  "storeLocaleTip": {
+    "message": "Your store is set to a different language ({{locale}}). Want to switch?",
+    "action": "Switch",
+    "dismiss": "Keep current"
   }
 }

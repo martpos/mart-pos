@@ -18,6 +18,12 @@ export interface StoreData {
   city?: string | null;
   address?: string | null;
   phone?: string | null;
+  timezone?: string | null;
+  locale?: string | null;
+  postal_code?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  currency_code?: string | null;
   is_active: boolean;
   is_owner: boolean;
   name_employee: string;
@@ -101,6 +107,12 @@ export const useStore = create<StoreState>()(
                 city: nextActive.city ?? null,
                 address: nextActive.address ?? null,
                 phone: nextActive.phone ?? null,
+                timezone: nextActive.timezone ?? null,
+                locale: nextActive.locale ?? null,
+                postal_code: nextActive.postal_code ?? null,
+                latitude: nextActive.latitude ?? null,
+                longitude: nextActive.longitude ?? null,
+                currency_code: nextActive.currency_code ?? null,
                 is_active: nextActive.is_active,
                 is_owner: nextActive.is_owner,
                 name_employee: nextActive.name_employee,
@@ -150,6 +162,12 @@ export const useStore = create<StoreState>()(
             city: updatedActive.city ?? null,
             address: updatedActive.address ?? null,
             phone: updatedActive.phone ?? null,
+            timezone: updatedActive.timezone ?? null,
+            locale: updatedActive.locale ?? null,
+            postal_code: updatedActive.postal_code ?? null,
+            latitude: updatedActive.latitude ?? null,
+            longitude: updatedActive.longitude ?? null,
+            currency_code: updatedActive.currency_code ?? null,
             is_active: updatedActive.is_active,
             is_owner: updatedActive.is_owner,
             name_employee: updatedActive.name_employee,
@@ -173,6 +191,12 @@ export const useStore = create<StoreState>()(
           city: store.city ?? null,
           address: store.address ?? null,
           phone: store.phone ?? null,
+          timezone: store.timezone ?? null,
+          locale: store.locale ?? null,
+          postal_code: store.postal_code ?? null,
+          latitude: store.latitude ?? null,
+          longitude: store.longitude ?? null,
+          currency_code: store.currency_code ?? null,
           is_active: store.is_active,
           is_owner: store.is_owner,
           name_employee: store.name_employee,
@@ -212,6 +236,12 @@ export const useStore = create<StoreState>()(
             city: nextActiveStore.city ?? null,
             address: nextActiveStore.address ?? null,
             phone: nextActiveStore.phone ?? null,
+            timezone: nextActiveStore.timezone ?? null,
+            locale: nextActiveStore.locale ?? null,
+            postal_code: nextActiveStore.postal_code ?? null,
+            latitude: nextActiveStore.latitude ?? null,
+            longitude: nextActiveStore.longitude ?? null,
+            currency_code: nextActiveStore.currency_code ?? null,
             is_active: nextActiveStore.is_active,
             is_owner: nextActiveStore.is_owner,
             name_employee: nextActiveStore.name_employee,

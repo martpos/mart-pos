@@ -1,6 +1,12 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { SearchSelect } from "@/components/ui/search-select";
+import { getTimezonesByCountry } from "@/lib/geo/timezone-by-country";
+import { getPostalCodeConfig } from "@/lib/geo/postal-code-config";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,6 +27,12 @@ import {
   AlertTitle,
 } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { PhoneNumberInput } from "@/components/ui/phone-number-input";
 import {
   InputGroup,
@@ -39,10 +51,7 @@ import {
 import { useStore } from "@features/stores";
 import { useStoreById } from "@features/stores";
 import { useStoreSettingsActions } from "@features/stores";
-import {
-  useFeMunicipalities,
-  useFeMunicipalityLabel,
-} from "@features/pos";
+import { useFeMunicipalities, useFeMunicipalityLabel } from "@features/pos";
 import { getStoreFiscalProfileAction } from "@features/stores";
 import {
   getFiscalSetupStatusAction,
@@ -70,6 +79,7 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
+import { IconBuildingStore, IconClock, IconHash } from "@tabler/icons-react";
 import {
   Form,
   FormControl,
@@ -118,7 +128,9 @@ type FiscalScope = {
 };
 
 function resolveCountryDisplay(countryCode?: string | null) {
-  const normalized = String(countryCode || "CO").trim().toUpperCase();
+  const normalized = String(countryCode || "CO")
+    .trim()
+    .toUpperCase();
   const regionNames = new Intl.DisplayNames(["es"], { type: "region" });
   return {
     code: normalized,
@@ -171,6 +183,10 @@ function StoreSettingsSkeleton() {
 export default function Page() {
   const { t } = useTranslation("app-store-settings");
   const { t: tSidebar } = useTranslation("app-sidebar");
+  const params = useParams();
+  const lang = Array.isArray(params?.lang)
+    ? params.lang[0]
+    : (params?.lang as string) || "es";
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
   const storeAccess = useStoreAccess();
@@ -193,6 +209,10 @@ export default function Page() {
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [timezone, setTimezone] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const postalCodePart2Ref = useRef<HTMLInputElement>(null);
+  const [showPostalCodePart2, setShowPostalCodePart2] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -211,8 +231,9 @@ export default function Page() {
   const [legalName, setLegalName] = useState("");
   const [fiscalCommercialName, setFiscalCommercialName] = useState("");
   const { environment, setEnvironment } = useActiveStoreEnvironment(storeId);
-  const [provider, setProvider] =
-    useState<FiscalProvider>(DEFAULT_FISCAL_PROVIDER);
+  const [provider, setProvider] = useState<FiscalProvider>(
+    DEFAULT_FISCAL_PROVIDER,
+  );
   const [credentialsEnabled, setCredentialsEnabled] = useState(true);
   const [credentialForm, setCredentialForm] = useState<CredentialFormValues>({
     clientId: "",
@@ -261,13 +282,7 @@ export default function Page() {
     staleTime: 10_000,
   });
   const invoiceRangesQuery = useQuery({
-    queryKey: [
-      "store-numbering-ranges",
-      storeId,
-      environment,
-      provider,
-      "21",
-    ],
+    queryKey: ["store-numbering-ranges", storeId, environment, provider, "21"],
     queryFn: async () => {
       if (!storeId) return [];
       const { data } = await getStoreNumberingRangesAction({
@@ -309,12 +324,7 @@ export default function Page() {
   }, [environment, provider, storeId]);
 
   const fiscalProviderAccountQuery = useQuery({
-    queryKey: [
-      "store-fiscal-provider-account",
-      storeId,
-      environment,
-      provider,
-    ],
+    queryKey: ["store-fiscal-provider-account", storeId, environment, provider],
     queryFn: async () => {
       if (!storeId) return null;
       const { data, error } = await getStoreFiscalProviderAccountAction({
@@ -343,6 +353,10 @@ export default function Page() {
     setCity((singleStore as any).city || "");
     setPhone(singleStore.phone || "");
     setAddress(singleStore.address || "");
+    setTimezone((singleStore as any).timezone || "");
+    const savedPostal: string = (singleStore as any).postal_code || "";
+    setPostalCode(savedPostal);
+    setShowPostalCodePart2(savedPostal.includes("-"));
     setCountryCode(currentStoreCountryCode);
     setLogoPreview(singleStore.logo_url || null);
     setRemoveLogo(false);
@@ -395,7 +409,10 @@ export default function Page() {
     );
     fiscalValidationForm.setValue("billingEmail", profile.email || "");
     fiscalValidationForm.setValue("fiscalAddress", profile.address || "");
-    fiscalValidationForm.setValue("municipalityId", countryFormValues.municipalityId);
+    fiscalValidationForm.setValue(
+      "municipalityId",
+      countryFormValues.municipalityId,
+    );
   }, [currentStoreCountryCode, fiscalProfileQuery.data, fiscalValidationForm]);
 
   useEffect(() => {
@@ -413,11 +430,16 @@ export default function Page() {
     if (!singleStore) return false;
     return (
       name.trim() !== (singleStore.name || "") ||
-      city.trim() !== (((singleStore as any).city as string | undefined) || "") ||
+      city.trim() !==
+        (((singleStore as any).city as string | undefined) || "") ||
       phone.trim() !== (singleStore.phone || "") ||
-      address.trim() !== (singleStore.address || "")
+      address.trim() !== (singleStore.address || "") ||
+      timezone.trim() !==
+        (((singleStore as any).timezone as string | undefined) || "") ||
+      postalCode.trim() !==
+        (((singleStore as any).postal_code as string | undefined) || "")
     );
-  }, [singleStore, name, city, phone, address]);
+  }, [singleStore, name, city, phone, address, timezone, postalCode]);
 
   const hasLogoChanges = useMemo(() => {
     if (!singleStore) return false;
@@ -488,10 +510,17 @@ export default function Page() {
   const hasCredentialChanges = useMemo(() => {
     const currentIsActive = fiscalProviderAccountQuery.data?.is_active ?? true;
     return currentIsActive !== credentialsEnabled || hasCredentialInput;
-  }, [credentialsEnabled, fiscalProviderAccountQuery.data?.is_active, hasCredentialInput]);
+  }, [
+    credentialsEnabled,
+    fiscalProviderAccountQuery.data?.is_active,
+    hasCredentialInput,
+  ]);
 
   const storeCountry = useMemo(
-    () => resolveCountryDisplay((singleStore as { country?: string | null } | null)?.country),
+    () =>
+      resolveCountryDisplay(
+        (singleStore as { country?: string | null } | null)?.country,
+      ),
     [singleStore],
   );
   const canUseElectronicInvoicing = useMemo(
@@ -552,7 +581,9 @@ export default function Page() {
     fiscalCountryConfig?.fields.some((field) => field.key === "municipalityId"),
   );
   const hasContributorTypeField = Boolean(
-    fiscalCountryConfig?.fields.some((field) => field.key === "contributorType"),
+    fiscalCountryConfig?.fields.some(
+      (field) => field.key === "contributorType",
+    ),
   );
   const hasVatResponsibilityField = Boolean(
     fiscalCountryConfig?.fields.some(
@@ -567,6 +598,34 @@ export default function Page() {
       ? `${municipality.name} - ${municipality.department}`
       : municipality.name;
   }, [municipalityLabelQuery.data, municipalityQuery]);
+
+  const LOCALE_DISPLAY_NAMES: Record<string, string> = {
+    en: "English",
+    es: "Español",
+    "es-CO": "Español Colombia",
+    pt: "Português",
+    fr: "Français",
+  };
+
+  const timezoneOptions = useMemo(
+    () =>
+      getTimezonesByCountry(currentStoreCountryCode).map((tz) => ({
+        value: tz,
+        label: tz,
+      })),
+    [currentStoreCountryCode],
+  );
+
+  const postalCodeConfig = useMemo(
+    () => getPostalCodeConfig(currentStoreCountryCode),
+    [currentStoreCountryCode],
+  );
+
+  const isPostalCodeValid = useMemo(
+    () =>
+      !postalCode.trim() || postalCodeConfig.pattern.test(postalCode.trim()),
+    [postalCode, postalCodeConfig],
+  );
 
   const missingReadinessItems = useMemo(() => {
     const setup = fiscalSetupQuery.data;
@@ -705,6 +764,8 @@ export default function Page() {
       city: (singleStore as any).city,
       phone: singleStore.phone,
       address: singleStore.address,
+      timezone: (singleStore as any).timezone,
+      postalCode: (singleStore as any).postal_code,
     };
 
     updateActiveStore({ name: trimmedName, city, phone, address });
@@ -713,11 +774,12 @@ export default function Page() {
       storeId,
       employeeId: currentEmployee.id,
       name: trimmedName,
-      city: city.trim(),
-      address: address.trim(),
-      phone: phone.trim(),
+      address: address.trim() || null,
+      phone: phone.trim() || null,
       logoUrl: singleStore.logo_url,
-      currencyCode: singleStore.currency_code ?? null,
+      city: city.trim() || null,
+      timezone: timezone.trim() || null,
+      postalCode: postalCode.trim() || null,
     });
 
     setSavingInfo(false);
@@ -751,6 +813,8 @@ export default function Page() {
       setCity(updatedStore.city ?? city.trim());
       setPhone(updatedStore.phone ?? phone.trim());
       setAddress(updatedStore.address ?? address.trim());
+      setTimezone(updatedStore.timezone ?? timezone.trim());
+      setPostalCode(updatedStore.postal_code ?? postalCode.trim());
       setLogoPreview(updatedStore.logo_url ?? null);
     }
 
@@ -787,9 +851,7 @@ export default function Page() {
         !billingEmail.trim() ||
         !fiscalAddress.trim())
     ) {
-      toast.error(
-        t("errors.completeFiscalRequired"),
-      );
+      toast.error(t("errors.completeFiscalRequired"));
       return;
     }
 
@@ -828,9 +890,13 @@ export default function Page() {
 
     if (fiscalAutofillSuggestion.name) {
       setLegalName(fiscalAutofillSuggestion.name);
-      fiscalValidationForm.setValue("legalName", fiscalAutofillSuggestion.name, {
-        shouldDirty: true,
-      });
+      fiscalValidationForm.setValue(
+        "legalName",
+        fiscalAutofillSuggestion.name,
+        {
+          shouldDirty: true,
+        },
+      );
 
       if (!fiscalCommercialName.trim()) {
         setFiscalCommercialName(fiscalAutofillSuggestion.name);
@@ -901,7 +967,9 @@ export default function Page() {
     setClearingCredentials(false);
 
     if (error) {
-      toast.error(error.message || t("errors.clearFiscalProviderAccountFailed"));
+      toast.error(
+        error.message || t("errors.clearFiscalProviderAccountFailed"),
+      );
       return;
     }
 
@@ -969,8 +1037,9 @@ export default function Page() {
                     <div
                       className={cn(
                         "size-24 rounded-md",
-                        bgGradient[singleStore.name?.[0]?.toLowerCase() ?? ""] ??
-                          bgGradient.default,
+                        bgGradient[
+                          singleStore.name?.[0]?.toLowerCase() ?? ""
+                        ] ?? bgGradient.default,
                       )}
                     />
                   )}
@@ -994,44 +1063,69 @@ export default function Page() {
                 </Text>
               </div>
             </div>
-            <section className="space-y-4">
-              <div className="space-y-2">
-                <Label>{t("posData.countryLabel")}</Label>
-                <InputGroup>
-                  <InputGroupAddon>
-                    {CountryFlag ? (
-                      <CountryFlag title={storeCountry.name} />
-                    ) : (
-                      <span className="text-xs font-medium">{storeCountry.code}</span>
-                    )}
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    value={`${storeCountry.name} (${storeCountry.code})`}
-                    disabled
-                    readOnly
-                    placeholder={t("posData.countryPlaceholder")}
-                  />
-                </InputGroup>
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("posData.countryCaption")}
-                </Text>
+            <FieldGroup>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel>{t("posData.countryLabel")}</FieldLabel>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      {CountryFlag ? (
+                        <CountryFlag title={storeCountry.name} />
+                      ) : (
+                        <span className="text-xs font-medium">
+                          {storeCountry.code}
+                        </span>
+                      )}
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      value={`${storeCountry.name} (${storeCountry.code})`}
+                      disabled
+                      readOnly
+                      placeholder={t("posData.countryPlaceholder")}
+                    />
+                  </InputGroup>
+                  <FieldDescription>
+                    {t("posData.countryCaption")}
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel>{t("posData.localeLabel")}</FieldLabel>
+                  <InputGroup>
+                    <InputGroupInput
+                      value={LOCALE_DISPLAY_NAMES[(singleStore as any)?.locale ?? ""] ?? ((singleStore as any)?.locale ?? "")}
+                      disabled
+                      readOnly
+                    />
+                  </InputGroup>
+                  <FieldDescription>
+                    {t("posData.localeCaption")}{" "}
+                    <Link
+                      href={`/${lang}/general-settings`}
+                      className="underline underline-offset-4 hover:text-foreground"
+                    >
+                      {t("posData.localeCaptionLink")}
+                    </Link>
+                    .
+                  </FieldDescription>
+                </Field>
               </div>
-              <div className="space-y-2">
-                <Label>{t("posData.commercialNameLabel")}</Label>
+              <Field>
+                <FieldLabel>{t("posData.commercialNameLabel")}</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
-                    <Building2 className="size-4" />
+                    <IconBuildingStore className="size-4" />
                   </InputGroupAddon>
                   <InputGroupInput
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t("posData.commercialNamePlaceholder")}
+                    autoComplete="organization"
                     disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
-              </div>
-              <div className="space-y-2">
-                <Label>{t("posData.cityLabel")}</Label>
+              </Field>
+              <Field>
+                <FieldLabel>{t("posData.cityLabel")}</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <MapPin className="size-4" />
@@ -1040,21 +1134,22 @@ export default function Page() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder={t("posData.cityPlaceholder")}
+                    autoComplete="address-level2"
                     disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
-              </div>
-              <div className="space-y-2">
-                <Label>{t("posData.phoneLabel")}</Label>
+              </Field>
+              <Field>
+                <FieldLabel>{t("posData.phoneLabel")}</FieldLabel>
                 <PhoneNumberInput
                   value={phone}
                   onChange={setPhone}
                   placeholder={t("posData.phonePlaceholder")}
                   disabled={isSandboxEnvironment}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label>{t("posData.addressLabel")}</Label>
+              </Field>
+              <Field>
+                <FieldLabel>{t("posData.addressLabel")}</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <MapPin className="size-4" />
@@ -1066,17 +1161,160 @@ export default function Page() {
                     disabled={isSandboxEnvironment}
                   />
                 </InputGroup>
+              </Field>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel>{t("posData.timezoneLabel")}</FieldLabel>
+                  <SearchSelect
+                    value={timezone}
+                    options={timezoneOptions}
+                    onValueChange={setTimezone}
+                    placeholder={t("posData.timezonePlaceholder")}
+                    searchPlaceholder={t("posData.timezoneSearchPlaceholder")}
+                    emptyLabel={t("posData.timezoneEmpty")}
+                    disabled={isSandboxEnvironment}
+                    icon={<IconClock className="size-4" />}
+                  />
+                </Field>
+                <Field data-invalid={!isPostalCodeValid || undefined}>
+                  <FieldLabel>{t("posData.postalCodeLabel")}</FieldLabel>
+                  {postalCodeConfig.parts ? (
+                    <div className="flex items-center gap-2">
+                      <InputGroup
+                        style={{
+                          width: `calc(${postalCodeConfig.parts[0].maxLength}ch + 3.5rem)`,
+                        }}
+                      >
+                        <InputGroupAddon>
+                          <IconHash className="size-4" />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          autoComplete="postal-code"
+                          value={postalCode.split("-")[0] ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, postalCodeConfig.parts![0].maxLength);
+                            const part2 = postalCode.split("-")[1] ?? "";
+                            setPostalCode(part2 ? `${val}-${part2}` : val);
+                            if (
+                              val.length ===
+                                postalCodeConfig.parts![0].maxLength &&
+                              showPostalCodePart2
+                            ) {
+                              postalCodePart2Ref.current?.focus();
+                            }
+                          }}
+                          maxLength={postalCodeConfig.parts[0].maxLength}
+                          inputMode="numeric"
+                          placeholder={postalCodeConfig.parts[0].placeholder}
+                          aria-invalid={!isPostalCodeValid}
+                          disabled={isSandboxEnvironment}
+                        />
+                      </InputGroup>
+                      {showPostalCodePart2 ? (
+                        <>
+                          <span className="text-muted-foreground select-none shrink-0">
+                            —
+                          </span>
+                          <InputGroup
+                            style={{
+                              width: `calc(${postalCodeConfig.parts[1].maxLength}ch + 1.5rem)`,
+                            }}
+                          >
+                            <InputGroupInput
+                              ref={postalCodePart2Ref}
+                              value={postalCode.split("-")[1] ?? ""}
+                              onChange={(e) => {
+                                const val = e.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(
+                                    0,
+                                    postalCodeConfig.parts![1].maxLength,
+                                  );
+                                const part1 = postalCode.split("-")[0] ?? "";
+                                setPostalCode(val ? `${part1}-${val}` : part1);
+                              }}
+                              maxLength={postalCodeConfig.parts[1].maxLength}
+                              inputMode="numeric"
+                              placeholder={
+                                postalCodeConfig.parts[1].placeholder
+                              }
+                              aria-invalid={!isPostalCodeValid}
+                              disabled={isSandboxEnvironment}
+                            />
+                          </InputGroup>
+                        </>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isSandboxEnvironment}
+                          onClick={() => {
+                            setShowPostalCodePart2(true);
+                            setTimeout(
+                              () => postalCodePart2Ref.current?.focus(),
+                              0,
+                            );
+                          }}
+                        >
+                          + {t("posData.postalCodeAddExtension")}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <InputGroup
+                      style={{
+                        width: `calc(${postalCodeConfig.maxLength}ch + 3.5rem)`,
+                      }}
+                    >
+                      <InputGroupAddon>
+                        <IconHash className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={postalCode}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setPostalCode(
+                            postalCodeConfig.numericOnly
+                              ? raw.replace(/\D/g, "")
+                              : raw,
+                          );
+                        }}
+                        autoComplete="postal-code"
+                        placeholder={t("posData.postalCodePlaceholder")}
+                        maxLength={postalCodeConfig.maxLength}
+                        inputMode={
+                          postalCodeConfig.numericOnly ? "numeric" : "text"
+                        }
+                        aria-invalid={!isPostalCodeValid}
+                        disabled={isSandboxEnvironment}
+                      />
+                    </InputGroup>
+                  )}
+                  {postalCodeConfig.hint && (
+                    <FieldDescription>{postalCodeConfig.hint}</FieldDescription>
+                  )}
+                  {!isPostalCodeValid && (
+                    <FieldDescription className="text-destructive">
+                      {t("posData.postalCodeInvalid")}
+                    </FieldDescription>
+                  )}
+                </Field>
               </div>
               <div className="flex justify-end">
                 <Button
                   onClick={handleSaveInfo}
-                  disabled={!hasInfoChanges || savingInfo || isSandboxEnvironment}
+                  disabled={
+                    !hasInfoChanges || savingInfo || isSandboxEnvironment
+                  }
                   className="cursor-pointer"
                 >
                   {savingInfo ? t("actions.saving") : t("actions.saveChanges")}
                 </Button>
               </div>
-            </section>
+            </FieldGroup>
           </CardContent>
         </Card>
         <AlertDialog
@@ -1092,7 +1330,9 @@ export default function Page() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>{t("logo.dialogTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("logo.dialogDescription")}</AlertDialogDescription>
+              <AlertDialogDescription>
+                {t("logo.dialogDescription")}
+              </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex justify-center py-2">
               <StoreLogoPicker
@@ -1155,554 +1395,598 @@ export default function Page() {
         </AlertDialog>
 
         {canUseElectronicInvoicing ? (
-        <Card>
-          <CardHeader>
-            <TypoCardTitle>{t("fiscal.title")}</TypoCardTitle>
-            <Text variant="muted">{t("fiscal.description")}</Text>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            </div>
-            {fiscalSetupQuery.data && (
-              fiscalSetupQuery.data.is_ready ? (
-                <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-                  {t("fiscal.statusLabel")} {t("fiscal.statusReady")}.
-                </div>
-              ) : null
-            )}
-            <Form {...fiscalValidationForm}>
-              <section className="space-y-3 pt-2">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.legalName")}</Label>
-                    <FormField
-                      control={fiscalValidationForm.control}
-                      name="legalName"
-                      rules={{
-                        validate: (value) =>
-                          String(value || "").trim().length > 0 ||
-                          t("fiscal.validation.legalNameRequired"),
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <Building2 className="size-4" />
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                value={legalName}
-                                onChange={(e) => {
-                                  setLegalName(e.target.value);
-                                  field.onChange(e.target.value);
-                                }}
-                                placeholder={t("fiscal.fields.legalNamePlaceholder")}
-                              />
-                            </InputGroup>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
-                    />
+          <Card>
+            <CardHeader>
+              <TypoCardTitle>{t("fiscal.title")}</TypoCardTitle>
+              <Text variant="muted">{t("fiscal.description")}</Text>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+              {fiscalSetupQuery.data &&
+                (fiscalSetupQuery.data.is_ready ? (
+                  <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                    {t("fiscal.statusLabel")} {t("fiscal.statusReady")}.
                   </div>
-                  <div className="space-y-2">
-                    <Label>
-                      {fiscalTaxIdLabel || t("fiscal.fields.taxId")}
-                    </Label>
-                    <FormField
-                      control={fiscalValidationForm.control}
-                      name="taxId"
-                      rules={{
-                        validate: (value) =>
-                          String(value || "").trim().length > 0 ||
-                          t("fiscal.validation.taxIdRequired"),
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <KeyRound className="size-4" />
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                maxLength={fiscalTaxIdMaxLength ?? undefined}
-                                value={taxId}
-                                onChange={(e) => {
-                                  const nextValue = fiscalTaxIdMaxLength
-                                    ? e.target.value.slice(0, fiscalTaxIdMaxLength)
-                                    : e.target.value;
-                                  setTaxId(nextValue);
-                                  field.onChange(nextValue);
-                                }}
-                                placeholder={
-                                  fiscalTaxIdLabel
-                                    ? t("fiscal.fields.taxIdPlaceholderWithLabel", {
-                                        label: fiscalTaxIdLabel,
-                                      })
-                                    : t("fiscal.fields.taxIdPlaceholder")
-                                }
-                              />
-                            </InputGroup>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {fiscalAutofillSuggestion ? (
-                <Alert>
-                  <ShieldCheckIcon />
-                  <AlertTitle>{t("fiscal.autofill.title")}</AlertTitle>
-                  <AlertDescription>
-                    <p>
-                      {t("fiscal.autofill.description")}{" "}
-                      {fiscalAutofillSuggestion.name
-                        ? t("fiscal.autofill.detectedName", {
-                            value: fiscalAutofillSuggestion.name,
-                          })
-                        : null}
-                      {fiscalAutofillSuggestion.name &&
-                      fiscalAutofillSuggestion.email
-                        ? " "
-                        : null}
-                      {fiscalAutofillSuggestion.email
-                        ? t("fiscal.autofill.detectedEmail", {
-                            value: fiscalAutofillSuggestion.email,
-                          })
-                        : null}
-                    </p>
-                  </AlertDescription>
-                  <AlertAction>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="default"
-                      onClick={applyFiscalAutofillSuggestion}
-                    >
-                      {t("fiscal.autofill.apply")}
-                    </Button>
-                  </AlertAction>
-                </Alert>
-              ) : null}
-
-              <section className="space-y-3 pt-2">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.commercialName")}</Label>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <Building2 className="size-4" />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        value={fiscalCommercialName}
-                        onChange={(e) => setFiscalCommercialName(e.target.value)}
-                        placeholder={t("fiscal.fields.commercialNamePlaceholder")}
-                      />
-                    </InputGroup>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.billingEmail")}</Label>
-                    <FormField
-                      control={fiscalValidationForm.control}
-                      name="billingEmail"
-                      rules={{
-                        validate: (value) => {
-                          const email = String(value || "").trim();
-                          if (!email) return t("fiscal.validation.billingEmailRequired");
-                          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                            return t("fiscal.validation.billingEmailInvalid");
-                          }
-                          return true;
-                        },
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <Mail className="size-4" />
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                value={billingEmail}
-                                onChange={(e) => {
-                                  setBillingEmail(e.target.value);
-                                  field.onChange(e.target.value);
-                                }}
-                                placeholder={t("fiscal.fields.billingEmailPlaceholder")}
-                                type="email"
-                              />
-                            </InputGroup>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {hasMunicipalityField ? (
+                ) : null)}
+              <Form {...fiscalValidationForm}>
+                <section className="space-y-3 pt-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>{t("fiscal.fields.municipality")}</Label>
+                      <Label>{t("fiscal.fields.legalName")}</Label>
                       <FormField
                         control={fiscalValidationForm.control}
-                        name="municipalityId"
+                        name="legalName"
                         rules={{
                           validate: (value) =>
-                            !hasMunicipalityField ||
                             String(value || "").trim().length > 0 ||
-                            t("fiscal.validation.municipalityRequired"),
+                            t("fiscal.validation.legalNameRequired"),
                         }}
                         render={({ field }) => (
                           <FormItem className="gap-1">
                             <FormControl>
-                              <MunicipalitySearchSelect
-                                value={field.value ?? ""}
-                                search={municipalityQuery}
-                                selectedLabel={selectedMunicipalityLabel}
-                                options={municipalitiesQuery.data ?? []}
-                                isLoading={municipalitiesQuery.isFetching}
-                                onSearchChange={setMunicipalityQuery}
-                                onValueChange={(id, label) => {
-                                  setMunicipalityId(id);
-                                  setMunicipalityQuery(label);
-                                  field.onChange(id);
-                                }}
-                                onClear={() => {
-                                  setMunicipalityId("");
-                                  setMunicipalityQuery("");
-                                  field.onChange("");
-                                }}
-                              />
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <Building2 className="size-4" />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  value={legalName}
+                                  onChange={(e) => {
+                                    setLegalName(e.target.value);
+                                    field.onChange(e.target.value);
+                                  }}
+                                  placeholder={t(
+                                    "fiscal.fields.legalNamePlaceholder",
+                                  )}
+                                />
+                              </InputGroup>
                             </FormControl>
                             <FormMessage className="text-xs" />
                           </FormItem>
                         )}
                       />
                     </div>
-                  ) : null}
-                  {hasContributorTypeField ? (
                     <div className="space-y-2">
-                      <Label>{t("fiscal.fields.contributorType")}</Label>
+                      <Label>
+                        {fiscalTaxIdLabel || t("fiscal.fields.taxId")}
+                      </Label>
+                      <FormField
+                        control={fiscalValidationForm.control}
+                        name="taxId"
+                        rules={{
+                          validate: (value) =>
+                            String(value || "").trim().length > 0 ||
+                            t("fiscal.validation.taxIdRequired"),
+                        }}
+                        render={({ field }) => (
+                          <FormItem className="gap-1">
+                            <FormControl>
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <KeyRound className="size-4" />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  maxLength={fiscalTaxIdMaxLength ?? undefined}
+                                  value={taxId}
+                                  onChange={(e) => {
+                                    const nextValue = fiscalTaxIdMaxLength
+                                      ? e.target.value.slice(
+                                          0,
+                                          fiscalTaxIdMaxLength,
+                                        )
+                                      : e.target.value;
+                                    setTaxId(nextValue);
+                                    field.onChange(nextValue);
+                                  }}
+                                  placeholder={
+                                    fiscalTaxIdLabel
+                                      ? t(
+                                          "fiscal.fields.taxIdPlaceholderWithLabel",
+                                          {
+                                            label: fiscalTaxIdLabel,
+                                          },
+                                        )
+                                      : t("fiscal.fields.taxIdPlaceholder")
+                                  }
+                                />
+                              </InputGroup>
+                            </FormControl>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {fiscalAutofillSuggestion ? (
+                  <Alert>
+                    <ShieldCheckIcon />
+                    <AlertTitle>{t("fiscal.autofill.title")}</AlertTitle>
+                    <AlertDescription>
+                      <p>
+                        {t("fiscal.autofill.description")}{" "}
+                        {fiscalAutofillSuggestion.name
+                          ? t("fiscal.autofill.detectedName", {
+                              value: fiscalAutofillSuggestion.name,
+                            })
+                          : null}
+                        {fiscalAutofillSuggestion.name &&
+                        fiscalAutofillSuggestion.email
+                          ? " "
+                          : null}
+                        {fiscalAutofillSuggestion.email
+                          ? t("fiscal.autofill.detectedEmail", {
+                              value: fiscalAutofillSuggestion.email,
+                            })
+                          : null}
+                      </p>
+                    </AlertDescription>
+                    <AlertAction>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="default"
+                        onClick={applyFiscalAutofillSuggestion}
+                      >
+                        {t("fiscal.autofill.apply")}
+                      </Button>
+                    </AlertAction>
+                  </Alert>
+                ) : null}
+
+                <section className="space-y-3 pt-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.commercialName")}</Label>
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <Building2 className="size-4" />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          value={fiscalCommercialName}
+                          onChange={(e) =>
+                            setFiscalCommercialName(e.target.value)
+                          }
+                          placeholder={t(
+                            "fiscal.fields.commercialNamePlaceholder",
+                          )}
+                        />
+                      </InputGroup>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.billingEmail")}</Label>
+                      <FormField
+                        control={fiscalValidationForm.control}
+                        name="billingEmail"
+                        rules={{
+                          validate: (value) => {
+                            const email = String(value || "").trim();
+                            if (!email)
+                              return t(
+                                "fiscal.validation.billingEmailRequired",
+                              );
+                            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                              return t("fiscal.validation.billingEmailInvalid");
+                            }
+                            return true;
+                          },
+                        }}
+                        render={({ field }) => (
+                          <FormItem className="gap-1">
+                            <FormControl>
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <Mail className="size-4" />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  value={billingEmail}
+                                  onChange={(e) => {
+                                    setBillingEmail(e.target.value);
+                                    field.onChange(e.target.value);
+                                  }}
+                                  placeholder={t(
+                                    "fiscal.fields.billingEmailPlaceholder",
+                                  )}
+                                  type="email"
+                                />
+                              </InputGroup>
+                            </FormControl>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {hasMunicipalityField ? (
+                      <div className="space-y-2">
+                        <Label>{t("fiscal.fields.municipality")}</Label>
+                        <FormField
+                          control={fiscalValidationForm.control}
+                          name="municipalityId"
+                          rules={{
+                            validate: (value) =>
+                              !hasMunicipalityField ||
+                              String(value || "").trim().length > 0 ||
+                              t("fiscal.validation.municipalityRequired"),
+                          }}
+                          render={({ field }) => (
+                            <FormItem className="gap-1">
+                              <FormControl>
+                                <MunicipalitySearchSelect
+                                  value={field.value ?? ""}
+                                  search={municipalityQuery}
+                                  selectedLabel={selectedMunicipalityLabel}
+                                  options={municipalitiesQuery.data ?? []}
+                                  isLoading={municipalitiesQuery.isFetching}
+                                  onSearchChange={setMunicipalityQuery}
+                                  onValueChange={(id, label) => {
+                                    setMunicipalityId(id);
+                                    setMunicipalityQuery(label);
+                                    field.onChange(id);
+                                  }}
+                                  onClear={() => {
+                                    setMunicipalityId("");
+                                    setMunicipalityQuery("");
+                                    field.onChange("");
+                                  }}
+                                />
+                              </FormControl>
+                              <FormMessage className="text-xs" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    ) : null}
+                    {hasContributorTypeField ? (
+                      <div className="space-y-2">
+                        <Label>{t("fiscal.fields.contributorType")}</Label>
+                        <Select
+                          value={contributorType}
+                          onValueChange={(value) =>
+                            setContributorType(
+                              value === "person" ? "person" : "company",
+                            )
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue
+                              placeholder={t(
+                                "fiscal.fields.contributorTypePlaceholder",
+                              )}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="company">
+                              {t("fiscal.options.company")}
+                            </SelectItem>
+                            <SelectItem value="person">
+                              {t("fiscal.options.person")}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.fiscalAddress")}</Label>
+                      <FormField
+                        control={fiscalValidationForm.control}
+                        name="fiscalAddress"
+                        rules={{
+                          validate: (value) =>
+                            String(value || "").trim().length > 0 ||
+                            t("fiscal.validation.fiscalAddressRequired"),
+                        }}
+                        render={({ field }) => (
+                          <FormItem className="gap-1">
+                            <FormControl>
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <MapPin className="size-4" />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  value={fiscalAddress}
+                                  onChange={(e) => {
+                                    setFiscalAddress(e.target.value);
+                                    field.onChange(e.target.value);
+                                  }}
+                                  placeholder={t(
+                                    "fiscal.fields.fiscalAddressPlaceholder",
+                                  )}
+                                />
+                              </InputGroup>
+                            </FormControl>
+                            <FormMessage className="text-xs" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.billingPhone")}</Label>
+                      <PhoneNumberInput
+                        value={billingPhone}
+                        onChange={setBillingPhone}
+                        placeholder={t("fiscal.fields.billingPhonePlaceholder")}
+                      />
+                    </div>
+                  </div>
+                  {hasVatResponsibilityField ? (
+                    <div className="space-y-2">
+                      <Label>{t("fiscal.fields.vatResponsibility")}</Label>
                       <Select
-                        value={contributorType}
+                        value={vatResponsibility}
                         onValueChange={(value) =>
-                          setContributorType(
-                            value === "person" ? "person" : "company",
+                          setVatResponsibility(
+                            value === "iva_not_responsible"
+                              ? "iva_not_responsible"
+                              : "iva_responsible",
                           )
                         }
                       >
                         <SelectTrigger>
                           <SelectValue
-                            placeholder={t("fiscal.fields.contributorTypePlaceholder")}
+                            placeholder={t(
+                              "fiscal.fields.vatResponsibilityPlaceholder",
+                            )}
                           />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="company">
-                            {t("fiscal.options.company")}
+                          <SelectItem value="iva_responsible">
+                            {t("fiscal.options.ivaResponsible")}
                           </SelectItem>
-                          <SelectItem value="person">
-                            {t("fiscal.options.person")}
+                          <SelectItem value="iva_not_responsible">
+                            {t("fiscal.options.ivaNotResponsible")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   ) : null}
+                </section>
+              </Form>
+
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleSaveFiscal}
+                  disabled={!hasFiscalChanges || savingFiscal}
+                  className="cursor-pointer"
+                >
+                  {savingFiscal
+                    ? t("actions.saving")
+                    : t("actions.saveFiscalProfile")}
+                </Button>
+              </div>
+
+              <section className="space-y-4 border-t pt-4">
+                <div>
+                  <TypoCardTitle>{t("providerAccount.title")}</TypoCardTitle>
+                  <Text variant="muted">
+                    {t("providerAccount.description")}
+                  </Text>
+                </div>
+
+                {fiscalProviderAccountQuery.data?.has_credentials ? (
+                  <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                    {t("providerAccount.statusConfigured")}
+                  </div>
+                ) : (
+                  <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+                    <AlertTriangleIcon />
+                    <AlertTitle>
+                      {t("providerAccount.statusMissingTitle")}
+                    </AlertTitle>
+                    <AlertDescription>
+                      {t("providerAccount.statusMissing")}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>{t("providerAccount.fields.clientId")}</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <KeyRound className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={credentialForm.clientId}
+                        onChange={(e) =>
+                          setCredentialForm((prev) => ({
+                            ...prev,
+                            clientId: e.target.value,
+                          }))
+                        }
+                        placeholder={t(
+                          "providerAccount.fields.clientIdPlaceholder",
+                        )}
+                      />
+                    </InputGroup>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("providerAccount.fields.clientSecret")}</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <KeyRound className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        type="password"
+                        value={credentialForm.clientSecret}
+                        onChange={(e) =>
+                          setCredentialForm((prev) => ({
+                            ...prev,
+                            clientSecret: e.target.value,
+                          }))
+                        }
+                        placeholder={t(
+                          "providerAccount.fields.clientSecretPlaceholder",
+                        )}
+                      />
+                    </InputGroup>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("providerAccount.fields.username")}</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <UserRound className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={credentialForm.username}
+                        onChange={(e) =>
+                          setCredentialForm((prev) => ({
+                            ...prev,
+                            username: e.target.value,
+                          }))
+                        }
+                        placeholder={t(
+                          "providerAccount.fields.usernamePlaceholder",
+                        )}
+                      />
+                    </InputGroup>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("providerAccount.fields.password")}</Label>
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <KeyRound className="size-4" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        type="password"
+                        value={credentialForm.password}
+                        onChange={(e) =>
+                          setCredentialForm((prev) => ({
+                            ...prev,
+                            password: e.target.value,
+                          }))
+                        }
+                        placeholder={t(
+                          "providerAccount.fields.passwordPlaceholder",
+                        )}
+                      />
+                    </InputGroup>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>{t("fiscal.fields.fiscalAddress")}</Label>
-                    <FormField
-                      control={fiscalValidationForm.control}
-                      name="fiscalAddress"
-                      rules={{
-                        validate: (value) =>
-                          String(value || "").trim().length > 0 ||
-                          t("fiscal.validation.fiscalAddressRequired"),
-                      }}
-                      render={({ field }) => (
-                        <FormItem className="gap-1">
-                          <FormControl>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <MapPin className="size-4" />
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                value={fiscalAddress}
-                                onChange={(e) => {
-                                  setFiscalAddress(e.target.value);
-                                  field.onChange(e.target.value);
-                                }}
-                                placeholder={t("fiscal.fields.fiscalAddressPlaceholder")}
-                              />
-                            </InputGroup>
-                          </FormControl>
-                          <FormMessage className="text-xs" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.billingPhone")}</Label>
-                    <PhoneNumberInput
-                      value={billingPhone}
-                      onChange={setBillingPhone}
-                      placeholder={t("fiscal.fields.billingPhonePlaceholder")}
-                    />
-                  </div>
-                </div>
-                {hasVatResponsibilityField ? (
-                  <div className="space-y-2">
-                    <Label>{t("fiscal.fields.vatResponsibility")}</Label>
+                    <Label>{t("providerAccount.fields.active")}</Label>
                     <Select
-                      value={vatResponsibility}
+                      value={credentialsEnabled ? "active" : "inactive"}
                       onValueChange={(value) =>
-                        setVatResponsibility(
-                          value === "iva_not_responsible"
-                            ? "iva_not_responsible"
-                            : "iva_responsible",
-                        )
+                        setCredentialsEnabled(value === "active")
                       }
                     >
                       <SelectTrigger>
                         <SelectValue
-                          placeholder={t("fiscal.fields.vatResponsibilityPlaceholder")}
+                          placeholder={t(
+                            "providerAccount.fields.activePlaceholder",
+                          )}
                         />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="iva_responsible">
-                          {t("fiscal.options.ivaResponsible")}
+                        <SelectItem value="active">
+                          {t("providerAccount.options.active")}
                         </SelectItem>
-                        <SelectItem value="iva_not_responsible">
-                          {t("fiscal.options.ivaNotResponsible")}
+                        <SelectItem value="inactive">
+                          {t("providerAccount.options.inactive")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                ) : null}
-              </section>
-            </Form>
-
-            <div className="flex justify-end">
-              <Button
-                onClick={handleSaveFiscal}
-                disabled={!hasFiscalChanges || savingFiscal}
-                className="cursor-pointer"
-              >
-                {savingFiscal ? t("actions.saving") : t("actions.saveFiscalProfile")}
-              </Button>
-            </div>
-
-            <section className="space-y-4 border-t pt-4">
-              <div>
-                <TypoCardTitle>{t("providerAccount.title")}</TypoCardTitle>
-                <Text variant="muted">{t("providerAccount.description")}</Text>
-              </div>
-
-              {fiscalProviderAccountQuery.data?.has_credentials ? (
-                <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-                  {t("providerAccount.statusConfigured")}
+                  <div className="space-y-2">
+                    <Label>{t("providerAccount.fields.detectedKeys")}</Label>
+                    <div className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
+                      {fiscalProviderAccountQuery.data?.credential_keys?.length
+                        ? fiscalProviderAccountQuery.data.credential_keys.join(
+                            ", ",
+                          )
+                        : t("providerAccount.emptyKeys")}
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
-                  <AlertTriangleIcon />
-                  <AlertTitle>{t("providerAccount.statusMissingTitle")}</AlertTitle>
-                  <AlertDescription>
-                    {t("providerAccount.statusMissing")}
-                  </AlertDescription>
-                </Alert>
-              )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.clientId")}</Label>
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <KeyRound className="size-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      value={credentialForm.clientId}
-                      onChange={(e) =>
-                        setCredentialForm((prev) => ({
-                          ...prev,
-                          clientId: e.target.value,
-                        }))
-                      }
-                      placeholder={t("providerAccount.fields.clientIdPlaceholder")}
-                    />
-                  </InputGroup>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="rounded-md border px-3 py-2">
+                    <Text variant="caption" className="text-muted-foreground">
+                      {t("providerAccount.meta.exists")}
+                    </Text>
+                    <div className="text-sm font-medium">
+                      {fiscalProviderAccountQuery.data?.exists
+                        ? t("labels.yes")
+                        : t("labels.no")}
+                    </div>
+                  </div>
+                  <div className="rounded-md border px-3 py-2">
+                    <Text variant="caption" className="text-muted-foreground">
+                      {t("providerAccount.meta.hasCredentials")}
+                    </Text>
+                    <div className="text-sm font-medium">
+                      {fiscalProviderAccountQuery.data?.has_credentials
+                        ? t("labels.yes")
+                        : t("labels.no")}
+                    </div>
+                  </div>
+                  <div className="rounded-md border px-3 py-2">
+                    <Text variant="caption" className="text-muted-foreground">
+                      {t("providerAccount.meta.lastValidatedAt")}
+                    </Text>
+                    <div className="text-sm font-medium">
+                      {fiscalProviderAccountQuery.data?.last_validated_at
+                        ? new Date(
+                            fiscalProviderAccountQuery.data.last_validated_at,
+                          ).toLocaleString()
+                        : t("providerAccount.notValidated")}
+                    </div>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.clientSecret")}</Label>
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <KeyRound className="size-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      type="password"
-                      value={credentialForm.clientSecret}
-                      onChange={(e) =>
-                        setCredentialForm((prev) => ({
-                          ...prev,
-                          clientSecret: e.target.value,
-                        }))
-                      }
-                      placeholder={t("providerAccount.fields.clientSecretPlaceholder")}
-                    />
-                  </InputGroup>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.username")}</Label>
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <UserRound className="size-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      value={credentialForm.username}
-                      onChange={(e) =>
-                        setCredentialForm((prev) => ({
-                          ...prev,
-                          username: e.target.value,
-                        }))
-                      }
-                      placeholder={t("providerAccount.fields.usernamePlaceholder")}
-                    />
-                  </InputGroup>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.password")}</Label>
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <KeyRound className="size-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      type="password"
-                      value={credentialForm.password}
-                      onChange={(e) =>
-                        setCredentialForm((prev) => ({
-                          ...prev,
-                          password: e.target.value,
-                        }))
-                      }
-                      placeholder={t("providerAccount.fields.passwordPlaceholder")}
-                    />
-                  </InputGroup>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.active")}</Label>
-                  <Select
-                    value={credentialsEnabled ? "active" : "inactive"}
-                    onValueChange={(value) =>
-                      setCredentialsEnabled(value === "active")
+                {(fiscalProviderAccountQuery.data?.last_error_code ||
+                  fiscalProviderAccountQuery.data?.last_error_message) && (
+                  <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+                    <AlertTriangleIcon />
+                    <AlertTitle>
+                      {t("providerAccount.lastErrorTitle")}
+                    </AlertTitle>
+                    <AlertDescription>
+                      {[
+                        fiscalProviderAccountQuery.data?.last_error_code,
+                        fiscalProviderAccountQuery.data?.last_error_message,
+                      ]
+                        .filter(Boolean)
+                        .join(": ")}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleClearCredentials}
+                    disabled={
+                      clearingCredentials ||
+                      !fiscalProviderAccountQuery.data?.exists
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("providerAccount.fields.activePlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">
-                        {t("providerAccount.options.active")}
-                      </SelectItem>
-                      <SelectItem value="inactive">
-                        {t("providerAccount.options.inactive")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                    <Trash2 className="mr-2 size-4" />
+                    {clearingCredentials
+                      ? t("actions.saving")
+                      : t("actions.clearFiscalProviderAccount")}
+                  </Button>
+                  <Button
+                    onClick={handleSaveCredentials}
+                    disabled={!hasCredentialChanges || savingCredentials}
+                    className="cursor-pointer"
+                  >
+                    {savingCredentials
+                      ? t("actions.saving")
+                      : t("actions.saveFiscalProviderAccount")}
+                  </Button>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("providerAccount.fields.detectedKeys")}</Label>
-                  <div className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
-                    {fiscalProviderAccountQuery.data?.credential_keys?.length
-                      ? fiscalProviderAccountQuery.data.credential_keys.join(", ")
-                      : t("providerAccount.emptyKeys")}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-md border px-3 py-2">
-                  <Text variant="caption" className="text-muted-foreground">
-                    {t("providerAccount.meta.exists")}
-                  </Text>
-                  <div className="text-sm font-medium">
-                    {fiscalProviderAccountQuery.data?.exists
-                      ? t("labels.yes")
-                      : t("labels.no")}
-                  </div>
-                </div>
-                <div className="rounded-md border px-3 py-2">
-                  <Text variant="caption" className="text-muted-foreground">
-                    {t("providerAccount.meta.hasCredentials")}
-                  </Text>
-                  <div className="text-sm font-medium">
-                    {fiscalProviderAccountQuery.data?.has_credentials
-                      ? t("labels.yes")
-                      : t("labels.no")}
-                  </div>
-                </div>
-                <div className="rounded-md border px-3 py-2">
-                  <Text variant="caption" className="text-muted-foreground">
-                    {t("providerAccount.meta.lastValidatedAt")}
-                  </Text>
-                  <div className="text-sm font-medium">
-                    {fiscalProviderAccountQuery.data?.last_validated_at
-                      ? new Date(
-                          fiscalProviderAccountQuery.data.last_validated_at,
-                        ).toLocaleString()
-                      : t("providerAccount.notValidated")}
-                  </div>
-                </div>
-              </div>
-
-              {(fiscalProviderAccountQuery.data?.last_error_code ||
-                fiscalProviderAccountQuery.data?.last_error_message) && (
-                <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
-                  <AlertTriangleIcon />
-                  <AlertTitle>{t("providerAccount.lastErrorTitle")}</AlertTitle>
-                  <AlertDescription>
-                    {[
-                      fiscalProviderAccountQuery.data?.last_error_code,
-                      fiscalProviderAccountQuery.data?.last_error_message,
-                    ]
-                      .filter(Boolean)
-                      .join(": ")}
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleClearCredentials}
-                  disabled={
-                    clearingCredentials || !fiscalProviderAccountQuery.data?.exists
-                  }
-                >
-                  <Trash2 className="mr-2 size-4" />
-                  {clearingCredentials
-                    ? t("actions.saving")
-                    : t("actions.clearFiscalProviderAccount")}
-                </Button>
-                <Button
-                  onClick={handleSaveCredentials}
-                  disabled={!hasCredentialChanges || savingCredentials}
-                  className="cursor-pointer"
-                >
-                  {savingCredentials
-                    ? t("actions.saving")
-                    : t("actions.saveFiscalProviderAccount")}
-                </Button>
-              </div>
-            </section>
-          </CardContent>
-        </Card>
+              </section>
+            </CardContent>
+          </Card>
         ) : null}
       </div>
     </div>

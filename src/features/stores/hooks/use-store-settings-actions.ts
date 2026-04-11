@@ -12,12 +12,16 @@ export function useStoreSettingsActions() {
   const editStore = async (params: {
     storeId: string;
     employeeId: string;
-    name: string;
-    city: string;
-    address: string;
-    phone: string;
-    logoUrl: string | null;
-    currencyCode?: string | null;
+    name?: string | null;
+    address?: string | null;
+    phone?: string | null;
+    logoUrl?: string | null;
+    city?: string | null;
+    timezone?: string | null;
+    locale?: string | null;
+    postalCode?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
   }) => {
     return await editStoreAction(params);
   };

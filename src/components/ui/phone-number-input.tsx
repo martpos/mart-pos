@@ -431,7 +431,7 @@ export function PhoneNumberInput({
   );
 
   return (
-    <div className={cn("flex rounded-md shadow-xs", className)}>
+    <div className={cn("flex rounded-md", className)}>
       <CountrySelect
         disabled={disabled}
         onChange={setSelectedCountry}
@@ -440,6 +440,7 @@ export function PhoneNumberInput({
       <PhoneInputBase
         disabled={disabled}
         id={id}
+        autoComplete="tel"
         name={name}
         onChange={(event) => {
           const digits = event.target.value

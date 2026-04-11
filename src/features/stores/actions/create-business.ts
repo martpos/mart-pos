@@ -5,6 +5,7 @@ import { stripe } from "@/lib/billing/stripe";
 import { sendBusinessOnboardingEmail } from "@/lib/emails/send-business-onboarding-email";
 import { PostgrestError } from "@supabase/supabase-js";
 import crypto from "crypto";
+import { headers } from "next/headers";
 
 interface CreateBusinessArgs {
   storeName: string;
@@ -56,6 +57,16 @@ export async function createBusinessAction(
     const pin = generatePin();
     const pinHash = hashPin(pin);
 
+    const requestHeaders = await headers();
+    const timezone = requestHeaders.get("x-vercel-ip-timezone") ?? "UTC";
+    const postalCode = requestHeaders.get("x-vercel-ip-postal-code") ?? null;
+    const continent = requestHeaders.get("x-vercel-ip-continent") ?? null;
+    const region = requestHeaders.get("x-vercel-ip-country-region") ?? null;
+    const latitudeRaw = requestHeaders.get("x-vercel-ip-latitude");
+    const longitudeRaw = requestHeaders.get("x-vercel-ip-longitude");
+    const latitude = latitudeRaw ? parseFloat(latitudeRaw) : null;
+    const longitude = longitudeRaw ? parseFloat(longitudeRaw) : null;
+
     const { data, error } = await supabase.rpc("create_business_account", {
       p_store_name: args.storeName,
       p_register_name: args.registerName,
@@ -68,6 +79,13 @@ export async function createBusinessAction(
       p_employee_count: args.employeeCount,
       p_uses_pos_system: args.usesPosSystem,
       p_previous_pos_name: args.previousPosName,
+      p_timezone: timezone,
+      p_locale: args.lang,
+      p_postal_code: postalCode,
+      p_continent: continent,
+      p_region: region,
+      p_latitude: latitude,
+      p_longitude: longitude,
     });
 
     if (error || !data) {
