@@ -433,21 +433,9 @@ function HeroTitles() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 0.62, duration: 0.22, ease: "easeOut" }}
       >
-        <Button
-          variant="outline"
-          size="sm"
-          className="relative py-0! h-4.75 overflow-visible rounded-full border-0 bg-transparent p-0 text-xs shadow-none hover:bg-transparent"
-        >
-          <BorderBeam
-            duration={5}
-            size={50}
-            className="from-transparent via-amber-400/60 to-transparent"
-          />
-
-          <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-0!">
-            <span>{t("pill.text")}</span>
-          </span>
-        </Button>
+        <Badge className="bg-blue-500/10 text-blue-500 dark:bg-blue-500/30 dark:text-blue-400">
+          {t("pill.text")}
+        </Badge>
       </motion.div>
       <motion.h1
         className="text-4xl text-center font-semibold leading-tight text-foreground  sm:text-5xl md:text-6xl"
@@ -488,13 +476,10 @@ function HeroCTA() {
       >
         <div className="flex flex-col justify-center items-center w-full sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-4">
           <div className="w-full flex gap-4 justify-center items-center">
-            <Button className="rounded-lg" asChild>
+            <Button size={"lg"} className="rounded-lg" asChild>
               <Link href={`/${lang}/signup`}>
                 {toastT("buttons.startTrial")}
               </Link>
-            </Button>
-            <Button className="rounded-lg" variant={"outline"}>
-              <Link href={`/${lang}/login`}>{toastT("buttons.login")}</Link>
             </Button>
           </div>
         </div>

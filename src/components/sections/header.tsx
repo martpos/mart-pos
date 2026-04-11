@@ -62,7 +62,7 @@ export function Header() {
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="outline">
+          <Button asChild variant="ghost">
             <Link
               href={
                 isAuthenticated ? `/${lang}/store/dashboard` : `/${lang}/login`
