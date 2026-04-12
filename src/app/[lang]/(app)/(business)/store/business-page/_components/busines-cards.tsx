@@ -60,6 +60,7 @@ import {
   type StorePublicProfile,
   type StorePublicHour,
   useStore,
+  useStoreDateFormatter,
 } from "@features/stores";
 import { useProductsStore } from "@features/inventory";
 import { PhoneNumberInput } from "@/components/ui/phone-number-input";
@@ -397,6 +398,7 @@ export function BusinessPageCards({
   const params = useParams<{ lang: string }>();
   const queryClient = useQueryClient();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const { formatDateOnly } = useStoreDateFormatter();
 
   const storeName = useStore((state) => state.activeStore?.name ?? "");
   const storeAddress = useStore(
@@ -870,9 +872,7 @@ export function BusinessPageCards({
                     {profile.slug_next_change_at && (
                       <p className="text-sm text-muted-foreground">
                         {t("slug.cooldownDescription", {
-                          date: new Date(
-                            profile.slug_next_change_at,
-                          ).toLocaleDateString(lang, {
+                          date: formatDateOnly(profile.slug_next_change_at, {
                             year: "numeric",
                             month: "long",
                             day: "numeric",

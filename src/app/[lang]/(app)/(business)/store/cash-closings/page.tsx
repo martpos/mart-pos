@@ -16,7 +16,11 @@ import {
   useCashSessionsHistory,
   type CashSession,
 } from "@features/pos";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
+import {
+  formatDateTime as formatDateTimeRaw,
+  formatDateOnly as formatDateOnlyRaw,
+} from "@/lib/format/date-time";
 import {
   IconAlertTriangle,
   IconCheck,
@@ -25,6 +29,7 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useParams } from "next/navigation";
 import { HeaderNavCashClosings } from "./_components/header-nav-cash-closings";
 
 const LIMIT = 20;
@@ -94,6 +99,14 @@ function formatDuration(minutes: number, t: (k: string, opts?: any) => string) {
 export default function CashClosingsPage() {
   const { t } = useTranslation("app-store-cash-closings");
   const activeStore = useStore((s) => s.activeStore);
+  const params = useParams<{ lang: string }>();
+  const lang = typeof params?.lang === "string" ? params.lang : "es";
+
+  const formatSessionDateTime = (value: string | null | undefined, sessionTimezone: string | null) =>
+    formatDateTimeRaw(value, { locale: lang, timeZone: sessionTimezone ?? activeStore?.timezone ?? null });
+
+  const formatSessionDateOnly = (value: string | null | undefined, sessionTimezone: string | null) =>
+    formatDateOnlyRaw(value, { locale: lang, timeZone: sessionTimezone ?? activeStore?.timezone ?? null });
   const storeId = activeStore?.id ?? "";
   const { status, search, syncScope } = useCashSessionsFilters();
   const [page, setPage] = useState(1);
@@ -148,9 +161,8 @@ export default function CashClosingsPage() {
               mainInfo={{
                 title: (s) => s.cash_register_name,
                 subtitle: (s) =>
-                  `${s.opened_by_employee_name} · ${new Date(s.opened_at).toLocaleDateString()}`,
-                mobileSubtitle: (s) =>
-                  new Date(s.opened_at).toLocaleDateString(),
+                  `${s.opened_by_employee_name} · ${formatSessionDateOnly(s.opened_at, s.session_timezone)}`,
+                mobileSubtitle: (s) => formatSessionDateOnly(s.opened_at, s.session_timezone),
                 showImageContainer: false,
               }}
               columns={[
@@ -186,14 +198,11 @@ export default function CashClosingsPage() {
                     },
                     {
                       label: t("details.openedAt"),
-                      render: (s) => new Date(s.opened_at).toLocaleString(),
+                      render: (s) => formatSessionDateTime(s.opened_at, s.session_timezone),
                     },
                     {
                       label: t("details.closedAt"),
-                      render: (s) =>
-                        s.closed_at
-                          ? new Date(s.closed_at).toLocaleString()
-                          : "—",
+                      render: (s) => formatSessionDateTime(s.closed_at, s.session_timezone),
                     },
                     {
                       label: t("details.notes"),

@@ -16,6 +16,7 @@ export interface StockMovements {
   ref_id: string;
   created_by: string;
   created_at: string;
+  movement_timezone: string | null;
   total_count: number;
 }
 

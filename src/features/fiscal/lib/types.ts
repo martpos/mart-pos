@@ -110,7 +110,24 @@ export type FiscalTributeCatalogRow = {
   name: string;
 };
 
-export type FiscalNumberingRangeRow = Record<string, any>;
+export type FiscalNumberingRangeRow = {
+  id?: number | string | null;
+  // Factus API field names (used in PDF and invoice detail)
+  prefix?: string | null;
+  resolution_number?: string | number | null;
+  from?: string | number | null;
+  to?: string | number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  current_number?: string | number | null;
+  technical_key?: string | null;
+  is_active?: boolean | number | null;
+  document?: string | number | null;
+  // Alternate field names returned by some RPC paths
+  from_number?: string | number | null;
+  to_number?: string | number | null;
+  [key: string]: unknown;
+};
 
 export type FiscalProviderNormalizedError = {
   code: string;

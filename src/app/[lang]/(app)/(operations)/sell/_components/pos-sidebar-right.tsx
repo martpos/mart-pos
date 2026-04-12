@@ -33,6 +33,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import {
   Dialog,
   DialogContent,
@@ -51,7 +52,7 @@ import { sendInvoiceByEmailAction } from "@features/fiscal";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@features/pos";
 import { applyOptimisticSaleToStoreBusinessOverview } from "@features/stores";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { downloadSalePdf } from "@features/pos";
 import { toast } from "sonner";
@@ -210,6 +211,7 @@ interface HistorySaleDetailPayload {
     is_offline: boolean;
     notes: string | null;
     sale_date: string | null;
+    sale_timezone?: string | null;
     created_at: string;
   };
   items: HistorySaleDetailItem[];
@@ -228,6 +230,7 @@ interface HistorySaleListItem {
   saleNumber: number | null;
   invoiceId: number | null;
   saleDate: string;
+  saleTimeZone?: string | null;
   createdAt: string;
   total: number;
   subtotal: number;
@@ -286,6 +289,7 @@ function createHistoryDetailPlaceholder(
       is_offline: sale.isOffline,
       notes: null,
       sale_date: sale.saleDate,
+      sale_timezone: sale.saleTimeZone ?? null,
       created_at: sale.createdAt,
     },
     items: sale.items.map((item, index) => ({
@@ -327,6 +331,7 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
         ? Number(detailsSale.fiscal.invoice_number) || null
         : null),
     saleDate: detailsSale.saleDate ?? base?.sale_date ?? base?.created_at ?? "",
+    saleTimeZone: detailsSale.saleTimeZone ?? base?.sale_timezone ?? null,
     createdAt: detailsSale.createdAt ?? base?.created_at ?? "",
     total: Number(detailsSale.total ?? base?.grand_total ?? 0),
     subtotal: Number(detailsSale.subtotal ?? base?.subtotal ?? 0),
@@ -426,6 +431,15 @@ export function SidebarRight({
     resetUndo,
   } = useCartStore();
   const { activeStore } = useStore();
+  const { formatDateTime } = useStoreDateFormatter();
+  const formatSaleDateTime = (
+    value: string | null | undefined,
+    saleTimeZone?: string | null,
+  ) =>
+    formatDateTimeValue(value, {
+      locale: lang,
+      timeZone: saleTimeZone ?? activeStore?.timezone ?? null,
+    });
   const { addSale, getSales, syncSale, syncPending } = usePOSSales();
   const { getSession } = useCashRegisterStore();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -579,6 +593,7 @@ export function SidebarRight({
         saleNumber: sale.sale_number ?? null,
         invoiceId: sale.sale_number ?? null,
         saleDate: sale.sale_date || sale.created_at,
+        saleTimeZone: sale.sale_timezone ?? null,
         createdAt: sale.created_at,
         total: sale.total,
         subtotal: sale.subtotal,
@@ -619,6 +634,7 @@ export function SidebarRight({
             saleNumber: sale.invoiceId ?? null,
             invoiceId: sale.invoiceId ?? null,
             saleDate: sale.saleDate || sale.createdAt,
+            saleTimeZone: activeStore?.timezone ?? null,
             createdAt: sale.createdAt,
             total: sale.total,
             subtotal: sale.subtotal,
@@ -669,7 +685,13 @@ export function SidebarRight({
     return combined.sort(
       (a, b) => new Date(b.saleDate).getTime() - new Date(a.saleDate).getTime(),
     );
-  }, [getSales, historyQuery.data, resolvedSessionId, selectedRegister]);
+  }, [
+    activeStore?.timezone,
+    getSales,
+    historyQuery.data,
+    resolvedSessionId,
+    selectedRegister,
+  ]);
   const loadingRemote = historyQuery.isLoading;
   const normalizedDetailsSale = useMemo(
     () => normalizeDetailsSale(detailsSale),
@@ -952,6 +974,7 @@ export function SidebarRight({
     const isOffline =
       typeof navigator !== "undefined" ? !navigator.onLine : false;
     const saleDate = new Date().toISOString();
+    const saleTimeZone = activeStore?.timezone ?? null;
     const invoiceId = generateInvoiceId();
 
     const items = cartItems.map((item) => ({
@@ -998,6 +1021,7 @@ export function SidebarRight({
       changeAmount,
       isOffline,
       saleDate,
+      saleTimeZone,
       optimisticSaleCountApplied: true,
     });
 
@@ -1061,6 +1085,8 @@ export function SidebarRight({
             format: "a4",
             storeName: capturedStoreName,
             createdAt: sale.saleDate || new Date().toISOString(),
+            locale: lang,
+            timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
             method: sale.method ?? "cash",
             items: (sale.items || []).map((i) => ({
               name: i.name,
@@ -1147,6 +1173,7 @@ export function SidebarRight({
             discountAmount: 0,
             employeeName: capturedCashierName,
             cashRegisterName: capturedRegisterName,
+            timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
           });
           toast.success(t("sidebar.messages.invoiceSentByEmail"));
         } catch (error: any) {
@@ -1204,6 +1231,7 @@ export function SidebarRight({
             ? Number(detail.fiscal.invoice_number) || sale.invoiceId
             : sale.invoiceId,
         saleDate: detail.sale.sale_date || detail.sale.created_at,
+        saleTimeZone: detail.sale.sale_timezone ?? null,
         createdAt: detail.sale.created_at,
         total: detail.sale.grand_total,
         subtotal: detail.sale.subtotal,
@@ -1312,6 +1340,8 @@ export function SidebarRight({
           fallbackCompanyPhone: fiscalProfileResult.data?.phone || null,
           fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
           fallbackCompanyAddress: fiscalProfileResult.data?.address || null,
+          locale: lang,
+          timeZone: invoice.sale_timezone ?? sale.saleTimeZone ?? activeStore?.timezone ?? null,
         });
         toast.success(t("sidebar.messages.invoicePdfDownloaded"));
         return;
@@ -1385,6 +1415,7 @@ export function SidebarRight({
         discountAmount: 0,
         employeeName: sale.employeeName ?? null,
         cashRegisterName: sale.cashRegisterName ?? null,
+        timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
       });
 
       toast.success(t("sidebar.messages.invoiceSentByEmail"));
@@ -2412,7 +2443,7 @@ export function SidebarRight({
                         #{sale.invoiceId ?? "—"}
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">
-                        {new Date(sale.saleDate).toLocaleString()}
+                        {formatSaleDateTime(sale.saleDate, sale.saleTimeZone)}
                       </div>
                     </div>
                     <Badge
@@ -2536,6 +2567,8 @@ export function SidebarRight({
                           storeName:
                             activeStore?.name || t("sidebar.header.sale"),
                           createdAt: sale.saleDate,
+                          locale: lang,
+                          timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
                           method:
                             sale.method === "transfer"
                               ? "card"
@@ -2671,7 +2704,10 @@ export function SidebarRight({
                       #{normalizedDetailsSale.invoiceId ?? "—"}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      {new Date(normalizedDetailsSale.saleDate).toLocaleString()}
+                      {formatSaleDateTime(
+                        normalizedDetailsSale.saleDate,
+                        normalizedDetailsSale.saleTimeZone,
+                      )}
                     </div>
                   </div>
                   <Badge
@@ -2850,6 +2886,8 @@ export function SidebarRight({
                         normalizedDetailsSale.receiptType === "ticket" ? "ticket" : "a4",
                       storeName: activeStore?.name || t("sidebar.header.sale"),
                       createdAt: normalizedDetailsSale.saleDate,
+                      locale: lang,
+                      timeZone: normalizedDetailsSale.saleTimeZone ?? activeStore?.timezone ?? null,
                       method:
                         normalizedDetailsSale.method === "transfer"
                           ? "card"

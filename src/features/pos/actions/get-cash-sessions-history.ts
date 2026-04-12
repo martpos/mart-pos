@@ -30,6 +30,7 @@ export interface CashSession {
   expected_cash: number;
   cash_variance: number;
   notes: string | null;
+  session_timezone: string | null;
   total_count: number;
 }
 

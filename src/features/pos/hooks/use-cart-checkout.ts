@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { useStore } from "@features/stores";
+import { useStore, useStoreEnvironment } from "@features/stores";
 
 export interface CartItem {
   id: string;
@@ -68,7 +68,8 @@ function getLang() {
 
 function resolveCartKey(cashRegisterId: string) {
   const storeId = useStore.getState().activeStore?.id ?? "global";
-  return `${storeId}:${cashRegisterId}`;
+  const environment = useStoreEnvironment.getState().getEnvironment(storeId);
+  return `${storeId}:${environment}:${cashRegisterId}`;
 }
 
 function getCartForKey(all: Record<string, CartItem[]>, key: string) {

@@ -2,6 +2,7 @@
 
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { formatDateTime } from "@/lib/format/date-time";
 
 function downloadBlobPdf(bytes: Uint8Array, fileName: string) {
   const safeBytes = Uint8Array.from(bytes);
@@ -258,6 +259,8 @@ export async function buildDianInvoicePdfFromFactus(input: {
   fallbackCompanyPhone?: string | null;
   fallbackCompanyEmail?: string | null;
   fallbackCompanyAddress?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
   texts?: MartPosInvoicePdfTexts;
 }) {
   const texts = input.texts ?? DEFAULT_DIAN_INVOICE_PDF_TEXTS;
@@ -376,7 +379,7 @@ export async function buildDianInvoicePdfFromFactus(input: {
 
   const issueDateRaw =
     invoice?.issue_date ?? invoice?.created_at ?? new Date().toISOString();
-  const issueDate = new Date(issueDateRaw).toLocaleString("es-CO");
+  const issueDate = formatDateTime(issueDateRaw, { locale: input.locale, timeZone: input.timeZone });
   const customerName =
     input.fallbackCustomerName ??
     customer?.names ??

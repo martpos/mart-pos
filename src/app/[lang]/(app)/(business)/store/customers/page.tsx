@@ -25,7 +25,7 @@ import { maskDocumentId, maskEmail, maskPhone } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import { Customer } from "@/types/customer";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { useActiveStoreEnvironment } from "@features/stores";
 import {
   IconEdit,
@@ -48,6 +48,7 @@ import { useTranslation } from "react-i18next";
 
 export default function CustomersPage() {
   const { t } = useTranslation("app-store-customers");
+  const { formatDateOnly } = useStoreDateFormatter();
   const queryClient = useQueryClient();
   const storeId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(storeId);
@@ -295,8 +296,7 @@ export default function CustomersPage() {
                 },
                 {
                   label: t("columns.created"),
-                  render: (item) =>
-                    new Date(item.created_at).toLocaleDateString(),
+                  render: (item) => formatDateOnly(item.created_at),
                 },
               ],
             },

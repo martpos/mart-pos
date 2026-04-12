@@ -2,6 +2,7 @@
 
 import { createServer } from "@/lib/supabase/server";
 import { getSiteConfig } from "@/lib/site-config/get-site-config";
+import { formatDateTime } from "@/lib/format/date-time";
 import { Resend } from "resend";
 
 interface SendInvoiceByEmailInput {
@@ -22,6 +23,7 @@ interface SendInvoiceByEmailInput {
   discountAmount?: number | string | null;
   employeeName?: string | null;
   cashRegisterName?: string | null;
+  timeZone?: string | null;
 }
 
 async function assertStoreAccess(storeId: string) {
@@ -81,7 +83,7 @@ export async function sendInvoiceByEmailAction(input: SendInvoiceByEmailInput) {
     : `Resumen de compra ${input.saleNumber ?? ""} - ${storeName}`.trim();
 
   const issuedAtLabel = input.issuedAt
-    ? new Date(input.issuedAt).toLocaleString("es-CO")
+    ? formatDateTime(input.issuedAt, { locale: input.lang, timeZone: input.timeZone })
     : "-";
   const customerName = input.customerName || "cliente";
   const saleNumber = input.saleNumber ?? "-";

@@ -19,6 +19,10 @@ import { PaginationTable } from "@features/pos";
 import { StoreAccessBlockedState } from "@/components/store/store-access-blocked-state";
 import { useStore } from "@features/stores";
 import {
+  formatDateTime as formatDateTimeRaw,
+  formatDateOnly as formatDateOnlyRaw,
+} from "@/lib/format/date-time";
+import {
   useStockFilters,
   useStockMovements,
 } from "@features/inventory";
@@ -42,6 +46,14 @@ export default function InventoryAdjustmentsPage() {
   const { t: tAccess } = useTranslation("app-store-access");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const activeStore = useStore((s) => s.activeStore);
+  const activeStoreTimezone = activeStore?.timezone ?? null;
+
+  const formatMovementDateTime = (value: string | null | undefined, movementTimezone: string | null) =>
+    formatDateTimeRaw(value, { locale: lang, timeZone: movementTimezone ?? activeStoreTimezone });
+
+  const formatMovementDateOnly = (value: string | null | undefined, movementTimezone: string | null) =>
+    formatDateOnlyRaw(value, { locale: lang, timeZone: movementTimezone ?? activeStoreTimezone });
   const [page, setPage] = useState(1);
   const [mounted, setMounted] = useState(false);
 
@@ -218,7 +230,7 @@ export default function InventoryAdjustmentsPage() {
           },
           {
             label: t("list.columns.date"),
-            render: (item) => new Date(item.created_at).toLocaleDateString(),
+            render: (item) => formatMovementDateOnly(item.created_at, item.movement_timezone),
           },
         ]}
         detailGroups={[
@@ -245,7 +257,7 @@ export default function InventoryAdjustmentsPage() {
               },
               {
                 label: t("list.details.dateTime"),
-                render: (item) => new Date(item.created_at).toLocaleString(),
+                render: (item) => formatMovementDateTime(item.created_at, item.movement_timezone),
               },
             ],
           },

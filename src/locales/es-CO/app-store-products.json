@@ -92,10 +92,21 @@
     },
     "details": {
       "sku": "SKU",
+      "barcode": "Código de barras",
       "category": "Categoría",
       "noCategory": "Sin categoría",
       "cost": "Costo",
+      "tax": "Impuesto",
       "finalPriceWithTax": "Precio final (+Tax)",
+      "secondaryPrice": "Precio 2",
+      "tertiaryPrice": "Precio 3",
+      "publicVisibility": "Catálogo público",
+      "visible": "Visible",
+      "hidden": "Oculto",
+      "hasExpiration": "Con vencimiento",
+      "yes": "Sí",
+      "no": "No",
+      "created": "Creado",
       "updated": "Actualizado"
     }
   },

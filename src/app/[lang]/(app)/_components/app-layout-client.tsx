@@ -8,7 +8,6 @@ import { LocaleTipToast } from "./locale-tip-toast";
 import { useTranslation } from "react-i18next";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
 import { POSRoleGuard } from "@/components/guards/pos-role-guard";
-import { POSLockOverlay } from "@/app/[lang]/(app)/(operations)/sell/_components/pos-lock-overlay";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -34,6 +33,7 @@ import { FocusModeProvider } from "@/providers/focus-mode-provider";
 import { BillingUsageBootstrap } from "@features/billing";
 import { QueryProvider } from "@/providers/query-provider";
 import { IconSettings, IconShoppingCart } from "@tabler/icons-react";
+import { POSLockOverlay } from "../(operations)/sell/_components/pos-lock-overlay";
 
 function AppLayoutClientContent({
   children,
@@ -46,7 +46,8 @@ function AppLayoutClientContent({
 }) {
   const { t } = useTranslation("app-common");
   const { hydrateEmployee } = usePOSSession();
-  const { config, hasStoredConfig, setPreferredEntryMode, update } = usePOSDeviceMode();
+  const { config, hasStoredConfig, setPreferredEntryMode, update } =
+    usePOSDeviceMode();
   const { activeStore: storeActive, setActiveStoreLocal } = useStore();
   const storeId = storeActive?.id ?? activeStore?.id;
   const {
@@ -84,15 +85,15 @@ function AppLayoutClientContent({
         .length,
     [employees],
   );
-  const hasSingleActiveEmployee = employeesResolved && activeEmployeesCount <= 1;
-  const effectiveEntryMode =
-    hasSingleActiveEmployee
-      ? "pos"
-      : (hasStoredConfig ? config.preferredEntryMode : null);
+  const hasSingleActiveEmployee =
+    employeesResolved && activeEmployeesCount <= 1;
+  const effectiveEntryMode = hasSingleActiveEmployee
+    ? "pos"
+    : hasStoredConfig
+      ? config.preferredEntryMode
+      : null;
   const shouldAskDeviceMode =
-    employeesResolved &&
-    activeEmployeesCount > 1 &&
-    !hasStoredConfig;
+    employeesResolved && activeEmployeesCount > 1 && !hasStoredConfig;
   const isStoreContextReady = Boolean(storeActive?.id) && employeesResolved;
 
   useEffect(() => {
@@ -125,10 +126,13 @@ function AppLayoutClientContent({
       }
     }
 
-    didShowLocaleTip.current = true;
-
-    const localePattern = new RegExp(`^/(${i18nConfig.locales.join("|")})(?=/|$)`);
-    const LOCALE_STRINGS: Record<string, { message: string; action: string; dismiss: string }> = {
+    const localePattern = new RegExp(
+      `^/(${i18nConfig.locales.join("|")})(?=/|$)`,
+    );
+    const LOCALE_STRINGS: Record<
+      string,
+      { message: string; action: string; dismiss: string }
+    > = {
       en: {
         message: "Your store is set to English. Want to switch?",
         action: "Switch",
@@ -140,7 +144,8 @@ function AppLayoutClientContent({
         dismiss: "Mantener actual",
       },
       "es-CO": {
-        message: "Tu tienda está configurada en Español Colombia. ¿Deseas cambiar?",
+        message:
+          "Tu tienda está configurada en Español Colombia. ¿Deseas cambiar?",
         action: "Cambiar",
         dismiss: "Mantener actual",
       },
@@ -150,20 +155,24 @@ function AppLayoutClientContent({
         dismiss: "Manter atual",
       },
       fr: {
-        message: "Votre boutique est configurée en Français. Voulez-vous changer ?",
+        message:
+          "Votre boutique est configurée en Français. Voulez-vous changer ?",
         action: "Changer",
         dismiss: "Garder actuel",
       },
     };
     const strings = LOCALE_STRINGS[storeLocale] ?? LOCALE_STRINGS["en"]!;
 
+    const nextPath = localePattern.test(pathname)
+      ? pathname.replace(localePattern, `/${storeLocale}`)
+      : `/${storeLocale}${pathname}`;
+
+    router.prefetch(nextPath);
+
     const handleAction = () => {
       const date = new Date();
       date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000);
       document.cookie = `NEXT_LOCALE=${storeLocale};expires=${date.toUTCString()};path=/`;
-      const nextPath = localePattern.test(pathname)
-        ? pathname.replace(localePattern, `/${storeLocale}`)
-        : `/${storeLocale}${pathname}`;
       router.replace(nextPath);
     };
 
@@ -174,6 +183,7 @@ function AppLayoutClientContent({
     };
 
     const timeoutId = window.setTimeout(() => {
+      didShowLocaleTip.current = true;
       toast.custom(
         (id) => (
           <LocaleTipToast
@@ -195,7 +205,7 @@ function AppLayoutClientContent({
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [isStoreContextReady, storeActive?.locale, lang, pathname, router, t]);
+  }, [isStoreContextReady, storeActive?.locale, lang, pathname, router]);
 
   useEffect(() => {
     if (!employeesResolved) return;
@@ -225,7 +235,11 @@ function AppLayoutClientContent({
       return;
     }
 
-    if (!shouldAskDeviceMode && effectiveEntryMode === "pos" && isStoreRootRoute) {
+    if (
+      !shouldAskDeviceMode &&
+      effectiveEntryMode === "pos" &&
+      isStoreRootRoute
+    ) {
       router.replace(productsPath);
     }
   }, [

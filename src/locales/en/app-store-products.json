@@ -92,10 +92,21 @@
     },
     "details": {
       "sku": "SKU",
+      "barcode": "Barcode",
       "category": "Category",
       "noCategory": "No category",
       "cost": "Cost",
+      "tax": "Tax",
       "finalPriceWithTax": "Final price (+Tax)",
+      "secondaryPrice": "Price 2",
+      "tertiaryPrice": "Price 3",
+      "publicVisibility": "Public catalog",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "hasExpiration": "Has expiration",
+      "yes": "Yes",
+      "no": "No",
+      "created": "Created",
       "updated": "Updated"
     }
   },

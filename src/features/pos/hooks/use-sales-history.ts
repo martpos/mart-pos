@@ -278,6 +278,7 @@ export function useSalesHistory({
       is_refund: false,
       is_offline: s.isOffline,
       notes: null,
+      sale_timezone: null,
       total_count: serverTotalCount,
     }));
 

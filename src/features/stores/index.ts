@@ -6,6 +6,7 @@ export { useStore, type StoreData } from "./hooks/use-stores";
 export { useStoreById } from "./hooks/use-store-by-id";
 export { useActiveStoreEnvironment, useStoreEnvironment } from "./hooks/use-store-environment";
 export { useCreateBusiness } from "./hooks/use-create-business";
+export { useStoreDateFormatter } from "./hooks/use-store-date-formatter";
 export { useUserBusinessStatus } from "./hooks/use-user-business-status";
 export {
   useStoreAccess,

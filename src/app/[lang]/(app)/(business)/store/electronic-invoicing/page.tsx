@@ -37,8 +37,9 @@ import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
 } from "@features/pos";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -118,13 +119,6 @@ function buildDianDocumentUrl(cufe: string, environment?: string | null) {
       : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
   const params = new URLSearchParams({ DocumentKey: cufe });
   return `${baseUrl}?${params.toString()}`;
-}
-
-function formatLocalDateTime(value?: string | null) {
-  if (!value) return "-";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return String(value);
-  return parsed.toLocaleString("es-CO");
 }
 
 function formatPaymentForm(value?: string | null) {
@@ -338,6 +332,8 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   fallbackCompanyPhone?: string | null;
   fallbackCompanyEmail?: string | null;
   fallbackCompanyAddress?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
   texts: {
     invoiceTitle: string;
     businessData: string;
@@ -508,7 +504,10 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
   const issueDateRaw =
     invoice?.issue_date ?? invoice?.created_at ?? new Date().toISOString();
-  const issueDate = new Date(issueDateRaw).toLocaleString("es-CO");
+  const issueDate = formatDateTimeValue(issueDateRaw, {
+    locale: input.locale,
+    timeZone: input.timeZone,
+  });
   const customerName =
     input.fallbackCustomerName ??
     customer?.names ??
@@ -889,18 +888,20 @@ export default function ElectronicInvoicingPage() {
   const storeId = activeStore?.id;
   const storesHydrated = useStore((state) => state._hasHydrated);
   const storesLoaded = useStore((state) => state.isLoaded);
+  const { formatDateTime } = useStoreDateFormatter();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const formatInvoiceDateTime = (
+    value: string | null | undefined,
+    saleTimeZone?: string | null,
+  ) =>
+    formatDateTimeValue(value, {
+      locale: lang,
+      timeZone: saleTimeZone ?? activeStore?.timezone ?? null,
+    });
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
     activeStore?.country,
   );
-  const locale = lang === "en" ? "en-US" : "es-CO";
-  const formatLocalDateTimeByLocale = (value?: string | null) => {
-    if (!value) return "-";
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return String(value);
-    return parsed.toLocaleString(locale);
-  };
   const formatPaymentFormLabel = (value?: string | null) => {
     const code = String(value ?? "").trim();
     if (code === "1") return t("paymentForms.cash");
@@ -1133,6 +1134,8 @@ export default function ElectronicInvoicingPage() {
         fallbackCompanyPhone: fiscalProfile?.phone || null,
         fallbackCompanyEmail: fiscalProfile?.email || null,
         fallbackCompanyAddress: fiscalProfile?.address || null,
+        locale: lang,
+        timeZone: invoice.sale_timezone ?? activeStore?.timezone,
         texts: pdfTexts,
       });
       toast.success(t("toasts.pdfGenerated"));
@@ -1167,6 +1170,7 @@ export default function ElectronicInvoicingPage() {
         discountAmount: 0,
         employeeName: item.sale_employee_name,
         cashRegisterName: item.cash_register_name,
+        timeZone: item.sale_timezone ?? activeStore?.timezone ?? null,
       });
     },
     onSuccess: () => {
@@ -1519,11 +1523,16 @@ export default function ElectronicInvoicingPage() {
                 items: [
                   {
                     label: t("details.issueDate"),
-                    render: (item) => formatLocalDateTimeByLocale(item.issue_date),
+                    render: (item) =>
+                      formatInvoiceDateTime(item.issue_date, item.sale_timezone),
                   },
                   {
                     label: t("details.validatedAt"),
-                    render: (item) => formatLocalDateTimeByLocale(item.validated_at),
+                    render: (item) =>
+                      formatInvoiceDateTime(
+                        item.validated_at,
+                        item.sale_timezone,
+                      ),
                   },
                   {
                     label: t("details.paymentForm"),

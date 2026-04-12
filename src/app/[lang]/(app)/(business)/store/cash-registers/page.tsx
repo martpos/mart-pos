@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ExpandableList as GenericExpandableList, ExpandableListSkeleton as GenericListSkeleton } from "@features/pos";
 import { useCashRegisterStore, useCashRegisters, useCashRegisterActions } from "@features/cash-registers";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import {
   IconCheck,
   IconEdit,
@@ -39,6 +39,7 @@ import { fetchPOSContextWithQueryClient } from "@features/pos";
 export default function RegistersPage() {
   const { t } = useTranslation("app-store-cash-registers");
   const { t: tAccess } = useTranslation("app-store-access");
+  const { formatDateOnly } = useStoreDateFormatter();
   const activeStoreId = useStore((state) => state.activeStore?.id);
   const { environment } = useActiveStoreEnvironment(activeStoreId);
 
@@ -412,14 +413,14 @@ export default function RegistersPage() {
                 label: t("list.details.createdAt"),
                 render: (item) =>
                   canViewFullPII
-                    ? new Date(item.created_at).toLocaleDateString()
+                    ? formatDateOnly(item.created_at)
                     : "••/••/••••",
               },
               {
                 label: t("list.details.updatedAt"),
                 render: (item) =>
                   canViewFullPII
-                    ? new Date(item.updated_at).toLocaleDateString()
+                    ? formatDateOnly(item.updated_at)
                     : "••/••/••••",
               },
             ],

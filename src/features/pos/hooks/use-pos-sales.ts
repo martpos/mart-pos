@@ -102,6 +102,7 @@ export interface LocalSale {
   changeAmount: number;
   isOffline: boolean;
   saleDate: string | null;
+  saleTimeZone?: string | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -433,6 +434,7 @@ export function buildLocalSale(input: {
   changeAmount: number;
   isOffline: boolean;
   saleDate: string | null;
+  saleTimeZone?: string | null;
   optimisticSaleCountApplied?: boolean;
 }) {
   const subtotal = input.items.reduce(
@@ -465,6 +467,7 @@ export function buildLocalSale(input: {
     changeAmount: input.changeAmount,
     isOffline: input.isOffline,
     saleDate: input.saleDate,
+    saleTimeZone: input.saleTimeZone ?? null,
     subtotal,
     tax,
     total,

@@ -11,6 +11,7 @@ interface CashRegisterItem {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  store_timezone: string | null;
 }
 
 export const getCashRegistersAction = cache(

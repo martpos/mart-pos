@@ -43,6 +43,7 @@ export type ElectronicInvoiceRow = {
   xml_url: string | null;
   credit_notes_count?: number | null;
   total_count?: number | null;
+  sale_timezone?: string | null;
   created_at?: string;
   updated_at?: string;
 };

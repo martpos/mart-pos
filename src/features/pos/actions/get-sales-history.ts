@@ -35,6 +35,7 @@ interface SaleItem {
   is_refund: boolean;
   is_offline: boolean;
   notes: string | null;
+  sale_timezone?: string | null;
   total_count: number;
 }
 

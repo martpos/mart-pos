@@ -93,11 +93,22 @@
     },
     "details": {
       "sku": "SKU",
-      "category": "Categoría",
-      "noCategory": "Sem categoría",
-      "cost": "Costo",
+      "barcode": "Código de barras",
+      "category": "Categoria",
+      "noCategory": "Sem categoria",
+      "cost": "Custo",
+      "tax": "Imposto",
       "finalPriceWithTax": "Preço final (+Tax)",
-      "updated": "Actualizado"
+      "secondaryPrice": "Preço 2",
+      "tertiaryPrice": "Preço 3",
+      "publicVisibility": "Catálogo público",
+      "visible": "Visível",
+      "hidden": "Oculto",
+      "hasExpiration": "Com validade",
+      "yes": "Sim",
+      "no": "Não",
+      "created": "Criado",
+      "updated": "Atualizado"
     }
   },
   "stockIn": {

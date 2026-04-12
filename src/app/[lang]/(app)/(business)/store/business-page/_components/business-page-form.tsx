@@ -60,7 +60,7 @@ import {
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useParams } from "next/navigation";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 
 type HourFormValue = {
   day_of_week: number;
@@ -219,6 +219,7 @@ export function BusinessPageForm({
   const { t } = useTranslation("app-store-business-page");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const { formatDateOnly } = useStoreDateFormatter();
   const storeName = useStore((state) => state.activeStore?.name ?? "");
 
   const suggestedSlug = storeName
@@ -581,7 +582,7 @@ export function BusinessPageForm({
                       {profile.slug_next_change_at && (
                         <p className="text-sm text-muted-foreground">
                           {t("slug.cooldownDescription", {
-                            date: new Date(profile.slug_next_change_at).toLocaleDateString(lang, {
+                            date: formatDateOnly(profile.slug_next_change_at, {
                               year: "numeric",
                               month: "long",
                               day: "numeric",

@@ -12,6 +12,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
+import { useStoreDateFormatter } from "@features/stores";
 import { useTranslation } from "react-i18next";
 
 type ReportStatus = "open" | "in_review" | "resolved" | "closed";
@@ -50,6 +51,7 @@ interface Props {
 
 export function MyReportsDialog({ open, onOpenChange }: Props) {
   const { t } = useTranslation("app-sidebar");
+  const { formatDateOnly } = useStoreDateFormatter();
   const [reports, setReports] = React.useState<Report[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [cursor, setCursor] = React.useState<string | null>(null);
@@ -123,9 +125,7 @@ export function MyReportsDialog({ open, onOpenChange }: Props) {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{t(`report.types.${report.type}`)}</span>
                       <span>·</span>
-                      <span>
-                        {new Date(report.created_at).toLocaleDateString()}
-                      </span>
+                      <span>{formatDateOnly(report.created_at)}</span>
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {report.description}

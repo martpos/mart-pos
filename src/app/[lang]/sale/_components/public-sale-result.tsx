@@ -4,6 +4,7 @@ import { Icons } from "@/components/common/icons";
 import { PageTitle, SectionTitle, Text } from "@/components/common/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -26,6 +27,7 @@ interface PublicSalePayload {
   sale: {
     sale_number: number | null;
     sale_date: string | null;
+    sale_timezone?: string | null;
     status: string | null;
     payment_method: string | null;
     subtotal: number | null;
@@ -102,11 +104,15 @@ function formatPercent(value: unknown) {
   return `${hasDecimals ? numeric.toFixed(2).replace(/\.?0+$/, "") : String(Math.trunc(numeric))}%`;
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("es-CO");
+function formatDate(
+  value: string | null | undefined,
+  locale: string,
+  timeZone?: string | null,
+) {
+  return formatDateTimeValue(value, {
+    locale,
+    timeZone,
+  });
 }
 
 function normalizeCustomerName(value?: string | null, noneLabel = "-") {
@@ -364,7 +370,11 @@ async function downloadPublicSalePdf(
     `${t("pdf.legalName")}: ${data.sale.company_name || "-"}`,
     `${t("pdf.currency")}: ${data.sale.currency_code || "COP"}`,
   ];
-  const saleDate = formatDate(data.sale.sale_date);
+  const saleDate = formatDate(
+    data.sale.sale_date,
+    lang,
+    data.sale.sale_timezone ?? null,
+  );
   const customerLines = [
     `${t("pdf.customer")}: ${normalizeCustomerName(data.sale.customer_name, t("labels.none"))}`,
     `${t("pdf.date")}: ${saleDate}`,
@@ -524,6 +534,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
   const { t } = useTranslation("app-sale");
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const saleTimeZone = data.sale.sale_timezone ?? null;
   const cufe = cufeFromPayload(data);
   const canViewDian = data.actions.can_view_dian && Boolean(cufe);
   const canCopyCufe = data.actions.can_copy_cufe && Boolean(cufe);
@@ -647,7 +658,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           </div>
           <div>
             <Text variant="caption">{t("fields.date")}</Text>
-            <Text>{formatDate(data.sale.sale_date)}</Text>
+            <Text>{formatDate(data.sale.sale_date, lang, saleTimeZone)}</Text>
           </div>
           <div>
             <Text variant="caption">{t("fields.paymentMethod")}</Text>
@@ -656,7 +667,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
           {showDianSection && (
             <div>
               <Text variant="caption">{t("fields.validatedInDian")}</Text>
-              <Text>{formatDate(data.invoice.validated_at)}</Text>
+              <Text>{formatDate(data.invoice.validated_at, lang, saleTimeZone)}</Text>
             </div>
           )}
           {showDianSection && (

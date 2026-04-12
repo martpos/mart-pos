@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { cn } from "@/lib/utils";
 import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
 import {
@@ -46,7 +47,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useSalesFilters, useSalesHistory } from "@features/pos";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import {
   IconCopy,
   IconExternalLink,
@@ -111,6 +112,7 @@ interface SaleDetailPayload {
     is_offline: boolean;
     notes: string | null;
     sale_date: string | null;
+    sale_timezone?: string | null;
     created_at: string;
   };
   items: SaleDetailItem[];
@@ -143,6 +145,7 @@ interface SaleListItem {
   is_offline: boolean;
   notes: string | null;
   sale_date: string | null;
+  sale_timezone?: string | null;
   created_at: string;
 }
 
@@ -171,6 +174,7 @@ function createSaleDetailPlaceholder(item: SaleListItem): SaleDetailPayload {
       is_offline: item.is_offline,
       notes: item.notes,
       sale_date: item.sale_date,
+      sale_timezone: item.sale_timezone ?? null,
       created_at: item.created_at,
     },
     items: [],
@@ -397,6 +401,8 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   fallbackCompanyPhone?: string | null;
   fallbackCompanyEmail?: string | null;
   fallbackCompanyAddress?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
 }) {
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([595.28, 841.89]);
@@ -514,7 +520,10 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 
   const issueDateRaw =
     invoice?.issue_date ?? invoice?.created_at ?? new Date().toISOString();
-  const issueDate = new Date(issueDateRaw).toLocaleString("es-CO");
+  const issueDate = formatDateTimeValue(issueDateRaw, {
+    locale: input.locale,
+    timeZone: input.timeZone,
+  });
   const customerName =
     input.fallbackCustomerName ??
     customer?.names ??
@@ -850,6 +859,8 @@ async function buildMartPosInvoicePdfFromFactus(input: {
 async function buildSalesHistoryPdf(input: {
   sale: any;
   storeName?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
 }) {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
@@ -936,7 +947,13 @@ async function buildSalesHistoryPdf(input: {
   y -= 9;
   drawText(`Moneda: ${input.sale.currency_code || "COP"}`, leftX, y, 7.4);
   drawText(
-    `Fecha: ${new Date(input.sale.sale_date || input.sale.created_at).toLocaleString("es-CO")}`,
+    `Fecha: ${formatDateTimeValue(
+      input.sale.sale_date || input.sale.created_at,
+      {
+        locale: input.locale,
+        timeZone: input.timeZone,
+      },
+    )}`,
     rightX,
     y,
     7.4,
@@ -1013,6 +1030,8 @@ async function buildSalesHistoryPdf(input: {
 async function buildSaleDetailPdf(input: {
   detail: SaleDetailPayload;
   storeName?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
 }) {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
@@ -1105,7 +1124,10 @@ async function buildSaleDetailPdf(input: {
     7.3,
   );
   drawText(
-    `Fecha: ${new Date(sale.sale_date || sale.created_at).toLocaleString("es-CO")}`,
+    `Fecha: ${formatDateTimeValue(sale.sale_date || sale.created_at, {
+      locale: input.locale,
+      timeZone: input.timeZone,
+    })}`,
     rightX,
     y,
     7.3,
@@ -1258,9 +1280,18 @@ export default function PaymentsPage() {
   const { currentEmployee, isReady, hasHydrated } = usePOSSession();
   const params = useParams<{ lang: string }>();
   const lang = typeof params?.lang === "string" ? params.lang : "es";
+  const { formatDateTime } = useStoreDateFormatter();
   const salesPermissions = getRolePermissionPolicy(currentEmployee?.role).sales;
   const { status, search, employee_id, sale_id, setFilter, syncScope } =
     useSalesFilters();
+  const formatSaleDateTime = (
+    value: string | null | undefined,
+    saleTimeZone?: string | null,
+  ) =>
+    formatDateTimeValue(value, {
+      locale: lang,
+      timeZone: saleTimeZone ?? activeStore?.timezone ?? null,
+    });
 
   useEffect(() => {
     syncScope(activeStore?.id);
@@ -1570,6 +1601,8 @@ export default function PaymentsPage() {
                       fiscalProfileResult.data?.email || null,
                     fallbackCompanyAddress:
                       fiscalProfileResult.data?.address || null,
+                    locale: lang,
+                    timeZone: activeStore?.timezone,
                   });
                   toast.success(t("toasts.pdfGeneratedWithTemplate"));
                 } catch (error: any) {
@@ -1668,6 +1701,8 @@ export default function PaymentsPage() {
                   await buildSalesHistoryPdf({
                     sale: item,
                     storeName: activeStore?.name || "Mart POS",
+                    locale: lang,
+                    timeZone: item.sale_timezone ?? activeStore?.timezone,
                   });
                   toast.success(t("toasts.summaryPdfGenerated"));
                 } catch {
@@ -1763,12 +1798,9 @@ export default function PaymentsPage() {
                 {
                   label: t("columns.date"),
                   render: (item) =>
-                    new Date(item.sale_date || item.created_at).toLocaleString(
-                      [],
-                      {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      },
+                    formatSaleDateTime(
+                      item.sale_date || item.created_at,
+                      item.sale_timezone,
                     ),
                 },
               ],
@@ -1919,9 +1951,10 @@ export default function PaymentsPage() {
                       <span className="text-muted-foreground">
                         {t("sheet.labels.date")}:{" "}
                       </span>
-                      {new Date(
+                      {formatSaleDateTime(
                         saleDetail.sale.sale_date || saleDetail.sale.created_at,
-                      ).toLocaleString("es-CO")}
+                        saleDetail.sale.sale_timezone,
+                      )}
                     </Text>
                     <Text className="capitalize">
                       <span className="text-muted-foreground">
@@ -2190,6 +2223,7 @@ export default function PaymentsPage() {
                     itemsQuantity: pendingEmailSale.total_items_quantity,
                     employeeName: pendingEmailSale.employee_name,
                     cashRegisterName: pendingEmailSale.cash_register_name,
+                    timeZone: pendingEmailSale.sale_timezone ?? activeStore?.timezone ?? null,
                   });
                   toast.success(t("toasts.invoiceSentByEmail"));
                   setPendingEmailSale(null);

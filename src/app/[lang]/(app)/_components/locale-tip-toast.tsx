@@ -59,7 +59,6 @@ export function LocaleTipToast({
   return (
     <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border bg-background p-4 shadow-lg">
       <div className="flex items-start gap-3">
-        <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-blue-500" />
         <p className="text-sm leading-snug text-foreground">{message}</p>
       </div>
       <div className="flex items-center justify-end gap-2">

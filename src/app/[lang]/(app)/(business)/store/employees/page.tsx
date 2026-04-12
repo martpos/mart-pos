@@ -43,7 +43,11 @@ import {
   maskPhone,
   usePOSSession,
 } from "@features/pos";
-import { useActiveStoreEnvironment, useStore } from "@features/stores";
+import {
+  useActiveStoreEnvironment,
+  useStore,
+  useStoreDateFormatter,
+} from "@features/stores";
 import {
   IconEdit,
   IconKey,
@@ -105,6 +109,7 @@ export default function EmployeesPage() {
     ? params?.lang[0]
     : (params?.lang as string) || "es";
   const queryClient = useQueryClient();
+  const { formatDateOnly } = useStoreDateFormatter();
   const supabase = createClient();
 
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
@@ -641,7 +646,7 @@ export default function EmployeesPage() {
                 label: t("columns.entryDate"),
                 render: (e) =>
                   canViewFullPII
-                    ? new Date(e.created_at).toLocaleDateString()
+                    ? formatDateOnly(e.created_at)
                     : "••/••/••••",
               },
             ],

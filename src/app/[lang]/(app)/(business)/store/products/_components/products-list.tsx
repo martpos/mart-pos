@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/item";
 import { useCreateProduct, useProductsStore, useSetProductDeletedStatus, useSetProductPublicVisibility, useToggleProductStatus, type Product } from "@features/inventory";
 import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
-import { useActiveStoreEnvironment, useStore } from "@features/stores";
+import { useActiveStoreEnvironment, useStore, useStoreDateFormatter } from "@features/stores";
 import {
   mapProductTaxRecordToUiState,
   mapProductTaxUiStateToPayload,
@@ -67,6 +67,7 @@ import { ToggleStatusModal } from "./toggle-status-modal";
 
 export default function ProductsList() {
   const { t } = useTranslation("app-store-products");
+  const { formatDateOnly, formatDateTime } = useStoreDateFormatter();
   const {
     isLoading,
     _hasHydrated,
@@ -577,33 +578,25 @@ export default function ProductsList() {
             {
               items: [
                 { label: t("list.details.sku"), render: (p) => p.sku || "N/A" },
-                {
-                  label: t("list.details.category"),
-                  render: (p) =>
-                    p.category_name || t("list.details.noCategory"),
-                },
-                {
-                  label: t("list.details.cost"),
-                  render: (p) =>
-                    productPermissions.viewCost
-                      ? p.cost_price
-                        ? `$${p.cost_price.toLocaleString()}`
-                        : "-"
-                      : "—",
-                },
+                { label: t("list.details.barcode"), render: (p) => p.barcode || "-" },
+                { label: t("list.details.category"), render: (p) => p.category_name || t("list.details.noCategory") },
+                { label: t("list.details.hasExpiration"), render: (p) => p.has_expiration ? t("list.details.yes") : t("list.details.no") },
+                { label: t("list.details.publicVisibility"), render: (p) => p.is_visible_public ? t("list.details.visible") : t("list.details.hidden") },
               ],
             },
             {
               items: [
-                {
-                  label: t("list.details.finalPriceWithTax"),
-                  render: (p) =>
-                    `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}`,
-                },
-                {
-                  label: t("list.details.updated"),
-                  render: (p) => new Date(p.updated_at).toLocaleDateString(),
-                },
+                { label: t("list.details.cost"), render: (p) => productPermissions.viewCost ? (p.cost_price ? `$${p.cost_price.toLocaleString()}` : "-") : "—" },
+                { label: t("list.details.tax"), render: (p) => p.tax ? `${p.tax}%` : "-" },
+                { label: t("list.details.finalPriceWithTax"), render: (p) => `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}` },
+                { label: t("list.details.secondaryPrice"), render: (p) => p.secondary_price != null ? `$${p.secondary_price.toLocaleString()}` : "-" },
+                { label: t("list.details.tertiaryPrice"), render: (p) => p.tertiary_price != null ? `$${p.tertiary_price.toLocaleString()}` : "-" },
+              ],
+            },
+            {
+              items: [
+                { label: t("list.details.created"), render: (p) => formatDateTime(p.created_at) },
+                { label: t("list.details.updated"), render: (p) => formatDateTime(p.updated_at) },
               ],
             },
           ]}

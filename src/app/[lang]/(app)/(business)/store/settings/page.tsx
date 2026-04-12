@@ -48,7 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { useStoreById } from "@features/stores";
 import { useStoreSettingsActions } from "@features/stores";
 import { useFeMunicipalities, useFeMunicipalityLabel } from "@features/pos";
@@ -189,6 +189,7 @@ export default function Page() {
     : (params?.lang as string) || "es";
   const activeStore = useStore((state) => state.activeStore);
   const updateActiveStore = useStore((state) => state.updateActiveStore);
+  const { formatDateTime } = useStoreDateFormatter();
   const storeAccess = useStoreAccess();
   const { currentEmployee } = usePOSSession();
   const queryClient = useQueryClient();
@@ -1933,9 +1934,7 @@ export default function Page() {
                     </Text>
                     <div className="text-sm font-medium">
                       {fiscalProviderAccountQuery.data?.last_validated_at
-                        ? new Date(
-                            fiscalProviderAccountQuery.data.last_validated_at,
-                          ).toLocaleString()
+                        ? formatDateTime(fiscalProviderAccountQuery.data.last_validated_at)
                         : t("providerAccount.notValidated")}
                     </div>
                   </div>

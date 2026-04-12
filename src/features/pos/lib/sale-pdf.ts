@@ -2,6 +2,7 @@
 
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { formatDateTime } from "@/lib/format/date-time";
 
 export interface SalePdfData {
   saleId: string;
@@ -11,6 +12,8 @@ export interface SalePdfData {
   method: "cash" | "card";
   format?: "a4" | "ticket";
   logoDataUrl?: string | null;
+  locale?: string | null;
+  timeZone?: string | null;
   items: Array<{
     name: string;
     qty: number;
@@ -195,7 +198,7 @@ export async function downloadSalePdf(data: SalePdfData) {
     drawText("Cliente: Ninguno", leftX, y, 7.4);
     y -= 9;
     drawText(
-      `Fecha: ${new Date(data.createdAt).toLocaleString("es-CO")}`,
+      `Fecha: ${formatDateTime(data.createdAt, { locale: data.locale, timeZone: data.timeZone })}`,
       leftX,
       y,
       7.4,
@@ -216,7 +219,7 @@ export async function downloadSalePdf(data: SalePdfData) {
     drawText(`Factura #${invoiceLabel}`, margin, y, 9, false, colorMuted);
     y -= 12;
     drawText(
-      `Fecha: ${new Date(data.createdAt).toLocaleString()}`,
+      `Fecha: ${formatDateTime(data.createdAt, { locale: data.locale, timeZone: data.timeZone })}`,
       margin,
       y,
       9,
