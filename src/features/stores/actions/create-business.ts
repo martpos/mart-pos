@@ -67,7 +67,7 @@ export async function createBusinessAction(
     const latitude = latitudeRaw ? parseFloat(latitudeRaw) : null;
     const longitude = longitudeRaw ? parseFloat(longitudeRaw) : null;
 
-    const { data, error } = await supabase.rpc("create_business_account", {
+    const rpcParams = {
       p_store_name: args.storeName,
       p_register_name: args.registerName,
       p_employee_name: args.employeeName,
@@ -86,7 +86,12 @@ export async function createBusinessAction(
       p_region: region,
       p_latitude: latitude,
       p_longitude: longitude,
-    });
+    };
+
+    const { data, error } = await supabase.rpc(
+      "create_business_account",
+      rpcParams,
+    );
 
     if (error || !data) {
       return { data: null, error };

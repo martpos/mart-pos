@@ -8,12 +8,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+const AUTH_USER_STORAGE_KEY = "martpos_auth_user_id";
+
 export function AuthSessionSync() {
   const params = useParams<{ lang: string }>();
   const lang = params?.lang ?? "es";
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const cleanupStartedRef = useRef(false);
+  const switchingUserRef = useRef(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -40,6 +43,31 @@ export function AuthSessionSync() {
       redirectToLogin();
     };
 
+    const syncAuthenticatedUser = async (userId: string) => {
+      if (typeof window === "undefined") return;
+
+      const previousUserId = window.localStorage.getItem(AUTH_USER_STORAGE_KEY);
+      if (!previousUserId) {
+        window.localStorage.setItem(AUTH_USER_STORAGE_KEY, userId);
+        return;
+      }
+
+      if (previousUserId === userId) return;
+      if (switchingUserRef.current) return;
+
+      switchingUserRef.current = true;
+
+      await clearClientPOSData();
+      queryClient.clear();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+
+      window.localStorage.setItem(AUTH_USER_STORAGE_KEY, userId);
+      window.location.replace(window.location.href);
+    };
+
     const ensureValidSession = async () => {
       const {
         data: { session },
@@ -47,7 +75,10 @@ export function AuthSessionSync() {
 
       if (!session) {
         await clearAndRedirect();
+        return;
       }
+
+      await syncAuthenticatedUser(session.user.id);
     };
 
     void ensureValidSession();
@@ -57,6 +88,11 @@ export function AuthSessionSync() {
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT" || (!session && event === "INITIAL_SESSION")) {
         void clearAndRedirect();
+        return;
+      }
+
+      if (session?.user?.id) {
+        void syncAuthenticatedUser(session.user.id);
       }
     });
 

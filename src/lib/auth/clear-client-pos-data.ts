@@ -49,6 +49,10 @@ const LOCAL_STORAGE_PREFIXES = [
   "mart-pos-",
 ];
 
+const SESSION_STORAGE_PREFIXES = [
+  "pos-sidebar-onboarding:",
+];
+
 export async function clearClientPOSData() {
   useStore.setState({ stores: [], activeStore: null, isLoaded: false });
   useStoreEnvironment.setState({ environmentByStore: {} });
@@ -113,6 +117,14 @@ export async function clearClientPOSData() {
       )
       .forEach((key) => {
         window.localStorage.removeItem(key);
+      });
+
+    Object.keys(window.sessionStorage)
+      .filter((key) =>
+        SESSION_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix)),
+      )
+      .forEach((key) => {
+        window.sessionStorage.removeItem(key);
       });
   }
 }

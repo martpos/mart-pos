@@ -36,6 +36,7 @@ import {
   IconLanguage,
   IconMoon,
   IconPalette,
+  IconSettings,
   IconSun,
   IconSwitchHorizontal,
 } from "@tabler/icons-react";
@@ -303,6 +304,14 @@ export function SidebarContextHeader({
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
+                <DropdownMenuItem
+                  onSelect={() => router.push(`/${currentLocale}/general-settings`)}
+                >
+                  <IconSettings className="size-4" />
+                  {t("menu.generalSettings", {
+                    defaultValue: "General Settings",
+                  })}
+                </DropdownMenuItem>
               </DropdownMenuGroup>
 
               <DropdownMenuSeparator />

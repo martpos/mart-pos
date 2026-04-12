@@ -425,6 +425,7 @@ export function POSSidebar({
   const [hasMounted, setHasMounted] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
+  const [onboardingDelayElapsed, setOnboardingDelayElapsed] = React.useState(false);
   // Show "felicidades" only when canSwitchToProduction transitions false→true
   // in this session. prevCanSwitch starts null so the first load (reload with
   // completed state) never triggers — only a real in-session transition does.
@@ -453,11 +454,58 @@ export function POSSidebar({
     setHasMounted(true);
   }, []);
 
+  const isOnboardingDataReady =
+    hasHydrated &&
+    Boolean(storeAccess.overview) &&
+    environment === "sandbox";
+  const onboardingSessionKey = React.useMemo(() => {
+    if (!activeStoreId) return null;
+    return `pos-sidebar-onboarding:${activeStoreId}:${environment}`;
+  }, [activeStoreId, environment]);
+
+  React.useEffect(() => {
+    if (!onboardingSessionKey || typeof window === "undefined") return;
+
+    const dismissed = sessionStorage.getItem(`${onboardingSessionKey}:dismissed`);
+    const shown = sessionStorage.getItem(`${onboardingSessionKey}:shown`);
+
+    setOnboardingDismissed(dismissed === "1");
+    setOnboardingDelayElapsed(shown === "1");
+  }, [onboardingSessionKey]);
+
+  React.useEffect(() => {
+    if (!isOnboardingDataReady || onboardingDismissed) {
+      setOnboardingDelayElapsed(false);
+      return;
+    }
+
+    if (!onboardingSessionKey || typeof window === "undefined") return;
+    if (sessionStorage.getItem(`${onboardingSessionKey}:shown`) === "1") {
+      setOnboardingDelayElapsed(true);
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setOnboardingDelayElapsed(true);
+      sessionStorage.setItem(`${onboardingSessionKey}:shown`, "1");
+    }, 5_000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [isOnboardingDataReady, onboardingDismissed, onboardingSessionKey]);
+
   React.useEffect(() => {
     if (!hasOpenCashSession) return;
     const id = window.setInterval(() => setNowTs(Date.now()), 1_000);
     return () => window.clearInterval(id);
   }, [hasOpenCashSession]);
+
+  const handleDismissOnboarding = React.useCallback(() => {
+    setOnboardingDismissed(true);
+    if (!onboardingSessionKey || typeof window === "undefined") return;
+    sessionStorage.setItem(`${onboardingSessionKey}:dismissed`, "1");
+  }, [onboardingSessionKey]);
 
   const openedDurationLabel = React.useMemo(() => {
     const openedAt = selectedSessionEntry?.openedAt;
@@ -812,11 +860,9 @@ export function POSSidebar({
           </AnimatePresence>
           {(() => {
             if (
-              !hasHydrated ||
-              storeAccess.loading ||
-              !storeAccess.overview ||
-              environment !== "sandbox" ||
-              onboardingDismissed
+              !isOnboardingDataReady ||
+              onboardingDismissed ||
+              !onboardingDelayElapsed
             )
               return null;
             // Steps card: show while onboarding is in progress
@@ -879,7 +925,7 @@ export function POSSidebar({
                         </Link>
                       </Button>
                     ) : (
-                      <Button onClick={() => setOnboardingDismissed(true)}>
+                      <Button onClick={handleDismissOnboarding}>
                         {stepConfig.button.label}
                       </Button>
                     )}

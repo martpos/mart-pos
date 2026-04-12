@@ -93,6 +93,7 @@ function AppLayoutClientContent({
     employeesResolved &&
     activeEmployeesCount > 1 &&
     !hasStoredConfig;
+  const isStoreContextReady = Boolean(storeActive?.id) && employeesResolved;
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -109,6 +110,7 @@ function AppLayoutClientContent({
 
   useEffect(() => {
     if (didShowLocaleTip.current) return;
+    if (!isStoreContextReady) return;
     const storeLocale = storeActive?.locale;
     if (!storeLocale) return;
     if (!i18nConfig.locales.includes(storeLocale)) return;
@@ -171,23 +173,29 @@ function AppLayoutClientContent({
       }
     };
 
-    toast.custom(
-      (id) => (
-        <LocaleTipToast
-          toastId={id}
-          message={strings.message}
-          actionLabel={strings.action}
-          dismissLabel={strings.dismiss}
-          onAction={handleAction}
-          onDismiss={handleDismiss}
-        />
-      ),
-      {
-        position: "bottom-center",
-        duration: Infinity,
-      },
-    );
-  }, [storeActive?.locale, lang, pathname, router, t]);
+    const timeoutId = window.setTimeout(() => {
+      toast.custom(
+        (id) => (
+          <LocaleTipToast
+            toastId={id}
+            message={strings.message}
+            actionLabel={strings.action}
+            dismissLabel={strings.dismiss}
+            onAction={handleAction}
+            onDismiss={handleDismiss}
+          />
+        ),
+        {
+          position: "bottom-center",
+          duration: Infinity,
+        },
+      );
+    }, 5_000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [isStoreContextReady, storeActive?.locale, lang, pathname, router, t]);
 
   useEffect(() => {
     if (!employeesResolved) return;
