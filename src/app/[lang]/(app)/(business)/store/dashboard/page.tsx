@@ -1,5 +1,6 @@
 import { POSHeader } from "@features/pos";
 import { ChartAreaInteractive } from "./_components/chart-area-interactive";
+import { AdditionalMetrics } from "./_components/additional-metrics";
 import { SectionCards } from "./_components/section-cards";
 import initTranslations from "@/i18n";
 
@@ -32,9 +33,14 @@ export default async function Page({
         <div className="flex flex-col gap-4 p-4">
           <SectionCards />
           <ChartAreaInteractive />
-          <span className="flex justify-center items-center text-center text-sm text-muted-foreground w-full">
-            {t("page.moreMetrics", { ns: "app-store-dashboard" })}
-          </span>
+          <AdditionalMetrics />
+          <div className="px-6 py-2 text-center text-sm text-muted-foreground">
+            {t("page.moreMetricsBusiness", {
+              ns: "app-store-dashboard",
+              defaultValue:
+                "Próximamente estarán disponibles más métricas clave para tu negocio.",
+            })}
+          </div>
         </div>
       </div>
     </>

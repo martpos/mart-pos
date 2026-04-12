@@ -5,12 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { useBillingSubscriptionQuery } from "@features/billing";
-import { useUserBusinessStatus } from "@features/stores";
+import { useStoreDateFormatter, useUserBusinessStatus } from "@features/stores";
 import { cn } from "@/lib/utils";
 import { IconCheck, IconClockHour4, IconCreditCard, IconX } from "@tabler/icons-react";
-import { format } from "date-fns";
-import { enUS, es } from "date-fns/locale";
-import type { Locale } from "date-fns";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,11 +18,6 @@ const statusBadge: Record<string, string> = {
   unpaid: "bg-rose-500/10 text-rose-700 border-rose-500/30",
   canceled: "bg-slate-500/10 text-slate-700 border-slate-500/30",
 };
-
-function formatDate(date: Date | null, locale: Locale, notAvailable: string) {
-  if (!date) return notAvailable;
-  return format(date, "dd MMM yyyy", { locale });
-}
 
 function CurrentPlanCardSkeleton() {
   return (
@@ -74,8 +66,8 @@ function CurrentPlanCardSkeleton() {
 }
 
 export function CurrentPlanCard() {
-  const { i18n, t } = useTranslation("app-subscriptions");
-  const locale = i18n.language.startsWith("es") ? es : enUS;
+  const { t } = useTranslation("app-subscriptions");
+  const { formatDateOnly } = useStoreDateFormatter();
 
   const employeeId = useUserBusinessStatus((state) => state.employee_id);
   const isLoaded = useUserBusinessStatus((state) => state.isLoaded);
@@ -111,6 +103,14 @@ export function CurrentPlanCard() {
   }
 
   const notAvailable = t("currentPlan.common.notAvailable");
+  const formatSubscriptionDate = (value: Date | null) =>
+    value
+      ? formatDateOnly(value, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        })
+      : notAvailable;
   const tierCode = (data.tier.code || "").toLowerCase();
   const planName =
     tierCode === "starter"
@@ -195,7 +195,7 @@ export function CurrentPlanCard() {
                       {t("currentPlan.billingCycle.trialEnd")}
                     </span>
                     <span className="font-medium">
-                      {formatDate(trialEnd, locale, notAvailable)}
+                      {formatSubscriptionDate(trialEnd)}
                     </span>
                   </div>
                 )}
@@ -226,8 +226,8 @@ export function CurrentPlanCard() {
                     </span>
                     <span className="font-medium">
                       {data.subscription.cancel_at_period_end && periodEnd
-                        ? formatDate(periodEnd, locale, notAvailable)
-                        : formatDate(cancelAt, locale, notAvailable)}
+                        ? formatSubscriptionDate(periodEnd)
+                        : formatSubscriptionDate(cancelAt)}
                     </span>
                   </div>
                 ) : (
@@ -235,9 +235,7 @@ export function CurrentPlanCard() {
                     <span className="text-muted-foreground">
                       {t("currentPlan.billingCycle.nextRenewal")}
                     </span>
-                    <span className="font-medium">
-                      {formatDate(periodEnd, locale, notAvailable)}
-                    </span>
+                    <span className="font-medium">{formatSubscriptionDate(periodEnd)}</span>
                   </div>
                 )}
 
@@ -247,7 +245,7 @@ export function CurrentPlanCard() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     <IconClockHour4 className="h-4 w-4 text-muted-foreground" />
-                    {formatDate(nextRelevantDate, locale, notAvailable)}
+                    {formatSubscriptionDate(nextRelevantDate)}
                   </span>
                 </div>
               </div>

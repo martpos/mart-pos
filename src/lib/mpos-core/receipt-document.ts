@@ -1,5 +1,6 @@
 import type { CartItem } from "@features/pos";
 import type { LocalSale } from "@features/pos";
+import { formatDateTime } from "@/lib/format/date-time";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import type { MposCoreReceiptPreferences } from "./receipt-preferences";
 import type { ReceiptContentNode, ReceiptDocumentPayload } from "./types.ts";
@@ -19,6 +20,7 @@ interface BuildBridgeReceiptDocumentInput {
   paperWidthMm?: number;
   currencyCode?: string | null;
   language?: string | null;
+  timeZone?: string | null;
   labels?: {
     saleNumber: string;
     date: string;
@@ -36,13 +38,15 @@ interface BuildBridgeReceiptDocumentInput {
   receiptPreferences?: MposCoreReceiptPreferences;
 }
 
-function formatLocalDate(value: string | null | undefined, locale: string) {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) {
-    return new Date().toLocaleString(locale);
-  }
-
-  return date.toLocaleString(locale);
+function formatLocalDate(
+  value: string | null | undefined,
+  locale: string,
+  timeZone?: string | null,
+) {
+  return formatDateTime(value ?? new Date().toISOString(), {
+    locale,
+    timeZone,
+  });
 }
 
 function getCurrencyDigits(countryCode: string, currencyCode: string) {
@@ -119,6 +123,7 @@ export function buildBridgeReceiptDocument(
   const issuedAt = formatLocalDate(
     input.sale.saleDate ?? input.sale.createdAt,
     language,
+    input.timeZone,
   );
   const labels = input.labels ?? {
     saleNumber: "Venta #",

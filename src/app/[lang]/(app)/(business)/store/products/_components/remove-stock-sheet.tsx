@@ -31,12 +31,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { Product } from "@features/inventory";
 import { useRemoveStock } from "@features/inventory";
-import { useStore } from "@features/stores";
-import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
-import { format, formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { NumericFormat } from "react-number-format";
 import { useTranslation } from "react-i18next";
 
@@ -60,8 +58,10 @@ export function RemoveStockSheet({
   onClose,
 }: RemoveStockSheetProps) {
   const { t } = useTranslation("app-store-products");
+  const { formatDateOnly } = useStoreDateFormatter();
   const { removeStock, fetchBatches, isPending } = useRemoveStock();
   const activeStoreCountry = useStore((state) => state.activeStore?.country);
+  const activeStoreTimezone = useStore((state) => state.activeStore?.timezone);
   const currencyConfig =
     POS_COUNTRY_CONFIG[activeStoreCountry ?? "CO"] ?? POS_COUNTRY_CONFIG.CO;
   const maxRemovableQty = Math.min(
@@ -70,6 +70,52 @@ export function RemoveStockSheet({
   );
   const [batches, setBatches] = useState<any[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(false);
+
+  const normalizeDateOnlyInput = (value: string | null | undefined) => {
+    const text = String(value ?? "").trim();
+    if (!text) return null;
+
+    const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const [, year, month, day] = match;
+      return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12));
+    }
+
+    return value;
+  };
+
+  const formatBatchDate = (value: string | null | undefined) =>
+    formatDateOnly(normalizeDateOnlyInput(value), {
+      month: "long",
+      day: "2-digit",
+      year: "numeric",
+    });
+
+  const formatBatchDateShort = (value: string | null | undefined) =>
+    formatDateOnly(normalizeDateOnlyInput(value), {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+
+  const getStoreDayKey = (value: string | Date) => {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: activeStoreTimezone ?? "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  };
+
+  const isBatchExpired = (value: string | null | undefined) => {
+    const batchDay = getStoreDayKey(normalizeDateOnlyInput(value) ?? "");
+    const today = getStoreDayKey(new Date());
+    if (!batchDay || !today) return false;
+    return batchDay < today;
+  };
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -157,11 +203,7 @@ export function RemoveStockSheet({
                                   <div className="flex items-center gap-2">
                                     <span className="font-medium text-sm">
                                       {t("stockOut.labels.expires")}{" "}
-                                      {format(
-                                        new Date(selected.expiration_date),
-                                        "dd 'de' MMMM, yyyy",
-                                        { locale: es },
-                                      )}
+                                      {formatBatchDate(selected.expiration_date)}
                                     </span>
                                     <span className="text-muted-foreground text-xs">
                                       •
@@ -196,7 +238,7 @@ export function RemoveStockSheet({
                               <div
                                 className={cn(
                                   "mt-1 size-2 shrink-0 rounded-full",
-                                  new Date(b.expiration_date) < new Date()
+                                  isBatchExpired(b.expiration_date)
                                     ? "bg-destructive animate-pulse"
                                     : "bg-blue-500",
                                 )}
@@ -205,11 +247,7 @@ export function RemoveStockSheet({
                               <div className="flex flex-col gap-0.5">
                                 <div className="flex items-center gap-2">
                                   <span className="text-sm font-semibold leading-none">
-                                    {format(
-                                      new Date(b.expiration_date),
-                                      "dd 'de' MMMM, yyyy",
-                                      { locale: es },
-                                    )}
+                                    {formatBatchDate(b.expiration_date)}
                                   </span>
                                   <Badge
                                     variant="outline"
@@ -224,14 +262,14 @@ export function RemoveStockSheet({
                                 <div className="flex items-center gap-1.5 text-[11px]">
                                   <span
                                     className={cn(
-                                      new Date(b.expiration_date) < new Date()
+                                      isBatchExpired(b.expiration_date)
                                         ? "text-destructive"
                                         : "text-muted-foreground",
                                     )}
                                   >
-                                    {new Date(b.expiration_date) < new Date()
+                                    {isBatchExpired(b.expiration_date)
                                       ? t("stockOut.labels.expiredBatch")
-                                      : `${t("stockOut.labels.expiresIn")} ${formatDistanceToNow(new Date(b.expiration_date), { addSuffix: true, locale: es })}`}
+                                      : `${t("stockOut.labels.expiresIn")} ${formatBatchDateShort(b.expiration_date)}`}
                                   </span>
                                 </div>
                               </div>

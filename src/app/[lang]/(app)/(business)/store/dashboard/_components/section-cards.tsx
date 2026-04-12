@@ -50,22 +50,28 @@ export function SectionCards() {
     let active = true;
 
     async function loadStats() {
-      if (!_hasHydrated || !isLoaded || !activeStore?.id) return;
+      if (!_hasHydrated || !isLoaded || !activeStore?.id || !currentEmployee?.id)
+        return;
       if (!cachedData) setIsLoading(true);
 
       try {
         const summary = await getDashboardSummary(
           activeStore.id,
           environment,
-          currentEmployee?.id ?? null,
+          currentEmployee.id,
         );
         if (!active) return;
 
         if (
           summary.error &&
-          summary.error.message === "ACCESS_DENIED_NOT_IN_STORE"
+          (summary.error.message === "ACCESS_DENIED_NOT_IN_STORE" ||
+            summary.error.message === "ACCESS_DENIED_INSUFFICIENT_AUTH_ROLE")
         ) {
           await fetchStores(true);
+          return;
+        }
+
+        if (summary.error) {
           return;
         }
 
@@ -96,7 +102,12 @@ export function SectionCards() {
     isLoaded,
   ]);
 
-  if (!isLoaded || (isLoading && !cachedData) || !_hasHydrated) {
+  if (
+    !isLoaded ||
+    !_hasHydrated ||
+    !currentEmployee?.id ||
+    (isLoading && !cachedData)
+  ) {
     return <SectionCardsSkeleton />;
   }
 

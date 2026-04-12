@@ -534,8 +534,9 @@ export function SidebarRight({
 
   const selectedRegisterId = selectedRegister?.id;
   const activeStoreId = activeStore?.id;
+  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const cartKey = selectedRegisterId
-    ? `${activeStoreId ?? "global"}:${selectedRegisterId}`
+    ? `${activeStoreId ?? "global"}:${environment}:${selectedRegisterId}`
     : null;
   const cartItems = useCartStore((state) =>
     cartKey
@@ -549,7 +550,6 @@ export function SidebarRight({
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const storeCountry = (activeStore as any)?.country ?? "US";
-  const { environment } = useActiveStoreEnvironment(activeStore?.id);
   const canUseElectronicInvoicing =
     supportsElectronicInvoicingByCountry(storeCountry);
   const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
@@ -728,15 +728,12 @@ export function SidebarRight({
     monthlySalesLimit.hasLimit && monthlySalesLimit.reached;
   const isCustomersLimitReached =
     customerLimit.hasLimit && customerLimit.reached;
+  const { formatDateOnly } = useStoreDateFormatter();
   const monthlySalesResetDateLabel = useMemo(() => {
     const rawDate = usageData?.month_end;
     if (!rawDate) return null;
-    const parsed = new Date(rawDate);
-    if (Number.isNaN(parsed.getTime())) return null;
-    return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-CO", {
-      dateStyle: "long",
-    }).format(parsed);
-  }, [lang, usageData?.month_end]);
+    return formatDateOnly(rawDate, { dateStyle: "long" });
+  }, [formatDateOnly, usageData?.month_end]);
 
   const showMonthlySalesLimitToast = () => {
     if (!isMonthlySalesLimitReached) return;
@@ -1129,6 +1126,7 @@ export function SidebarRight({
             customerName: capturedCustomerName,
             currencyCode: POS_COUNTRY_CONFIG[storeCountry]?.currency ?? "USD",
             language: lang,
+            timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
             receiptPreferences: getStoredMposCoreReceiptPreferences(),
             labels: {
               saleNumber: t("sidebar.receipt.ticket.saleNumber"),

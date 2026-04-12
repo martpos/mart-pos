@@ -4,13 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  addMonths,
-  addYears,
-  format,
-  startOfMonth,
-  startOfYear,
-} from "date-fns";
+import { addMonths, addYears, startOfMonth, startOfYear } from "date-fns";
 import { IconPackageImport } from "@tabler/icons-react";
 
 import {
@@ -35,7 +29,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { CurrencyField } from "@features/pos";
 import { Product } from "@features/inventory";
 import { useProductStock } from "@features/inventory";
-import { useStore } from "@features/stores";
+import { useStore, useStoreDateFormatter } from "@features/stores";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
 import { NumericFormat } from "react-number-format";
@@ -61,12 +55,18 @@ export function AddStockSheet({
   onClose,
 }: AddStockSheetProps) {
   const { t } = useTranslation("app-store-products");
+  const { formatDateOnly } = useStoreDateFormatter();
   const { addStock, isPending } = useProductStock();
   const activeStoreCountry = useStore((state) => state.activeStore?.country);
   const today = new Date();
   const [month, setMonth] = useState(today);
   const currencyConfig =
     POS_COUNTRY_CONFIG[activeStoreCountry ?? "CO"] ?? POS_COUNTRY_CONFIG.CO;
+
+  const normalizeCalendarDate = (value: Date) =>
+    new Date(
+      Date.UTC(value.getFullYear(), value.getMonth(), value.getDate(), 12),
+    );
 
   const dynamicSchema = formSchema.superRefine((data, ctx) => {
     if (product?.has_expiration && !data.expirationDate) {
@@ -262,7 +262,10 @@ export function AddStockSheet({
                     </div>
                     {field.value && (
                       <p className="text-xs text-blue-600 mt-2 text-center">
-                        {t("stockIn.expiresAt")}: {format(field.value, "PPP")}
+                        {t("stockIn.expiresAt")}:{" "}
+                        {formatDateOnly(normalizeCalendarDate(field.value), {
+                          dateStyle: "long",
+                        })}
                       </p>
                     )}
                     <FormMessage />

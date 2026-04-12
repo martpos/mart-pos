@@ -26,14 +26,58 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
-import { useStore, useActiveStoreEnvironment } from "@features/stores";
+import {
+  useStore,
+  useActiveStoreEnvironment,
+  useStoreDateFormatter,
+} from "@features/stores";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardMetris, useDashboard } from "@features/dashboard";
 import { usePOSSession } from "@features/pos";
 import { useTranslation } from "react-i18next";
 
+function getCurrentStoreDayKey(timeZone: string) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function shiftMonthKey(monthKey: string, offset: number) {
+  const match = monthKey.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return monthKey;
+
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, 1, 12, 0, 0, 0),
+  );
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function shiftDayKey(dayKey: string, offset: number) {
+  const match = dayKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dayKey;
+
+  const date = new Date(
+    Date.UTC(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+      12,
+      0,
+      0,
+      0,
+    ),
+  );
+  date.setUTCDate(date.getUTCDate() + offset);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
 export function ChartAreaInteractive() {
-  const { t, i18n } = useTranslation("app-store-dashboard");
+  const { t } = useTranslation("app-store-dashboard");
+  const { formatDateOnly } = useStoreDateFormatter();
   const isMobile = useIsMobile();
   const { activeStore, isLoaded, _hasHydrated, fetchStores } = useStore();
   const { environment } = useActiveStoreEnvironment(activeStore?.id);
@@ -52,37 +96,16 @@ export function ChartAreaInteractive() {
     ? `${activeStore.id}:${environment}-${timeRange}`
     : null;
   const cachedData = trendKey ? trends[trendKey] : null;
+  const activeStoreTimeZone = activeStore?.timezone ?? "UTC";
   const displayData = React.useMemo(() => {
     if (!cachedData?.length) return cachedData ?? undefined;
-
-    const extractTimeParts = (rawValue: string) => {
-      const match = rawValue.match(/(\d{2}):(\d{2})/);
-      if (match) {
-        return {
-          hour: match[1],
-          minute: match[2],
-        };
-      }
-
-      const parsedDate = new Date(rawValue);
-      if (Number.isNaN(parsedDate.getTime())) {
-        return null;
-      }
-
-      return {
-        hour: String(parsedDate.getHours()).padStart(2, "0"),
-        minute: String(parsedDate.getMinutes()).padStart(2, "0"),
-      };
-    };
 
     if (timeRange === "1d") {
       const hourlyMap = new Map<string, number>();
 
       for (const entry of cachedData) {
-        const rawValue = String(entry.date ?? "");
-        const parts = extractTimeParts(rawValue);
-        if (!parts) continue;
-        const label = `${parts.hour}:00`;
+        const label = String(entry.date ?? "");
+        if (!label) continue;
 
         hourlyMap.set(
           label,
@@ -104,11 +127,10 @@ export function ChartAreaInteractive() {
       const parsedMinutes: number[] = [];
 
       for (const entry of cachedData) {
-        const rawValue = String(entry.date ?? "");
-        const parts = extractTimeParts(rawValue);
-        if (!parts) continue;
-        const label = `${parts.hour}:${parts.minute}`;
-        parsedMinutes.push(Number(parts.hour) * 60 + Number(parts.minute));
+        const label = String(entry.date ?? "");
+        const match = label.match(/^(\d{2}):(\d{2})$/);
+        if (!match) continue;
+        parsedMinutes.push(Number(match[1]) * 60 + Number(match[2]));
 
         minuteMap.set(
           label,
@@ -134,98 +156,40 @@ export function ChartAreaInteractive() {
       });
     }
 
-    const normalizedEntries = cachedData
-      .map((entry) => {
-        const date = new Date(entry.date);
-        if (Number.isNaN(date.getTime())) return null;
-        return { date, total: Number(entry.total) || 0 };
-      })
-      .filter((entry): entry is { date: Date; total: number } => !!entry)
-      .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-    if (!normalizedEntries.length) return cachedData ?? undefined;
-
-    const makeKey = (date: Date) => {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      const hour = String(date.getHours()).padStart(2, "0");
-      const minute = String(date.getMinutes()).padStart(2, "0");
-
-      if (timeRange === "3m") return `${year}-${month}`;
-      if (timeRange === "30d" || timeRange === "7d")
-        return `${year}-${month}-${day}`;
-      if (timeRange === "1d") return `${year}-${month}-${day} ${hour}:00`;
-      return `${year}-${month}-${day} ${hour}:${minute}`;
-    };
-
     const aggregatedMap = new Map<string, number>();
-    for (const entry of normalizedEntries) {
-      const bucketDate = new Date(entry.date);
-      if (timeRange === "3m") {
-        bucketDate.setDate(1);
-        bucketDate.setHours(0, 0, 0, 0);
-      } else if (timeRange === "30d" || timeRange === "7d") {
-        bucketDate.setHours(0, 0, 0, 0);
-      } else if (timeRange === "1d") {
-        bucketDate.setMinutes(0, 0, 0);
-      } else if (timeRange === "1h") {
-        bucketDate.setSeconds(0, 0);
-      }
-
-      const key = makeKey(bucketDate);
-      aggregatedMap.set(key, (aggregatedMap.get(key) ?? 0) + entry.total);
+    for (const entry of cachedData) {
+      const rawValue = String(entry.date ?? "");
+      const total = Number(entry.total) || 0;
+      if (!rawValue) continue;
+      aggregatedMap.set(rawValue, (aggregatedMap.get(rawValue) ?? 0) + total);
     }
 
-    const buildRange = (
-      count: number,
-      step: (date: Date, index: number) => Date,
-      normalize: (date: Date) => void,
-    ) => {
-      const endDate = new Date();
-      normalize(endDate);
-      const startDate = step(new Date(endDate), -(count - 1));
+    const currentDayKey = getCurrentStoreDayKey(activeStoreTimeZone);
+    const currentMonthKey = currentDayKey.slice(0, 7);
 
-      return Array.from({ length: count }, (_, index) => {
-        const currentDate = step(new Date(startDate), index);
-        normalize(currentDate);
-        const key = makeKey(currentDate);
+    if (timeRange === "3m") {
+      return Array.from({ length: 3 }, (_, index) => {
+        const key = shiftMonthKey(currentMonthKey, -(2 - index));
         return {
           date: key,
           total: aggregatedMap.get(key) ?? 0,
         };
       });
-    };
-
-    if (timeRange === "3m") {
-      return buildRange(
-        3,
-        (date, index) => {
-          date.setMonth(date.getMonth() + index);
-          return date;
-        },
-        (date) => {
-          date.setDate(1);
-          date.setHours(0, 0, 0, 0);
-        },
-      );
     }
 
     if (timeRange === "30d" || timeRange === "7d") {
-      return buildRange(
-        timeRange === "30d" ? 30 : 7,
-        (date, index) => {
-          date.setDate(date.getDate() + index);
-          return date;
-        },
-        (date) => {
-          date.setHours(0, 0, 0, 0);
-        },
-      );
+      const count = timeRange === "30d" ? 30 : 7;
+      return Array.from({ length: count }, (_, index) => {
+        const key = shiftDayKey(currentDayKey, -(count - 1 - index));
+        return {
+          date: key,
+          total: aggregatedMap.get(key) ?? 0,
+        };
+      });
     }
 
     return cachedData ?? undefined;
-  }, [cachedData, timeRange]);
+  }, [activeStoreTimeZone, cachedData, timeRange]);
 
   const [isLoading, setIsLoading] = React.useState(!cachedData);
 
@@ -233,7 +197,13 @@ export function ChartAreaInteractive() {
     let active = true;
 
     async function fetchData() {
-      if (!_hasHydrated || !isLoaded || !activeStore?.id) return;
+      if (
+        !_hasHydrated ||
+        !isLoaded ||
+        !activeStore?.id ||
+        !currentEmployee?.id
+      )
+        return;
 
       if (!cachedData) setIsLoading(true);
 
@@ -242,19 +212,29 @@ export function ChartAreaInteractive() {
           activeStore.id,
           environment,
           timeRange,
-          currentEmployee?.id ?? null,
+          currentEmployee.id,
         );
         if (!active) return;
 
         if (result.error) {
-          if (result.error.message === "ACCESS_DENIED_NOT_IN_STORE") {
+          if (
+            result.error.message === "ACCESS_DENIED_NOT_IN_STORE" ||
+            result.error.message === "ACCESS_DENIED_INSUFFICIENT_AUTH_ROLE"
+          ) {
             await fetchStores(true);
           }
           return;
         }
 
         const formatted = (result.data ?? []).map((row: any) => ({
-          date: row.period,
+          date:
+            timeRange === "3m"
+              ? String(row.sale_local_date ?? "").slice(0, 7)
+              : timeRange === "1d"
+                ? `${String(row.sale_local_hour_key ?? "").slice(-2)}:00`
+                : timeRange === "1h"
+                  ? String(row.sale_local_minute_key ?? "").slice(-5)
+                  : String(row.sale_local_date ?? ""),
           total: Number(row.total_sales) || 0,
         }));
 
@@ -293,25 +273,17 @@ export function ChartAreaInteractive() {
   const formatXAxisLabel = (value: React.ReactNode) => {
     const stringValue = String(value ?? "");
     if (!stringValue) return "";
-    const locale =
-      i18n.resolvedLanguage === "en"
-        ? "en-US"
-        : i18n.resolvedLanguage === "pt"
-          ? "pt-BR"
-          : i18n.resolvedLanguage === "fr"
-            ? "fr-FR"
-            : "es-CO";
 
     if (timeRange === "3m") {
-      const date = new Date(`${stringValue}-01T00:00:00`);
+      const date = new Date(`${stringValue}-01T12:00:00Z`);
       if (Number.isNaN(date.getTime())) return stringValue;
-      return date.toLocaleDateString(locale, { month: "short" });
+      return formatDateOnly(date, { month: "short" });
     }
 
     if (timeRange === "30d" || timeRange === "7d") {
-      const date = new Date(`${stringValue}T00:00:00`);
+      const date = new Date(`${stringValue}T12:00:00Z`);
       if (Number.isNaN(date.getTime())) return stringValue;
-      return date.toLocaleDateString(locale, {
+      return formatDateOnly(date, {
         month: "short",
         day: "numeric",
       });
@@ -379,7 +351,11 @@ export function ChartAreaInteractive() {
     return displayData.map((entry) => entry.date);
   }, [displayData, isMobile, timeRange]);
 
-  const showSkeleton = (isLoading && !cachedData) || !isLoaded || !_hasHydrated;
+  const showSkeleton =
+    (isLoading && !cachedData) ||
+    !isLoaded ||
+    !_hasHydrated ||
+    !currentEmployee?.id;
 
   return (
     <Card className="@container/card shadow-none">
