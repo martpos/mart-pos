@@ -5,6 +5,7 @@ import { useStore } from "@features/stores";
 import { searchProductsPOSAction } from "@features/inventory";
 import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-storage-url";
 import { useActiveStoreEnvironment } from "@features/stores";
+import { appLogger } from "@/lib/observability/logger";
 
 function toNumericTaxRate(value: unknown) {
   if (value === null || value === undefined || value === "") return 0;
@@ -86,7 +87,12 @@ export function useProductSearch() {
           return remoteProduct.is_deleted ? null : remoteProduct;
         }
       } catch (err) {
-        console.error("Error en sincronización de producto:", err);
+        appLogger.error("INVENTORY", "product scan background sync failed", {
+          storeId: activeStore.id,
+          environment,
+          lookupValue: value,
+          error: err,
+        });
       }
       return null;
     };
@@ -132,7 +138,12 @@ export function useProductSearch() {
         onUpdate?.(exactMatches);
         return exactMatches;
       } catch (err) {
-        console.error("Error en sincronización de producto:", err);
+        appLogger.error("INVENTORY", "product exact search sync failed", {
+          storeId: activeStore.id,
+          environment,
+          lookupValue: value,
+          error: err,
+        });
         onUpdate?.([]);
         return [];
       }
@@ -175,7 +186,12 @@ export function useProductSearch() {
         onUpdate?.(activeRemoteResults);
         return activeRemoteResults;
       } catch (err) {
-        console.error("Error en sincronización de productos:", err);
+        appLogger.error("INVENTORY", "product search sync failed", {
+          storeId: activeStore.id,
+          environment,
+          lookupValue: value,
+          error: err,
+        });
         onUpdate?.([]);
         return [];
       }

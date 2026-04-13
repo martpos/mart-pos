@@ -122,7 +122,7 @@ No separate deploy workflow is required in GitHub Actions.
 
 ## Contribution Workflow (Internal)
 
-1. Create a branch from `develop` or `main` (team convention).
+1. Create a branch from `develop`, `master`, or `main` (team convention).
 2. Implement changes.
 3. Run:
 
@@ -136,7 +136,6 @@ pnpm build
 
 ## Operations
 
-- [Database operations runbook](docs/operations/database.md)
 - [Incident response playbook](docs/operations/incidents.md)
 - [Observability and logging notes](docs/operations/observability.md)
 

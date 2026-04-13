@@ -192,7 +192,7 @@ export function useSalesHistory({
     };
     window.addEventListener("pos:sale-synced", handler);
     return () => window.removeEventListener("pos:sale-synced", handler);
-  }, [storeId, serverQuery.refetch]);
+  }, [storeId, serverQuery]);
 
   // Merge local pending/syncing/failed sales into the server result for page 1
   const data = useMemo(() => {

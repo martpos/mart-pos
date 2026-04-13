@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 import type { PostgrestError } from "@supabase/supabase-js";
 
 export interface CashSession {
@@ -79,13 +81,35 @@ export const getCashSessionsHistoryAction = async ({
     });
 
     if (error) {
-      console.error("RPC Error (get_cash_sessions_history):", error);
+      appLogger.error("CASH_HISTORY", "RPC get_cash_sessions_history failed", {
+        store_id,
+        actor_employee_id,
+        cash_register_id,
+        environment,
+        error,
+        limit,
+        offset,
+      });
       return { error, data: [] };
     }
 
     return { error: null, data: data || [] };
-  } catch (err) {
-    console.error("Server Action Error (get_cash_sessions_history):", err);
-    return { error: err as any, data: [] };
+  } catch (error: unknown) {
+    appLogger.error("CASH_HISTORY", "Unhandled error fetching cash session history", {
+      store_id,
+      actor_employee_id,
+      cash_register_id,
+      environment,
+      error,
+      limit,
+      offset,
+    });
+    return {
+      error: toOperationalPostgrestError(error, {
+        code: "GET_CASH_SESSIONS_HISTORY_FAILED",
+        message: "No pudimos cargar el historial de cajas.",
+      }),
+      data: [],
+    };
   }
 };

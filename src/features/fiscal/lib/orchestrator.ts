@@ -1,4 +1,5 @@
 import { getFiscalProviderAdapter } from "@/lib/fiscal/providers";
+import { appLogger } from "@/lib/observability/logger";
 import {
   FiscalCreditNotePayload,
   FiscalEnvironment,
@@ -254,7 +255,7 @@ async function resolveTributeId(
     try {
       await syncReferenceCatalogsFromFactus(environment);
     } catch (syncError: any) {
-      console.warn("[FISCAL][catalog-sync][tribute] failed", {
+      appLogger.warn("FISCAL", "catalog-sync tribute failed", {
         environment,
         message: syncError?.message ?? "unknown_error",
       });
@@ -295,7 +296,7 @@ async function resolveTributeId(
     const remoteId = Number(remoteMatch?.id ?? 0);
     if (remoteId > 0) return remoteId;
   } catch (syncError: any) {
-    console.warn("[FISCAL][catalog-sync][tribute-remote] failed", {
+    appLogger.warn("FISCAL", "catalog-sync tribute remote failed", {
       environment,
       message: syncError?.message ?? "unknown_error",
     });
@@ -330,7 +331,7 @@ async function resolveItemTributeId(
   // Factus validates invoice line tributes with stable domain ids, not the
   // catalog row ids we may sync remotely. For taxed lines use IVA=1.
   const resolved = isExcluded ? customerTributeId || 21 : 1;
-  console.info("[FISCAL][item-tribute] resolved", {
+  appLogger.info("FISCAL", "item tribute resolved", {
     environment,
     itemName: item?.description ?? item?.name ?? null,
     itemCode: item?.barcode ?? item?.code_reference ?? null,
@@ -735,7 +736,7 @@ export async function processFiscalInvoiceForSale(input: {
 }) {
   const environment = input.environment ?? "sandbox";
   const supabase = createServiceSupabase();
-  console.info("[FISCAL][invoice] start", {
+  appLogger.info("FISCAL", "invoice start", {
     storeId: input.storeId,
     saleId: input.saleId,
     environment,
@@ -747,7 +748,7 @@ export async function processFiscalInvoiceForSale(input: {
     saleId: input.saleId,
     environment,
   });
-  console.info("[FISCAL][invoice] draft rpc", {
+  appLogger.info("FISCAL", "invoice draft rpc", {
     hasError: Boolean(draft.error),
     errorCode: draft.error?.code,
     errorMessage: draft.error?.message,
@@ -760,7 +761,7 @@ export async function processFiscalInvoiceForSale(input: {
         input.storeId,
         environment,
       );
-      console.info("[FISCAL][invoice] numbering ranges synced", {
+      appLogger.info("FISCAL", "invoice numbering ranges synced", {
         storeId: input.storeId,
         environment,
         synced,
@@ -770,14 +771,14 @@ export async function processFiscalInvoiceForSale(input: {
         saleId: input.saleId,
         environment,
       });
-      console.info("[FISCAL][invoice] draft retry rpc", {
+      appLogger.info("FISCAL", "invoice draft retry rpc", {
         hasError: Boolean(draft.error),
         errorCode: draft.error?.code,
         errorMessage: draft.error?.message,
         draftId: draft.data ? String(draft.data) : null,
       });
     } catch (syncError: any) {
-      console.error("[FISCAL][invoice] numbering sync failed", {
+      appLogger.error("FISCAL", "invoice numbering sync failed", {
         storeId: input.storeId,
         environment,
         message: syncError?.message ?? "unknown_error",
@@ -794,7 +795,7 @@ export async function processFiscalInvoiceForSale(input: {
     const requestPayload =
       input.requestPayloadOverride ??
       (await readInvoicePayload(invoiceId, environment, false));
-    console.info("[FISCAL][invoice] payload summary", {
+    appLogger.info("FISCAL", "invoice payload summary", {
       invoiceId,
       numbering_range_id: requestPayload.numbering_range_id,
       reference_code: requestPayload.reference_code,
@@ -814,7 +815,7 @@ export async function processFiscalInvoiceForSale(input: {
           ? requestPayload.items[0]
           : null,
     });
-    console.info("[FISCAL][invoice] payload ready", {
+    appLogger.info("FISCAL", "invoice payload ready", {
       invoiceId,
       fromOverride: Boolean(input.requestPayloadOverride),
     });
@@ -823,7 +824,7 @@ export async function processFiscalInvoiceForSale(input: {
       p_invoice_id: invoiceId,
       p_request_payload: requestPayload,
     });
-    console.info("[FISCAL][invoice] mark submitted", {
+    appLogger.info("FISCAL", "invoice mark submitted", {
       invoiceId,
       hasError: Boolean(submitted.error),
       errorCode: submitted.error?.code,
@@ -837,7 +838,7 @@ export async function processFiscalInvoiceForSale(input: {
       environment,
       requestPayload,
     );
-    console.info("[FISCAL][invoice] factus response received", {
+    appLogger.info("FISCAL", "invoice factus response received", {
       invoiceId,
     });
     const validatedBill = extractValidatedBill(factusResponse);
@@ -849,7 +850,7 @@ export async function processFiscalInvoiceForSale(input: {
       invoiceNumber: validatedBill.invoiceNumber,
       cufe: validatedBill.cufe,
     });
-    console.info("[FISCAL][invoice] mark validated", {
+    appLogger.info("FISCAL", "invoice mark validated", {
       invoiceId,
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
@@ -872,7 +873,7 @@ export async function processFiscalInvoiceForSale(input: {
     const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
     if (isPendingDianConflict(error)) {
-      console.warn("[FISCAL][invoice] pending dian conflict", {
+      appLogger.warn("FISCAL", "invoice pending dian conflict", {
         invoiceId,
         message: normalized.message,
       });
@@ -881,7 +882,7 @@ export async function processFiscalInvoiceForSale(input: {
         factusPayload: error?.factusPayload ?? null,
       });
     }
-    console.error("[FISCAL][invoice] failed", {
+    appLogger.error("FISCAL", "invoice failed", {
       invoiceId,
       code: normalized.code,
       message: normalized.message,
@@ -906,7 +907,7 @@ export async function processFiscalCreditNote(input: {
 }) {
   const environment = input.environment ?? "sandbox";
   const supabase = createServiceSupabase();
-  console.info("[FISCAL][credit-note] start", {
+  appLogger.info("FISCAL", "credit-note start", {
     storeId: input.storeId,
     electronicInvoiceId: input.electronicInvoiceId,
     correctionConceptCode: input.correctionConceptCode,
@@ -920,7 +921,7 @@ export async function processFiscalCreditNote(input: {
     correctionConceptCode: input.correctionConceptCode,
     environment,
   });
-  console.info("[FISCAL][credit-note] draft rpc", {
+  appLogger.info("FISCAL", "credit-note draft rpc", {
     hasError: Boolean(draft.error),
     errorCode: draft.error?.code,
     errorMessage: draft.error?.message,
@@ -933,7 +934,7 @@ export async function processFiscalCreditNote(input: {
         input.storeId,
         environment,
       );
-      console.info("[FISCAL][credit-note] numbering ranges synced", {
+      appLogger.info("FISCAL", "credit-note numbering ranges synced", {
         storeId: input.storeId,
         environment,
         synced,
@@ -944,14 +945,14 @@ export async function processFiscalCreditNote(input: {
         correctionConceptCode: input.correctionConceptCode,
         environment,
       });
-      console.info("[FISCAL][credit-note] draft retry rpc", {
+      appLogger.info("FISCAL", "credit-note draft retry rpc", {
         hasError: Boolean(draft.error),
         errorCode: draft.error?.code,
         errorMessage: draft.error?.message,
         draftId: draft.data ? String(draft.data) : null,
       });
     } catch (syncError: any) {
-      console.error("[FISCAL][credit-note] numbering sync failed", {
+      appLogger.error("FISCAL", "credit-note numbering sync failed", {
         storeId: input.storeId,
         environment,
         message: syncError?.message ?? "unknown_error",
@@ -968,7 +969,7 @@ export async function processFiscalCreditNote(input: {
     const requestPayload =
       input.requestPayloadOverride ??
       (await readCreditNotePayload(creditNoteId, environment, false));
-    console.info("[FISCAL][credit-note] payload ready", {
+    appLogger.info("FISCAL", "credit-note payload ready", {
       creditNoteId,
       fromOverride: Boolean(input.requestPayloadOverride),
     });
@@ -977,7 +978,7 @@ export async function processFiscalCreditNote(input: {
       p_credit_note_id: creditNoteId,
       p_request_payload: requestPayload,
     });
-    console.info("[FISCAL][credit-note] mark submitted", {
+    appLogger.info("FISCAL", "credit-note mark submitted", {
       creditNoteId,
       hasError: Boolean(submitted.error),
       errorCode: submitted.error?.code,
@@ -1002,7 +1003,7 @@ export async function processFiscalCreditNote(input: {
       p_pdf_url: null,
       p_xml_url: null,
     });
-    console.info("[FISCAL][credit-note] mark validated", {
+    appLogger.info("FISCAL", "credit-note mark validated", {
       creditNoteId,
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
@@ -1024,7 +1025,7 @@ export async function processFiscalCreditNote(input: {
   } catch (error: any) {
     const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
-    console.error("[FISCAL][credit-note] failed", {
+    appLogger.error("FISCAL", "credit-note failed", {
       creditNoteId,
       code: normalized.code,
       message: normalized.message,
@@ -1046,7 +1047,7 @@ export async function processExistingFiscalInvoice(input: {
   requestPayloadOverride?: FiscalInvoicePayload | null;
 }) {
   const supabase = createServiceSupabase();
-  console.info("[FISCAL][invoice-retry] start", {
+  appLogger.info("FISCAL", "invoice-retry start", {
     invoiceId: input.invoiceId,
     environment: input.environment ?? null,
     overridePayload: Boolean(input.requestPayloadOverride),
@@ -1075,7 +1076,7 @@ export async function processExistingFiscalInvoice(input: {
       p_invoice_id: invoiceId,
       p_request_payload: requestPayload,
     });
-    console.info("[FISCAL][invoice-retry] mark submitted", {
+    appLogger.info("FISCAL", "invoice-retry mark submitted", {
       invoiceId,
       hasError: Boolean(submitted.error),
       errorCode: submitted.error?.code,
@@ -1085,7 +1086,7 @@ export async function processExistingFiscalInvoice(input: {
       throw submitted.error;
     }
 
-    console.info("[FISCAL][invoice-retry] payload debug", {
+    appLogger.info("FISCAL", "invoice-retry payload debug", {
       invoiceId,
       establishmentMunicipalityId:
         requestPayload.establishment?.municipality_id ?? null,
@@ -1113,7 +1114,7 @@ export async function processExistingFiscalInvoice(input: {
       invoiceNumber: validatedBill.invoiceNumber,
       cufe: validatedBill.cufe,
     });
-    console.info("[FISCAL][invoice-retry] mark validated", {
+    appLogger.info("FISCAL", "invoice-retry mark validated", {
       invoiceId,
       hasError: Boolean(validated.error),
       errorCode: validated.error?.code,
@@ -1136,7 +1137,7 @@ export async function processExistingFiscalInvoice(input: {
     const normalized = fiscalProvider.normalizeError(error);
     const factusSummary = summarizeFactusPayload(error?.factusPayload);
     if (isPendingDianConflict(error)) {
-      console.warn("[FISCAL][invoice-retry] pending dian conflict", {
+      appLogger.warn("FISCAL", "invoice-retry pending dian conflict", {
         invoiceId,
         message: normalized.message,
       });
@@ -1145,7 +1146,7 @@ export async function processExistingFiscalInvoice(input: {
         factusPayload: error?.factusPayload ?? null,
       });
     }
-    console.error("[FISCAL][invoice-retry] failed", {
+    appLogger.error("FISCAL", "invoice-retry failed", {
       invoiceId,
       code: normalized.code,
       message: normalized.message,

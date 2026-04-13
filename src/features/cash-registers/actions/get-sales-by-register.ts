@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 import { PostgrestError } from "@supabase/supabase-js";
 
 export async function getSalesByRegisterAction({
@@ -30,10 +32,35 @@ export async function getSalesByRegisterAction({
       p_actor_employee_id: actorEmployeeId,
     });
 
-    console.log(error, data);
+    if (error) {
+      appLogger.error("SALES_REGISTER", "RPC get_sales_by_register failed", {
+        cashRegisterId,
+        cashSessionId,
+        invoiceId,
+        actorEmployeeId,
+        limit,
+        offset,
+        error,
+      });
+    }
 
     return { data: data || [], error };
-  } catch (error: any) {
-    return { data: null, error };
+  } catch (error: unknown) {
+    appLogger.error("SALES_REGISTER", "Unhandled error getting sales by register", {
+      cashRegisterId,
+      cashSessionId,
+      invoiceId,
+      actorEmployeeId,
+      limit,
+      offset,
+      error,
+    });
+    return {
+      data: null,
+      error: toOperationalPostgrestError(error, {
+        code: "GET_SALES_BY_REGISTER_FAILED",
+        message: "No pudimos cargar las ventas de la caja.",
+      }),
+    };
   }
 }

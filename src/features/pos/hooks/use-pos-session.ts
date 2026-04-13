@@ -110,7 +110,7 @@ export function usePOSSession() {
   const syncingRef = useRef(false);
   const idleLogRef = useRef<number | null>(null);
   const didBootstrapStoreRef = useRef(false);
-  const [deviceConfigTick, setDeviceConfigTick] = useState(0);
+  const [, setDeviceConfigTick] = useState(0);
   const syncEmployeeRef = useRef<((force?: boolean) => Promise<void>) | null>(
     null,
   );
@@ -124,10 +124,7 @@ export function usePOSSession() {
   const activeEmployeesCount = activeEmployees.length;
   const singleActiveEmployee =
     activeEmployeesCount === 1 ? activeEmployees[0] : null;
-  const deviceConfig = useMemo(
-    () => readPOSDeviceConfig(),
-    [deviceConfigTick, activeStore?.id],
-  );
+  const deviceConfig = readPOSDeviceConfig();
   const securityPolicy = useMemo(
     () => resolvePOSSecurityPolicy(deviceConfig, activeEmployeesCount),
     [activeEmployeesCount, deviceConfig],

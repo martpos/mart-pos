@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 import { stripe } from "@/lib/billing/stripe";
 import { sendBusinessOnboardingEmail } from "@/lib/emails/send-business-onboarding-email";
 import { PostgrestError } from "@supabase/supabase-js";
@@ -164,8 +166,23 @@ export async function createBusinessAction(
         : data;
 
     return { data: responseData, error: null };
-  } catch (error: any) {
-    console.log(error);
-    return { data: null, error };
+  } catch (error: unknown) {
+    appLogger.error("BUSINESS", "Unhandled error creating business", {
+      storeName: args.storeName,
+      employeeName: args.employeeName,
+      country: args.country,
+      currencyCode: args.currencyCode,
+      city: args.city,
+      lang: args.lang,
+      error,
+    });
+    return {
+      data: null,
+      error: toOperationalPostgrestError(error, {
+        code: "CREATE_BUSINESS_FAILED",
+        message:
+          "No pudimos crear el negocio en este momento. Intenta nuevamente.",
+      }),
+    };
   }
 }

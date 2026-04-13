@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 
 export const setProductImageAction = async ({
   productId,
@@ -17,7 +19,10 @@ export const setProductImageAction = async ({
   });
 
   if (error) {
-    console.error("RPC Error (set_product_image):", error);
+    appLogger.error("INVENTORY", "RPC set_product_image failed", {
+      productId,
+      error,
+    });
     return { error: error.message };
   }
 

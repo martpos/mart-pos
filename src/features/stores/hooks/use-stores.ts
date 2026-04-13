@@ -9,6 +9,7 @@ import { clearActiveStoreSessionAction } from "@features/stores";
 import { setActiveStoreSessionAction } from "@features/stores";
 import { getStoreByIdAction } from "@features/stores";
 import { isIgnorableNavigationError } from "@/lib/errors/is-ignorable-navigation-error";
+import { appLogger } from "@/lib/observability/logger";
 
 export interface StoreData {
   id: string;
@@ -128,7 +129,9 @@ export const useStore = create<StoreState>()(
           get().setStores(list);
         } catch (error) {
           if (!isIgnorableNavigationError(error)) {
-            console.error("Error fetching stores in store:", error);
+            appLogger.error("STORES", "fetch stores failed", {
+              error,
+            });
           }
           set({ isLoaded: true });
         }
@@ -306,7 +309,10 @@ export const useStore = create<StoreState>()(
           });
         } catch (error) {
           if (!isIgnorableNavigationError(error)) {
-            console.error("Error refreshing active store:", error);
+            appLogger.error("STORES", "refresh active store failed", {
+              storeId: current.id,
+              error,
+            });
           }
         }
       },

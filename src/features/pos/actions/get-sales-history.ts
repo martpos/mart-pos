@@ -4,6 +4,7 @@ import { createServer } from "@/lib/supabase/server";
 import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
 import { appLogger } from "@/lib/observability/logger";
 import { PostgrestError } from "@supabase/supabase-js";
+import { executeUpdateSaleStatus } from "../lib/critical-actions";
 
 interface SaleItem {
   id: string;
@@ -155,13 +156,18 @@ export const updateSaleStatusSecureAction = async ({
   const supabase = await createServer();
 
   try {
-    const { error, data } = await supabase.rpc("update_sale_status_secure", {
-      p_store_id: store_id,
-      p_sale_id: sale_id,
-      p_new_status: new_status,
-      p_cash_register_id: cash_register_id,
-      p_pin: pin,
-    });
+    const { error, data } = await executeUpdateSaleStatus(
+      {
+        storeId: store_id,
+        saleId: sale_id,
+        newStatus: new_status,
+        cashRegisterId: cash_register_id,
+        pin,
+      },
+      {
+        rpc: async (payload) => supabase.rpc("update_sale_status_secure", payload),
+      },
+    );
 
     if (error) {
       appLogger.error("SALES_STATUS", "RPC update_sale_status_secure failed", {
@@ -172,7 +178,7 @@ export const updateSaleStatusSecureAction = async ({
         error,
         pinProvided: pin !== null,
       });
-      return { error: error.message, data: [] };
+      return { error, data: [] };
     }
 
     return {
@@ -188,6 +194,12 @@ export const updateSaleStatusSecureAction = async ({
       error,
       pinProvided: pin !== null,
     });
-    return { error: "Failed to fetch update_sale_status_secure", data: [] };
+    return {
+      error: toOperationalPostgrestError(error, {
+        code: "UPDATE_SALE_STATUS_FAILED",
+        message: "No pudimos actualizar el estado de la venta.",
+      }).message,
+      data: [],
+    };
   }
 };
