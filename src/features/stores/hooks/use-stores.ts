@@ -48,6 +48,44 @@ interface StoreState {
   refreshActiveStoreFromServer: () => Promise<void>;
 }
 
+function toActiveStoreSessionPayload(store: StoreData) {
+  return {
+    id: store.id,
+    name: store.name,
+    logo_url: store.logo_url,
+    country: store.country ?? null,
+    city: store.city ?? null,
+    address: store.address ?? null,
+    phone: store.phone ?? null,
+    timezone: store.timezone ?? null,
+    locale: store.locale ?? null,
+    postal_code: store.postal_code ?? null,
+    latitude: store.latitude ?? null,
+    longitude: store.longitude ?? null,
+    currency_code: store.currency_code ?? null,
+    is_active: store.is_active,
+    is_owner: store.is_owner,
+    name_employee: store.name_employee,
+    employee_id: store.employee_id,
+    employee_role: store.employee_role,
+    requieres_pin_cash_register: store.requieres_pin_cash_register,
+  };
+}
+
+function resolvePreferredActiveStore(
+  stores: StoreData[],
+  currentActiveStoreId?: string | null,
+) {
+  if (!stores.length) return null;
+  if (currentActiveStoreId) {
+    return stores.find((store) => store.id === currentActiveStoreId) ?? null;
+  }
+  if (stores.length === 1) {
+    return stores[0] ?? null;
+  }
+  return null;
+}
+
 export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
@@ -88,45 +126,25 @@ export const useStore = create<StoreState>()(
 
           const { data: activeFromCookie } =
             await getActiveStoreSessionAction();
-          if (activeFromCookie?.id) {
-            const preferred = list.find(
-              (store) => store.id === activeFromCookie.id,
-            );
-            const nextActive = preferred ?? list[0] ?? null;
-            set({
-              stores: list,
-              isLoaded: true,
-              activeStore: nextActive,
-            });
+          const nextActive = resolvePreferredActiveStore(
+            list,
+            activeFromCookie?.id ?? null,
+          );
+          set({
+            stores: list,
+            isLoaded: true,
+            activeStore: nextActive,
+          });
 
-            if (nextActive) {
-              await setActiveStoreSessionAction({
-                id: nextActive.id,
-                name: nextActive.name,
-                logo_url: nextActive.logo_url,
-                country: nextActive.country ?? null,
-                city: nextActive.city ?? null,
-                address: nextActive.address ?? null,
-                phone: nextActive.phone ?? null,
-                timezone: nextActive.timezone ?? null,
-                locale: nextActive.locale ?? null,
-                postal_code: nextActive.postal_code ?? null,
-                latitude: nextActive.latitude ?? null,
-                longitude: nextActive.longitude ?? null,
-                currency_code: nextActive.currency_code ?? null,
-                is_active: nextActive.is_active,
-                is_owner: nextActive.is_owner,
-                name_employee: nextActive.name_employee,
-                employee_id: nextActive.employee_id,
-                employee_role: nextActive.employee_role,
-                requieres_pin_cash_register:
-                  nextActive.requieres_pin_cash_register,
-              });
-            }
+          if (nextActive) {
+            await setActiveStoreSessionAction(
+              toActiveStoreSessionPayload(nextActive),
+            );
             return;
           }
 
-          get().setStores(list);
+          await clearActiveStoreSessionAction();
+          return;
         } catch (error) {
           if (!isIgnorableNavigationError(error)) {
             appLogger.error("STORES", "fetch stores failed", {
@@ -139,16 +157,10 @@ export const useStore = create<StoreState>()(
 
       setStores: (fetchedStores) => {
         const currentActive = get().activeStore;
-        let updatedActive = null;
-
-        if (currentActive) {
-          const freshData = fetchedStores.find(
-            (s) => s.id === currentActive.id,
-          );
-          updatedActive = freshData || fetchedStores[0] || null;
-        } else {
-          updatedActive = fetchedStores[0] || null;
-        }
+        const updatedActive = resolvePreferredActiveStore(
+          fetchedStores,
+          currentActive?.id ?? null,
+        );
 
         set({
           stores: fetchedStores,
@@ -157,56 +169,18 @@ export const useStore = create<StoreState>()(
         });
 
         if (updatedActive) {
-          setActiveStoreSessionAction({
-            id: updatedActive.id,
-            name: updatedActive.name,
-            logo_url: updatedActive.logo_url,
-            country: updatedActive.country ?? null,
-            city: updatedActive.city ?? null,
-            address: updatedActive.address ?? null,
-            phone: updatedActive.phone ?? null,
-            timezone: updatedActive.timezone ?? null,
-            locale: updatedActive.locale ?? null,
-            postal_code: updatedActive.postal_code ?? null,
-            latitude: updatedActive.latitude ?? null,
-            longitude: updatedActive.longitude ?? null,
-            currency_code: updatedActive.currency_code ?? null,
-            is_active: updatedActive.is_active,
-            is_owner: updatedActive.is_owner,
-            name_employee: updatedActive.name_employee,
-            employee_id: updatedActive.employee_id,
-            employee_role: updatedActive.employee_role,
-            requieres_pin_cash_register:
-              updatedActive.requieres_pin_cash_register,
-          });
+          setActiveStoreSessionAction(toActiveStoreSessionPayload(updatedActive));
+          return;
         }
+
+        clearActiveStoreSessionAction();
       },
 
       setActiveStore: (store) => {
         const current = get().activeStore;
         if (current?.id === store.id) return;
         set({ activeStore: store });
-        setActiveStoreSessionAction({
-          id: store.id,
-          name: store.name,
-          logo_url: store.logo_url,
-          country: store.country ?? null,
-          city: store.city ?? null,
-          address: store.address ?? null,
-          phone: store.phone ?? null,
-          timezone: store.timezone ?? null,
-          locale: store.locale ?? null,
-          postal_code: store.postal_code ?? null,
-          latitude: store.latitude ?? null,
-          longitude: store.longitude ?? null,
-          currency_code: store.currency_code ?? null,
-          is_active: store.is_active,
-          is_owner: store.is_owner,
-          name_employee: store.name_employee,
-          employee_id: store.employee_id,
-          employee_role: store.employee_role,
-          requieres_pin_cash_register: store.requieres_pin_cash_register,
-        });
+        setActiveStoreSessionAction(toActiveStoreSessionPayload(store));
       },
       setActiveStoreLocal: (store) => {
         const current = get().activeStore;
@@ -231,28 +205,9 @@ export const useStore = create<StoreState>()(
             ...patch,
           } as StoreData;
 
-          void setActiveStoreSessionAction({
-            id: nextActiveStore.id,
-            name: nextActiveStore.name,
-            logo_url: nextActiveStore.logo_url,
-            country: nextActiveStore.country ?? null,
-            city: nextActiveStore.city ?? null,
-            address: nextActiveStore.address ?? null,
-            phone: nextActiveStore.phone ?? null,
-            timezone: nextActiveStore.timezone ?? null,
-            locale: nextActiveStore.locale ?? null,
-            postal_code: nextActiveStore.postal_code ?? null,
-            latitude: nextActiveStore.latitude ?? null,
-            longitude: nextActiveStore.longitude ?? null,
-            currency_code: nextActiveStore.currency_code ?? null,
-            is_active: nextActiveStore.is_active,
-            is_owner: nextActiveStore.is_owner,
-            name_employee: nextActiveStore.name_employee,
-            employee_id: nextActiveStore.employee_id,
-            employee_role: nextActiveStore.employee_role,
-            requieres_pin_cash_register:
-              nextActiveStore.requieres_pin_cash_register,
-          });
+          void setActiveStoreSessionAction(
+            toActiveStoreSessionPayload(nextActiveStore),
+          );
 
           return {
             activeStore: nextActiveStore,
@@ -291,22 +246,7 @@ export const useStore = create<StoreState>()(
               : [...state.stores, latest],
           }));
 
-          await setActiveStoreSessionAction({
-            id: latest.id,
-            name: latest.name,
-            logo_url: latest.logo_url,
-            country: latest.country ?? null,
-            city: latest.city ?? null,
-            address: latest.address ?? null,
-            phone: latest.phone ?? null,
-            is_active: latest.is_active,
-            is_owner: latest.is_owner,
-            name_employee: latest.name_employee,
-            employee_id: latest.employee_id,
-            employee_role: latest.employee_role,
-            requieres_pin_cash_register:
-              latest.requieres_pin_cash_register,
-          });
+          await setActiveStoreSessionAction(toActiveStoreSessionPayload(latest));
         } catch (error) {
           if (!isIgnorableNavigationError(error)) {
             appLogger.error("STORES", "refresh active store failed", {

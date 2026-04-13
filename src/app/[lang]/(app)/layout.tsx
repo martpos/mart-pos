@@ -26,10 +26,10 @@ export default async function Layout({
   if (shouldRedirectToSetup) {
     redirect(`/${lang}/setup`);
   }
+  const { data: stores } = await getStoresAction();
   const { data: activeStore } = await getActiveStoreSessionAction();
   let resolvedRole = activeStore?.employee_role ?? null;
-  if (!resolvedRole) {
-    const { data: stores } = await getStoresAction();
+  if (!resolvedRole && Array.isArray(stores) && stores.length === 1) {
     resolvedRole = Array.isArray(stores) ? (stores[0]?.employee_role ?? null) : null;
   }
   if (resolvedRole === "cashier") {
@@ -48,7 +48,12 @@ export default async function Layout({
       ]}
     >
       <QueryProvider>
-        <AppLayoutClient activeStore={activeStore}>{children}</AppLayoutClient>
+        <AppLayoutClient
+          activeStore={activeStore}
+          storesCount={Array.isArray(stores) ? stores.length : 0}
+        >
+          {children}
+        </AppLayoutClient>
       </QueryProvider>
     </RouteTranslationsProvider>
   );

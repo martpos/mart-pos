@@ -39,10 +39,12 @@ function AppLayoutClientContent({
   children,
   currentEmployee,
   activeStore,
+  storesCount,
 }: {
   children: React.ReactNode;
   currentEmployee?: POSSessionEmployee | null;
   activeStore?: StoreData | null;
+  storesCount: number;
 }) {
   const { t } = useTranslation("app-common");
   const { hydrateEmployee } = usePOSSession();
@@ -71,9 +73,14 @@ function AppLayoutClientContent({
   const productsPath = `/${lang}/store/products`;
   const sellBasePath = `/${lang}/sell`;
   const storeRootPath = `/${lang}/store`;
+  const selectStorePath = `/${lang}/select-store`;
   const isSellRoute =
     pathname === sellBasePath || pathname.startsWith(`${sellBasePath}/`);
   const isStoreRootRoute = pathname === storeRootPath;
+  const isSelectStoreRoute =
+    pathname === selectStorePath || pathname.startsWith(`${selectStorePath}/`);
+  const shouldForceStoreSelection =
+    storesCount > 1 && !storeActive?.id && !activeStore?.id;
   const employeesResolved =
     Boolean(storeId) &&
     (employeesStatus === "success" || employeesStatus === "error") &&
@@ -95,6 +102,11 @@ function AppLayoutClientContent({
   const shouldAskDeviceMode =
     employeesResolved && activeEmployeesCount > 1 && !hasStoredConfig;
   const isStoreContextReady = Boolean(storeActive?.id) && employeesResolved;
+
+  useEffect(() => {
+    if (!shouldForceStoreSelection || isSelectStoreRoute) return;
+    router.replace(selectStorePath);
+  }, [isSelectStoreRoute, router, selectStorePath, shouldForceStoreSelection]);
 
   useEffect(() => {
     if (activeStore && (!storeActive || storeActive.id !== activeStore.id)) {
@@ -301,11 +313,17 @@ function AppLayoutClientContent({
       <StoresHydrator />
       <POSSalesSyncBootstrap />
       <RPCMetricsBootstrap />
-      <POSRoleGuard currentEmployee={currentEmployee}>
+      {shouldForceStoreSelection && !isSelectStoreRoute ? null : isSelectStoreRoute ? (
         <div className="fixed inset-0 h-dvh min-h-0 overflow-hidden overscroll-none">
           {children}
         </div>
-      </POSRoleGuard>
+      ) : (
+        <POSRoleGuard currentEmployee={currentEmployee}>
+          <div className="fixed inset-0 h-dvh min-h-0 overflow-hidden overscroll-none">
+            {children}
+          </div>
+        </POSRoleGuard>
+      )}
       <AlertDialog open={shouldAskDeviceMode} onOpenChange={() => {}}>
         <AlertDialogContent className="sm:max-w-lg">
           <AlertDialogHeader>
@@ -428,6 +446,7 @@ export default function AppLayoutClient(props: {
   children: React.ReactNode;
   currentEmployee?: POSSessionEmployee | null;
   activeStore?: StoreData | null;
+  storesCount: number;
 }) {
   return (
     <QueryProvider>

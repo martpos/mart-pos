@@ -5,6 +5,9 @@ import { useRouter, useSearchParams, useParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/common/icons";
 import { Button } from "@/components/ui/button";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
 import { createClient } from "@/lib/supabase/client";
 
 function AuthCallbackInner() {
@@ -39,6 +42,14 @@ function AuthCallbackInner() {
       }
 
       const supabase = createClient();
+
+      await clearClientPOSData();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+      await supabase.auth.signOut();
+
       const { error } = await supabase.auth.setSession({
         access_token,
         refresh_token,
