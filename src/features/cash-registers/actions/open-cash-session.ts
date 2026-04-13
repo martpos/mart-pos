@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 import { PostgrestError } from "@supabase/supabase-js";
 
 export async function openCashSessionAction({
@@ -18,8 +20,6 @@ export async function openCashSessionAction({
 }): Promise<{ error: PostgrestError | null }> {
   const supabase = await createServer();
 
-  console.log("pin", pin);
-
   try {
     const { error } = await supabase.rpc("open_cash_session", {
       p_cash_register_id: cashRegisterId,
@@ -29,10 +29,30 @@ export async function openCashSessionAction({
       p_environment: environment,
     });
 
-    console.log(error);
+    if (error) {
+      appLogger.warn("CASH_SESSION", "Failed to open cash session", {
+        cashRegisterId,
+        actorEmployeeId,
+        environment,
+        error,
+        pinProvided: Boolean(pin),
+      });
+    }
 
     return { error };
-  } catch (error: any) {
-    return { error };
+  } catch (error: unknown) {
+    appLogger.error("CASH_SESSION", "Unhandled error opening cash session", {
+      cashRegisterId,
+      actorEmployeeId,
+      environment,
+      error,
+      pinProvided: Boolean(pin),
+    });
+    return {
+      error: toOperationalPostgrestError(error, {
+        code: "OPEN_CASH_SESSION_FAILED",
+        message: "No pudimos abrir la caja. Intenta de nuevo.",
+      }),
+    };
   }
 }

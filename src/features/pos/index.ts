@@ -69,10 +69,6 @@ export { downloadSalePdf, type SalePdfData } from "./lib/sale-pdf";
 export { maskPhone, maskEmail, maskDocumentId } from "./lib/customer-mask";
 export { mapCustomerRpcError } from "./lib/customer-errors";
 export {
-  createEmployeeSessionToken,
-  verifyEmployeeSessionToken,
-} from "./lib/employee-session-jwt";
-export {
   POS_FOCUS_MODE_IDB_KEY,
   getPosFocusModeValue,
   setPosFocusModeValue,

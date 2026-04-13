@@ -1,6 +1,8 @@
 "use server";
 
 import { createServer } from "@/lib/supabase/server";
+import { toOperationalPostgrestError } from "@/lib/errors/operational-error";
+import { appLogger } from "@/lib/observability/logger";
 import { PostgrestError } from "@supabase/supabase-js";
 
 interface SaleItem {
@@ -102,7 +104,13 @@ export const getSalesHistoryAction = async ({
     const { data, error } = await supabase.rpc("get_sales_history", rpcParams);
 
     if (error) {
-      console.error("RPC Error (get_sales_history):", error);
+      appLogger.error("SALES_HISTORY", "RPC get_sales_history failed", {
+        store_id,
+        actor_employee_id,
+        employee_id,
+        environment,
+        error,
+      });
       return { error: error, data: [] };
     }
 
@@ -110,9 +118,22 @@ export const getSalesHistoryAction = async ({
       error: null,
       data: data || [],
     };
-  } catch (err) {
-    console.error("Server Action Error:", err);
-    return { error: err as any, data: [] };
+  } catch (error: unknown) {
+    appLogger.error("SALES_HISTORY", "Unhandled error fetching sales history", {
+      store_id,
+      actor_employee_id,
+      employee_id,
+      environment,
+      error,
+    });
+    return {
+      error: toOperationalPostgrestError(error, {
+        code: "GET_SALES_HISTORY_FAILED",
+        message:
+          "No pudimos cargar el historial de ventas. Intenta nuevamente.",
+      }),
+      data: [],
+    };
   }
 };
 
@@ -142,13 +163,15 @@ export const updateSaleStatusSecureAction = async ({
       p_pin: pin,
     });
 
-    console.log(cash_register_id);
-    console.log(sale_id);
-
-    console.log(pin);
-
     if (error) {
-      console.error("RPC Error (update_sale_status_secure):", error);
+      appLogger.error("SALES_STATUS", "RPC update_sale_status_secure failed", {
+        store_id,
+        sale_id,
+        cash_register_id,
+        new_status,
+        error,
+        pinProvided: pin !== null,
+      });
       return { error: error.message, data: [] };
     }
 
@@ -156,8 +179,15 @@ export const updateSaleStatusSecureAction = async ({
       error: null,
       data: data || [],
     };
-  } catch (err) {
-    console.error("Server Action Error:", err);
+  } catch (error: unknown) {
+    appLogger.error("SALES_STATUS", "Unhandled error updating sale status", {
+      store_id,
+      sale_id,
+      cash_register_id,
+      new_status,
+      error,
+      pinProvided: pin !== null,
+    });
     return { error: "Failed to fetch update_sale_status_secure", data: [] };
   }
 };

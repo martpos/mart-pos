@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types --experimental-specifier-resolution=node src/lib/mpos-core/*.test.ts"
+    "test": "node --test --experimental-strip-types --experimental-specifier-resolution=node $(find src -type f \\( -name '*.test.ts' -o -name '*.test.tsx' \\))"
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",

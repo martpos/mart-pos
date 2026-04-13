@@ -197,15 +197,34 @@ export function usePOSSession() {
               return;
             }
 
+            if (!employees.length) {
+              return;
+            }
+
+            const storedEmployee = employees.find(
+              (employee) => employee.id === data.employee_id,
+            );
+
+            if (
+              !storedEmployee ||
+              !storedEmployee.is_active ||
+              storedEmployee.is_fired
+            ) {
+              await clearEmployeeSession();
+              setValidated(Date.now());
+              return;
+            }
+
             setEmployee({
-              id: data.employee_id,
+              id: storedEmployee.id,
               store_id: data.store_id,
-              full_name: data.full_name,
-              role: data.role,
-              pin_hash: data.pin_hash || null,
-              is_active: true,
-              is_fired: false,
-              requieres_pin_cash_register: !!data.requieres_pin_cash_register,
+              full_name: storedEmployee.full_name,
+              role: storedEmployee.role,
+              pin_hash: storedEmployee.pin_hash || null,
+              is_active: !!storedEmployee.is_active,
+              is_fired: !!storedEmployee.is_fired,
+              requieres_pin_cash_register:
+                !!storedEmployee.requieres_pin_cash_register,
             });
             setValidated(Date.now());
             return;
@@ -451,29 +470,24 @@ export function usePOSSession() {
 
       if (!found) return { ok: false, reason: "PIN_INVALID" };
 
-      const { data, error } = await saveEmployeeSession({
+      const { error } = await saveEmployeeSession({
         employee_id: found.id,
         store_id: activeStore.id,
-        role: found.role,
-        full_name: found.full_name,
-        internal_id: found.internal_id ?? null,
-        pin_hash: found.pin_hash || null,
-        requieres_pin_cash_register: !!found.requieres_pin_cash_register,
       });
 
-      if (error || !data) {
+      if (error) {
         return { ok: false, reason: error || "SESSION_FAIL" };
       }
 
       const nextEmployee: POSSessionEmployee = {
-        id: data.employee_id,
-        store_id: data.store_id,
-        full_name: data.full_name,
-        role: data.role,
-        pin_hash: data.pin_hash || null,
+        id: found.id,
+        store_id: activeStore.id,
+        full_name: found.full_name,
+        role: found.role,
+        pin_hash: found.pin_hash || null,
         is_active: true,
         is_fired: false,
-        requieres_pin_cash_register: !!data.requieres_pin_cash_register,
+        requieres_pin_cash_register: !!found.requieres_pin_cash_register,
       };
 
       setEmployee(nextEmployee);
@@ -511,6 +525,13 @@ export function usePOSSession() {
   }, [activeStore?.id, setReady]);
 
   useEffect(() => {
+    if (!activeStore?.id) return;
+    if (currentEmployee) return;
+    if (!employees.length) return;
+    void syncEmployee(true);
+  }, [activeStore?.id, currentEmployee, employees.length, syncEmployee]);
+
+  useEffect(() => {
     const onFocus = () => syncEmployee(true);
     window.addEventListener("focus", onFocus);
 
@@ -543,7 +564,7 @@ export function usePOSSession() {
     onIdle: () => {
       const store = usePOSSessionStore.getState();
       if (!store.isLocked && requiresPinLock) {
-        console.log("[POS] idle timeout reached, locking");
+        console.info("[POS] idle timeout reached, locking");
         clearEmployee();
       }
     },
