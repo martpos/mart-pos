@@ -24,6 +24,14 @@ const privateRoutes = [
 
 const authRoutes = ["login", "signup"];
 
+function getPathLocale(pathname: string) {
+  const match = pathname.match(
+    new RegExp(`^/(${i18nConfig.locales.join("|")})(?=/|$)`, "i"),
+  );
+  const locale = match?.[1];
+  return locale && i18nConfig.locales.includes(locale) ? locale : null;
+}
+
 function decodeBase64Url(input: string) {
   const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
@@ -73,6 +81,23 @@ export async function proxy(request: NextRequest) {
       new URL(`${siteConfig.url}/not-found`, request.url),
       307,
     );
+  }
+
+  const pathLocale = getPathLocale(pathname);
+  const preferredLocale = request.cookies.get("NEXT_LOCALE")?.value;
+  const shouldNormalizeLocale =
+    pathLocale &&
+    preferredLocale &&
+    pathLocale !== preferredLocale &&
+    i18nConfig.locales.includes(preferredLocale);
+
+  if (shouldNormalizeLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.replace(
+      new RegExp(`^/${pathLocale}(?=/|$)`, "i"),
+      `/${preferredLocale}`,
+    );
+    return NextResponse.redirect(url, { status: 307 });
   }
 
   let response = intlMiddleware(request);
