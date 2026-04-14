@@ -1,6 +1,10 @@
 import RouteTranslationsProvider from "@/components/route-translations-provider";
 import { AuthSessionSync } from "@/components/auth/auth-session-sync";
-import { getActiveStoreSessionAction, getStoresAction } from "@features/stores";
+import {
+  getActiveStoreSessionAction,
+  getStoresAction,
+  resolveActiveStoreRole,
+} from "@features/stores";
 import { getRolePanelRoute } from "@features/pos";
 import { redirect } from "next/navigation";
 
@@ -13,12 +17,11 @@ export default async function EmployeeLayout({
 }) {
   const { lang } = await params;
   const { data: stores } = await getStoresAction();
-  console.log(stores);
-  let role = Array.isArray(stores) ? (stores[0]?.employee_role ?? null) : null;
-  if (!role) {
-    const { data: activeStore } = await getActiveStoreSessionAction();
-    role = activeStore?.employee_role ?? null;
-  }
+  const { data: activeStore } = await getActiveStoreSessionAction();
+  const role = resolveActiveStoreRole(
+    activeStore?.employee_role ?? null,
+    Array.isArray(stores) ? stores.map((store) => store?.employee_role) : [],
+  );
 
   if (role && role !== "cashier") {
     redirect(`/${lang}${getRolePanelRoute(role)}`);

@@ -34,6 +34,15 @@
     "title": "Appearance",
     "description": "Customize app colors and theme"
   },
+  "storeSwitcher": {
+    "title": "Active store",
+    "description": "Quickly switch between the stores you can access.",
+    "currentStoreLabel": "Selected store",
+    "action": "Switch store",
+    "loading": "Opening selector...",
+    "success": "Choose the store you want to use",
+    "error": "Could not open the store selector"
+  },
   "theme": {
     "light": "Light",
     "dark": "Dark"

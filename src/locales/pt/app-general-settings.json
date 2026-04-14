@@ -34,6 +34,15 @@
     "title": "Aparência",
     "description": "Personalize as cores e o tema do app"
   },
+  "storeSwitcher": {
+    "title": "Loja ativa",
+    "description": "Alterne rapidamente entre as lojas às quais você tem acesso.",
+    "currentStoreLabel": "Loja selecionada",
+    "action": "Trocar loja",
+    "loading": "Abrindo seletor...",
+    "success": "Escolha a loja que deseja usar",
+    "error": "Não foi possível abrir o seletor de lojas"
+  },
   "theme": {
     "light": "Claro",
     "dark": "Escuro"

@@ -11,6 +11,8 @@ import { ThemeModeSelector } from "./_components/theme-mode-selector";
 import initTranslations from "@/i18n";
 import { LanguageSelector } from "./_components/language-selector";
 import { DeviceSecuritySettingsCard } from "./_components/device-security-settings-card";
+import { SwitchStoreCard } from "./_components/switch-store-card";
+import { getActiveStoreSessionAction, getStoresAction } from "@features/stores";
 
 function formatDateTime(
   value: string | null | undefined,
@@ -47,6 +49,9 @@ export default async function Page({ params }: Props) {
   const supabase = await createServer();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
+  const { data: stores } = await getStoresAction();
+  const { data: activeStore } = await getActiveStoreSessionAction();
+  const storeCount = Array.isArray(stores) ? stores.length : 0;
 
   const notAvailable = t("common.notAvailable");
   const email = maskEmail(user?.email, notAvailable);
@@ -152,6 +157,20 @@ export default async function Page({ params }: Props) {
         </Card>
 
         <DeviceSecuritySettingsCard />
+
+        {storeCount > 1 ? (
+          <Card>
+            <CardHeader>
+              <TypoCardTitle>{t("storeSwitcher.title")}</TypoCardTitle>
+              <Text variant="muted">
+                {t("storeSwitcher.description")}
+              </Text>
+            </CardHeader>
+            <CardContent>
+              <SwitchStoreCard activeStoreName={activeStore?.name} />
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader>

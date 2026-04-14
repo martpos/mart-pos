@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveActiveStoreRole } from "@features/stores";
 import i18nConfig from "@/i18n-config";
 
 function decodeBase64Url(input: string) {
@@ -90,18 +91,14 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && isEmployeeRoute) {
-    let role = getActiveStoreRoleFromCookie(request);
+    const activeRole = getActiveStoreRoleFromCookie(request);
     const { data } = await supabase
       .rpc("get_user_stores")
       .select("employee_role");
-    const firstRole = Array.isArray(data) ? data[0]?.employee_role : null;
-    if (
-      firstRole === "owner" ||
-      firstRole === "admin" ||
-      firstRole === "cashier"
-    ) {
-      role = firstRole;
-    }
+    const role = resolveActiveStoreRole(
+      activeRole,
+      Array.isArray(data) ? data.map((store) => store?.employee_role) : [],
+    );
 
     if (role === "owner" || role === "admin") {
       const url = request.nextUrl.clone();

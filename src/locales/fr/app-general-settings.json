@@ -34,6 +34,15 @@
     "title": "Apparence",
     "description": "Personnalisez les couleurs et le theme de l'application"
   },
+  "storeSwitcher": {
+    "title": "Boutique active",
+    "description": "Changez rapidement entre les boutiques auxquelles vous avez accès.",
+    "currentStoreLabel": "Boutique sélectionnée",
+    "action": "Changer de boutique",
+    "loading": "Ouverture du sélecteur...",
+    "success": "Choisissez la boutique que vous voulez utiliser",
+    "error": "Impossible d'ouvrir le sélecteur de boutiques"
+  },
   "theme": {
     "light": "Clair",
     "dark": "Sombre"

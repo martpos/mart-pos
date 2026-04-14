@@ -28,6 +28,25 @@ export type POSSessionEmployee = {
   requieres_pin_cash_register?: boolean;
 };
 
+function isSameSessionEmployee(
+  left: POSSessionEmployee | null,
+  right: POSSessionEmployee | null,
+) {
+  if (left === right) return true;
+  if (!left || !right) return false;
+
+  return (
+    left.id === right.id &&
+    left.store_id === right.store_id &&
+    left.full_name === right.full_name &&
+    left.role === right.role &&
+    left.pin_hash === right.pin_hash &&
+    left.is_active === right.is_active &&
+    left.is_fired === right.is_fired &&
+    !!left.requieres_pin_cash_register === !!right.requieres_pin_cash_register
+  );
+}
+
 interface POSSessionState {
   currentEmployee: POSSessionEmployee | null;
   isLocked: boolean;
@@ -212,7 +231,7 @@ export function usePOSSession() {
               return;
             }
 
-            setEmployee({
+            const nextEmployee: POSSessionEmployee = {
               id: storedEmployee.id,
               store_id: data.store_id,
               full_name: storedEmployee.full_name,
@@ -222,7 +241,11 @@ export function usePOSSession() {
               is_fired: !!storedEmployee.is_fired,
               requieres_pin_cash_register:
                 !!storedEmployee.requieres_pin_cash_register,
-            });
+            };
+
+            if (!isSameSessionEmployee(currentEmployee, nextEmployee)) {
+              setEmployee(nextEmployee);
+            }
             setValidated(Date.now());
             return;
           }
@@ -261,17 +284,9 @@ export function usePOSSession() {
           return;
         }
 
-        if (
-          currentEmployee?.pin_hash &&
-          nextEmployee.pin_hash &&
-          currentEmployee.pin_hash !== nextEmployee.pin_hash
-        ) {
+        if (!isSameSessionEmployee(currentEmployee, nextEmployee)) {
           setEmployee(nextEmployee);
-          setValidated(Date.now());
-          return;
         }
-
-        setEmployee(nextEmployee);
         setValidated(Date.now());
       } finally {
         syncingRef.current = false;
@@ -317,6 +332,7 @@ export function usePOSSession() {
     if (!isReady) return;
     if (requiresPinLock) return;
     if (!activeStore?.id) return;
+    if (activeStore.employee_id && activeStore.employee_role) return;
     if (!singleActiveEmployee) return;
 
     const nextEmployee: POSSessionEmployee = {
@@ -331,16 +347,17 @@ export function usePOSSession() {
         !!singleActiveEmployee.requieres_pin_cash_register,
     };
 
-    const sameEmployee = currentEmployee?.id === nextEmployee.id;
-    if (!sameEmployee) {
+    if (!isSameSessionEmployee(currentEmployee, nextEmployee)) {
       setEmployee(nextEmployee);
     }
     if (isLocked) {
       setLocked(false);
     }
   }, [
+    activeStore?.employee_id,
+    activeStore?.employee_role,
     activeStore?.id,
-    currentEmployee?.id,
+    currentEmployee,
     isLocked,
     isReady,
     requiresPinLock,
@@ -369,12 +386,7 @@ export function usePOSSession() {
       requieres_pin_cash_register: false,
     };
 
-    const needsHydration =
-      !currentEmployee ||
-      currentEmployee.id !== nextEmployee.id ||
-      currentEmployee.role !== nextEmployee.role;
-
-    if (needsHydration) {
+    if (!isSameSessionEmployee(currentEmployee, nextEmployee)) {
       setEmployee(nextEmployee);
     }
 
@@ -525,8 +537,8 @@ export function usePOSSession() {
     if (!activeStore?.id) return;
     if (currentEmployee) return;
     if (!employees.length) return;
-    void syncEmployee(true);
-  }, [activeStore?.id, currentEmployee, employees.length, syncEmployee]);
+    void syncEmployeeRef.current?.(true);
+  }, [activeStore?.id, currentEmployee, employees.length]);
 
   useEffect(() => {
     const onFocus = () => syncEmployee(true);
@@ -594,7 +606,9 @@ export function usePOSSession() {
   const hydrateEmployee = useCallback(
     (employee: POSSessionEmployee | null) => {
       if (!employee) return;
-      setEmployee(employee);
+      if (!isSameSessionEmployee(usePOSSessionStore.getState().currentEmployee, employee)) {
+        setEmployee(employee);
+      }
       setLocked(false);
       touch();
     },

@@ -22,3 +22,10 @@ export { useStoreSettingsActions } from "./hooks/use-store-settings-actions";
 
 // Components
 export { StoreAccessBlockedState } from "./components/store-access-blocked-state";
+
+// Lib
+export {
+  resolveActiveStoreRole,
+  isEmployeeRole,
+  type EmployeeRole,
+} from "./lib/resolve-active-store-role";
