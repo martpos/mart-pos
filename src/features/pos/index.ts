@@ -86,6 +86,7 @@ export {
   POS_DEFAULT_AUTO_LOCK_TIMEOUT_SECONDS,
   hasStoredPOSDeviceConfig,
   getStoredPOSDeviceConfig,
+  clearStoredPOSDeviceConfig,
   readPOSDeviceConfig,
   savePOSDeviceConfig,
   setPreferredDeviceEntryMode,

@@ -48,7 +48,7 @@ import {
 import { setLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { createClient } from "@/lib/supabase/client";
-import { usePOSSession } from "@features/pos";
+import { clearStoredPOSDeviceConfig, usePOSSession } from "@features/pos";
 import { useStore } from "@features/stores";
 import { clearPosEmployeeSessionAction, useEmployeeActions } from "@features/employees";
 import { useQueryClient } from "@tanstack/react-query";
@@ -92,6 +92,7 @@ export default function EmployeePage() {
       clearStoreScopedClientData(),
       clearPosEmployeeSessionAction(),
     ]);
+    clearStoredPOSDeviceConfig();
     queryClient.clear();
     setActiveStore(selected);
   };

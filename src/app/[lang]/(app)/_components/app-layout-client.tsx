@@ -222,17 +222,19 @@ function AppLayoutClientContent({
   useEffect(() => {
     if (!employeesResolved) return;
     if (activeEmployeesCount <= 1) {
-      if (
-        config.preferredEntryMode !== "pos" ||
-        config.usageMode !== "personal" ||
-        config.requireEmployeePin
-      ) {
+      const needsStoredConfigNormalization =
+        hasStoredConfig &&
+        (config.preferredEntryMode !== "pos" ||
+          config.usageMode !== "personal" ||
+          config.requireEmployeePin);
+
+      if (needsStoredConfigNormalization) {
         update({
           preferredEntryMode: "pos",
           usageMode: "personal",
           requireEmployeePin: false,
         });
-      } else {
+      } else if (hasStoredConfig) {
         setPreferredEntryMode("pos");
       }
 

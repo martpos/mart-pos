@@ -121,6 +121,12 @@ export function getStoredPOSDeviceConfig(): POSDeviceConfig | null {
   return normalizeConfig(raw);
 }
 
+export function clearStoredPOSDeviceConfig() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(POS_DEVICE_CONFIG_STORAGE_KEY);
+  window.dispatchEvent(new CustomEvent(POS_DEVICE_CONFIG_CHANGED_EVENT));
+}
+
 export function readPOSDeviceConfig(): POSDeviceConfig {
   const stored = getStoredPOSDeviceConfig();
   return stored ?? createDefaultConfig();

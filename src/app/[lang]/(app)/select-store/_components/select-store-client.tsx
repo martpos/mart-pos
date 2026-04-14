@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StoreData, useStore } from "@features/stores";
 import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearStoredPOSDeviceConfig } from "@features/pos";
 import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { Icons } from "@/components/common/icons";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ export function SelectStoreClient({ stores }: { stores: StoreData[] }) {
       clearStoreScopedClientData(),
       clearPosEmployeeSessionAction(),
     ]);
+    clearStoredPOSDeviceConfig();
     queryClient.clear();
     setActiveStore(selected);
     router.replace(`/${lang}/store/products`);
