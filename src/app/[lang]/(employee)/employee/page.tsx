@@ -46,17 +46,20 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { createClient } from "@/lib/supabase/client";
 import { usePOSSession } from "@features/pos";
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction } from "@features/stores";
 import { useStore } from "@features/stores";
 import { useEmployeeActions } from "@features/employees";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 export default function EmployeePage() {
   const { t } = useTranslation("app-employee");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
     ? params.lang[0]
@@ -84,9 +87,14 @@ export default function EmployeePage() {
     void fetchStores();
   }, [isLoaded, fetchStores]);
 
-  const handleStoreChange = (storeId: string) => {
+  const handleStoreChange = async (storeId: string) => {
     const selected = stores.find((store) => store.id === storeId);
     if (!selected) return;
+    await Promise.allSettled([
+      clearStoreScopedClientData(),
+      clearPosEmployeeSessionAction(),
+    ]);
+    queryClient.clear();
     setActiveStore(selected);
   };
 
@@ -155,7 +163,7 @@ export default function EmployeePage() {
 
       toast.success(t("toasts.logoutSuccess"));
       setOpenLogoutDialog(false);
-      router.replace("/login");
+      router.replace(`/${lang}`);
       router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);
@@ -342,7 +350,7 @@ export default function EmployeePage() {
                   </Text>
                   <Select
                     value={activeStore?.id}
-                    onValueChange={handleStoreChange}
+                    onValueChange={(value) => void handleStoreChange(value)}
                     disabled={!stores.length}
                   >
                     <SelectTrigger className="w-full cursor-pointer">

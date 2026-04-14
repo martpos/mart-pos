@@ -2,8 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StoreData, useStore } from "@features/stores";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { Icons } from "@/components/common/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 export function SelectStoreClient({ stores }: { stores: StoreData[] }) {
   const { t } = useTranslation("app-common");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useParams();
   const lang = Array.isArray(params?.lang)
     ? params?.lang[0]
@@ -23,12 +27,17 @@ export function SelectStoreClient({ stores }: { stores: StoreData[] }) {
 
   const storeOptions = useMemo(() => stores, [stores]);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!selectedStoreId) return;
     const selected = storeOptions.find((store) => store.id === selectedStoreId);
     if (!selected) return;
 
     setIsSubmitting(true);
+    await Promise.allSettled([
+      clearStoreScopedClientData(),
+      clearPosEmployeeSessionAction(),
+    ]);
+    queryClient.clear();
     setActiveStore(selected);
     router.replace(`/${lang}/store`);
   };
@@ -88,7 +97,7 @@ export function SelectStoreClient({ stores }: { stores: StoreData[] }) {
           <Button
             className="w-full sm:w-auto"
             disabled={!selectedStoreId || isSubmitting}
-            onClick={handleContinue}
+            onClick={() => void handleContinue()}
           >
             {t("storeSelector.continue", {
               defaultValue: "Continuar",

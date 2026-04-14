@@ -132,7 +132,12 @@
     "storeLogoAlt": "Store logo",
     "employee": "Employee",
     "switchEmployee": "Switch employee",
-    "selectBusiness": "Select your business"
+    "selectBusiness": "Select your business",
+    "session": "Session",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "signOutConfirmTitle": "Sign out from this device?",
+    "signOutConfirmDescription": "This will close your current session and clear all saved local data from the browser."
   },
   "onboarding": {
     "completed": {

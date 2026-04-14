@@ -2,6 +2,16 @@
 
 import { Text } from "@/components/common/typography";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,9 +33,14 @@ import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
 import { useActiveStoreEnvironment, useStoreAccess } from "@features/stores";
 import { usePOSSession, type POSSessionEmployee } from "@features/pos";
+import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { createClient } from "@/lib/supabase/client";
+import { clearPosEmployeeSessionAction } from "@features/employees";
+import { clearActiveStoreSessionAction } from "@features/stores";
 import { useStore, type StoreData } from "@features/stores";
 import i18nConfig from "@/i18n-config";
 import { cn } from "@/lib/utils";
+import { getRoleRouteAccess } from "@features/pos";
 import {
   IconBuildingStore,
   IconBug,
@@ -36,6 +51,7 @@ import {
   IconLanguage,
   IconMoon,
   IconPalette,
+  IconLogout,
   IconSettings,
   IconSun,
   IconSwitchHorizontal,
@@ -49,6 +65,7 @@ import { useTranslation } from "react-i18next";
 import { ReportBugDialog } from "./report-bug-dialog";
 import { MyReportsDialog } from "./my-reports-dialog";
 import { bgGradient } from "@/lib/ui/bg-gradient";
+import { toast } from "sonner";
 
 interface SidebarContextHeaderProps {
   config: any;
@@ -93,8 +110,14 @@ export function SidebarContextHeader({
 
   const [reportBugOpen, setReportBugOpen] = useState(false);
   const [myReportsOpen, setMyReportsOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   const resolvedTheme = theme === "dark" ? "dark" : "light";
+  const roleAccess = getRoleRouteAccess(
+    currentEmployee?.role ?? storeActive?.employee_role ?? null,
+  );
+  const canOpenGeneralSettings = roleAccess.topLevel.includes("/general-settings");
 
   const localeOptions = i18nConfig.locales.map((locale) => ({
     value: locale,
@@ -130,6 +153,40 @@ export function SidebarContextHeader({
     }).catch(() => {});
   };
 
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+
+    try {
+      const supabase = createClient();
+
+      await clearClientPOSData();
+      await Promise.allSettled([
+        clearPosEmployeeSessionAction(),
+        clearActiveStoreSessionAction(),
+      ]);
+
+      await supabase.auth.signOut();
+
+      toast.success(
+        t("context.logoutSuccess", {
+          defaultValue: "Sesión cerrada correctamente",
+        }),
+      );
+      setIsLogoutDialogOpen(false);
+      router.replace(`/${currentLocale}`);
+      router.refresh();
+    } catch {
+      toast.error(
+        t("context.logoutError", {
+          defaultValue: "No se pudo cerrar la sesión",
+        }),
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   if (!config) return null;
 
   if (config.type === "switch" && !activeStore) {
@@ -163,6 +220,34 @@ export function SidebarContextHeader({
       <>
         <ReportBugDialog open={reportBugOpen} onOpenChange={setReportBugOpen} />
         <MyReportsDialog open={myReportsOpen} onOpenChange={setMyReportsOpen} />
+        <AlertDialog
+          open={isLogoutDialogOpen}
+          onOpenChange={(value) => !isLoggingOut && setIsLogoutDialogOpen(value)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("context.signOutConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("context.signOutConfirmDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isLoggingOut}>
+                {t("environment.cancel", { defaultValue: "Cancelar" })}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                disabled={isLoggingOut}
+                onClick={(event) => {
+                  event.preventDefault();
+                  void handleLogout();
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {isLoggingOut ? t("context.signingOut") : t("context.signOut")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <div className="flex items-center justify-between w-full">
           {/* Store logo + info */}
@@ -304,14 +389,18 @@ export function SidebarContextHeader({
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
-                <DropdownMenuItem
-                  onSelect={() => router.push(`/${currentLocale}/general-settings`)}
-                >
-                  <IconSettings className="size-4" />
-                  {t("menu.generalSettings", {
-                    defaultValue: "General Settings",
-                  })}
-                </DropdownMenuItem>
+                {canOpenGeneralSettings ? (
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      router.push(`/${currentLocale}/general-settings`)
+                    }
+                  >
+                    <IconSettings className="size-4" />
+                    {t("menu.generalSettings", {
+                      defaultValue: "General Settings",
+                    })}
+                  </DropdownMenuItem>
+                ) : null}
               </DropdownMenuGroup>
 
               <DropdownMenuSeparator />
@@ -328,6 +417,23 @@ export function SidebarContextHeader({
                 <DropdownMenuItem onSelect={() => setMyReportsOpen(true)}>
                   <IconClipboardList className="size-4" />
                   {t("myReports.title")}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  {t("context.session", { defaultValue: "Sesión" })}
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                  disabled={isLoggingOut}
+                  onSelect={() => {
+                    setIsLogoutDialogOpen(true);
+                  }}
+                >
+                  <IconLogout className="size-4" />
+                  {t("context.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>

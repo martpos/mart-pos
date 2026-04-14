@@ -187,7 +187,7 @@ export function POSLockOverlay({
       ]);
       await supabase.auth.signOut();
       setIsLogoutDialogOpen(false);
-      router.replace(`/${lang}/login`);
+      router.replace(`/${lang}`);
       router.refresh();
     } finally {
       setIsLoggingOut(false);
@@ -409,7 +409,7 @@ export function POSLockOverlay({
                 <DialogDescription>
                   {t("lockOverlay.logoutConfirmBody", {
                     defaultValue:
-                      "Esta accion cerrara la sesion actual y te llevara al inicio de sesion.",
+                        "Esta accion cerrara la sesion actual y te llevara a la página principal.",
                   })}
                 </DialogDescription>
               </DialogHeader>

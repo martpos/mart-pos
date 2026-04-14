@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/common/typography";
+import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction, useStore } from "@features/stores";
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,11 +30,10 @@ export function SwitchStoreCard({
 
     try {
       await Promise.allSettled([
+        clearStoreScopedClientData(),
         clearPosEmployeeSessionAction(),
         clearActiveStoreSessionAction(),
       ]);
-
-      useStore.setState({ activeStore: null });
       queryClient.clear();
 
       toast.success(t("storeSwitcher.success"));

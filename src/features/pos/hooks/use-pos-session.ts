@@ -86,6 +86,16 @@ const usePOSSessionStore = create<POSSessionState>((set) => ({
     }),
 }));
 
+export function resetPOSCurrentEmployeeState() {
+  usePOSSessionStore.setState({
+    currentEmployee: null,
+    isLocked: true,
+    lastActiveAt: null,
+    lastValidatedAt: null,
+    isReady: false,
+  });
+}
+
 async function hashPin(pin: string) {
   const encoder = new TextEncoder();
   const data = encoder.encode(pin);

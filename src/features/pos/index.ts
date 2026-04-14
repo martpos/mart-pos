@@ -15,7 +15,11 @@ export {
   type POSContextResult,
 } from "./hooks/use-pos-context";
 export { usePOSSalesHistory, type SaleHistoryItem } from "./hooks/use-pos-sales-history";
-export { usePOSSession, type POSSessionEmployee } from "./hooks/use-pos-session";
+export {
+  usePOSSession,
+  resetPOSCurrentEmployeeState,
+  type POSSessionEmployee,
+} from "./hooks/use-pos-session";
 export { usePOSDeviceMode } from "./hooks/use-pos-device-mode";
 export {
   useElectronicInvoicingFilters,

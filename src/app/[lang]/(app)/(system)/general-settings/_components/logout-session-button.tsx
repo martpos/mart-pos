@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction } from "@features/stores";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -28,6 +28,8 @@ export function LogoutSessionButton() {
   const [isLoading, setIsLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const params = useParams<{ lang: string }>();
+  const lang = params?.lang ?? "es";
 
   const handleLogout = async () => {
     if (isLoading) return;
@@ -46,7 +48,7 @@ export function LogoutSessionButton() {
 
       toast.success(t("logout.success"));
       setOpen(false);
-      router.replace("/login");
+      router.replace(`/${lang}`);
       router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);

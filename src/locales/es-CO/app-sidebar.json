@@ -132,7 +132,12 @@
     "storeLogoAlt": "Logo de la tienda",
     "employee": "Empleado",
     "switchEmployee": "Cambiar empleado",
-    "selectBusiness": "Selecciona tu negocio"
+    "selectBusiness": "Selecciona tu negocio",
+    "session": "Sesión",
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión...",
+    "signOutConfirmTitle": "¿Cerrar sesión en este dispositivo?",
+    "signOutConfirmDescription": "Esto cerrará tu sesión actual y limpiará todos los datos locales guardados en el navegador."
   },
   "onboarding": {
     "completed": {
