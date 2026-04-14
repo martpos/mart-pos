@@ -33,10 +33,8 @@ import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 import { syncMposCoreBridgePreferences } from "@/lib/mpos-core/preferences";
 import { useActiveStoreEnvironment, useStoreAccess } from "@features/stores";
 import { usePOSSession, type POSSessionEmployee } from "@features/pos";
-import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { setLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { createClient } from "@/lib/supabase/client";
-import { clearPosEmployeeSessionAction } from "@features/employees";
-import { clearActiveStoreSessionAction } from "@features/stores";
 import { useStore, type StoreData } from "@features/stores";
 import i18nConfig from "@/i18n-config";
 import { cn } from "@/lib/utils";
@@ -159,13 +157,7 @@ export function SidebarContextHeader({
 
     try {
       const supabase = createClient();
-
-      await clearClientPOSData();
-      await Promise.allSettled([
-        clearPosEmployeeSessionAction(),
-        clearActiveStoreSessionAction(),
-      ]);
-
+      setLogoutRedirectPath(`/${currentLocale}`);
       await supabase.auth.signOut();
 
       toast.success(
@@ -174,8 +166,6 @@ export function SidebarContextHeader({
         }),
       );
       setIsLogoutDialogOpen(false);
-      router.replace(`/${currentLocale}`);
-      router.refresh();
     } catch {
       toast.error(
         t("context.logoutError", {

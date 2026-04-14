@@ -45,14 +45,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { setLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { clearStoreScopedClientData } from "@/lib/auth/clear-store-scoped-client-data";
 import { createClient } from "@/lib/supabase/client";
 import { usePOSSession } from "@features/pos";
-import { clearPosEmployeeSessionAction } from "@features/employees";
-import { clearActiveStoreSessionAction } from "@features/stores";
 import { useStore } from "@features/stores";
-import { useEmployeeActions } from "@features/employees";
+import { clearPosEmployeeSessionAction, useEmployeeActions } from "@features/employees";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -152,19 +150,11 @@ export default function EmployeePage() {
 
     try {
       const supabase = createClient();
-
-      await clearClientPOSData();
-      await Promise.allSettled([
-        clearPosEmployeeSessionAction(),
-        clearActiveStoreSessionAction(),
-      ]);
-
+      setLogoutRedirectPath(`/${lang}`);
       await supabase.auth.signOut();
 
       toast.success(t("toasts.logoutSuccess"));
       setOpenLogoutDialog(false);
-      router.replace(`/${lang}`);
-      router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);
       toast.error(t("toasts.logoutError"));

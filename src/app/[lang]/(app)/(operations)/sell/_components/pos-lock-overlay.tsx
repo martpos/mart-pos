@@ -18,9 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
-import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
-import { clearPosEmployeeSessionAction } from "@features/employees";
-import { clearActiveStoreSessionAction } from "@features/stores";
+import { setLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { Loader2 } from "lucide-react";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
@@ -180,15 +178,9 @@ export function POSLockOverlay({
     setIsLoggingOut(true);
     try {
       const supabase = createClient();
-      await clearClientPOSData();
-      await Promise.allSettled([
-        clearPosEmployeeSessionAction(),
-        clearActiveStoreSessionAction(),
-      ]);
+      setLogoutRedirectPath(`/${lang}`);
       await supabase.auth.signOut();
       setIsLogoutDialogOpen(false);
-      router.replace(`/${lang}`);
-      router.refresh();
     } finally {
       setIsLoggingOut(false);
     }

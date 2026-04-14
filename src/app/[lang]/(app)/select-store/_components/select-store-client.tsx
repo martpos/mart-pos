@@ -39,7 +39,7 @@ export function SelectStoreClient({ stores }: { stores: StoreData[] }) {
     ]);
     queryClient.clear();
     setActiveStore(selected);
-    router.replace(`/${lang}/store`);
+    router.replace(`/${lang}/store/products`);
   };
 
   return (

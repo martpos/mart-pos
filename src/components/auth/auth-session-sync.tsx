@@ -3,9 +3,10 @@
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction } from "@features/stores";
 import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { consumeLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { createClient } from "@/lib/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const AUTH_USER_STORAGE_KEY = "martpos_auth_user_id";
@@ -14,6 +15,7 @@ export function AuthSessionSync() {
   const params = useParams<{ lang: string }>();
   const lang = params?.lang ?? "es";
   const pathname = usePathname();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const cleanupStartedRef = useRef(false);
   const switchingUserRef = useRef(false);
@@ -22,25 +24,35 @@ export function AuthSessionSync() {
     const supabase = createClient();
 
     const redirectToLogin = () => {
+      const logoutRedirect = consumeLogoutRedirectPath();
+      if (logoutRedirect) {
+        router.push(logoutRedirect);
+        router.refresh();
+        return;
+      }
+
       const loginUrl = new URL(`/${lang}/login`, window.location.origin);
       if (pathname) {
         loginUrl.searchParams.set("next", pathname);
       }
-      window.location.replace(loginUrl.toString());
+      router.replace(`${loginUrl.pathname}${loginUrl.search}`);
+      router.refresh();
     };
 
     const clearAndRedirect = async () => {
       if (cleanupStartedRef.current) return;
       cleanupStartedRef.current = true;
 
-      await clearClientPOSData();
-      queryClient.clear();
-      await Promise.allSettled([
-        clearPosEmployeeSessionAction(),
-        clearActiveStoreSessionAction(),
-      ]);
-
       redirectToLogin();
+
+      void (async () => {
+        await clearClientPOSData();
+        queryClient.clear();
+        await Promise.allSettled([
+          clearPosEmployeeSessionAction(),
+          clearActiveStoreSessionAction(),
+        ]);
+      })();
     };
 
     const syncAuthenticatedUser = async (userId: string) => {
@@ -65,7 +77,7 @@ export function AuthSessionSync() {
       ]);
 
       window.localStorage.setItem(AUTH_USER_STORAGE_KEY, userId);
-      window.location.replace(window.location.href);
+      router.refresh();
     };
 
     const ensureValidSession = async () => {
@@ -99,7 +111,7 @@ export function AuthSessionSync() {
     return () => {
       subscription.unsubscribe();
     };
-  }, [lang, pathname, queryClient]);
+  }, [lang, pathname, queryClient, router]);
 
   return null;
 }

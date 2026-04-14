@@ -12,10 +12,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { clearClientPOSData } from "@/lib/auth/clear-client-pos-data";
+import { setLogoutRedirectPath } from "@/lib/auth/logout-redirect";
 import { createClient } from "@/lib/supabase/client";
-import { clearPosEmployeeSessionAction } from "@features/employees";
-import { clearActiveStoreSessionAction } from "@features/stores";
 import { Loader2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -37,19 +35,11 @@ export function LogoutSessionButton() {
 
     try {
       const supabase = createClient();
-
-      await clearClientPOSData();
-      await Promise.allSettled([
-        clearPosEmployeeSessionAction(),
-        clearActiveStoreSessionAction(),
-      ]);
-
+      setLogoutRedirectPath(`/${lang}`);
       await supabase.auth.signOut();
 
       toast.success(t("logout.success"));
       setOpen(false);
-      router.replace(`/${lang}`);
-      router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);
       toast.error(t("logout.error"));

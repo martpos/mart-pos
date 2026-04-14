@@ -16,12 +16,12 @@ export default async function SelectStorePage({
   }
 
   if (storeList.length === 1) {
-    redirect(`/${lang}/store`);
+    redirect(`/${lang}/store/products`);
   }
 
   const { data: activeStore } = await getActiveStoreSessionAction();
   if (activeStore?.id) {
-    redirect(`/${lang}/store`);
+    redirect(`/${lang}/store/products`);
   }
 
   return <SelectStoreClient stores={storeList} />;
