@@ -43,68 +43,44 @@ export function CurrencyField({
   onBlur,
   inputRef,
 }: CurrencyFieldProps) {
+  const input = (
+    <div className="relative">
+      {showSymbol ? (
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+          {config.symbol}
+        </span>
+      ) : null}
+
+      <NumericFormat
+        value={value ?? ""}
+        thousandSeparator={config.thousandSeparator}
+        decimalSeparator={config.decimalSeparator}
+        decimalScale={decimalScale ?? config.decimals}
+        allowNegative={false}
+        fixedDecimalScale={false}
+        customInput={Input}
+        name={name}
+        className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
+        placeholder={placeholder}
+        onBlur={onBlur}
+        getInputRef={inputRef}
+        onValueChange={(values) => {
+          onChange(values.floatValue ?? null);
+        }}
+      />
+    </div>
+  );
+
   return hasForm ? (
     <FormItem>
       <FormLabel className="gap-1">
         {label}
         {required ? <span className="text-destructive">*</span> : null}
       </FormLabel>
-      <FormControl>
-        <div className="relative">
-          {showSymbol ? (
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-              {config.symbol}
-            </span>
-          ) : null}
-
-          <NumericFormat
-            value={value ?? ""}
-            thousandSeparator={config.thousandSeparator}
-            decimalSeparator={config.decimalSeparator}
-            decimalScale={decimalScale ?? config.decimals}
-            allowNegative={false}
-            fixedDecimalScale={false}
-            customInput={Input}
-            name={name}
-            className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
-            placeholder={placeholder}
-            onBlur={onBlur}
-            getInputRef={inputRef}
-            onValueChange={(values) => {
-              onChange(values.floatValue ?? null);
-            }}
-          />
-        </div>
-      </FormControl>
+      <FormControl>{input}</FormControl>
       <FormMessage />
     </FormItem>
   ) : (
-    <FormControl>
-      <div className="relative">
-        {showSymbol ? (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-            {config.symbol}
-          </span>
-        ) : null}
-
-        <NumericFormat
-          value={value ?? ""}
-          thousandSeparator={config.thousandSeparator}
-          decimalSeparator={config.decimalSeparator}
-          decimalScale={decimalScale ?? config.decimals}
-          allowNegative={false}
-          fixedDecimalScale={false}
-          customInput={Input}
-          name={name}
-          className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
-          placeholder={placeholder}
-          onBlur={onBlur}
-          getInputRef={inputRef}
-          onValueChange={(values) => {
-            onChange(values.floatValue ?? null);
-          }}
-        />
-      </div>
-    </FormControl>
+    input
   );
 }

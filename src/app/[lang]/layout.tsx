@@ -9,7 +9,6 @@ import {
   constructMetadata,
   getOpenGraphLocale,
 } from "@/lib/utils";
-import PageTracker from "@/providers/page-tracker";
 import { QueryProvider } from "@/providers/query-provider";
 import { dir } from "i18next";
 import type { Metadata, Viewport } from "next";
@@ -128,7 +127,6 @@ export default async function RootLayout({
           >
             <StrictMode>
               <NuqsAdapter>
-                <PageTracker />
                 <QueryProvider>{children}</QueryProvider>
               </NuqsAdapter>
             </StrictMode>
