@@ -317,6 +317,7 @@ function SetupPreview({ animate }: { animate: boolean }) {
                 <IconBuildingStore className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
+                suppressHydrationWarning
                 placeholder={t("fields.storeName.placeholder")}
                 value={storeName}
                 readOnly
@@ -330,6 +331,7 @@ function SetupPreview({ animate }: { animate: boolean }) {
                 <IconPhone className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
+                suppressHydrationWarning
                 placeholder={t("fields.phone.placeholder")}
                 value={phone}
                 readOnly
@@ -343,6 +345,7 @@ function SetupPreview({ animate }: { animate: boolean }) {
                 <IconMapPin className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
+                suppressHydrationWarning
                 placeholder={t("fields.address.placeholder")}
                 value={address}
                 readOnly
@@ -356,6 +359,7 @@ function SetupPreview({ animate }: { animate: boolean }) {
                 <IconMail className="size-4! text-muted-foreground" />
               </InputGroupAddon>
               <InputGroupInput
+                suppressHydrationWarning
                 placeholder={t("fields.email.placeholder")}
                 value={email}
                 readOnly
@@ -602,6 +606,7 @@ function SellPreview({ animate }: { animate: boolean }) {
               <IconSearch className="size-4! text-muted-foreground" />
             </InputGroupAddon>
             <InputGroupInput
+              suppressHydrationWarning
               placeholder={t("searchPlaceholder")}
               value={searchValue}
               readOnly

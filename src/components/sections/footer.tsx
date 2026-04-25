@@ -60,6 +60,7 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
   const { t } = useTranslation("landing", { keyPrefix: "footer" });
   const router = useRouter();
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
   const localeOptions = i18nConfig.locales.map((locale) => ({
     value: locale,
     country:
@@ -75,6 +76,10 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
     localeOptions.find((option) => option.value === lang)?.country ?? "us";
   const selectedLabel =
     localeOptions.find((option) => option.value === lang)?.label ?? lang;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleChange = (nextLocale: string) => {
     const days = 30;
@@ -92,6 +97,21 @@ function FooterLanguageSelect({ lang }: { lang: string }) {
 
     router.replace(nextPath);
   };
+
+  if (!mounted) {
+    return (
+      <div
+        aria-label={t("language.ariaLabel")}
+        className="flex w-full min-w-0 items-center gap-2 rounded-md px-3 py-2 text-sm sm:w-auto sm:min-w-37"
+      >
+        <span
+          className={cn("fi rounded-xs shrink-0", `fi-${selectedCountry}`)}
+          aria-hidden="true"
+        />
+        <span className="truncate">{selectedLabel}</span>
+      </div>
+    );
+  }
 
   return (
     <Select onValueChange={handleChange} value={lang}>
