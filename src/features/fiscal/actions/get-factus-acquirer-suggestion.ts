@@ -3,11 +3,11 @@
 import {
   getFactusAcquirerByDocument,
   normalizeFactusError,
-} from "@/lib/fiscal/factus-client";
+} from "@/lib/fiscal/countries/co/factus-client";
 import type {
   FactusAcquirerData,
   FactusEnvironment,
-} from "@/lib/fiscal/factus-types";
+} from "@/lib/fiscal/countries/co/factus-types";
 
 export async function getFactusAcquirerSuggestionAction(input: {
   environment: FactusEnvironment;

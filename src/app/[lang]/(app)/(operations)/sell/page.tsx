@@ -2,7 +2,7 @@
 import { usePOSSearchStore } from "@features/pos";
 import { useCartStore } from "@features/pos";
 import { ProductCardSearch } from "./_components/product-card-search";
-import { Product } from "@features/inventory";
+import { buildSellableKey, type SellableProduct } from "@features/inventory";
 import { useStore } from "@features/stores";
 import { CountryCode } from "@/lib/geo/country-config";
 import { useCashRegisterStore } from "@features/cash-registers";
@@ -14,6 +14,80 @@ import {
 } from "@/components/ui/empty";
 import { IconBarcode, IconSearch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { useMemo, useState } from "react";
+import {
+  buildSellCartItem,
+  BulkCartQuantityDialog,
+} from "./_components/bulk-cart-quantity-dialog";
+
+function expandSellPageProducts(products: SellableProduct[]): SellableProduct[] {
+  const expanded = products.flatMap((product) => {
+    const items: SellableProduct[] = [product];
+
+    if (
+      (product.product_kind === "unit" ||
+        product.product_kind === "presentation") &&
+      product.presentations.length > 0
+    ) {
+      items.push(
+        ...product.presentations
+          .filter((presentation) => presentation.is_active !== false)
+          .map((presentation) => ({
+            ...product,
+            sellable_id: presentation.id,
+            sellable_type: "presentation" as const,
+            presentation_id: presentation.id,
+            sale_unit_label: "unit",
+            unit_factor: presentation.unit_factor,
+            image_url: presentation.image_url ?? product.image_url,
+            price: presentation.price ?? product.price,
+            secondary_price:
+              presentation.secondary_price ?? product.secondary_price,
+            tertiary_price:
+              presentation.tertiary_price ?? product.tertiary_price,
+            sku: presentation.sku ?? product.sku,
+            barcode: presentation.barcode ?? product.barcode,
+            sellable_key: buildSellableKey({
+              sellable_id: presentation.id,
+              sellable_type: "presentation",
+              presentation_id: presentation.id,
+            }),
+          })),
+      );
+    }
+
+    if (product.product_kind === "variant" && product.variant_children.length > 0) {
+      items.push(
+        ...product.variant_children
+          .filter(
+            (child) =>
+              !child.is_deleted &&
+              child.is_sellable &&
+              child.status === "active",
+          )
+          .map((child) => ({
+            ...child,
+            sellable_id: child.id,
+            sellable_type: "product" as const,
+            presentation_id: null,
+            sale_unit_label: "unit",
+            unit_factor: 1,
+            sellable_key: buildSellableKey({
+              sellable_id: child.id,
+              sellable_type: "product",
+              presentation_id: null,
+            }),
+          })),
+      );
+    }
+
+    return items;
+  });
+
+  return Array.from(
+    new Map(expanded.map((product) => [product.sellable_key, product])).values(),
+  );
+}
 
 export default function POSPage() {
   const { t } = useTranslation("app-sell");
@@ -27,35 +101,23 @@ export default function POSPage() {
   const { addItem } = useCartStore();
   const { selectedRegister } = useCashRegisterStore();
   const { activeStore } = useStore();
-
-  const toCartItem = (product: Product, selectedPrice: number) => ({
-    id: product.id,
-    name: product.name,
-    sku: product.sku ?? "",
-    price: selectedPrice,
-    original_price: selectedPrice,
-    cost: product.cost_price ?? null,
-    tax: product.tax,
-    barcode: product.barcode ?? "",
-    category: product.category_name ?? "",
-    quantity: 1,
-    on_hand: product.on_hand,
-    secondary_price: product.secondary_price ?? null,
-    tertiary_price: product.tertiary_price ?? null,
-    image_url: product.image_url ?? null,
-    expiration_date: "",
-    has_expiration: product.has_expiration ?? false,
-    last_updated: new Date().toISOString(),
-  });
-
-  const handleAdd = (product: Product, selectedPrice: number) => {
-    if (!selectedRegister) return;
-    addItem(selectedRegister.id, toCartItem(product, selectedPrice));
-  };
-
-  const uniqueResults = Array.from(
-    new Map(searchResults.map((p) => [p.id, p])).values(),
+  const [pendingBulkSelection, setPendingBulkSelection] = useState<{
+    product: SellableProduct;
+    selectedPrice: number;
+  } | null>(null);
+  const visibleResults = useMemo(
+    () => expandSellPageProducts(searchResults),
+    [searchResults],
   );
+
+  const handleAdd = (product: SellableProduct, selectedPrice: number) => {
+    if (!selectedRegister) return;
+    if (product.product_kind === "bulk") {
+      setPendingBulkSelection({ product, selectedPrice });
+      return;
+    }
+    addItem(selectedRegister.id, buildSellCartItem(product, selectedPrice));
+  };
 
   if (!searchQuery.trim() && !isSearching && !isRemotePending) {
     return (
@@ -78,7 +140,7 @@ export default function POSPage() {
     );
   }
 
-  if (!isSearching && !isRemotePending && uniqueResults.length === 0) {
+  if (!isSearching && !isRemotePending && visibleResults.length === 0) {
     return (
       <div className="flex-1 h-full flex justify-center items-center px-6">
         <Empty className="max-w-md mx-auto text-center">
@@ -100,7 +162,7 @@ export default function POSPage() {
 
   return (
     <>
-      {isRemotePending && uniqueResults.length === 0 && (
+      {isRemotePending && visibleResults.length === 0 && (
         <div className="p-4 pt-5 grid grid-cols-1 min-[900px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
@@ -116,15 +178,32 @@ export default function POSPage() {
         </div>
       )}
       <div className="p-4 pt-5 grid grid-cols-2 min-[900px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {uniqueResults.map((product) => (
+        {visibleResults.map((product) => (
           <ProductCardSearch
-            key={product.id}
+            key={product.sellable_key}
             product={product}
             onAddToCart={(selectedPrice) => handleAdd(product, selectedPrice)}
             storeCountry={storeCountry}
           />
         ))}
       </div>
+      <BulkCartQuantityDialog
+        open={pendingBulkSelection !== null}
+        product={pendingBulkSelection?.product ?? null}
+        selectedPrice={pendingBulkSelection?.selectedPrice ?? null}
+        storeCountry={storeCountry}
+        onOpenChange={(open) => {
+          if (!open) setPendingBulkSelection(null);
+        }}
+        onConfirm={({ product, selectedPrice, quantity }) => {
+          if (!selectedRegister) return;
+          addItem(
+            selectedRegister.id,
+            buildSellCartItem(product, selectedPrice, quantity),
+          );
+          setPendingBulkSelection(null);
+        }}
+      />
     </>
   );
 }

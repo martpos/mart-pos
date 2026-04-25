@@ -9,6 +9,7 @@
     "delete": "Delete",
     "discard": "Discard",
     "createInSandbox": "Create in sandbox",
+    "createVariant": "Create variant",
     "edit": "Edit",
     "goToSandbox": "Go to sandbox",
     "processing": "Processing...",
@@ -82,8 +83,16 @@
       "createFirst": "Create first product"
     },
     "columns": {
+      "type": "Type",
       "price": "Price",
       "stock": "Stock"
+    },
+    "kinds": {
+      "simple": "Simple",
+      "packaged": "Packaged",
+      "bulk": "Bulk",
+      "variantParent": "With variants",
+      "variantChild": "Variant"
     },
     "status": {
       "syncing": "Syncing...",
@@ -103,6 +112,8 @@
       "publicVisibility": "Public catalog",
       "visible": "Visible",
       "hidden": "Hidden",
+      "totalVariants": "Total variants",
+      "baseProduct": "Base product",
       "hasExpiration": "Has expiration",
       "yes": "Yes",
       "no": "No",
@@ -112,14 +123,15 @@
   },
   "stockIn": {
     "title": "Add stock",
-    "description": "Increase inventory for:",
+    "description": "You are adding stock to:",
     "errors": {
       "expirationRequired": "Expiration date is required for this product"
     },
     "fields": {
       "quantity": "Quantity",
-      "unitCost": "Unit cost",
-      "expirationDate": "Expiration date"
+      "unitCost": "Unit cost (optional)",
+      "expirationDate": "Expiration date",
+      "quantityWithUnit": "Quantity to add ({{unit}})"
     },
     "presets": {
       "today": "Today",
@@ -133,28 +145,37 @@
   },
   "stockOut": {
     "title": "Remove stock",
-    "description": "Register inventory output for:",
+    "description": "You are removing stock from:",
     "errors": {
-      "selectBatch": "Select a batch"
+      "selectBatch": "Select a batch",
+      "qtyExceedsBatch": "Quantity exceeds the selected batch availability (max {{value}})",
+      "qtyExceedsStock": "Quantity exceeds available stock (max {{value}})"
     },
     "fields": {
       "selectBatch": "Select batch (FEFO)",
       "selectBatchPlaceholder": "Select a batch",
       "quantityToRemove": "Quantity to remove",
-      "reason": "Reason",
-      "reasonPlaceholder": "Example: damage waste, inventory adjustment..."
+      "reason": "Reason (optional)",
+      "reasonPlaceholder": "Example: damaged goods, manual adjustment...",
+      "quantityWithUnit": "Quantity to remove ({{unit}})"
     },
     "labels": {
       "expires": "Exp:",
-      "units": "{{count}} units",
+      "units": "{{count}}",
       "loadingBatches": "Loading available batches...",
-      "available": "{{count}} AVAIL.",
+      "available": "{{count}} available",
       "expiredBatch": "Expired batch",
       "expiresIn": "Expires",
-      "current": "Current"
+      "current": "Current: {{value}}",
+      "batchAvailable": "Batch: {{value}}",
+      "selectedBatchStock": "Batch stock: {{value}}"
     },
     "actions": {
       "confirm": "Confirm output"
+    },
+    "help": {
+      "batchRequired": "For products with expiration, stock out must be registered from a batch.",
+      "reasonOptional": "Optional. Use it to add extra traceability to the manual adjustment."
     }
   },
   "form": {
@@ -181,6 +202,9 @@
       "price3": "Price 3",
       "cost": "Cost",
       "tax": "Tax",
+      "description": "Description",
+      "descriptionPlaceholder": "Add a short product detail",
+      "descriptionHelp": "Optional. Add a bit more context.",
       "trackExpiration": "Track expiration",
       "trackExpirationDescription": "Enable this if the product requires expiration date",
       "visiblePublic": "Visible in public store",
@@ -217,6 +241,15 @@
     "errors": {
       "nameRequired": "Name is required",
       "priceRequired": "Price is required",
+      "inventoryUnitRequired": "Unit is required",
+      "quantityStepRequired": "Minimum increment is required",
+      "minQuantityRequired": "Minimum quantity is required",
+      "unitFactorRequired": "Quantity is required",
+      "attributeRequired": "Complete the attribute",
+      "attributeValueRequired": "Complete the value",
+      "atLeastOneAttribute": "Add at least one attribute",
+      "atLeastOnePresentation": "Add at least one valid presentation",
+      "descriptionTooLong": "Use at most {{max}} characters",
       "noCreatePermission": "You do not have permission to create products",
       "noDeletePermission": "You do not have permission to delete or restore products",
       "noUpdatePermission": "You do not have permission to edit products",
@@ -236,6 +269,52 @@
       "restoreError": "The product could not be restored",
       "errorPrefix": "Error"
     },
+    "variantParent": {
+      "editTitle": "Edit product with variants",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "General parent product description",
+      "unitLabel": "Inventory unit",
+      "unitPlaceholder": "Ex. unit, piece, box",
+      "variantCardsTitle": "Product variants",
+      "variantCardsDescription": "You can only review active variants here. To add another one, use the parent product action \"Create variant\".",
+      "noVariants": "This parent product has no active variants yet.",
+      "createSheet": {
+        "title": "Product with variants",
+        "description": "Set up the parent product and save up to 3 variants from a secondary sheet.",
+        "imageTitle": "Parent product image",
+        "imageDescription": "This will be used as the main image for the variant parent product.",
+        "detailsTitle": "Parent product details",
+        "parentSkuPlaceholder": "Generated automatically if left empty",
+        "parentBarcodePlaceholder": "Scan or type the parent barcode",
+        "basePriceLabel": "Base price",
+        "basePriceDescription": "Reference price for the main product.",
+        "addPrice2": "Add price 2",
+        "addPrice3": "Add price 3",
+        "expirationHelp": "Applies as the default value for child variants.",
+        "publicHelp": "Default value for publishing child variants.",
+        "attributesTitle": "Parent attributes",
+        "addAttribute": "Add attribute",
+        "attributeNamePlaceholder": "Ex. Base color",
+        "attributeValuePlaceholder": "Ex. Red",
+        "variantsDescription": "Add up to 3 variants and edit them in a separate sheet before saving the product.",
+        "maxVariantsReached": "You can only add up to {{max}} variants.",
+        "noDraftVariants": "You have not added any variants yet."
+      }
+    },
+    "variantCreate": {
+      "title": "Create variant",
+      "editTitle": "Edit variant",
+      "description": "You are creating a new variant for {{product}}",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Variant description",
+      "attributesTitle": "Variant attributes",
+      "addAttribute": "Add attribute",
+      "attributeLabel": "Attribute",
+      "attributePlaceholder": "Ex. Color",
+      "valueLabel": "Value",
+      "valuePlaceholder": "Ex. Red",
+      "created": "Variant created successfully"
+    },
     "quickCreate": {
       "title": "Create quick product",
       "description": "Register only the essential product data"
@@ -245,5 +324,46 @@
     "enabledSuccess": "Product visible on public page",
     "disabledSuccess": "Product hidden from public page",
     "changeError": "Could not change visibility. Please try again."
+  },
+  "stock": {
+    "common": {
+      "labels": {
+        "movementScope": "This is how it will affect your inventory",
+        "currentStock": "Current stock: {{value}}",
+        "quantityPreview": "It will register: {{value}}",
+        "defaultUnit": "unit"
+      },
+      "errors": {
+        "noInventory": "This product does not track inventory",
+        "invalidQty": "Quantity must be greater than 0",
+        "maxDecimals": "Use at most {{count}} decimals",
+        "cashierMax": "Cashiers can only add up to {{limit}} {{unit}} per operation"
+      },
+      "help": {
+        "noInventory": "Enable inventory tracking before registering stock movements for this product.",
+        "directUnit": "This movement directly affects the product stock in {{unit}}.",
+        "presentationBase": "This movement affects the base product stock; presentations do not have independent stock. Enter the quantity in {{unit}}.",
+        "variantChildOnly": "This movement affects only this specific variant.",
+        "variantParentOwn": "This movement affects the parent variant's own stock.",
+        "bulkExactUnit": "Enter the quantity exactly in {{unit}}, the same way you track it in inventory.",
+        "bulkExamples": {
+          "unit": "For units, type {{example}} for two units.",
+          "g": "For grams, type {{example}} for three hundred fifty grams.",
+          "kg": "For kilograms, type {{example}} for three and a half kilograms.",
+          "lb": "For pounds, type {{example}} for one and a half pounds.",
+          "oz": "For ounces, type {{example}} for three and a half ounces.",
+          "ml": "For milliliters, type {{example}} for three hundred fifty milliliters.",
+          "l": "For liters, type {{example}} for one and a half liters.",
+          "gal": "For gallons, type {{example}} for one and a half gallons.",
+          "cm": "For centimeters, type {{example}} for nine centimeters.",
+          "m": "For meters, type {{example}} for one point two five meters."
+        },
+        "bulkFactor": "Configured internal stock factor: {{factor}}.",
+        "expirationRequired": "This product tracks expiration; you must register the batch expiration date.",
+        "cashierMax": "As a cashier, the maximum per operation is {{limit}} {{unit}}.",
+        "wholeUnits": "Enter whole numbers only for {{unit}}. Decimals are not used.",
+        "precision": "You can use up to {{count}} decimals in {{unit}}."
+      }
+    }
   }
 }

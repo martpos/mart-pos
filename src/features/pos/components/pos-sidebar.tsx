@@ -34,7 +34,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { cn } from "@/lib/utils";
 import {
   useCashRegisterStore,

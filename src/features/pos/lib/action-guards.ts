@@ -55,8 +55,8 @@ export function validateCreateSaleInput(input: {
   amount: number;
   moneyReceived: number | null;
   changeAmount: number;
-  method: "cash" | "card";
-  invoiceId: number;
+  method: "cash" | "card" | "mixed";
+  invoiceId: number | null;
 }): PostgrestError | null {
   if (!isNonEmptyString(input.storeId)) {
     return createOperationalPostgrestError(
@@ -79,7 +79,10 @@ export function validateCreateSaleInput(input: {
     );
   }
 
-  if (!Number.isInteger(input.invoiceId) || input.invoiceId <= 0) {
+  if (
+    input.invoiceId !== null &&
+    (!Number.isInteger(input.invoiceId) || input.invoiceId <= 0)
+  ) {
     return createOperationalPostgrestError(
       "BAD_REQUEST",
       "El consecutivo de factura debe ser un entero válido.",

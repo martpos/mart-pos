@@ -2,6 +2,17 @@
 import { useCartStore, type CartItem } from "@features/pos";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Sidebar,
@@ -60,10 +71,12 @@ import { useCurrentLocale } from "next-i18n-router/client";
 import i18nConfig from "@/i18n-config";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
+  InputGroupText,
 } from "@/components/ui/input-group";
 import { useSalesHistory } from "@features/pos";
 import { useActiveStoreEnvironment } from "@features/stores";
@@ -112,8 +125,8 @@ import { getRolePermissionPolicy } from "@features/pos";
 import { getStoreFiscalProfileAction } from "@features/stores";
 import { usePlanLimit } from "@features/billing";
 import { useBillingUsageStore } from "@features/billing";
-import { buildDianInvoicePdfFromFactus } from "@/lib/fiscal/dian-invoice-pdf";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { buildDianInvoicePdfFromFactus } from "@features/fiscal";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@shared/hooks";
 import { getDefaultMposCoreClient } from "@/lib/mpos-core/client";
@@ -121,8 +134,92 @@ import { getMposCoreErrorDisplayMessage } from "@/lib/mpos-core/error-copy";
 import { getStoredMposCoreReceiptPreferences } from "@/lib/mpos-core/receipt-preferences";
 import { buildBridgeReceiptDocument } from "@/lib/mpos-core/receipt-document";
 import { hasStoredMposCoreBridgeCredentials } from "@/lib/mpos-core/storage";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  formatStockQuantity,
+  formatStockQuantityInput,
+  getStockQuantityInputExample,
+  type MeasureUnitCode,
+  MAX_STOCK_QTY_DECIMALS,
+  parseStockQuantityInput,
+} from "@features/inventory";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
+
+function getCartItemPresentationDetail(item: CartItem) {
+  if (item.sellable_type !== "presentation") return null;
+
+  const label = item.sale_unit_label?.trim();
+  const factor = item.unit_factor > 0 ? item.unit_factor : 1;
+
+  if (!label) return null;
+
+  return `${label} x ${factor}`;
+}
+
+function getImplicitDecimalDigitsForMeasureUnit(
+  measureUnitCode?: MeasureUnitCode | null,
+) {
+  switch (measureUnitCode) {
+    case "kg":
+    case "lb":
+    case "oz":
+    case "l":
+    case "gal":
+      return 1;
+    case "m":
+      return 2;
+    default:
+      return 0;
+  }
+}
+
+function formatBulkEditInitialValue(
+  quantity: number,
+  options: {
+    locale: string;
+    decimalSeparator: string;
+    thousandSeparator: string;
+    measureUnitCode?: MeasureUnitCode | null;
+  },
+) {
+  const implicitDigits = getImplicitDecimalDigitsForMeasureUnit(
+    options.measureUnitCode,
+  );
+  const normalized = Number(quantity.toFixed(MAX_STOCK_QTY_DECIMALS));
+  const decimalsText = String(normalized).split(".")[1] ?? "";
+
+  if (implicitDigits > 0 && decimalsText.length <= implicitDigits) {
+    const fixed = normalized.toFixed(implicitDigits);
+    const [integerPart, decimalPart = ""] = fixed.split(".");
+    const groupedInteger = Number(integerPart).toLocaleString(options.locale);
+
+    return {
+      value: decimalPart
+        ? `${groupedInteger}${options.decimalSeparator}${decimalPart}`
+        : groupedInteger,
+      explicitDecimal: false,
+    };
+  }
+
+  return {
+    value: formatStockQuantityInput(
+      formatStockQuantity(normalized, options.locale),
+      {
+        decimalSeparator: options.decimalSeparator,
+        thousandSeparator: options.thousandSeparator,
+        maxDecimals: MAX_STOCK_QTY_DECIMALS,
+        measureUnitCode: options.measureUnitCode ?? "unit",
+        explicitDecimal: true,
+      },
+    ),
+    explicitDecimal: true,
+  };
+}
 
 async function toDataUrlFromImageUrl(url: string | null | undefined) {
   if (!url?.trim()) {
@@ -303,8 +400,7 @@ function createHistoryDetailPlaceholder(
     })),
     fiscal: {
       status: sale.electronicInvoiceStatus,
-      invoice_number:
-        sale.invoiceId != null ? String(sale.invoiceId) : null,
+      invoice_number: sale.invoiceId != null ? String(sale.invoiceId) : null,
       cufe: sale.cufe,
     },
   };
@@ -317,7 +413,8 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
   const base = nestedSale && typeof nestedSale === "object" ? nestedSale : null;
 
   return {
-    key: detailsSale.key ?? `detail:${detailsSale.saleId ?? base?.id ?? "sale"}`,
+    key:
+      detailsSale.key ?? `detail:${detailsSale.saleId ?? base?.id ?? "sale"}`,
     source: detailsSale.source ?? "remote",
     saleId: detailsSale.saleId ?? base?.id ?? "",
     saleNumber:
@@ -349,14 +446,17 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
     receiptType: detailsSale.receiptType ?? "pdf",
     isOffline: Boolean(detailsSale.isOffline ?? base?.is_offline ?? false),
     status: detailsSale.status ?? base?.status ?? "completed",
-    cashRegisterId: detailsSale.cashRegisterId ?? base?.cash_register_id ?? null,
+    cashRegisterId:
+      detailsSale.cashRegisterId ?? base?.cash_register_id ?? null,
     cashRegisterName:
       detailsSale.cashRegisterName ?? base?.cash_register_name ?? null,
     customerName: detailsSale.customerName ?? base?.customer_name ?? null,
     customerEmail: detailsSale.customerEmail ?? null,
     currencyCode: detailsSale.currencyCode ?? base?.currency_code ?? null,
     hasElectronicInvoice: Boolean(
-      detailsSale.hasElectronicInvoice ?? detailsSale.has_electronic_invoice ?? false,
+      detailsSale.hasElectronicInvoice ??
+      detailsSale.has_electronic_invoice ??
+      false,
     ),
     electronicInvoiceStatus:
       detailsSale.electronicInvoiceStatus ?? detailsSale.fiscal?.status ?? null,
@@ -372,7 +472,8 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
           total:
             item.total ??
             item.line_total ??
-            Number(item.unit_price ?? 0) * Number(item.qty ?? item.quantity ?? 0),
+            Number(item.unit_price ?? 0) *
+              Number(item.qty ?? item.quantity ?? 0),
         }))
       : [],
     error: detailsSale.error ?? null,
@@ -442,11 +543,13 @@ export function SidebarRight({
     });
   const { addSale, getSales, syncSale, syncPending } = usePOSSales();
   const { getSession } = useCashRegisterStore();
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
-  const [editQty, setEditQty] = useState("1");
+  const [openEditPopoverId, setOpenEditPopoverId] = useState<string | null>(
+    null,
+  );
+  const [editQtyInput, setEditQtyInput] = useState("1");
   const [editPrice, setEditPrice] = useState<number | null>(0);
-  const [inlineEditId, setInlineEditId] = useState<string | null>(null);
-  const [inlineQty, setInlineQty] = useState("1");
+  const [editHasExplicitDecimalInput, setEditHasExplicitDecimalInput] =
+    useState(false);
   const [openSaleModal, setOpenSaleModal] = useState(false);
   const [openSaleSummary, setOpenSaleSummary] = useState(false);
   const [openMobileCart, setOpenMobileCart] = useState(false);
@@ -525,12 +628,34 @@ export function SidebarRight({
   });
 
   const MAX_QTY = 999;
-  const isQtyInvalid = (value: string) => {
+  const getQuantityStep = (item?: CartItem | null) =>
+    item?.product_kind === "bulk" ? (item.quantity_step ?? 0.001) : 1;
+  const parseEditableQuantity = (value: string, item?: CartItem | null) => {
+    if (!item) return null;
+    if (item.product_kind === "bulk") {
+      return parseStockQuantityInput(value, {
+        quantityStep: getQuantityStep(item),
+        allowScaledIntegerShortcut: false,
+        measureUnitCode: item.measure_unit_code ?? "unit",
+        decimalSeparator: currencyConfig.decimalSeparator,
+        thousandSeparator: currencyConfig.thousandSeparator,
+        explicitDecimal: editHasExplicitDecimalInput,
+      });
+    }
+
     const qty = Number(value);
-    return !Number.isFinite(qty) || qty <= 0 || qty > MAX_QTY;
+    return Number.isFinite(qty) ? qty : null;
   };
+  const isQtyInvalid = (value: string, item?: CartItem | null) => {
+    const qty = parseEditableQuantity(value, item);
+    return qty === null || qty <= 0 || qty > MAX_QTY;
+  };
+  const getDisplayQuantity = (item: CartItem) =>
+    item.product_kind === "bulk"
+      ? formatStockQuantity(item.quantity, currencyConfig.locale)
+      : String(item.quantity);
   const overstocked = (item: (typeof cartItems)[number]) =>
-    item.quantity > item.on_hand;
+    item.tracks_inventory && item.quantity * item.unit_factor > item.on_hand;
 
   const selectedRegisterId = selectedRegister?.id;
   const activeStoreId = activeStore?.id;
@@ -552,14 +677,20 @@ export function SidebarRight({
   const storeCountry = (activeStore as any)?.country ?? "US";
   const canUseElectronicInvoicing =
     supportsElectronicInvoicingByCountry(storeCountry);
-  const currencySymbol = POS_COUNTRY_CONFIG[storeCountry]?.symbol ?? "$";
+  const currencyConfig =
+    POS_COUNTRY_CONFIG[storeCountry] ?? POS_COUNTRY_CONFIG.US;
+  const currencySymbol = currencyConfig.symbol ?? "$";
+  const parsedEditQtyPreview = parseEditableQuantity(
+    editQtyInput,
+    cartItems.find((item) => item.id === openEditPopoverId) ?? null,
+  );
   const lang = useCurrentLocale(i18nConfig) ?? "es";
   const hasBridgeCredentials = hasStoredMposCoreBridgeCredentials();
   const isBridgeConnected = hasBridgeCredentials;
   const resolvedSessionId =
     activeStore && selectedRegister
-      ? (getSession(activeStore.id, selectedRegister.id, environment)?.sessionId ??
-        sessionId)
+      ? (getSession(activeStore.id, selectedRegister.id, environment)
+          ?.sessionId ?? sessionId)
       : (sessionId ?? null);
   const historyQuery = useSalesHistory({
     storeId: activeStore?.id || "",
@@ -655,7 +786,7 @@ export function SidebarRight({
             electronicInvoiceStatus:
               sale.fiscalStatus === "validated"
                 ? "validated"
-                : sale.fiscalStatus ?? null,
+                : (sale.fiscalStatus ?? null),
             cufe: null,
             employeeId: sale.employeeId ?? null,
             employeeName: sale.employeeName ?? null,
@@ -671,7 +802,9 @@ export function SidebarRight({
       : [];
 
     const remoteKeys = new Set(
-      remoteSales.map((sale) => sale.saleNumber ?? sale.invoiceId ?? sale.saleId),
+      remoteSales.map(
+        (sale) => sale.saleNumber ?? sale.invoiceId ?? sale.saleId,
+      ),
     );
 
     const combined = [
@@ -881,29 +1014,47 @@ export function SidebarRight({
     }
   }, [isBridgeConnected, receiptUiType, setReceiptType]);
 
-  const openEditModal = (item: (typeof cartItems)[number]) => {
-    setEditingItemId(item.id);
-    setEditQty(String(item.quantity));
+  const openEditPopover = (item: (typeof cartItems)[number]) => {
+    setOpenEditPopoverId(item.id);
+    if (item.product_kind === "bulk") {
+      const initialValue = formatBulkEditInitialValue(item.quantity, {
+        locale: currencyConfig.locale,
+        decimalSeparator: currencyConfig.decimalSeparator,
+        thousandSeparator: currencyConfig.thousandSeparator,
+        measureUnitCode: item.measure_unit_code ?? "unit",
+      });
+      setEditQtyInput(initialValue.value);
+      setEditHasExplicitDecimalInput(initialValue.explicitDecimal);
+    } else {
+      setEditQtyInput(getDisplayQuantity(item));
+      setEditHasExplicitDecimalInput(false);
+    }
     setEditPrice(item.price);
   };
 
   const applyQuantity = (itemId: string, value: number) => {
     if (!selectedRegister) return;
-    const safe = Math.max(0, Math.min(MAX_QTY, value));
+    const currentItem = cartItems.find((item) => item.id === itemId);
+    const minimum = currentItem?.min_quantity ?? 0;
+    const safe = Math.max(minimum, Math.min(MAX_QTY, value));
     updateQuantity(selectedRegister.id, itemId, safe);
   };
 
   const saveEdit = () => {
-    if (!selectedRegister || !editingItemId) return;
-    const qty = Number(editQty);
+    if (!selectedRegister || !openEditPopoverId) return;
+    const editingItem =
+      cartItems.find((item) => item.id === openEditPopoverId) ?? null;
+    const qty =
+      editingItem?.id === openEditPopoverId
+        ? parsedEditQtyPreview
+        : parseEditableQuantity(editQtyInput, editingItem);
     const price = editPrice ?? Number.NaN;
-    if (isQtyInvalid(editQty)) return;
+    if (isQtyInvalid(editQtyInput, editingItem) || qty === null) return;
     if (!Number.isFinite(price) || price < 0) return;
-    updateQuantity(selectedRegister.id, editingItemId, qty);
-    updatePrice(selectedRegister.id, editingItemId, price);
-    setEditingItemId(null);
+    updateQuantity(selectedRegister.id, openEditPopoverId, qty);
+    updatePrice(selectedRegister.id, openEditPopoverId, price);
+    setOpenEditPopoverId(null);
   };
-
   const generateInvoiceId = () => {
     const rand = Math.floor(Math.random() * 100);
     return Math.floor(Date.now() * 100 + rand);
@@ -975,12 +1126,15 @@ export function SidebarRight({
     const invoiceId = generateInvoiceId();
 
     const items = cartItems.map((item) => ({
-      product_id: item.id,
+      product_id: item.product_id,
+      presentation_id: item.presentation_id,
       qty: item.quantity,
       unit_price: item.price,
       discount: 0,
       tax: item.price * (item.tax / 100) * item.quantity,
       name: item.name,
+      measure_unit_code:
+        item.measure_unit_code ?? (item.product_kind === "bulk" ? null : "unit"),
     }));
 
     // Capture values needed for background tasks before clearing state
@@ -1109,9 +1263,8 @@ export function SidebarRight({
             return;
           }
 
-          const storeLogoDataUrl = await toDataUrlFromImageUrl(
-            capturedStoreLogoUrl,
-          );
+          const storeLogoDataUrl =
+            await toDataUrlFromImageUrl(capturedStoreLogoUrl);
 
           const receiptDocument = buildBridgeReceiptDocument({
             sale,
@@ -1153,7 +1306,9 @@ export function SidebarRight({
 
       // Send email receipt in background
       if (capturedReceiptUiType === "email" && capturedCustomerEmail) {
-        const paymentMethodLabel = formatSalePaymentMethod(capturedPaymentUiMethod);
+        const paymentMethodLabel = formatSalePaymentMethod(
+          capturedPaymentUiMethod,
+        );
         try {
           await sendInvoiceByEmailAction({
             storeId: capturedStoreId,
@@ -1259,7 +1414,9 @@ export function SidebarRight({
           unit_price: item.unit_price,
           total:
             item.line_total ??
-            item.unit_price * item.quantity - item.discount_amount + item.tax_amount,
+            item.unit_price * item.quantity -
+              item.discount_amount +
+              item.tax_amount,
         })),
       });
     } catch {
@@ -1339,7 +1496,11 @@ export function SidebarRight({
           fallbackCompanyEmail: fiscalProfileResult.data?.email || null,
           fallbackCompanyAddress: fiscalProfileResult.data?.address || null,
           locale: lang,
-          timeZone: invoice.sale_timezone ?? sale.saleTimeZone ?? activeStore?.timezone ?? null,
+          timeZone:
+            invoice.sale_timezone ??
+            sale.saleTimeZone ??
+            activeStore?.timezone ??
+            null,
         });
         toast.success(t("sidebar.messages.invoicePdfDownloaded"));
         return;
@@ -1357,9 +1518,7 @@ export function SidebarRight({
         file.fileName || `factura-${invoice.invoice_number}.xml`,
         file.mimeType || "application/xml",
       );
-      toast.success(
-        t("sidebar.messages.invoiceXmlDownloaded"),
-      );
+      toast.success(t("sidebar.messages.invoiceXmlDownloaded"));
     });
   };
 
@@ -1407,7 +1566,8 @@ export function SidebarRight({
         paymentMethod: formatSalePaymentMethod(
           (sale.method ?? "cash") as "cash" | "card" | "transfer",
         ),
-        itemsQuantity: sale.items?.reduce((acc, item) => acc + item.qty, 0) ?? 0,
+        itemsQuantity:
+          sale.items?.reduce((acc, item) => acc + item.qty, 0) ?? 0,
         subtotal: sale.subtotal ?? 0,
         taxAmount: sale.tax ?? 0,
         discountAmount: 0,
@@ -1644,6 +1804,10 @@ export function SidebarRight({
                             </Text>
                             <Text asChild variant="caption">
                               <p>
+                                {getCartItemPresentationDetail(item) ?? ""}
+                                {getCartItemPresentationDetail(item)
+                                  ? " · "
+                                  : ""}
                                 {currencySymbol}
                                 {item.price.toLocaleString(undefined, {
                                   minimumFractionDigits: 2,
@@ -1661,7 +1825,7 @@ export function SidebarRight({
                                 updateQuantity(
                                   selectedRegister?.id ?? "",
                                   item.id,
-                                  item.quantity - 1,
+                                  item.quantity - getQuantityStep(item),
                                 )
                               }
                             >
@@ -1678,7 +1842,7 @@ export function SidebarRight({
                                 updateQuantity(
                                   selectedRegister?.id ?? "",
                                   item.id,
-                                  item.quantity + 1,
+                                  item.quantity + getQuantityStep(item),
                                 )
                               }
                             >
@@ -2019,6 +2183,8 @@ export function SidebarRight({
                         <div className="flex items-center gap-2">
                           <Text asChild variant="caption">
                             <p>
+                              {getCartItemPresentationDetail(item) ?? ""}
+                              {getCartItemPresentationDetail(item) ? " · " : ""}
                               $
                               {item.price.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -2033,97 +2199,304 @@ export function SidebarRight({
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
-                          onClick={() =>
-                            updateQuantity(
-                              selectedRegister?.id ?? "",
-                              item.id,
-                              item.quantity - 1,
-                            )
+                      <Popover
+                        open={openEditPopoverId === item.id}
+                        onOpenChange={(open) => {
+                          if (open) {
+                            openEditPopover(item);
+                            return;
                           }
-                        >
-                          <IconMinus className="size-3!" />
-                        </Button>
-                        <div className="w-12">
-                          {inlineEditId === item.id ? (
-                            <Input
-                              className={cn(
-                                "h-7 w-12 text-center text-sm px-1 tabular-nums",
-                                isQtyInvalid(inlineQty) && "border-destructive",
-                              )}
-                              type="number"
-                              min="1"
-                              max={MAX_QTY}
-                              value={inlineQty}
-                              autoFocus
-                              onChange={(e) => setInlineQty(e.target.value)}
-                              onBlur={() => {
-                                const qty = Number(inlineQty);
-                                if (!isQtyInvalid(inlineQty))
-                                  applyQuantity(item.id, qty);
-                                setInlineEditId(null);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  const qty = Number(inlineQty);
-                                  if (!isQtyInvalid(inlineQty))
-                                    applyQuantity(item.id, qty);
-                                  setInlineEditId(null);
-                                }
-                                if (e.key === "Escape") {
-                                  setInlineEditId(null);
-                                }
-                              }}
-                            />
-                          ) : (
-                            <span
-                              className="w-12 inline-flex justify-center text-sm cursor-pointer tabular-nums"
-                              onDoubleClick={() => {
-                                setInlineEditId(item.id);
-                                setInlineQty(String(item.quantity));
-                              }}
+                          setOpenEditPopoverId((current) =>
+                            current === item.id ? null : current,
+                          );
+                        }}
+                      >
+                        <div className="flex items-center gap-1">
+                          {item.product_kind !== "bulk" ? (
+                            <Button
+                              variant="secondary"
+                              size="icon"
+                              className="h-7 w-7 cursor-pointer shadow-none text-muted-foreground"
+                              onClick={() =>
+                                updateQuantity(
+                                  selectedRegister?.id ?? "",
+                                  item.id,
+                                  item.quantity - getQuantityStep(item),
+                                )
+                              }
                             >
-                              {item.quantity}
-                            </span>
-                          )}
+                              <IconMinus className="size-3!" />
+                            </Button>
+                          ) : null}
+                          <button
+                            type="button"
+                            className={cn(
+                              "inline-flex h-7 min-w-12 items-center justify-center rounded-md px-2 text-sm tabular-nums transition-colors",
+                              "cursor-pointer hover:bg-muted",
+                              openEditPopoverId === item.id && "bg-muted",
+                            )}
+                            onDoubleClick={() => openEditPopover(item)}
+                          >
+                            {getDisplayQuantity(item)}
+                          </button>
+                          {item.product_kind !== "bulk" ? (
+                            <Button
+                              variant="secondary"
+                              size="icon"
+                              className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
+                              onClick={() =>
+                                updateQuantity(
+                                  selectedRegister?.id ?? "",
+                                  item.id,
+                                  item.quantity + getQuantityStep(item),
+                                )
+                              }
+                            >
+                              <IconPlus className="size-3!" />
+                            </Button>
+                          ) : null}
                         </div>
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className="h-7 w-7 cursor-pointer text-muted-foreground shadow-none"
-                          onClick={() =>
-                            updateQuantity(
-                              selectedRegister?.id ?? "",
-                              item.id,
-                              item.quantity + 1,
-                            )
-                          }
-                        >
-                          <IconPlus className="size-3!" />
-                        </Button>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 shadow-none w-7 text-muted-foreground"
-                        onClick={() => openEditModal(item)}
-                      >
-                        <IconPencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 shadow-none text-destructive"
-                        onClick={() =>
-                          removeItem(selectedRegister?.id ?? "", item.id)
-                        }
-                      >
-                        <IconTrash className="h-4 w-4" />
-                      </Button>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 shadow-none w-7 text-muted-foreground"
+                          >
+                            <IconPencil className="h-4 w-4" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-80">
+                          <div className="grid gap-4">
+                            <div className="space-y-2">
+                              <h4 className="leading-none font-medium">
+                                {t("sidebar.editItem.title", {
+                                  product: item.name,
+                                })}
+                              </h4>
+                              <p className="text-sm text-muted-foreground">
+                                {t("sidebar.editItem.description", {
+                                  product: item.name,
+                                })}
+                              </p>
+                            </div>
+                            <div className="grid gap-3">
+                              <div className="grid grid-cols-3 items-center gap-4">
+                                <Label htmlFor={`edit-qty-${item.id}`}>
+                                  {t("sidebar.editItem.quantity")}
+                                </Label>
+                                <div className="col-span-2">
+                                  {item.product_kind === "bulk" ? (
+                                    <InputGroup>
+                                      <InputGroupAddon>
+                                        <InputGroupText>
+                                          {item.inventory_unit_label ||
+                                            t("sidebar.editItem.defaultUnit")}
+                                        </InputGroupText>
+                                      </InputGroupAddon>
+                                      <InputGroupInput
+                                        id={`edit-qty-${item.id}`}
+                                        value={editQtyInput}
+                                        inputMode="decimal"
+                                        placeholder="0"
+                                        className={cn(
+                                          "h-8",
+                                          isQtyInvalid(editQtyInput, item) &&
+                                            "border-destructive",
+                                        )}
+                                        aria-invalid={isQtyInvalid(
+                                          editQtyInput,
+                                          item,
+                                        )}
+                                        onChange={(event) => {
+                                          const nextValue = event.target.value;
+                                          const compact = nextValue.replace(
+                                            /\s+/g,
+                                            "",
+                                          );
+                                          if (!/^[\d.,]*$/.test(compact))
+                                            return;
+
+                                          const digitCount = compact.replace(
+                                            /\D/g,
+                                            "",
+                                          ).length;
+                                          if (digitCount > 12) return;
+
+                                          const formattedValue =
+                                            formatStockQuantityInput(
+                                              nextValue,
+                                              {
+                                                decimalSeparator:
+                                                  currencyConfig.decimalSeparator,
+                                                thousandSeparator:
+                                                  currencyConfig.thousandSeparator,
+                                                maxDecimals:
+                                                  MAX_STOCK_QTY_DECIMALS,
+                                                measureUnitCode:
+                                                  item.measure_unit_code ??
+                                                  "unit",
+                                                explicitDecimal:
+                                                  editHasExplicitDecimalInput,
+                                              },
+                                            );
+
+                                          setEditQtyInput(formattedValue);
+                                          if (
+                                            editHasExplicitDecimalInput &&
+                                            !formattedValue.includes(
+                                              currencyConfig.decimalSeparator,
+                                            )
+                                          ) {
+                                            setEditHasExplicitDecimalInput(
+                                              false,
+                                            );
+                                          }
+                                        }}
+                                        onKeyDown={(event) => {
+                                          if (
+                                            event.key ===
+                                              currencyConfig.decimalSeparator ||
+                                            event.key === "." ||
+                                            event.key === ","
+                                          ) {
+                                            setEditHasExplicitDecimalInput(
+                                              true,
+                                            );
+                                          }
+
+                                          if (event.key === "Enter") {
+                                            event.preventDefault();
+                                            saveEdit();
+                                          }
+                                        }}
+                                      />
+                                    </InputGroup>
+                                  ) : (
+                                    <Input
+                                      id={`edit-qty-${item.id}`}
+                                      type="number"
+                                      min={item.min_quantity ?? 1}
+                                      step={getQuantityStep(item)}
+                                      max={MAX_QTY}
+                                      value={editQtyInput}
+                                      onChange={(event) =>
+                                        setEditQtyInput(event.target.value)
+                                      }
+                                      onKeyDown={(event) => {
+                                        if (event.key === "Enter") {
+                                          event.preventDefault();
+                                          saveEdit();
+                                        }
+                                      }}
+                                      className={cn(
+                                        "h-10",
+                                        isQtyInvalid(editQtyInput, item) &&
+                                          "border-destructive",
+                                      )}
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-3 items-center gap-4">
+                                <Label htmlFor={`edit-price-${item.id}`}>
+                                  {t("sidebar.editItem.price")}
+                                </Label>
+                                <div className="col-span-2">
+                                  <CurrencyField
+                                    label={t("sidebar.editItem.price")}
+                                    hasForm={false}
+                                    config={currencyConfig}
+                                    value={editPrice}
+                                    onChange={setEditPrice}
+                                  />
+                                </div>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                {item.product_kind === "bulk"
+                                  ? t("sidebar.editItem.bulkHelp", {
+                                      unit:
+                                        item.inventory_unit_label ||
+                                        t("sidebar.editItem.defaultUnit"),
+                                      example: formatStockQuantity(
+                                        Number(
+                                          getStockQuantityInputExample(
+                                            item.measure_unit_code ?? "unit",
+                                          ),
+                                        ),
+                                        currencyConfig.locale,
+                                      ),
+                                    })
+                                  : t("sidebar.editItem.maxUnits", {
+                                      max: MAX_QTY,
+                                    })}
+                              </p>
+                              {item.product_kind === "bulk" &&
+                              parsedEditQtyPreview !== null ? (
+                                <p className="text-xs font-medium text-primary">
+                                  {t("sidebar.editItem.bulkPreview", {
+                                    value: formatStockQuantity(
+                                      parsedEditQtyPreview,
+                                      currencyConfig.locale,
+                                    ),
+                                    unit:
+                                      item.inventory_unit_label ||
+                                      t("sidebar.editItem.defaultUnit"),
+                                  })}
+                                </p>
+                              ) : null}
+                              <div className="flex justify-end gap-2 pt-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setOpenEditPopoverId(null)}
+                                >
+                                  {t("actions.cancel")}
+                                </Button>
+                                <Button size="sm" onClick={saveEdit}>
+                                  {t("actions.save")}
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 shadow-none text-destructive"
+                          >
+                            <IconTrash className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              {t("sidebar.removeItem.title", {
+                                product: item.name,
+                              })}
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {t("sidebar.removeItem.description", {
+                                product: item.name,
+                              })}
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>
+                              {t("actions.cancel")}
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() =>
+                                removeItem(selectedRegister?.id ?? "", item.id)
+                              }
+                            >
+                              {t("sidebar.removeItem.confirm")}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </motion.div>
                   ))
                 )}
@@ -2506,12 +2879,13 @@ export function SidebarRight({
                         ? t("sidebar.history.electronicInvoice")
                         : t("sidebar.history.standardSale")}
                     </span>
-                    {sale.hasElectronicInvoice && sale.electronicInvoiceStatus && (
-                      <span>
-                        {t("sidebar.history.electronicStatus")}:{" "}
-                        {sale.electronicInvoiceStatus}
-                      </span>
-                    )}
+                    {sale.hasElectronicInvoice &&
+                      sale.electronicInvoiceStatus && (
+                        <span>
+                          {t("sidebar.history.electronicStatus")}:{" "}
+                          {sale.electronicInvoiceStatus}
+                        </span>
+                      )}
                   </div>
 
                   {sale.status === "failed" && sale.error && (
@@ -2566,7 +2940,8 @@ export function SidebarRight({
                             activeStore?.name || t("sidebar.header.sale"),
                           createdAt: sale.saleDate,
                           locale: lang,
-                          timeZone: sale.saleTimeZone ?? activeStore?.timezone ?? null,
+                          timeZone:
+                            sale.saleTimeZone ?? activeStore?.timezone ?? null,
                           method:
                             sale.method === "transfer"
                               ? "card"
@@ -2585,7 +2960,8 @@ export function SidebarRight({
                       }}
                       disabled={
                         historyActionKey === sale.key ||
-                        (sale.status !== "synced" && sale.status !== "completed")
+                        (sale.status !== "synced" &&
+                          sale.status !== "completed")
                       }
                     >
                       {t("sidebar.history.actions.pdf")}
@@ -2606,9 +2982,7 @@ export function SidebarRight({
                           size="sm"
                           variant="outline"
                           onClick={() => void handleOpenDian(sale)}
-                          disabled={
-                            historyActionKey === sale.key || !sale.cufe
-                          }
+                          disabled={historyActionKey === sale.key || !sale.cufe}
                         >
                           {t("sidebar.history.actions.dian")}
                         </Button>
@@ -2746,7 +3120,9 @@ export function SidebarRight({
                     </div>
                     <div className="text-lg font-semibold">
                       {currencySymbol}
-                      {(normalizedDetailsSale.moneyReceived ?? 0).toLocaleString()}
+                      {(
+                        normalizedDetailsSale.moneyReceived ?? 0
+                      ).toLocaleString()}
                     </div>
                   </div>
                 </div>
@@ -2780,33 +3156,38 @@ export function SidebarRight({
                 </div>
               </div>
 
-              {normalizedDetailsSale.items && normalizedDetailsSale.items.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-sm font-medium">
-                    {t("sidebar.details.items")}
-                  </div>
+              {normalizedDetailsSale.items &&
+                normalizedDetailsSale.items.length > 0 && (
                   <div className="space-y-2">
-                    {normalizedDetailsSale.items.map((i: any, idx: number) => (
-                      <div
-                        key={`${i.name}-${idx}`}
-                        className="flex items-start justify-between gap-3 text-sm border-b border-dashed pb-2 last:border-b-0 last:pb-0"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate">{i.name}</div>
-                          <div className="text-[11px] text-muted-foreground">
-                            {i.qty} x {currencySymbol}
-                            {i.unit_price.toLocaleString()}
+                    <div className="text-sm font-medium">
+                      {t("sidebar.details.items")}
+                    </div>
+                    <div className="space-y-2">
+                      {normalizedDetailsSale.items.map(
+                        (i: any, idx: number) => (
+                          <div
+                            key={`${i.name}-${idx}`}
+                            className="flex items-start justify-between gap-3 text-sm border-b border-dashed pb-2 last:border-b-0 last:pb-0"
+                          >
+                            <div className="min-w-0">
+                              <div className="truncate">{i.name}</div>
+                              <div className="text-[11px] text-muted-foreground">
+                                {i.qty} x {currencySymbol}
+                                {i.unit_price.toLocaleString()}
+                              </div>
+                            </div>
+                            <span className="font-medium">
+                              {currencySymbol}
+                              {(
+                                i.total ?? i.unit_price * i.qty
+                              ).toLocaleString()}
+                            </span>
                           </div>
-                        </div>
-                        <span className="font-medium">
-                          {currencySymbol}
-                          {(i.total ?? i.unit_price * i.qty).toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
+                        ),
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div className="rounded-lg border border-dashed bg-muted/5 p-3 space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -2861,7 +3242,9 @@ export function SidebarRight({
                     {t("sidebar.summary.change")}:{" "}
                     <span className="text-foreground">
                       {currencySymbol}
-                      {(normalizedDetailsSale.changeAmount ?? 0).toLocaleString()}
+                      {(
+                        normalizedDetailsSale.changeAmount ?? 0
+                      ).toLocaleString()}
                     </span>
                   </div>
                 )}
@@ -2873,7 +3256,10 @@ export function SidebarRight({
                   variant="outline"
                   onClick={() => {
                     if (normalizedDetailsSale.hasElectronicInvoice) {
-                      void handleElectronicInvoiceDownload(normalizedDetailsSale, "pdf");
+                      void handleElectronicInvoiceDownload(
+                        normalizedDetailsSale,
+                        "pdf",
+                      );
                       return;
                     }
 
@@ -2881,21 +3267,28 @@ export function SidebarRight({
                       saleId: normalizedDetailsSale.saleId,
                       invoiceId: normalizedDetailsSale.invoiceId ?? null,
                       format:
-                        normalizedDetailsSale.receiptType === "ticket" ? "ticket" : "a4",
+                        normalizedDetailsSale.receiptType === "ticket"
+                          ? "ticket"
+                          : "a4",
                       storeName: activeStore?.name || t("sidebar.header.sale"),
                       createdAt: normalizedDetailsSale.saleDate,
                       locale: lang,
-                      timeZone: normalizedDetailsSale.saleTimeZone ?? activeStore?.timezone ?? null,
+                      timeZone:
+                        normalizedDetailsSale.saleTimeZone ??
+                        activeStore?.timezone ??
+                        null,
                       method:
                         normalizedDetailsSale.method === "transfer"
                           ? "card"
                           : (normalizedDetailsSale.method ?? "cash"),
-                      items: (normalizedDetailsSale.items || []).map((i: any) => ({
-                        name: i.name,
-                        qty: i.qty,
-                        price: i.unit_price,
-                        total: i.unit_price * i.qty,
-                      })),
+                      items: (normalizedDetailsSale.items || []).map(
+                        (i: any) => ({
+                          name: i.name,
+                          qty: i.qty,
+                          price: i.unit_price,
+                          total: i.unit_price * i.qty,
+                        }),
+                      ),
                       subtotal: normalizedDetailsSale.subtotal || 0,
                       tax: normalizedDetailsSale.tax || 0,
                       total: normalizedDetailsSale.total,
@@ -2912,7 +3305,10 @@ export function SidebarRight({
                       size="sm"
                       variant="outline"
                       onClick={() =>
-                        void handleElectronicInvoiceDownload(normalizedDetailsSale, "xml")
+                        void handleElectronicInvoiceDownload(
+                          normalizedDetailsSale,
+                          "xml",
+                        )
                       }
                       disabled={historyActionKey === normalizedDetailsSale.key}
                     >
@@ -2923,7 +3319,8 @@ export function SidebarRight({
                       variant="outline"
                       onClick={() => void handleOpenDian(normalizedDetailsSale)}
                       disabled={
-                        historyActionKey === normalizedDetailsSale.key || !normalizedDetailsSale.cufe
+                        historyActionKey === normalizedDetailsSale.key ||
+                        !normalizedDetailsSale.cufe
                       }
                     >
                       {t("sidebar.history.actions.dian")}
@@ -2934,7 +3331,9 @@ export function SidebarRight({
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => void handleSendHistoryEmail(normalizedDetailsSale)}
+                    onClick={() =>
+                      void handleSendHistoryEmail(normalizedDetailsSale)
+                    }
                     disabled={historyActionKey === normalizedDetailsSale.key}
                   >
                     {t("sidebar.history.actions.email")}
@@ -3116,33 +3515,33 @@ export function SidebarRight({
 
               {canUseElectronicInvoicing ? (
                 <div className="space-y-2 rounded-md py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-medium">
-                      {t("sidebar.electronicInvoice.title")}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        {t("sidebar.electronicInvoice.title")}
+                      </div>
+                      <Text variant="caption" className="text-muted-foreground">
+                        {!hasFiscalCompanyProfile
+                          ? t("sidebar.electronicInvoice.companyDataRequired")
+                          : issueElectronicInvoice
+                            ? !selectedCustomer
+                              ? t("sidebar.electronicInvoice.selectCustomer")
+                              : !selectedCustomer.is_fiscal_complete
+                                ? t(
+                                    "sidebar.electronicInvoice.customerDataMissing",
+                                  )
+                                : t(
+                                    "sidebar.electronicInvoice.willValidateOnSync",
+                                  )
+                            : t("sidebar.electronicInvoice.enableOnlyIfNeeded")}
+                      </Text>
                     </div>
-                    <Text variant="caption" className="text-muted-foreground">
-                      {!hasFiscalCompanyProfile
-                        ? t("sidebar.electronicInvoice.companyDataRequired")
-                        : issueElectronicInvoice
-                          ? !selectedCustomer
-                            ? t("sidebar.electronicInvoice.selectCustomer")
-                            : !selectedCustomer.is_fiscal_complete
-                              ? t(
-                                  "sidebar.electronicInvoice.customerDataMissing",
-                                )
-                              : t(
-                                  "sidebar.electronicInvoice.willValidateOnSync",
-                                )
-                          : t("sidebar.electronicInvoice.enableOnlyIfNeeded")}
-                    </Text>
+                    <Switch
+                      checked={issueElectronicInvoice}
+                      disabled={!hasFiscalCompanyProfile || !selectedCustomer}
+                      onCheckedChange={setIssueElectronicInvoice}
+                    />
                   </div>
-                  <Switch
-                    checked={issueElectronicInvoice}
-                    disabled={!hasFiscalCompanyProfile || !selectedCustomer}
-                    onCheckedChange={setIssueElectronicInvoice}
-                  />
-                </div>
                 </div>
               ) : null}
             </div>
@@ -3377,75 +3776,6 @@ export function SidebarRight({
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!editingItemId}
-        onOpenChange={(open) => !open && setEditingItemId(null)}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("sidebar.editItem.title")}</DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
-                  {t("sidebar.editItem.quantity")}
-                </div>
-                <Input
-                  type="number"
-                  min="1"
-                  max={MAX_QTY}
-                  value={editQty}
-                  onChange={(e) => setEditQty(e.target.value)}
-                  className={cn(isQtyInvalid(editQty) && "border-destructive")}
-                />
-                <div className="text-[11px] text-muted-foreground">
-                  {t("sidebar.editItem.maxUnits", { max: MAX_QTY })}
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
-                  {t("sidebar.editItem.price")}
-                </div>
-                <CurrencyField
-                  label={t("sidebar.editItem.price")}
-                  hasForm={false}
-                  config={POS_COUNTRY_CONFIG.CO}
-                  value={editPrice}
-                  onChange={setEditPrice}
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              {[1, 3, 5].map((delta) => (
-                <Button
-                  key={delta}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    const current = Number(editQty) || 0;
-                    const next = Math.min(MAX_QTY, current + delta);
-                    setEditQty(String(next));
-                  }}
-                >
-                  +{delta}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <DialogFooter className="pt-4">
-            <Button variant="outline" onClick={() => setEditingItemId(null)}>
-              {t("actions.cancel")}
-            </Button>
-            <Button onClick={saveEdit}>{t("actions.save")}</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>

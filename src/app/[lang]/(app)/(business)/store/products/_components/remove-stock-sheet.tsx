@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
@@ -30,21 +36,36 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
-import { Product } from "@features/inventory";
-import { useRemoveStock } from "@features/inventory";
+import {
+  MAX_STOCK_QTY_DECIMALS,
+  Product,
+  formatStockQuantity,
+  formatStockQuantityInput,
+  getStockQuantityInputExample,
+  normalizeStockQuantity,
+  parseStockQuantityInput,
+  resolveStockMovementTarget,
+  useRemoveStock,
+} from "@features/inventory";
 import { useStore, useStoreDateFormatter } from "@features/stores";
-import { NumericFormat } from "react-number-format";
 import { useTranslation } from "react-i18next";
+import { IconAlertCircle, IconInfoCircle } from "@tabler/icons-react";
 
 const formSchema = z.object({
-  qty: z.coerce.number().positive("La cantidad debe ser mayor a 0"),
-  reason: z.string().min(3, "Debe indicar un motivo (ej. Merma, Ajuste)"),
+  qty: z.coerce.number().positive(),
+  reason: z.string().trim().max(120).optional().or(z.literal("")),
   batchId: z.string().optional(),
 });
-const MAX_QTY_DIGITS = 9;
-const MAX_QTY_VALUE = 999_999_999;
+const MAX_QTY_DIGITS = 12;
+
+type BatchOption = {
+  batch_id: string;
+  expiration_date: string | null;
+  quantity: number;
+};
 
 interface RemoveStockSheetProps {
   product: Product | null;
@@ -64,12 +85,15 @@ export function RemoveStockSheet({
   const activeStoreTimezone = useStore((state) => state.activeStore?.timezone);
   const currencyConfig =
     POS_COUNTRY_CONFIG[activeStoreCountry ?? "CO"] ?? POS_COUNTRY_CONFIG.CO;
-  const maxRemovableQty = Math.min(
-    MAX_QTY_VALUE,
-    Math.max(0, Math.floor(Number(product?.on_hand ?? 0))),
-  );
-  const [batches, setBatches] = useState<any[]>([]);
+  const [batches, setBatches] = useState<BatchOption[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(false);
+  const [rawQtyInput, setRawQtyInput] = useState("");
+  const [hasExplicitDecimalInput, setHasExplicitDecimalInput] = useState(false);
+
+  const stockTarget = useMemo(
+    () => (product ? resolveStockMovementTarget(product) : null),
+    [product],
+  );
 
   const normalizeDateOnlyInput = (value: string | null | undefined) => {
     const text = String(value ?? "").trim();
@@ -118,37 +142,167 @@ export function RemoveStockSheet({
   };
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(
+      formSchema.superRefine((data, ctx) => {
+        const normalizedQty = Number(data.qty);
+        const selectedBatch = batches.find((batch) => batch.batch_id === data.batchId);
+        const maxAllowedQty = selectedBatch
+          ? normalizeStockQuantity(Number(selectedBatch.quantity ?? 0))
+          : normalizeStockQuantity(Number(product?.on_hand ?? 0));
+
+        if (!product?.tracks_inventory) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("stock.common.errors.noInventory"),
+            path: ["qty"],
+          });
+        }
+
+        if (!Number.isFinite(normalizedQty) || normalizedQty <= 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("stock.common.errors.invalidQty"),
+            path: ["qty"],
+          });
+        }
+
+        if (
+          Number.isFinite(normalizedQty) &&
+          normalizeStockQuantity(normalizedQty) !== normalizedQty
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("stock.common.errors.maxDecimals", {
+              count: MAX_STOCK_QTY_DECIMALS,
+            }),
+            path: ["qty"],
+          });
+        }
+
+        if (product?.has_expiration && !data.batchId) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("stockOut.errors.selectBatch"),
+            path: ["batchId"],
+          });
+        }
+
+        if (Number.isFinite(normalizedQty) && normalizedQty > maxAllowedQty) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: selectedBatch
+              ? t("stockOut.errors.qtyExceedsBatch", {
+                  value: formatStockQuantity(maxAllowedQty),
+                  unit:
+                    stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit"),
+                })
+              : t("stockOut.errors.qtyExceedsStock", {
+                  value: formatStockQuantity(maxAllowedQty),
+                  unit:
+                    stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit"),
+                }),
+            path: ["qty"],
+          });
+        }
+      }),
+    ),
     defaultValues: { qty: undefined, reason: "", batchId: "" },
   });
+
+  const selectedBatchId = form.watch("batchId");
+  const selectedBatch = useMemo(
+    () => batches.find((batch) => batch.batch_id === selectedBatchId),
+    [batches, selectedBatchId],
+  );
+  const maxRemovableQty = useMemo(() => {
+    if (selectedBatch) return normalizeStockQuantity(Number(selectedBatch.quantity ?? 0));
+    return normalizeStockQuantity(Number(product?.on_hand ?? 0));
+  }, [product?.on_hand, selectedBatch]);
+  const parsedQtyPreview = useMemo(
+    () =>
+      parseStockQuantityInput(rawQtyInput, {
+        quantityStep: stockTarget?.quantityStep ?? 1,
+        allowScaledIntegerShortcut: false,
+        measureUnitCode: stockTarget?.measureUnitCode,
+      }),
+    [rawQtyInput, stockTarget?.measureUnitCode, stockTarget?.quantityStep],
+  );
 
   useEffect(() => {
     if (product && isOpen) {
       form.reset({ qty: undefined, reason: "", batchId: "" });
+      setRawQtyInput("");
+      setHasExplicitDecimalInput(false);
       if (product.has_expiration) {
         setLoadingBatches(true);
-        fetchBatches(product.store_id, product.id).then((data) => {
-          setBatches(data);
-          setLoadingBatches(false);
-        });
+        fetchBatches(product)
+          .then((data) => {
+            setBatches(data as BatchOption[]);
+          })
+          .finally(() => setLoadingBatches(false));
+      } else {
+        setBatches([]);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product, isOpen]);
 
+  const helperMessages = useMemo(() => {
+    if (!stockTarget) return [] as string[];
+
+    const messages: string[] = [];
+
+    switch (stockTarget.helperKind) {
+      case "presentation":
+        messages.push(
+          t("stock.common.help.presentationBase", {
+            unit: stockTarget.unitLabel,
+          }),
+        );
+        break;
+      case "variant_child":
+        messages.push(t("stock.common.help.variantChildOnly"));
+        break;
+      case "variant_parent":
+        messages.push(t("stock.common.help.variantParentOwn"));
+        break;
+      case "bulk":
+        messages.push(
+          t("stock.common.help.bulkExactUnit", {
+            unit: stockTarget.unitLabel,
+          }),
+        );
+        if (stockTarget.stockUnitFactor !== 1) {
+          messages.push(
+            t("stock.common.help.bulkFactor", {
+              factor: formatStockQuantity(stockTarget.stockUnitFactor),
+            }),
+          );
+        }
+        break;
+      default:
+        messages.push(
+          t("stock.common.help.directUnit", {
+            unit: stockTarget.unitLabel,
+          }),
+        );
+        break;
+    }
+
+    if (product?.has_expiration) {
+      messages.push(t("stockOut.help.batchRequired"));
+    }
+
+    return messages;
+  }, [product?.has_expiration, stockTarget, t]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!product) return;
 
-    if (product.has_expiration && !values.batchId) {
-      form.setError("batchId", { message: t("stockOut.errors.selectBatch") });
-      return;
-    }
-
     const result = await removeStock({
-      productId: product.id,
-      storeId: product.store_id,
+      product,
       qty: values.qty,
-      reason: values.reason,
+      reason: values.reason?.trim() || undefined,
       batchId: values.batchId,
     });
 
@@ -157,7 +311,7 @@ export function RemoveStockSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-md">
+      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             {t("stockOut.title")}
@@ -172,6 +326,44 @@ export function RemoveStockSheet({
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-5 mt-6 px-4"
           >
+            {stockTarget ? (
+              <Alert>
+                <IconInfoCircle />
+                <AlertTitle>{t("stock.common.labels.movementScope")}</AlertTitle>
+                <AlertDescription>
+                  <div className="space-y-2">
+                    {helperMessages.map((message) => (
+                      <p key={message}>{message}</p>
+                    ))}
+                    <div className="pt-1 flex flex-wrap gap-2">
+                      <Badge variant="outline">
+                        {t("stock.common.labels.currentStock", {
+                          value: `${formatStockQuantity(product?.on_hand ?? 0)} ${stockTarget.unitLabel}`,
+                        })}
+                      </Badge>
+                      {selectedBatch ? (
+                        <Badge variant="outline">
+                          {t("stockOut.labels.selectedBatchStock", {
+                            value: `${formatStockQuantity(selectedBatch.quantity)} ${stockTarget.unitLabel}`,
+                          })}
+                        </Badge>
+                      ) : null}
+                    </div>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {product && !product.tracks_inventory ? (
+              <Alert variant="destructive">
+                <IconAlertCircle />
+                <AlertTitle>{t("stock.common.errors.noInventory")}</AlertTitle>
+                <AlertDescription>
+                  {t("stock.common.help.noInventory")}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
             {product?.has_expiration && (
               <FormField
                 control={form.control}
@@ -202,17 +394,14 @@ export function RemoveStockSheet({
                                 return (
                                   <div className="flex items-center gap-2">
                                     <span className="font-medium text-sm">
-                                      {t("stockOut.labels.expires")}{" "}
+                                      {t("stockOut.labels.expires")} {" "}
                                       {formatBatchDate(selected.expiration_date)}
                                     </span>
                                     <span className="text-muted-foreground text-xs">
                                       •
                                     </span>
                                     <span className="text-xs text-muted-foreground">
-                                      {t("stockOut.labels.units", {
-                                        count:
-                                          selected.quantity.toLocaleString(),
-                                      })}
+{`${formatStockQuantity(selected.quantity)} ${stockTarget?.unitLabel ?? ""}`}
                                     </span>
                                   </div>
                                 );
@@ -253,9 +442,7 @@ export function RemoveStockSheet({
                                     variant="outline"
                                     className="text-[10px] h-4.5 border-muted-foreground/20"
                                   >
-                                    {t("stockOut.labels.available", {
-                                      count: b.quantity.toLocaleString(),
-                                    })}
+{`${formatStockQuantity(b.quantity)} ${stockTarget?.unitLabel ?? ""} DISP.`}
                                   </Badge>
                                 </div>
 
@@ -290,39 +477,135 @@ export function RemoveStockSheet({
                 name="qty"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel className="flex justify-between w-full">
-                      <span className="flex-nowrap text-nowrap! inline-flex items-center gap-1">
-                        {t("stockOut.fields.quantityToRemove")}
+                    <FormLabel className="flex justify-between w-full gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1">
+                        {t("stockOut.fields.quantityWithUnit", {
+                          unit: stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit"),
+                        })}
                         <span className="text-destructive">*</span>
                       </span>
                       <Badge variant="outline">
-                        {t("stockOut.labels.current")}:{" "}
-                        {product?.on_hand.toLocaleString()}
+                        {selectedBatch
+                          ? t("stockOut.labels.batchAvailable", {
+                              value: `${formatStockQuantity(selectedBatch.quantity)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
+                            })
+                          : t("stockOut.labels.current", {
+                              value: `${formatStockQuantity(product?.on_hand ?? 0)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
+                            })}
                       </Badge>
                     </FormLabel>
                     <FormControl className="w-full">
-                      <NumericFormat
-                        value={field.value ?? ""}
-                        thousandSeparator={currencyConfig.thousandSeparator}
-                        decimalSeparator={currencyConfig.decimalSeparator}
-                        decimalScale={0}
-                        allowNegative={false}
-                        fixedDecimalScale={false}
-                        customInput={Input}
-                        className="w-full!"
-                        placeholder="0"
-                        required
-                        isAllowed={(values) => {
-                          const raw = values.value ?? "";
-                          if (raw.length > MAX_QTY_DIGITS) return false;
-                          if (values.floatValue === undefined) return true;
-                          return values.floatValue <= maxRemovableQty;
-                        }}
-                        onValueChange={(values) => {
-                          field.onChange(values.floatValue ?? "");
-                        }}
-                      />
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <InputGroupText>
+                            {stockTarget?.unitLabel ??
+                              t("stock.common.labels.defaultUnit")}
+                          </InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          value={rawQtyInput}
+                          className="w-full!"
+                          placeholder="0"
+                          inputMode={
+                            stockTarget?.measureUnitCode === "unit"
+                              ? "numeric"
+                              : "decimal"
+                          }
+                          required
+                          disabled={!product?.tracks_inventory}
+                          aria-invalid={!!form.formState.errors.qty}
+                          onChange={(event) => {
+                            const nextValue = event.target.value;
+                            const compact = nextValue.replace(/\s+/g, "");
+                            if (!/^[\d.,]*$/.test(compact)) return;
+
+                            const digitCount = compact.replace(/\D/g, "").length;
+                            if (digitCount > MAX_QTY_DIGITS) return;
+
+                            const formattedValue = formatStockQuantityInput(
+                              nextValue,
+                              {
+                                decimalSeparator: currencyConfig.decimalSeparator,
+                                thousandSeparator:
+                                  currencyConfig.thousandSeparator,
+                                maxDecimals: MAX_STOCK_QTY_DECIMALS,
+                                measureUnitCode: stockTarget?.measureUnitCode,
+                                explicitDecimal: hasExplicitDecimalInput,
+                              },
+                            );
+
+                            const parsed = parseStockQuantityInput(formattedValue, {
+                              quantityStep: stockTarget?.quantityStep ?? 1,
+                              allowScaledIntegerShortcut: false,
+                              measureUnitCode: stockTarget?.measureUnitCode,
+                              decimalSeparator: currencyConfig.decimalSeparator,
+                              thousandSeparator:
+                                currencyConfig.thousandSeparator,
+                              explicitDecimal: hasExplicitDecimalInput,
+                            });
+
+                            setRawQtyInput(formattedValue);
+                            if (
+                              hasExplicitDecimalInput &&
+                              !formattedValue.includes(
+                                currencyConfig.decimalSeparator,
+                              )
+                            ) {
+                              setHasExplicitDecimalInput(false);
+                            }
+                            field.onChange(parsed ?? "");
+                          }}
+                          onKeyDown={(event) => {
+                            if (
+                              event.key === currencyConfig.decimalSeparator ||
+                              event.key === "." ||
+                              event.key === ","
+                            ) {
+                              setHasExplicitDecimalInput(true);
+                            }
+                          }}
+                          onBlur={field.onBlur}
+                        />
+                      </InputGroup>
                     </FormControl>
+                    <p className="text-xs text-muted-foreground">
+                      {stockTarget?.helperKind === "bulk"
+                        ? t(
+                            `stock.common.help.bulkExamples.${stockTarget.measureUnitCode}`,
+                            {
+                              example: formatStockQuantity(
+                                Number(
+                                  getStockQuantityInputExample(
+                                    stockTarget.measureUnitCode,
+                                  ),
+                                ),
+                                currencyConfig.locale,
+                              ),
+                            },
+                          )
+                        : stockTarget?.measureUnitCode === "unit"
+                          ? t("stock.common.help.wholeUnits", {
+                              unit:
+                                stockTarget?.unitLabel ??
+                                t("stock.common.labels.defaultUnit"),
+                            })
+                        : t("stock.common.help.precision", {
+                            count: MAX_STOCK_QTY_DECIMALS,
+                            unit:
+                              stockTarget?.unitLabel ??
+                              t("stock.common.labels.defaultUnit"),
+                          })}
+                    </p>
+                    {parsedQtyPreview !== null ? (
+                      <p className="text-xs font-medium text-primary">
+                        {t("stock.common.labels.quantityPreview", {
+                          value: `${formatStockQuantity(parsedQtyPreview, currencyConfig.locale)} ${
+                            stockTarget?.unitLabel ??
+                            t("stock.common.labels.defaultUnit")
+                          }`,
+                        })}
+                      </p>
+                    ) : null}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -341,6 +624,9 @@ export function RemoveStockSheet({
                       {...field}
                     />
                   </FormControl>
+                  <p className="text-xs text-muted-foreground">
+                    {t("stockOut.help.reasonOptional")}
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}
@@ -357,7 +643,7 @@ export function RemoveStockSheet({
               </Button>
               <Button
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || !product?.tracks_inventory}
                 className="flex-1 cursor-pointer"
               >
                 {isPending

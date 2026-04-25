@@ -22,11 +22,15 @@ import {
   IconScale,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { PRODUCT_KIND_APPEARANCE } from "./product-kind-appearance";
 
 interface CreateProductDropdownButtonProps {
   disabled?: boolean;
   onQuickCreate?: () => void;
   onCreateUnit?: () => void;
+  onCreatePack?: () => void;
+  onCreateBulk?: () => void;
+  onCreateVariants?: () => void;
 }
 
 const CREATE_OPTIONS = [
@@ -34,29 +38,25 @@ const CREATE_OPTIONS = [
     key: "unit",
     icon: IconPackage,
     disabled: false,
-    iconColorClass: "text-blue-600",
-    iconBgClass: "bg-blue-600/10",
+    ...PRODUCT_KIND_APPEARANCE.unit,
   },
   {
     key: "pack",
     icon: IconPackages,
-    disabled: true,
-    iconColorClass: "text-emerald-600",
-    iconBgClass: "bg-emerald-600/10",
+    disabled: false,
+    ...PRODUCT_KIND_APPEARANCE.pack,
   },
   {
     key: "bulk",
     icon: IconScale,
-    disabled: true,
-    iconColorClass: "text-amber-600",
-    iconBgClass: "bg-amber-600/10",
+    disabled: false,
+    ...PRODUCT_KIND_APPEARANCE.bulk,
   },
   {
     key: "variants",
     icon: IconHierarchy,
-    disabled: true,
-    iconColorClass: "text-violet-600",
-    iconBgClass: "bg-violet-600/10",
+    disabled: false,
+    ...PRODUCT_KIND_APPEARANCE.variants,
   },
 ] as const;
 
@@ -64,8 +64,18 @@ export function CreateProductDropdownButton({
   disabled,
   onQuickCreate,
   onCreateUnit,
+  onCreatePack,
+  onCreateBulk,
+  onCreateVariants,
 }: CreateProductDropdownButtonProps) {
   const { t } = useTranslation("app-business-nav");
+
+  const actionByKey = {
+    unit: onCreateUnit,
+    pack: onCreatePack,
+    bulk: onCreateBulk,
+    variants: onCreateVariants,
+  } as const;
 
   return (
     <ButtonGroup aria-label={t("productCreateMenu.dropdownAriaLabel")}>
@@ -98,8 +108,7 @@ export function CreateProductDropdownButton({
           <DropdownMenuGroup>
             {CREATE_OPTIONS.map((option) => {
               const Icon = option.icon;
-              const handleClick =
-                option.key === "unit" ? onCreateUnit : undefined;
+              const handleClick = actionByKey[option.key];
               return (
                 <DropdownMenuItem
                   key={option.key}

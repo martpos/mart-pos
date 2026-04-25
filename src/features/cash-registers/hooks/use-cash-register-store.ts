@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { get, set, del } from "idb-keyval";
-import type { FiscalEnvironment } from "@/lib/fiscal/environment";
+import type { FiscalEnvironment } from "@features/fiscal";
 
 interface SelectedCashRegister {
   id: string;

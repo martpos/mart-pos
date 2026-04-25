@@ -6,6 +6,7 @@ import { useState } from "react";
 import { NavSearch } from "./nav-search";
 import { StatusFilter } from "./status-filter-products";
 import ProductSheet from "./create-product-modal";
+import { CreateVariantProductSheet } from "./create-variant-product-sheet";
 import { CreateQuickProductSheet } from "./create-quick-product-sheet";
 import { usePOSSession } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
@@ -20,7 +21,12 @@ import { CreateProductDropdownButton } from "./create-product-dropdown-button";
 export function HeaderNav() {
   const { t } = useTranslation("app-business-nav");
   const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [openSheets, setOpenSheets] = useState({
+    simple: false,
+    packaged: false,
+    bulk: false,
+    variant: false,
+  });
   const { currentEmployee } = usePOSSession();
   const activeStoreId = useStore((state) => state.activeStore?.id);
   const activeStoreCountry = useStore((state) => state.activeStore?.country);
@@ -54,9 +60,11 @@ export function HeaderNav() {
     setIsQuickCreateOpen(true);
   };
 
-  const openDetailedCreateProduct = () => {
+  const openDetailedCreateProduct = (
+    type: "simple" | "packaged" | "bulk" | "variant",
+  ) => {
     if (!validateCanCreate()) return;
-    setIsCreateModalOpen(true);
+    setOpenSheets((current) => ({ ...current, [type]: true }));
   };
 
   const headerButtons = [
@@ -77,8 +85,34 @@ export function HeaderNav() {
             storeCountry={activeStoreCountry ?? "US"}
           />
           <ProductSheet
-            isOpen={isCreateModalOpen}
-            onClose={() => setIsCreateModalOpen(false)}
+            isOpen={openSheets.simple}
+            onClose={() =>
+              setOpenSheets((current) => ({ ...current, simple: false }))
+            }
+            storeCountry={activeStoreCountry ?? "US"}
+            productType="simple"
+          />
+          <ProductSheet
+            isOpen={openSheets.packaged}
+            onClose={() =>
+              setOpenSheets((current) => ({ ...current, packaged: false }))
+            }
+            storeCountry={activeStoreCountry ?? "US"}
+            productType="packaged"
+          />
+          <ProductSheet
+            isOpen={openSheets.bulk}
+            onClose={() =>
+              setOpenSheets((current) => ({ ...current, bulk: false }))
+            }
+            storeCountry={activeStoreCountry ?? "US"}
+            productType="bulk"
+          />
+          <CreateVariantProductSheet
+            isOpen={openSheets.variant}
+            onClose={() =>
+              setOpenSheets((current) => ({ ...current, variant: false }))
+            }
             storeCountry={activeStoreCountry ?? "US"}
           />
         </>
@@ -90,7 +124,10 @@ export function HeaderNav() {
             <CreateProductDropdownButton
               disabled={isCreateDisabled}
               onQuickCreate={openQuickCreateProduct}
-              onCreateUnit={openDetailedCreateProduct}
+              onCreateUnit={() => openDetailedCreateProduct("simple")}
+              onCreatePack={() => openDetailedCreateProduct("packaged")}
+              onCreateBulk={() => openDetailedCreateProduct("bulk")}
+              onCreateVariants={() => openDetailedCreateProduct("variant")}
             />
           ) : null
         }

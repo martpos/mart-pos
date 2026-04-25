@@ -84,7 +84,7 @@ import {
 import { usePOSSearchStore } from "@features/pos";
 import {
   useProductSearch,
-  Product,
+  type SellableProduct,
   useProductsStore,
 } from "@features/inventory";
 import {
@@ -95,6 +95,10 @@ import {
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
 import { SandboxModeBanner } from "@/components/common/sandbox-mode-banner";
+import {
+  buildSellCartItem,
+  BulkCartQuantityDialog,
+} from "./bulk-cart-quantity-dialog";
 
 export default function SellLayoutClient({
   children,
@@ -125,6 +129,10 @@ export default function SellLayoutClient({
   const [isMac, setIsMac] = useState(false);
   const [openFooterMenu, setOpenFooterMenu] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pendingBulkSelection, setPendingBulkSelection] = useState<{
+    product: SellableProduct;
+    selectedPrice: number;
+  } | null>(null);
   const router = useRouter();
   const { t } = useTranslation("app-sell");
   const queryClient = useQueryClient();
@@ -388,26 +396,6 @@ export default function SellLayoutClient({
     },
   ]);
 
-  const toCartItem = (product: Product) => ({
-    id: product.id,
-    name: product.name,
-    sku: product.sku ?? "",
-    price: product.price,
-    original_price: product.price,
-    cost: product.cost_price ?? null,
-    tax: product.tax,
-    barcode: product.barcode ?? "",
-    category: product.category_name ?? "",
-    quantity: 1,
-    on_hand: product.on_hand,
-    secondary_price: product.secondary_price ?? null,
-    tertiary_price: product.tertiary_price ?? null,
-    image_url: product.image_url ?? null,
-    expiration_date: "",
-    has_expiration: product.has_expiration ?? false,
-    last_updated: new Date().toISOString(),
-  });
-
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const value = searchValue.replace(/^\s+|\s+$/g, "");
@@ -440,12 +428,12 @@ export default function SellLayoutClient({
 
     setIsSearching(true);
 
-    const handleScanResults = (results: Product[], fromRemote: boolean) => {
+    const handleScanResults = (
+      results: SellableProduct[],
+      fromRemote: boolean,
+    ) => {
       if (lastScannedRef.current !== value) return;
-      const uniqueResults = Array.from(
-        new Map(results.map((p) => [p.id, p])).values(),
-      );
-      const sortedResults = uniqueResults.slice().sort((a, b) => {
+      const sortedResults = results.slice().sort((a, b) => {
         const aStock = a.on_hand ?? 0;
         const bStock = b.on_hand ?? 0;
         if (aStock !== bStock) return bStock - aStock;
@@ -455,7 +443,14 @@ export default function SellLayoutClient({
 
       if (sortedResults.length === 1) {
         const product = sortedResults[0];
-        addItem(selectedRegister.id, toCartItem(product));
+        if (product.product_kind === "bulk") {
+          setPendingBulkSelection({
+            product,
+            selectedPrice: product.price,
+          });
+        } else {
+          addItem(selectedRegister.id, buildSellCartItem(product, product.price));
+        }
         setSearchResults([]);
         setSearchQuery("");
         setSearchValue("");
@@ -463,7 +458,7 @@ export default function SellLayoutClient({
           setScanValue("");
         }, 100);
         lastScannedRef.current = "";
-        setHighlightItemId(product.id);
+        setHighlightItemId(product.sellable_key);
         window.setTimeout(() => setHighlightItemId(null), 700);
         pendingFocusRef.current = true;
         setIsSearching(false);
@@ -1153,6 +1148,26 @@ export default function SellLayoutClient({
           setIsSearching(false);
           setSearchQuery("");
           setSearchResults([]);
+        }}
+      />
+
+      <BulkCartQuantityDialog
+        open={pendingBulkSelection !== null}
+        product={pendingBulkSelection?.product ?? null}
+        selectedPrice={pendingBulkSelection?.selectedPrice ?? null}
+        storeCountry={storeActive?.country ?? "CO"}
+        onOpenChange={(open) => {
+          if (!open) setPendingBulkSelection(null);
+        }}
+        onConfirm={({ product, selectedPrice, quantity }) => {
+          if (!selectedRegister) return;
+          addItem(
+            selectedRegister.id,
+            buildSellCartItem(product, selectedPrice, quantity),
+          );
+          setPendingBulkSelection(null);
+          setHighlightItemId(product.sellable_key ?? null);
+          window.setTimeout(() => setHighlightItemId(null), 700);
         }}
       />
 

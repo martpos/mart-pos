@@ -15,7 +15,8 @@
     "dropHere": "Arrastra tu imagen aquí",
     "selectImage": "Seleccionar imagen",
     "removeImage": "Quitar imagen",
-    "uploadedImageAlt": "Imagen subida"
+    "uploadedImageAlt": "Imagen subida",
+    "recommendedImage": "Imagen recomendada de hasta {{maxSizeMB}}MB."
   },
   "comingSoon": {
     "back": "Volver",

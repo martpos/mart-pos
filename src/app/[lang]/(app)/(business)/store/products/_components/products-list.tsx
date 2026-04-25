@@ -1,6 +1,11 @@
 "use client";
 
-import { ExpandableList as GenericExpandableList, ExpandableListSkeleton as GenericListSkeleton, PaginationTable } from "@features/pos";
+import {
+  ExpandableList as GenericExpandableList,
+  ExpandableListSkeleton as GenericListSkeleton,
+  ExpandableListChild,
+  PaginationTable,
+} from "@features/pos";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,9 +31,24 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { useCreateProduct, useProductsStore, useSetProductDeletedStatus, useSetProductPublicVisibility, useToggleProductStatus, type Product } from "@features/inventory";
+import {
+  formatStockQuantity,
+  useCreateProduct,
+  useProductsStore,
+  useSetProductDeletedStatus,
+  useSetProductPublicVisibility,
+  useToggleProductStatus,
+  useToggleVariantChildStatus,
+  useRestoreVariantChild,
+  useUpdateVariantProduct,
+  type Product,
+} from "@features/inventory";
 import { usePOSSession, getRolePermissionPolicy } from "@features/pos";
-import { useActiveStoreEnvironment, useStore, useStoreDateFormatter } from "@features/stores";
+import {
+  useActiveStoreEnvironment,
+  useStore,
+  useStoreDateFormatter,
+} from "@features/stores";
 import {
   mapProductTaxRecordToUiState,
   mapProductTaxUiStateToPayload,
@@ -58,16 +78,98 @@ import { toast } from "sonner";
 import { usePlanLimit } from "@features/billing";
 import { useSandboxProductsCount } from "@features/inventory";
 import { AddStockSheet } from "./add-stock-modal";
+import { CreateVariantChildSheet } from "./create-variant-child-sheet";
 import { CreateProductInSandboxModal } from "./create-product-in-sandbox-modal";
 import ProductSheet from "./create-product-modal";
 import { DeleteProductModal } from "./delete-product-modal";
+import { EditBulkProductSheet } from "./edit-bulk-product-sheet";
+import { EditPackagedProductSheet } from "./edit-packaged-product-sheet";
+import { EditVariantParentSheet } from "./edit-variant-parent-sheet";
 import { ProductDetailsSheet } from "./product-details-sheet";
 import { RemoveStockSheet } from "./remove-stock-sheet";
 import { ToggleStatusModal } from "./toggle-status-modal";
+import { PRODUCT_KIND_APPEARANCE } from "./product-kind-appearance";
+
+type EffectiveKind =
+  | "simple"
+  | "packaged"
+  | "bulk"
+  | "variant_parent"
+  | "variant_child";
+
+function getEffectiveKind(p: Product): EffectiveKind {
+  if (p.product_kind === "bulk") return "bulk";
+  if (p.product_kind === "variant") return "variant_parent";
+  if (p.product_kind === "variant_child") return "variant_child";
+  if (p.product_kind === "presentation") return "packaged";
+  return "simple";
+}
+
+function getVariantChildrenCount(product: Product) {
+  if (Array.isArray(product.variant_children)) {
+    return product.variant_children.filter((child) => !child.is_deleted).length;
+  }
+
+  if (typeof product.variant_count === "number" && product.variant_count > 0) {
+    return product.variant_count;
+  }
+
+  return 0;
+}
+
+function getProductUnitLabel(product: Product) {
+  const label = String(product.inventory_unit_label ?? "").trim();
+  return label || "unidad";
+}
+
+function formatBulkUnitLabel(product: Product) {
+  const unit = getProductUnitLabel(product).toLowerCase();
+
+  switch (unit) {
+    case "kg":
+      return "kilo";
+    case "g":
+      return "gramo";
+    case "lb":
+      return "libra";
+    case "oz":
+      return "onza";
+    case "l":
+      return "litro";
+    case "ml":
+      return "mililitro";
+    case "m":
+      return "metro";
+    case "cm":
+      return "centímetro";
+    default:
+      return getProductUnitLabel(product);
+  }
+}
+
+function getPriceSuffix(product: Product) {
+  if (product.product_kind === "bulk") {
+    return `por ${formatBulkUnitLabel(product)}`;
+  }
+
+  return `x ${getProductUnitLabel(product)}`;
+}
+
+function getStockSuffix(product: Product) {
+  return getProductUnitLabel(product);
+}
+
+const KIND_BADGE_CLASS: Record<EffectiveKind, string> = {
+  simple: PRODUCT_KIND_APPEARANCE.unit.badgeClass,
+  packaged: PRODUCT_KIND_APPEARANCE.pack.badgeClass,
+  bulk: PRODUCT_KIND_APPEARANCE.bulk.badgeClass,
+  variant_parent: PRODUCT_KIND_APPEARANCE.variants.badgeClass,
+  variant_child: PRODUCT_KIND_APPEARANCE.variants.badgeClass,
+};
 
 export default function ProductsList() {
   const { t } = useTranslation("app-store-products");
-  const { formatDateOnly, formatDateTime } = useStoreDateFormatter();
+  const { formatDateTime } = useStoreDateFormatter();
   const {
     isLoading,
     _hasHydrated,
@@ -77,7 +179,6 @@ export default function ProductsList() {
     setPage,
     search,
     status,
-    searchProducts,
     allProducts,
     paginatedProducts,
     fetchProducts,
@@ -85,8 +186,7 @@ export default function ProductsList() {
     setSearch,
   } = useProductsStore();
 
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [productToEdit, setProductToEdit] = useState<Product | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [productToToggle, setProductToToggle] = useState<Product | null>(null);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
@@ -97,10 +197,19 @@ export default function ProductsList() {
   );
   const [productToRemoveStock, setProductToRemoveStock] =
     useState<Product | null>(null);
+  const [variantParentToCreateChild, setVariantParentToCreateChild] =
+    useState<Product | null>(null);
 
   const { toggleStatus, isPending } = useToggleProductStatus();
-  const { setDeletedStatus, isPending: isDeleting } = useSetProductDeletedStatus();
+  const { toggleVariantChildStatus, isPending: isTogglingVariantChild } =
+    useToggleVariantChildStatus();
+  const { setDeletedStatus, isPending: isDeleting } =
+    useSetProductDeletedStatus();
+  const { updateVariantProduct, isUpdating: isUpdatingVariant } =
+    useUpdateVariantProduct();
+  const { restoreVariantChild, isRestoring } = useRestoreVariantChild();
   const { setPublicVisibility } = useSetProductPublicVisibility();
+  const setProductDeletedState = useProductsStore((s) => s.setProductDeletedState);
   const syncErrors = useProductsStore((s) => s.syncErrors);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const { performSync, createProduct } = useCreateProduct();
@@ -119,6 +228,14 @@ export default function ProductsList() {
     ((sandboxProductsCountQuery.data ?? 0) >= 10 ||
       (productLimit.isReady && productLimit.hasLimit && productLimit.reached));
 
+  const kindLabel: Record<EffectiveKind, string> = {
+    simple: t("list.kinds.simple"),
+    packaged: t("list.kinds.packaged"),
+    bulk: t("list.kinds.bulk"),
+    variant_parent: t("list.kinds.variantParent"),
+    variant_child: t("list.kinds.variantChild"),
+  };
+
   const getSyncErrorLabel = (product: Product) => {
     const rawError = String(syncErrors[product.id] || "").trim();
     if (!rawError) return t("sync.networkError");
@@ -135,10 +252,39 @@ export default function ProductsList() {
   }, [allProducts, syncErrors]);
 
   const successfulProducts = useMemo(() => {
-    return paginatedProducts.filter(
-      (p) => !p.id.startsWith("temp-") || !syncErrors[p.id],
-    );
-  }, [paginatedProducts, syncErrors]);
+    const flattened: Product[] = [];
+    const sourceProducts = status === "deleted" ? allProducts : paginatedProducts;
+
+    for (const p of sourceProducts) {
+      if (p.id.startsWith("temp-") && syncErrors[p.id]) continue;
+
+      const includeParent =
+        status === "deleted"
+          ? p.is_deleted
+          : !p.is_deleted;
+
+      if (includeParent) {
+        flattened.push(p);
+      }
+
+      if (p.product_kind === "variant" && p.variant_children.length > 0) {
+        for (const child of p.variant_children) {
+          const shouldIncludeChild =
+            status === "deleted" ? child.is_deleted : !child.is_deleted;
+
+          if (!shouldIncludeChild) continue;
+
+          flattened.push({
+            ...child,
+            parent_product_id: child.parent_product_id ?? p.id,
+            parent_product_name: child.parent_product_name ?? p.name,
+          });
+        }
+      }
+    }
+
+    return flattened;
+  }, [allProducts, paginatedProducts, status, syncErrors]);
 
   const currentPage = Math.floor(offset / limit) + 1;
   const totalPages = Math.ceil(totalCount / limit) || 1;
@@ -172,8 +318,52 @@ export default function ProductsList() {
   }, []);
 
   const openDetails = (product: Product) => {
-    setSelectedProduct(product);
-    setIsSheetOpen(true);
+    setProductToEdit(product);
+  };
+
+  const handleDeleteProduct = async (product: Product) => {
+    if (
+      product.product_kind === "variant_child" &&
+      typeof product.parent_product_id === "string" &&
+      product.parent_product_id.length > 0
+    ) {
+      const result = await updateVariantProduct(product.parent_product_id, {
+        children: [],
+        children_to_delete: [product.id],
+      });
+      if (result.success) {
+        setProductDeletedState(product.id, true);
+        toast.success(t("form.messages.deleted"));
+      } else {
+        toast.error(result.error ?? t("form.messages.deleteError"));
+      }
+      return;
+    }
+
+    await setDeletedStatus(product.id, true);
+  };
+
+  const handleRestoreProduct = async (product: Product) => {
+    if (
+      product.product_kind === "variant_child" &&
+      typeof product.parent_product_id === "string" &&
+      product.parent_product_id.length > 0
+    ) {
+      const result = await restoreVariantChild(
+        product.parent_product_id,
+        product.id,
+      );
+      if (result.success) {
+        setProductDeletedState(product.id, false);
+        void fetchProducts(true);
+        toast.success(t("form.messages.restored"));
+      } else {
+        toast.error(result.error ?? t("form.messages.restoreError"));
+      }
+      return;
+    }
+
+    await setDeletedStatus(product.id, false);
   };
 
   const calculateFinalPrice = (price: number, tax: number) =>
@@ -244,7 +434,7 @@ export default function ProductsList() {
     );
   }
 
-  const showEmpty = paginatedProducts.length === 0 && !isLoading;
+  const showEmpty = successfulProducts.length === 0 && !isLoading;
 
   if (showEmpty) {
     const isFiltered = status !== "all";
@@ -313,22 +503,34 @@ export default function ProductsList() {
         product={productToToggle}
         onClose={() => setProductToToggle(null)}
         onConfirm={() => {
-          if (productToToggle)
-            toggleStatus(productToToggle.id, productToToggle.status);
+          if (productToToggle) {
+            if (
+              productToToggle.product_kind === "variant_child" &&
+              productToToggle.parent_product_id
+            ) {
+              void toggleVariantChildStatus({
+                parentId: productToToggle.parent_product_id,
+                childId: productToToggle.id,
+                currentStatus: productToToggle.status,
+              });
+            } else {
+              void toggleStatus(productToToggle.id, productToToggle.status);
+            }
+          }
           setProductToToggle(null);
         }}
-        isPending={isPending}
+        isPending={isPending || isTogglingVariantChild}
       />
       <DeleteProductModal
         product={productToDelete}
         onClose={() => setProductToDelete(null)}
         onConfirm={async () => {
           if (productToDelete) {
-            await setDeletedStatus(productToDelete.id, true);
+            await handleDeleteProduct(productToDelete);
           }
           setProductToDelete(null);
         }}
-        isPending={isDeleting}
+        isPending={isDeleting || isUpdatingVariant || isRestoring}
       />
       <CreateProductInSandboxModal
         product={productToCopyToSandbox}
@@ -350,14 +552,71 @@ export default function ProductsList() {
         isOpen={!!productToAddStock}
         onClose={() => setProductToAddStock(null)}
       />
+      <CreateVariantChildSheet
+        product={variantParentToCreateChild}
+        isOpen={!!variantParentToCreateChild}
+        onClose={() => setVariantParentToCreateChild(null)}
+      />
+      {/* Simple / variant_child → sheet genérico */}
       <ProductDetailsSheet
         storeCountry="CO"
-        product={selectedProduct}
-        isOpen={isSheetOpen}
-        onClose={() => setIsSheetOpen(false)}
+        product={
+          productToEdit &&
+          (getEffectiveKind(productToEdit) === "simple" ||
+            getEffectiveKind(productToEdit) === "variant_child")
+            ? productToEdit
+            : null
+        }
+        isOpen={
+          productToEdit !== null &&
+          (getEffectiveKind(productToEdit) === "simple" ||
+            getEffectiveKind(productToEdit) === "variant_child")
+        }
+        onClose={() => setProductToEdit(null)}
       >
         <span className="hidden" />
       </ProductDetailsSheet>
+
+      {/* Packaged → sheet con presentaciones editables */}
+      <EditPackagedProductSheet
+        product={
+          productToEdit && getEffectiveKind(productToEdit) === "packaged"
+            ? productToEdit
+            : null
+        }
+        isOpen={
+          productToEdit !== null &&
+          getEffectiveKind(productToEdit) === "packaged"
+        }
+        onClose={() => setProductToEdit(null)}
+      />
+
+      {/* Bulk → sheet con configuración a granel editable */}
+      <EditBulkProductSheet
+        product={
+          productToEdit && getEffectiveKind(productToEdit) === "bulk"
+            ? productToEdit
+            : null
+        }
+        isOpen={
+          productToEdit !== null && getEffectiveKind(productToEdit) === "bulk"
+        }
+        onClose={() => setProductToEdit(null)}
+      />
+
+      {/* Variant parent → sheet con variantes editables */}
+      <EditVariantParentSheet
+        product={
+          productToEdit && getEffectiveKind(productToEdit) === "variant_parent"
+            ? productToEdit
+            : null
+        }
+        isOpen={
+          productToEdit !== null &&
+          getEffectiveKind(productToEdit) === "variant_parent"
+        }
+        onClose={() => setProductToEdit(null)}
+      />
 
       {/* Sección de Errores de Sincronización */}
       {productsWithErrors.length > 0 && (
@@ -461,7 +720,10 @@ export default function ProductsList() {
               label: () => t("actions.addStock"),
               icon: () => <IconPackageImport className="size-4" />,
               onClick: (p) => setProductToAddStock(p),
-              hidden: (p) => !productPermissions.stockIn || p.is_deleted,
+              hidden: (p) =>
+                !productPermissions.stockIn ||
+                p.is_deleted ||
+                !p.tracks_inventory,
             },
             {
               label: () => t("actions.removeStock"),
@@ -470,6 +732,7 @@ export default function ProductsList() {
               hidden: (p) =>
                 !productPermissions.stockOut ||
                 p.is_deleted ||
+                !p.tracks_inventory ||
                 (p.on_hand ?? 0) <= 0,
             },
             {
@@ -481,8 +744,23 @@ export default function ProductsList() {
               onClick: (p) =>
                 p.status === "active"
                   ? setProductToToggle(p)
-                  : toggleStatus(p.id, p.status),
+                  : p.product_kind === "variant_child" && p.parent_product_id
+                    ? toggleVariantChildStatus({
+                        parentId: p.parent_product_id,
+                        childId: p.id,
+                        currentStatus: p.status,
+                      })
+                    : toggleStatus(p.id, p.status),
               hidden: (p) => !productPermissions.deactivate || p.is_deleted,
+            },
+            {
+              label: () => t("actions.createVariant"),
+              icon: () => <IconPlus className="size-4" />,
+              onClick: (p) => setVariantParentToCreateChild(p),
+              hidden: (p) =>
+                getEffectiveKind(p) !== "variant_parent" ||
+                p.is_deleted ||
+                !productPermissions.create,
             },
             {
               label: () => t("actions.delete"),
@@ -494,7 +772,7 @@ export default function ProductsList() {
             {
               label: () => t("actions.restore"),
               icon: () => <IconRefresh className="size-4" />,
-              onClick: (p) => setDeletedStatus(p.id, false),
+              onClick: (p) => handleRestoreProduct(p),
               hidden: (p) => !productPermissions.deactivate || !p.is_deleted,
             },
             {
@@ -508,7 +786,8 @@ export default function ProductsList() {
                 ) : (
                   <IconWorldCheck className="size-4" />
                 ),
-              onClick: (p) => setPublicVisibility(p.id, !(p.is_visible_public ?? false)),
+              onClick: (p) =>
+                setPublicVisibility(p.id, !(p.is_visible_public ?? false)),
               hidden: (p) =>
                 environment === "sandbox" ||
                 !productPermissions.update ||
@@ -526,8 +805,31 @@ export default function ProductsList() {
           ]}
           mainInfo={{
             title: (p) => p.name,
-            subtitle: (p) => p.barcode || t("list.noCode"),
-            mobileSubtitle: (p) => `$${(p.price || 0).toLocaleString()}`,
+            subtitle: (p) => {
+              const kind = getEffectiveKind(p);
+              if (kind === "variant_parent") {
+                const variantCount = getVariantChildrenCount(p);
+                return `${variantCount} variante${variantCount !== 1 ? "s" : ""}`;
+              }
+              if (kind === "packaged") {
+                const active = p.presentations.filter(
+                  (pr) => pr.is_active,
+                ).length;
+                return `${active} presentación${active !== 1 ? "es" : ""}`;
+              }
+              if (kind === "bulk") {
+                return p.inventory_unit_label || "A granel";
+              }
+              if (kind === "variant_child") {
+                const attrs = Object.values(p.variant_attributes ?? {});
+                return attrs.length > 0
+                  ? attrs.join(" · ")
+                  : p.barcode || t("list.noCode");
+              }
+              return p.barcode || t("list.noCode");
+            },
+            mobileSubtitle: (p) =>
+              `$${(p.price || 0).toLocaleString()} ${getPriceSuffix(p)}`,
             image: (p) => p.image_url,
             fallbackIcon: (
               <IconTag className="size-5 text-muted-foreground/40" />
@@ -536,7 +838,8 @@ export default function ProductsList() {
           columns={[
             {
               label: t("list.columns.price"),
-              render: (p) => `$${(p.price || 0).toLocaleString()}`,
+              render: (p) =>
+                `$${(p.price || 0).toLocaleString()} ${getPriceSuffix(p)}`,
             },
             {
               label: t("list.columns.stock"),
@@ -551,52 +854,196 @@ export default function ProductsList() {
                         : "text-primary",
                   )}
                 >
-                  {p.on_hand.toLocaleString()}
+                  {formatStockQuantity(p.on_hand)} {getStockSuffix(p)}
                 </span>
               ),
             },
+            {
+              label: t("list.columns.type"),
+              render: (p) => {
+                const kind = getEffectiveKind(p);
+                return (
+                  <Badge
+                    variant="outline"
+                    className={cn("text-xs border-0", KIND_BADGE_CLASS[kind])}
+                  >
+                    {kindLabel[kind]}
+                  </Badge>
+                );
+              },
+            },
           ]}
-          statusBadge={(p) => (
-            <Badge
-              variant={
-                p.id.startsWith("temp-")
-                  ? "outline"
-                  : p.status === "active"
-                    ? "default"
-                    : "secondary"
-              }
-              className={p.id.startsWith("temp-") ? "animate-pulse" : ""}
-            >
-              {p.id.startsWith("temp-")
-                ? t("list.status.syncing")
-                : p.status === "active"
-                  ? t("list.status.active")
-                  : t("list.status.inactive")}
-            </Badge>
-          )}
+          statusBadge={(p) => {
+            const kind = getEffectiveKind(p);
+            const isPending = p.id.startsWith("temp-");
+            return (
+              <div className="flex flex-wrap items-center gap-1">
+                <Badge
+                  variant={
+                    isPending
+                      ? "outline"
+                      : p.status === "active"
+                        ? "default"
+                        : "secondary"
+                  }
+                  className={isPending ? "animate-pulse" : ""}
+                >
+                  {isPending
+                    ? t("list.status.syncing")
+                    : p.status === "active"
+                      ? t("list.status.active")
+                      : t("list.status.inactive")}
+                </Badge>
+              </div>
+            );
+          }}
+          renderExpandedChildren={(p) => {
+            if (
+              p.product_kind === "presentation" &&
+              p.presentations.length > 0
+            ) {
+              return (
+                <>
+                  <div className="text-xs font-medium text-muted-foreground">
+                    Presentaciones
+                  </div>
+                  {p.presentations.map((pres) => (
+                    <ExpandableListChild
+                      key={pres.id}
+                      title={pres.name}
+                      image={pres.image_url ?? null}
+                      subtitle={[
+                        pres.sku ? `SKU ${pres.sku}` : null,
+                        `x${pres.unit_factor} ${p.inventory_unit_label}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      right={`$${(pres.price ?? 0).toLocaleString()} x ${pres.name}`}
+                      badge={
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] border-blue-500/50 text-blue-600 dark:text-blue-400"
+                        >
+                          {pres.is_active === false ? "Inactiva" : "Activa"}
+                        </Badge>
+                      }
+                    />
+                  ))}
+                </>
+              );
+            }
+            if (p.product_kind === "bulk" && p.bulk_config) {
+              return (
+                <>
+                  <div className="text-xs font-medium text-muted-foreground">
+                    Configuración a granel
+                  </div>
+                  <ExpandableListChild
+                    title={`Unidad: ${p.bulk_config.measure_unit_code}`}
+                    subtitle={`paso ${p.bulk_config.quantity_step} · mín ${p.bulk_config.min_quantity} · factor ${p.bulk_config.stock_unit_factor}`}
+                    badge={
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] border-orange-500/50 text-orange-600 dark:text-orange-400"
+                      >
+                        {p.bulk_config.allows_fraction
+                          ? "Fracciones"
+                          : "Solo enteros"}
+                      </Badge>
+                    }
+                  />
+                </>
+              );
+            }
+            return null;
+          }}
           detailGroups={[
             {
               items: [
                 { label: t("list.details.sku"), render: (p) => p.sku || "N/A" },
-                { label: t("list.details.barcode"), render: (p) => p.barcode || "-" },
-                { label: t("list.details.category"), render: (p) => p.category_name || t("list.details.noCategory") },
-                { label: t("list.details.hasExpiration"), render: (p) => p.has_expiration ? t("list.details.yes") : t("list.details.no") },
-                { label: t("list.details.publicVisibility"), render: (p) => p.is_visible_public ? t("list.details.visible") : t("list.details.hidden") },
+                {
+                  label: t("list.details.barcode"),
+                  render: (p) => p.barcode || "-",
+                },
+                {
+                  label: t("list.details.category"),
+                  render: (p) =>
+                    p.category_name || t("list.details.noCategory"),
+                },
+                {
+                  label: t("list.details.hasExpiration"),
+                  render: (p) =>
+                    p.has_expiration
+                      ? t("list.details.yes")
+                      : t("list.details.no"),
+                },
+                {
+                  label: t("list.details.publicVisibility"),
+                  render: (p) =>
+                    p.is_visible_public
+                      ? t("list.details.visible")
+                      : t("list.details.hidden"),
+                },
+                {
+                  label: t("list.details.totalVariants"),
+                  hidden: (p) => getEffectiveKind(p) !== "variant_parent",
+                  render: (p) =>
+                    String(getVariantChildrenCount(p)),
+                },
+                {
+                  label: t("list.details.baseProduct"),
+                  hidden: (p) => getEffectiveKind(p) !== "variant_child",
+                  render: (p) =>
+                    p.parent_product_name || "-",
+                },
               ],
             },
             {
               items: [
-                { label: t("list.details.cost"), render: (p) => productPermissions.viewCost ? (p.cost_price ? `$${p.cost_price.toLocaleString()}` : "-") : "—" },
-                { label: t("list.details.tax"), render: (p) => p.tax ? `${p.tax}%` : "-" },
-                { label: t("list.details.finalPriceWithTax"), render: (p) => `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}` },
-                { label: t("list.details.secondaryPrice"), render: (p) => p.secondary_price != null ? `$${p.secondary_price.toLocaleString()}` : "-" },
-                { label: t("list.details.tertiaryPrice"), render: (p) => p.tertiary_price != null ? `$${p.tertiary_price.toLocaleString()}` : "-" },
+                {
+                  label: t("list.details.cost"),
+                  render: (p) =>
+                    productPermissions.viewCost
+                      ? p.cost_price
+                        ? `$${p.cost_price.toLocaleString()}`
+                        : "-"
+                      : "—",
+                },
+                {
+                  label: t("list.details.tax"),
+                  render: (p) => (p.tax ? `${p.tax}%` : "-"),
+                },
+                {
+                  label: t("list.details.finalPriceWithTax"),
+                  render: (p) =>
+                    `$${calculateFinalPrice(p.price || 0, p.tax || 0).toLocaleString()}`,
+                },
+                {
+                  label: t("list.details.secondaryPrice"),
+                  render: (p) =>
+                    p.secondary_price != null
+                      ? `$${p.secondary_price.toLocaleString()}`
+                      : "-",
+                },
+                {
+                  label: t("list.details.tertiaryPrice"),
+                  render: (p) =>
+                    p.tertiary_price != null
+                      ? `$${p.tertiary_price.toLocaleString()}`
+                      : "-",
+                },
               ],
             },
             {
               items: [
-                { label: t("list.details.created"), render: (p) => formatDateTime(p.created_at) },
-                { label: t("list.details.updated"), render: (p) => formatDateTime(p.updated_at) },
+                {
+                  label: t("list.details.created"),
+                  render: (p) => formatDateTime(p.created_at),
+                },
+                {
+                  label: t("list.details.updated"),
+                  render: (p) => formatDateTime(p.updated_at),
+                },
               ],
             },
           ]}

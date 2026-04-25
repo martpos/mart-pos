@@ -6,7 +6,7 @@ import { del, get, set as idbSet } from "idb-keyval";
 import { v4 as uuidv4 } from "uuid";
 import { addStockAction } from "@features/inventory";
 import { useStoreEnvironment } from "@features/stores";
-import { FiscalEnvironment } from "@/lib/fiscal/environment";
+import { FiscalEnvironment } from "@features/fiscal";
 
 export type StockSyncStatus = "pending" | "failed" | "synced";
 
@@ -17,7 +17,7 @@ export interface PendingStockUpdate {
   environment: FiscalEnvironment;
   employeeId: string;
   qty: number;
-  cost: number;
+  cost: number | null;
   expirationDate: string | null;
   status: StockSyncStatus;
   createdAt: string;

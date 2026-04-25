@@ -1,103 +1,45 @@
 "use server";
 
-import { createServer } from "@/lib/supabase/server";
+import {
+  createBulkProductAction,
+} from "./create-bulk-product";
+import {
+  createPackagedProductAction,
+} from "./create-packaged-product";
+import {
+  defaultCreateProductValues,
+  type CreateProductProps,
+} from "./create-product.shared";
+import {
+  createSimpleProductAction,
+} from "./create-simple-product";
+import {
+  createVariantProductAction,
+} from "./create-variant-product";
 
-interface CreateProductProps {
-  store_id: string;
-  environment?: "sandbox" | "production";
-  name: string;
-  sku?: string;
-  price?: number;
-  price2?: number;
-  price3?: number;
-  cost_price?: number;
-  barcode?: string;
-  tax_code: string | null;
-  tax_type: string;
-  tax_rate_manual?: number | null;
-  has_expiration?: boolean;
-  is_visible_public?: boolean;
-  employee_id: string;
-}
+export type {
+  CreateProductKind,
+  CreateProductProps,
+  CreatePackagedPresentationInput,
+  CreateVariantChildInput,
+} from "./create-product.shared";
 
-function toNullableNumber(value: unknown) {
-  if (value === "" || value === undefined || value === null) return null;
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric : null;
-}
+export async function createProductAction(
+  product: CreateProductProps = defaultCreateProductValues,
+) {
+  const kind = product.kind ?? "simple";
 
-function toRequiredNumber(value: unknown) {
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric : 0;
-}
-
-const defaultValues: CreateProductProps = {
-  store_id: "",
-  environment: "sandbox",
-  name: "",
-  barcode: undefined,
-  cost_price: 0,
-  has_expiration: false,
-  is_visible_public: true,
-  price: 0,
-  price2: 0,
-  price3: 0,
-  sku: undefined,
-  tax_code: null,
-  tax_type: "vat",
-  tax_rate_manual: null,
-  employee_id: "",
-};
-
-export const createProductAction = async (
-  product: CreateProductProps = defaultValues,
-) => {
-  const supabase = await createServer();
-
-  const nextArgs = {
-    p_barcode: product.barcode,
-    p_category_id: null,
-    p_cost_price: toNullableNumber(product.cost_price),
-    p_employee_id: product.employee_id,
-    p_has_expiration: product.has_expiration,
-    p_name: product.name,
-    p_price: toRequiredNumber(product.price),
-    p_secondary_price: toNullableNumber(product.price2),
-    p_sku: product.sku,
-    p_store_id: product.store_id,
-    p_environment: product.environment ?? "sandbox",
-    p_tax_code: product.tax_code,
-    p_tax_type: product.tax_type,
-    p_tax_rate_manual: toNullableNumber(product.tax_rate_manual),
-    p_tertiary_price: toNullableNumber(product.price3),
-    p_is_visible_public: product.is_visible_public ?? true,
-  };
-
-  const { data: newProducts, error: newProductError } = await supabase.rpc(
-    "create_product_secure",
-    nextArgs,
-  );
-
-  const newProduct = newProducts ? newProducts[0] : null;
-  const productEnvironment = product.environment ?? "sandbox";
-  const normalizedNewProduct = newProduct
-    ? {
-        ...newProduct,
-        environment: productEnvironment,
-      }
-    : null;
-
-  const productId = newProduct?.id;
-
-  if (newProductError || !productId) {
-    return {
-      data: normalizedNewProduct || [],
-      error: newProductError,
-    };
+  if (kind === "packaged") {
+    return createPackagedProductAction(product);
   }
 
-  return {
-    data: normalizedNewProduct || [],
-    error: newProductError,
-  };
-};
+  if (kind === "bulk") {
+    return createBulkProductAction(product);
+  }
+
+  if (kind === "variant") {
+    return createVariantProductAction(product);
+  }
+
+  return createSimpleProductAction(product);
+}

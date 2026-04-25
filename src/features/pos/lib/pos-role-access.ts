@@ -225,7 +225,7 @@ export const ROLE_PERMISSION_POLICY: Record<POSRole, POSPermissionPolicy> = {
       create: false,
       update: false,
       deactivate: false,
-      stockIn: false,
+      stockIn: true,
       stockOut: false,
       viewCost: false,
       viewFullPII: false,

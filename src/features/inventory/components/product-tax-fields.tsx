@@ -10,6 +10,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -91,7 +92,7 @@ export function ProductTaxFields<TFieldValues extends FieldValues>({
       className={
         selectedOption?.requiresManualRate
           ? "grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_180px] md:items-start"
-          : "space-y-3"
+          : "flex flex-col gap-3"
       }
     >
       <FormField
@@ -120,16 +121,21 @@ export function ProductTaxFields<TFieldValues extends FieldValues>({
               }}
             >
               <FormControl>
-                <SelectTrigger className="w-full">
+                <SelectTrigger
+                  className="w-full"
+                  data-field-path={String(optionFieldName)}
+                >
                   <SelectValue placeholder={t("form.taxUi.selectPlaceholder")} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                {taxOptions.map((option) => (
-                  <SelectItem key={option.id} value={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {taxOptions.map((option) => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
             <FormMessage />

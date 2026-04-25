@@ -91,7 +91,7 @@ import { useTranslation } from "react-i18next";
 import { bgGradient } from "@/lib/ui/bg-gradient";
 import { cn } from "@/lib/utils";
 import flags from "react-phone-number-input/flags";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { useStoreAccess } from "@features/stores";
 import { useFactusAcquirerSuggestion } from "@features/fiscal";
 import {
@@ -101,7 +101,7 @@ import {
   getFiscalTaxIdLabel,
   getFiscalTaxIdMaxLength,
   type FiscalCountryFormValues,
-} from "@/lib/fiscal/country-config";
+} from "@features/fiscal";
 
 type FiscalValidationValues = {
   legalName: string;

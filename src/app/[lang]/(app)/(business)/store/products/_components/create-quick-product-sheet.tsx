@@ -3,6 +3,14 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
+import {
   Form,
   FormControl,
   FormField,
@@ -32,6 +40,7 @@ import {
 import {
   getDefaultProductTaxUiState,
   mapProductTaxUiStateToPayload,
+  validateProductTaxUiState,
 } from "@/lib/product-tax/product-tax";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
@@ -44,6 +53,7 @@ import {
   getSandboxProductLimitByStatus,
   useSandboxProductQuota,
 } from "@features/inventory";
+import { useFocusFirstFormError } from "@/lib/forms/use-focus-first-form-error";
 
 function toNumberOrNull(value: unknown) {
   if (value === "" || value === undefined || value === null) return null;
@@ -92,18 +102,37 @@ export function CreateQuickProductSheet({
   );
   const countryConfig = POS_COUNTRY_CONFIG[resolvedStoreCountry];
 
-  const schema = z.object({
-    name: z.string().min(2, t("form.errors.nameRequired")),
-    price: z
-      .union([z.number(), z.string()])
-      .refine((value) => toNumberOrNull(value) !== null, {
-        message: t("form.errors.priceRequired"),
-      }),
-    tax_option_id: z.string().optional(),
-    tax_rate_manual: z.string().optional(),
-    has_expiration: z.boolean().optional(),
-    is_visible_public: z.boolean().optional(),
-  });
+  const schema = z
+    .object({
+      name: z.string().min(2, t("form.errors.nameRequired")),
+      price: z
+        .union([z.number(), z.string()])
+        .refine((value) => toNumberOrNull(value) !== null, {
+          message: t("form.errors.priceRequired"),
+        }),
+      tax_option_id: z.string().optional(),
+      tax_rate_manual: z.string().optional(),
+      has_expiration: z.boolean().optional(),
+      is_visible_public: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      const taxValidation = validateProductTaxUiState(
+        resolvedStoreCountry,
+        {
+          taxOptionId: values.tax_option_id ?? "",
+          taxRateManual: values.tax_rate_manual ?? "",
+        },
+        t,
+      );
+
+      if (!taxValidation.success) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [taxValidation.field],
+          message: t(`form.taxUi.errors.${taxValidation.errorKey}`),
+        });
+      }
+    });
 
   type QuickFormValues = z.infer<typeof schema>;
 
@@ -118,6 +147,7 @@ export function CreateQuickProductSheet({
       is_visible_public: true,
     },
   });
+  const { formRef, focusFirstError } = useFocusFirstFormError(form);
 
   const resetForm = useCallback(() => {
     form.reset({
@@ -160,9 +190,6 @@ export function CreateQuickProductSheet({
     );
 
     if (!fiscalPayload.success) {
-      form.setError(fiscalPayload.field, {
-        message: t(`form.taxUi.errors.${fiscalPayload.errorKey}`),
-      });
       return;
     }
 
@@ -262,110 +289,148 @@ export function CreateQuickProductSheet({
         if (!nextOpen) onClose();
       }}
     >
-      <SheetContent side="right" className="flex flex-col gap-0 p-0 h-dvh">
+      <SheetContent side="right" className="flex flex-col gap-0 p-0 h-dvh max-w-125!">
         <SheetHeader>
           <SheetTitle>{t("form.quickCreate.title")}</SheetTitle>
           <SheetDescription>{t("form.quickCreate.description")}</SheetDescription>
         </SheetHeader>
         <div className="grid flex-1 overflow-y-auto auto-rows-min gap-6 px-4 pb-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="gap-1">
-                      {t("form.fields.name")}
-                      <span className="text-destructive">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("form.fields.name")}
-                        value={field.value ?? ""}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        name={field.name}
-                        ref={field.ref}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <form
+              ref={formRef}
+              onSubmit={form.handleSubmit(onSubmit, focusFirstError)}
+              noValidate
+              className="mt-6 space-y-6"
+            >
+              <FieldSet className="rounded-xl border p-4">
+                <Field>
+                  <FieldContent>
+                    <FieldTitle>{t("form.sections.basicData")}</FieldTitle>
+                    <FieldDescription>Captura lo esencial para vender de inmediato.</FieldDescription>
+                  </FieldContent>
+                </Field>
 
-              <FormField
-                control={form.control}
-                name="price"
-                render={({ field }) => (
-                  <CurrencyField
-                    label={t("form.fields.price")}
-                    value={typeof field.value === "number" ? field.value : null}
-                    config={countryConfig}
-                    onChange={field.onChange}
-                    required
-                  />
-                )}
-              />
-
-              <div className="max-w-xl">
-                <ProductTaxFields
-                  control={form.control}
-                  setValue={form.setValue}
-                  setFocus={form.setFocus}
-                  clearErrors={form.clearErrors}
-                  country={resolvedStoreCountry}
-                  t={t}
-                  optionFieldName="tax_option_id"
-                  manualRateFieldName="tax_rate_manual"
-                />
-              </div>
-
-              <section className="space-y-3">
                 <FormField
                   control={form.control}
-                  name="has_expiration"
+                  name="name"
                   render={({ field }) => (
-                    <FormItem className="flex items-start gap-3 rounded-md border p-4">
+                    <FormItem>
+                      <FormLabel className="gap-1">
+                        {t("form.fields.name")}
+                        <span className="text-destructive">*</span>
+                      </FormLabel>
                       <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
+                        <Input
+                          placeholder={t("form.fields.name")}
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
                         />
                       </FormControl>
-                      <div className="space-y-1">
-                        <FormLabel>{t("form.fields.trackExpiration")}</FormLabel>
-                        <p className="text-sm text-muted-foreground">
-                          {t("form.fields.trackExpirationDescription")}
-                        </p>
-                      </div>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                {environment !== "sandbox" && (
+                <FormField
+                  control={form.control}
+                  name="price"
+                    render={({ field }) => (
+                      <CurrencyField
+                        label={t("form.fields.price")}
+                        value={typeof field.value === "number" ? field.value : null}
+                        config={countryConfig}
+                        onChange={field.onChange}
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        inputRef={field.ref}
+                      />
+                    )}
+                />
+              </FieldSet>
+
+              <FieldSet className="rounded-xl border p-4">
+                <Field>
+                  <FieldContent>
+                    <FieldTitle>{t("form.fields.tax")}</FieldTitle>
+                    <FieldDescription>Elige la regla fiscal correcta para el producto.</FieldDescription>
+                  </FieldContent>
+                </Field>
+
+                <div className="max-w-xl">
+                  <ProductTaxFields
+                    control={form.control}
+                    setValue={form.setValue}
+                    setFocus={form.setFocus}
+                    clearErrors={form.clearErrors}
+                    country={resolvedStoreCountry}
+                    t={t}
+                    optionFieldName="tax_option_id"
+                    manualRateFieldName="tax_rate_manual"
+                  />
+                </div>
+              </FieldSet>
+
+              <FieldSet className="rounded-xl border p-4">
+                <Field>
+                  <FieldContent>
+                    <FieldTitle>{t("form.sections.configuration")}</FieldTitle>
+                    <FieldDescription>Ajusta inventario y visibilidad.</FieldDescription>
+                  </FieldContent>
+                </Field>
+
+                <FieldGroup className="gap-3">
                   <FormField
                     control={form.control}
-                    name="is_visible_public"
+                    name="has_expiration"
                     render={({ field }) => (
-                      <FormItem className="flex items-start gap-3 rounded-md border p-4">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value ?? true}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                        <div className="space-y-1">
-                          <FormLabel>{t("form.fields.visiblePublic")}</FormLabel>
-                          <p className="text-sm text-muted-foreground">
-                            {t("form.fields.visiblePublicDescription")}
-                          </p>
-                        </div>
+                      <FormItem className="rounded-lg border p-4">
+                        <Field orientation="horizontal" className="items-start gap-3">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                          <FieldContent>
+                            <FormLabel>{t("form.fields.trackExpiration")}</FormLabel>
+                            <FieldDescription className="text-xs">
+                              {t("form.fields.trackExpirationDescription")}
+                            </FieldDescription>
+                          </FieldContent>
+                        </Field>
                       </FormItem>
                     )}
                   />
-                )}
-              </section>
+
+                  {environment !== "sandbox" && (
+                    <FormField
+                      control={form.control}
+                      name="is_visible_public"
+                      render={({ field }) => (
+                        <FormItem className="rounded-lg border p-4">
+                          <Field orientation="horizontal" className="items-start gap-3">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value ?? true}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <FieldContent>
+                              <FormLabel>{t("form.fields.visiblePublic")}</FormLabel>
+                              <FieldDescription className="text-xs">
+                                {t("form.fields.visiblePublicDescription")}
+                              </FieldDescription>
+                            </FieldContent>
+                          </Field>
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                </FieldGroup>
+              </FieldSet>
 
               <Button type="submit" disabled={loading} className="w-full">
                 {loading ? t("actions.saving") : t("actions.saveProduct")}

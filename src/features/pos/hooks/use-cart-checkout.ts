@@ -4,9 +4,19 @@ import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useStore, useStoreEnvironment } from "@features/stores";
+import type {
+  MeasureUnitCode,
+  ProductKind,
+  SellableType,
+  VariantAttributes,
+} from "@features/inventory";
 
 export interface CartItem {
   id: string;
+  product_id: string;
+  sellable_id: string;
+  sellable_type: SellableType;
+  presentation_id: string | null;
   name: string;
   sku: string;
   price: number;
@@ -17,6 +27,15 @@ export interface CartItem {
   category: string;
   quantity: number;
   on_hand: number;
+  product_kind: ProductKind;
+  sale_unit_label: string;
+  inventory_unit_label: string;
+  measure_unit_code?: MeasureUnitCode | null;
+  unit_factor: number;
+  quantity_step?: number;
+  min_quantity?: number;
+  variant_attributes: VariantAttributes;
+  tracks_inventory: boolean;
   secondary_price: number | null;
   tertiary_price: number | null;
   image_url: string | null;
@@ -88,8 +107,12 @@ function getCartForKey(all: Record<string, CartItem[]>, key: string) {
 function computeItemsHash(items: CartItem[]): string {
   if (items.length === 0) return "empty";
   return items
-    .map((i) => `${i.id}:${i.quantity}:${i.price}:${i.tax}`)
+    .map((i) => `${i.id}:${i.quantity}:${i.price}:${i.tax}:${i.unit_factor}`)
     .join("|");
+}
+
+function getStockConsumption(item: CartItem, quantity = item.quantity) {
+  return quantity * (item.unit_factor > 0 ? item.unit_factor : 1);
 }
 
 function computeTotals(items: CartItem[]) {
@@ -138,7 +161,11 @@ export const useCartStore = create<CartState>()(
 
           const newQty = existing.quantity + item.quantity;
 
-          if (newQty > updatedItem.on_hand && !opts?.allowOverstock) {
+          if (
+            updatedItem.tracks_inventory &&
+            getStockConsumption(updatedItem, newQty) > updatedItem.on_hand &&
+            !opts?.allowOverstock
+          ) {
             toast.warning("insufficientStock", {
               description: "onlyAvailable",
               action: {
@@ -156,7 +183,11 @@ export const useCartStore = create<CartState>()(
             i.id === item.id ? { ...updatedItem, quantity: newQty } : i,
           );
         } else {
-          if (item.quantity > item.on_hand && !opts?.allowOverstock) {
+          if (
+            item.tracks_inventory &&
+            getStockConsumption(item) > item.on_hand &&
+            !opts?.allowOverstock
+          ) {
             toast.warning("insufficientStock", {
               description: "onlyAvailable",
               action: {
@@ -216,7 +247,12 @@ export const useCartStore = create<CartState>()(
         if (!item) return;
 
         const isIncreasing = quantity > item.quantity;
-        if (isIncreasing && quantity > item.on_hand && !opts?.allowOverstock) {
+        if (
+          isIncreasing &&
+          item.tracks_inventory &&
+          getStockConsumption(item, quantity) > item.on_hand &&
+          !opts?.allowOverstock
+        ) {
           toast.warning("insufficientStock", {
             description: "onlyAvailable",
             action: {

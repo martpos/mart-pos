@@ -1,4 +1,4 @@
-import { processExistingFiscalInvoice } from "@/lib/fiscal/orchestrator";
+import { processExistingFiscalInvoice } from "@features/fiscal";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { NextRequest, NextResponse } from "next/server";
 

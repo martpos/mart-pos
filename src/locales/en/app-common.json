@@ -15,7 +15,8 @@
     "dropHere": "Drag your image here",
     "selectImage": "Select image",
     "removeImage": "Remove image",
-    "uploadedImageAlt": "Uploaded image"
+    "uploadedImageAlt": "Uploaded image",
+    "recommendedImage": "Recommended image up to {{maxSizeMB}}MB."
   },
   "comingSoon": {
     "back": "Back",

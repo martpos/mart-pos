@@ -23,7 +23,7 @@ import {
 import { mapCustomerRpcError } from "@features/pos";
 import { maskDocumentId, maskEmail, maskPhone } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { Customer } from "@/types/customer";
 import { useStore, useStoreDateFormatter } from "@features/stores";
 import { useActiveStoreEnvironment } from "@features/stores";

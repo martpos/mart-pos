@@ -5,7 +5,7 @@ import {
   getCashSessionKey,
   useCashRegisterStore,
 } from "@features/cash-registers";
-import type { FiscalEnvironment } from "@/lib/fiscal/environment";
+import type { FiscalEnvironment } from "@features/fiscal";
 import { useShallow } from "zustand/shallow";
 import {
   readCachedPOSContext,

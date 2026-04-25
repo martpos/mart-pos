@@ -1,0 +1,182 @@
+[
+  {
+    "category": "invoice_document_code",
+    "code": "01",
+    "name": "Factura electrónica de venta"
+  },
+  {
+    "category": "invoice_document_code",
+    "code": "03",
+    "name": "Instrumento electrónico de transmisión - tipo 03"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "10",
+    "name": "Estándar"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "11",
+    "name": "Mandatos"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "12",
+    "name": "Transporte"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "SS-CUFE",
+    "name": "Sector Salud - CUFE"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "SS-Reporte",
+    "name": "Sector Salud - Reporte"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "SS-SinAporte",
+    "name": "Sector Salud - Sin Aporte"
+  },
+  {
+    "category": "invoice_operation_type",
+    "code": "SS-Recaudo",
+    "name": "Sector Salud - Recaudo de cuotas moderadoras o copagos"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "1",
+    "name": "Devolución parcial de los bienes y/o no aceptación parcial del servicio"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "2",
+    "name": "Anulación de factura electrónica"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "3",
+    "name": "Rebaja o descuento parcial o total"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "4",
+    "name": "Ajuste de precio"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "5",
+    "name": "Descuento comercial por pronto pago"
+  },
+  {
+    "category": "credit_note_correction_concept",
+    "code": "6",
+    "name": "Descuento comercial por volumen de ventas"
+  },
+  {
+    "category": "credit_note_customization_id",
+    "code": "20",
+    "name": "Nota Crédito que referencia una factura electrónica"
+  },
+  {
+    "category": "credit_note_customization_id",
+    "code": "22",
+    "name": "Nota Crédito sin referencia a una factura electrónica"
+  },
+  {
+    "category": "product_standard_code",
+    "code": "999",
+    "name": "Estándar de adopción del contribuyente"
+  },
+  {
+    "category": "product_standard_code",
+    "code": "001",
+    "name": "UNSPSC"
+  },
+  {
+    "category": "product_standard_code",
+    "code": "020",
+    "name": "Partida Arancelaria"
+  },
+  {
+    "category": "product_standard_code",
+    "code": "010",
+    "name": "GTIN"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "1",
+    "name": "Registro civil"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "2",
+    "name": "Tarjeta de identidad"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "3",
+    "name": "Cédula ciudadanía"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "4",
+    "name": "Tarjeta de extranjería"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "5",
+    "name": "Cédula de extranjería"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "6",
+    "name": "NIT"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "7",
+    "name": "Pasaporte"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "8",
+    "name": "Documento identificación extranjero"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "9",
+    "name": "PEP"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "10",
+    "name": "NIT otro país"
+  },
+  {
+    "category": "identification_document_type",
+    "code": "11",
+    "name": "NUIP"
+  },
+  {
+    "category": "organization_type",
+    "code": "1",
+    "name": "Persona jurídica"
+  },
+  {
+    "category": "organization_type",
+    "code": "2",
+    "name": "Persona natural"
+  },
+  {
+    "category": "payment_form",
+    "code": "1",
+    "name": "Pago de contado"
+  },
+  {
+    "category": "payment_form",
+    "code": "2",
+    "name": "Pago a crédito"
+  }
+]

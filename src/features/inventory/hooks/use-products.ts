@@ -10,6 +10,17 @@ import { normalizePublicStorageUrl } from "@/lib/supabase/normalize-public-stora
 import { useStoreEnvironment } from "@features/stores";
 import type { ProductTaxType } from "@/lib/product-tax/product-tax";
 import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
+import type { SerializableRpcError } from "../actions/get-products";
+import {
+  normalizeBulkConfig,
+  normalizeProductKind,
+  normalizeProductPresentations,
+  normalizeVariantAttributes,
+  type ProductBulkConfig,
+  type ProductKind,
+  type ProductPresentation,
+  type VariantAttributes,
+} from "../lib/product-types";
 
 export interface Product {
   id: string;
@@ -19,6 +30,7 @@ export interface Product {
   sku: string | null;
   barcode: string | null;
   image_url: string;
+  description?: string | null;
   price: number;
   secondary_price: number | null;
   tertiary_price: number | null;
@@ -34,16 +46,79 @@ export interface Product {
   has_expiration: boolean;
   is_deleted: boolean;
   is_visible_public: boolean | null;
+  product_kind: ProductKind;
+  parent_product_id: string | null;
+  parent_product_name?: string | null;
+  variant_attributes: VariantAttributes;
+  is_sellable: boolean;
+  tracks_inventory: boolean;
+  inventory_unit_label: string;
+  presentations: ProductPresentation[];
+  bulk_config: ProductBulkConfig | null;
+  variant_count: number;
+  variant_children: Product[];
   created_at: string;
   updated_at: string;
   total_count: number;
   pendingPayload?: any;
 }
 
+export function findProductInTree(
+  products: Product[],
+  productId: string,
+): Product | null {
+  for (const product of products) {
+    if (product.id === productId) {
+      return product;
+    }
+
+    if (product.variant_children.length > 0) {
+      const nestedMatch = findProductInTree(product.variant_children, productId);
+      if (nestedMatch) {
+        return nestedMatch;
+      }
+    }
+  }
+
+  return null;
+}
+
+function replaceProductInTree(
+  products: Product[],
+  productId: string,
+  replacement: Product,
+): Product[] {
+  return products.map((product) => {
+    if (product.id === productId) {
+      return replacement;
+    }
+
+    if (product.variant_children.length === 0) {
+      return product;
+    }
+
+    return {
+      ...product,
+      variant_children: replaceProductInTree(
+        product.variant_children,
+        productId,
+        replacement,
+      ),
+    };
+  });
+}
+
 type ProductsScopeState = {
   paginatedProducts: Product[];
   allProducts: Product[];
-  paginationCache: Record<string, { data: Product[]; total: number; nextCursor: { created_at: string; id: string } | null }>;
+  paginationCache: Record<
+    string,
+    {
+      data: Product[];
+      total: number;
+      nextCursor: { created_at: string; id: string } | null;
+    }
+  >;
   totalCount: number;
   lastFetched: number | null;
   syncErrors: Record<string, string | null>;
@@ -57,12 +132,30 @@ function toNumericTaxRate(value: unknown) {
   return Number.isFinite(numeric) ? numeric : 0;
 }
 
+function serializeUnknownError(error: unknown) {
+  if (error instanceof Error) {
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+  }
+
+  if (error && typeof error === "object") {
+    return error;
+  }
+
+  return { message: String(error) };
+}
+
 const normalizeProduct = (product: any): Product => ({
   ...product,
   environment:
     product?.environment === "production" || product?.environment === "sandbox"
       ? product.environment
-      : useStoreEnvironment.getState().getEnvironment(product?.store_id ?? null),
+      : useStoreEnvironment
+          .getState()
+          .getEnvironment(product?.store_id ?? null),
   image_url: normalizePublicStorageUrl(product?.image_url ?? ""),
   sku:
     product?.sku !== null && product?.sku !== undefined
@@ -86,6 +179,62 @@ const normalizeProduct = (product: any): Product => ({
   tax_rate: toNumericTaxRate(product?.tax_rate ?? product?.tax ?? 0),
   on_hand: typeof product?.on_hand === "number" ? product.on_hand : 0,
   is_deleted: Boolean(product?.is_deleted),
+  product_kind: normalizeProductKind(product?.product_kind),
+  parent_product_id:
+    product?.parent_product_id !== null &&
+    product?.parent_product_id !== undefined
+      ? String(product.parent_product_id)
+      : null,
+  parent_product_name:
+    product?.parent_product_name !== null &&
+    product?.parent_product_name !== undefined
+      ? String(product.parent_product_name)
+      : null,
+  variant_attributes: normalizeVariantAttributes(product?.variant_attributes),
+  is_sellable:
+    typeof product?.is_sellable === "boolean" ? product.is_sellable : true,
+  tracks_inventory:
+    typeof product?.tracks_inventory === "boolean"
+      ? product.tracks_inventory
+      : true,
+  inventory_unit_label:
+    product?.inventory_unit_label !== null &&
+    product?.inventory_unit_label !== undefined &&
+    String(product.inventory_unit_label).trim()
+      ? String(product.inventory_unit_label)
+      : "unit",
+  presentations: normalizeProductPresentations(product?.presentations),
+  bulk_config: normalizeBulkConfig(product?.bulk_config),
+  variant_count:
+    typeof product?.variant_count === "number"
+      ? product.variant_count
+      : Number(product?.variant_count ?? 0) || 0,
+  variant_children: Array.isArray(product?.variant_children)
+    ? product.variant_children.map((child: any) =>
+        normalizeProduct({
+          ...child,
+          store_id: child?.store_id ?? product?.store_id,
+          environment: child?.environment ?? product?.environment,
+          parent_product_id: child?.parent_product_id ?? product?.id ?? null,
+          parent_product_name:
+            child?.parent_product_name ?? product?.name ?? null,
+          product_kind: child?.product_kind ?? "variant_child",
+          tax: child?.tax ?? child?.tax_rate ?? product?.tax ?? 0,
+          tax_rate:
+            child?.tax_rate ?? child?.tax ?? product?.tax_rate ?? 0,
+          category_id: child?.category_id ?? product?.category_id ?? null,
+          category_name:
+            child?.category_name ?? product?.category_name ?? null,
+          presentations: child?.presentations ?? [],
+          bulk_config: child?.bulk_config ?? null,
+          variant_count: 0,
+          variant_children: [],
+          total_count: 0,
+          inventory_unit_label:
+            child?.inventory_unit_label ?? product?.inventory_unit_label ?? "unit",
+        }),
+      )
+    : [],
 });
 
 function createEmptyScope(): ProductsScopeState {
@@ -122,7 +271,14 @@ function getPaginationKey(
 interface ProductsState {
   paginatedProducts: Product[];
   allProducts: Product[];
-  paginationCache: Record<string, { data: Product[]; total: number; nextCursor: { created_at: string; id: string } | null }>;
+  paginationCache: Record<
+    string,
+    {
+      data: Product[];
+      total: number;
+      nextCursor: { created_at: string; id: string } | null;
+    }
+  >;
   isLoading: boolean;
   syncErrors: Record<string, string | null>;
   lastFetched: number | null;
@@ -232,7 +388,11 @@ export const useProductsStore = create<ProductsState>()(
             storeId ?? useStore.getState().activeStore?.id ?? null,
           );
 
-          return applyScopeState(state, scopeKey, readScopeState(state, scopeKey));
+          return applyScopeState(
+            state,
+            scopeKey,
+            readScopeState(state, scopeKey),
+          );
         }),
 
       setSearch: (search) => {
@@ -342,34 +502,38 @@ export const useProductsStore = create<ProductsState>()(
         set((state) => {
           const nextScopes = Object.fromEntries(
             Object.entries(state.scopes).map(([scopeKey, scopeState]) => {
-              const existing = scopeState.allProducts.find((product) => product.id === id);
+              const existing = findProductInTree(scopeState.allProducts, id);
               if (!existing) {
                 return [scopeKey, scopeState];
               }
 
-              const nextAllProducts = scopeState.allProducts.map((product) =>
-                product.id === id
-                  ? {
-                      ...product,
-                      is_deleted: isDeleted,
-                      updated_at: new Date().toISOString(),
-                    }
-                  : product,
+              const replacement = {
+                ...existing,
+                is_deleted: isDeleted,
+                updated_at: new Date().toISOString(),
+              };
+              const nextAllProducts = replaceProductInTree(
+                scopeState.allProducts,
+                id,
+                replacement,
               );
-              const nextPaginatedProducts = isDeleted
-                ? scopeState.paginatedProducts.filter((product) => product.id !== id)
-                : scopeState.paginatedProducts;
+              const nextPaginatedProducts = replaceProductInTree(
+                scopeState.paginatedProducts,
+                id,
+                replacement,
+              );
               const nextPaginationCache = Object.fromEntries(
-                Object.entries(scopeState.paginationCache).map(([key, cache]) => [
-                  key,
-                  {
-                    ...cache,
-                    data: isDeleted
-                      ? cache.data.filter((product) => product.id !== id)
-                      : cache.data,
-                  },
-                ]),
+                Object.entries(scopeState.paginationCache).map(
+                  ([key, cache]) => [
+                    key,
+                    {
+                      ...cache,
+                      data: replaceProductInTree(cache.data, id, replacement),
+                    },
+                  ],
+                ),
               );
+              const affectsTopLevelCount = existing.product_kind !== "variant_child";
 
               return [
                 scopeKey,
@@ -381,11 +545,13 @@ export const useProductsStore = create<ProductsState>()(
                   totalCount: Math.max(
                     0,
                     scopeState.totalCount +
-                      (isDeleted && !existing.is_deleted
-                        ? -1
-                        : !isDeleted && existing.is_deleted
-                          ? 1
-                          : 0),
+                      (affectsTopLevelCount
+                        ? isDeleted && !existing.is_deleted
+                          ? -1
+                          : !isDeleted && existing.is_deleted
+                            ? 1
+                            : 0
+                        : 0),
                   ),
                 },
               ];
@@ -393,13 +559,12 @@ export const useProductsStore = create<ProductsState>()(
           ) as ProductsState["scopes"];
 
           const activeScopeKey =
-            state.activeScopeKey &&
-            nextScopes[state.activeScopeKey]
+            state.activeScopeKey && nextScopes[state.activeScopeKey]
               ? state.activeScopeKey
               : state.activeScopeKey;
 
           const activeScopeState = activeScopeKey
-            ? nextScopes[activeScopeKey] ?? createEmptyScope()
+            ? (nextScopes[activeScopeKey] ?? createEmptyScope())
             : createEmptyScope();
 
           return {
@@ -427,12 +592,20 @@ export const useProductsStore = create<ProductsState>()(
                   ...scopeState,
                   allProducts: scopeState.allProducts.map((p) =>
                     p.id === id
-                      ? { ...p, is_visible_public: isVisible, updated_at: new Date().toISOString() }
+                      ? {
+                          ...p,
+                          is_visible_public: isVisible,
+                          updated_at: new Date().toISOString(),
+                        }
                       : p,
                   ),
                   paginatedProducts: scopeState.paginatedProducts.map((p) =>
                     p.id === id
-                      ? { ...p, is_visible_public: isVisible, updated_at: new Date().toISOString() }
+                      ? {
+                          ...p,
+                          is_visible_public: isVisible,
+                          updated_at: new Date().toISOString(),
+                        }
                       : p,
                   ),
                 },
@@ -441,7 +614,7 @@ export const useProductsStore = create<ProductsState>()(
           ) as ProductsState["scopes"];
 
           const activeScopeState = state.activeScopeKey
-            ? nextScopes[state.activeScopeKey] ?? createEmptyScope()
+            ? (nextScopes[state.activeScopeKey] ?? createEmptyScope())
             : createEmptyScope();
 
           return {
@@ -463,11 +636,18 @@ export const useProductsStore = create<ProductsState>()(
           const scopeState = readScopeState(state, scopeKey);
           const { [tempId]: _removed, ...remainingErrors } =
             scopeState.syncErrors;
-          const updateFn = (p: Product) => (p.id === tempId ? normalized : p);
           const nextScopeState = {
             ...scopeState,
-            allProducts: scopeState.allProducts.map(updateFn),
-            paginatedProducts: scopeState.paginatedProducts.map(updateFn),
+            allProducts: replaceProductInTree(
+              scopeState.allProducts,
+              tempId,
+              normalized,
+            ),
+            paginatedProducts: replaceProductInTree(
+              scopeState.paginatedProducts,
+              tempId,
+              normalized,
+            ),
             syncErrors: remainingErrors,
             paginationCache: {},
           };
@@ -485,9 +665,9 @@ export const useProductsStore = create<ProductsState>()(
         if (!activeStoreId) return;
 
         const { search, status, limit, offset } = get();
-        const environment = useStoreEnvironment.getState().getEnvironment(
-          activeStoreId,
-        );
+        const environment = useStoreEnvironment
+          .getState()
+          .getEnvironment(activeStoreId);
         const scopeKey = `${activeStoreId}:${environment}`;
         const page = Math.floor(offset / limit) + 1;
         const paginationKey = getPaginationKey(
@@ -524,8 +704,16 @@ export const useProductsStore = create<ProductsState>()(
           // Resolve cursor from the previous page's cache entry
           let cursor: { created_at: string; id: string } | null = null;
           if (page > 1) {
-            const prevPageKey = getPaginationKey(activeStoreId, environment, status, search, page - 1);
-            cursor = currentScopeState.paginationCache[prevPageKey]?.nextCursor ?? null;
+            const prevPageKey = getPaginationKey(
+              activeStoreId,
+              environment,
+              status,
+              search,
+              page - 1,
+            );
+            cursor =
+              currentScopeState.paginationCache[prevPageKey]?.nextCursor ??
+              null;
           }
 
           const response = await trackRpcCall("get_store_products", () =>
@@ -540,10 +728,18 @@ export const useProductsStore = create<ProductsState>()(
             ),
           );
 
-          if (response.error) throw response.error;
+          console.log(response);
 
-          const fetchedProducts: Product[] = (response.data || []).map(
-            (p: any) => normalizeProduct(p),
+          const rpcError = response.error as SerializableRpcError | null;
+          if (rpcError) {
+            console.error("Fetch Products RPC Error:", rpcError);
+            set({ isLoading: false });
+            return;
+          }
+
+          const rawProducts = Array.isArray(response.data) ? response.data : [];
+          const fetchedProducts: Product[] = rawProducts.map((p: any) =>
+            normalizeProduct(p),
           );
           const total = fetchedProducts[0]?.total_count || 0;
           const lastItem = fetchedProducts[fetchedProducts.length - 1];
@@ -591,7 +787,10 @@ export const useProductsStore = create<ProductsState>()(
           });
         } catch (error) {
           if (!isIgnorableNavigationError(error)) {
-            console.error("Fetch Products Error:", error);
+            console.error(
+              "Fetch Products Error:",
+              serializeUnknownError(error),
+            );
           }
           set({ isLoading: false });
         }

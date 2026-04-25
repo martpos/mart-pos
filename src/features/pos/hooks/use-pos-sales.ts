@@ -10,7 +10,7 @@ import {
 } from "@features/pos";
 import { processFiscalInvoiceForSaleSafeAction } from "@features/fiscal";
 import { getPOSContextAction } from "@features/pos";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { useCashRegisterStore } from "@features/cash-registers";
 import { useStore } from "@features/stores";
 import { toast } from "sonner";
@@ -314,6 +314,7 @@ export const usePOSSales = create<POSSalesState>()(
                 storeId: target.storeId,
                 saleId: remoteSaleId,
                 environment: target.environment,
+                saleItemsOverride: target.items,
               });
               if (!fiscalResult.ok) {
                 throw new Error(

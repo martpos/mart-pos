@@ -15,7 +15,7 @@ import { Search } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { getRoleRouteAccess, usePOSDeviceMode } from "@features/pos";
 import { useStore } from "@features/stores";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import {
   IconBug,
   IconBuildingStore,

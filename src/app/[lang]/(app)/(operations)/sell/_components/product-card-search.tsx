@@ -7,7 +7,7 @@ import { IconTag, IconLoader } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CountryCode } from "@/lib/geo/country-config";
-import { Product } from "@features/inventory";
+import { type SellableProduct } from "@features/inventory";
 import {
   Dialog,
   DialogContent,
@@ -28,19 +28,37 @@ import { useTranslation } from "react-i18next";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
 
 interface ProductCardProps {
-  product: Product;
+  product: SellableProduct;
   onAddToCart: (selectedPrice: number) => void;
   storeCountry: CountryCode;
 }
 
 type PriceLevel = "primary" | "secondary" | "tertiary";
 
-function resolvePrice(product: Product, level: PriceLevel) {
+function resolvePrice(product: SellableProduct, level: PriceLevel) {
   if (level === "secondary" && product.secondary_price != null)
     return product.secondary_price;
   if (level === "tertiary" && product.tertiary_price != null)
     return product.tertiary_price;
   return product.price;
+}
+
+function getPresentationDisplayName(product: SellableProduct) {
+  if (product.sellable_type !== "presentation") return product.name;
+
+  const label = product.sale_unit_label?.trim();
+  const factor = product.unit_factor > 0 ? product.unit_factor : 1;
+  if (!label) return product.name;
+
+  return `${label} x ${factor}`;
+}
+
+function getProductMetaLabel(product: SellableProduct, fallback: string) {
+  if (product.sellable_type === "presentation") {
+    return "";
+  }
+
+  return product.sale_unit_label || product.barcode || fallback;
 }
 
 export const ProductCardSearch = memo(function ProductCardSearch({
@@ -74,14 +92,19 @@ export const ProductCardSearch = memo(function ProductCardSearch({
   const lastModalCloseAt = useRef(0);
 
   const activePrice = resolvePrice(product, priceLevel);
-  const isNegativeStock = currentStock !== undefined && currentStock < 0;
+  const hasInventory = product.tracks_inventory;
+  const displayName = getPresentationDisplayName(product);
+  const isNegativeStock =
+    hasInventory && currentStock !== undefined && currentStock < 0;
   const isOutOfStock =
-    currentStock !== undefined && (currentStock === 0 || currentStock < 0);
-  const isLowStock =
-    currentStock !== undefined && currentStock > 0 && currentStock < 10;
+    hasInventory &&
+    currentStock !== undefined &&
+    (currentStock === 0 || currentStock < 0);
 
   const hasAltPrices =
     product.secondary_price != null || product.tertiary_price != null;
+  const isPresentation = product.sellable_type === "presentation";
+  const isVariantChild = product.product_kind === "variant_child";
 
   useEffect(() => {
     setCurrentStock(product.on_hand);
@@ -121,7 +144,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
     updateSearchProduct(product.id, { on_hand: nextStock });
 
     const result = await addStock({
-      productId: product.id,
+      product,
       qty,
       cost,
       expirationDate,
@@ -145,7 +168,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
       return;
     }
 
-    if (isOutOfStock) {
+    if (hasInventory && isOutOfStock) {
       setOpenStockModal(true);
       return;
     }
@@ -159,7 +182,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
         "group relative flex flex-col rounded-xl border border-border/60 bg-card cursor-pointer transition-colors duration-200",
         "hover:border-border/90 hover:bg-muted/20",
         "active:bg-muted/30",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "focus-visible:outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/40",
         openStockModal && "pointer-events-none",
       )}
       onClick={handleCardClick}
@@ -179,7 +202,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
               "relative aspect-square w-full rounded-lg overflow-hidden",
               "bg-linear-to-br from-muted/50 to-background",
               {
-                "bg-muted/60": !product.image_url,
+                "bg-muted": !product.image_url,
               },
             )}
           >
@@ -189,7 +212,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                   src={product.image_url}
                   alt={product.name}
                   fill
-                  className="object-cover transition-all overflow-hidden rounded-xl dark:opacity-60! group-hover:opacity-90! opacity-90"
+                  className="object-cover transition-all overflow-hidden rounded-xl group-hover:"
                   unoptimized={shouldBypassNextImageOptimization(
                     product.image_url,
                   )}
@@ -234,18 +257,45 @@ export const ProductCardSearch = memo(function ProductCardSearch({
 
             <div className="absolute inset-x-0 bottom-0">
               {product.image_url ? (
-                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card to-transparent" />
+                <div className="absolute rounded-lg w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card from-40% dark:via-card/95 via-55% via-card/50 to-transparent" />
               ) : (
                 <div className="absolute w-full inset-x-0 bottom-0 h-full bg-linear-to-t from-card dark:via-card/80 via-card group-hover:via-card/60 to-transparent" />
               )}
               <div className="relative h-28 md:h-32 flex flex-col justify-end p-3 text-left text-foreground">
+                {(isPresentation || isVariantChild) && (
+                  <div className="mb-1 flex flex-wrap gap-1">
+                    {isPresentation ? (
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] px-2 py-0.5"
+                      >
+                        Presentación
+                      </Badge>
+                    ) : null}
+                    {isVariantChild ? (
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] px-2 py-0.5"
+                      >
+                        Variante
+                      </Badge>
+                    ) : null}
+                  </div>
+                )}
                 <h3 className="text-sm font-medium leading-tight line-clamp-2">
-                  {product.name}
+                  {displayName}
                 </h3>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-muted-foreground truncate">
-                    {product.barcode ?? t("productCard.noCode")}
+                {product.parent_product_name || isPresentation ? (
+                  <span className="mt-1 text-[11px] text-muted-foreground truncate">
+                    {product.parent_product_name ?? product.name}
                   </span>
+                ) : null}
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  {getProductMetaLabel(product, t("productCard.noCode")) ? (
+                    <span className="text-[11px] text-muted-foreground truncate">
+                      {getProductMetaLabel(product, t("productCard.noCode"))}
+                    </span>
+                  ) : null}
                   {hasAltPrices ? (
                     <div className="inline-flex rounded-md border border-border/50 bg-background/80 p-0.5 gap-1">
                       {["primary", "secondary", "tertiary"].map((level) => {
@@ -261,19 +311,18 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                           return null;
 
                         return (
-                          <button
+                          <Button
                             key={level}
                             onClick={(event) => {
                               event.preventDefault();
                               event.stopPropagation();
                               setPriceLevel(level as PriceLevel);
                             }}
-                            className={cn(
-                              "px-2 py-0.5 text-[10px] rounded transition-colors",
-                              priceLevel === level
-                                ? "bg-foreground text-background"
-                                : "text-muted-foreground hover:bg-muted/60",
-                            )}
+                            size={"xs"}
+                            variant={
+                              priceLevel === level ? "default" : "secondary"
+                            }
+                            className={cn("cursor-pointer transition-colors")}
                             onPointerDown={(event) => event.stopPropagation()}
                             aria-pressed={priceLevel === level}
                           >
@@ -282,7 +331,7 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                               : level === "secondary"
                                 ? "P2"
                                 : "P3"}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -294,11 +343,9 @@ export const ProductCardSearch = memo(function ProductCardSearch({
         </div>
 
         <div className="space-y-3 px-2">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-md font-bold leading-none tracking-tight">
-                {formatMoneyDisplay(activePrice, storeCountry)}
-              </div>
+          <div className="flex select-text items-end justify-between gap-3">
+            <div className="text-md font-bold  leading-none tracking-tight">
+              {formatMoneyDisplay(activePrice, storeCountry)}
             </div>
           </div>
 

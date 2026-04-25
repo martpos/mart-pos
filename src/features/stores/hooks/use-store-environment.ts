@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 import {
   FiscalEnvironment,
   normalizeFiscalEnvironment,
-} from "@/lib/fiscal/environment";
+} from "@features/fiscal";
 
 interface StoreEnvironmentState {
   environmentByStore: Record<string, FiscalEnvironment>;

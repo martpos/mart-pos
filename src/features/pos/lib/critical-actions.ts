@@ -1,3 +1,4 @@
+import type { MeasureUnitCode } from "@features/inventory";
 import { toOperationalPostgrestError } from "../../../lib/errors/operational-error.ts";
 import type { PostgrestError } from "@supabase/supabase-js";
 import {
@@ -8,6 +9,7 @@ import {
 
 export interface CreateSaleActionItem {
   product_id: string;
+  presentation_id?: string | null;
   qty: number;
   unit_price: number;
   original_unit_price?: number;
@@ -15,6 +17,8 @@ export interface CreateSaleActionItem {
   discount: number;
   tax: number;
   name: string;
+  measure_unit_code?: MeasureUnitCode | null;
+  unit_measure_id?: number | null;
 }
 
 export interface CreateSaleActionInput {
@@ -24,9 +28,9 @@ export interface CreateSaleActionInput {
   employeeId: string;
   customerId?: string | null;
   items: CreateSaleActionItem[];
-  method: "cash" | "card";
+  method: "cash" | "card" | "mixed";
   amount: number;
-  invoiceId: number;
+  invoiceId: number | null;
   moneyReceived: number | null;
   saleDate: string | null;
   isOffline: boolean;
@@ -98,7 +102,7 @@ export async function executeCreateSale(
       p_items: input.items,
       p_method: input.method,
       p_amount: input.amount,
-      p_invoice_id: input.invoiceId,
+      p_invoice_id: input.invoiceId ?? null,
       p_money_received: input.moneyReceived,
       p_sale_date: input.saleDate,
       p_is_offline: input.isOffline,

@@ -13,7 +13,7 @@ import { POSNav } from "@features/pos";
 import { POSHeader } from "@features/pos";
 import { CustomerFormSheet } from "@features/customers";
 import { getRolePermissionPolicy } from "@features/pos";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { usePlanLimit } from "@features/billing";
 import { IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";

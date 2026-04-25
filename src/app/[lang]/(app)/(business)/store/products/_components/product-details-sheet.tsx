@@ -11,6 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -27,13 +28,21 @@ import {
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { CurrencyField } from "@features/pos";
-import { ProductTaxFields } from "@features/inventory";
+import {
+  ProductTaxFields,
+  useProductsStore,
+  useUpdateVariantProduct,
+} from "@features/inventory";
+import {
+  removeProductImageFile,
+  uploadProductImageFile,
+} from "@features/inventory/lib/product-image-storage";
 import { Product } from "@features/inventory";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconX } from "@tabler/icons-react";
 import { Barcode, Package2, Tag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useUpdateProduct } from "@features/inventory";
 import { toast } from "sonner";
@@ -46,7 +55,38 @@ import {
   getProductTaxPreviewRate,
   mapProductTaxRecordToUiState,
   mapProductTaxUiStateToPayload,
+  validateProductTaxUiState,
 } from "@/lib/product-tax/product-tax";
+import {
+  hasOptionalPriceValue,
+  OptionalPriceSection,
+} from "./optional-price-section";
+import { useFocusFirstFormError } from "@/lib/forms/use-focus-first-form-error";
+
+type EffectiveKind = "simple" | "packaged" | "bulk" | "variant_parent" | "variant_child";
+
+function getEffectiveKind(p: Product | null): EffectiveKind {
+  if (!p) return "simple";
+  if (p.product_kind === "bulk") return "bulk";
+  if (p.product_kind === "variant") return "variant_parent";
+  if (p.product_kind === "variant_child") return "variant_child";
+  if (p.product_kind === "presentation") return "packaged";
+  return "simple";
+}
+
+function toNumberOrNull(value: unknown) {
+  if (value === "" || value === undefined || value === null) return null;
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+const SHEET_TITLES: Record<EffectiveKind, string> = {
+  simple: "Editar producto",
+  packaged: "Editar producto con presentaciones",
+  bulk: "Editar producto a granel",
+  variant_parent: "Editar producto con variantes",
+  variant_child: "Editar variante",
+};
 
 function normalizeSkuInput(value: string) {
   return String(value || "")
@@ -105,6 +145,41 @@ function toSkuFromName(name: string) {
   return normalizeSkuInput(rawSku);
 }
 
+const attributeSchema = z.object({
+  key: z.string().optional(),
+  value: z.string().optional(),
+});
+
+function variantAttributesToEntries(
+  attributes: Record<string, string> | undefined,
+) {
+  const entries = Object.entries(attributes ?? {});
+  return entries.length > 0
+    ? entries.map(([key, value]) => ({ key, value }))
+    : [{ key: "", value: "" }];
+}
+
+function parseAttributeEntries(
+  raw: Array<{ key?: string; value?: string }> | undefined,
+) {
+  return Object.fromEntries(
+    (raw ?? []).flatMap((entry) => {
+      const key = entry.key?.trim();
+      const value = entry.value?.trim();
+      if (!key || !value) return [];
+      return [[key, value]];
+    }),
+  );
+}
+
+const requiredCostSchema = z.preprocess(
+  (value) => toNumberOrNull(value),
+  z.number({
+    required_error: "El costo es obligatorio",
+    invalid_type_error: "El costo es obligatorio",
+  }),
+);
+
 export function ProductDetailsSheet({
   children,
   storeCountry,
@@ -130,6 +205,7 @@ export function ProductDetailsSheet({
   const resolvedStoreCountry = activeStoreCountry ?? storeCountry;
   const countryConfig = POS_COUNTRY_CONFIG[resolvedStoreCountry];
   const { updateProduct } = useUpdateProduct();
+  const { updateVariantProduct } = useUpdateVariantProduct();
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
@@ -137,36 +213,85 @@ export function ProductDetailsSheet({
   const [loading, setLoading] = useState(false);
   const [imageWasRemoved, setImageWasRemoved] = useState(false);
 
-  function toNumberOrNull(value: unknown) {
-    if (value === "" || value === undefined || value === null) return null;
-    const n = typeof value === "number" ? value : Number(value);
-    return Number.isFinite(n) ? n : null;
-  }
+  const effectiveKind = getEffectiveKind(product);
+  const requiresTaxSelection =
+    effectiveKind !== "variant_parent" && effectiveKind !== "variant_child";
+  const isVariantChild = effectiveKind === "variant_child";
 
-  const productSchema = z.object({
-    name: z.string().min(2, t("form.errors.nameRequired")),
-    sku: z.string().optional(),
-    barcode: z.string().optional(),
-    has_expiration: z.boolean().optional(),
-    price: z
-      .union([z.number(), z.string()])
-      .refine((value) => toNumberOrNull(value) !== null, {
-        message: t("form.errors.priceRequired"),
-      }),
-    price_2: z.union([z.number(), z.string()]).nullable(),
-    price_3: z.union([z.number(), z.string()]).nullable(),
-    cost_price: z.union([z.number(), z.string()]).optional(),
-    tax_option_id: z.string().optional(),
-    tax_rate_manual: z.string().optional(),
-    image: z.any().optional(),
-  });
+  const productSchema = z
+    .object({
+      name: z.string().min(2, t("form.errors.nameRequired")),
+      description: z.string().optional(),
+      sku: z.string().optional(),
+      barcode: z.string().optional(),
+      variant_attributes: z.array(attributeSchema).default([{ key: "", value: "" }]),
+      has_expiration: z.boolean().optional(),
+      price: z
+        .union([z.number(), z.string()])
+        .refine((value) => toNumberOrNull(value) !== null, {
+          message: t("form.errors.priceRequired"),
+        }),
+      price_2: z.union([z.number(), z.string()]).nullable(),
+      price_3: z.union([z.number(), z.string()]).nullable(),
+      cost_price: requiredCostSchema,
+      tax_option_id: requiresTaxSelection
+        ? z.string().trim().min(1, t("form.taxUi.errors.selectionRequired"))
+        : z.string().optional(),
+      tax_rate_manual: z.string().optional(),
+      image: z.any().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (requiresTaxSelection) {
+        const taxValidation = validateProductTaxUiState(
+          resolvedStoreCountry,
+          {
+            taxOptionId: values.tax_option_id ?? "",
+            taxRateManual: values.tax_rate_manual ?? "",
+          },
+          t,
+        );
+
+        if (!taxValidation.success) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [taxValidation.field],
+            message: t(`form.taxUi.errors.${taxValidation.errorKey}`),
+          });
+        }
+      }
+
+      if (!isVariantChild) return;
+
+      values.variant_attributes.forEach((attribute, index) => {
+        const hasKey = Boolean(attribute.key?.trim());
+        const hasValue = Boolean(attribute.value?.trim());
+
+        if (hasKey && !hasValue) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["variant_attributes", index, "value"],
+            message: t("form.errors.attributeValueRequired"),
+          });
+        }
+
+        if (!hasKey && hasValue) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["variant_attributes", index, "key"],
+            message: t("form.errors.attributeRequired"),
+          });
+        }
+      });
+
+    });
 
   type ProductFormValues = z.infer<typeof productSchema>;
 
-  const form = useForm<ProductFormValues>({
-    resolver: zodResolver(productSchema),
+  const form = useForm<any>({
+    resolver: zodResolver(productSchema) as any,
     defaultValues: {
       name: "",
+      description: "",
       price: 0,
       price_2: null,
       price_3: null,
@@ -177,6 +302,16 @@ export function ProductDetailsSheet({
       tax_rate_manual: getDefaultProductTaxUiState().taxRateManual,
       has_expiration: false,
     },
+  });
+  const { formRef, focusField, focusFirstError } = useFocusFirstFormError(form);
+
+  const {
+    fields: variantAttributeFields,
+    append: appendVariantAttribute,
+    remove: removeVariantAttribute,
+  } = useFieldArray({
+    control: form.control as any,
+    name: "variant_attributes",
   });
 
   const price = form.watch("price");
@@ -210,6 +345,10 @@ export function ProductDetailsSheet({
 
   const price2 = toNumberOrNull(price2Raw);
   const price3 = toNumberOrNull(price3Raw);
+  const showTaxFields = effectiveKind !== "variant_parent" && !isVariantChild;
+  const showPriceSummary = effectiveKind !== "variant_parent" && !isVariantChild;
+  const price2Visible = showPrice2 || hasOptionalPriceValue(price2Raw);
+  const price3Visible = showPrice3 || hasOptionalPriceValue(price3Raw);
 
   function removePrice2() {
     form.setValue("price_2", null);
@@ -235,35 +374,97 @@ export function ProductDetailsSheet({
     const finalSku =
       normalizedSku || fallbackSku || `SKU-${Date.now().toString().slice(-6)}`;
 
-    const fiscalPayload = mapProductTaxUiStateToPayload(
-      resolvedStoreCountry,
-      {
-        taxOptionId: values.tax_option_id ?? "",
-        taxRateManual: values.tax_rate_manual ?? "",
-      },
-      t,
-    );
-
-    if (!fiscalPayload.success) {
-      form.setError(fiscalPayload.field, {
-        message: t(`form.taxUi.errors.${fiscalPayload.errorKey}`),
-      });
-      return;
-    }
-
     setLoading(true);
     onClose();
 
-    const result = await updateProduct(
-      product.id,
-      {
-        ...values,
-        sku: finalSku,
-        ...fiscalPayload.payload,
-      },
-      imageFile,
-      imageWasRemoved,
-    );
+    let result:
+      | { success: boolean; error?: string; warning?: string }
+      | undefined;
+
+    try {
+      if (effectiveKind === "variant_child") {
+      const parentProductId =
+        typeof product.parent_product_id === "string" &&
+        product.parent_product_id.trim().length > 0
+          ? product.parent_product_id
+          : null;
+
+      if (!parentProductId) {
+        toast.error("No se encontró el producto padre de la variante");
+        setLoading(false);
+        return;
+      }
+
+      let childImageUrl = product.image_url || null;
+
+      if (imageWasRemoved && !imageFile && product.image_url) {
+        await removeProductImageFile(product.image_url);
+        childImageUrl = null;
+      }
+
+      if (imageFile) {
+        childImageUrl = await uploadProductImageFile({
+          storeId: product.store_id,
+          targetId: product.id,
+          imageFile,
+        });
+      }
+
+        result = await updateVariantProduct(parentProductId, {
+        children: [
+          {
+            id: product.id,
+            name: values.name,
+            description: values.description?.trim() || null,
+            sku: finalSku,
+            barcode: values.barcode?.trim() || null,
+            image_url: childImageUrl,
+            price: toNumberOrNull(values.price) ?? 0,
+            secondary_price: toNumberOrNull(values.price_2),
+            tertiary_price: toNumberOrNull(values.price_3),
+            cost_price: toNumberOrNull(values.cost_price),
+            variant_attributes: parseAttributeEntries(values.variant_attributes),
+            has_expiration: values.has_expiration ?? product.has_expiration ?? false,
+            is_visible_public: product.is_visible_public ?? false,
+          },
+        ],
+        });
+      } else {
+        const fiscalPayload = mapProductTaxUiStateToPayload(
+          resolvedStoreCountry,
+          {
+            taxOptionId: values.tax_option_id ?? "",
+            taxRateManual: values.tax_rate_manual ?? "",
+          },
+          t,
+        );
+
+        if (!fiscalPayload.success) {
+          form.setError(fiscalPayload.field, {
+            message: t(`form.taxUi.errors.${fiscalPayload.errorKey}`),
+          });
+          focusField(fiscalPayload.field);
+          setLoading(false);
+          return;
+        }
+
+        result = await updateProduct(
+          product.id,
+          {
+            ...values,
+            sku: finalSku,
+            description: values.description?.trim() || null,
+            ...fiscalPayload.payload,
+          },
+          imageFile,
+          imageWasRemoved,
+        );
+      }
+    } catch (error: any) {
+      toast.error(`${t("form.messages.errorPrefix")}: ${error?.message || "Error"}`);
+      setLoading(false);
+      return;
+    }
 
     if (result.success) {
       toast.success(t("form.messages.updated"));
@@ -305,8 +506,10 @@ export function ProductDetailsSheet({
 
       form.reset({
         name: product.name,
+        description: product.description || "",
         sku: product.sku || "",
         barcode: product.barcode || "",
+        variant_attributes: variantAttributesToEntries(product.variant_attributes),
         price: product.price,
         price_2: product.secondary_price,
         price_3: product.tertiary_price,
@@ -318,12 +521,8 @@ export function ProductDetailsSheet({
       });
     }
 
-    if (product?.secondary_price) {
-      setShowPrice2(true);
-    }
-    if (product?.tertiary_price) {
-      setShowPrice3(true);
-    }
+    setShowPrice2(hasOptionalPriceValue(product?.secondary_price));
+    setShowPrice3(hasOptionalPriceValue(product?.tertiary_price));
   }, [product, isOpen, form, resolvedStoreCountry]);
 
   return (
@@ -353,16 +552,17 @@ export function ProductDetailsSheet({
           className="flex flex-col gap-0 p-0 h-dvh max-w-125!"
         >
           <SheetHeader>
-            <SheetTitle>{t("form.update.title")}</SheetTitle>
+            <SheetTitle>{SHEET_TITLES[effectiveKind]}</SheetTitle>
             <SheetDescription>
-              {t("form.update.productLabel")}:{" "}
               {product?.name || t("form.update.noName")}
             </SheetDescription>
           </SheetHeader>
           <div className="grid flex-1 overflow-y-auto auto-rows-min gap-6 px-4 pb-4">
             <Form {...form}>
               <form
-                onSubmit={form.handleSubmit(onSubmit)}
+                ref={formRef}
+                onSubmit={form.handleSubmit(onSubmit, focusFirstError)}
+                noValidate
                 className="mt-6 space-y-8"
               >
                 <section className="space-y-4">
@@ -394,7 +594,7 @@ export function ProductDetailsSheet({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
+                        <FormLabel className="gap-1">
                           {t("form.fields.name")}
                           <span className="text-destructive">*</span>
                         </FormLabel>
@@ -490,118 +690,201 @@ export function ProductDetailsSheet({
                       )}
                     />
                   </div>
+
+                  {isVariantChild ? (
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Descripción</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Descripción de la variante"
+                              value={field.value ?? ""}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              name={field.name}
+                              ref={field.ref}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  ) : null}
                 </section>
 
                 {/* ───────────────────────
-               Precios
+               Precios (oculto para variant_parent)
             ─────────────────────── */}
-                <section className="space-y-4">
+                {isVariantChild && product?.parent_product_name && (
+                  <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                    <span className="text-muted-foreground">Producto padre: </span>
+                    <span className="font-medium">{product.parent_product_name}</span>
+                  </div>
+                )}
+
+                {isVariantChild ? (
+                  <div className="space-y-3" data-error-anchor="variant_attributes">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium">Atributos</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => appendVariantAttribute({ key: "", value: "" })}
+                      >
+                        Agregar atributo
+                      </Button>
+                    </div>
+                    <div className="space-y-3">
+                      {variantAttributeFields.map((field, index) => (
+                        <div
+                          key={field.id}
+                          className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                        >
+                          <FormField
+                            control={form.control}
+                            name={`variant_attributes.${index}.key`}
+                            render={({ field }) => (
+                              <FormItem>
+                            <FormLabel>Atributo</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="Ej. Color" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                          <FormField
+                            control={form.control}
+                            name={`variant_attributes.${index}.value`}
+                            render={({ field }) => (
+                              <FormItem>
+                            <FormLabel>Valor</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="Ej. Rojo" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                          <div className="flex items-end">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                if (variantAttributeFields.length === 1) {
+                                  form.setValue("variant_attributes", [{ key: "", value: "" }]);
+                                  return;
+                                }
+                                removeVariantAttribute(index);
+                              }}
+                            >
+                              <IconX className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <FormMessage>
+                      {form.formState.errors.variant_attributes?.message as string}
+                    </FormMessage>
+                  </div>
+                ) : null}
+
+                {effectiveKind !== "variant_parent" && (
+                <><section className="space-y-4">
                   <FormField
                     control={form.control}
                     name="price"
                     render={({ field }) => (
-                      <CurrencyField
-                        label={t("form.fields.price")}
-                        value={
-                          typeof field.value === "number" ? field.value : null
-                        }
-                        config={countryConfig}
-                        onChange={field.onChange}
-                        required
-                      />
+                      <FormItem>
+                        <FormLabel className="gap-1">
+                          {t("form.fields.price")}
+                          <span className="text-destructive">*</span>
+                        </FormLabel>
+                        <CurrencyField
+                          label={t("form.fields.price")}
+                          hasForm={false}
+                          value={toNumberOrNull(field.value)}
+                          config={countryConfig}
+                          onChange={(value) => field.onChange(value ?? "")}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          inputRef={field.ref}
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
                   />
 
-                  {/* Activar segundo precio */}
-                  {!showPrice2 && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="w-full"
-                      onClick={() => {
-                        setShowPrice2(true);
-                        form.setValue("price_2", 0);
-                      }}
-                    >
-                      + {t("form.actions.addSecondPrice")}
-                    </Button>
-                  )}
-
-                  {showPrice2 && (
-                    <div className="space-y-3 rounded-md border p-4 relative">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-2 h-7 w-7"
-                        onClick={removePrice2}
-                      >
-                        <IconX className="h-4 w-4 text-muted-foreground" />
-                      </Button>
-
+                  <OptionalPriceSection
+                    visible={price2Visible}
+                    addLabel={t("form.actions.addSecondPrice")}
+                    onAdd={() => {
+                      setShowPrice2(true);
+                      form.setValue("price_2", 0);
+                    }}
+                    onRemove={removePrice2}
+                  >
                       <FormField
                         control={form.control}
                         name="price_2"
                         render={({ field }) => (
-                          <CurrencyField
-                            label={t("form.fields.price2")}
-                            value={
-                              typeof field.value === "number"
-                                ? field.value
-                                : null
-                            }
-                            config={countryConfig}
-                            onChange={field.onChange}
-                          />
+                          <FormItem>
+                              <CurrencyField
+                                label={t("form.fields.price2")}
+                                value={
+                                  typeof field.value === "number"
+                                    ? field.value
+                                    : null
+                                }
+                                config={countryConfig}
+                                onChange={field.onChange}
+                                name={field.name}
+                                onBlur={field.onBlur}
+                                inputRef={field.ref}
+                              />
+                            <FormMessage />
+                          </FormItem>
                         )}
                       />
 
-                      {!showPrice3 && (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          className="w-full"
-                          onClick={() => {
-                            setShowPrice3(true);
-                            form.setValue("price_3", 0);
-                          }}
-                        >
-                          + {t("form.actions.addThirdPrice")}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-
-                  {showPrice3 && (
-                    <div className="rounded-md border p-4 relative">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-2 h-7 w-7"
-                        onClick={removePrice3}
+                      <OptionalPriceSection
+                        visible={price3Visible}
+                        addLabel={t("form.actions.addThirdPrice")}
+                        onAdd={() => {
+                          setShowPrice3(true);
+                          form.setValue("price_3", 0);
+                        }}
+                        onRemove={removePrice3}
                       >
-                        <IconX className="h-4 w-4 text-muted-foreground" />
-                      </Button>
-
-                      <FormField
-                        control={form.control}
-                        name="price_3"
-                        render={({ field }) => (
-                          <CurrencyField
-                            label={t("form.fields.price3")}
-                            value={
-                              typeof field.value === "number"
-                                ? field.value
-                                : null
-                            }
-                            config={countryConfig}
-                            onChange={field.onChange}
-                          />
-                        )}
-                      />
-                    </div>
-                  )}
+                        <FormField
+                          control={form.control}
+                          name="price_3"
+                          render={({ field }) => (
+                            <FormItem>
+                              <CurrencyField
+                                label={t("form.fields.price3")}
+                                value={
+                                  typeof field.value === "number"
+                                    ? field.value
+                                    : null
+                                }
+                                config={countryConfig}
+                                onChange={field.onChange}
+                                name={field.name}
+                                onBlur={field.onBlur}
+                                inputRef={field.ref}
+                              />
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </OptionalPriceSection>
+                  </OptionalPriceSection>
 
                   {/* Cost & Tax */}
                   {productPermissions.viewCost ? (
@@ -610,42 +893,51 @@ export function ProductDetailsSheet({
                         control={form.control}
                         name="cost_price"
                         render={({ field }) => (
-                          <CurrencyField
-                            label={t("form.fields.cost")}
-                            value={
-                              typeof field.value === "number"
-                                ? field.value
-                                : null
-                            }
-                            config={countryConfig}
-                            onChange={field.onChange}
-                          />
+                          <FormItem>
+                            <FormLabel className="gap-1">
+                              {t("form.fields.cost")}
+                              <span className="text-destructive">*</span>
+                            </FormLabel>
+                            <CurrencyField
+                              label={t("form.fields.cost")}
+                              hasForm={false}
+                              value={toNumberOrNull(field.value)}
+                              config={countryConfig}
+                              onChange={(value) => field.onChange(value ?? "")}
+                              name={field.name}
+                              onBlur={field.onBlur}
+                              inputRef={field.ref}
+                            />
+                            <FormMessage />
+                          </FormItem>
                         )}
                       />
                     </div>
                   ) : null}
 
-                  <div className="max-w-xl">
-                    <ProductTaxFields
-                      control={form.control}
-                      setValue={form.setValue}
-                      setFocus={form.setFocus}
-                      clearErrors={form.clearErrors}
-                      country={resolvedStoreCountry}
-                      t={t}
-                      optionFieldName="tax_option_id"
-                      manualRateFieldName="tax_rate_manual"
-                    />
-                  </div>
+                  {showTaxFields ? (
+                    <div className="max-w-xl">
+                      <ProductTaxFields
+                        control={form.control}
+                        setValue={form.setValue}
+                        setFocus={form.setFocus}
+                        clearErrors={form.clearErrors}
+                        country={resolvedStoreCountry}
+                        t={t}
+                        optionFieldName="tax_option_id"
+                        manualRateFieldName="tax_rate_manual"
+                      />
+                    </div>
+                  ) : null}
                 </section>
 
+                {showPriceSummary ? (
                 <section className="space-y-3 rounded-md border bg-muted/30 p-4">
                   <h5 className="text-sm font-medium">
                     {t("form.summary.title")}
                   </h5>
 
                   <div className="space-y-2 text-sm">
-                    {/* Precio principal */}
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
                         {t("form.fields.price")}
@@ -656,7 +948,6 @@ export function ProductDetailsSheet({
                       </span>
                     </div>
 
-                    {/* Precio secundario */}
                     {price2 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
@@ -669,7 +960,6 @@ export function ProductDetailsSheet({
                       </div>
                     )}
 
-                    {/* Precio terciario */}
                     {price3 !== null && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
@@ -689,6 +979,9 @@ export function ProductDetailsSheet({
                     </p>
                   )}
                 </section>
+                ) : null}
+                </>) /* end effectiveKind !== variant_parent */}
+
 
                 <div className="flex w-full justify-between gap-5">
                   <Button

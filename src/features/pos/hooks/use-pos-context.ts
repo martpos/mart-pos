@@ -2,7 +2,7 @@
 
 import { getPOSContextAction } from "@features/pos";
 import { getCashSessionKey, useCashRegisterStore } from "@features/cash-registers";
-import type { FiscalEnvironment } from "@/lib/fiscal/environment";
+import type { FiscalEnvironment } from "@features/fiscal";
 import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
 import { useEffect } from "react";
 import {

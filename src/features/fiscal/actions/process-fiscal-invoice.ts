@@ -1,10 +1,11 @@
 "use server";
 
+import type { CreateSaleItem } from "@features/pos/actions/create-sale-pos";
 import {
   processExistingFiscalInvoice,
   processFiscalCreditNote,
   processFiscalInvoiceForSale,
-} from "@/lib/fiscal/orchestrator";
+} from "@/lib/fiscal/countries/co/orchestrator";
 import {
   FiscalCreditNotePayload,
   FiscalEnvironment,
@@ -16,6 +17,7 @@ export async function processFiscalInvoiceForSaleAction(input: {
   saleId: string;
   environment?: FiscalEnvironment;
   requestPayloadOverride?: FiscalInvoicePayload | null;
+  saleItemsOverride?: CreateSaleItem[] | null;
 }) {
   return processFiscalInvoiceForSale(input);
 }
@@ -25,6 +27,7 @@ export async function processFiscalInvoiceForSaleSafeAction(input: {
   saleId: string;
   environment?: FiscalEnvironment;
   requestPayloadOverride?: FiscalInvoicePayload | null;
+  saleItemsOverride?: CreateSaleItem[] | null;
 }): Promise<
   | {
       ok: true;

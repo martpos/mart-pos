@@ -3,12 +3,13 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useStore } from "@features/stores";
 import { useStoreEnvironment } from "@features/stores";
+import type { SellableProduct } from "@features/inventory";
 
 type SearchMode = "search" | "scan";
 
 interface POSSearchScopeState {
   searchQuery: string;
-  searchResults: any[];
+  searchResults: SellableProduct[];
   isSearching: boolean;
   isRemotePending: boolean;
   searchMode: SearchMode;
@@ -16,18 +17,21 @@ interface POSSearchScopeState {
 
 interface POSSearchState {
   searchQuery: string;
-  searchResults: any[];
+  searchResults: SellableProduct[];
   isSearching: boolean;
   isRemotePending: boolean;
   searchMode: SearchMode;
   activeScopeKey: string | null;
   scopes: Record<string, POSSearchScopeState>;
   setSearchQuery: (query: string) => void;
-  setSearchResults: (results: any[]) => void;
+  setSearchResults: (results: SellableProduct[]) => void;
   setIsSearching: (loading: boolean) => void;
   setIsRemotePending: (pending: boolean) => void;
   setSearchMode: (mode: SearchMode) => void;
-  updateSearchProduct: (productId: string, patch: Record<string, any>) => void;
+  updateSearchProduct: (
+    productId: string,
+    patch: Partial<SellableProduct>,
+  ) => void;
   syncScope: (storeId?: string | null) => void;
 }
 
@@ -115,7 +119,9 @@ export const usePOSSearchStore = create<POSSearchState>()(
         }),
       setSearchResults: (results) => {
         const unique = Array.from(
-          new Map(results.map((p) => [p.id, p])).values(),
+          new Map(
+            results.map((p) => [p.sellable_key ?? p.sellable_id ?? p.id, p]),
+          ).values(),
         );
         unique.sort((a, b) => {
           const nameA = (a.name ?? "").toLowerCase();
@@ -182,7 +188,9 @@ export const usePOSSearchStore = create<POSSearchState>()(
           return applyScopeState(state, scopeKey, {
             ...scopeState,
             searchResults: scopeState.searchResults.map((p) =>
-              p.id === productId ? { ...p, ...patch } : p,
+              p.id === productId || p.sellable_id === productId
+                ? { ...p, ...patch }
+                : p,
             ),
           });
         }),

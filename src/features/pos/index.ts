@@ -48,7 +48,11 @@ export {
 
 // Components
 export { CurrencyField } from "./components/currency-field";
-export { default as ExpandableList, default as GenericExpandableList } from "./components/expandable-list";
+export {
+  default as ExpandableList,
+  default as GenericExpandableList,
+  ExpandableListChild,
+} from "./components/expandable-list";
 export { StoresHydrator } from "./components/stores-hydrator";
 export { ComingSoon } from "./components/coming-soon";
 export { default as PaginationTable } from "./components/pagination-table";

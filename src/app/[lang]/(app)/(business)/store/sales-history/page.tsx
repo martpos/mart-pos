@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { cn } from "@/lib/utils";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import {
   downloadElectronicInvoiceDocumentAction,
   getElectronicInvoiceDetailAction,

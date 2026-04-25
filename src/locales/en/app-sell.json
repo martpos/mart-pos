@@ -85,6 +85,51 @@
       "quantity": "Quantity",
       "maxUnits": "Maximum 10 units",
       "saving": "Saving..."
+    },
+    "bulkModal": {
+      "title": "Enter quantity for: {{product}}",
+      "descriptions": {
+        "weight": "Enter the weight shown by the scale in {{unit}}.",
+        "length": "Enter the length in {{unit}}.",
+        "volume": "Enter the volume in {{unit}}.",
+        "generic": "Enter the exact quantity in {{unit}}."
+      },
+      "unitPrice": "{{price}} per {{unit}}",
+      "unitPriceLabel": "Price per measure",
+      "defaultUnit": "unit",
+      "scaleDisabled": "Automatic scale reading is disabled for now. Enter the quantity manually.",
+      "quantity": "Quantity in {{unit}}",
+      "quantityHelp": "Enter the exact quantity in {{unit}}. {{example}}",
+      "preview": "{{value}} {{unit}} will be added to the cart.",
+      "summaryTitle": "Purchase summary",
+      "summary": {
+        "inline": "{{quantity}} {{unit}} · {{total}}",
+        "empty": "Enter a quantity to see how much the customer will pay."
+      },
+      "examples": {
+        "unit": "Example: {{example}}",
+        "g": "Example: {{example}}",
+        "kg": "Example: {{example}}",
+        "lb": "Example: {{example}}",
+        "oz": "Example: {{example}}",
+        "ml": "Example: {{example}}",
+        "l": "Example: {{example}}",
+        "gal": "Example: {{example}}",
+        "cm": "Example: {{example}}",
+        "m": "Example: {{example}}"
+      },
+      "units": {
+        "unit": "units",
+        "g": "grams",
+        "kg": "kilograms",
+        "lb": "pounds",
+        "oz": "ounces",
+        "ml": "milliliters",
+        "l": "liters",
+        "gal": "gallons",
+        "cm": "centimeters",
+        "m": "meters"
+      }
     }
   },
   "layout": {
@@ -321,10 +366,19 @@
       }
     },
     "editItem": {
-      "title": "Edit product",
+      "title": "Edit {{product}}",
+      "description": "Adjust the quantity and price for this product.",
       "quantity": "Quantity",
       "price": "Price",
-      "maxUnits": "Maximum {{max}} units"
+      "maxUnits": "Maximum {{max}} units",
+      "defaultUnit": "unit",
+      "bulkHelp": "Enter the exact quantity in {{unit}}. Example: {{example}}",
+      "bulkPreview": "Quantity: {{value}} {{unit}}"
+    },
+    "removeItem": {
+      "title": "Remove {{product}} from cart?",
+      "description": "Confirm that you want to remove this product from the cart.",
+      "confirm": "Remove"
     }
   }
 }

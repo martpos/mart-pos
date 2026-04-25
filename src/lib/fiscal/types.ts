@@ -38,6 +38,8 @@ export type FiscalInvoicePayload = {
     discount_rate?: number;
     price: number;
     tax_rate?: string;
+    measure_unit_code?: string | null;
+    unit_measure_code?: string | null;
     unit_measure_id?: number;
     standard_code_id?: number;
     is_excluded?: number;
@@ -86,6 +88,8 @@ export type FiscalCreditNotePayload = {
     discount_rate?: number;
     price: number;
     tax_rate?: string;
+    measure_unit_code?: string | null;
+    unit_measure_code?: string | null;
     unit_measure_id?: number;
     standard_code_id?: number;
     is_excluded?: number;

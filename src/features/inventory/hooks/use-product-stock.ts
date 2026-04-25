@@ -1,15 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useProductsStore, Product } from "./use-products";
+import { useProductsStore, Product, findProductInTree } from "./use-products";
 import { toast } from "sonner";
 import { usePOSStockSync } from "./use-pos-stock-sync";
-import { usePOSSession } from "@features/pos";
-import { getRolePermissionPolicy } from "@features/pos";
+import { usePOSSession, getRolePermissionPolicy, normalizePOSRole } from "@features/pos";
+import {
+  formatStockQuantity,
+  getMaxStockInQtyForRole,
+  isValidStockQuantity,
+  normalizeStockQuantity,
+  resolveStockMovementTarget,
+} from "../lib/stock-movement";
 
 export function useProductStock() {
   const [isPending, setIsPending] = useState(false);
   const { currentEmployee } = usePOSSession();
+  const actorRole = normalizePOSRole(currentEmployee?.role);
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
   const updateProductSync = useProductsStore(
     (state) => state.updateProductAfterSync,
@@ -19,26 +26,52 @@ export function useProductStock() {
   const removePending = usePOSStockSync((state) => state.removePending);
 
   const addStock = async ({
-    productId,
+    product,
     qty,
     cost,
     expirationDate = null,
   }: {
-    productId: string;
+    product: Product;
     qty: number;
-    cost: number;
+    cost?: number | null;
     expirationDate?: string | null;
   }) => {
     setIsPending(true);
+
     if (!productPermissions.stockIn) {
       toast.error("No tienes permisos para agregar stock");
       setIsPending(false);
       return { success: false };
     }
 
-    const originalProduct = useProductsStore
-      .getState()
-      .allProducts.find((p) => p.id === productId);
+    if (!product.tracks_inventory) {
+      toast.error("Este producto no maneja inventario");
+      setIsPending(false);
+      return { success: false };
+    }
+
+    if (!isValidStockQuantity(qty)) {
+      toast.error("La cantidad debe ser mayor a 0 y tener máximo 3 decimales");
+      setIsPending(false);
+      return { success: false };
+    }
+
+    const target = resolveStockMovementTarget(product);
+    const normalizedQty = normalizeStockQuantity(qty);
+    const maxQty = getMaxStockInQtyForRole(actorRole);
+
+    if (normalizedQty > maxQty) {
+      toast.error(
+        `Tu rol solo puede agregar hasta ${formatStockQuantity(maxQty)} ${target.unitLabel} por operación`,
+      );
+      setIsPending(false);
+      return { success: false };
+    }
+
+    const originalProduct = findProductInTree(
+      useProductsStore.getState().allProducts,
+      target.productId,
+    );
 
     if (!originalProduct) {
       toast.error("Producto no encontrado");
@@ -53,33 +86,32 @@ export function useProductStock() {
 
     const optimisticProduct: Product = {
       ...originalProduct,
-      on_hand: originalProduct.on_hand + qty,
+      on_hand: normalizeStockQuantity(originalProduct.on_hand + normalizedQty),
       updated_at: new Date().toISOString(),
     };
 
-    updateProductSync(productId, optimisticProduct);
+    updateProductSync(target.productId, optimisticProduct);
 
     try {
       const pendingId = addPending({
-        productId,
+        productId: target.productId,
         storeId: originalProduct.store_id,
         employeeId: currentEmployee.id,
-        qty,
-        cost,
+        qty: normalizedQty,
+        cost: cost ?? null,
         expirationDate,
       });
 
-      // Intenta sincronizar inmediatamente para capturar errores de permisos
-      // y revertir el optimista en este flujo.
-      await syncPending(originalProduct.store_id, productId);
+      await syncPending(originalProduct.store_id, target.productId);
 
       const pendingItem = usePOSStockSync
         .getState()
         .pending.find((p) => p.id === pendingId);
 
-      // Si ya no existe en cola, se sincronizó correctamente.
+      const qtyLabel = `${formatStockQuantity(normalizedQty)} ${target.unitLabel}`;
+
       if (!pendingItem) {
-        toast.success(`Stock agregado: +${qty} unidades`);
+        toast.success(`Stock agregado: +${qtyLabel}`);
         return { success: true, pendingId };
       }
 
@@ -90,18 +122,17 @@ export function useProductStock() {
           errorMessage.includes("ACCESS_DENIED");
 
         if (isAccessDenied) {
-          updateProductSync(productId, originalProduct);
+          updateProductSync(target.productId, originalProduct);
           removePending(pendingId);
           toast.error("No tienes permisos para agregar stock");
           return { success: false, error: { message: errorMessage } };
         }
       }
 
-      // Si sigue pending/failed por conectividad u otro motivo, se mantiene en cola.
-      toast.success(`Stock en cola: +${qty} unidades`);
+      toast.success(`Stock en cola: +${qtyLabel}`);
       return { success: true, pendingId };
     } catch (error: any) {
-      updateProductSync(productId, originalProduct);
+      updateProductSync(target.productId, originalProduct);
       toast.error(
         "No se pudo encolar el stock: " +
           (error.message || "Error desconocido"),

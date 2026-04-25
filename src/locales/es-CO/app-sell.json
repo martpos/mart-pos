@@ -85,6 +85,51 @@
       "quantity": "Cantidad",
       "maxUnits": "Máximo 10 unidades",
       "saving": "Guardando..."
+    },
+    "bulkModal": {
+      "title": "Ingresa la cantidad para: {{product}}",
+      "descriptions": {
+        "weight": "Ingresa la cantidad del peso que indique la báscula en {{unit}}.",
+        "length": "Ingresa la cantidad de longitud en {{unit}}.",
+        "volume": "Ingresa la cantidad del volumen en {{unit}}.",
+        "generic": "Ingresa la cantidad exacta en {{unit}}."
+      },
+      "unitPrice": "{{price}} por {{unit}}",
+      "unitPriceLabel": "Precio por medida",
+      "defaultUnit": "unidad",
+      "scaleDisabled": "La lectura automática de báscula está desactivada por ahora. Ingresa la cantidad manualmente.",
+      "quantity": "Cantidad en {{unit}}",
+      "quantityHelp": "Ingresa la cantidad exacta en {{unit}}. {{example}}",
+      "preview": "Se agregarán {{value}} {{unit}} al carrito.",
+      "summaryTitle": "Esto te costará",
+      "summary": {
+        "inline": "{{quantity}} {{unit}} · {{total}}",
+        "empty": "Ingresa una cantidad para ver cuánto costará."
+      },
+      "examples": {
+        "unit": "Ejemplo: {{example}}",
+        "g": "Ejemplo: {{example}}",
+        "kg": "Ejemplo: {{example}}",
+        "lb": "Ejemplo: {{example}}",
+        "oz": "Ejemplo: {{example}}",
+        "ml": "Ejemplo: {{example}}",
+        "l": "Ejemplo: {{example}}",
+        "gal": "Ejemplo: {{example}}",
+        "cm": "Ejemplo: {{example}}",
+        "m": "Ejemplo: {{example}}"
+      },
+      "units": {
+        "unit": "unidades",
+        "g": "gramos",
+        "kg": "kilogramos",
+        "lb": "libras",
+        "oz": "onzas",
+        "ml": "mililitros",
+        "l": "litros",
+        "gal": "galones",
+        "cm": "centímetros",
+        "m": "metros"
+      }
     }
   },
   "layout": {
@@ -321,10 +366,19 @@
       }
     },
     "editItem": {
-      "title": "Editar producto",
+      "title": "Editar {{product}}",
+      "description": "Ajusta la cantidad y el precio de este producto.",
       "quantity": "Cantidad",
       "price": "Precio",
-      "maxUnits": "Máximo {{max}} unidades"
+      "maxUnits": "Máximo {{max}} unidades",
+      "defaultUnit": "unidad",
+      "bulkHelp": "Ingresa la cantidad exacta en {{unit}}. Ejemplo: {{example}}",
+      "bulkPreview": "Cantidad: {{value}} {{unit}}"
+    },
+    "removeItem": {
+      "title": "¿Remover {{product}} del carrito?",
+      "description": "Confirma si estás seguro de remover este producto del carrito.",
+      "confirm": "Remover"
     }
   }
 }

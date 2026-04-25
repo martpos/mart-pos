@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useProductsStore, Product } from "./use-products";
+import { useProductsStore, Product, findProductInTree } from "./use-products";
 import {
   removeStockProductAction,
   getBatchesWithStockProduct,
@@ -10,6 +10,12 @@ import { toast } from "sonner";
 import { usePOSSession } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
 import { useStoreEnvironment } from "@features/stores";
+import {
+  formatStockQuantity,
+  isValidStockQuantity,
+  normalizeStockQuantity,
+  resolveStockMovementTarget,
+} from "../lib/stock-movement";
 
 export function useRemoveStock() {
   const [isPending, setIsPending] = useState(false);
@@ -20,16 +26,14 @@ export function useRemoveStock() {
   );
 
   const removeStock = async ({
-    productId,
-    storeId,
+    product,
     qty,
     reason,
     batchId,
   }: {
-    productId: string;
-    storeId: string;
+    product: Product;
     qty: number;
-    reason: string;
+    reason?: string;
     batchId?: string;
   }) => {
     setIsPending(true);
@@ -39,9 +43,24 @@ export function useRemoveStock() {
       return { success: false };
     }
 
-    const originalProduct = useProductsStore
-      .getState()
-      .allProducts.find((p) => p.id === productId);
+    if (!product.tracks_inventory) {
+      toast.error("Este producto no maneja inventario");
+      setIsPending(false);
+      return { success: false };
+    }
+
+    if (!isValidStockQuantity(qty)) {
+      toast.error("La cantidad debe ser mayor a 0 y tener máximo 3 decimales");
+      setIsPending(false);
+      return { success: false };
+    }
+
+    const target = resolveStockMovementTarget(product);
+    const normalizedQty = normalizeStockQuantity(qty);
+    const originalProduct = findProductInTree(
+      useProductsStore.getState().allProducts,
+      target.productId,
+    );
 
     if (!originalProduct) {
       toast.error("Producto no encontrado");
@@ -54,33 +73,33 @@ export function useRemoveStock() {
       return { success: false };
     }
 
-    // Actualización optimista en la UI
     const optimisticProduct: Product = {
       ...originalProduct,
-      on_hand: originalProduct.on_hand - qty,
+      on_hand: normalizeStockQuantity(originalProduct.on_hand - normalizedQty),
       updated_at: new Date().toISOString(),
     };
 
-    updateProductSync(productId, optimisticProduct);
+    updateProductSync(target.productId, optimisticProduct);
 
     try {
       const result = await removeStockProductAction({
-        product_id: productId,
-        store_id: storeId,
-        environment: useStoreEnvironment.getState().getEnvironment(storeId),
-        qty,
-        reason,
+        product_id: target.productId,
+        store_id: product.store_id,
+        environment: useStoreEnvironment.getState().getEnvironment(product.store_id),
+        qty: normalizedQty,
+        reason: reason?.trim() || undefined,
         batch_id: batchId,
         employee_id: currentEmployee.id,
       });
 
       if (result.error) throw result.error;
 
-      toast.success(`Stock disminuido: -${qty} unidades`);
+      toast.success(
+        `Stock disminuido: -${formatStockQuantity(normalizedQty)} ${target.unitLabel}`,
+      );
       return { success: true };
     } catch (error: any) {
-      // Revertir si hay error
-      updateProductSync(productId, originalProduct);
+      updateProductSync(target.productId, originalProduct);
       const errorMessage = error?.message || "Error desconocido";
       const isAccessDenied =
         String(errorMessage).includes("ACCESS_DENIED_EMPLOYEE_ROLE_STOCK_OUT") ||
@@ -91,20 +110,19 @@ export function useRemoveStock() {
         return { success: false, error };
       }
 
-      toast.error(
-        "Error al quitar stock: " + errorMessage,
-      );
+      toast.error("Error al quitar stock: " + errorMessage);
       return { success: false, error };
     } finally {
       setIsPending(false);
     }
   };
 
-  const fetchBatches = async (storeId: string, productId: string) => {
+  const fetchBatches = async (product: Product) => {
+    const target = resolveStockMovementTarget(product);
     const { data, error } = await getBatchesWithStockProduct({
-      store_id: storeId,
-      environment: useStoreEnvironment.getState().getEnvironment(storeId),
-      product_id: productId,
+      store_id: product.store_id,
+      environment: useStoreEnvironment.getState().getEnvironment(product.store_id),
+      product_id: target.productId,
     });
     if (error) {
       toast.error("Error al cargar lotes");

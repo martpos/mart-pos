@@ -1,15 +1,29 @@
 "use server";
 
-import { searchFactusMunicipalities } from "@/lib/fiscal/factus-client";
-import { createServer } from "@/lib/supabase/server";
-import { createServiceSupabase } from "@/lib/supabase/service";
+import { loadCoMunicipalities } from "@/data/fiscal-catalogs";
+import type { FiscalMunicipalityCatalogItem } from "@/types/fiscal-catalogs";
 
-export type FeMunicipality = {
-  id: number;
-  name: string;
-  department?: string | null;
-  code?: string | null;
-};
+export type FeMunicipality = FiscalMunicipalityCatalogItem;
+
+function normalizeSearchValue(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .trim()
+    .toLowerCase();
+}
+
+function matchesMunicipality(
+  municipality: FeMunicipality,
+  query: string,
+) {
+  const haystack = [municipality.name, municipality.department, municipality.code]
+    .filter(Boolean)
+    .map(normalizeSearchValue)
+    .join(" ");
+
+  return haystack.includes(query);
+}
 
 export async function getFeMunicipalitiesAction(input: {
   query: string;
@@ -19,43 +33,20 @@ export async function getFeMunicipalitiesAction(input: {
 }) {
   const query = input.query.trim();
   if (query.length < 2) return [];
+
   const countryCode = String(input.countryCode || "CO").trim().toUpperCase();
-  const supabase = await createServer();
+  if (countryCode !== "CO") return [];
 
-  const { data, error } = await supabase.rpc("get_fe_municipalities", {
-    p_country_code: countryCode,
-    p_search: query,
-    p_limit: input.limit ?? 50,
-    p_offset: input.offset ?? 0,
-  });
+  const normalizedQuery = normalizeSearchValue(query);
+  const municipalities = await loadCoMunicipalities();
+  const filtered = municipalities.filter((municipality) =>
+    matchesMunicipality(municipality, normalizedQuery),
+  );
 
-  const normalizeRows = (rows: any[]) =>
-    rows.map((row: any) => ({
-      id: Number(row.id),
-      name: String(row.name ?? ""),
-      department: row.department ? String(row.department) : null,
-      code: row.code ? String(row.code) : null,
-    })) as FeMunicipality[];
+  const offset = Math.max(0, input.offset ?? 0);
+  const limit = Math.max(1, input.limit ?? 50);
 
-  if (!error && Array.isArray(data) && data.length > 0) {
-    return normalizeRows(data);
-  }
-
-  try {
-    const remoteRows = await searchFactusMunicipalities("sandbox", query);
-
-    if (!remoteRows.length) return [];
-
-    const serviceSupabase = createServiceSupabase();
-    await serviceSupabase.rpc("upsert_fe_municipalities", {
-      p_country_code: countryCode,
-      p_rows: remoteRows,
-    });
-
-    return normalizeRows(remoteRows);
-  } catch {
-    return [];
-  }
+  return filtered.slice(offset, offset + limit);
 }
 
 export async function getFeMunicipalityByIdAction(input: {
@@ -64,25 +55,12 @@ export async function getFeMunicipalityByIdAction(input: {
 }) {
   const municipalityId = Number(input.municipalityId);
   if (!Number.isFinite(municipalityId) || municipalityId <= 0) return null;
+
   const countryCode = String(input.countryCode || "CO").trim().toUpperCase();
+  if (countryCode !== "CO") return null;
 
-  const supabase = await createServer();
-  const { data, error } = await supabase
-    .from("fe_municipalities")
-    .select("id, name, department, code")
-    .eq("country_code", countryCode)
-    .eq("id", municipalityId)
-    .maybeSingle();
-
-  if (error || !data) return null;
-
-  return {
-    id: Number(data.id),
-    name: String(data.name ?? ""),
-    department: data.department ? String(data.department) : null,
-    code: data.code ? String(data.code) : null,
-  } satisfies FeMunicipality;
+  const municipalities = await loadCoMunicipalities();
+  return municipalities.find((item) => item.id === municipalityId) ?? null;
 }
 
-// Backward-compatible alias for existing callers.
 export const searchFactusMunicipalitiesAction = getFeMunicipalitiesAction;

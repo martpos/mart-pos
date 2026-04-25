@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, set } from "idb-keyval";
 import { useEffect, useMemo } from "react";
 
-const STORAGE_KEY = "fe-municipalities-cache:v1";
+const STORAGE_KEY = "fe-municipalities-cache:v2";
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7;
 
 type MunicipalitiesCache = {

@@ -1,13 +1,16 @@
 "use server";
 
+import type { MeasureUnitCode } from "@features/inventory";
 import { createServer } from "@/lib/supabase/server";
 import { appLogger } from "@/lib/observability/logger";
-import { processFiscalInvoiceForSale } from "@/lib/fiscal/orchestrator";
+import { processFiscalInvoiceForSale } from "@features/fiscal";
+import { getFactusUnitMeasureId } from "@features/fiscal";
 import { PostgrestError } from "@supabase/supabase-js";
 import { executeCreateSale } from "../lib/critical-actions";
 
 export interface CreateSaleItem {
   product_id: string;
+  presentation_id?: string | null;
   qty: number;
   unit_price: number;
   original_unit_price?: number;
@@ -15,6 +18,16 @@ export interface CreateSaleItem {
   discount: number;
   tax: number;
   name: string;
+  measure_unit_code?: MeasureUnitCode | null;
+  unit_measure_id?: number | null;
+}
+
+function resolveUnitMeasureIds(items: CreateSaleItem[]): CreateSaleItem[] {
+  return items.map((item) => {
+    if (Number(item.unit_measure_id) > 0) return item;
+    if (!item.measure_unit_code) return item;
+    return { ...item, unit_measure_id: getFactusUnitMeasureId(item.measure_unit_code) };
+  });
 }
 
 export async function createSalePOSAction({
@@ -38,9 +51,9 @@ export async function createSalePOSAction({
   employeeId: string;
   customerId?: string | null;
   items: CreateSaleItem[];
-  method: "cash" | "card";
+  method: "cash" | "card" | "mixed";
   amount: number;
-  invoiceId: number;
+  invoiceId: number | null;
   moneyReceived: number | null;
   saleDate: string | null;
   isOffline: boolean;
@@ -60,6 +73,8 @@ export async function createSalePOSAction({
     invoiceId,
   });
 
+  const resolvedItems = resolveUnitMeasureIds(items);
+
   const { data, error, saleId } = await executeCreateSale(
     {
       storeId,
@@ -67,7 +82,7 @@ export async function createSalePOSAction({
       sessionId,
       employeeId,
       customerId,
-      items,
+      items: resolvedItems,
       method,
       amount,
       invoiceId,
@@ -78,7 +93,8 @@ export async function createSalePOSAction({
     },
     {
       shouldAutoSubmitFiscal,
-      createSaleRpc: async (payload) => supabase.rpc("create_sale_pos", payload),
+      createSaleRpc: async (payload) =>
+        supabase.rpc("create_sale_pos", payload),
       autoSubmitFiscal: async ({ storeId, saleId, environment }) => {
         appLogger.info("FISCAL", "auto-submit start", {
           storeId,
@@ -89,6 +105,7 @@ export async function createSalePOSAction({
           storeId,
           saleId,
           environment,
+          saleItemsOverride: resolvedItems,
         });
         appLogger.info("FISCAL", "auto-submit success", {
           storeId,

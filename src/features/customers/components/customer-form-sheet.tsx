@@ -63,8 +63,8 @@ import {
   getDefaultFiscalCountryFormValues,
   getFiscalCountryConfig,
   type FiscalCountryFormValues,
-} from "@/lib/fiscal/country-config";
-import { IDENTIFICATION_DOCUMENT_OPTIONS } from "@/lib/fiscal/catalogs";
+} from "@features/fiscal";
+import { IDENTIFICATION_DOCUMENT_OPTIONS } from "@features/fiscal";
 import {
   Building2,
   IdCardIcon,

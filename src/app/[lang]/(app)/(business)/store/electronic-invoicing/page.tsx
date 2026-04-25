@@ -38,7 +38,7 @@ import {
   useElectronicInvoicingFilters,
 } from "@features/pos";
 import { useStore, useStoreDateFormatter } from "@features/stores";
-import { supportsElectronicInvoicingByCountry } from "@/lib/fiscal/country-availability";
+import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

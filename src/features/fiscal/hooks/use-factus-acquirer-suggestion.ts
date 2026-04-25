@@ -1,7 +1,7 @@
 "use client";
 
-import { getFactusAcquirerSuggestionAction } from "@features/fiscal";
-import type { FactusEnvironment } from "@/lib/fiscal/factus-types";
+import { getFactusAcquirerSuggestionAction } from "../actions/get-factus-acquirer-suggestion";
+import type { FactusEnvironment } from "@/lib/fiscal/countries/co/factus-types";
 import { useQuery } from "@tanstack/react-query";
 
 export function useFactusAcquirerSuggestion(input: {

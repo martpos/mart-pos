@@ -121,6 +121,7 @@ export function ImageUploader({
       <p className="text-xs text-muted-foreground">
         {label ||
           t("imageUploader.recommendedImage", {
+            maxSizeMB,
             defaultValue: `Recommended image up to ${maxSizeMB}MB.`,
           })}
       </p>

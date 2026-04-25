@@ -9,6 +9,7 @@
     "delete": "Eliminar",
     "discard": "Descartar",
     "createInSandbox": "Crear en pruebas",
+    "createVariant": "Crear una variante",
     "edit": "Editar",
     "goToSandbox": "Ir a pruebas",
     "processing": "Procesando...",
@@ -82,8 +83,16 @@
       "createFirst": "Crear primer producto"
     },
     "columns": {
+      "type": "Tipo",
       "price": "Precio",
       "stock": "Stock"
+    },
+    "kinds": {
+      "simple": "Simple",
+      "packaged": "Presentaciones",
+      "bulk": "A granel",
+      "variantParent": "Con variantes",
+      "variantChild": "Variante"
     },
     "status": {
       "syncing": "Sincronizando...",
@@ -103,6 +112,8 @@
       "publicVisibility": "Catálogo público",
       "visible": "Visible",
       "hidden": "Oculto",
+      "totalVariants": "Total de variantes",
+      "baseProduct": "Producto base",
       "hasExpiration": "Con vencimiento",
       "yes": "Sí",
       "no": "No",
@@ -112,14 +123,15 @@
   },
   "stockIn": {
     "title": "Agregar stock",
-    "description": "Incrementar inventario para:",
+    "description": "Vas a sumar existencias a:",
     "errors": {
       "expirationRequired": "La fecha de vencimiento es obligatoria para este producto"
     },
     "fields": {
       "quantity": "Cantidad",
-      "unitCost": "Costo unitario",
-      "expirationDate": "Fecha de vencimiento"
+      "unitCost": "Costo unitario (opcional)",
+      "expirationDate": "Fecha de vencimiento",
+      "quantityWithUnit": "¿Cuánto vas a agregar? ({{unit}})"
     },
     "presets": {
       "today": "Hoy",
@@ -133,28 +145,37 @@
   },
   "stockOut": {
     "title": "Quitar stock",
-    "description": "Registrar salida de inventario para:",
+    "description": "Vas a descontar existencias de:",
     "errors": {
-      "selectBatch": "Selecciona un lote"
+      "selectBatch": "Selecciona un lote",
+      "qtyExceedsBatch": "La cantidad supera lo disponible en el lote (máximo {{value}})",
+      "qtyExceedsStock": "La cantidad supera el stock disponible (máximo {{value}})"
     },
     "fields": {
-      "selectBatch": "Seleccionar lote (FEFO)",
-      "selectBatchPlaceholder": "Selecciona un lote",
+      "selectBatch": "¿De qué lote vas a descontar?",
+      "selectBatchPlaceholder": "Selecciona el lote",
       "quantityToRemove": "Cantidad a quitar",
-      "reason": "Motivo / razón",
-      "reasonPlaceholder": "Ej: Merma por daño, ajuste de inventario..."
+      "reason": "Motivo / razón (opcional)",
+      "reasonPlaceholder": "Ej: Merma por daño, ajuste de inventario...",
+      "quantityWithUnit": "¿Cuánto vas a quitar? ({{unit}})"
     },
     "labels": {
       "expires": "Exp:",
-      "units": "{{count}} unidades",
+      "units": "{{count}}",
       "loadingBatches": "Cargando lotes disponibles...",
       "available": "{{count}} DISP.",
       "expiredBatch": "Lote caducado",
       "expiresIn": "Vence",
-      "current": "Actual"
+      "current": "Actual: {{value}}",
+      "batchAvailable": "Lote: {{value}}",
+      "selectedBatchStock": "Stock del lote: {{value}}"
     },
     "actions": {
       "confirm": "Confirmar salida"
+    },
+    "help": {
+      "batchRequired": "Si este producto tiene vencimiento, primero elige el lote del que vas a descontar stock.",
+      "reasonOptional": "Puedes dejar una nota para recordar por qué hiciste este ajuste."
     }
   },
   "form": {
@@ -181,6 +202,9 @@
       "price3": "Precio 3",
       "cost": "Costo",
       "tax": "Impuesto",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Agrega un detalle breve del producto",
+      "descriptionHelp": "Opcional. Úsala para dar más contexto.",
       "trackExpiration": "Controlar vencimiento",
       "trackExpirationDescription": "Activa esta opción si el producto requiere fecha de vencimiento",
       "visiblePublic": "Visible en la tienda pública",
@@ -217,6 +241,15 @@
     "errors": {
       "nameRequired": "El nombre es obligatorio",
       "priceRequired": "El precio es obligatorio",
+      "inventoryUnitRequired": "La unidad es obligatoria",
+      "quantityStepRequired": "El incremento mínimo es obligatorio",
+      "minQuantityRequired": "La cantidad mínima es obligatoria",
+      "unitFactorRequired": "La cantidad es obligatoria",
+      "attributeRequired": "Completa el atributo",
+      "attributeValueRequired": "Completa el valor",
+      "atLeastOneAttribute": "Asigna al menos un atributo",
+      "atLeastOnePresentation": "Agrega al menos una presentación válida",
+      "descriptionTooLong": "Usa máximo {{max}} caracteres",
       "noCreatePermission": "No tienes permisos para crear productos",
       "noDeletePermission": "No tienes permisos para eliminar o restaurar productos",
       "noUpdatePermission": "No tienes permisos para editar productos",
@@ -236,6 +269,52 @@
       "restoreError": "No se pudo restaurar el producto",
       "errorPrefix": "Error"
     },
+    "variantParent": {
+      "editTitle": "Editar producto con variantes",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Descripción general del producto padre",
+      "unitLabel": "Unidad de inventario",
+      "unitPlaceholder": "Ej. unit, pieza, caja",
+      "variantCardsTitle": "Variantes del producto",
+      "variantCardsDescription": "Aquí solo puedes ver las variantes activas. Para crear otra, usa la acción \"Crear una variante\" del producto padre.",
+      "noVariants": "Este producto padre todavía no tiene variantes activas.",
+      "createSheet": {
+        "title": "Producto con variantes",
+        "description": "Configura el producto principal y guarda hasta 3 variantes desde una hoja secundaria.",
+        "imageTitle": "Imagen del producto padre",
+        "imageDescription": "Se usará como imagen principal del producto con variantes.",
+        "detailsTitle": "Datos del producto padre",
+        "parentSkuPlaceholder": "Se genera automáticamente si lo dejas vacío",
+        "parentBarcodePlaceholder": "Escanea o escribe el código del padre",
+        "basePriceLabel": "Precio base",
+        "basePriceDescription": "Precio de referencia para el producto principal.",
+        "addPrice2": "Agregar precio 2",
+        "addPrice3": "Agregar precio 3",
+        "expirationHelp": "Aplica como valor por defecto para las variantes hijas.",
+        "publicHelp": "Valor por defecto para publicar las variantes hijas.",
+        "attributesTitle": "Atributos del padre",
+        "addAttribute": "Agregar atributo",
+        "attributeNamePlaceholder": "Ej. Color base",
+        "attributeValuePlaceholder": "Ej. Rojo",
+        "variantsDescription": "Agrega hasta 3 variantes y edítalas en una hoja independiente antes de guardar el producto.",
+        "maxVariantsReached": "Solo puedes agregar hasta {{max}} variantes.",
+        "noDraftVariants": "Todavía no agregaste variantes."
+      }
+    },
+    "variantCreate": {
+      "title": "Crear una variante",
+      "editTitle": "Editar variante",
+      "description": "Vas a crear una nueva variante para {{product}}",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Descripción de la variante",
+      "attributesTitle": "Atributos de la variante",
+      "addAttribute": "Agregar atributo",
+      "attributeLabel": "Atributo",
+      "attributePlaceholder": "Ej. Color",
+      "valueLabel": "Valor",
+      "valuePlaceholder": "Ej. Rojo",
+      "created": "Variante creada correctamente"
+    },
     "quickCreate": {
       "title": "Crear producto rápido",
       "description": "Registra solo los datos esenciales del producto"
@@ -245,5 +324,46 @@
     "enabledSuccess": "Producto visible en la página pública",
     "disabledSuccess": "Producto ocultado de la página pública",
     "changeError": "No se pudo cambiar la visibilidad. Intenta de nuevo."
+  },
+  "stock": {
+    "common": {
+      "labels": {
+        "movementScope": "Así se reflejará en tu inventario",
+        "currentStock": "Stock actual: {{value}}",
+        "quantityPreview": "Se registrará: {{value}}",
+        "defaultUnit": "unidad"
+      },
+      "errors": {
+        "noInventory": "Este producto no maneja inventario",
+        "invalidQty": "La cantidad debe ser mayor a 0",
+        "maxDecimals": "Usa máximo {{count}} decimales",
+        "cashierMax": "Los cajeros solo pueden agregar hasta {{limit}} {{unit}} por operación"
+      },
+      "help": {
+        "noInventory": "Este producto no usa control de stock, por eso no puedes registrar movimientos aquí.",
+        "directUnit": "El cambio se aplicará directamente al inventario de este producto en {{unit}}.",
+        "presentationBase": "Este cambio actualizará el inventario base del producto. Las presentaciones usan ese mismo stock. Ingresa la cantidad en {{unit}}.",
+        "variantChildOnly": "Este cambio afectará solo esta variante.",
+        "variantParentOwn": "Este cambio afectará el inventario propio del producto principal con variantes.",
+        "bulkExactUnit": "Escribe la cantidad exactamente en {{unit}}, igual a como la controlas en inventario.",
+        "bulkExamples": {
+          "unit": "Para unidades, escribe {{example}} para dos unidades.",
+          "g": "Para gramos, escribe {{example}} para trescientos cincuenta gramos.",
+          "kg": "Para kilogramos, escribe {{example}} para tres kilos y medio.",
+          "lb": "Para libras, escribe {{example}} para libra y media.",
+          "oz": "Para onzas, escribe {{example}} para tres onzas y media.",
+          "ml": "Para mililitros, escribe {{example}} para trescientos cincuenta mililitros.",
+          "l": "Para litros, escribe {{example}} para litro y medio.",
+          "gal": "Para galones, escribe {{example}} para galón y medio.",
+          "cm": "Para centímetros, escribe {{example}} para nueve centímetros.",
+          "m": "Para metros, escribe {{example}} para un metro con veinticinco."
+        },
+        "bulkFactor": "Tu inventario usa un factor interno de {{factor}} para este producto.",
+        "expirationRequired": "Como este producto maneja vencimiento, también debes indicar la fecha del lote que estás registrando.",
+        "cashierMax": "Si entras como cajero, puedes agregar hasta {{limit}} {{unit}} en una sola operación.",
+        "wholeUnits": "Ingresa solo números enteros para {{unit}}. No se usan decimales.",
+        "precision": "Puedes escribir hasta {{count}} decimales en {{unit}}."
+      }
+    }
   }
 }

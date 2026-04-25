@@ -3,7 +3,12 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useProductsStore, Product } from "./use-products";
 import { useStore } from "@features/stores";
-import { createProductAction } from "@features/inventory";
+import {
+  createBulkProductAction,
+  createPackagedProductAction,
+  createSimpleProductAction,
+  createVariantProductAction,
+} from "@features/inventory";
 import { setProductImageAction } from "../actions/set-product-image";
 import { usePOSSession } from "@features/pos";
 import { getRolePermissionPolicy } from "@features/pos";
@@ -12,6 +17,43 @@ import type { ProductTaxSubmitPayload } from "@/lib/product-tax/product-tax";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateStoreBusinessOverviewQuery } from "@features/stores";
 import { createClient } from "@/lib/supabase/client";
+import { normalizeBulkConfig, normalizeProductPresentations } from "../lib/product-types";
+
+function extractCreatedProduct(data: any) {
+  if (Array.isArray(data)) return data[0] ?? null;
+  if (data && typeof data === "object" && "product" in data) {
+    const payload = data as {
+      product?: Record<string, unknown>;
+      children?: Array<Record<string, unknown>>;
+      presentations?: Array<Record<string, unknown>>;
+      bulk_config?: Record<string, unknown>;
+    };
+    const product = payload.product ?? null;
+    if (!product) return null;
+
+    const children = Array.isArray(payload.children) ? payload.children : [];
+    const presentations = Array.isArray(payload.presentations) ? payload.presentations : [];
+    const bulk_config = payload.bulk_config ?? null;
+
+    return {
+      ...product,
+      presentations,
+      bulk_config,
+      variant_count:
+        typeof product.variant_count === "number"
+          ? product.variant_count
+          : children.length,
+      variant_children: children.map((child) => ({
+        ...child,
+        parent_product_id: child.parent_product_id ?? product.id ?? null,
+        parent_product_name: child.parent_product_name ?? product.name ?? null,
+        environment: child.environment ?? product.environment ?? "sandbox",
+        store_id: child.store_id ?? product.store_id ?? null,
+      })),
+    };
+  }
+  return data ?? null;
+}
 
 export function useCreateProduct() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -43,22 +85,33 @@ export function useCreateProduct() {
         setSyncError(tempId, null);
 
         // Create the product without the image file — file stays on the client
-        const response = await createProductAction({
+        const payload = {
           ...values,
           store_id: activeStore.id,
           environment:
             values.environment ??
             useStoreEnvironment.getState().getEnvironment(activeStore.id),
-        });
+        };
 
-        const resolvedData = Array.isArray(response.data)
-          ? response.data[0]
-          : response.data;
+        const response =
+          values.kind === "packaged"
+            ? await createPackagedProductAction(payload)
+            : values.kind === "bulk"
+              ? await createBulkProductAction(payload)
+              : values.kind === "variant"
+                ? await createVariantProductAction(payload)
+                : await createSimpleProductAction(payload);
+
+        const resolvedData = extractCreatedProduct(response.data);
         const hasPersistedProduct = Boolean(resolvedData?.id);
 
         if (response.error && !hasPersistedProduct) {
-          setSyncError(tempId, response.error.message);
-          return { success: false, error: response.error.message };
+          const raw = response.error.message;
+          const friendly = raw.includes("STORE_COUNTRY_REQUIRED")
+            ? "Tu tienda no tiene país configurado. Complétalo en Ajustes de tienda antes de crear productos a granel."
+            : raw;
+          setSyncError(tempId, friendly);
+          return { success: false, error: friendly };
         }
 
         const productId = resolvedData?.id;
@@ -167,6 +220,33 @@ export function useCreateProduct() {
         has_expiration: !!values.has_expiration,
         is_deleted: false,
         is_visible_public: values.is_visible_public ?? true,
+        product_kind:
+          values.kind === "bulk"
+            ? "bulk"
+            : values.kind === "variant"
+              ? "variant"
+              : values.kind === "packaged"
+                ? "presentation"
+                : "unit",
+        parent_product_id: null,
+        parent_product_name: null,
+        variant_attributes: {},
+        is_sellable: values.kind === "variant" ? false : true,
+        tracks_inventory: values.kind === "variant" ? false : true,
+        inventory_unit_label: values.inventory_unit_label || "unit",
+        presentations: normalizeProductPresentations(values.presentations),
+        bulk_config:
+          values.kind === "bulk"
+            ? normalizeBulkConfig({
+                measure_unit_code: values.measure_unit_code ?? "unit",
+                quantity_step: values.quantity_step ?? 0.001,
+                min_quantity: values.min_quantity ?? values.quantity_step ?? 0.001,
+                stock_unit_factor: values.stock_unit_factor ?? 1,
+                allows_fraction: values.allows_fraction ?? true,
+              })
+            : null,
+        variant_count: 0,
+        variant_children: [],
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         total_count: 0,

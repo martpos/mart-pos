@@ -1,0 +1,37 @@
+[
+  {
+    "id": 70,
+    "code": "94",
+    "name": "unidad"
+  },
+  {
+    "id": 414,
+    "code": "KGM",
+    "name": "kilogramo"
+  },
+  {
+    "id": 449,
+    "code": "LBR",
+    "name": "libra"
+  },
+  {
+    "id": 554,
+    "code": "ONZ",
+    "name": "onza"
+  },
+  {
+    "id": 468,
+    "code": "LTR",
+    "name": "litro"
+  },
+  {
+    "id": 874,
+    "code": "GLL",
+    "name": "galón"
+  },
+  {
+    "id": 512,
+    "code": "MTR",
+    "name": "metro"
+  }
+]

@@ -1,30 +1,33 @@
 "use server";
 
-import { createServer } from "@/lib/supabase/server";
+import { CO_TRIBUTES } from "@/data/fiscal-catalogs";
+import type { FiscalTributeCatalogItem } from "@/types/fiscal-catalogs";
 
-export type FeTribute = {
-  id: number;
-  code: string | null;
-  name: string;
-};
+export type FeTribute = FiscalTributeCatalogItem;
+
+function normalizeSearchValue(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .trim()
+    .toLowerCase();
+}
 
 export async function getFeTributesAction(input?: {
   query?: string;
   limit?: number;
   offset?: number;
 }) {
-  const supabase = await createServer();
-  const { data, error } = await supabase.rpc("get_fe_tributes", {
-    p_search: input?.query?.trim() || null,
-    p_limit: input?.limit ?? 200,
-    p_offset: input?.offset ?? 0,
-  });
+  const normalizedQuery = normalizeSearchValue(input?.query ?? "");
+  const filtered = normalizedQuery
+    ? CO_TRIBUTES.filter((tribute) => {
+        const haystack = normalizeSearchValue(`${tribute.code} ${tribute.name}`);
+        return haystack.includes(normalizedQuery);
+      })
+    : CO_TRIBUTES;
 
-  if (error || !Array.isArray(data)) return [] as FeTribute[];
+  const offset = Math.max(0, input?.offset ?? 0);
+  const limit = Math.max(1, input?.limit ?? 200);
 
-  return data.map((row: any) => ({
-    id: Number(row.id),
-    code: row.code ? String(row.code) : null,
-    name: String(row.name ?? ""),
-  })) as FeTribute[];
+  return filtered.slice(offset, offset + limit);
 }

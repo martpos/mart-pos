@@ -10,41 +10,41 @@ export {
   calculateNitDv,
   validateNitBasic,
   validateFiscalDocumentByType,
-} from "./lib/nit-utils";
+} from "@/lib/fiscal/countries/co/nit-utils";
 
 // Lib - Country Availability
 export {
   ELECTRONIC_INVOICING_SUPPORTED_COUNTRIES,
   normalizeCountryCode,
   supportsElectronicInvoicingByCountry,
-} from "./lib/country-availability";
+} from "@/lib/fiscal/country-availability";
 
 // Lib - DIAN Invoice PDF
 export {
   DEFAULT_DIAN_INVOICE_PDF_TEXTS,
   buildDianInvoicePdfFromFactus,
   type MartPosInvoicePdfTexts,
-} from "./lib/dian-invoice-pdf";
+} from "@/lib/fiscal/countries/co/dian-invoice-pdf";
 
 // Lib - Provider Adapter
-export { type FiscalProviderAdapter } from "./lib/provider-adapter";
+export { type FiscalProviderAdapter } from "@/lib/fiscal/provider-adapter";
 
 // Lib - Environment
 export {
   normalizeFiscalEnvironment,
   type FiscalEnvironment,
-} from "./lib/environment";
+} from "@/lib/fiscal/environment";
 
 // Lib - Orchestrator
 export {
   processFiscalInvoiceForSale,
   processFiscalCreditNote,
   processExistingFiscalInvoice,
-} from "./lib/orchestrator";
+} from "@/lib/fiscal/countries/co/orchestrator";
 
 // Lib - Types
-export type * from "./lib/types";
-export type * from "./lib/factus-types";
+export type * from "@/lib/fiscal/types";
+export type * from "@/lib/fiscal/countries/co/factus-types";
 
 // Lib - Catalogs
 export {
@@ -52,7 +52,7 @@ export {
   ORGANIZATION_TYPE_OPTIONS,
   TRIBUTE_OPTIONS,
   COMMON_FISCAL_RESPONSIBILITIES,
-} from "./lib/catalogs";
+} from "@/lib/fiscal/countries/co/catalogs";
 
 // Lib - Country Config
 export {
@@ -65,7 +65,17 @@ export {
   type FiscalCountryFieldDefinition,
   type FiscalCountryFormValues,
   type FiscalCountryConfig,
-} from "./lib/country-config";
+} from "@/lib/fiscal/countries/co/country-config";
+
+// Lib - Factus Unit Mapping
+export {
+  getFactusUnitMapping,
+  getFactusUnitCodeForMeasureUnit,
+  getFactusUnitMeasureId,
+  normalizeFactusItemUnits,
+  normalizeFactusPayloadUnits,
+  SUPPORTED_FACTUS_UNITS,
+} from "@/lib/fiscal/countries/co/factus-unit-mapping";
 
 // Lib - Factus Client
 export {
@@ -80,11 +90,11 @@ export {
   getFactusInvoiceByNumber,
   normalizeFactusError,
   searchFactusMunicipalities,
-} from "./lib/factus-client";
+} from "@/lib/fiscal/countries/co/factus-client";
 
 // Providers
-export { getFiscalProviderAdapter } from "./lib/providers";
-export { factusAdapter } from "./lib/providers/factus-adapter";
+export { getFiscalProviderAdapter } from "@/lib/fiscal/providers";
+export { factusAdapter } from "@/lib/fiscal/countries/co/providers/factus-adapter";
 
 // Hooks
 export { useFactusAcquirerSuggestion } from "./hooks/use-factus-acquirer-suggestion";

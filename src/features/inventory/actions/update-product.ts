@@ -17,6 +17,11 @@ interface UpdateProductProps {
   tax_code: string | null;
   tax_type: string;
   tax_rate_manual?: number | null;
+  category_id?: string | null;
+  description?: string | null;
+  image_url?: string | null;
+  inventory_unit_label?: string | null;
+  has_expiration?: boolean | null;
 }
 
 function toNullableNumber(value: unknown) {
@@ -53,20 +58,28 @@ export const updateProductAction = async (
   const supabase = await createServer();
 
   const { error: updateProductError, data: updateProductData } =
-    await supabase.rpc("set_product_data", {
-    p_product_id: product.id,
-    p_employee_id: product.employee_id,
-    p_name: product.name,
-    p_sku: product.sku || null,
-    p_price: toRequiredNumber(product.price),
-    p_secondary_price: toNullableNumber(product.secondary_price),
-    p_tertiary_price: toNullableNumber(product.tertiary_price),
-    p_cost_price: toNullableNumber(product.cost_price),
-    p_tax_code: product.tax_code,
-    p_tax_type: product.tax_type,
-    p_tax_rate_manual: toNullableNumber(product.tax_rate_manual),
-    p_barcode: product.barcode || null,
-  });
+    await supabase.rpc("update_product_secure", {
+      p_product_id: product.id,
+      p_employee_id: product.employee_id,
+      p_name: product.name,
+      p_sku: product.sku || null,
+      p_category_id: product.category_id ?? null,
+      p_price: toRequiredNumber(product.price),
+      p_secondary_price: toNullableNumber(product.secondary_price),
+      p_tertiary_price: toNullableNumber(product.tertiary_price),
+      p_cost_price: toNullableNumber(product.cost_price),
+      p_barcode: product.barcode || null,
+      p_tax_code: product.tax_code,
+      p_tax_type: product.tax_type,
+      p_tax_rate_manual: toNullableNumber(product.tax_rate_manual),
+      p_inventory_unit_label: product.inventory_unit_label ?? null,
+      p_description: product.description ?? null,
+      p_image_url: product.image_url ?? null,
+      p_has_expiration:
+        product.has_expiration === null || product.has_expiration === undefined
+          ? null
+          : product.has_expiration,
+    });
 
   if (updateProductError) {
     return {
@@ -247,7 +260,7 @@ interface AddStockProps {
   store_id: string;
   environment: "sandbox" | "production";
   qty: number;
-  cost: number | null;
+  cost?: number | null;
   has_expiration: boolean;
   expiration_date?: string | null;
   employee_id: string;
@@ -285,7 +298,7 @@ export const addStockAction = async ({
           p_environment: environment,
           p_qty: qty,
           p_expiration_date: expiration_date,
-          p_cost: cost,
+          p_cost: cost ?? null,
           p_employee_id: employee_id,
         })
       : await supabase.rpc("create_product_stock_in", {
@@ -293,7 +306,7 @@ export const addStockAction = async ({
           p_product_id: product_id,
           p_environment: environment,
           p_qty: qty,
-          p_cost: cost,
+          p_cost: cost ?? null,
           p_employee_id: employee_id,
         });
 
@@ -315,7 +328,7 @@ interface RemoveStockProductProps {
   product_id: string;
   environment: "sandbox" | "production";
   qty: number;
-  reason: string;
+  reason?: string;
   batch_id?: string;
   employee_id: string;
 }
@@ -337,7 +350,7 @@ export const removeStockProductAction = async ({
           p_batch_id: batch_id,
           p_environment: environment,
           p_qty: Number(qty),
-          p_reason: reason,
+          p_reason: reason?.trim() || null,
           p_employee_id: employee_id,
         })
       : await supabase.rpc("create_product_stock_out", {
@@ -345,7 +358,7 @@ export const removeStockProductAction = async ({
           p_product_id: product_id,
           p_environment: environment,
           p_qty: qty,
-          p_reason: reason,
+          p_reason: reason?.trim() || null,
           p_employee_id: employee_id,
         });
 

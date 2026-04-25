@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { POSCountryConfig } from "@/lib/geo/country-config";
 import { cn } from "@/lib/utils";
+import type { ComponentProps, Ref } from "react";
 import { NumericFormat } from "react-number-format";
 
 type CurrencyFieldProps = {
@@ -22,6 +23,9 @@ type CurrencyFieldProps = {
   required?: boolean;
   showSymbol?: boolean;
   decimalScale?: number;
+  name?: string;
+  onBlur?: ComponentProps<typeof Input>["onBlur"];
+  inputRef?: Ref<HTMLInputElement>;
 };
 
 export function CurrencyField({
@@ -35,6 +39,9 @@ export function CurrencyField({
   required = false,
   showSymbol = true,
   decimalScale,
+  name,
+  onBlur,
+  inputRef,
 }: CurrencyFieldProps) {
   return hasForm ? (
     <FormItem>
@@ -58,9 +65,11 @@ export function CurrencyField({
             allowNegative={false}
             fixedDecimalScale={false}
             customInput={Input}
-            required={required}
+            name={name}
             className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
             placeholder={placeholder}
+            onBlur={onBlur}
+            getInputRef={inputRef}
             onValueChange={(values) => {
               onChange(values.floatValue ?? null);
             }}
@@ -70,28 +79,32 @@ export function CurrencyField({
       <FormMessage />
     </FormItem>
   ) : (
-    <div className="relative">
-      {showSymbol ? (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-          {config.symbol}
-        </span>
-      ) : null}
+    <FormControl>
+      <div className="relative">
+        {showSymbol ? (
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
+            {config.symbol}
+          </span>
+        ) : null}
 
-      <NumericFormat
-        value={value ?? ""}
-        thousandSeparator={config.thousandSeparator}
-        decimalSeparator={config.decimalSeparator}
-        decimalScale={decimalScale ?? config.decimals}
-        allowNegative={false}
-        fixedDecimalScale={false}
-        customInput={Input}
-        required={required}
-        className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
-        placeholder={placeholder}
-        onValueChange={(values) => {
-          onChange(values.floatValue ?? null);
-        }}
-      />
-    </div>
+        <NumericFormat
+          value={value ?? ""}
+          thousandSeparator={config.thousandSeparator}
+          decimalSeparator={config.decimalSeparator}
+          decimalScale={decimalScale ?? config.decimals}
+          allowNegative={false}
+          fixedDecimalScale={false}
+          customInput={Input}
+          name={name}
+          className={cn(showSymbol ? "pl-7 shadow-none" : "shadow-none", className)}
+          placeholder={placeholder}
+          onBlur={onBlur}
+          getInputRef={inputRef}
+          onValueChange={(values) => {
+            onChange(values.floatValue ?? null);
+          }}
+        />
+      </div>
+    </FormControl>
   );
 }

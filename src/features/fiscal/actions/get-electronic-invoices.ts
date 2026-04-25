@@ -2,7 +2,7 @@
 
 import { createServer } from "@/lib/supabase/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
-import { processExistingFiscalInvoice } from "@/lib/fiscal/orchestrator";
+import { processExistingFiscalInvoice } from "@/lib/fiscal/countries/co/orchestrator";
 import { getFiscalProviderAdapter } from "@/lib/fiscal/providers";
 import type { FiscalProvider } from "@/lib/fiscal/types";
 
