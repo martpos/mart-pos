@@ -100,7 +100,6 @@ export function usePOSContext(
     },
     enabled: canRun,
     staleTime: 30_000,
-    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
   });
 

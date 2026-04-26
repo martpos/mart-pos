@@ -129,7 +129,6 @@ export function useCashSessionsHistory({
     staleTime: 30_000,
     refetchOnMount: true,
     refetchOnReconnect: true,
-    refetchOnWindowFocus: false,
     placeholderData: (previousData) => previousData,
   });
 }

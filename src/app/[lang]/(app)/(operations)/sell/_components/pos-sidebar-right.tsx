@@ -170,9 +170,36 @@ function truncate(str: string, max: number) {
   return str.length > max ? str.slice(0, max) + "…" : str;
 }
 
-function CartItemNameDisplay({ item }: { item: CartItem }) {
+function formatCartItemPrice(item: CartItem, currencySymbol: string) {
+  const formatted = `${currencySymbol}${item.price.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+  if (item.product_kind === "bulk") {
+    const unit = item.sale_unit_label?.trim() || item.inventory_unit_label?.trim();
+    return unit ? `${formatted} / ${unit}` : formatted;
+  }
+
+  if (item.sellable_type === "presentation" && item.unit_factor > 1) {
+    return `${formatted} × ${item.unit_factor}`;
+  }
+
+  return formatted;
+}
+
+function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currencySymbol: string }) {
   const parts = getCartItemNameParts(item);
   const displayName = parts ? parts.child : item.name;
+
+  const lineSubtotal = item.price * item.quantity;
+  const lineTax = lineSubtotal * (item.tax / 100);
+  const lineTotal = lineSubtotal + lineTax;
+  const fmt = (n: number) =>
+    `${currencySymbol}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const qtyDisplay = Number.isInteger(item.quantity)
+    ? item.quantity
+    : item.quantity.toLocaleString(undefined, { maximumFractionDigits: 3 });
 
   return (
     <HoverCard openDelay={150} closeDelay={100}>
@@ -186,8 +213,20 @@ function CartItemNameDisplay({ item }: { item: CartItem }) {
         {parts && (
           <div className="text-sm text-muted-foreground leading-tight">{parts.parent}</div>
         )}
+        <div className="mt-1 text-xs text-muted-foreground">
+          {formatCartItemPrice(item, currencySymbol)}
+        </div>
+        <div className="mt-1 flex flex-col gap-0.5 border-t pt-1.5 text-xs text-muted-foreground">
+          <span>
+            {qtyDisplay} × {fmt(item.price)} = {fmt(lineSubtotal)}
+          </span>
+          {item.tax > 0 && (
+            <span>IVA {item.tax}%: {fmt(lineTax)}</span>
+          )}
+          <span className="font-medium text-foreground">Total: {fmt(lineTotal)}</span>
+        </div>
         {(item.category || item.sku || item.barcode) && (
-          <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
+          <div className="mt-1 flex flex-col gap-0.5 border-t pt-1.5 text-xs text-muted-foreground">
             {item.category && <span>{item.category}</span>}
             {item.sku && <span>SKU · {item.sku}</span>}
             {!item.sku && item.barcode && <span>{item.barcode}</span>}
@@ -1838,7 +1877,7 @@ export function SidebarRight({
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <CartItemNameDisplay item={item} />
+                            <CartItemNameDisplay item={item} currencySymbol={currencySymbol} />
                             <Text asChild variant="caption">
                               <p>
                                 {getCartItemNameParts(item) && (
@@ -2215,7 +2254,7 @@ export function SidebarRight({
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <CartItemNameDisplay item={item} />
+                        <CartItemNameDisplay item={item} currencySymbol={currencySymbol} />
                         <div className="flex items-center gap-2">
                           <Text asChild variant="caption">
                             <p>

@@ -288,7 +288,6 @@ export function useStoreAccess() {
     enabled: Boolean(activeStore?.id) && hasHydrated,
     staleTime: 120_000,
     refetchOnMount: false,
-    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     placeholderData: (previousData) => previousData,
     initialData: () => {
