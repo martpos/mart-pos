@@ -37,6 +37,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatMoneyDisplay } from "@/lib/finance/money";
 import { Text } from "@/components/common/typography";
+import { getSellableCartName } from "./product-card-search.helpers";
 
 const MAX_QTY_DIGITS = 12;
 
@@ -64,7 +65,7 @@ export function buildSellCartItem(
     sellable_id: product.sellable_id,
     sellable_type: product.sellable_type,
     presentation_id: product.presentation_id,
-    name: product.name,
+    name: getSellableCartName(product),
     sku: product.sku ?? "",
     price: selectedPrice,
     original_price: selectedPrice,

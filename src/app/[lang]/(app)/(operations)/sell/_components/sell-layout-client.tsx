@@ -449,7 +449,10 @@ export default function SellLayoutClient({
             selectedPrice: product.price,
           });
         } else {
-          addItem(selectedRegister.id, buildSellCartItem(product, product.price));
+          addItem(
+            selectedRegister.id,
+            buildSellCartItem(product, product.price),
+          );
         }
         setSearchResults([]);
         setSearchQuery("");
@@ -626,8 +629,7 @@ export default function SellLayoutClient({
                             storeActive?.id &&
                             sessionsByKey[
                               `${storeActive.id}:${reg.id}:${environment}`
-                            ]
-                              ?.status;
+                            ]?.status;
                           const sessionLabel =
                             status === "open"
                               ? t("layout.sessionStatus.open")

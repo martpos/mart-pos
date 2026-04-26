@@ -26,6 +26,11 @@ import { usePOSStockSync, type PendingStockUpdate } from "@features/inventory";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { shouldBypassNextImageOptimization } from "@/lib/image-utils";
+import {
+  getProductCardDisplayName,
+  getProductCardMetaLabel,
+  getProductCardSubtitle,
+} from "./product-card-search.helpers";
 
 interface ProductCardProps {
   product: SellableProduct;
@@ -41,24 +46,6 @@ function resolvePrice(product: SellableProduct, level: PriceLevel) {
   if (level === "tertiary" && product.tertiary_price != null)
     return product.tertiary_price;
   return product.price;
-}
-
-function getPresentationDisplayName(product: SellableProduct) {
-  if (product.sellable_type !== "presentation") return product.name;
-
-  const label = product.sale_unit_label?.trim();
-  const factor = product.unit_factor > 0 ? product.unit_factor : 1;
-  if (!label) return product.name;
-
-  return `${label} x ${factor}`;
-}
-
-function getProductMetaLabel(product: SellableProduct, fallback: string) {
-  if (product.sellable_type === "presentation") {
-    return "";
-  }
-
-  return product.sale_unit_label || product.barcode || fallback;
 }
 
 export const ProductCardSearch = memo(function ProductCardSearch({
@@ -93,7 +80,9 @@ export const ProductCardSearch = memo(function ProductCardSearch({
 
   const activePrice = resolvePrice(product, priceLevel);
   const hasInventory = product.tracks_inventory;
-  const displayName = getPresentationDisplayName(product);
+  const displayName = getProductCardDisplayName(product);
+  const subtitle = getProductCardSubtitle(product);
+  const metaLabel = getProductCardMetaLabel(product, t("productCard.noCode"));
   const isNegativeStock =
     hasInventory && currentStock !== undefined && currentStock < 0;
   const isOutOfStock =
@@ -285,15 +274,15 @@ export const ProductCardSearch = memo(function ProductCardSearch({
                 <h3 className="text-sm font-medium leading-tight line-clamp-2">
                   {displayName}
                 </h3>
-                {product.parent_product_name || isPresentation ? (
+                {subtitle ? (
                   <span className="mt-1 text-[11px] text-muted-foreground truncate">
-                    {product.parent_product_name ?? product.name}
+                    {subtitle}
                   </span>
                 ) : null}
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  {getProductMetaLabel(product, t("productCard.noCode")) ? (
+                  {metaLabel ? (
                     <span className="text-[11px] text-muted-foreground truncate">
-                      {getProductMetaLabel(product, t("productCard.noCode"))}
+                      {metaLabel}
                     </span>
                   ) : null}
                   {hasAltPrices ? (

@@ -147,19 +147,9 @@ import {
   MAX_STOCK_QTY_DECIMALS,
   parseStockQuantityInput,
 } from "@features/inventory";
+import { getCartItemPricePrefix } from "./cart-item-display.helpers";
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
-
-function getCartItemPresentationDetail(item: CartItem) {
-  if (item.sellable_type !== "presentation") return null;
-
-  const label = item.sale_unit_label?.trim();
-  const factor = item.unit_factor > 0 ? item.unit_factor : 1;
-
-  if (!label) return null;
-
-  return `${label} x ${factor}`;
-}
 
 function getImplicitDecimalDigitsForMeasureUnit(
   measureUnitCode?: MeasureUnitCode | null,
@@ -1804,10 +1794,8 @@ export function SidebarRight({
                             </Text>
                             <Text asChild variant="caption">
                               <p>
-                                {getCartItemPresentationDetail(item) ?? ""}
-                                {getCartItemPresentationDetail(item)
-                                  ? " · "
-                                  : ""}
+                                {getCartItemPricePrefix(item) ?? ""}
+                                {getCartItemPricePrefix(item) ? " · " : ""}
                                 {currencySymbol}
                                 {item.price.toLocaleString(undefined, {
                                   minimumFractionDigits: 2,
@@ -2183,8 +2171,8 @@ export function SidebarRight({
                         <div className="flex items-center gap-2">
                           <Text asChild variant="caption">
                             <p>
-                              {getCartItemPresentationDetail(item) ?? ""}
-                              {getCartItemPresentationDetail(item) ? " · " : ""}
+                              {getCartItemPricePrefix(item) ?? ""}
+                              {getCartItemPricePrefix(item) ? " · " : ""}
                               $
                               {item.price.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
