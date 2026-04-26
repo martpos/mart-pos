@@ -2,6 +2,9 @@ export function shouldBypassNextImageOptimization(src: string): boolean {
   try {
     const { hostname } = new URL(src);
 
+    // Supabase Storage: user-generated content (products, logos) — bypass to avoid Vercel optimization billing
+    if (hostname.endsWith(".supabase.co")) return true;
+
     if (hostname === "localhost") return true;
     if (hostname === "127.0.0.1") return true;
     if (hostname === "::1") return true;
