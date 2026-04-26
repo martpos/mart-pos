@@ -228,8 +228,8 @@ function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currenc
         {(item.category || item.sku || item.barcode) && (
           <div className="mt-1 flex flex-col gap-0.5 border-t pt-1.5 text-xs text-muted-foreground">
             {item.category && <span>{item.category}</span>}
-            {item.sku && <span>SKU · {item.sku}</span>}
-            {!item.sku && item.barcode && <span>{item.barcode}</span>}
+            {item.barcode && <span>{item.barcode}</span>}
+            {!item.barcode && item.sku && <span>SKU · {item.sku}</span>}
           </div>
         )}
       </HoverCardContent>
