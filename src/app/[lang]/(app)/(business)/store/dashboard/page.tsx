@@ -17,7 +17,7 @@ export default async function Page({
 
   return (
     <>
-      <div className="sticky top-0">
+      <div className="sticky z-30 top-0">
         <POSHeader
           buttons={[
             {
