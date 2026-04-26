@@ -140,6 +140,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import {
   formatStockQuantity,
   formatStockQuantityInput,
   getStockQuantityInputExample,
@@ -148,6 +153,50 @@ import {
   parseStockQuantityInput,
 } from "@features/inventory";
 import { getCartItemPricePrefix } from "./cart-item-display.helpers";
+
+function getCartItemNameParts(item: CartItem): { child: string; parent: string } | null {
+  if (item.parent_name) {
+    const match = item.name.match(/^.+\((.+)\)$/);
+    return match ? { child: match[1], parent: item.parent_name } : null;
+  }
+  if (item.sellable_type === "presentation") {
+    const match = item.name.match(/^(.+)\s\((.+)\)$/);
+    if (match) return { child: match[2], parent: match[1] };
+  }
+  return null;
+}
+
+function truncate(str: string, max: number) {
+  return str.length > max ? str.slice(0, max) + "…" : str;
+}
+
+function CartItemNameDisplay({ item }: { item: CartItem }) {
+  const parts = getCartItemNameParts(item);
+  const displayName = parts ? parts.child : item.name;
+
+  return (
+    <HoverCard openDelay={150} closeDelay={100}>
+      <HoverCardTrigger asChild>
+        <Text asChild weight="medium" className="truncate cursor-default">
+          <p>{displayName}</p>
+        </Text>
+      </HoverCardTrigger>
+      <HoverCardContent className="flex w-64 flex-col gap-0.5">
+        <div className="font-semibold text-sm leading-tight">{displayName}</div>
+        {parts && (
+          <div className="text-sm text-muted-foreground leading-tight">{parts.parent}</div>
+        )}
+        {(item.category || item.sku || item.barcode) && (
+          <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
+            {item.category && <span>{item.category}</span>}
+            {item.sku && <span>SKU · {item.sku}</span>}
+            {!item.sku && item.barcode && <span>{item.barcode}</span>}
+          </div>
+        )}
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
 
 const EMPTY_CART_ITEMS: CartItem[] = [];
 
@@ -1789,11 +1838,12 @@ export function SidebarRight({
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <Text asChild weight="medium" className="truncate">
-                              <p>{item.name}</p>
-                            </Text>
+                            <CartItemNameDisplay item={item} />
                             <Text asChild variant="caption">
                               <p>
+                                {getCartItemNameParts(item) && (
+                                  <span>{truncate(getCartItemNameParts(item)!.parent, 10)} · </span>
+                                )}
                                 {getCartItemPricePrefix(item) ?? ""}
                                 {getCartItemPricePrefix(item) ? " · " : ""}
                                 {currencySymbol}
@@ -2165,12 +2215,13 @@ export function SidebarRight({
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <Text asChild weight="medium" className="truncate">
-                          <p>{item.name}</p>
-                        </Text>
+                        <CartItemNameDisplay item={item} />
                         <div className="flex items-center gap-2">
                           <Text asChild variant="caption">
                             <p>
+                              {getCartItemNameParts(item) && (
+                                <span>{truncate(getCartItemNameParts(item)!.parent, 10)} · </span>
+                              )}
                               {getCartItemPricePrefix(item) ?? ""}
                               {getCartItemPricePrefix(item) ? " · " : ""}
                               $

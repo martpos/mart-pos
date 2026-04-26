@@ -66,6 +66,7 @@ export function buildSellCartItem(
     sellable_type: product.sellable_type,
     presentation_id: product.presentation_id,
     name: getSellableCartName(product),
+    parent_name: product.parent_product_name ?? null,
     sku: product.sku ?? "",
     price: selectedPrice,
     original_price: selectedPrice,

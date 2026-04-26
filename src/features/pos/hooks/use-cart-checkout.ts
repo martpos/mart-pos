@@ -18,6 +18,7 @@ export interface CartItem {
   sellable_type: SellableType;
   presentation_id: string | null;
   name: string;
+  parent_name?: string | null;
   sku: string;
   price: number;
   original_price?: number;
