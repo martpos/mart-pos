@@ -1,5 +1,10 @@
 "use client";
-import { useCartStore, type CartItem } from "@features/pos";
+import {
+  countSaleItemsQuantity,
+  formatSaleItemQuantity,
+  useCartStore,
+  type CartItem,
+} from "@features/pos";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -198,9 +203,7 @@ function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currenc
   const lineTotal = lineSubtotal + lineTax;
   const fmt = (n: number) =>
     `${currencySymbol}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const qtyDisplay = Number.isInteger(item.quantity)
-    ? item.quantity
-    : item.quantity.toLocaleString(undefined, { maximumFractionDigits: 3 });
+  const qtyDisplay = formatSaleItemQuantity(item);
 
   return (
     <HoverCard openDelay={150} closeDelay={100}>
@@ -729,10 +732,7 @@ export function SidebarRight({
     const qty = parseEditableQuantity(value, item);
     return qty === null || qty <= 0 || qty > MAX_QTY;
   };
-  const getDisplayQuantity = (item: CartItem) =>
-    item.product_kind === "bulk"
-      ? formatStockQuantity(item.quantity, currencyConfig.locale)
-      : String(item.quantity);
+  const getDisplayQuantity = (item: CartItem) => formatSaleItemQuantity(item);
   const overstocked = (item: (typeof cartItems)[number]) =>
     item.tracks_inventory && item.quantity * item.unit_factor > item.on_hand;
 
@@ -752,7 +752,7 @@ export function SidebarRight({
   const subtotalValue = selectedRegister ? subtotal(selectedRegister.id) : 0;
   const taxValue = selectedRegister ? tax(selectedRegister.id) : 0;
   const totalValue = selectedRegister ? total(selectedRegister.id) : 0;
-  const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const totalItems = countSaleItemsQuantity(cartItems);
   const storeCountry = (activeStore as any)?.country ?? "US";
   const canUseElectronicInvoicing =
     supportsElectronicInvoicingByCountry(storeCountry);
@@ -1909,8 +1909,8 @@ export function SidebarRight({
                             >
                               <IconMinus className="size-3!" />
                             </Button>
-                            <span className="w-8 text-center text-sm tabular-nums">
-                              {item.quantity}
+                            <span className="min-w-14 text-center text-sm tabular-nums">
+                              {getDisplayQuantity(item)}
                             </span>
                             <Button
                               variant="secondary"

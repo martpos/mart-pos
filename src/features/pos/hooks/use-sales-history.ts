@@ -9,6 +9,7 @@ import { useActiveStoreEnvironment } from "@features/stores";
 import { useStore } from "@features/stores";
 import { useStoreEnvironment } from "@features/stores";
 import { trackRpcCall } from "@/lib/metrics/rpc-metrics";
+import { countSaleItemsQuantity } from "../lib/sale-item-quantity";
 
 type SalesFilterKey = "status" | "search" | "employee_id" | "sale_id";
 
@@ -269,7 +270,7 @@ export function useSalesHistory({
       discount: 0,
       tax: s.tax,
       total: s.total,
-      total_items_quantity: s.items.reduce((acc, i) => acc + i.qty, 0),
+      total_items_quantity: countSaleItemsQuantity(s.items),
       status: s.status,
       has_electronic_invoice: false,
       electronic_invoice_status: null,

@@ -77,6 +77,14 @@ export { downloadSalePdf, type SalePdfData } from "./lib/sale-pdf";
 export { maskPhone, maskEmail, maskDocumentId } from "./lib/customer-mask";
 export { mapCustomerRpcError } from "./lib/customer-errors";
 export {
+  countSaleItemsQuantity,
+  formatSaleItemQuantity,
+  getSaleItemQuantityTooltip,
+  getSaleItemQuantityValue,
+  isBulkSaleItem,
+  type SaleItemQuantityLike,
+} from "./lib/sale-item-quantity";
+export {
   POS_FOCUS_MODE_IDB_KEY,
   getPosFocusModeValue,
   setPosFocusModeValue,

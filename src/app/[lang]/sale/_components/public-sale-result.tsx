@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  formatSaleItemQuantity,
+  getSaleItemQuantityTooltip,
+} from "@features/pos";
 import { Icons } from "@/components/common/icons";
 import { PageTitle, SectionTitle, Text } from "@/components/common/typography";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +22,9 @@ interface PublicSaleItem {
   price: number;
   tax_amount: number;
   total_amount: number;
+  measure_unit_code?: string | null;
+  sale_unit_label?: string | null;
+  product_kind?: string | null;
 }
 
 interface PublicSalePayload {
@@ -84,14 +91,6 @@ function formatPriceWithSymbol(value: unknown) {
 
 function formatTwoDecimals(value: unknown) {
   return toNumeric(value).toFixed(2);
-}
-
-function formatQuantity(value: unknown) {
-  const numeric = toNumeric(value);
-  const hasDecimals = Math.abs(numeric % 1) > Number.EPSILON;
-  return hasDecimals
-    ? numeric.toFixed(2).replace(/\.?0+$/, "")
-    : String(Math.trunc(numeric));
 }
 
 function formatCurrencyTwoDecimals(value: unknown) {
@@ -442,7 +441,7 @@ async function downloadPublicSalePdf(
       TYPE.body,
     );
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
-    drawTextRight(formatQuantity(qtyValue), xQty, y, TYPE.body);
+    drawTextRight(formatSaleItemQuantity(item), xQty, y, TYPE.body);
     drawTextRight(
       formatCurrencyTwoDecimals(discountValue),
       xDiscount,
@@ -710,7 +709,11 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                           </span>
                         </div>
                       </td>
-                      <td className="py-2 text-right">{item.quantity}</td>
+                      <td className="py-2 text-right">
+                        <span title={getSaleItemQuantityTooltip(item)}>
+                          {formatSaleItemQuantity(item)}
+                        </span>
+                      </td>
                       <td className="py-2 text-right">
                         {formatMoney(item.price)}
                       </td>

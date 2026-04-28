@@ -15,6 +15,9 @@ import {
 } from "@features/fiscal";
 import { getStoreFiscalProfileAction } from "@features/stores";
 import {
+  countSaleItemsQuantity,
+  formatSaleItemQuantity,
+  getSaleItemQuantityTooltip,
   getSaleByIdOrNumberAction,
   updateSaleStatusSecureAction,
 } from "@features/pos";
@@ -79,6 +82,9 @@ interface SaleDetailItem {
   discount_amount: number;
   tax_amount: number;
   line_total?: number | null;
+  measure_unit_code?: string | null;
+  sale_unit_label?: string | null;
+  product_kind?: string | null;
 }
 
 interface SaleDetailFiscal {
@@ -237,6 +243,12 @@ function formatSalePaymentMethod(method?: string | null) {
   return method || "-";
 }
 
+function formatItemsCountLabel(value: number) {
+  return Number.isInteger(value)
+    ? String(value)
+    : value.toFixed(2).replace(/\.?0+$/, "");
+}
+
 function maskEmail(email?: string | null) {
   const value = String(email || "").trim();
   if (!value || !value.includes("@")) return "-";
@@ -360,14 +372,6 @@ function formatPriceWithSymbol(value: unknown) {
 
 function formatTwoDecimals(value: unknown) {
   return mpToNumeric(value).toFixed(2);
-}
-
-function formatQuantity(value: unknown) {
-  const numeric = mpToNumeric(value);
-  const hasDecimals = Math.abs(numeric % 1) > Number.EPSILON;
-  return hasDecimals
-    ? numeric.toFixed(2).replace(/\.?0+$/, "")
-    : String(Math.trunc(numeric));
 }
 
 function formatCurrencyTwoDecimals(value: unknown) {
@@ -666,12 +670,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
   const blocksBottomY = Math.min(leftY, rightY) + 4;
   y = blocksBottomY - 20;
 
-  const totalProductsByQuantity = items.reduce((acc: number, item: any) => {
-    return acc + mpToNumeric(item?.quantity ?? 0);
-  }, 0);
-  const totalProductsLabel = Number.isInteger(totalProductsByQuantity)
-    ? String(totalProductsByQuantity)
-    : totalProductsByQuantity.toFixed(2);
+  const totalProductsLabel = formatItemsCountLabel(countSaleItemsQuantity(items));
   drawText(`Productos - ${totalProductsLabel}`, margin, y, TYPE.title, true);
   y -= 28;
 
@@ -725,7 +724,6 @@ async function buildMartPosInvoicePdfFromFactus(input: {
       8,
     );
     const unitValue = mpToNumeric(item?.price ?? 0);
-    const qtyValue = mpToNumeric(item?.quantity ?? 1);
     const discountRate = mpToNumeric(item?.discount_rate ?? 0);
     const ivaRate = mpToNumeric(item?.tax_rate ?? 0);
     const itemTotal = mpToNumeric(item?.total ?? 0);
@@ -733,7 +731,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     drawText(String(idx + 1), xIndex, y, TYPE.body);
     drawText(itemDesc[0], xProduct, y, TYPE.body);
     drawTextRight(formatPriceWithSymbol(unitValue), xUnit, y, TYPE.body);
-    drawTextRight(formatQuantity(qtyValue), xQty, y, TYPE.body);
+    drawTextRight(formatSaleItemQuantity(item), xQty, y, TYPE.body);
     drawTextRight(
       formatCurrencyTwoDecimals(discountRate),
       xDiscount,
@@ -1171,7 +1169,7 @@ async function buildSaleDetailPdf(input: {
     }
 
     drawText(displayName, xName, y, 8);
-    drawText(String(line.quantity ?? 0), xQty, y, 8);
+    drawText(formatSaleItemQuantity(line), xQty, y, 8);
     drawText(formatMoney(line.unit_price), xUnit, y, 8);
     drawText(formatMoney(line.discount_amount), xDiscount, y, 8);
     const lineTotalText = formatMoney(resolveLineTotal(line));
@@ -1990,7 +1988,7 @@ export default function PaymentsPage() {
                 <div className="space-y-2">
                   <SectionTitle className="font-medium">
                     {t("sheet.productsTitle", {
-                      count: saleDetail.items.length,
+                      count: countSaleItemsQuantity(saleDetail.items),
                     })}
                   </SectionTitle>
                   {loadingSaleDetail && saleDetail.items.length === 0 ? (
@@ -2054,7 +2052,9 @@ export default function PaymentsPage() {
                                 {index + 1}. {line.name}
                               </td>
                               <td className="py-2 text-right">
-                                {line.quantity}
+                                <span title={getSaleItemQuantityTooltip(line)}>
+                                  {formatSaleItemQuantity(line)}
+                                </span>
                               </td>
                               <td className="py-2 text-right">
                                 {formatMoney(line.unit_price)}
