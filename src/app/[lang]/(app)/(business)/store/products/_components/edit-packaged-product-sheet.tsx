@@ -45,6 +45,11 @@ import {
 } from "@/lib/product-tax/product-tax";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconPlus, IconX } from "@tabler/icons-react";
+import {
+  Box, Package, Package2, Database, Wine, ShoppingBag, Pill,
+  Puzzle, Scroll, FlaskConical, Mail, Layers, LayoutGrid,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -61,13 +66,27 @@ import {
 } from "./optional-price-section";
 import { useFocusFirstFormError } from "@/lib/forms/use-focus-first-form-error";
 
-const PACKAGED_BASE_UNIT_OPTIONS = [
-  { value: "unit", label: "Unidad" },
-  { value: "piece", label: "Pieza" },
-  { value: "bottle", label: "Botella" },
-  { value: "can", label: "Lata" },
-  { value: "tablet", label: "Tableta" },
-];
+const PACKAGED_BASE_UNIT_VALUES = [
+  "unit", "box", "can", "bottle", "bag", "pack",
+  "tablet", "capsule", "piece", "roll", "jar", "sachet", "bundle", "tray",
+] as const;
+
+const UNIT_ICONS: Record<string, LucideIcon> = {
+  unit: Box,
+  box: Package,
+  can: Database,
+  bottle: Wine,
+  bag: ShoppingBag,
+  pack: Package2,
+  tablet: Pill,
+  capsule: Pill,
+  piece: Puzzle,
+  roll: Scroll,
+  jar: FlaskConical,
+  sachet: Mail,
+  bundle: Layers,
+  tray: LayoutGrid,
+};
 
 function toNum(v: unknown) {
   if (v === "" || v === undefined || v === null) return null;
@@ -75,13 +94,15 @@ function toNum(v: unknown) {
   return Number.isFinite(n) ? n : null;
 }
 
-const requiredCostSchema = z.preprocess(
-  (value) => toNum(value),
-  z.number({
-    required_error: "El costo es obligatorio",
-    invalid_type_error: "El costo es obligatorio",
-  }),
-);
+function buildRequiredCostSchema(t: (key: string, options?: Record<string, unknown>) => string) {
+  return z.preprocess(
+    (value) => toNum(value),
+    z.number({
+      required_error: t("form.errors.costRequired"),
+      invalid_type_error: t("form.errors.costRequired"),
+    }),
+  );
+}
 
 function getPresentationImageKey(
   presentationId: string | undefined,
@@ -102,6 +123,10 @@ export function EditPackagedProductSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation("app-store-products");
+  const packedBaseUnitOptions = PACKAGED_BASE_UNIT_VALUES.map((v) => ({
+    value: v,
+    label: t(`form.packaged.baseUnitOptions.${v}`),
+  }));
   const { updatePackagedProduct, isUpdating } = useUpdatePackagedProduct();
   const { currentEmployee } = usePOSSession();
   const productPermissions = getRolePermissionPolicy(currentEmployee?.role).products;
@@ -148,7 +173,7 @@ export function EditPackagedProductSheet({
       ),
       secondary_price: z.union([z.number(), z.string()]).optional(),
       tertiary_price: z.union([z.number(), z.string()]).optional(),
-      cost_price: requiredCostSchema,
+      cost_price: buildRequiredCostSchema(t),
       tax_option_id: z.string().trim().min(1, t("form.taxUi.errors.selectionRequired")),
       tax_rate_manual: z.string().optional(),
       inventory_unit_label: z.string().trim().min(1, t("form.errors.inventoryUnitRequired")),
@@ -539,7 +564,7 @@ export function EditPackagedProductSheet({
       <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent side="right" className="flex h-dvh max-w-125! flex-col gap-0 p-0">
         <SheetHeader>
-          <SheetTitle>Editar producto con presentaciones</SheetTitle>
+          <SheetTitle>{t("form.packaged.editTitle")}</SheetTitle>
           <SheetDescription>{product?.name ?? "—"}</SheetDescription>
         </SheetHeader>
 
@@ -551,9 +576,8 @@ export function EditPackagedProductSheet({
               noValidate
               className="space-y-8 pt-6"
             >
-              {/* Datos básicos */}
               <FieldSet>
-                <h3 className="text-sm font-semibold">Datos básicos</h3>
+                <h3 className="text-sm font-semibold">{t("form.sections.basicData")}</h3>
                 <FieldGroup>
                   <FormItem>
                     <FormControl>
@@ -584,11 +608,11 @@ export function EditPackagedProductSheet({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="gap-1">
-                          Nombre
+                          {t("form.fields.name")}
                           <span className="text-destructive">*</span>
                         </FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="Ej. Aceite Girasol" />
+                          <Input {...field} placeholder={t("form.packaged.namePlaceholder")} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -600,11 +624,11 @@ export function EditPackagedProductSheet({
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Descripción</FormLabel>
+                        <FormLabel>{t("form.fields.description")}</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            placeholder="Descripción opcional del producto base"
+                            placeholder={t("form.packaged.descriptionPlaceholder")}
                           />
                         </FormControl>
                         <FormMessage />
@@ -618,9 +642,9 @@ export function EditPackagedProductSheet({
                       name="sku"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>SKU</FormLabel>
+                          <FormLabel>{t("form.fields.sku")}</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="Se genera automáticamente" />
+                            <Input {...field} placeholder={t("form.fields.skuAutoGenerated")} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -631,9 +655,9 @@ export function EditPackagedProductSheet({
                       name="barcode"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Código de barras</FormLabel>
+                          <FormLabel>{t("form.fields.barcode")}</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="Escanea o escríbelo" />
+                            <Input {...field} placeholder={t("form.fields.scanOrType")} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -647,11 +671,11 @@ export function EditPackagedProductSheet({
                     render={({ field }) => (
                       <FormItem>
                           <FormLabel className="gap-1">
-                            Precio base
+                            {t("form.fields.basePrice")}
                             <span className="text-destructive">*</span>
                           </FormLabel>
                         <CurrencyField
-                          label="Precio base"
+                          label={t("form.fields.basePrice")}
                           config={countryConfig}
                           hasForm={false}
                           value={toNum(field.value)}
@@ -661,7 +685,7 @@ export function EditPackagedProductSheet({
                           inputRef={field.ref}
                           placeholder="0"
                         />
-                        <FieldDescription>Precio de venta base. Los impuestos se calculan al vender.</FieldDescription>
+                        <FieldDescription>{t("form.packaged.basePriceDescription")}</FieldDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -736,11 +760,11 @@ export function EditPackagedProductSheet({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="gap-1">
-                            Costo
+                            {t("form.fields.cost")}
                             <span className="text-destructive">*</span>
                           </FormLabel>
                           <CurrencyField
-                            label="Costo"
+                            label={t("form.fields.cost")}
                             config={countryConfig}
                             hasForm={false}
                             value={toNum(field.value)}
@@ -750,7 +774,7 @@ export function EditPackagedProductSheet({
                             inputRef={field.ref}
                             placeholder="0"
                           />
-                          <FieldDescription>Costo de compra o reposición.</FieldDescription>
+                          <FieldDescription>{t("form.packaged.costDescription")}</FieldDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -770,10 +794,9 @@ export function EditPackagedProductSheet({
                 </FieldGroup>
               </FieldSet>
 
-              {/* Presentaciones */}
               <FieldSet data-error-anchor="presentations">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">Presentaciones</h3>
+                  <h3 className="text-sm font-semibold">{t("form.packaged.presentationsTitle")}</h3>
                   <Button
                     type="button"
                     variant="ghost"
@@ -794,9 +817,13 @@ export function EditPackagedProductSheet({
                     }
                   >
                     <IconPlus className="mr-1 size-4" />
-                    Agregar
+                    {t("form.packaged.addPresentation")}
                   </Button>
                 </div>
+
+                <p className="text-xs text-muted-foreground">
+                  {t("form.packaged.presentationsDescription")}
+                </p>
 
                 <FormField
                   control={form.control}
@@ -804,26 +831,32 @@ export function EditPackagedProductSheet({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="gap-1">
-                        ¿Cómo controlas el inventario base?
+                        {t("form.packaged.inventoryUnitLabel")}
                         <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <SelectTrigger data-field-path={field.name}>
-                            <SelectValue placeholder="Selecciona la unidad base" />
+                            <SelectValue placeholder={t("form.packaged.inventoryUnitPlaceholder")} />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="max-h-[300px] overflow-y-auto">
                             <SelectGroup>
-                              {PACKAGED_BASE_UNIT_OPTIONS.map((o) => (
-                                <SelectItem key={o.value} value={o.value}>
-                                  {o.label}
-                                </SelectItem>
-                              ))}
+                              {packedBaseUnitOptions.map((o) => {
+                                const Icon = UNIT_ICONS[o.value];
+                                return (
+                                  <SelectItem key={o.value} value={o.value}>
+                                    <div className="flex items-center gap-2">
+                                      {Icon && <Icon className="size-4 text-muted-foreground" />}
+                                      {o.label}
+                                    </div>
+                                  </SelectItem>
+                                );
+                              })}
                             </SelectGroup>
                           </SelectContent>
                         </Select>
                       </FormControl>
-                      <FieldDescription>La unidad con la que llevas el inventario base.</FieldDescription>
+                      <FieldDescription>{t("form.packaged.inventoryUnitDescription")}</FieldDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -849,7 +882,7 @@ export function EditPackagedProductSheet({
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium">
-                          Presentación #{index + 1}
+                          {t("form.packaged.presentationNumber", { number: index + 1 })}
                         </span>
                         <Button
                           type="button"
@@ -908,11 +941,11 @@ export function EditPackagedProductSheet({
                           render={({ field: f }) => (
                             <FormItem>
                               <FormLabel className="gap-1">
-                                Nombre
+                                {t("form.fields.name")}
                                 <span className="text-destructive">*</span>
                               </FormLabel>
                               <FormControl>
-                                <Input {...f} placeholder="Ej. Caja x20" />
+                                <Input {...f} placeholder={t("form.packaged.presentationNamePlaceholder")} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -923,9 +956,9 @@ export function EditPackagedProductSheet({
                           name={`presentations.${index}.description`}
                           render={({ field: f }) => (
                             <FormItem>
-                              <FormLabel>Descripción</FormLabel>
+                              <FormLabel>{t("form.fields.description")}</FormLabel>
                               <FormControl>
-                                <Input {...f} placeholder="Opcional" />
+                                <Input {...f} placeholder={t("form.fields.optional")} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -937,7 +970,7 @@ export function EditPackagedProductSheet({
                           render={({ field: f }) => (
                             <FormItem>
                               <FormLabel className="gap-1">
-                                ¿Cuántas unidades trae?
+                                {t("form.packaged.unitsContained")}
                                 <span className="text-destructive">*</span>
                               </FormLabel>
                               <FormControl>
@@ -946,12 +979,12 @@ export function EditPackagedProductSheet({
                                   type="number"
                                   min="1"
                                   step="1"
-                                  placeholder="Ej. 20"
+                                  placeholder={t("form.packaged.unitFactorPlaceholder")}
                                   onChange={(e) => f.onChange(e.target.value)}
                                 />
                               </FormControl>
                               <FieldDescription>
-                                Cuánto se descuenta del inventario al venderla.
+                                {t("form.packaged.unitFactorDescription")}
                               </FieldDescription>
                               <FormMessage />
                             </FormItem>
@@ -962,9 +995,9 @@ export function EditPackagedProductSheet({
                           name={`presentations.${index}.sku`}
                           render={({ field: f }) => (
                             <FormItem>
-                              <FormLabel>SKU</FormLabel>
+                              <FormLabel>{t("form.fields.sku")}</FormLabel>
                               <FormControl>
-                                <Input {...f} placeholder="Opcional" />
+                                <Input {...f} placeholder={t("form.fields.optional")} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -975,9 +1008,9 @@ export function EditPackagedProductSheet({
                           name={`presentations.${index}.barcode`}
                           render={({ field: f }) => (
                             <FormItem>
-                              <FormLabel>Código de barras</FormLabel>
+                              <FormLabel>{t("form.fields.barcode")}</FormLabel>
                               <FormControl>
-                                <Input {...f} placeholder="Escanea o escríbelo" />
+                                <Input {...f} placeholder={t("form.fields.scanOrType")} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -992,11 +1025,11 @@ export function EditPackagedProductSheet({
                           render={({ field: f }) => (
                             <FormItem>
                               <FormLabel className="gap-1">
-                                Precio de venta
+                                {t("form.fields.salePrice")}
                                 <span className="text-destructive">*</span>
                               </FormLabel>
                               <CurrencyField
-                                label="Precio de venta"
+                                label={t("form.fields.salePrice")}
                                 config={countryConfig}
                                 hasForm={false}
                                 value={toNum(f.value)}
@@ -1007,7 +1040,7 @@ export function EditPackagedProductSheet({
                                 placeholder="0"
                               />
                               <FieldDescription>
-                                Precio de venta base por esta presentación.
+                                {t("form.packaged.salePriceDescription")}
                               </FieldDescription>
                             <FormMessage />
                           </FormItem>
@@ -1130,10 +1163,10 @@ export function EditPackagedProductSheet({
 
               <div className="flex items-center justify-end gap-2 pb-4">
                 <Button type="button" variant="outline" onClick={onClose}>
-                  Cancelar
+                  {t("actions.cancel")}
                 </Button>
                 <Button type="submit" disabled={isUpdating}>
-                  {isUpdating ? "Guardando…" : "Guardar cambios"}
+                  {isUpdating ? t("actions.saving") : t("actions.saveChanges")}
                 </Button>
               </div>
             </form>

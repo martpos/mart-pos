@@ -166,7 +166,9 @@
       "addProduct": "Adicione um produto para iniciar uma venda"
     },
     "cart": {
-      "overstock": "Sobre stock"
+      "overstock": "Sobre estoque",
+      "taxLine": "IVA {{rate}}%",
+      "totalLine": "Total"
     },
     "summary": {
       "products": "Produtos",

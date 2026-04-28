@@ -51,39 +51,42 @@ function buildPresentationDraftId() {
   return `presentation-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-const requiredCurrencySchema = z.preprocess(
-  (value) => toNumberOrNull(value),
-  z.number({
-    required_error: "El precio es obligatorio",
-    invalid_type_error: "El precio es obligatorio",
-  }),
-);
-
-const requiredUnitFactorSchema = z.preprocess(
-  (value) => toNumberOrNull(value),
-  z.number({
-    required_error: "La cantidad es obligatoria",
-    invalid_type_error: "La cantidad es obligatoria",
-  }),
-);
-
 const optionalCurrencySchema = z.preprocess(
   (value) => toNumberOrNull(value),
   z.number().nullable(),
 );
 
-const schema = z.object({
-  name: z.string().min(2, "Nombre requerido"),
-  sku: z.string().optional(),
-  barcode: z.string().optional(),
-  price: requiredCurrencySchema,
-  secondary_price: optionalCurrencySchema,
-  tertiary_price: optionalCurrencySchema,
-  unit_factor: requiredUnitFactorSchema,
-});
+function buildSchema(t: (key: string, options?: Record<string, unknown>) => string) {
+  const requiredCurrencySchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.priceRequired"),
+      invalid_type_error: t("form.errors.priceRequired"),
+    }),
+  );
 
-type FormValues = z.input<typeof schema>;
-type SubmitValues = z.output<typeof schema>;
+  const requiredUnitFactorSchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.unitFactorRequired"),
+      invalid_type_error: t("form.errors.unitFactorRequired"),
+    }),
+  );
+
+  return z.object({
+    name: z.string().min(2, t("form.errors.nameRequired")),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
+    price: requiredCurrencySchema,
+    secondary_price: optionalCurrencySchema,
+    tertiary_price: optionalCurrencySchema,
+    unit_factor: requiredUnitFactorSchema,
+  });
+}
+
+type Schema = ReturnType<typeof buildSchema>;
+type FormValues = z.input<Schema>;
+type SubmitValues = z.output<Schema>;
 
 export interface PresentationDraft {
   id: string;
@@ -139,6 +142,7 @@ export function PresentationDraftSheet({
   parentProductName: string;
 }) {
   const { t } = useTranslation("app-store-products");
+  const schema = buildSchema(t);
   const countryConfig =
     POS_COUNTRY_CONFIG[storeCountry] ?? POS_COUNTRY_CONFIG.US;
   const [showSecondaryPrice, setShowSecondaryPrice] = useState(false);
@@ -218,14 +222,17 @@ export function PresentationDraftSheet({
       >
         <SheetHeader>
           <SheetTitle>
-            {initialPresentation ? "Editar presentación" : "Nueva presentación"}
+            {initialPresentation ? t("form.presentation.editTitle") : t("form.presentation.newTitle")}
           </SheetTitle>
           <SheetDescription>
-            Configura cómo venderás {parentProductName.trim() || "este producto"}
             {inventoryUnitLabel.trim()
-              ? ` por ${inventoryUnitLabel.trim()}`
-              : ""}
-            .
+              ? t("form.presentation.description", {
+                  product: parentProductName.trim() || t("form.presentation.thisProduct"),
+                  unit: inventoryUnitLabel.trim(),
+                })
+              : t("form.presentation.descriptionNoUnit", {
+                  product: parentProductName.trim() || t("form.presentation.thisProduct"),
+                })}
           </SheetDescription>
         </SheetHeader>
 
@@ -242,8 +249,7 @@ export function PresentationDraftSheet({
                   <FieldContent>
                     <FieldTitle>{t("form.sections.basicData")}</FieldTitle>
                     <FieldDescription>
-                      Define el nombre comercial, el factor de inventario y los
-                      identificadores de esta presentación.
+                      {t("form.presentation.basicDataDescription")}
                     </FieldDescription>
                   </FieldContent>
                 </Field>
@@ -254,11 +260,11 @@ export function PresentationDraftSheet({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="gap-1">
-                        Nombre de la presentación
+                        {t("form.presentation.nameLabel")}
                         <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Ej. Caja x20" />
+                        <Input {...field} placeholder={t("form.presentation.namePlaceholder")} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -271,7 +277,7 @@ export function PresentationDraftSheet({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="gap-1">
-                        ¿Cuántas unidades trae?
+                        {t("form.presentation.unitsContained")}
                         <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
@@ -288,8 +294,7 @@ export function PresentationDraftSheet({
                         />
                       </FormControl>
                       <FieldDescription>
-                        Cuánto se descuenta del inventario base al vender esta
-                        presentación.
+                        {t("form.presentation.unitFactorDescription")}
                       </FieldDescription>
                       <FormMessage />
                     </FormItem>
@@ -336,8 +341,7 @@ export function PresentationDraftSheet({
                   <FieldContent>
                     <FieldTitle>{t("form.sections.prices")}</FieldTitle>
                     <FieldDescription>
-                      Guarda los precios que usarás cuando esta presentación se
-                      venda en caja.
+                      {t("form.presentation.pricesDescription")}
                     </FieldDescription>
                   </FieldContent>
                 </Field>
@@ -364,7 +368,7 @@ export function PresentationDraftSheet({
                         inputRef={field.ref}
                       />
                       <FieldDescription>
-                        Precio de venta base por esta presentación.
+                        {t("form.presentation.salePriceDescription")}
                       </FieldDescription>
                       <FormMessage />
                     </FormItem>
@@ -435,7 +439,7 @@ export function PresentationDraftSheet({
                   {t("actions.cancel")}
                 </Button>
                 <Button type="submit">
-                  {initialPresentation ? t("actions.saveChanges") : "Guardar presentación"}
+                  {initialPresentation ? t("actions.saveChanges") : t("form.presentation.save")}
                 </Button>
               </div>
             </form>

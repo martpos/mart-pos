@@ -117,46 +117,24 @@ function getVariantChildrenCount(product: Product) {
   return 0;
 }
 
-function getProductUnitLabel(product: Product) {
-  const label = String(product.inventory_unit_label ?? "").trim();
-  return label || "unidad";
+type TFunction = (key: string, options?: Record<string, unknown>) => string;
+
+function getProductUnitLabel(product: Product, t: TFunction) {
+  const label = String(product.inventory_unit_label ?? "").trim().toLowerCase();
+  if (!label) return t("list.unitDefault");
+  const translated = t(`unitLabels.${label}`);
+  return translated !== `unitLabels.${label}` ? translated : label;
 }
 
-function formatBulkUnitLabel(product: Product) {
-  const unit = getProductUnitLabel(product).toLowerCase();
-
-  switch (unit) {
-    case "kg":
-      return "kilo";
-    case "g":
-      return "gramo";
-    case "lb":
-      return "libra";
-    case "oz":
-      return "onza";
-    case "l":
-      return "litro";
-    case "ml":
-      return "mililitro";
-    case "m":
-      return "metro";
-    case "cm":
-      return "centímetro";
-    default:
-      return getProductUnitLabel(product);
-  }
-}
-
-function getPriceSuffix(product: Product) {
+function getPriceSuffix(product: Product, t: TFunction) {
   if (product.product_kind === "bulk") {
-    return `por ${formatBulkUnitLabel(product)}`;
+    return t("list.priceSuffix.per", { unit: getProductUnitLabel(product, t) });
   }
-
-  return `x ${getProductUnitLabel(product)}`;
+  return "";
 }
 
-function getStockSuffix(product: Product) {
-  return getProductUnitLabel(product);
+function getStockSuffix(product: Product, t: TFunction) {
+  return getProductUnitLabel(product, t);
 }
 
 const KIND_BADGE_CLASS: Record<EffectiveKind, string> = {
@@ -809,16 +787,16 @@ export default function ProductsList() {
               const kind = getEffectiveKind(p);
               if (kind === "variant_parent") {
                 const variantCount = getVariantChildrenCount(p);
-                return `${variantCount} variante${variantCount !== 1 ? "s" : ""}`;
+                return t("list.variantCount", { count: variantCount });
               }
               if (kind === "packaged") {
                 const active = p.presentations.filter(
                   (pr) => pr.is_active,
                 ).length;
-                return `${active} presentación${active !== 1 ? "es" : ""}`;
+                return t("list.presentationCount", { count: active });
               }
               if (kind === "bulk") {
-                return p.inventory_unit_label || "A granel";
+                return getProductUnitLabel(p, t) || t("list.bulkDefault");
               }
               if (kind === "variant_child") {
                 const attrs = Object.values(p.variant_attributes ?? {});
@@ -828,8 +806,12 @@ export default function ProductsList() {
               }
               return p.barcode || t("list.noCode");
             },
-            mobileSubtitle: (p) =>
-              `$${(p.price || 0).toLocaleString()} ${getPriceSuffix(p)}`,
+            mobileSubtitle: (p) => {
+              const suffix = getPriceSuffix(p, t);
+              return suffix
+                ? `$${(p.price || 0).toLocaleString()} ${suffix}`
+                : `$${(p.price || 0).toLocaleString()}`;
+            },
             image: (p) => p.image_url,
             fallbackIcon: (
               <IconTag className="size-5 text-muted-foreground/40" />
@@ -839,7 +821,12 @@ export default function ProductsList() {
             {
               label: t("list.columns.price"),
               render: (p) =>
-                `$${(p.price || 0).toLocaleString()} ${getPriceSuffix(p)}`,
+                (() => {
+                const suffix = getPriceSuffix(p, t);
+                return suffix
+                  ? `$${(p.price || 0).toLocaleString()} ${suffix}`
+                  : `$${(p.price || 0).toLocaleString()}`;
+              })(),
             },
             {
               label: t("list.columns.stock"),
@@ -854,7 +841,7 @@ export default function ProductsList() {
                         : "text-primary",
                   )}
                 >
-                  {formatStockQuantity(p.on_hand)} {getStockSuffix(p)}
+                  {formatStockQuantity(p.on_hand)} {getStockSuffix(p, t)}
                 </span>
               ),
             },
@@ -905,7 +892,7 @@ export default function ProductsList() {
               return (
                 <>
                   <div className="text-xs font-medium text-muted-foreground">
-                    Presentaciones
+                    {t("list.expanded.presentations")}
                   </div>
                   {p.presentations.map((pres) => (
                     <ExpandableListChild
@@ -914,7 +901,7 @@ export default function ProductsList() {
                       image={pres.image_url ?? null}
                       subtitle={[
                         pres.sku ? `SKU ${pres.sku}` : null,
-                        `x${pres.unit_factor} ${p.inventory_unit_label}`,
+                        `x${pres.unit_factor} ${getProductUnitLabel(p, t)}`,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -924,7 +911,9 @@ export default function ProductsList() {
                           variant="outline"
                           className="text-[10px] border-blue-500/50 text-blue-600 dark:text-blue-400"
                         >
-                          {pres.is_active === false ? "Inactiva" : "Activa"}
+                          {pres.is_active === false
+                            ? t("list.expanded.presentationInactive")
+                            : t("list.expanded.presentationActive")}
                         </Badge>
                       }
                     />
@@ -933,22 +922,34 @@ export default function ProductsList() {
               );
             }
             if (p.product_kind === "bulk" && p.bulk_config) {
+              const unitCode = p.bulk_config.measure_unit_code;
+              const translatedUnit = unitCode
+                ? (() => {
+                    const key = `unitLabels.${unitCode}`;
+                    const tr = t(key);
+                    return tr !== key ? tr : unitCode;
+                  })()
+                : t("list.unitDefault");
               return (
                 <>
                   <div className="text-xs font-medium text-muted-foreground">
-                    Configuración a granel
+                    {t("list.expanded.bulkConfig")}
                   </div>
                   <ExpandableListChild
-                    title={`Unidad: ${p.bulk_config.measure_unit_code}`}
-                    subtitle={`paso ${p.bulk_config.quantity_step} · mín ${p.bulk_config.min_quantity} · factor ${p.bulk_config.stock_unit_factor}`}
+                    title={t("list.expanded.bulkUnit", { unit: translatedUnit })}
+                    subtitle={t("list.expanded.bulkDetail", {
+                      step: p.bulk_config.quantity_step,
+                      min: p.bulk_config.min_quantity,
+                      factor: p.bulk_config.stock_unit_factor,
+                    })}
                     badge={
                       <Badge
                         variant="outline"
                         className="text-[10px] border-orange-500/50 text-orange-600 dark:text-orange-400"
                       >
                         {p.bulk_config.allows_fraction
-                          ? "Fracciones"
-                          : "Solo enteros"}
+                          ? t("list.expanded.bulkFractions")
+                          : t("list.expanded.bulkWholeOnly")}
                       </Badge>
                     }
                   />

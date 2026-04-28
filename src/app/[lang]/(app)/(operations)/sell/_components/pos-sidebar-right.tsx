@@ -189,6 +189,7 @@ function formatCartItemPrice(item: CartItem, currencySymbol: string) {
 }
 
 function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currencySymbol: string }) {
+  const { t } = useTranslation("app-sell");
   const parts = getCartItemNameParts(item);
   const displayName = parts ? parts.child : item.name;
 
@@ -221,9 +222,9 @@ function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currenc
             {qtyDisplay} × {fmt(item.price)} = {fmt(lineSubtotal)}
           </span>
           {item.tax > 0 && (
-            <span>IVA {item.tax}%: {fmt(lineTax)}</span>
+            <span>{t("sidebar.cart.taxLine", { rate: item.tax })}: {fmt(lineTax)}</span>
           )}
-          <span className="font-medium text-foreground">Total: {fmt(lineTotal)}</span>
+          <span className="font-medium text-foreground">{t("sidebar.cart.totalLine")}: {fmt(lineTotal)}</span>
         </div>
         {(item.category || item.sku || item.barcode) && (
           <div className="mt-1 flex flex-col gap-0.5 border-t pt-1.5 text-xs text-muted-foreground">

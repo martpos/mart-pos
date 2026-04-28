@@ -139,32 +139,42 @@ const attributeSchema = z.object({
   value: z.string().optional(),
 });
 
-const requiredCostSchema = z.preprocess(
-  (value) => toNumberOrNull(value),
-  z.number({
-    required_error: "El costo es obligatorio",
-    invalid_type_error: "El costo es obligatorio",
-  }),
-);
+function buildVariantSchema(t: (key: string, options?: Record<string, unknown>) => string) {
+  const requiredCostSchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.costRequired"),
+      invalid_type_error: t("form.errors.costRequired"),
+    }),
+  );
 
-const variantSchema = z.object({
-  name: z.string().optional(),
-  sku: z.string().optional(),
-  barcode: z.string().optional(),
-  description: z.string().max(DESCRIPTION_MAX_LENGTH, "Máximo 240 caracteres").optional(),
-  price: z.union([z.number(), z.string()]).optional(),
-  secondary_price: z.union([z.number(), z.string()]).nullable().optional(),
-  tertiary_price: z.union([z.number(), z.string()]).nullable().optional(),
-  cost_price: requiredCostSchema,
-  has_expiration: z.boolean().optional(),
-  is_visible_public: z.boolean().optional(),
-  attributes: z.array(attributeSchema).default([]),
-});
+  return z.object({
+    name: z.string().optional(),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
+    description: z.string().max(DESCRIPTION_MAX_LENGTH, t("form.errors.descriptionTooLong", { max: DESCRIPTION_MAX_LENGTH })).optional(),
+    price: z.union([z.number(), z.string()]).optional(),
+    secondary_price: z.union([z.number(), z.string()]).nullable().optional(),
+    tertiary_price: z.union([z.number(), z.string()]).nullable().optional(),
+    cost_price: requiredCostSchema,
+    has_expiration: z.boolean().optional(),
+    is_visible_public: z.boolean().optional(),
+    attributes: z.array(attributeSchema).default([]),
+  });
+}
 
 function buildSchema(
   country: string,
   t: (key: string, options?: Record<string, unknown>) => string,
 ) {
+  const requiredCostSchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.costRequired"),
+      invalid_type_error: t("form.errors.costRequired"),
+    }),
+  );
+
   const requiredPriceSchema = z.preprocess(
     (value) => toNumberOrNull(value),
     z.number({
@@ -195,8 +205,8 @@ function buildSchema(
       tax_rate_manual: z.string().optional(),
       parent_attributes: z.array(attributeSchema).default([]),
       variants: z
-        .array(variantSchema)
-        .max(MAX_VARIANTS, "Máximo 3 variantes")
+        .array(buildVariantSchema(t))
+        .max(MAX_VARIANTS, t("form.errors.maxVariants", { max: MAX_VARIANTS }))
         .default([]),
     })
     .superRefine((values, ctx) => {
@@ -242,7 +252,7 @@ function buildSchema(
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["variants"],
-          message: "Agrega al menos una variante vendible",
+          message: t("form.errors.atLeastOneVariant"),
         });
       }
 

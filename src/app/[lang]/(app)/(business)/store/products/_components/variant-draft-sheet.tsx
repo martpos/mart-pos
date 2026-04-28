@@ -101,72 +101,74 @@ const attributeSchema = z.object({
   value: z.string().optional(),
 });
 
-const requiredCurrencySchema = z.preprocess(
-  (value) => toNumberOrNull(value),
-  z.number({
-    required_error: "El precio es obligatorio",
-    invalid_type_error: "El precio es obligatorio",
-  }),
-);
-
-const requiredCostSchema = z.preprocess(
-  (value) => toNumberOrNull(value),
-  z.number({
-    required_error: "El costo es obligatorio",
-    invalid_type_error: "El costo es obligatorio",
-  }),
-);
-
 const optionalCurrencySchema = z.preprocess(
   (value) => toNumberOrNull(value),
   z.number().nullable(),
 );
 
-const schema = z
-  .object({
-    name: z.string().min(2, "Nombre requerido"),
-    description: z
-      .string()
-      .max(DESCRIPTION_MAX_LENGTH, "Máximo 240 caracteres")
-      .optional(),
-    sku: z.string().optional(),
-    barcode: z.string().optional(),
-    price: requiredCurrencySchema,
-    secondary_price: optionalCurrencySchema,
-    tertiary_price: optionalCurrencySchema,
-    cost_price: requiredCostSchema,
-    has_expiration: z.boolean().optional(),
-    is_visible_public: z.boolean().optional(),
-    variant_attributes: z
-      .array(attributeSchema)
-      .default([{ key: "", value: "" }]),
-  })
-  .superRefine((values, ctx) => {
-    values.variant_attributes.forEach((attribute, index) => {
-      const hasKey = Boolean(attribute.key?.trim());
-      const hasValue = Boolean(attribute.value?.trim());
+function buildSchema(t: (key: string, options?: Record<string, unknown>) => string) {
+  const requiredCurrencySchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.priceRequired"),
+      invalid_type_error: t("form.errors.priceRequired"),
+    }),
+  );
 
-      if (hasKey && !hasValue) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["variant_attributes", index, "value"],
-          message: "Completa el valor",
-        });
-      }
+  const requiredCostSchema = z.preprocess(
+    (value) => toNumberOrNull(value),
+    z.number({
+      required_error: t("form.errors.costRequired"),
+      invalid_type_error: t("form.errors.costRequired"),
+    }),
+  );
 
-      if (!hasKey && hasValue) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["variant_attributes", index, "key"],
-          message: "Completa el atributo",
-        });
-      }
+  return z
+    .object({
+      name: z.string().min(2, t("form.errors.nameRequired")),
+      description: z
+        .string()
+        .max(DESCRIPTION_MAX_LENGTH, t("form.errors.descriptionTooLong", { max: DESCRIPTION_MAX_LENGTH }))
+        .optional(),
+      sku: z.string().optional(),
+      barcode: z.string().optional(),
+      price: requiredCurrencySchema,
+      secondary_price: optionalCurrencySchema,
+      tertiary_price: optionalCurrencySchema,
+      cost_price: requiredCostSchema,
+      has_expiration: z.boolean().optional(),
+      is_visible_public: z.boolean().optional(),
+      variant_attributes: z
+        .array(attributeSchema)
+        .default([{ key: "", value: "" }]),
+    })
+    .superRefine((values, ctx) => {
+      values.variant_attributes.forEach((attribute, index) => {
+        const hasKey = Boolean(attribute.key?.trim());
+        const hasValue = Boolean(attribute.value?.trim());
+
+        if (hasKey && !hasValue) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["variant_attributes", index, "value"],
+            message: t("form.errors.attributeValueRequired"),
+          });
+        }
+
+        if (!hasKey && hasValue) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["variant_attributes", index, "key"],
+            message: t("form.errors.attributeRequired"),
+          });
+        }
+      });
     });
+}
 
-  });
-
-type FormValues = z.input<typeof schema>;
-type SubmitValues = z.output<typeof schema>;
+type Schema = ReturnType<typeof buildSchema>;
+type FormValues = z.input<Schema>;
+type SubmitValues = z.output<Schema>;
 
 export interface VariantDraft {
   id: string;
@@ -240,6 +242,7 @@ export function VariantDraftSheet({
   parentProductName: string;
 }) {
   const { t } = useTranslation("app-store-products");
+  const schema = buildSchema(t);
   const countryConfig =
     POS_COUNTRY_CONFIG[storeCountry] ?? POS_COUNTRY_CONFIG.US;
   const skuManualOverrideRef = useRef(false);
@@ -420,7 +423,7 @@ export function VariantDraftSheet({
                     <FieldContent>
                       <FieldTitle>{t("form.sections.basicData")}</FieldTitle>
                       <FieldDescription>
-                        Completa la información que verá el equipo en caja.
+                        {t("form.variantDraft.basicDataDescription")}
                       </FieldDescription>
                     </FieldContent>
                   </Field>
@@ -566,7 +569,7 @@ export function VariantDraftSheet({
                     <FieldContent>
                       <FieldTitle>{t("form.sections.prices")}</FieldTitle>
                       <FieldDescription>
-                        Deja listos precios, costos y visibilidad.
+                        {t("form.variantDraft.pricesDescription")}
                       </FieldDescription>
                     </FieldContent>
                   </Field>

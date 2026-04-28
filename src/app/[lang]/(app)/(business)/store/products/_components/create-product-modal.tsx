@@ -56,6 +56,11 @@ import {
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconPlus, IconX } from "@tabler/icons-react";
+import {
+  Box, Package, Package2, Database, Wine, ShoppingBag, Pill,
+  Puzzle, Scroll, FlaskConical, Mail, Layers, LayoutGrid,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -115,13 +120,27 @@ const PRODUCT_KIND_COPY: Record<
   },
 };
 
-const PACKAGED_BASE_UNIT_OPTIONS = [
-  { value: "unit", label: "Unidad" },
-  { value: "piece", label: "Pieza" },
-  { value: "bottle", label: "Botella" },
-  { value: "can", label: "Lata" },
-  { value: "tablet", label: "Tableta" },
-];
+const PACKAGED_BASE_UNIT_VALUES = [
+  "unit", "box", "can", "bottle", "bag", "pack",
+  "tablet", "capsule", "piece", "roll", "jar", "sachet", "bundle", "tray",
+] as const;
+
+const UNIT_ICONS: Record<string, LucideIcon> = {
+  unit: Box,
+  box: Package,
+  can: Database,
+  bottle: Wine,
+  bag: ShoppingBag,
+  pack: Package2,
+  tablet: Pill,
+  capsule: Pill,
+  piece: Puzzle,
+  roll: Scroll,
+  jar: FlaskConical,
+  sachet: Mail,
+  bundle: Layers,
+  tray: LayoutGrid,
+};
 
 
 
@@ -517,6 +536,10 @@ export default function ProductSheet({
   productType = "simple",
 }: ProductSheetProps) {
   const { t } = useTranslation("app-store-products");
+  const packedBaseUnitOptions = PACKAGED_BASE_UNIT_VALUES.map((v) => ({
+    value: v,
+    label: t(`form.packaged.baseUnitOptions.${v}`),
+  }));
   const { createProduct } = useCreateProduct();
   const { currentEmployee } = usePOSSession();
   const activeStoreId = useStore((state) => state.activeStore?.id);
@@ -1003,8 +1026,8 @@ export default function ProductSheet({
         onSave={handleSavePresentationDraft}
         initialPresentation={presentationSheetDraft}
         storeCountry={resolvedStoreCountry}
-        inventoryUnitLabel={form.watch("inventory_unit_label") || "unidad"}
-        parentProductName={form.watch("name") || "este producto"}
+        inventoryUnitLabel={form.watch("inventory_unit_label") || "unit"}
+        parentProductName={form.watch("name") || ""}
       />
 
       <ImageCropModal
@@ -1378,7 +1401,7 @@ export default function ProductSheet({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="gap-1">
-                            ¿Cómo controlas el inventario base?
+                            {t("form.packaged.inventoryUnitLabel")}
                             <span className="text-destructive">*</span>
                           </FormLabel>
                           <FormControl>
@@ -1387,21 +1410,27 @@ export default function ProductSheet({
                               onValueChange={field.onChange}
                             >
                               <SelectTrigger data-field-path={field.name}>
-                                <SelectValue placeholder="Selecciona la unidad base" />
+                                <SelectValue placeholder={t("form.packaged.inventoryUnitPlaceholder")} />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="max-h-[300px] overflow-y-auto">
                                 <SelectGroup>
-                                  {PACKAGED_BASE_UNIT_OPTIONS.map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                      {option.label}
-                                    </SelectItem>
-                                  ))}
+                                  {packedBaseUnitOptions.map((option) => {
+                                    const Icon = UNIT_ICONS[option.value];
+                                    return (
+                                      <SelectItem key={option.value} value={option.value}>
+                                        <div className="flex items-center gap-2">
+                                          {Icon && <Icon className="size-4 text-muted-foreground" />}
+                                          {option.label}
+                                        </div>
+                                      </SelectItem>
+                                    );
+                                  })}
                                 </SelectGroup>
                               </SelectContent>
                             </Select>
                           </FormControl>
                           <FieldDescription>
-                            La unidad con la que llevas el inventario base.
+                            {t("form.packaged.inventoryUnitDescription")}
                           </FieldDescription>
                           <FormMessage />
                         </FormItem>
@@ -1432,7 +1461,7 @@ export default function ProductSheet({
                                 index={index}
                                 storeCountry={resolvedStoreCountry}
                                 inventoryUnitLabel={
-                                  form.watch("inventory_unit_label") || "unidad"
+                                  form.watch("inventory_unit_label") || "unit"
                                 }
                                 errorMessage={presentationRowError}
                                 onEdit={() => handleEditPresentation(index)}

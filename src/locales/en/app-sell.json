@@ -211,7 +211,9 @@
       "addProduct": "Add a product to start a sale"
     },
     "cart": {
-      "overstock": "Overstock"
+      "overstock": "Overstock",
+      "taxLine": "VAT {{rate}}%",
+      "totalLine": "Total"
     },
     "summary": {
       "products": "Products",
