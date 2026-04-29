@@ -7,6 +7,7 @@ export { createVariantProductAction } from "./actions/create-variant-product";
 export { setProductImageAction } from "./actions/set-product-image";
 export {
   updateProductAction,
+  type BatchWithStock,
   removeImageProductAction,
   toggleProductStatus,
   setProductDeletedStatusAction,

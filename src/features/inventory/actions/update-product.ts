@@ -52,6 +52,13 @@ const defaultValues: UpdateProductProps = {
   tax_rate_manual: null,
 };
 
+export type BatchWithStock = {
+  batch_id: string;
+  product_id: string;
+  expiration_date: string | null;
+  quantity: number;
+};
+
 export const updateProductAction = async (
   product: UpdateProductProps = defaultValues,
 ) => {
@@ -387,7 +394,10 @@ export const getBatchesWithStockProduct = async ({
   const supabase = await createServer();
 
   try {
-    const { data, error } = await supabase.rpc("get_batches_with_stock", {
+    const { data, error } = await supabase.rpc<
+      "get_batches_with_stock",
+      BatchWithStock[]
+    >("get_batches_with_stock", {
       p_store_id: store_id,
       p_environment: environment,
       p_product_id: product_id || null,

@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
 import {
   MAX_STOCK_QTY_DECIMALS,
+  type BatchWithStock,
   Product,
   formatStockQuantity,
   formatStockQuantityInput,
@@ -61,11 +62,7 @@ const formSchema = z.object({
 });
 const MAX_QTY_DIGITS = 12;
 
-type BatchOption = {
-  batch_id: string;
-  expiration_date: string | null;
-  quantity: number;
-};
+type BatchOption = BatchWithStock;
 
 interface RemoveStockSheetProps {
   product: Product | null;
@@ -234,12 +231,26 @@ export function RemoveStockSheet({
       setRawQtyInput("");
       setHasExplicitDecimalInput(false);
       if (product.has_expiration) {
-        setLoadingBatches(true);
-        fetchBatches(product)
-          .then((data) => {
-            setBatches(data as BatchOption[]);
-          })
-          .finally(() => setLoadingBatches(false));
+        void (async () => {
+          setLoadingBatches(true);
+
+          try {
+            const data = await fetchBatches(product);
+            setBatches(data);
+          } catch (error) {
+            console.error(
+              "[RemoveStockSheet] Unexpected error while loading batches",
+              {
+                productId: product.id,
+                storeId: product.store_id,
+                error,
+              },
+            );
+            setBatches([]);
+          } finally {
+            setLoadingBatches(false);
+          }
+        })();
       } else {
         setBatches([]);
       }

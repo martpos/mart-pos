@@ -96,7 +96,8 @@ export function SidebarContextHeader({
   const { t } = useTranslation("app-sidebar");
   const { currentEmployee } = usePOSSession();
   const { activeStore: storeActive } = useStore();
-  const activeStoreId = storeActive?.id;
+  const resolvedActiveStore = storeActive ?? activeStore;
+  const activeStoreId = resolvedActiveStore?.id;
 
   const { theme, setTheme } = useTheme();
   const router = useRouter();
@@ -113,7 +114,7 @@ export function SidebarContextHeader({
 
   const resolvedTheme = theme === "dark" ? "dark" : "light";
   const roleAccess = getRoleRouteAccess(
-    currentEmployee?.role ?? storeActive?.employee_role ?? null,
+    currentEmployee?.role ?? resolvedActiveStore?.employee_role ?? null,
   );
   const canOpenGeneralSettings = roleAccess.topLevel.includes("/general-settings");
 
@@ -179,7 +180,7 @@ export function SidebarContextHeader({
 
   if (!config) return null;
 
-  if (config.type === "switch" && !activeStore) {
+  if (config.type === "switch" && !resolvedActiveStore) {
     return (
       <div className="h-14 w-full px-4 flex items-center gap-3">
         <Skeleton className="size-8 rounded-md shrink-0" />
@@ -244,15 +245,15 @@ export function SidebarContextHeader({
           <div className="flex gap-2 items-center min-w-0">
             <div className="w-9 shrink-0 rounded-md overflow-hidden">
               <AspectRatio ratio={1}>
-                {storeActive?.logo_url ? (
+                {resolvedActiveStore?.logo_url ? (
                   <Image
-                    alt={storeActive.name || ""}
-                    src={storeActive.logo_url}
+                    alt={resolvedActiveStore.name || ""}
+                    src={resolvedActiveStore.logo_url}
                     fill
                     priority
                     quality={100}
                     unoptimized={shouldBypassNextImageOptimization(
-                      storeActive.logo_url,
+                      resolvedActiveStore.logo_url,
                     )}
                     className="object-cover"
                   />
@@ -260,7 +261,9 @@ export function SidebarContextHeader({
                   <div
                     className={cn(
                       "size-24 rounded-md",
-                      bgGradient[storeActive?.name?.[0]?.toLowerCase() ?? ""] ??
+                      bgGradient[
+                        resolvedActiveStore?.name?.[0]?.toLowerCase() ?? ""
+                      ] ??
                         bgGradient.default,
                     )}
                   />
@@ -269,7 +272,7 @@ export function SidebarContextHeader({
             </div>
             <div className="min-w-0">
               <Text className="truncate text-sm font-medium leading-none">
-                {storeActive?.name || "—"}
+                {resolvedActiveStore?.name || "—"}
               </Text>
               <Text variant="caption" className="truncate">
                 {currentEmployee?.full_name || "—"}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useProductsStore, Product, findProductInTree } from "./use-products";
 import {
+  type BatchWithStock,
   removeStockProductAction,
   getBatchesWithStockProduct,
 } from "@features/inventory";
@@ -117,7 +118,7 @@ export function useRemoveStock() {
     }
   };
 
-  const fetchBatches = async (product: Product) => {
+  const fetchBatches = async (product: Product): Promise<BatchWithStock[]> => {
     const target = resolveStockMovementTarget(product);
     const { data, error } = await getBatchesWithStockProduct({
       store_id: product.store_id,
@@ -125,6 +126,13 @@ export function useRemoveStock() {
       product_id: target.productId,
     });
     if (error) {
+      console.error("[useRemoveStock.fetchBatches] Failed to load batches", {
+        productId: product.id,
+        targetProductId: target.productId,
+        storeId: product.store_id,
+        environment: useStoreEnvironment.getState().getEnvironment(product.store_id),
+        error,
+      });
       toast.error("Error al cargar lotes");
       return [];
     }

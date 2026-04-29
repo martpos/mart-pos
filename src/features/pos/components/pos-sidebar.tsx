@@ -48,7 +48,11 @@ import {
   usePOSSession,
 } from "@features/pos";
 import type { StoreData } from "@features/stores";
-import { useActiveStoreEnvironment, useStoreAccess } from "@features/stores";
+import {
+  useActiveStoreEnvironment,
+  useStore,
+  useStoreAccess,
+} from "@features/stores";
 import {
   IconBrain,
   IconBuildingStore,
@@ -405,13 +409,15 @@ export function POSSidebar({
     (state) => state.selectedRegister,
   );
   const sessionsByKey = useCashRegisterStore((state) => state.sessionsByKey);
+  const hydratedActiveStore = useStore((state) => state.activeStore);
   const pathname = usePathname();
   const router = useRouter();
   const { lang }: { lang: string } = useParams();
-  const activeStoreId = activeStore?.id;
+  const resolvedActiveStore = hydratedActiveStore ?? activeStore;
+  const activeStoreId = resolvedActiveStore?.id;
   const { environment, hasHydrated } = useActiveStoreEnvironment(activeStoreId);
   const canUseElectronicInvoicing = supportsElectronicInvoicingByCountry(
-    activeStore?.country,
+    resolvedActiveStore?.country,
   );
   const { status: cashStatus } = usePOSCashSession(
     activeStoreId,
@@ -980,7 +986,7 @@ export function POSSidebar({
             config={{
               type: "switch",
             }}
-            activeStore={activeStore}
+            activeStore={resolvedActiveStore}
             currentEmployee={currentEmployee}
             onClick={
               requiresPinLock
