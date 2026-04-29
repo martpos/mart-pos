@@ -394,10 +394,7 @@ export const getBatchesWithStockProduct = async ({
   const supabase = await createServer();
 
   try {
-    const { data, error } = await supabase.rpc<
-      "get_batches_with_stock",
-      BatchWithStock[]
-    >("get_batches_with_stock", {
+    const { data, error } = await supabase.rpc("get_batches_with_stock", {
       p_store_id: store_id,
       p_environment: environment,
       p_product_id: product_id || null,
@@ -407,7 +404,7 @@ export const getBatchesWithStockProduct = async ({
       return { error, data: null };
     }
 
-    return { error: null, data };
+    return { error: null, data: (data as BatchWithStock[] | null) ?? null };
   } catch (err: any) {
     return {
       error: { message: err.message || "Error inesperado" },
