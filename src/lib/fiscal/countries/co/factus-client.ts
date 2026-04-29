@@ -6,7 +6,6 @@ import {
   FactusCreditNoteResponseData,
   FactusEnvironment,
   FactusInvoicePayload,
-  FactusMunicipality,
   FactusUnitMeasure,
 } from "@/lib/fiscal/countries/co/factus-types";
 
@@ -317,19 +316,6 @@ async function fetchFactusAllPages(
   return result;
 }
 
-export async function getFactusMunicipalitiesCatalog(
-  environment: FactusEnvironment,
-) {
-  const rows = await fetchFactusAllPages(environment, "/v1/municipalities");
-  return rows.map((row: any) => ({
-    id: row?.id,
-    code: row?.code,
-    name: row?.name,
-    department:
-      row?.department?.name ?? row?.department_name ?? row?.department ?? null,
-  }));
-}
-
 export async function getFactusTributesCatalog(environment: FactusEnvironment) {
   const rows = await fetchFactusAllPages(environment, "/v1/tributes/products");
   return rows.map((row: any) => ({
@@ -504,53 +490,4 @@ export function normalizeFactusError(error: unknown) {
       normalizeFactusErrorMessage(payload, asError.message || "Factus failed") ||
       "Factus failed",
   };
-}
-
-export async function searchFactusMunicipalities(
-  environment: FactusEnvironment,
-  search: string,
-) {
-  const token = await getAccessToken(environment);
-  const query = encodeURIComponent(search.trim());
-  const url = `${resolveBaseUrl(environment)}/v1/municipalities?name=${query}`;
-
-  const response = await fetchWithTimeout(url, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    cache: "no-store",
-  });
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const detail = normalizeFactusErrorMessage(
-      payload,
-      `Factus municipalities failed (${response.status})`,
-    );
-    throw new Error(detail);
-  }
-
-  const rawList = Array.isArray(payload?.data)
-    ? payload.data
-    : Array.isArray(payload)
-      ? payload
-      : [];
-
-  return rawList
-    .map((item: any) => ({
-      id: Number(item?.id),
-      code: item?.code ? String(item.code) : undefined,
-      name: String(item?.name ?? ""),
-      department:
-        item?.department?.name ??
-        item?.department_name ??
-        item?.department ??
-        undefined,
-    }))
-    .filter(
-      (item: FactusMunicipality) =>
-        Number.isFinite(item.id) && item.id > 0 && item.name.length > 0,
-    ) as FactusMunicipality[];
 }

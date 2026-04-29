@@ -11,6 +11,31 @@ interface PageProps {
 
 export const dynamic = "force-dynamic";
 
+function normalizePublicSalePayload(data: any) {
+  if (!data || typeof data !== "object") return data;
+
+  const invoiceFiscalUid = data.invoice?.fiscal_uid ?? data.invoice?.cufe ?? null;
+
+  return {
+    ...data,
+    invoice:
+      data.invoice && typeof data.invoice === "object"
+        ? {
+            ...data.invoice,
+            fiscal_uid: invoiceFiscalUid,
+          }
+        : data.invoice,
+    actions:
+      data.actions && typeof data.actions === "object"
+        ? {
+            ...data.actions,
+            can_copy_fiscal_uid:
+              data.actions.can_copy_fiscal_uid ?? data.actions.can_copy_cufe,
+          }
+        : data.actions,
+  };
+}
+
 export default async function PublicSaleByQueryPage({ params }: PageProps) {
   const { lang, query } = await params;
   const { t } = await initTranslations(lang, ["app-sale"]);
@@ -24,7 +49,8 @@ export default async function PublicSaleByQueryPage({ params }: PageProps) {
     },
   );
 
-  const found = Boolean(data?.found);
+  const normalizedData = normalizePublicSalePayload(data);
+  const found = Boolean(normalizedData?.found);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-6 sm:px-6 lg:px-8">
@@ -50,7 +76,7 @@ export default async function PublicSaleByQueryPage({ params }: PageProps) {
             </CardContent>
           </Card>
         ) : (
-          <PublicSaleResult data={data} />
+          <PublicSaleResult data={normalizedData} />
         )}
       </div>
 

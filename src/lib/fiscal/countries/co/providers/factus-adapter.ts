@@ -2,7 +2,6 @@ import {
   deleteFactusInvoiceByReference,
   downloadFactusInvoiceDocument,
   getFactusInvoiceByNumber,
-  getFactusMunicipalitiesCatalog,
   getFactusNumberingRanges,
   getFactusTributesCatalog,
   normalizeFactusError,
@@ -29,9 +28,6 @@ export const factusAdapter: FiscalProviderAdapter = {
   },
   getNumberingRanges(environment: FiscalEnvironment, filters) {
     return getFactusNumberingRanges(environment, filters);
-  },
-  getMunicipalitiesCatalog(environment: FiscalEnvironment) {
-    return getFactusMunicipalitiesCatalog(environment);
   },
   getTributesCatalog(environment: FiscalEnvironment) {
     return getFactusTributesCatalog(environment);

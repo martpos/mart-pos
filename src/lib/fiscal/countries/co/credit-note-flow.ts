@@ -23,6 +23,7 @@ export async function runFiscalCreditNoteFlow(input: {
   correctionConceptCode: string;
   environment: FiscalEnvironment;
   provider: FiscalProviderAdapter;
+  observation?: string | null;
   requestPayloadOverride?: FiscalCreditNotePayload | null;
   readCreditNotePayload: (
     creditNoteId: string,
@@ -35,6 +36,7 @@ export async function runFiscalCreditNoteFlow(input: {
     electronicInvoiceId: input.electronicInvoiceId,
     correctionConceptCode: input.correctionConceptCode,
     environment: input.environment,
+    hasObservation: Boolean(String(input.observation ?? "").trim()),
     overridePayload: Boolean(input.requestPayloadOverride),
   });
 
@@ -95,7 +97,11 @@ export async function runFiscalCreditNoteFlow(input: {
     const basePayload =
       input.requestPayloadOverride ??
       (await input.readCreditNotePayload(creditNoteId, input.environment, false));
-    const requestPayload = normalizeFactusV1CreditNotePayload(basePayload);
+    const requestPayload = normalizeFactusV1CreditNotePayload({
+      ...basePayload,
+      observation:
+        String(input.observation ?? "").trim() || basePayload.observation,
+    });
     console.info("[FISCAL][credit-note] payload ready", {
       creditNoteId,
       fromOverride: Boolean(input.requestPayloadOverride),

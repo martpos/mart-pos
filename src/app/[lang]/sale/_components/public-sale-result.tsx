@@ -47,14 +47,14 @@ interface PublicSalePayload {
   };
   invoice: {
     environment?: "sandbox" | "production" | null;
-    cufe: string | null;
+    fiscal_uid: string | null;
     dian_status: string | null;
     validated_at: string | null;
     pdf_url: string | null;
   };
   actions: {
     can_download_pdf: boolean;
-    can_copy_cufe: boolean;
+    can_copy_fiscal_uid: boolean;
     can_view_dian: boolean;
   };
   items: PublicSaleItem[];
@@ -139,14 +139,14 @@ function formatPaymentMethod(
 }
 
 function buildDianUrl(
-  cufe: string,
+  fiscal_uid: string,
   environment?: "sandbox" | "production" | null,
 ) {
   const baseUrl =
     environment === "production"
       ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
       : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: cufe });
+  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -526,7 +526,7 @@ async function downloadPublicSalePdf(
 }
 
 function cufeFromPayload(data: PublicSalePayload) {
-  return String(data.invoice.cufe || "").trim();
+  return String(data.invoice.fiscal_uid || "").trim();
 }
 
 export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
@@ -536,7 +536,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
   const saleTimeZone = data.sale.sale_timezone ?? null;
   const cufe = cufeFromPayload(data);
   const canViewDian = data.actions.can_view_dian && Boolean(cufe);
-  const canCopyCufe = data.actions.can_copy_cufe && Boolean(cufe);
+  const canCopyCufe = data.actions.can_copy_fiscal_uid && Boolean(cufe);
   const showDianSection = data.has_dian_data && Boolean(cufe);
   const paymentMethodLabels = {
     cash: t("paymentMethods.cash"),

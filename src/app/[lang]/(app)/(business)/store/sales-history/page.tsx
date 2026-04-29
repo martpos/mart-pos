@@ -91,7 +91,7 @@ interface SaleDetailFiscal {
   status?: string | null;
   reference_code?: string | null;
   invoice_number?: string | null;
-  cufe?: string | null;
+  fiscal_uid?: string | null;
 }
 
 interface SaleDetailPayload {
@@ -145,7 +145,7 @@ interface SaleListItem {
   status: string;
   has_electronic_invoice: boolean;
   electronic_invoice_status?: string | null;
-  cufe?: string | null;
+  fiscal_uid?: string | null;
   currency_code: string | null;
   is_refund: boolean;
   is_offline: boolean;
@@ -267,12 +267,12 @@ function maskEmail(email?: string | null) {
   return `${maskedLocal}@${maskedDomain}${tld ? `.${tld}` : ""}`;
 }
 
-function buildDianDocumentUrl(cufe: string, environment?: string | null) {
+function buildDianDocumentUrl(fiscal_uid: string, environment?: string | null) {
   const baseUrl =
     environment === "production"
       ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
       : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: cufe });
+  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -547,7 +547,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     invoice?.invoice_number ??
     input.fallbackInvoiceNumber ??
     "Sin número";
-  const cufe = invoice?.cufe ?? "-";
+  const cufe = invoice?.fiscal_uid ?? "-";
   const validatedAt = invoice?.validated ?? invoice?.validated_at ?? "-";
   const observation = invoice?.observation ?? "Sin observaciones";
   const companyName =
@@ -1225,7 +1225,7 @@ async function buildSaleDetailPdf(input: {
       7.3,
     );
     y -= 8;
-    drawText(`CUFE: ${input.detail.fiscal?.cufe || "-"}`, margin, y, 7.3);
+    drawText(`CUFE: ${input.detail.fiscal?.fiscal_uid || "-"}`, margin, y, 7.3);
   }
 
   const poweredByText =
@@ -1548,9 +1548,9 @@ export default function PaymentsPage() {
               label: () => t("actions.copyCufe"),
               icon: () => <IconCopy className="size-4" />,
               onClick: async (item) => {
-                if (!item.cufe) return;
+                if (!item.fiscal_uid) return;
                 try {
-                  await navigator.clipboard.writeText(String(item.cufe));
+                  await navigator.clipboard.writeText(String(item.fiscal_uid));
                   toast.success(t("toasts.cufeCopied"));
                 } catch {
                   toast.error(t("errors.copyCufeFailed"));
@@ -1559,7 +1559,7 @@ export default function PaymentsPage() {
               hidden: (item) =>
                 !canUseElectronicInvoicing ||
                 !item.has_electronic_invoice ||
-                !item.cufe,
+                !item.fiscal_uid,
             },
             {
               label: () => t("actions.downloadPdf"),
@@ -1655,7 +1655,7 @@ export default function PaymentsPage() {
               onClick: async (item) => {
                 try {
                   const invoice = await getInvoiceBySale(item.sale_id);
-                  const cufe = invoice?.cufe || item.cufe;
+                  const cufe = invoice?.fiscal_uid || item.fiscal_uid;
                   if (!cufe) {
                     toast.error(t("errors.invoiceMissingCufe"));
                     return;
@@ -1672,7 +1672,7 @@ export default function PaymentsPage() {
               hidden: (item) =>
                 !canUseElectronicInvoicing ||
                 !item.has_electronic_invoice ||
-                !item.cufe,
+                !item.fiscal_uid,
             },
             {
               label: () => t("actions.viewFullSale"),
@@ -1815,11 +1815,11 @@ export default function PaymentsPage() {
                 },
                 {
                   label: t("columns.cufe"),
-                  render: (item) => item.cufe || "-",
+                  render: (item) => item.fiscal_uid || "-",
                   hidden: (item) =>
                     !canUseElectronicInvoicing ||
                     !item.has_electronic_invoice ||
-                    !item.cufe,
+                    !item.fiscal_uid,
                 },
                 {
                   label: t("columns.dianStatus"),
@@ -1924,7 +1924,7 @@ export default function PaymentsPage() {
                         {loadingSaleDetail ? (
                           <Skeleton className="inline-flex h-4 w-56 align-middle" />
                         ) : (
-                          saleDetail.fiscal?.cufe || "-"
+                          saleDetail.fiscal?.fiscal_uid || "-"
                         )}
                       </Text>
                     </div>
@@ -2198,7 +2198,7 @@ export default function PaymentsPage() {
                 if (!pendingEmailSale) return;
                 try {
                   const documentId = String(
-                    pendingEmailSale.cufe || pendingEmailSale.sale_number || "",
+                    pendingEmailSale.fiscal_uid || pendingEmailSale.sale_number || "",
                   );
                   if (!documentId) {
                     toast.error(t("errors.missingInvoiceIdentifier"));

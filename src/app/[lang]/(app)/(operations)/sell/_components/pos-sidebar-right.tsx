@@ -328,12 +328,12 @@ async function toDataUrlFromImageUrl(url: string | null | undefined) {
   }
 }
 
-function buildDianDocumentUrl(cufe: string, environment?: string | null) {
+function buildDianDocumentUrl(fiscal_uid: string, environment?: string | null) {
   const baseUrl =
     environment === "production"
       ? "https://catalogo-vpfe.dian.gov.co/Document/FindDocument"
       : "https://catalogo-vpfe-hab.dian.gov.co/Document/FindDocument";
-  const params = new URLSearchParams({ DocumentKey: cufe });
+  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -398,7 +398,7 @@ interface HistorySaleDetailPayload {
     status?: string | null;
     reference_code?: string | null;
     invoice_number?: string | null;
-    cufe?: string | null;
+    fiscal_uid?: string | null;
   };
 }
 
@@ -428,7 +428,7 @@ interface HistorySaleListItem {
   currencyCode: string | null;
   hasElectronicInvoice: boolean;
   electronicInvoiceStatus: string | null;
-  cufe: string | null;
+  fiscal_uid: string | null;
   employeeId: string | null;
   employeeName: string | null;
   items: Array<{
@@ -483,7 +483,7 @@ function createHistoryDetailPlaceholder(
     fiscal: {
       status: sale.electronicInvoiceStatus,
       invoice_number: sale.invoiceId != null ? String(sale.invoiceId) : null,
-      cufe: sale.cufe,
+      fiscal_uid: sale.fiscal_uid,
     },
   };
 }
@@ -542,7 +542,7 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
     ),
     electronicInvoiceStatus:
       detailsSale.electronicInvoiceStatus ?? detailsSale.fiscal?.status ?? null,
-    cufe: detailsSale.cufe ?? detailsSale.fiscal?.cufe ?? null,
+    fiscal_uid: detailsSale.fiscal_uid ?? detailsSale.fiscal?.fiscal_uid ?? null,
     employeeId: detailsSale.employeeId ?? null,
     employeeName: detailsSale.employeeName ?? base?.employee_name ?? null,
     items: Array.isArray(detailsSale.items)
@@ -827,7 +827,7 @@ export function SidebarRight({
         currencyCode: sale.currency_code,
         hasElectronicInvoice: sale.has_electronic_invoice,
         electronicInvoiceStatus: sale.electronic_invoice_status ?? null,
-        cufe: sale.cufe ?? null,
+        fiscal_uid: sale.fiscal_uid ?? null,
         employeeId: null,
         employeeName: sale.employee_name ?? null,
         items: [],
@@ -866,7 +866,7 @@ export function SidebarRight({
               sale.fiscalStatus === "validated"
                 ? "validated"
                 : (sale.fiscalStatus ?? null),
-            cufe: null,
+            fiscal_uid: null,
             employeeId: sale.employeeId ?? null,
             employeeName: sale.employeeName ?? null,
             items: sale.items.map((item, index) => ({
@@ -1484,7 +1484,7 @@ export function SidebarRight({
         customerName: detail.sale.customer_name,
         hasElectronicInvoice: detail.has_electronic_invoice,
         electronicInvoiceStatus: detail.fiscal?.status ?? null,
-        cufe: detail.fiscal?.cufe ?? null,
+        fiscal_uid: detail.fiscal?.fiscal_uid ?? null,
         employeeName: detail.sale.employee_name,
         items: detail.items.map((item) => ({
           id: item.id,
@@ -1604,7 +1604,7 @@ export function SidebarRight({
   const handleOpenDian = async (sale: (typeof mergedSales)[number]) => {
     await runHistoryAction(sale, async () => {
       const invoice = await getInvoiceBySale(sale.saleId);
-      const cufe = invoice?.cufe || sale.cufe;
+      const cufe = invoice?.fiscal_uid || sale.fiscal_uid;
       if (!cufe) {
         toast.error(t("sidebar.messages.invoiceMissingCufe"));
         return;
@@ -1624,7 +1624,7 @@ export function SidebarRight({
         ? await getInvoiceBySale(sale.saleId)
         : null;
       const documentId = String(
-        invoice?.cufe || sale.cufe || sale.saleNumber || sale.invoiceId || "",
+        invoice?.fiscal_uid || sale.fiscal_uid || sale.saleNumber || sale.invoiceId || "",
       );
 
       if (!documentId) {
@@ -3061,7 +3061,7 @@ export function SidebarRight({
                           size="sm"
                           variant="outline"
                           onClick={() => void handleOpenDian(sale)}
-                          disabled={historyActionKey === sale.key || !sale.cufe}
+                          disabled={historyActionKey === sale.key || !sale.fiscal_uid}
                         >
                           {t("sidebar.history.actions.dian")}
                         </Button>
@@ -3399,7 +3399,7 @@ export function SidebarRight({
                       onClick={() => void handleOpenDian(normalizedDetailsSale)}
                       disabled={
                         historyActionKey === normalizedDetailsSale.key ||
-                        !normalizedDetailsSale.cufe
+                        !normalizedDetailsSale.fiscal_uid
                       }
                     >
                       {t("sidebar.history.actions.dian")}

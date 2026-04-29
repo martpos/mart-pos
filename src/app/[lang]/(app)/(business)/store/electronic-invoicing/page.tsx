@@ -5,6 +5,8 @@ import {
   downloadElectronicInvoiceDocumentAction,
   getElectronicInvoiceDetailAction,
   getElectronicInvoicesAction,
+  getFiscalSetupStatusAction,
+  processFiscalCreditNoteAction,
   retryElectronicInvoiceAction,
   sendInvoiceByEmailAction,
   type ElectronicInvoiceRow,
@@ -26,6 +28,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -33,12 +43,27 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   type ElectronicInvoiceStatusFilter,
   useElectronicInvoicingFilters,
 } from "@features/pos";
-import { useStore, useStoreDateFormatter } from "@features/stores";
+import {
+  useActiveStoreEnvironment,
+  useStore,
+  useStoreDateFormatter,
+} from "@features/stores";
 import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
+import { getCoReferenceCodesByCategory } from "@/data/fiscal-catalogs";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -82,11 +107,18 @@ function canRetryInvoice(status: string) {
   );
 }
 
+function canCreateCreditNote(invoice: ElectronicInvoiceRow) {
+  return (
+    String(invoice.status || "").toLowerCase() === "validated" &&
+    Number(invoice.credit_notes_count ?? 0) === 0
+  );
+}
+
 function canDeleteInFactus(invoice: ElectronicInvoiceRow) {
   const status = String(invoice.status || "").toLowerCase();
   if (status === "validated" || status === "draft") return false;
   return Boolean(
-    invoice.provider_document_id || invoice.invoice_number || invoice.cufe,
+    invoice.provider_document_id || invoice.invoice_number || invoice.fiscal_uid,
   );
 }
 
@@ -94,13 +126,15 @@ function getExternalInvoiceIdentifier(invoice: ElectronicInvoiceRow) {
   return (
     invoice.provider_document_id ??
     invoice.invoice_number ??
-    invoice.cufe ??
+    invoice.fiscal_uid ??
     null
   );
 }
 
 const ELECTRONIC_INVOICE_PROVIDER = "factus" as const;
-const ELECTRONIC_INVOICE_ENVIRONMENT = "sandbox" as const;
+const CREDIT_NOTE_CORRECTION_CONCEPTS = getCoReferenceCodesByCategory(
+  "credit_note_correction_concept",
+);
 
 function hasFiscalProfileConfigured(profile: any) {
   if (!profile || profile.exists !== true) return false;
@@ -112,12 +146,12 @@ function hasFiscalProfileConfigured(profile: any) {
   );
 }
 
-function buildDianDocumentUrl(cufe: string, environment?: string | null) {
+function buildDianDocumentUrl(fiscal_uid: string, environment?: string | null) {
   const baseUrl =
     environment === "production"
       ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
       : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: cufe });
+  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -527,7 +561,7 @@ async function buildMartPosInvoicePdfFromFactus(input: {
     invoice?.invoice_number ??
     input.fallbackInvoiceNumber ??
     input.texts.noNumber;
-  const cufe = invoice?.cufe ?? "-";
+  const cufe = invoice?.fiscal_uid ?? "-";
   const validatedAt = invoice?.validated ?? invoice?.validated_at ?? "-";
   const observation = invoice?.observation ?? input.texts.noObservations;
   const companyName =
@@ -886,6 +920,7 @@ export default function ElectronicInvoicingPage() {
   const [page, setPage] = useState(1);
   const activeStore = useStore((state) => state.activeStore);
   const storeId = activeStore?.id;
+  const { environment } = useActiveStoreEnvironment(storeId);
   const storesHydrated = useStore((state) => state._hasHydrated);
   const storesLoaded = useStore((state) => state.isLoaded);
   const { formatDateTime } = useStoreDateFormatter();
@@ -982,11 +1017,37 @@ export default function ElectronicInvoicingPage() {
     useState<ElectronicInvoiceRow | null>(null);
   const [invoiceToEmail, setInvoiceToEmail] =
     useState<ElectronicInvoiceRow | null>(null);
+  const [invoiceToCreditNote, setInvoiceToCreditNote] =
+    useState<ElectronicInvoiceRow | null>(null);
+  const [creditNoteConceptCode, setCreditNoteConceptCode] = useState(
+    CREDIT_NOTE_CORRECTION_CONCEPTS[0]?.code ?? "2",
+  );
+  const [creditNoteObservation, setCreditNoteObservation] = useState("");
   const fiscalProfileQuery = useQuery({
     queryKey: ["store-fiscal-profile-guard", storeId],
     queryFn: async () => {
       if (!storeId) return null;
       const { data, error } = await getStoreFiscalProfileAction(storeId);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!storeId,
+    staleTime: 15_000,
+  });
+  const fiscalSetupQuery = useQuery({
+    queryKey: [
+      "fiscal-setup-status",
+      storeId,
+      environment,
+      ELECTRONIC_INVOICE_PROVIDER,
+    ],
+    queryFn: async () => {
+      if (!storeId) return null;
+      const { data, error } = await getFiscalSetupStatusAction({
+        storeId,
+        environment,
+        provider: ELECTRONIC_INVOICE_PROVIDER,
+      });
       if (error) throw error;
       return data;
     },
@@ -999,7 +1060,7 @@ export default function ElectronicInvoicingPage() {
       "electronic-invoices",
       storeId,
       ELECTRONIC_INVOICE_PROVIDER,
-      ELECTRONIC_INVOICE_ENVIRONMENT,
+      environment,
       status,
       search,
       page,
@@ -1011,7 +1072,7 @@ export default function ElectronicInvoicingPage() {
       const { data, error } = await getElectronicInvoicesAction({
         storeId,
         provider: ELECTRONIC_INVOICE_PROVIDER,
-        environment: ELECTRONIC_INVOICE_ENVIRONMENT,
+        environment,
         status: status as ElectronicInvoiceStatusFilter,
         search: search.trim() || null,
         limit,
@@ -1148,7 +1209,7 @@ export default function ElectronicInvoicingPage() {
     mutationFn: async (item: ElectronicInvoiceRow) => {
       if (!storeId) throw new Error("STORE_NOT_FOUND");
       if (!item.customer_email) throw new Error("CUSTOMER_EMAIL_REQUIRED");
-      const documentId = String(item.cufe || item.sale_number || item.sale_id);
+      const documentId = String(item.fiscal_uid || item.sale_number || item.sale_id);
       return sendInvoiceByEmailAction({
         storeId,
         lang,
@@ -1179,6 +1240,38 @@ export default function ElectronicInvoicingPage() {
     },
     onError: (error: any) => {
       toast.error(error?.message || t("toasts.emailError"));
+    },
+  });
+  const createCreditNoteMutation = useMutation({
+    mutationFn: async (input: {
+      invoice: ElectronicInvoiceRow;
+      correctionConceptCode: string;
+      observation: string;
+    }) => {
+      if (!storeId) throw new Error("STORE_NOT_FOUND");
+      return processFiscalCreditNoteAction({
+        storeId,
+        electronicInvoiceId: input.invoice.id,
+        correctionConceptCode: input.correctionConceptCode,
+        observation: input.observation,
+        environment: input.invoice.environment,
+      });
+    },
+    onSuccess: (result) => {
+      toast.success(
+        t("toasts.creditNoteCreated", {
+          number: result?.creditNoteNumber ?? "-",
+        }),
+      );
+      setInvoiceToCreditNote(null);
+      setCreditNoteObservation("");
+      setCreditNoteConceptCode(CREDIT_NOTE_CORRECTION_CONCEPTS[0]?.code ?? "2");
+      queryClient.invalidateQueries({
+        queryKey: ["electronic-invoices", storeId],
+      });
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || t("toasts.creditNoteError"));
     },
   });
 
@@ -1295,7 +1388,7 @@ export default function ElectronicInvoicingPage() {
             identifier={(item) => item.id}
             mainInfo={{
               title: (item) => item.invoice_number || t("list.noNumber"),
-              subtitle: (item) => t("list.cufePrefix", { cufe: item.cufe || "-" }),
+              subtitle: (item) => t("list.cufePrefix", { cufe: item.fiscal_uid || "-" }),
               mobileSubtitle: (item) => item.customer_name || item.sale_id,
               showImageContainer: false,
             }}
@@ -1325,6 +1418,25 @@ export default function ElectronicInvoicingPage() {
             )}
             actions={[
               {
+                label: () => t("actions.createCreditNote"),
+                icon: () => <IconRefresh className="size-4" />,
+                onClick: (item) => {
+                  setInvoiceToCreditNote(item);
+                  setCreditNoteConceptCode(
+                    CREDIT_NOTE_CORRECTION_CONCEPTS[0]?.code ?? "2",
+                  );
+                  setCreditNoteObservation(
+                    t("dialogs.creditNote.defaultObservation", {
+                      invoiceNumber:
+                        item.invoice_number || item.reference_code || item.id,
+                    }),
+                  );
+                },
+                hidden: (item) =>
+                  !canCreateCreditNote(item) ||
+                  fiscalSetupQuery.data?.has_credit_note_range === false,
+              },
+              {
                 label: () => t("actions.downloadPdf"),
                 icon: () => <IconFileTypePdf className="size-4" />,
                 onClick: (item) => martPdfMutation.mutate(item),
@@ -1345,23 +1457,23 @@ export default function ElectronicInvoicingPage() {
                 label: () => t("actions.viewInDian"),
                 icon: () => <IconReceipt className="size-4" />,
                 onClick: (item) => {
-                  if (!item.cufe) return;
+                  if (!item.fiscal_uid) return;
                   const dianUrl = buildDianDocumentUrl(
-                    item.cufe,
+                    item.fiscal_uid,
                     item.environment,
                   );
                   window.open(dianUrl, "_blank", "noopener,noreferrer");
                 },
-                hidden: (item) => !item.cufe,
+                hidden: (item) => !item.fiscal_uid,
               },
               {
                 label: () => t("actions.copyDianLink"),
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
-                  if (!item.cufe) return;
+                  if (!item.fiscal_uid) return;
                   try {
                     const dianUrl = buildDianDocumentUrl(
-                      item.cufe,
+                      item.fiscal_uid,
                       item.environment,
                     );
                     await navigator.clipboard.writeText(dianUrl);
@@ -1370,21 +1482,21 @@ export default function ElectronicInvoicingPage() {
                     toast.error(t("toasts.copyError"));
                   }
                 },
-                hidden: (item) => !item.cufe,
+                hidden: (item) => !item.fiscal_uid,
               },
               {
                 label: () => t("actions.copyCufe"),
                 icon: () => <IconCopy className="size-4" />,
                 onClick: async (item) => {
-                  if (!item.cufe) return;
+                  if (!item.fiscal_uid) return;
                   try {
-                    await navigator.clipboard.writeText(item.cufe);
+                    await navigator.clipboard.writeText(item.fiscal_uid);
                     toast.success(t("toasts.cufeCopied"));
                   } catch {
                     toast.error(t("toasts.copyError"));
                   }
                 },
-                hidden: (item) => !item.cufe,
+                hidden: (item) => !item.fiscal_uid,
               },
               {
                 label: () => t("actions.copySaleId"),
@@ -1420,11 +1532,11 @@ export default function ElectronicInvoicingPage() {
                 label: () => t("actions.viewOnline"),
                 icon: () => <IconExternalLink className="size-4" />,
                 onClick: (item) => {
-                  if (!item.cufe) return;
-                  const href = `/${lang}/sale/${encodeURIComponent(item.cufe)}`;
+                  if (!item.fiscal_uid) return;
+                  const href = `/${lang}/sale/${encodeURIComponent(item.fiscal_uid)}`;
                   window.open(href, "_blank", "noopener,noreferrer");
                 },
-                hidden: (item) => !item.cufe,
+                hidden: (item) => !item.fiscal_uid,
               },
               {
                 label: () => t("actions.sendToDian"),
@@ -1494,20 +1606,20 @@ export default function ElectronicInvoicingPage() {
                   {
                     label: t("details.cufe"),
                     render: (item) => {
-                      if (!item.cufe) return "-";
+                      if (!item.fiscal_uid) return "-";
                       return (
                         <button
                           type="button"
                           onClick={() => {
                             navigator.clipboard
-                              .writeText(String(item.cufe))
+                              .writeText(String(item.fiscal_uid))
                               .then(() => toast.success(t("toasts.cufeCopied")))
                               .catch(() => toast.error(t("toasts.copyError")));
                           }}
                           className="text-primary text-nowrap text-ellipsis overflow-hidden hover:underline underline-offset-2 cursor-pointer"
                         >
                           <span className="text-foreground text-nowrap text-ellipsis overflow-hidden">
-                            {item.cufe}
+                            {item.fiscal_uid}
                           </span>
                         </button>
                       );
@@ -1643,6 +1755,140 @@ export default function ElectronicInvoicingPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <Dialog
+        open={Boolean(invoiceToCreditNote)}
+        onOpenChange={(open) => {
+          if (!open && !createCreditNoteMutation.isPending) {
+            setInvoiceToCreditNote(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("dialogs.creditNote.title")}</DialogTitle>
+            <DialogDescription>
+              {t("dialogs.creditNote.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!invoiceToCreditNote) return;
+              createCreditNoteMutation.mutate({
+                invoice: invoiceToCreditNote,
+                correctionConceptCode: creditNoteConceptCode,
+                observation: creditNoteObservation.trim(),
+              });
+            }}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="credit-note-invoice-number">
+                  {t("dialogs.creditNote.fields.invoiceNumber")}
+                </Label>
+                <Input
+                  id="credit-note-invoice-number"
+                  value={
+                    invoiceToCreditNote?.invoice_number ||
+                    invoiceToCreditNote?.reference_code ||
+                    "-"
+                  }
+                  readOnly
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="credit-note-environment">
+                  {t("dialogs.creditNote.fields.environment")}
+                </Label>
+                <Input
+                  id="credit-note-environment"
+                  value={invoiceToCreditNote?.environment || "-"}
+                  readOnly
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="credit-note-cufe">
+                {t("dialogs.creditNote.fields.cufe")}
+              </Label>
+              <Input
+                id="credit-note-cufe"
+                value={invoiceToCreditNote?.fiscal_uid || "-"}
+                readOnly
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="credit-note-customer">
+                {t("dialogs.creditNote.fields.customer")}
+              </Label>
+              <Input
+                id="credit-note-customer"
+                value={invoiceToCreditNote?.customer_name || "-"}
+                readOnly
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="credit-note-concept">
+                {t("dialogs.creditNote.fields.concept")}
+              </Label>
+              <Select
+                value={creditNoteConceptCode}
+                onValueChange={setCreditNoteConceptCode}
+              >
+                <SelectTrigger id="credit-note-concept">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CREDIT_NOTE_CORRECTION_CONCEPTS.map((concept) => (
+                    <SelectItem key={concept.code} value={concept.code}>
+                      {concept.code} - {concept.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="credit-note-observation">
+                {t("dialogs.creditNote.fields.observation")}
+              </Label>
+              <Textarea
+                id="credit-note-observation"
+                value={creditNoteObservation}
+                onChange={(event) =>
+                  setCreditNoteObservation(event.target.value)
+                }
+                placeholder={t("dialogs.creditNote.placeholders.observation")}
+                rows={4}
+                maxLength={500}
+                required
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setInvoiceToCreditNote(null)}
+                disabled={createCreditNoteMutation.isPending}
+              >
+                {t("actions.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  createCreditNoteMutation.isPending ||
+                  !creditNoteConceptCode.trim() ||
+                  !creditNoteObservation.trim()
+                }
+              >
+                {createCreditNoteMutation.isPending
+                  ? t("actions.creatingCreditNote")
+                  : t("actions.confirmCreateCreditNote")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

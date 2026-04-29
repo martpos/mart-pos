@@ -34,12 +34,20 @@ interface SaleItem {
   status: string;
   has_electronic_invoice: boolean;
   electronic_invoice_status: string | null;
-  cufe: string | null;
+  fiscal_uid: string | null;
   is_refund: boolean;
   is_offline: boolean;
   notes: string | null;
   sale_timezone?: string | null;
   total_count: number;
+}
+
+function normalizeSaleHistoryRow(row: any): SaleItem {
+  const fiscalUid = row?.fiscal_uid ?? row?.cufe ?? null;
+  return {
+    ...row,
+    fiscal_uid: fiscalUid,
+  };
 }
 
 interface GetSalesHistoryProps {
@@ -117,7 +125,7 @@ export const getSalesHistoryAction = async ({
 
     return {
       error: null,
-      data: data || [],
+      data: Array.isArray(data) ? data.map(normalizeSaleHistoryRow) : [],
     };
   } catch (error: unknown) {
     appLogger.error("SALES_HISTORY", "Unhandled error fetching sales history", {

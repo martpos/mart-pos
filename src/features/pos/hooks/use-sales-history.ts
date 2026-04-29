@@ -274,7 +274,7 @@ export function useSalesHistory({
       status: s.status,
       has_electronic_invoice: false,
       electronic_invoice_status: null,
-      cufe: null,
+      fiscal_uid: null,
       is_refund: false,
       is_offline: s.isOffline,
       notes: null,

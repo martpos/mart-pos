@@ -52,7 +52,7 @@ export async function markInvoiceValidatedRpc(params: {
     p_response_payload: params.responsePayload,
     p_provider_document_id: params.providerDocumentId,
     p_invoice_number: params.invoiceNumber,
-    p_cufe: params.cufe,
+    p_fiscal_uid: params.cufe,
     p_pdf_url: params.pdfUrl ?? null,
     p_xml_url: params.xmlUrl ?? null,
   });
@@ -93,7 +93,7 @@ export async function markCreditNoteValidatedRpc(params: {
     p_response_payload: params.responsePayload,
     p_provider_credit_note_id: params.providerCreditNoteId,
     p_credit_note_number: params.creditNoteNumber,
-    p_cude: params.cude,
+    p_fiscal_uid: params.cude,
     p_pdf_url: null,
     p_xml_url: null,
   });

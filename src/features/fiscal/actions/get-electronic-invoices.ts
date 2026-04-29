@@ -16,7 +16,7 @@ export type ElectronicInvoiceRow = {
   provider?: FiscalProvider | null;
   reference_code?: string | null;
   invoice_number: string | null;
-  cufe: string | null;
+  fiscal_uid: string | null;
   provider_document_id?: number | string | null;
   numbering_range_id?: number | null;
   provider_numbering_range_id?: number | string | null;
@@ -47,6 +47,14 @@ export type ElectronicInvoiceRow = {
   created_at?: string;
   updated_at?: string;
 };
+
+function normalizeElectronicInvoiceRow(row: any): ElectronicInvoiceRow {
+  const fiscalUid = row?.fiscal_uid ?? row?.cufe ?? null;
+  return {
+    ...row,
+    fiscal_uid: fiscalUid,
+  };
+}
 
 async function assertStoreAccess(storeId: string) {
   const supabase = await createServer();
@@ -116,7 +124,10 @@ export async function getElectronicInvoicesAction(input: {
 
   if (error) return { error, data: [] as ElectronicInvoiceRow[] };
 
-  return { error: null, data: (data ?? []) as ElectronicInvoiceRow[] };
+  return {
+    error: null,
+    data: ((data ?? []) as any[]).map(normalizeElectronicInvoiceRow),
+  };
 }
 
 export async function retryElectronicInvoiceAction(input: {

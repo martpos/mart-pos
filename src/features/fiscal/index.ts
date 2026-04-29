@@ -82,14 +82,12 @@ export {
   submitFactusInvoice,
   submitFactusCreditNote,
   getFactusNumberingRanges,
-  getFactusMunicipalitiesCatalog,
   getFactusTributesCatalog,
   getFactusAcquirerByDocument,
   downloadFactusInvoiceDocument,
   deleteFactusInvoiceByReference,
   getFactusInvoiceByNumber,
   normalizeFactusError,
-  searchFactusMunicipalities,
 } from "@/lib/fiscal/countries/co/factus-client";
 
 // Providers

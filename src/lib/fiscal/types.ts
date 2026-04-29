@@ -101,13 +101,6 @@ export type FiscalCreditNotePayload = {
   }>;
 };
 
-export type FiscalMunicipalityCatalogRow = {
-  id: number;
-  code?: string;
-  name: string;
-  department?: string | null;
-};
-
 export type FiscalTributeCatalogRow = {
   id: number;
   code?: string;

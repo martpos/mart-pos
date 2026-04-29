@@ -2,7 +2,6 @@ import type {
   FiscalCreditNotePayload,
   FiscalEnvironment,
   FiscalInvoicePayload,
-  FiscalMunicipalityCatalogRow,
   FiscalNumberingRangeRow,
   FiscalProvider,
   FiscalProviderNormalizedError,
@@ -26,9 +25,6 @@ export interface FiscalProviderAdapter {
       document?: string | number;
     },
   ): Promise<FiscalNumberingRangeRow[]>;
-  getMunicipalitiesCatalog(
-    environment: FiscalEnvironment,
-  ): Promise<FiscalMunicipalityCatalogRow[]>;
   getTributesCatalog(
     environment: FiscalEnvironment,
   ): Promise<FiscalTributeCatalogRow[]>;

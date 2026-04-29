@@ -12,7 +12,6 @@ import {
   safeMarkCreditNoteFailed,
   safeMarkInvoiceFailed,
   summarizeFactusPayload,
-  syncReferenceCatalogsFromFactus,
   syncStoreNumberingRangesFromFactus,
 } from "@/lib/fiscal/countries/co/factus-runtime";
 import {
@@ -65,69 +64,6 @@ async function resolveTributeId(
   const asNumber = Number(input ?? 0);
   const candidate = Number.isFinite(asNumber) && asNumber > 0 ? asNumber : 0;
   const candidateRaw = String(input ?? "").trim();
-  const supabase = createServiceSupabase();
-  const findByAny = async (valueNum: number, valueRaw: string) => {
-    const byId = await supabase
-      .from("fe_tributes")
-      .select("id, code")
-      .eq("id", valueNum)
-      .limit(1)
-      .maybeSingle();
-    if (byId.data?.id) return byId.data;
-
-    if (valueRaw) {
-      const byCode = await supabase
-        .from("fe_tributes")
-        .select("id, code")
-        .eq("code", valueRaw)
-        .limit(1)
-        .maybeSingle();
-      if (byCode.data?.id) return byCode.data;
-    }
-    return null;
-  };
-
-  let found = await findByAny(candidate, candidateRaw);
-  if (!found) {
-    found = await findByAny(fallback, String(fallback));
-  }
-  if (!found && preferredCode) {
-    const byPreferredCode = await supabase
-      .from("fe_tributes")
-      .select("id, code")
-      .eq("code", preferredCode)
-      .limit(1)
-      .maybeSingle();
-    if (byPreferredCode.data?.id) {
-      found = byPreferredCode.data;
-    }
-  }
-  if (!found) {
-    try {
-      await syncReferenceCatalogsFromFactus(environment);
-    } catch (syncError: any) {
-      console.warn("[FISCAL][catalog-sync][tribute] failed", {
-        environment,
-        message: syncError?.message ?? "unknown_error",
-      });
-    }
-    found = await findByAny(candidate, candidateRaw);
-    if (!found) {
-      found = await findByAny(fallback, String(fallback));
-    }
-    if (!found && preferredCode) {
-      const byPreferredCode = await supabase
-        .from("fe_tributes")
-        .select("id, code")
-        .eq("code", preferredCode)
-        .limit(1)
-        .maybeSingle();
-      if (byPreferredCode.data?.id) {
-        found = byPreferredCode.data;
-      }
-    }
-  }
-  if (found?.id) return Number(found.id);
 
   try {
     const remoteTributes = await fiscalProvider.getTributesCatalog(environment);
@@ -147,28 +83,11 @@ async function resolveTributeId(
     const remoteId = Number(remoteMatch?.id ?? 0);
     if (remoteId > 0) return remoteId;
   } catch (syncError: any) {
-    console.warn("[FISCAL][catalog-sync][tribute-remote] failed", {
+    console.warn("[FISCAL][tribute-lookup] failed", {
       environment,
       message: syncError?.message ?? "unknown_error",
     });
   }
-
-  const { data: ivaFallback } = await supabase
-    .from("fe_tributes")
-    .select("id, code")
-    .eq("code", "01")
-    .limit(1)
-    .maybeSingle();
-  if (ivaFallback?.id) return Number(ivaFallback.id);
-
-  const { data: first } = await supabase
-    .from("fe_tributes")
-    .select("id")
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (first?.id) return Number(first.id);
   return fallback;
 }
 
@@ -441,6 +360,7 @@ export async function processFiscalCreditNote(input: {
   electronicInvoiceId: string;
   correctionConceptCode: string;
   environment?: FiscalEnvironment;
+  observation?: string | null;
   requestPayloadOverride?: FiscalCreditNotePayload | null;
 }) {
   return runFiscalCreditNoteFlow({
@@ -449,6 +369,7 @@ export async function processFiscalCreditNote(input: {
     correctionConceptCode: input.correctionConceptCode,
     environment: input.environment ?? "sandbox",
     provider: fiscalProvider,
+    observation: input.observation ?? null,
     requestPayloadOverride: input.requestPayloadOverride,
     readCreditNotePayload,
   });

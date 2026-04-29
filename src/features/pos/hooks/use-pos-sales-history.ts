@@ -26,7 +26,7 @@ export interface SaleHistoryItem {
   currencyCode?: string | null;
   hasElectronicInvoice?: boolean;
   electronicInvoiceStatus?: string | null;
-  cufe?: string | null;
+  fiscal_uid?: string | null;
   employeeId?: string | null;
   employeeName?: string | null;
   error?: string | null;
@@ -134,7 +134,7 @@ export function usePOSSalesHistory({
         currencyCode: r.currency_code ?? null,
         hasElectronicInvoice: Boolean(r.has_electronic_invoice),
         electronicInvoiceStatus: r.electronic_invoice_status ?? null,
-        cufe: r.cufe ?? null,
+        fiscal_uid: r.fiscal_uid ?? null,
         employeeId: r.employee_id ?? null,
         employeeName: r.employee_name ?? null,
         items,
@@ -169,7 +169,7 @@ export function usePOSSalesHistory({
           currencyCode: null,
           hasElectronicInvoice: false,
           electronicInvoiceStatus: null,
-          cufe: null,
+          fiscal_uid: null,
           employeeId: l.employeeId ?? null,
           employeeName: l.employeeName ?? null,
           error: l.error,

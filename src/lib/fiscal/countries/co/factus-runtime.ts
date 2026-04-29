@@ -119,20 +119,9 @@ export async function syncReferenceCatalogsFromFactus(
   environment: FiscalEnvironment,
 ) {
   const supabase = createServiceSupabase();
-  const [municipalitiesResult, tributesResult] = await Promise.allSettled([
-    fiscalProvider.getMunicipalitiesCatalog(environment),
+  const tributesResult = await Promise.allSettled([
     fiscalProvider.getTributesCatalog(environment),
-  ]);
-
-  if (
-    municipalitiesResult.status === "fulfilled" &&
-    municipalitiesResult.value.length > 0
-  ) {
-    await supabase.rpc("upsert_fe_municipalities", {
-      p_country_code: "CO",
-      p_rows: municipalitiesResult.value,
-    });
-  }
+  ]).then(([result]) => result);
 
   if (tributesResult.status === "fulfilled" && tributesResult.value.length > 0) {
     await supabase.rpc("upsert_fe_tributes", {

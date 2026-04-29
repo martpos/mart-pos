@@ -79,6 +79,7 @@ export async function processFiscalCreditNoteAction(input: {
   electronicInvoiceId: string;
   correctionConceptCode: string;
   environment?: FiscalEnvironment;
+  observation?: string | null;
   requestPayloadOverride?: FiscalCreditNotePayload | null;
 }) {
   return processFiscalCreditNote(input);

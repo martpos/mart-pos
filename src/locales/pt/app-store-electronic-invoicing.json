@@ -35,7 +35,9 @@
     "copyErro": "Não foi possível copiar para a área de transferência.",
     "cufeCopied": "CUFE copiado.",
     "saleNumberCopied": "Número da venda copiado.",
-    "consecutiveCopied": "Consecutivo copiado."
+    "consecutiveCopied": "Consecutivo copiado.",
+    "creditNoteCreated": "Nota de crédito {{number}} criada com sucesso.",
+    "creditNoteError": "Não foi possível criar a nota de crédito."
   },
   "empty": {
     "noFiscalProfile": {
@@ -64,7 +66,10 @@
     "deleteUnvalidated": "Excluir en Factus",
     "cancel": "Cancelar",
     "delete": "Excluir",
-    "sendEmail": "Enviar e-mail"
+    "sendEmail": "Enviar e-mail",
+    "createCreditNote": "Criar nota de crédito",
+    "confirmCreateCreditNote": "Criar nota de crédito",
+    "creatingCreditNote": "Criando nota..."
   },
   "list": {
     "noNumber": "Sem número",
@@ -97,6 +102,22 @@
     "email": {
       "title": "Enviar fatura por e-mail",
       "descriptionPrefix": "A fatura será enviada para"
+    },
+    "creditNote": {
+      "title": "Criar nota de crédito",
+      "description": "Cria uma nota de crédito total para esta fatura validada e a envia para o Factus.",
+      "defaultObservation": "Nota de crédito associada à fatura {{invoiceNumber}}.",
+      "fields": {
+        "invoiceNumber": "Fatura",
+        "environment": "Ambiente",
+        "cufe": "CUFE",
+        "customer": "Cliente",
+        "concept": "Motivo DIAN",
+        "observation": "Observação"
+      },
+      "placeholders": {
+        "observation": "Explique brevemente por que esta nota de crédito está sendo emitida."
+      }
     }
   },
   "pdf": {

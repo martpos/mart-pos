@@ -128,13 +128,6 @@ export type FactusCreditNoteResponseData = {
   };
 };
 
-export type FactusMunicipality = {
-  id: number;
-  code?: string;
-  name: string;
-  department?: string;
-};
-
 export type FactusUnitMeasure = {
   id: number;
   code?: string;

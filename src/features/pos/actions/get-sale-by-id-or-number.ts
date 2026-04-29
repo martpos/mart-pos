@@ -11,6 +11,26 @@ export interface GetSaleByIdOrNumberInput {
   sale_number?: number | null;
 }
 
+function normalizeSaleDetailPayload(data: any) {
+  if (!data || typeof data !== "object") return data;
+
+  const topLevelFiscalUid = data.fiscal_uid ?? data.cufe ?? null;
+  const fiscal =
+    data.fiscal && typeof data.fiscal === "object"
+      ? {
+          ...data.fiscal,
+          fiscal_uid:
+            data.fiscal.fiscal_uid ?? data.fiscal.cufe ?? topLevelFiscalUid,
+        }
+      : data.fiscal;
+
+  return {
+    ...data,
+    fiscal_uid: topLevelFiscalUid,
+    fiscal,
+  };
+}
+
 export async function getSaleByIdOrNumberAction(
   input: GetSaleByIdOrNumberInput,
 ): Promise<{ error: PostgrestError | null; data: any | null }> {
@@ -25,5 +45,5 @@ export async function getSaleByIdOrNumberAction(
   });
 
   if (error) return { error, data: null };
-  return { error: null, data: data ?? null };
+  return { error: null, data: normalizeSaleDetailPayload(data ?? null) };
 }

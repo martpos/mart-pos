@@ -35,7 +35,9 @@
     "copyError": "Could not copy to clipboard.",
     "cufeCopied": "CUFE copied.",
     "saleNumberCopied": "Sale number copied.",
-    "consecutiveCopied": "Consecutive number copied."
+    "consecutiveCopied": "Consecutive number copied.",
+    "creditNoteCreated": "Credit note {{number}} created successfully.",
+    "creditNoteError": "Could not create the credit note."
   },
   "empty": {
     "noFiscalProfile": {
@@ -64,7 +66,10 @@
     "deleteUnvalidated": "Delete in Factus",
     "cancel": "Cancel",
     "delete": "Delete",
-    "sendEmail": "Send email"
+    "sendEmail": "Send email",
+    "createCreditNote": "Create credit note",
+    "confirmCreateCreditNote": "Create credit note",
+    "creatingCreditNote": "Creating credit note..."
   },
   "list": {
     "noNumber": "No number",
@@ -97,6 +102,22 @@
     "email": {
       "title": "Send invoice by email",
       "descriptionPrefix": "The invoice will be sent to"
+    },
+    "creditNote": {
+      "title": "Create credit note",
+      "description": "Create a full credit note for this validated invoice and send it to Factus.",
+      "defaultObservation": "Credit note associated with invoice {{invoiceNumber}}.",
+      "fields": {
+        "invoiceNumber": "Invoice",
+        "environment": "Environment",
+        "cufe": "CUFE",
+        "customer": "Customer",
+        "concept": "DIAN reason",
+        "observation": "Observation"
+      },
+      "placeholders": {
+        "observation": "Briefly explain why you are issuing this credit note."
+      }
     }
   },
   "pdf": {
