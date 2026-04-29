@@ -189,6 +189,21 @@
       "openHistory": "Abrir historial",
       "viewShortcuts": "Ver atajos",
       "charge": "Cobrar"
+    },
+    "searchPlaceholderExample": "Prueba con: {{product}}",
+    "menu": {
+      "theme": "Tema",
+      "environment": "Entorno"
+    },
+    "theme": {
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
+    },
+    "environment": {
+      "sandbox": "Pruebas",
+      "production": "Negocio real",
+      "productionLocked": "Se habilita cuando creas al menos un producto y registras una venta."
     }
   },
   "sidebar": {
@@ -327,6 +342,7 @@
       "title": "Comprobante",
       "selectPlaceholder": "Selecciona formato",
       "options": {
+        "none": "Ninguno",
         "printReceipt": "Imprimir recibo",
         "downloadPdf": "Descargar PDF",
         "emailCustomer": "Enviar al cliente por correo",

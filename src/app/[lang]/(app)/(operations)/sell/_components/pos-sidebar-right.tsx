@@ -418,7 +418,7 @@ interface HistorySaleListItem {
   moneyReceived: number | null;
   changeAmount: number | null;
   method: "cash" | "card" | "transfer";
-  receiptType: "ticket" | "pdf";
+  receiptType: "none" | "ticket" | "pdf";
   isOffline: boolean;
   status: string;
   cashRegisterId: string | null;
@@ -525,7 +525,7 @@ function normalizeDetailsSale(detailsSale: any): HistorySaleListItem | null {
         : base?.payment_method === "card"
           ? "card"
           : "cash"),
-    receiptType: detailsSale.receiptType ?? "pdf",
+    receiptType: detailsSale.receiptType ?? "none",
     isOffline: Boolean(detailsSale.isOffline ?? base?.is_offline ?? false),
     status: detailsSale.status ?? base?.status ?? "completed",
     cashRegisterId:
@@ -636,7 +636,7 @@ export function SidebarRight({
   const [openSaleSummary, setOpenSaleSummary] = useState(false);
   const [openMobileCart, setOpenMobileCart] = useState(false);
   const [isMac, setIsMac] = useState(false);
-  const [summaryCountdown, setSummaryCountdown] = useState(15);
+  const [summaryCountdown, setSummaryCountdown] = useState(10);
   const [saleSummary, setSaleSummary] = useState<{
     total: number;
     change: number;
@@ -644,7 +644,7 @@ export function SidebarRight({
     items: number;
     invoiceId: number;
     moneyReceived: number;
-    receiptType: "ticket" | "pdf";
+    receiptType: "none" | "ticket" | "pdf";
     issueElectronicInvoice: boolean;
   } | null>(null);
 
@@ -681,8 +681,8 @@ export function SidebarRight({
   const [openCashModal, setOpenCashModal] = useState(false);
   const isMobile = useIsMobile();
   const [receiptUiType, setReceiptUiType] = useState<
-    "ticket" | "pdf" | "email"
-  >("ticket");
+    "none" | "ticket" | "pdf" | "email"
+  >("none");
   const [paymentUiMethod, setPaymentUiMethod] = useState<
     "cash" | "card" | "transfer"
   >("cash");
@@ -1088,8 +1088,8 @@ export function SidebarRight({
 
   useEffect(() => {
     if (!isBridgeConnected && receiptUiType === "ticket") {
-      setReceiptUiType("pdf");
-      setReceiptType("pdf");
+      setReceiptUiType("none");
+      setReceiptType("none");
     }
   }, [isBridgeConnected, receiptUiType, setReceiptType]);
 
@@ -1287,7 +1287,7 @@ export function SidebarRight({
       receiptType,
       issueElectronicInvoice,
     });
-    setSummaryCountdown(15);
+    setSummaryCountdown(10);
     setOpenSaleSummary(true);
     clearCart(selectedRegister.id);
     setOpenSaleModal(false);
@@ -3313,7 +3313,9 @@ export function SidebarRight({
                   <span className="text-foreground">
                     {normalizedDetailsSale.receiptType === "pdf"
                       ? t("sidebar.receipt.options.pdf")
-                      : t("sidebar.receipt.options.ticket")}
+                      : normalizedDetailsSale.receiptType === "ticket"
+                        ? t("sidebar.receipt.options.ticket")
+                        : t("sidebar.receipt.options.none")}
                   </span>
                 </div>
                 {(normalizedDetailsSale.method ?? "cash") === "cash" && (
@@ -3554,8 +3556,8 @@ export function SidebarRight({
                       );
                       return;
                     }
-                    setReceiptUiType(value as "ticket" | "pdf");
-                    setReceiptType(value as "ticket" | "pdf");
+                    setReceiptUiType(value as "none" | "ticket" | "pdf");
+                    setReceiptType(value as "none" | "ticket" | "pdf");
                   }}
                 >
                   <SelectTrigger
@@ -3567,6 +3569,11 @@ export function SidebarRight({
                     />
                   </SelectTrigger>
                   <SelectContent className="[&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2">
+                    <SelectItem value="none">
+                      <span className="truncate">
+                        {t("sidebar.receipt.options.none")}
+                      </span>
+                    </SelectItem>
                     <SelectItem value="ticket" disabled={!isBridgeConnected}>
                       <IconPrinter aria-hidden="true" size={16} />
                       <span className="truncate">
@@ -3808,7 +3815,9 @@ export function SidebarRight({
                     <div className="text-base font-medium">
                       {saleSummary.receiptType === "ticket"
                         ? t("sidebar.receipt.options.ticket")
-                        : t("sidebar.receipt.options.pdf")}
+                        : saleSummary.receiptType === "pdf"
+                          ? t("sidebar.receipt.options.pdf")
+                          : t("sidebar.receipt.options.none")}
                     </div>
                   </div>
                   <div>

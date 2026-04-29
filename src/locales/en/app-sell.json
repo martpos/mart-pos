@@ -189,6 +189,21 @@
       "openHistory": "Open history",
       "viewShortcuts": "View shortcuts",
       "charge": "Charge"
+    },
+    "searchPlaceholderExample": "Try: {{product}}",
+    "menu": {
+      "theme": "Theme",
+      "environment": "Environment"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "environment": {
+      "sandbox": "Practice",
+      "production": "Live business",
+      "productionLocked": "It unlocks after you create at least one product and register one sale."
     }
   },
   "sidebar": {
@@ -327,6 +342,7 @@
       "title": "Receipt",
       "selectPlaceholder": "Select format",
       "options": {
+        "none": "None",
         "printReceipt": "Print receipt",
         "downloadPdf": "Download PDF",
         "emailCustomer": "Send to customer by email",

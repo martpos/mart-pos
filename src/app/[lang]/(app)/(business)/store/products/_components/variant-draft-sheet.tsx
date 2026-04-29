@@ -232,6 +232,7 @@ export function VariantDraftSheet({
   onSave,
   initialVariant,
   storeCountry,
+  environment,
   parentProductName,
 }: {
   isOpen: boolean;
@@ -239,12 +240,14 @@ export function VariantDraftSheet({
   onSave: (variant: VariantDraft) => void;
   initialVariant: VariantDraft | null;
   storeCountry: string;
+  environment: "sandbox" | "production";
   parentProductName: string;
 }) {
   const { t } = useTranslation("app-store-products");
   const schema = buildSchema(t);
   const countryConfig =
     POS_COUNTRY_CONFIG[storeCountry] ?? POS_COUNTRY_CONFIG.US;
+  const isSandboxEnvironment = environment === "sandbox";
   const skuManualOverrideRef = useRef(false);
   const rawImageUrlRef = useRef<string | null>(null);
 
@@ -321,6 +324,14 @@ export function VariantDraftSheet({
     };
   }, [cleanupRawImage]);
 
+  useEffect(() => {
+    if (!isSandboxEnvironment) return;
+    form.setValue("is_visible_public", false, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [form, isSandboxEnvironment]);
+
   function onSubmit(values: SubmitValues) {
     const baseVariant = initialVariant ?? createEmptyVariantDraft();
 
@@ -335,7 +346,9 @@ export function VariantDraftSheet({
       tertiary_price: toNumberOrNull(values.tertiary_price),
       cost_price: toNumberOrNull(values.cost_price),
       has_expiration: values.has_expiration ?? false,
-      is_visible_public: values.is_visible_public ?? false,
+      is_visible_public: isSandboxEnvironment
+        ? false
+        : (values.is_visible_public ?? false),
       attributes: normalizeAttributes(values.variant_attributes),
       imageFile,
       imagePreview: imagePreview ?? null,
@@ -705,30 +718,32 @@ export function VariantDraftSheet({
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="is_visible_public"
-                      render={({ field }) => (
-                        <FormItem className="rounded-lg border p-4">
-                          <Field
-                            orientation="horizontal"
-                            className="items-start gap-3"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={Boolean(field.value)}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                            <FieldContent>
-                              <FormLabel>
-                                {t("form.fields.visiblePublic")}
-                              </FormLabel>
-                            </FieldContent>
-                          </Field>
-                        </FormItem>
-                      )}
-                    />
+                    {!isSandboxEnvironment ? (
+                      <FormField
+                        control={form.control}
+                        name="is_visible_public"
+                        render={({ field }) => (
+                          <FormItem className="rounded-lg border p-4">
+                            <Field
+                              orientation="horizontal"
+                              className="items-start gap-3"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={Boolean(field.value)}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FieldContent>
+                                <FormLabel>
+                                  {t("form.fields.visiblePublic")}
+                                </FormLabel>
+                              </FieldContent>
+                            </Field>
+                          </FormItem>
+                        )}
+                      />
+                    ) : null}
                   </div>
                 </FieldSet>
 

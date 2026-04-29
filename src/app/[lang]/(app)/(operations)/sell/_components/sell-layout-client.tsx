@@ -7,6 +7,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -30,7 +37,8 @@ import {
 import { useCurrentLocale } from "next-i18n-router/client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,6 +65,13 @@ import {
   IconSmartHome,
   IconX,
   IconKeyboard,
+  IconMoon,
+  IconPalette,
+  IconSettings,
+  IconSun,
+  IconDeviceDesktop,
+  IconFlask,
+  IconBuildingStore,
 } from "@tabler/icons-react";
 
 // Hooks & Stores
@@ -88,9 +103,11 @@ import {
   useProductsStore,
 } from "@features/inventory";
 import {
+  invalidateStoreBusinessOverviewQuery,
   useStore,
   type StoreData,
   useActiveStoreEnvironment,
+  useStoreAccess,
 } from "@features/stores";
 import { CloseCashSessionModal } from "./close-cash-session-modal";
 import { SidebarRight } from "./pos-sidebar-right";
@@ -135,6 +152,7 @@ export default function SellLayoutClient({
   } | null>(null);
   const router = useRouter();
   const { t } = useTranslation("app-sell");
+  const { theme, setTheme } = useTheme();
   const queryClient = useQueryClient();
 
   const lang = useCurrentLocale(i18nConfig);
@@ -145,7 +163,10 @@ export default function SellLayoutClient({
     _hasHydrated,
     setActiveStoreLocal,
   } = useStore();
-  const { environment } = useActiveStoreEnvironment(storeActive?.id);
+  const { environment, setEnvironment } = useActiveStoreEnvironment(
+    storeActive?.id,
+  );
+  const storeAccess = useStoreAccess();
   const displayEmployee = sessionEmployee ?? currentEmployee ?? null;
   const isCashier = displayEmployee?.role === "cashier";
   const panelRoute = getRolePanelRoute(displayEmployee?.role);
@@ -161,6 +182,33 @@ export default function SellLayoutClient({
   const { addItem, undoLastAction, canUndo } = useCartStore();
   const { searchProducts, scanProducts } = useProductSearch();
   const { allProducts, totalCount } = useProductsStore();
+  const localSearchExamples = useMemo(() => {
+    const examples = new Set<string>();
+
+    const collectExamples = (products: typeof allProducts) => {
+      for (const product of products) {
+        if (
+          !product.is_deleted &&
+          product.is_sellable &&
+          product.status === "active" &&
+          product.name.trim()
+        ) {
+          examples.add(product.name.trim());
+        }
+
+        if (product.variant_children.length > 0) {
+          collectExamples(product.variant_children);
+        }
+      }
+    };
+
+    collectExamples(allProducts);
+
+    return Array.from(examples)
+      .sort((a, b) => a.localeCompare(b, lang, { sensitivity: "base" }))
+      .slice(0, 8);
+  }, [allProducts, lang]);
+  const [searchPlaceholderIndex, setSearchPlaceholderIndex] = useState(0);
   const fetchProducts = useProductsStore((state) => state.fetchProducts);
   const syncProductsScope = useProductsStore((state) => state.syncScope);
   const { isOnline } = useOnlineStatus();
@@ -278,6 +326,19 @@ export default function SellLayoutClient({
   const pendingSalesCount = salesList.filter(
     (sale) => sale.status === "pending" || sale.status === "failed",
   ).length;
+  const themeMode = (theme ?? "system") as "light" | "dark" | "system";
+
+  const handleEnvironmentChange = async (
+    nextEnvironment: "sandbox" | "production",
+  ) => {
+    if (!storeActive?.id || nextEnvironment === environment) return;
+    if (nextEnvironment === "production" && !storeAccess.canSwitchToProduction) {
+      return;
+    }
+
+    setEnvironment(nextEnvironment);
+    await invalidateStoreBusinessOverviewQuery(queryClient, storeActive.id);
+  };
 
   // Estado de session se maneja en useCashRegisterStore dentro del hook de cash session.
 
@@ -321,6 +382,24 @@ export default function SellLayoutClient({
       }
     };
   }, []);
+  useEffect(() => {
+    setSearchPlaceholderIndex(0);
+  }, [localSearchExamples]);
+
+  useEffect(() => {
+    if (localSearchExamples.length <= 1) return;
+
+    const intervalId = window.setInterval(() => {
+      setSearchPlaceholderIndex((current) =>
+        current + 1 >= localSearchExamples.length ? 0 : current + 1,
+      );
+    }, 3500);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [localSearchExamples]);
+
 
   useEffect(() => {
     if (!pendingFocusRef.current) return;
@@ -762,7 +841,11 @@ export default function SellLayoutClient({
                   }}
                   placeholder={
                     searchMode === "search"
-                      ? t("layout.searchPlaceholder")
+                      ? localSearchExamples[searchPlaceholderIndex]
+                        ? t("layout.searchPlaceholderExample", {
+                            product: localSearchExamples[searchPlaceholderIndex],
+                          })
+                        : t("layout.searchPlaceholder")
                       : t("layout.scanPlaceholder")
                   }
                   disabled={isSearching || !cachedOpen}
@@ -841,6 +924,82 @@ export default function SellLayoutClient({
                   <IconKeyboard className="size-4 mr-2" />
                   {t("layout.shortcuts.open")}
                 </DropdownMenuItem>
+
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconPalette className="size-4 mr-2" />
+                    {t("layout.menu.theme")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuLabel>
+                        {t("layout.menu.theme")}
+                      </DropdownMenuLabel>
+                      <DropdownMenuRadioGroup
+                        value={themeMode}
+                        onValueChange={(value) => {
+                          setTheme(value);
+                        }}
+                      >
+                        <DropdownMenuRadioItem value="light">
+                          <IconSun className="size-4" />
+                          {t("layout.theme.light")}
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="dark">
+                          <IconMoon className="size-4" />
+                          {t("layout.theme.dark")}
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="system">
+                          <IconDeviceDesktop className="size-4" />
+                          {t("layout.theme.system")}
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconSettings className="size-4 mr-2" />
+                    {t("layout.menu.environment")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuLabel>
+                        {t("layout.menu.environment")}
+                      </DropdownMenuLabel>
+                      <DropdownMenuRadioGroup
+                        value={environment}
+                        onValueChange={(value) => {
+                          void handleEnvironmentChange(
+                            value as "sandbox" | "production",
+                          );
+                        }}
+                      >
+                        <DropdownMenuRadioItem value="sandbox">
+                          <IconFlask className="size-4" />
+                          {t("layout.environment.sandbox")}
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem
+                          value="production"
+                          disabled={!storeAccess.canSwitchToProduction}
+                        >
+                          <IconBuildingStore className="size-4" />
+                          {t("layout.environment.production")}
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                      {!storeAccess.canSwitchToProduction ? (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuLabel className="text-xs text-muted-foreground">
+                            {t("layout.environment.productionLocked")}
+                          </DropdownMenuLabel>
+                        </>
+                      ) : null}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+
                 {isPanelNavigationLocked ? (
                   <Tooltip>
                     <TooltipTrigger asChild>

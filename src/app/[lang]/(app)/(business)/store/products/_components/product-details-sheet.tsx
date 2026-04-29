@@ -750,7 +750,12 @@ export function ProductDetailsSheet({
                               <FormItem>
                             <FormLabel>Atributo</FormLabel>
                             <FormControl>
-                              <Input {...field} placeholder="Ej. Color" />
+                              <Input
+                                {...field}
+                                placeholder={t(
+                                  "form.variantCreate.attributePlaceholder",
+                                )}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -763,7 +768,12 @@ export function ProductDetailsSheet({
                               <FormItem>
                             <FormLabel>Valor</FormLabel>
                             <FormControl>
-                              <Input {...field} placeholder="Ej. Rojo" />
+                              <Input
+                                {...field}
+                                placeholder={t(
+                                  "form.variantCreate.valuePlaceholder",
+                                )}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>

@@ -30,7 +30,7 @@ export interface SaleHistoryItem {
   employeeId?: string | null;
   employeeName?: string | null;
   error?: string | null;
-  receiptType?: "ticket" | "pdf";
+  receiptType?: "none" | "ticket" | "pdf";
   items?: Array<{
     name: string;
     qty: number;

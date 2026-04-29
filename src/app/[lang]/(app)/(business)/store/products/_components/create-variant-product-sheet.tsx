@@ -376,6 +376,7 @@ export function CreateVariantProductSheet({
   const countryConfig =
     POS_COUNTRY_CONFIG[resolvedStoreCountry] ?? POS_COUNTRY_CONFIG.US;
   const { environment } = useActiveStoreEnvironment(activeStoreId);
+  const isSandboxEnvironment = environment === "sandbox";
   const productPermissions = getRolePermissionPolicy(
     currentEmployee?.role,
   ).products;
@@ -456,6 +457,14 @@ export function CreateVariantProductSheet({
   useEffect(() => {
     variantDraftsRef.current = variantDrafts;
   }, [variantDrafts]);
+
+  useEffect(() => {
+    if (!isSandboxEnvironment) return;
+    form.setValue("is_visible_public", false, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [form, isSandboxEnvironment]);
 
   useEffect(() => {
     return () => {
@@ -601,11 +610,13 @@ export function CreateVariantProductSheet({
     setVariantSheetDraft(
       createEmptyVariantDraft({
         has_expiration: Boolean(form.getValues("has_expiration")),
-        is_visible_public: Boolean(form.getValues("is_visible_public")),
+        is_visible_public: isSandboxEnvironment
+          ? false
+          : Boolean(form.getValues("is_visible_public")),
       }),
     );
     setIsVariantSheetOpen(true);
-  }, [form, t, variantDrafts.length]);
+  }, [form, isSandboxEnvironment, t, variantDrafts.length]);
 
   const handleSaveVariantDraft = useCallback(
     (variantDraft: VariantDraft) => {
@@ -743,8 +754,11 @@ export function CreateVariantProductSheet({
             cost_price: toNumberOrNull(variant.cost_price),
             has_expiration:
               variant.has_expiration ?? values.has_expiration ?? false,
-            is_visible_public:
-              variant.is_visible_public ?? values.is_visible_public ?? false,
+            is_visible_public: isSandboxEnvironment
+              ? false
+              : (variant.is_visible_public ??
+                values.is_visible_public ??
+                false),
             variant_attributes: parseAttributeEntries(variant.attributes),
           };
         }),
@@ -768,7 +782,9 @@ export function CreateVariantProductSheet({
       price_3: toNumberOrNull(values.price_3) ?? undefined,
       cost_price: toNumberOrNull(values.cost_price) ?? undefined,
       has_expiration: values.has_expiration ?? false,
-      is_visible_public: values.is_visible_public ?? false,
+      is_visible_public: isSandboxEnvironment
+        ? false
+        : (values.is_visible_public ?? false),
       variant_attributes: parseAttributeEntries(values.parent_attributes),
       children: childPayloads,
       employee_id: currentEmployee?.id,
@@ -858,6 +874,7 @@ export function CreateVariantProductSheet({
         onSave={handleSaveVariantDraft}
         initialVariant={variantSheetDraft ?? editingVariant}
         storeCountry={resolvedStoreCountry}
+        environment={environment}
         parentProductName={String(form.watch("name") || "")}
       />
 
@@ -927,7 +944,10 @@ export function CreateVariantProductSheet({
                             <span className="text-destructive">*</span>
                           </FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="Ej. Camiseta Polo" />
+                            <Input
+                              {...field}
+                              placeholder={t("form.packaged.namePlaceholder")}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -1144,30 +1164,32 @@ export function CreateVariantProductSheet({
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="is_visible_public"
-                      render={({ field }) => (
-                        <FormItem className="rounded-lg border p-4">
-                          <Field orientation="horizontal" className="items-start gap-3">
-                            <FormControl>
-                              <Checkbox
-                                checked={Boolean(field.value)}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                            <FieldContent>
-                              <FormLabel>
-                                {t("form.fields.visiblePublic")}
-                              </FormLabel>
-                              <FieldDescription className="text-xs">
-                                {t("form.variantParent.createSheet.publicHelp")}
-                              </FieldDescription>
-                            </FieldContent>
-                          </Field>
-                        </FormItem>
-                      )}
-                    />
+                    {!isSandboxEnvironment ? (
+                      <FormField
+                        control={form.control}
+                        name="is_visible_public"
+                        render={({ field }) => (
+                          <FormItem className="rounded-lg border p-4">
+                            <Field orientation="horizontal" className="items-start gap-3">
+                              <FormControl>
+                                <Checkbox
+                                  checked={Boolean(field.value)}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FieldContent>
+                                <FormLabel>
+                                  {t("form.fields.visiblePublic")}
+                                </FormLabel>
+                                <FieldDescription className="text-xs">
+                                  {t("form.variantParent.createSheet.publicHelp")}
+                                </FieldDescription>
+                              </FieldContent>
+                            </Field>
+                          </FormItem>
+                        )}
+                      />
+                    ) : null}
                   </div>
                 </FieldSet>
 

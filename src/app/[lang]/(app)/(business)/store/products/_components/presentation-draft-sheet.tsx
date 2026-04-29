@@ -286,7 +286,7 @@ export function PresentationDraftSheet({
                           type="number"
                           min="1"
                           step="1"
-                          placeholder="Ej. 20"
+                          placeholder={t("form.packaged.unitFactorPlaceholder")}
                           onChange={(event) => field.onChange(event.target.value)}
                           onBlur={field.onBlur}
                           name={field.name}
@@ -309,7 +309,11 @@ export function PresentationDraftSheet({
                       <FormItem>
                         <FormLabel>{t("form.fields.sku")}</FormLabel>
                         <FormControl>
-                          <Input {...field} value={field.value ?? ""} placeholder="Opcional" />
+                          <Input
+                            {...field}
+                            value={field.value ?? ""}
+                            placeholder={t("form.fields.optional")}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -326,7 +330,7 @@ export function PresentationDraftSheet({
                           <Input
                             {...field}
                             value={field.value ?? ""}
-                            placeholder="Escanea o escríbelo"
+                            placeholder={t("form.fields.scanOrType")}
                           />
                         </FormControl>
                         <FormMessage />

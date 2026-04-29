@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 type SaleMethod = "cash" | "card";
-type ReceiptType = "ticket" | "pdf";
+type ReceiptType = "none" | "ticket" | "pdf";
 
 interface SalePreferencesState {
   method: SaleMethod;
@@ -29,7 +29,7 @@ export const usePOSSalePreferences = create<SalePreferencesState>()(
   persist(
     (set) => ({
       method: "cash",
-      receiptType: "ticket",
+      receiptType: "none",
       issueElectronicInvoice: false,
       setMethod: (method) => set({ method }),
       setReceiptType: (type) => set({ receiptType: type }),

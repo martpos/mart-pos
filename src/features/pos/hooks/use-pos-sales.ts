@@ -93,7 +93,7 @@ export interface LocalSale {
   customerId?: string | null;
   customerName?: string | null;
   method: "cash" | "card";
-  receiptType: "ticket" | "pdf";
+  receiptType: "none" | "ticket" | "pdf";
   issueElectronicInvoice?: boolean;
   fiscalStatus?: "not_requested" | "pending" | "validated" | "failed";
   fiscalError?: string | null;
@@ -428,7 +428,7 @@ export function buildLocalSale(input: {
   customerId?: string | null;
   customerName?: string | null;
   method: "cash" | "card";
-  receiptType: "ticket" | "pdf";
+  receiptType: "none" | "ticket" | "pdf";
   issueElectronicInvoice?: boolean;
   items: CreateSaleItem[];
   moneyReceived: number | null;

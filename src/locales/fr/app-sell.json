@@ -144,6 +144,21 @@
       "openHistory": "Ouvrir l'historique",
       "viewShortcuts": "Voir les raccourcis",
       "charge": "Encaisser"
+    },
+    "searchPlaceholderExample": "Essayez : {{product}}",
+    "menu": {
+      "theme": "Thème",
+      "environment": "Environnement"
+    },
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "environment": {
+      "sandbox": "Essais",
+      "production": "Activité réelle",
+      "productionLocked": "Disponible après avoir créé au moins un produit et enregistré une vente."
     }
   },
   "sidebar": {
@@ -282,6 +297,7 @@
       "title": "Reçu",
       "selectPlaceholder": "Sélectionnez un format",
       "options": {
+        "none": "Aucun",
         "printReceipt": "Imprimer le reçu",
         "downloadPdf": "Télécharger le PDF",
         "emailCustomer": "Envoyer au client par e-mail",
