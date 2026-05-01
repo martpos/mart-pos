@@ -1,394 +1,300 @@
 "use client";
 
+import DemoPlayer from "@/components/demo/demo-player";
 import Section from "@/components/marketing/section";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
-  IconArrowUpRight,
-  IconCloudUp,
-  IconDeviceIpadHorizontal,
-  IconGitBranch,
+  IconCash,
+  IconDeviceDesktop,
   IconPrinter,
-  IconReceipt2,
-  IconWifiOff,
+  IconScale,
 } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
+import type { ComponentType } from "react";
 
-type FeatureRow = {
-  id: "offline" | "sync" | "printing";
-  eyebrow: string;
+type IntegrationCard = {
+  id: "printers" | "scales" | "cash-drawers";
   title: string;
   description: string;
-  status: string;
-  icon: typeof IconWifiOff;
-  tone: "amber" | "sky" | "emerald";
-  metricValue: string;
-  metricLabel: string;
+  badge: string;
+  icon: ComponentType<{ className?: string }>;
 };
 
+const integrationCards: IntegrationCard[] = [
+  {
+    id: "printers",
+    title: "Impresoras térmicas",
+    description:
+      "Imprime tickets al instante y deja todo listo instalando MPOS Core.",
+    badge: "MPOS Core",
+    icon: IconPrinter,
+  },
+  {
+    id: "scales",
+    title: "Básculas",
+    description:
+      "Pesa productos y calcula importes sin salir del flujo de venta con MPOS Core.",
+    badge: "Integración directa",
+    icon: IconScale,
+  },
+  {
+    id: "cash-drawers",
+    title: "Cajas registradoras",
+    description:
+      "Abre cajón, controla efectivo y registra cierres desde una sola vista con MPOS Core.",
+    badge: "Operación diaria",
+    icon: IconCash,
+  },
+];
+
+const previewTimeline = [{ type: "wait", delay: 2400 }] as const;
+
 export default function AdvancedFeaturesSection() {
-  const { t } = useTranslation("landing", {
-    keyPrefix: "advanced-features",
-  });
-
-  const rows: FeatureRow[] = [
-    {
-      id: "offline",
-      eyebrow: t("cards.offline.eyebrow"),
-      title: t("cards.offline.title"),
-      description: t("cards.offline.description"),
-      status: t("preview.steps.0.title"),
-      icon: IconWifiOff,
-      tone: "amber",
-      metricValue: t("preview.metrics.0.value"),
-      metricLabel: t("preview.metrics.0.label"),
-    },
-    {
-      id: "sync",
-      eyebrow: t("cards.sync.eyebrow"),
-      title: t("cards.sync.title"),
-      description: t("cards.sync.description"),
-      status: t("preview.steps.1.title"),
-      icon: IconGitBranch,
-      tone: "sky",
-      metricValue: t("preview.metrics.1.value"),
-      metricLabel: t("preview.metrics.1.label"),
-    },
-    {
-      id: "printing",
-      eyebrow: t("cards.printing.eyebrow"),
-      title: t("cards.printing.title"),
-      description: t("cards.printing.description"),
-      status: t("preview.steps.2.title"),
-      icon: IconPrinter,
-      tone: "emerald",
-      metricValue: t("preview.metrics.2.value"),
-      metricLabel: t("preview.metrics.2.label"),
-    },
-  ];
-
   return (
     <Section
-      subtitle={`${t("title.line1")} ${t("title.line2")}`}
-      description={t("description")}
+      title="Integraciones"
+      subtitle="Hardware simple, listo para vender"
+      description="Conecta tu operación con impresoras térmicas, básculas y cajas registradoras desde una experiencia clara y rápida."
       className="border-y border-border/60 bg-background"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="overflow-hidden rounded-2xl border bg-background">
-          {rows.map((row) => (
-            <div
-              key={row.id}
-              className="grid border-b last:border-b-0 md:grid-cols-[0.9fr_1.1fr] md:[&>*:not(:first-child)]:border-l lg:grid-cols-[0.72fr_1.28fr_0.9fr]"
-            >
-              <div className="px-4 py-6 md:px-6 md:py-8">
-                <p className="text-xs text-muted-foreground">{row.eyebrow}</p>
-                <h3 className="mt-2 text-base font-semibold text-foreground md:text-lg">
-                  {row.title}
-                </h3>
-                <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                  {row.description}
-                </p>
-              </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {integrationCards.map((card) => {
+            const Icon = card.icon;
 
-              <div className="py-0">
-                {row.id === "offline" ? (
-                  <OfflineDiagram
-                    leftTitle={t("preview.diagram.offline.leftTitle")}
-                    rightTitle={t("preview.diagram.offline.rightTitle")}
-                    lines={[
-                      t("preview.diagram.offline.lines.0"),
-                      t("preview.diagram.offline.lines.1"),
-                      t("preview.diagram.offline.lines.2"),
-                    ]}
-                    rightLines={[
-                      t("preview.diagram.offline.rightLines.0"),
-                      t("preview.diagram.offline.rightLines.1"),
-                      t("preview.diagram.offline.rightLines.2"),
-                    ]}
-                  />
-                ) : null}
-                {row.id === "sync" ? (
-                  <SyncDiagram
-                    queueTitle={t("preview.diagram.sync.queueTitle")}
-                    serverTitle={t("preview.diagram.sync.serverTitle")}
-                    serverLines={[
-                      t("preview.diagram.sync.serverLines.0"),
-                      t("preview.diagram.sync.serverLines.1"),
-                      t("preview.diagram.sync.serverLines.2"),
-                    ]}
-                  />
-                ) : null}
-                {row.id === "printing" ? (
-                  <PrintingDiagram
-                    leftTitle={t("preview.diagram.printing.leftTitle")}
-                    rightTitle={t("preview.diagram.printing.rightTitle")}
-                    leftLines={[
-                      t("preview.diagram.printing.leftLines.0"),
-                      t("preview.diagram.printing.leftLines.1"),
-                      t("preview.diagram.printing.leftLines.2"),
-                    ]}
-                    rightLines={[
-                      t("preview.diagram.printing.rightLines.0"),
-                      t("preview.diagram.printing.rightLines.1"),
-                      t("preview.diagram.printing.rightLines.2"),
-                    ]}
-                  />
-                ) : null}
-              </div>
+            return (
+              <Card key={card.id} className="relative overflow-hidden pt-0">
+                <div className="relative flex items-center border-b justify-center">
+                  <DemoPlayer
+                    timeline={[...previewTimeline]}
+                    isActive
+                    activationDelayMs={0}
+                    introAnimationMs={0}
+                    baseWidth={560}
+                    baseHeight={280}
+                    defaultScale={1}
+                    padded={false}
+                    showFrame={false}
+                    showControls={false}
+                    showCenterOverlayButton={false}
+                    cursor={false}
+                  >
+                    <IntegrationPreview type={card.id} icon={Icon} />
+                  </DemoPlayer>
+                </div>
 
-              <div className="hidden lg:block">
-                <RightStack row={row} />
-              </div>
-            </div>
-          ))}
+                <CardHeader>
+                  <CardAction>
+                    <Badge variant="secondary">{card.badge}</Badge>
+                  </CardAction>
+                  <CardTitle>{card.title}</CardTitle>
+                  <CardDescription>{card.description}</CardDescription>
+                </CardHeader>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </Section>
   );
 }
 
-function RightStack({ row }: { row: FeatureRow }) {
-  const Icon = row.icon;
-
+function IntegrationPreview({
+  type,
+  icon: Icon,
+}: {
+  type: IntegrationCard["id"];
+  icon: ComponentType<{ className?: string }>;
+}) {
   return (
-    <div className="flex h-full items-center bg-muted/20 p-5">
-      <div
-        className={cn(
-          "w-full px-1 py-1",
-          getToneBorder(row.tone),
-        )}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div
-            className={cn(
-              "flex size-10 items-center justify-center rounded-2xl border bg-background",
-              getToneSurface(row.tone),
-            )}
-          >
-            <Icon className={cn("size-4.5", getToneText(row.tone))} />
+    <div className="flex h-full flex-col bg-background">
+      <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
+        <div className="flex items-center gap-2">
+          <div className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/60">
+            <Icon className="size-4 text-foreground" />
           </div>
-          <span className="text-xs text-muted-foreground">{row.status}</span>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-foreground">
+              Mart POS
+            </span>
+            <span className="text-xs text-muted-foreground">Integraciones</span>
+          </div>
         </div>
+        <Badge variant="outline">En línea</Badge>
+      </div>
 
-        <div className="mt-5 border-l border-border pl-4">
-          <p className="text-xl font-semibold text-foreground">
-            {row.metricValue}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">{row.metricLabel}</p>
-          <div className="mt-4 flex gap-2">
-            <span className="h-1.5 flex-1 rounded-full bg-foreground/80" />
-            <span className="h-1.5 w-10 rounded-full bg-foreground/20" />
-            <span className="h-1.5 w-6 rounded-full bg-foreground/10" />
-          </div>
-        </div>
+      <div className="grid flex-1 gap-4 p-5 grid-cols-[1.15fr_0.85fr]">
+        {type === "printers" ? <PrinterPreview /> : null}
+        {type === "scales" ? <ScalePreview /> : null}
+        {type === "cash-drawers" ? <CashDrawerPreview /> : null}
       </div>
     </div>
   );
 }
 
-function OfflineDiagram({
-  leftTitle,
-  rightTitle,
-  lines,
-  rightLines,
-}: {
-  leftTitle: string;
-  rightTitle: string;
-  lines: [string, string, string];
-  rightLines: [string, string, string];
-}) {
+function PrinterPreview() {
   return (
-    <div className="h-full min-h-56 bg-linear-to-br from-amber-50/50 via-background to-background px-4 py-5 dark:from-amber-950/10">
-      <div className="grid h-full gap-4 md:grid-cols-[0.95fr_0.2fr_0.85fr]">
-        <DiagramNode
-          icon={IconDeviceIpadHorizontal}
-          title={leftTitle}
-          lines={lines}
-        />
-        <Connector tone="amber" />
-        <DiagramNode
-          icon={IconWifiOff}
-          title={rightTitle}
-          lines={rightLines}
-          align="end"
-        />
-      </div>
-    </div>
-  );
-}
-
-function SyncDiagram({
-  queueTitle,
-  serverTitle,
-  serverLines,
-}: {
-  queueTitle: string;
-  serverTitle: string;
-  serverLines: [string, string, string];
-}) {
-  return (
-    <div className="h-full min-h-56 bg-linear-to-br from-sky-50/50 via-background to-background px-4 py-5 dark:from-sky-950/10">
-      <div className="grid h-full gap-4 md:grid-cols-[0.8fr_0.3fr_0.9fr]">
-        <div className="bg-background/40 p-4">
-          <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-2xl border border-sky-200/80 bg-sky-50 dark:border-sky-900/70 dark:bg-sky-950/30">
-              <IconGitBranch className="size-4 text-sky-600 dark:text-sky-400" />
-            </div>
-            <p className="text-sm font-medium text-foreground">{queueTitle}</p>
-          </div>
-          <div className="mt-4 space-y-2">
-            <QueueBar active />
-            <QueueBar active />
-            <QueueBar />
-          </div>
-        </div>
-        <Connector tone="sky" icon={IconCloudUp} />
-        <DiagramNode
-          icon={IconCloudUp}
-          title={serverTitle}
-          lines={serverLines}
-          align="end"
-        />
-      </div>
-    </div>
-  );
-}
-
-function PrintingDiagram({
-  leftTitle,
-  rightTitle,
-  leftLines,
-  rightLines,
-}: {
-  leftTitle: string;
-  rightTitle: string;
-  leftLines: [string, string, string];
-  rightLines: [string, string, string];
-}) {
-  return (
-    <div className="h-full min-h-56 bg-linear-to-br from-emerald-50/50 via-background to-background px-4 py-5 dark:from-emerald-950/10">
-      <div className="grid h-full gap-4 md:grid-cols-[0.85fr_0.25fr_0.9fr]">
-        <DiagramNode
-          icon={IconReceipt2}
-          title={leftTitle}
-          lines={leftLines}
-        />
-        <Connector tone="emerald" icon={IconPrinter} />
-        <DiagramNode
-          icon={IconPrinter}
-          title={rightTitle}
-          lines={rightLines}
-          align="end"
-        />
-      </div>
-    </div>
-  );
-}
-
-function DiagramNode({
-  icon,
-  title,
-  lines,
-  align = "start",
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  lines: [string, string, string];
-  align?: "start" | "end";
-}) {
-  const Icon = icon;
-
-  return (
-    <div
-      className={cn("p-4", align === "end" ? "md:mt-8" : "")}
-    >
-      <div className="flex items-center gap-2">
-        <div className="flex size-9 items-center justify-center rounded-2xl border border-border bg-background">
-          <Icon className="size-4 text-foreground" />
-        </div>
-        <p className="text-sm font-medium text-foreground">{title}</p>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2 border-l border-border pl-3">
-        {lines.map((line) => (
-          <span
-            key={line}
-            className="rounded-full bg-background px-3 py-1.5 text-sm text-muted-foreground ring-1 ring-border"
-          >
-            {line}
+    <>
+      <div className="rounded-2xl border border-border bg-muted/30 p-4">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-foreground">
+            Ticket de venta
           </span>
-        ))}
+          <Badge variant="secondary">Auto print</Badge>
+        </div>
+        <div className="mt-4 flex flex-col gap-3">
+          <ReceiptRow label="Café latte" value="$12.000" />
+          <ReceiptRow label="Croissant" value="$8.000" />
+          <ReceiptRow label="Subtotal" value="$20.000" emphasized />
+          <ReceiptRow label="Impresión" value="Lista" />
+        </div>
       </div>
-    </div>
+
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-2xl border border-border bg-muted/50">
+            <IconPrinter className="size-5 text-foreground" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-foreground">
+              Térmica 80mm
+            </span>
+            <span className="text-xs text-muted-foreground">
+              USB · caja principal
+            </span>
+          </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-dashed border-border px-3 py-2 text-sm text-muted-foreground">
+          Mart POS envía el ticket apenas confirmas la venta.
+        </div>
+      </div>
+    </>
   );
 }
 
-function Connector({
-  tone,
-  icon: Icon = IconArrowUpRight,
+function ScalePreview() {
+  return (
+    <>
+      <div className="rounded-2xl border border-border bg-muted/30 p-7">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-foreground">
+            Producto por peso
+          </span>
+          <Badge variant="secondary">Sin errores</Badge>
+        </div>
+        <div className="mt-4 rounded-2xl border border-border bg-background p-4">
+          <div className="text-xs text-muted-foreground">Peso detectado</div>
+          <div className="mt-2 text-3xl font-semibold text-foreground">
+            1.250 kg
+          </div>
+          <div className="mt-3 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Precio por kg</span>
+            <span className="font-medium text-foreground">$9.600</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-2xl border border-border bg-muted/50">
+            <IconScale className="size-5 text-foreground" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-foreground">
+              Báscula conectada
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Lectura en tiempo real
+            </span>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-col gap-2 rounded-xl border border-dashed border-border p-3 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Plátano</span>
+            <span className="font-medium text-foreground">$12.000</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Importe calculado</span>
+            <span className="font-medium text-foreground">$12.000</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CashDrawerPreview() {
+  return (
+    <>
+      <div className="rounded-2xl border border-border bg-muted/30 p-4">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-foreground">
+            Caja activa
+          </span>
+          <Badge variant="secondary">Turno abierto</Badge>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <MetricTile label="Efectivo" value="$480.000" />
+          <MetricTile label="Ventas" value="32" />
+          <MetricTile label="Apertura" value="$150.000" />
+          <MetricTile label="Diferencia" value="$0" />
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-2xl border border-border bg-muted/50">
+            <IconDeviceDesktop className="size-5 text-foreground" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-foreground">
+              Cajón conectado
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Apertura desde venta o retiro
+            </span>
+          </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
+          Mart POS mantiene el control de efectivo y cada movimiento queda
+          registrado.
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ReceiptRow({
+  label,
+  value,
+  emphasized = false,
 }: {
-  tone: "amber" | "sky" | "emerald";
-  icon?: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  emphasized?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-center">
-      <div className="flex w-full items-center justify-center gap-2 md:flex-col">
-        <span
-          className={cn("h-px w-8 md:h-8 md:w-px", getToneLine(tone))}
-        />
-        <div className="flex size-9 items-center justify-center rounded-full bg-background ring-1 ring-border">
-          <Icon className={cn("size-4", getToneText(tone))} />
-        </div>
-        <span
-          className={cn("h-px w-8 md:h-8 md:w-px", getToneLine(tone))}
-        />
-      </div>
+    <div className="flex items-center justify-between rounded-xl border border-border/70 bg-background px-3 py-2 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={cn("text-foreground", emphasized && "font-semibold")}>
+        {value}
+      </span>
     </div>
   );
 }
 
-function QueueBar({ active = false }: { active?: boolean }) {
+function MetricTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2">
-      <span
-        className={cn(
-          "size-2 rounded-full",
-          active ? "bg-emerald-500" : "bg-foreground/20",
-        )}
-      />
-      <span className="h-1.5 flex-1 rounded-full bg-foreground/10" />
-      <span className="h-1.5 w-8 rounded-full bg-foreground/10" />
+    <div className="rounded-xl border border-border bg-background px-3 py-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-1 text-sm font-semibold text-foreground">{value}</div>
     </div>
   );
-}
-
-function getToneBorder(tone: FeatureRow["tone"]) {
-  return {
-    amber: "border-amber-200/70 dark:border-amber-900/60",
-    sky: "border-sky-200/70 dark:border-sky-900/60",
-    emerald: "border-emerald-200/70 dark:border-emerald-900/60",
-  }[tone];
-}
-
-function getToneSurface(tone: FeatureRow["tone"]) {
-  return {
-    amber: "border-amber-200/80 bg-amber-50 dark:border-amber-900/70 dark:bg-amber-950/30",
-    sky: "border-sky-200/80 bg-sky-50 dark:border-sky-900/70 dark:bg-sky-950/30",
-    emerald:
-      "border-emerald-200/80 bg-emerald-50 dark:border-emerald-900/70 dark:bg-emerald-950/30",
-  }[tone];
-}
-
-function getToneText(tone: FeatureRow["tone"]) {
-  return {
-    amber: "text-amber-600 dark:text-amber-400",
-    sky: "text-sky-600 dark:text-sky-400",
-    emerald: "text-emerald-600 dark:text-emerald-400",
-  }[tone];
-}
-
-function getToneLine(tone: FeatureRow["tone"]) {
-  return {
-    amber: "bg-amber-300/80 dark:bg-amber-700/70",
-    sky: "bg-sky-300/80 dark:bg-sky-700/70",
-    emerald: "bg-emerald-300/80 dark:bg-emerald-700/70",
-  }[tone];
 }

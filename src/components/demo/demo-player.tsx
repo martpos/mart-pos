@@ -135,7 +135,9 @@ type DemoPlayerProps = {
   baseHeight?: number;
   defaultScale?: number;
   padded?: boolean;
+  showFrame?: boolean;
   showControls?: boolean;
+  showCenterOverlayButton?: boolean;
   cursor?: boolean | DemoCursorOptions;
   onStatusChange?: (status: DemoStatus) => void;
   onPlaybackChange?: (playback: {
@@ -169,7 +171,9 @@ export default function DemoPlayer({
   baseHeight = 750,
   defaultScale = 0.9,
   padded = true,
+  showFrame = true,
   showControls = true,
+  showCenterOverlayButton = true,
   cursor = false,
   onStatusChange,
   onPlaybackChange,
@@ -248,7 +252,8 @@ export default function DemoPlayer({
   const areControlsVisible =
     showControls &&
     (status === "paused" || status === "completed" || hasPointerActivity);
-  const showCenterOverlayButton = status !== "playing";
+  const shouldShowCenterOverlayButton =
+    showCenterOverlayButton && status !== "playing";
   const activeStep = resolvedTimeline[currentStepIndex] as DemoStep | undefined;
 
   useEffect(() => {
@@ -689,8 +694,20 @@ export default function DemoPlayer({
             transformOrigin: "top center",
           }}
         >
-          <div className="h-full rounded-3xl bg-linear-to-b from-muted via-muted/95 to-muted/88 p-1">
-            <div className="h-full overflow-hidden rounded-[22px] border border-border/80 bg-background">
+          <div
+            className={cn(
+              "h-full",
+              showFrame
+                ? "rounded-3xl bg-linear-to-b from-muted via-muted/95 to-muted/88 p-1"
+                : "bg-transparent p-0",
+            )}
+          >
+            <div
+              className={cn(
+                "h-full overflow-hidden bg-background",
+                showFrame ? "rounded-[22px] border border-border/80" : "rounded-none border-0",
+              )}
+            >
               <div
                 ref={rootRef}
                 className={cn(
@@ -778,7 +795,7 @@ export default function DemoPlayer({
                     </div>
                   </div>
                 ) : null}
-                {showCenterOverlayButton ? (
+                {shouldShowCenterOverlayButton ? (
                   <div
                     className={cn(
                       "pointer-events-none absolute inset-0 z-50 flex items-center justify-center",
