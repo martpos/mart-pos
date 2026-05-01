@@ -64,12 +64,14 @@ test("normalizes all payload items that include Mart POS measure units", () => {
       price: 9000,
       measure_unit_code: "g",
       unit_measure_code: "KGM",
+      unit_measure_id: 414,
     },
     {
       quantity: 1,
       price: 5000,
       measure_unit_code: "unit",
       unit_measure_code: "94",
+      unit_measure_id: 70,
     },
     {
       quantity: 2,
