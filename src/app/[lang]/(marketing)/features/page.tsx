@@ -199,7 +199,9 @@ function getCopy(lang: string) {
     },
     sections,
     cta: {
-      title: es ? "¿Quieres probar Mart POS en tu tienda?" : "Want to try Mart POS in your store?",
+      title: es
+        ? "¿Quieres probar Mart POS en tu tienda?"
+        : "Want to try Mart POS in your store?",
       description: es
         ? "Crea tu cuenta y empieza a configurar tu operación, tu catálogo y tu flujo de ventas."
         : "Create your account and start configuring your operations, catalog, and sales flow.",
@@ -209,7 +211,13 @@ function getCopy(lang: string) {
   };
 }
 
-function Hero({ lang, copy }: { lang: string; copy: ReturnType<typeof getCopy> }) {
+function Hero({
+  lang,
+  copy,
+}: {
+  lang: string;
+  copy: ReturnType<typeof getCopy>;
+}) {
   return (
     <FeaturesHero
       lang={lang}
@@ -248,7 +256,11 @@ function FeaturesContent({ sections }: { sections: FeatureItem[] }) {
   return (
     <div>
       {sections.map((section, index) => (
-        <FeatureSection key={section.id} section={section} reverse={index % 2 === 1} />
+        <FeatureSection
+          key={section.id}
+          section={section}
+          reverse={index % 2 === 1}
+        />
       ))}
     </div>
   );
@@ -271,11 +283,10 @@ function FeatureSection({
           )}
         >
           <div className={cn(reverse && "lg:order-2")}>
-            <Badge variant="secondary">{section.label}</Badge>
-            <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="mt-4 text-balance text-lg font-semibold">
               {section.title}
             </h2>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">
+            <p className="mt-2 max-w-xl text-lg leading-8 text-muted-foreground">
               {section.description}
             </p>
 
@@ -366,9 +377,19 @@ function ProductsPreview() {
       subtitle="Inventario"
       sidebar={
         <>
-          <SidebarPill icon={<IconSearch className="size-4 text-foreground" />} label="Buscar producto" active />
-          <SidebarPill icon={<IconBarcode className="size-4 text-foreground" />} label="Código de barras" />
-          <SidebarPill icon={<IconPackage className="size-4 text-foreground" />} label="Stock" />
+          <SidebarPill
+            icon={<IconSearch className="size-4 text-foreground" />}
+            label="Buscar producto"
+            active
+          />
+          <SidebarPill
+            icon={<IconBarcode className="size-4 text-foreground" />}
+            label="Código de barras"
+          />
+          <SidebarPill
+            icon={<IconPackage className="size-4 text-foreground" />}
+            label="Stock"
+          />
         </>
       }
       content={
@@ -379,10 +400,22 @@ function ProductsPreview() {
             <MetricTile label="Públicos" value="328" />
           </div>
           <div className="grid gap-3">
-            <ProductRow name="Arroz Diana" meta="Simple · SKU 1002" stock="28 und" />
-            <ProductRow name="Gaseosa 6 pack" meta="Presentación · Barcode" stock="14 pack" />
+            <ProductRow
+              name="Arroz Diana"
+              meta="Simple · SKU 1002"
+              stock="28 und"
+            />
+            <ProductRow
+              name="Gaseosa 6 pack"
+              meta="Presentación · Barcode"
+              stock="14 pack"
+            />
             <ProductRow name="Banano" meta="A granel · kg" stock="56 kg" />
-            <ProductRow name="Camiseta básica" meta="Variante · talla/color" stock="32 und" />
+            <ProductRow
+              name="Camiseta básica"
+              meta="Variante · talla/color"
+              stock="32 und"
+            />
           </div>
         </div>
       }
@@ -397,9 +430,19 @@ function SalesPreview() {
       subtitle="POS"
       sidebar={
         <>
-          <SidebarPill icon={<IconSearch className="size-4 text-foreground" />} label="Buscar" active />
-          <SidebarPill icon={<IconBarcode className="size-4 text-foreground" />} label="Escanear" />
-          <SidebarPill icon={<IconShoppingCart className="size-4 text-foreground" />} label="Carrito" />
+          <SidebarPill
+            icon={<IconSearch className="size-4 text-foreground" />}
+            label="Buscar"
+            active
+          />
+          <SidebarPill
+            icon={<IconBarcode className="size-4 text-foreground" />}
+            label="Escanear"
+          />
+          <SidebarPill
+            icon={<IconShoppingCart className="size-4 text-foreground" />}
+            label="Carrito"
+          />
         </>
       }
       content={
@@ -432,16 +475,38 @@ function RegistersPreview() {
       subtitle="Registers"
       sidebar={
         <>
-          <SidebarPill icon={<IconCashRegister className="size-4 text-foreground" />} label="Caja principal" active />
-          <SidebarPill icon={<IconCashRegister className="size-4 text-foreground" />} label="Caja auxiliar" />
-          <SidebarPill icon={<IconSettings className="size-4 text-foreground" />} label="PIN y estado" />
+          <SidebarPill
+            icon={<IconCashRegister className="size-4 text-foreground" />}
+            label="Caja principal"
+            active
+          />
+          <SidebarPill
+            icon={<IconCashRegister className="size-4 text-foreground" />}
+            label="Caja auxiliar"
+          />
+          <SidebarPill
+            icon={<IconSettings className="size-4 text-foreground" />}
+            label="PIN y estado"
+          />
         </>
       }
       content={
         <div className="grid gap-3">
-          <RegisterCard name="Caja principal" detail="Activa · PIN configurado" badge="Abierta" />
-          <RegisterCard name="Caja auxiliar" detail="Activa · PIN configurado" badge="Cerrada" />
-          <RegisterCard name="Caja express" detail="Desactivada" badge="Inactiva" />
+          <RegisterCard
+            name="Caja principal"
+            detail="Activa · PIN configurado"
+            badge="Abierta"
+          />
+          <RegisterCard
+            name="Caja auxiliar"
+            detail="Activa · PIN configurado"
+            badge="Cerrada"
+          />
+          <RegisterCard
+            name="Caja express"
+            detail="Desactivada"
+            badge="Inactiva"
+          />
         </div>
       }
     />
@@ -455,15 +520,27 @@ function ClosuresPreview() {
       subtitle="Sesión de caja"
       sidebar={
         <>
-          <SidebarPill icon={<IconClock className="size-4 text-foreground" />} label="Apertura" active />
-          <SidebarPill icon={<IconReceipt2 className="size-4 text-foreground" />} label="Movimientos" />
-          <SidebarPill icon={<IconChartBar className="size-4 text-foreground" />} label="Diferencia" />
+          <SidebarPill
+            icon={<IconClock className="size-4 text-foreground" />}
+            label="Apertura"
+            active
+          />
+          <SidebarPill
+            icon={<IconReceipt2 className="size-4 text-foreground" />}
+            label="Movimientos"
+          />
+          <SidebarPill
+            icon={<IconChartBar className="size-4 text-foreground" />}
+            label="Diferencia"
+          />
         </>
       }
       content={
         <div className="grid grid-cols-[1fr_1fr] gap-4">
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="text-sm font-medium text-foreground">Turno actual</div>
+            <div className="text-sm font-medium text-foreground">
+              Turno actual
+            </div>
             <div className="mt-4 grid gap-2">
               <MiniLine label="Apertura" value="$150.000" />
               <MiniLine label="Esperado" value="$480.000" />
@@ -490,9 +567,19 @@ function HistoryPreview() {
       subtitle="Ventas"
       sidebar={
         <>
-          <SidebarPill icon={<IconSearch className="size-4 text-foreground" />} label="Buscar venta" active />
-          <SidebarPill icon={<IconReceipt2 className="size-4 text-foreground" />} label="Estados" />
-          <SidebarPill icon={<IconFileInvoice className="size-4 text-foreground" />} label="Fiscal" />
+          <SidebarPill
+            icon={<IconSearch className="size-4 text-foreground" />}
+            label="Buscar venta"
+            active
+          />
+          <SidebarPill
+            icon={<IconReceipt2 className="size-4 text-foreground" />}
+            label="Estados"
+          />
+          <SidebarPill
+            icon={<IconFileInvoice className="size-4 text-foreground" />}
+            label="Fiscal"
+          />
         </>
       }
       content={
@@ -514,9 +601,19 @@ function EmployeesPreview() {
       subtitle="Equipo"
       sidebar={
         <>
-          <SidebarPill icon={<IconUsersGroup className="size-4 text-foreground" />} label="Equipo" active />
-          <SidebarPill icon={<IconUserCircle className="size-4 text-foreground" />} label="Roles" />
-          <SidebarPill icon={<IconSettings className="size-4 text-foreground" />} label="Permisos" />
+          <SidebarPill
+            icon={<IconUsersGroup className="size-4 text-foreground" />}
+            label="Equipo"
+            active
+          />
+          <SidebarPill
+            icon={<IconUserCircle className="size-4 text-foreground" />}
+            label="Roles"
+          />
+          <SidebarPill
+            icon={<IconSettings className="size-4 text-foreground" />}
+            label="Permisos"
+          />
         </>
       }
       content={
@@ -538,9 +635,19 @@ function CustomersPreview() {
       subtitle="Directorio"
       sidebar={
         <>
-          <SidebarPill icon={<IconSearch className="size-4 text-foreground" />} label="Buscar cliente" active />
-          <SidebarPill icon={<IconUserCircle className="size-4 text-foreground" />} label="Datos" />
-          <SidebarPill icon={<IconFileInvoice className="size-4 text-foreground" />} label="Fiscal" />
+          <SidebarPill
+            icon={<IconSearch className="size-4 text-foreground" />}
+            label="Buscar cliente"
+            active
+          />
+          <SidebarPill
+            icon={<IconUserCircle className="size-4 text-foreground" />}
+            label="Datos"
+          />
+          <SidebarPill
+            icon={<IconFileInvoice className="size-4 text-foreground" />}
+            label="Fiscal"
+          />
         </>
       }
       content={
@@ -551,7 +658,9 @@ function CustomersPreview() {
             <CustomerRow name="Tienda Rivera" detail="NIT registrado" />
           </div>
           <div className="rounded-2xl border border-border bg-muted/20 p-4">
-            <div className="text-sm font-medium text-foreground">Ficha del cliente</div>
+            <div className="text-sm font-medium text-foreground">
+              Ficha del cliente
+            </div>
             <div className="mt-4 grid gap-2">
               <MiniLine label="Estado" value="Activo" />
               <MiniLine label="Email" value="cliente@correo.com" />
@@ -571,15 +680,27 @@ function SettingsPreview() {
       subtitle="Configuración"
       sidebar={
         <>
-          <SidebarPill icon={<IconSettings className="size-4 text-foreground" />} label="General" active />
-          <SidebarPill icon={<IconBuildingStore className="size-4 text-foreground" />} label="Tienda" />
-          <SidebarPill icon={<IconFileInvoice className="size-4 text-foreground" />} label="Fiscal" />
+          <SidebarPill
+            icon={<IconSettings className="size-4 text-foreground" />}
+            label="General"
+            active
+          />
+          <SidebarPill
+            icon={<IconBuildingStore className="size-4 text-foreground" />}
+            label="Tienda"
+          />
+          <SidebarPill
+            icon={<IconFileInvoice className="size-4 text-foreground" />}
+            label="Fiscal"
+          />
         </>
       }
       content={
         <div className="grid grid-cols-[1fr_1fr] gap-4">
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="text-sm font-medium text-foreground">Información general</div>
+            <div className="text-sm font-medium text-foreground">
+              Información general
+            </div>
             <div className="mt-4 grid gap-2">
               <MiniLine label="Nombre" value="Tienda Central" />
               <MiniLine label="Ciudad" value="Bogotá" />
@@ -606,9 +727,19 @@ function PublicPagePreview() {
       subtitle="Catálogo"
       sidebar={
         <>
-          <SidebarPill icon={<IconWorld className="size-4 text-foreground" />} label="Tienda pública" active />
-          <SidebarPill icon={<IconSearch className="size-4 text-foreground" />} label="Catálogo" />
-          <SidebarPill icon={<IconBarcode className="size-4 text-foreground" />} label="QR" />
+          <SidebarPill
+            icon={<IconWorld className="size-4 text-foreground" />}
+            label="Tienda pública"
+            active
+          />
+          <SidebarPill
+            icon={<IconSearch className="size-4 text-foreground" />}
+            label="Catálogo"
+          />
+          <SidebarPill
+            icon={<IconBarcode className="size-4 text-foreground" />}
+            label="QR"
+          />
         </>
       }
       content={
@@ -616,8 +747,12 @@ function PublicPagePreview() {
           <div className="rounded-2xl border border-border bg-background p-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium text-foreground">martpos.app/s/tienda-central</div>
-                <div className="text-xs text-muted-foreground">Catálogo público</div>
+                <div className="text-sm font-medium text-foreground">
+                  martpos.app/s/tienda-central
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Catálogo público
+                </div>
               </div>
               <Badge variant="secondary">Verificada</Badge>
             </div>
@@ -643,7 +778,9 @@ function MetricTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-border bg-background px-3 py-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-base font-semibold text-foreground">{value}</div>
+      <div className="mt-1 text-base font-semibold text-foreground">
+        {value}
+      </div>
     </div>
   );
 }
@@ -669,7 +806,9 @@ function MiniLine({
   return (
     <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/20 px-3 py-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn("text-foreground", strong && "font-semibold")}>{value}</span>
+      <span className={cn("text-foreground", strong && "font-semibold")}>
+        {value}
+      </span>
     </div>
   );
 }
@@ -799,7 +938,13 @@ function ProductCard({ name, price }: { name: string; price: string }) {
   );
 }
 
-function Cta({ lang, copy }: { lang: string; copy: ReturnType<typeof getCopy> }) {
+function Cta({
+  lang,
+  copy,
+}: {
+  lang: string;
+  copy: ReturnType<typeof getCopy>;
+}) {
   return (
     <section className="bg-background">
       <div className="container mx-auto max-w-5xl px-4 py-16 text-center md:py-20">

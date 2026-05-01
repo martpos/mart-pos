@@ -101,26 +101,27 @@ export default function FeaturesHero({
     <section className="overflow-hidden bg-background">
       <div className="container mx-auto max-w-7xl px-4 py-16 md:py-20 lg:py-38">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.85fr)] lg:gap-14">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
               {title}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
               {description}
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex justify-center lg:justify-start">
               <Button asChild size="lg">
                 <Link href={`/${lang}/signup`}>{buttonLabel}</Link>
               </Button>
             </div>
           </div>
 
-          <div className="mx-auto flex w-full max-w-md items-center justify-center">
+          <div className="mx-auto hidden w-full max-w-[20rem] items-center justify-center sm:max-w-md lg:flex">
             <motion.div
               className="relative"
               style={{
                 width: HERO_CANVAS_WIDTH,
                 height: HERO_CANVAS_HEIGHT,
+                maxWidth: "100%",
               }}
               animate={{
                 rotate: [0, 0, 0, 360, 360, 0, 0],
