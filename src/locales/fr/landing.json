@@ -879,6 +879,7 @@
       "toggleMenu": "Ouvrir le menu"
     },
     "buttons": {
+      "features": "Fonctionnalités",
       "pricing": "Tarifs",
       "enter": "Entrer",
       "login": "Se connecter",
@@ -907,6 +908,7 @@
     },
     "links": {
       "pos": "POS",
+      "features": "Fonctionnalités",
       "blog": "Blog",
       "faq": "FAQ",
       "pricing": "Tarifs",

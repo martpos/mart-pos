@@ -48,6 +48,7 @@ function getNavLinks(lang: string, t: (key: string) => string) {
       href: `/${lang}/login?next=${encodeURIComponent(`/${lang}/store/dashboard`)}`,
       label: t("links.pos"),
     },
+    { href: `/${lang}/features`, label: t("links.features") },
     { href: `/${lang}/blog`, label: t("links.blog") },
     { href: `/${lang}/faqs`, label: t("links.faq") },
     { href: `/${lang}/pricing`, label: t("links.pricing") },

@@ -23,6 +23,16 @@ export function DesktopNav() {
           <NavigationMenuLink asChild className="px-4">
             <Link
               className="rounded-md p-2 hover:bg-accent"
+              href={`/${lang}/features`}
+            >
+              {t("buttons.features")}
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild className="px-4">
+            <Link
+              className="rounded-md p-2 hover:bg-accent"
               href={`/${lang}/pricing`}
             >
               {t("buttons.pricing")}

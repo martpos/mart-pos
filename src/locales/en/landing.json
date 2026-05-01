@@ -907,6 +907,7 @@
       "toggleMenu": "Toggle menu"
     },
     "buttons": {
+      "features": "Features",
       "pricing": "Pricing",
       "enter": "Enter",
       "login": "Log in",
@@ -937,6 +938,7 @@
     },
     "links": {
       "pos": "POS",
+      "features": "Features",
       "blog": "Blog",
       "faq": "FAQ",
       "pricing": "Pricing",

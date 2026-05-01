@@ -74,6 +74,13 @@ export function MobileNav({
             <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border bg-background p-4">
               <div className="flex w-full flex-col gap-y-2">
                 <Link
+                  href={`/${lang}/features`}
+                  className="rounded-lg p-2 text-sm active:bg-muted dark:active:bg-muted/50"
+                  onClick={() => setOpen(false)}
+                >
+                  {t("buttons.features")}
+                </Link>
+                <Link
                   href={`/${lang}/pricing`}
                   className="rounded-lg p-2 text-sm active:bg-muted dark:active:bg-muted/50"
                   onClick={() => setOpen(false)}
