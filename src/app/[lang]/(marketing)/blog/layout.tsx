@@ -8,9 +8,14 @@ export const metadata = constructMetadata({
     "Read the latest articles and updates on Mart POS, your go-to point of sale solution.",
 });
 
-export default async function Layout(props: LayoutProps<"/[lang]">) {
-  const { children } = props;
-  const { lang } = await props.params;
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
 
   return (
     <>
