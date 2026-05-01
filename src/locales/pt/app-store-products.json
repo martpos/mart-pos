@@ -471,7 +471,7 @@
       "help": {
         "noInventory": "Ative o controle de estoque antes de registrar movimentos para este produto.",
         "directUnit": "Este movimento afeta diretamente o estoque do produto em {{unit}}.",
-        "presentationBase": "Este movimento afeta o estoque base do produto; apresentações não têm estoque independente. Informe a quantidade em {{unit}}.",
+        "presentationBase": "Este produto compartilha o mesmo estoque entre as apresentações. Se você já tem o total, informe-o diretamente.",
         "variantChildOnly": "Este movimento afeta apenas esta variante específica.",
         "variantParentOwn": "Este movimento afeta o estoque próprio desta variante pai.",
         "bulkExactUnit": "Informe a quantidade exatamente em {{unit}}, do mesmo jeito que você controla no estoque.",
@@ -492,6 +492,21 @@
         "cashierMax": "Como caixa, o máximo por operação é {{limit}} {{unit}}.",
         "wholeUnits": "Informe apenas números inteiros para {{unit}}. Decimais não são usados.",
         "precision": "Você pode usar até {{count}} casas decimais em {{unit}}."
+      },
+      "presentationCalculator": {
+        "entryModeLabel": "Como você quer informar esta quantidade?",
+        "modes": {
+          "unit": "Informar unidades",
+          "calculated": "Usar uma apresentação"
+        },
+        "calculatedHelp": "Selecione uma apresentação e informe quantas você tem. Calcularemos as unidades para você.",
+        "presentationLabel": "Apresentação",
+        "presentationPlaceholder": "Escolha uma apresentação",
+        "packageCountPlaceholder": "Ex: 12",
+        "packageCountHelp": "Use este campo se você conta o estoque por apresentação.",
+        "unitsPerPresentation": "1 apresentação = {{value}}",
+        "totalUnits": "Total que será registrado: {{value}}",
+        "packageCountLabel": "Quantidade de apresentações"
       }
     }
   }

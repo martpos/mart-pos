@@ -43,6 +43,7 @@ import {
   MAX_STOCK_QTY_DECIMALS,
   type BatchWithStock,
   Product,
+  ProductPresentation,
   formatStockQuantity,
   formatStockQuantityInput,
   getStockQuantityInputExample,
@@ -61,6 +62,7 @@ const formSchema = z.object({
   batchId: z.string().optional(),
 });
 const MAX_QTY_DIGITS = 12;
+type StockEntryMode = "unit" | "calculated";
 
 type BatchOption = BatchWithStock;
 
@@ -86,11 +88,53 @@ export function RemoveStockSheet({
   const [loadingBatches, setLoadingBatches] = useState(false);
   const [rawQtyInput, setRawQtyInput] = useState("");
   const [hasExplicitDecimalInput, setHasExplicitDecimalInput] = useState(false);
+  const [entryMode, setEntryMode] = useState<StockEntryMode>("unit");
+  const [presentationId, setPresentationId] = useState("");
+  const [packageQtyInput, setPackageQtyInput] = useState("");
 
   const stockTarget = useMemo(
     () => (product ? resolveStockMovementTarget(product) : null),
     [product],
   );
+  const activePresentations = useMemo(
+    () =>
+      (product?.presentations ?? []).filter(
+        (presentation) => presentation.is_active !== false,
+      ),
+    [product?.presentations],
+  );
+  const supportsCalculatedPresentationQty =
+    stockTarget?.helperKind === "presentation" && activePresentations.length > 0;
+  const selectedPresentation = useMemo<ProductPresentation | null>(
+    () =>
+      activePresentations.find((presentation) => presentation.id === presentationId) ??
+      activePresentations[0] ??
+      null,
+    [activePresentations, presentationId],
+  );
+  const calculatedQtyPreview = useMemo(() => {
+    if (!supportsCalculatedPresentationQty || !selectedPresentation) return null;
+
+    const packageCount = Number(packageQtyInput.replace(/\D/g, ""));
+    const unitsPerPackage = Number(selectedPresentation.unit_factor ?? 0);
+
+    if (
+      !Number.isFinite(packageCount) ||
+      packageCount <= 0 ||
+      !Number.isFinite(unitsPerPackage) ||
+      unitsPerPackage <= 0
+    ) {
+      return null;
+    }
+
+    return normalizeStockQuantity(packageCount * unitsPerPackage);
+  }, [
+    packageQtyInput,
+    selectedPresentation,
+    supportsCalculatedPresentationQty,
+  ]);
+  const hideUnitLabelInDirectInput =
+    supportsCalculatedPresentationQty && entryMode === "unit";
 
   const normalizeDateOnlyInput = (value: string | null | undefined) => {
     const text = String(value ?? "").trim();
@@ -228,8 +272,14 @@ export function RemoveStockSheet({
   useEffect(() => {
     if (product && isOpen) {
       form.reset({ qty: undefined, reason: "", batchId: "" });
+      const nextPresentations = (product.presentations ?? []).filter(
+        (presentation) => presentation.is_active !== false,
+      );
       setRawQtyInput("");
       setHasExplicitDecimalInput(false);
+      setEntryMode("unit");
+      setPresentationId(nextPresentations[0]?.id ?? "");
+      setPackageQtyInput("");
       if (product.has_expiration) {
         void (async () => {
           setLoadingBatches(true);
@@ -257,6 +307,35 @@ export function RemoveStockSheet({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (
+      supportsCalculatedPresentationQty &&
+      entryMode === "calculated" &&
+      calculatedQtyPreview !== null
+    ) {
+      form.setValue("qty", calculatedQtyPreview, {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      });
+      return;
+    }
+
+    if (supportsCalculatedPresentationQty && entryMode === "calculated") {
+      form.setValue("qty", undefined as never, {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      });
+    }
+  }, [
+    calculatedQtyPreview,
+    entryMode,
+    form,
+    isOpen,
+    supportsCalculatedPresentationQty,
+  ]);
 
   const helperMessages = useMemo(() => {
     if (!stockTarget) return [] as string[];
@@ -483,104 +562,259 @@ export function RemoveStockSheet({
             )}
 
             <div className="grid w-full gap-4">
+              {supportsCalculatedPresentationQty ? (
+                <div className="space-y-2">
+                  <FormLabel>
+                    {t("stock.common.presentationCalculator.entryModeLabel")}
+                  </FormLabel>
+                  <Select
+                    value={entryMode}
+                    onValueChange={(value) =>
+                      setEntryMode(value as StockEntryMode)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unit">
+                        {t("stock.common.presentationCalculator.modes.unit")}
+                      </SelectItem>
+                      <SelectItem value="calculated">
+                        {t(
+                          "stock.common.presentationCalculator.modes.calculated",
+                        )}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {entryMode === "unit"
+                      ? t("stock.common.help.presentationBase", {
+                          unit:
+                            stockTarget?.unitLabel ??
+                            t("stock.common.labels.defaultUnit"),
+                        })
+                      : t(
+                          "stock.common.presentationCalculator.calculatedHelp",
+                        )}
+                  </p>
+                </div>
+              ) : null}
               <FormField
                 control={form.control}
                 name="qty"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel className="flex justify-between w-full gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1">
-                        {t("stockOut.fields.quantityWithUnit", {
-                          unit: stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit"),
-                        })}
-                        <span className="text-destructive">*</span>
-                      </span>
-                      <Badge variant="outline">
-                        {selectedBatch
-                          ? t("stockOut.labels.batchAvailable", {
-                              value: `${formatStockQuantity(selectedBatch.quantity)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
-                            })
-                          : t("stockOut.labels.current", {
-                              value: `${formatStockQuantity(product?.on_hand ?? 0)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
-                            })}
-                      </Badge>
-                    </FormLabel>
-                    <FormControl className="w-full">
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <InputGroupText>
-                            {stockTarget?.unitLabel ??
-                              t("stock.common.labels.defaultUnit")}
-                          </InputGroupText>
-                        </InputGroupAddon>
-                        <InputGroupInput
-                          value={rawQtyInput}
-                          className="w-full!"
-                          placeholder="0"
-                          inputMode={
-                            stockTarget?.measureUnitCode === "unit"
-                              ? "numeric"
-                              : "decimal"
-                          }
-                          required
-                          disabled={!product?.tracks_inventory}
-                          aria-invalid={!!form.formState.errors.qty}
-                          onChange={(event) => {
-                            const nextValue = event.target.value;
-                            const compact = nextValue.replace(/\s+/g, "");
-                            if (!/^[\d.,]*$/.test(compact)) return;
+                    {!(supportsCalculatedPresentationQty &&
+                    entryMode === "calculated") ? (
+                      <FormLabel className="flex justify-between w-full gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1">
+                          {hideUnitLabelInDirectInput
+                            ? t("stockOut.fields.quantityToRemove")
+                            : t("stockOut.fields.quantityWithUnit", {
+                                unit:
+                                  stockTarget?.unitLabel ??
+                                  t("stock.common.labels.defaultUnit"),
+                              })}
+                          <span className="text-destructive">*</span>
+                        </span>
+                        <Badge variant="outline">
+                          {selectedBatch
+                            ? t("stockOut.labels.batchAvailable", {
+                                value: `${formatStockQuantity(selectedBatch.quantity)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
+                              })
+                            : t("stockOut.labels.current", {
+                                value: `${formatStockQuantity(product?.on_hand ?? 0)} ${stockTarget?.unitLabel ?? t("stock.common.labels.defaultUnit")}`,
+                              })}
+                        </Badge>
+                      </FormLabel>
+                    ) : null}
+                    <input
+                      type="hidden"
+                      name={field.name}
+                      ref={field.ref}
+                      value={
+                        typeof field.value === "number" ? String(field.value) : ""
+                      }
+                      readOnly
+                    />
+                    {supportsCalculatedPresentationQty &&
+                    entryMode === "calculated" ? (
+                      <div className="space-y-3">
+                        <div className="space-y-2">
+                          <FormLabel>
+                            {t(
+                              "stock.common.presentationCalculator.presentationLabel",
+                            )}
+                          </FormLabel>
+                          <Select
+                            value={selectedPresentation?.id ?? ""}
+                            onValueChange={(value) => {
+                              setPresentationId(value);
+                              field.onBlur();
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue
+                                placeholder={t(
+                                  "stock.common.presentationCalculator.presentationPlaceholder",
+                                )}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {activePresentations.map((presentation) => (
+                                <SelectItem
+                                  key={presentation.id}
+                                  value={presentation.id}
+                                >
+                                  {presentation.name} ·{" "}
+                                  {formatStockQuantity(
+                                    presentation.unit_factor,
+                                    currencyConfig.locale,
+                                  )}{" "}
+                                  {stockTarget?.unitLabel ??
+                                    t("stock.common.labels.defaultUnit")}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
 
-                            const digitCount = compact.replace(/\D/g, "").length;
-                            if (digitCount > MAX_QTY_DIGITS) return;
+                        <div className="space-y-2">
+                          <FormLabel>
+                            {t(
+                              "stock.common.presentationCalculator.packageCountLabel",
+                            )}
+                          </FormLabel>
+                          <FormControl className="w-full">
+                            <Input
+                              value={packageQtyInput}
+                              className="w-full"
+                              placeholder={t(
+                                "stock.common.presentationCalculator.packageCountPlaceholder",
+                              )}
+                              inputMode="numeric"
+                              required
+                              disabled={!product?.tracks_inventory}
+                              aria-invalid={!!form.formState.errors.qty}
+                              onChange={(event) => {
+                                const nextValue = event.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, MAX_QTY_DIGITS);
+                                setPackageQtyInput(nextValue);
+                              }}
+                              onBlur={field.onBlur}
+                            />
+                          </FormControl>
+                        </div>
 
-                            const formattedValue = formatStockQuantityInput(
-                              nextValue,
-                              {
-                                decimalSeparator: currencyConfig.decimalSeparator,
-                                thousandSeparator:
-                                  currencyConfig.thousandSeparator,
-                                maxDecimals: MAX_STOCK_QTY_DECIMALS,
-                                measureUnitCode: stockTarget?.measureUnitCode,
-                                explicitDecimal: hasExplicitDecimalInput,
-                              },
-                            );
-
-                            const parsed = parseStockQuantityInput(formattedValue, {
-                              quantityStep: stockTarget?.quantityStep ?? 1,
-                              allowScaledIntegerShortcut: false,
-                              measureUnitCode: stockTarget?.measureUnitCode,
-                              decimalSeparator: currencyConfig.decimalSeparator,
-                              thousandSeparator:
-                                currencyConfig.thousandSeparator,
-                              explicitDecimal: hasExplicitDecimalInput,
-                            });
-
-                            setRawQtyInput(formattedValue);
-                            if (
-                              hasExplicitDecimalInput &&
-                              !formattedValue.includes(
-                                currencyConfig.decimalSeparator,
-                              )
-                            ) {
-                              setHasExplicitDecimalInput(false);
+                        {selectedPresentation ? (
+                          <div className="flex flex-wrap gap-2">
+                            <Badge variant="outline">
+                              {t(
+                                "stock.common.presentationCalculator.unitsPerPresentation",
+                                {
+                                  value: `${formatStockQuantity(
+                                    selectedPresentation.unit_factor,
+                                    currencyConfig.locale,
+                                  )} ${
+                                    stockTarget?.unitLabel ??
+                                    t("stock.common.labels.defaultUnit")
+                                  }`,
+                                },
+                              )}
+                            </Badge>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <FormControl className="w-full">
+                        <InputGroup>
+                          {!hideUnitLabelInDirectInput ? (
+                            <InputGroupAddon>
+                              <InputGroupText>
+                                {stockTarget?.unitLabel ??
+                                  t("stock.common.labels.defaultUnit")}
+                              </InputGroupText>
+                            </InputGroupAddon>
+                          ) : null}
+                          <InputGroupInput
+                            value={rawQtyInput}
+                            className="w-full!"
+                            placeholder="0"
+                            inputMode={
+                              stockTarget?.measureUnitCode === "unit"
+                                ? "numeric"
+                                : "decimal"
                             }
-                            field.onChange(parsed ?? "");
-                          }}
-                          onKeyDown={(event) => {
-                            if (
-                              event.key === currencyConfig.decimalSeparator ||
-                              event.key === "." ||
-                              event.key === ","
-                            ) {
-                              setHasExplicitDecimalInput(true);
-                            }
-                          }}
-                          onBlur={field.onBlur}
-                        />
-                      </InputGroup>
-                    </FormControl>
+                            required
+                            disabled={!product?.tracks_inventory}
+                            aria-invalid={!!form.formState.errors.qty}
+                            onChange={(event) => {
+                              const nextValue = event.target.value;
+                              const compact = nextValue.replace(/\s+/g, "");
+                              if (!/^[\d.,]*$/.test(compact)) return;
+
+                              const digitCount = compact.replace(/\D/g, "").length;
+                              if (digitCount > MAX_QTY_DIGITS) return;
+
+                              const formattedValue = formatStockQuantityInput(
+                                nextValue,
+                                {
+                                  decimalSeparator: currencyConfig.decimalSeparator,
+                                  thousandSeparator:
+                                    currencyConfig.thousandSeparator,
+                                  maxDecimals: MAX_STOCK_QTY_DECIMALS,
+                                  measureUnitCode: stockTarget?.measureUnitCode,
+                                  explicitDecimal: hasExplicitDecimalInput,
+                                },
+                              );
+
+                              const parsed = parseStockQuantityInput(
+                                formattedValue,
+                                {
+                                  quantityStep: stockTarget?.quantityStep ?? 1,
+                                  allowScaledIntegerShortcut: false,
+                                  measureUnitCode: stockTarget?.measureUnitCode,
+                                  decimalSeparator: currencyConfig.decimalSeparator,
+                                  thousandSeparator:
+                                    currencyConfig.thousandSeparator,
+                                  explicitDecimal: hasExplicitDecimalInput,
+                                },
+                              );
+
+                              setRawQtyInput(formattedValue);
+                              if (
+                                hasExplicitDecimalInput &&
+                                !formattedValue.includes(
+                                  currencyConfig.decimalSeparator,
+                                )
+                              ) {
+                                setHasExplicitDecimalInput(false);
+                              }
+                              field.onChange(parsed ?? "");
+                            }}
+                            onKeyDown={(event) => {
+                              if (
+                                event.key === currencyConfig.decimalSeparator ||
+                                event.key === "." ||
+                                event.key === ","
+                              ) {
+                                setHasExplicitDecimalInput(true);
+                              }
+                            }}
+                            onBlur={field.onBlur}
+                          />
+                        </InputGroup>
+                      </FormControl>
+                    )}
                     <p className="text-xs text-muted-foreground">
-                      {stockTarget?.helperKind === "bulk"
+                      {supportsCalculatedPresentationQty &&
+                      entryMode === "calculated"
+                        ? t(
+                            "stock.common.presentationCalculator.packageCountHelp",
+                          )
+                        : stockTarget?.helperKind === "bulk"
                         ? t(
                             `stock.common.help.bulkExamples.${stockTarget.measureUnitCode}`,
                             {
@@ -607,10 +841,19 @@ export function RemoveStockSheet({
                               t("stock.common.labels.defaultUnit"),
                           })}
                     </p>
-                    {parsedQtyPreview !== null ? (
+                    {(supportsCalculatedPresentationQty &&
+                      entryMode === "calculated"
+                      ? calculatedQtyPreview
+                      : parsedQtyPreview) !== null ? (
                       <p className="text-xs font-medium text-primary">
                         {t("stock.common.labels.quantityPreview", {
-                          value: `${formatStockQuantity(parsedQtyPreview, currencyConfig.locale)} ${
+                          value: `${formatStockQuantity(
+                            (supportsCalculatedPresentationQty &&
+                            entryMode === "calculated"
+                              ? calculatedQtyPreview
+                              : parsedQtyPreview) ?? 0,
+                            currencyConfig.locale,
+                          )} ${
                             stockTarget?.unitLabel ??
                             t("stock.common.labels.defaultUnit")
                           }`,

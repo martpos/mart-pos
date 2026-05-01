@@ -468,7 +468,7 @@
       "help": {
         "noInventory": "Enable inventory tracking before registering stock movements for this product.",
         "directUnit": "This movement directly affects the product stock in {{unit}}.",
-        "presentationBase": "This movement affects the base product stock; presentations do not have independent stock. Enter the quantity in {{unit}}.",
+        "presentationBase": "This product shares the same stock across its presentations. If you already know the total, enter it directly.",
         "variantChildOnly": "This movement affects only this specific variant.",
         "variantParentOwn": "This movement affects the parent variant's own stock.",
         "bulkExactUnit": "Enter the quantity exactly in {{unit}}, the same way you track it in inventory.",
@@ -489,6 +489,21 @@
         "cashierMax": "As a cashier, the maximum per operation is {{limit}} {{unit}}.",
         "wholeUnits": "Enter whole numbers only for {{unit}}. Decimals are not used.",
         "precision": "You can use up to {{count}} decimals in {{unit}}."
+      },
+      "presentationCalculator": {
+        "entryModeLabel": "How do you want to enter this quantity?",
+        "modes": {
+          "unit": "Enter units",
+          "calculated": "Use a presentation"
+        },
+        "calculatedHelp": "Select a presentation and enter how many you have. We will calculate the units for you.",
+        "presentationLabel": "Presentation",
+        "presentationPlaceholder": "Choose a presentation",
+        "packageCountPlaceholder": "Ex: 12",
+        "packageCountHelp": "Use this field if you count stock by presentation.",
+        "unitsPerPresentation": "1 presentation = {{value}}",
+        "totalUnits": "Total that will be recorded: {{value}}",
+        "packageCountLabel": "Number of presentations"
       }
     }
   }

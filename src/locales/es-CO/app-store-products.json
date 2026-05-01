@@ -468,7 +468,7 @@
       "help": {
         "noInventory": "Este producto no usa control de stock, por eso no puedes registrar movimientos aquí.",
         "directUnit": "El cambio se aplicará directamente al inventario de este producto en {{unit}}.",
-        "presentationBase": "Este cambio actualizará el inventario base del producto. Las presentaciones usan ese mismo stock. Ingresa la cantidad en {{unit}}.",
+        "presentationBase": "Este producto comparte el mismo stock entre sus presentaciones. Si ya tienes el total, escríbelo directamente.",
         "variantChildOnly": "Este cambio afectará solo esta variante.",
         "variantParentOwn": "Este cambio afectará el inventario propio del producto principal con variantes.",
         "bulkExactUnit": "Escribe la cantidad exactamente en {{unit}}, igual a como la controlas en inventario.",
@@ -489,6 +489,21 @@
         "cashierMax": "Si entras como cajero, puedes agregar hasta {{limit}} {{unit}} en una sola operación.",
         "wholeUnits": "Ingresa solo números enteros para {{unit}}. No se usan decimales.",
         "precision": "Puedes escribir hasta {{count}} decimales en {{unit}}."
+      },
+      "presentationCalculator": {
+        "entryModeLabel": "¿Cómo quieres ingresar esta cantidad?",
+        "modes": {
+          "unit": "Ingresar unidades",
+          "calculated": "Usar una presentación"
+        },
+        "calculatedHelp": "Selecciona una presentación y escribe cuántas tienes. Calcularemos las unidades por ti.",
+        "presentationLabel": "Presentación",
+        "presentationPlaceholder": "Elige una presentación",
+        "packageCountPlaceholder": "Ej: 12",
+        "packageCountHelp": "Usa este campo si cuentas el stock por presentación.",
+        "unitsPerPresentation": "1 presentación = {{value}}",
+        "totalUnits": "Total que se registrará: {{value}}",
+        "packageCountLabel": "Cantidad de presentaciones"
       }
     }
   }
