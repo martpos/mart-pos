@@ -1,7 +1,6 @@
 import Footer from "@/components/sections/footer";
 import Header from "@/components/sections/header";
 import { constructMetadata } from "@/lib/utils";
-import type LayoutProps from "next";
 
 export const metadata = constructMetadata({
   title: "Mart POS | Blog",
