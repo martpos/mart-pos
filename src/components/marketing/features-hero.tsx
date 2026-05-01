@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
+import { useAnimate, useInView } from "framer-motion";
 import {
   IconCashRegister,
   IconChartBar,
@@ -82,7 +83,7 @@ const heroIcons: HeroIcon[] = iconComponents.map((icon, index) => {
 
   return {
     icon,
-    delay: index * 0.045,
+    delay: index * 0.015,
     grid,
     circle: {
       x: CENTER_X + Math.cos(angle) * CIRCLE_RADIUS - ICON_BOX_SIZE / 2,
@@ -97,9 +98,98 @@ export default function FeaturesHero({
   lang,
   title,
 }: FeaturesHeroProps) {
+  const [scope, animate] = useAnimate();
+  const isInView = useInView(scope, { amount: 0.35 });
+  const animationControlsRef = useRef<
+    Array<{ play?: () => void; pause?: () => void; stop?: () => void }>
+  >([]);
+
+  useEffect(() => {
+    if (!scope.current) return;
+
+    const controls: Array<{
+      play?: () => void;
+      pause?: () => void;
+      stop?: () => void;
+    }> = [];
+
+    controls.push(
+      animate(
+        scope.current,
+        {
+          rotate: [0, 0, 0, 360, 360, 0, 0],
+        },
+        {
+          duration: 13,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: "easeInOut",
+          times: [0, 0.18, 0.28, 0.52, 0.58, 0.68, 1],
+        },
+      ),
+    );
+
+    heroIcons.forEach((item, index) => {
+      controls.push(
+        animate(
+          `[data-hero-icon="${index}"]`,
+          {
+            opacity: [1, 1, 1, 1, 1, 1, 1],
+            x: [
+              0,
+              0,
+              item.circle.x - item.grid.x,
+              item.circle.x - item.grid.x,
+              item.circle.x - item.grid.x,
+              0,
+              0,
+            ],
+            y: [
+              0,
+              0,
+              item.circle.y - item.grid.y,
+              item.circle.y - item.grid.y,
+              item.circle.y - item.grid.y,
+              0,
+              0,
+            ],
+            scale: [0.94, 1, 0.8, 0.8, 0.8, 1, 1],
+          },
+          {
+            duration: 13,
+            repeat: Number.POSITIVE_INFINITY,
+            ease: "easeInOut",
+            delay: item.delay,
+            times: [0, 0.18, 0.28, 0.52, 0.6, 0.68, 1],
+          },
+        ),
+      );
+    });
+
+    animationControlsRef.current = controls;
+
+    if (!isInView) {
+      controls.forEach((control) => control.pause?.());
+    }
+
+    return () => {
+      animationControlsRef.current.forEach((control) => control.stop?.());
+      animationControlsRef.current = [];
+    };
+  }, [animate, isInView, scope]);
+
+  useEffect(() => {
+    animationControlsRef.current.forEach((control) => {
+      if (isInView) {
+        control.play?.();
+      } else {
+        control.pause?.();
+      }
+    });
+  }, [isInView]);
+
   return (
     <section className="overflow-hidden bg-background">
-      <div className="container mx-auto max-w-7xl px-4 py-16 md:py-20 lg:py-38">
+      <div className="container mx-auto max-w-7xl px-4 py-16 md:py-20 lg:py-28">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.85fr)] lg:gap-14">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -116,91 +206,39 @@ export default function FeaturesHero({
           </div>
 
           <div className="mx-auto hidden w-full max-w-[20rem] items-center justify-center sm:max-w-md lg:flex">
-            <motion.div
+            <div
+              ref={scope}
               className="relative"
               style={{
                 width: HERO_CANVAS_WIDTH,
                 height: HERO_CANVAS_HEIGHT,
                 maxWidth: "100%",
               }}
-              animate={{
-                rotate: [0, 0, 0, 360, 360, 0, 0],
-              }}
-              transition={{
-                duration: 13,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "easeInOut",
-                times: [0, 0.18, 0.28, 0.52, 0.58, 0.68, 1],
-              }}
             >
               {heroIcons.map((item, index) => {
                 const Icon = item.icon;
 
                 return (
-                  <motion.div
+                  <div
                     key={index}
+                    data-hero-icon={index}
                     className="absolute"
-                    initial={{ opacity: 0, scale: 0.88 }}
                     style={{
                       left: item.grid.x,
                       top: item.grid.y,
                       width: ICON_BOX_SIZE,
                       height: ICON_BOX_SIZE,
-                    }}
-                    animate={{
                       opacity: 1,
-                      x: [
-                        0,
-                        0,
-                        item.circle.x - item.grid.x,
-                        item.circle.x - item.grid.x,
-                        item.circle.x - item.grid.x,
-                        0,
-                        0,
-                      ],
-                      y: [
-                        0,
-                        0,
-                        item.circle.y - item.grid.y,
-                        item.circle.y - item.grid.y,
-                        item.circle.y - item.grid.y,
-                        0,
-                        0,
-                      ],
-                      scale: [0.94, 1, 0.8, 0.8, 0.8, 1, 1],
-                    }}
-                    transition={{
-                      opacity: { duration: 0.35, delay: item.delay },
-                      x: {
-                        duration: 13,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
-                        delay: item.delay,
-                        times: [0, 0.18, 0.28, 0.52, 0.6, 0.68, 1],
-                      },
-                      y: {
-                        duration: 13,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
-                        delay: item.delay,
-                        times: [0, 0.18, 0.28, 0.52, 0.6, 0.68, 1],
-                      },
-                      scale: {
-                        duration: 13,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
-                        delay: item.delay,
-                        times: [0, 0.18, 0.28, 0.52, 0.6, 0.68, 1],
-                      },
+                      transform: "scale(1)",
                     }}
                   >
                     <div className="flex size-full items-center justify-center rounded-2xl border bg-card p-3 text-primary outline outline-border/60 outline-offset-1">
                       <Icon className="size-8 text-muted-foreground" />
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

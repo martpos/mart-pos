@@ -2,82 +2,149 @@ import { siteConfig } from "@/lib/site-config/site-config-en";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 
+function BrandOgLayout({ title }: { title: string }) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        position: "relative",
+        overflow: "hidden",
+        background: "#000000",
+        color: "#ffffff",
+        padding: "72px",
+        fontFamily: "Inter",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${siteConfig.url}/logo-light.svg`}
+            alt="Mart POS logo"
+            width={52}
+            height={52}
+            style={{ display: "block" }}
+          />
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${siteConfig.url}/mart-pos-logotipo-light.svg`}
+            alt="Mart POS"
+            width={210}
+            height={40}
+            style={{ display: "block" }}
+          />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            maxWidth: 980,
+            gap: 22,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 77,
+              lineHeight: 1,
+              fontWeight: 600,
+            }}
+          >
+            {title}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <div
+            style={{
+              fontSize: 20,
+              color: "rgba(255,255,255,0.62)",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            martpos.app
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LogoOgLayout() {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#000000",
+        overflow: "hidden",
+        fontFamily: "Inter",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 20,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${siteConfig.url}/logo-light.svg`}
+          alt="Mart POS logo"
+          width={104}
+          height={104}
+          style={{ display: "block" }}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${siteConfig.url}/mart-pos-logotipo-light.svg`}
+          alt="Mart POS"
+          width={340}
+          height={64}
+          style={{ display: "block" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const postTitle = searchParams.get("title") || siteConfig.description;
+    const variant = searchParams.get("variant") || "default";
 
     const font = await fetch(`${siteConfig.url}/fonts/Inter-SemiBold.ttf`).then(
-      (res) => res.arrayBuffer()
+      (res) => res.arrayBuffer(),
     );
 
     return new ImageResponse(
-      (
-        <div
-          style={{
-            position: "relative", // importante para el fondo absoluto
-            height: "100%",
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "#fff",
-            fontSize: 32,
-            fontWeight: 600,
-          }}
-        >
-          {/* Capa de fondo invertida */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0, // top:0, right:0, bottom:0, left:0
-              width: 1200,
-              height: 630,
-              backgroundImage: `url(${siteConfig.url}/og.png)`,
-              backgroundPosition: "center",
-              zIndex: -1, // para que esté detrás del contenido
-            }}
-          />
-
-          {/* Contenido encima (normal) */}
-          <div
-            style={{
-              position: "relative", // para estar encima del fondo
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              top: "125px",
-            }}
-          >
-            <div
-              style={{
-                fontSize: 64,
-                fontWeight: 800,
-                textAlign: "center",
-                width: "80%",
-                letterSpacing: "-0.05em",
-              }}
-            >
-              {postTitle}
-            </div>
-          </div>
-
-          <div
-            style={{
-              position: "relative",
-              width: 1000,
-              height: 450,
-              backgroundImage: `url(${siteConfig.url}/pos/light/pos.png)`,
-              backgroundSize: "contain",
-              border: "2px solid lightgray",
-              borderRadius: 20,
-              bottom: -160,
-              boxShadow: "0px 30px 60px rgba(0,0,0,0.25)",
-            }}
-          />
-        </div>
+      variant === "logo" ? (
+        <LogoOgLayout />
+      ) : (
+        <BrandOgLayout title={postTitle} />
       ),
       {
         width: 1200,
@@ -89,7 +156,7 @@ export async function GET(req: NextRequest) {
             style: "normal",
           },
         ],
-      }
+      },
     );
   } catch (err) {
     console.error(err);

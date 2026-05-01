@@ -1,6 +1,8 @@
 {
   "hero": {
-    "pill": { "text": "Rápido, claro e confiável" },
+    "pill": {
+      "text": "Rápido, claro e confiável"
+    },
     "titles": {
       "line1": "Sistema POS",
       "line2": "Feito para o seu negócio"
@@ -235,50 +237,204 @@
       },
       "datasets": {
         "products": [
-          { "name": "Kit Limpeza da Casa", "category": "Mercearia e minimercado" },
-          { "name": "Pacote Família 24 un", "category": "Supermercado pequeno" },
-          { "name": "Kit Caderno + Canetas", "category": "Papelaria" },
-          { "name": "Jogo de Ferramentas Básicas", "category": "Ferragens" },
-          { "name": "Kit Completo de Primeiros Socorros", "category": "Farmácia" },
-          { "name": "Combo Camiseta + Tênis", "category": "Roupas e calçados" },
-          { "name": "Pacote de Doces de Balcão", "category": "Mercearia e minimercado" },
-          { "name": "Resma A4 x500", "category": "Papelaria" },
-          { "name": "Furadeira de Impacto 1/2", "category": "Ferragens" },
-          { "name": "Kit Cuidados Pessoais", "category": "Farmácia" },
-          { "name": "Cesta Família Econômica", "category": "Supermercado pequeno" },
-          { "name": "Kit Volta às Aulas", "category": "Papelaria" },
-          { "name": "Bota de Segurança Pro", "category": "Roupas e calçados" },
-          { "name": "Combo Limpeza Express", "category": "Mercearia e minimercado" },
-          { "name": "Pacote de Parafusos Mistos", "category": "Ferragens" },
-          { "name": "Kit Escolar Fundamental", "category": "Papelaria" },
-          { "name": "Kit Vitaminas Diário", "category": "Farmácia" },
-          { "name": "Combo Esportivo Urbano", "category": "Roupas e calçados" },
-          { "name": "Cesta Básica Semanal", "category": "Supermercado pequeno" }
+          {
+            "name": "Kit Limpeza da Casa",
+            "category": "Mercearia e minimercado"
+          },
+          {
+            "name": "Pacote Família 24 un",
+            "category": "Supermercado pequeno"
+          },
+          {
+            "name": "Kit Caderno + Canetas",
+            "category": "Papelaria"
+          },
+          {
+            "name": "Jogo de Ferramentas Básicas",
+            "category": "Ferragens"
+          },
+          {
+            "name": "Kit Completo de Primeiros Socorros",
+            "category": "Farmácia"
+          },
+          {
+            "name": "Combo Camiseta + Tênis",
+            "category": "Roupas e calçados"
+          },
+          {
+            "name": "Pacote de Doces de Balcão",
+            "category": "Mercearia e minimercado"
+          },
+          {
+            "name": "Resma A4 x500",
+            "category": "Papelaria"
+          },
+          {
+            "name": "Furadeira de Impacto 1/2",
+            "category": "Ferragens"
+          },
+          {
+            "name": "Kit Cuidados Pessoais",
+            "category": "Farmácia"
+          },
+          {
+            "name": "Cesta Família Econômica",
+            "category": "Supermercado pequeno"
+          },
+          {
+            "name": "Kit Volta às Aulas",
+            "category": "Papelaria"
+          },
+          {
+            "name": "Bota de Segurança Pro",
+            "category": "Roupas e calçados"
+          },
+          {
+            "name": "Combo Limpeza Express",
+            "category": "Mercearia e minimercado"
+          },
+          {
+            "name": "Pacote de Parafusos Mistos",
+            "category": "Ferragens"
+          },
+          {
+            "name": "Kit Escolar Fundamental",
+            "category": "Papelaria"
+          },
+          {
+            "name": "Kit Vitaminas Diário",
+            "category": "Farmácia"
+          },
+          {
+            "name": "Combo Esportivo Urbano",
+            "category": "Roupas e calçados"
+          },
+          {
+            "name": "Cesta Básica Semanal",
+            "category": "Supermercado pequeno"
+          }
         ],
         "employees": [
-          { "name": "Laura Santos", "email": "l***a@loja-demo.com", "phone": "+55 ** *****-4567" },
-          { "name": "Carlos Mena", "email": "c****s@loja-demo.com", "phone": "+55 ** *****-6543" },
-          { "name": "Ana Molina", "email": "a**@loja-demo.com", "phone": "+55 ** *****-7788" },
-          { "name": "Juliano Rojas", "email": "j****o@loja-demo.com", "phone": "+55 ** *****-1144" },
-          { "name": "Maria Pardo", "email": "m***a@loja-demo.com", "phone": "+55 ** *****-7733" },
-          { "name": "Sergio Leon", "email": "s****o@loja-demo.com", "phone": "+55 ** *****-6611" },
-          { "name": "Paula Castillo", "email": "p***a@loja-demo.com", "phone": "+55 ** *****-9922" },
-          { "name": "André Mejia", "email": "a****e@loja-demo.com", "phone": "+55 ** *****-4477" },
-          { "name": "Diana Cardenas", "email": "d***a@loja-demo.com", "phone": "+55 ** *****-5512" },
-          { "name": "Felipe Torres", "email": "f****e@loja-demo.com", "phone": "+55 ** *****-2276" },
-          { "name": "Natalia Cruz", "email": "n****a@loja-demo.com", "phone": "+55 ** *****-8804" }
+          {
+            "name": "Laura Santos",
+            "email": "l***a@loja-demo.com",
+            "phone": "+55 ** *****-4567"
+          },
+          {
+            "name": "Carlos Mena",
+            "email": "c****s@loja-demo.com",
+            "phone": "+55 ** *****-6543"
+          },
+          {
+            "name": "Ana Molina",
+            "email": "a**@loja-demo.com",
+            "phone": "+55 ** *****-7788"
+          },
+          {
+            "name": "Juliano Rojas",
+            "email": "j****o@loja-demo.com",
+            "phone": "+55 ** *****-1144"
+          },
+          {
+            "name": "Maria Pardo",
+            "email": "m***a@loja-demo.com",
+            "phone": "+55 ** *****-7733"
+          },
+          {
+            "name": "Sergio Leon",
+            "email": "s****o@loja-demo.com",
+            "phone": "+55 ** *****-6611"
+          },
+          {
+            "name": "Paula Castillo",
+            "email": "p***a@loja-demo.com",
+            "phone": "+55 ** *****-9922"
+          },
+          {
+            "name": "André Mejia",
+            "email": "a****e@loja-demo.com",
+            "phone": "+55 ** *****-4477"
+          },
+          {
+            "name": "Diana Cardenas",
+            "email": "d***a@loja-demo.com",
+            "phone": "+55 ** *****-5512"
+          },
+          {
+            "name": "Felipe Torres",
+            "email": "f****e@loja-demo.com",
+            "phone": "+55 ** *****-2276"
+          },
+          {
+            "name": "Natalia Cruz",
+            "email": "n****a@loja-demo.com",
+            "phone": "+55 ** *****-8804"
+          }
         ],
         "sales": [
-          { "customer": "Maria Gomes", "employee": "Laura Santos", "register": "Caixa principal", "invoiceStatus": "Validada pela DIAN", "note": "Entrega imediata" },
-          { "customer": "Cliente balcão", "employee": "Carlos Mena", "register": "Caixa principal" },
-          { "customer": "Distribuidora Norte LTDA", "employee": "Maria Pardo", "register": "Caixa 2", "invoiceStatus": "Aceita", "note": "Devolução parcial por produto com defeito" },
-          { "customer": "Ana Molina", "employee": "Juliano Rojas", "register": "Caixa principal", "note": "Cancelada por cobrança duplicada" },
-          { "customer": "Cliente balcão", "employee": "Sergio Leon", "register": "Caixa 2", "note": "Pagamento em dinheiro" },
-          { "customer": "Luis Herrera", "employee": "Paula Castillo", "register": "Caixa 2", "invoiceStatus": "Validada pela DIAN", "note": "Venda normal" },
-          { "customer": "Cliente balcão", "employee": "André Mejia", "register": "Caixa principal" },
-          { "customer": "Colégio São José", "employee": "Diana Cardenas", "register": "Caixa 3", "invoiceStatus": "Aceita", "note": "Devolução por ajuste do pedido" },
-          { "customer": "Cliente balcão", "employee": "Felipe Torres", "register": "Caixa principal", "note": "Cancelada por erro no item" },
-          { "customer": "Marta Quintana", "employee": "Natalia Cruz", "register": "Caixa 2", "invoiceStatus": "Validada pela DIAN", "note": "Compra mista" }
+          {
+            "customer": "Maria Gomes",
+            "employee": "Laura Santos",
+            "register": "Caixa principal",
+            "invoiceStatus": "Validada pela DIAN",
+            "note": "Entrega imediata"
+          },
+          {
+            "customer": "Cliente balcão",
+            "employee": "Carlos Mena",
+            "register": "Caixa principal"
+          },
+          {
+            "customer": "Distribuidora Norte LTDA",
+            "employee": "Maria Pardo",
+            "register": "Caixa 2",
+            "invoiceStatus": "Aceita",
+            "note": "Devolução parcial por produto com defeito"
+          },
+          {
+            "customer": "Ana Molina",
+            "employee": "Juliano Rojas",
+            "register": "Caixa principal",
+            "note": "Cancelada por cobrança duplicada"
+          },
+          {
+            "customer": "Cliente balcão",
+            "employee": "Sergio Leon",
+            "register": "Caixa 2",
+            "note": "Pagamento em dinheiro"
+          },
+          {
+            "customer": "Luis Herrera",
+            "employee": "Paula Castillo",
+            "register": "Caixa 2",
+            "invoiceStatus": "Validada pela DIAN",
+            "note": "Venda normal"
+          },
+          {
+            "customer": "Cliente balcão",
+            "employee": "André Mejia",
+            "register": "Caixa principal"
+          },
+          {
+            "customer": "Colégio São José",
+            "employee": "Diana Cardenas",
+            "register": "Caixa 3",
+            "invoiceStatus": "Aceita",
+            "note": "Devolução por ajuste do pedido"
+          },
+          {
+            "customer": "Cliente balcão",
+            "employee": "Felipe Torres",
+            "register": "Caixa principal",
+            "note": "Cancelada por erro no item"
+          },
+          {
+            "customer": "Marta Quintana",
+            "employee": "Natalia Cruz",
+            "register": "Caixa 2",
+            "invoiceStatus": "Validada pela DIAN",
+            "note": "Compra mista"
+          }
         ]
       },
       "common": {
@@ -394,7 +550,20 @@
     "salesChart": {
       "title": "Ritmo de vendas",
       "description": "POS com busca, vendas rápidas, PDF e fatura por e-mail",
-      "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+      "months": [
+        "jan",
+        "fev",
+        "mar",
+        "abr",
+        "mai",
+        "jun",
+        "jul",
+        "ago",
+        "set",
+        "out",
+        "nov",
+        "dez"
+      ]
     },
     "employeesDiagram": {
       "main": {
@@ -561,7 +730,14 @@
             "placeholder": "E-mail do negócio"
           }
         },
-        "chartMonths": ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho"],
+        "chartMonths": [
+          "Janeiro",
+          "Fevereiro",
+          "Março",
+          "Abril",
+          "Maio",
+          "Junho"
+        ],
         "chartLabels": {
           "desktop": "Desktop",
           "mobile": "Mobile"
@@ -569,9 +745,18 @@
       },
       "products": {
         "rows": [
-          { "name": "Atum 170g", "price": "$4.900" },
-          { "name": "Biscoitos", "price": "$3.500" },
-          { "name": "Leite 1L", "price": "$4.200" }
+          {
+            "name": "Atum 170g",
+            "price": "$4.900"
+          },
+          {
+            "name": "Biscoitos",
+            "price": "$3.500"
+          },
+          {
+            "name": "Leite 1L",
+            "price": "$4.200"
+          }
         ],
         "table": {
           "product": "Produto",
@@ -601,10 +786,18 @@
       },
       "sell": {
         "products": [
-          { "name": "Atum 170g" },
-          { "name": "Biscoitos" },
-          { "name": "Suco 1L" },
-          { "name": "Papel x4" }
+          {
+            "name": "Atum 170g"
+          },
+          {
+            "name": "Biscoitos"
+          },
+          {
+            "name": "Suco 1L"
+          },
+          {
+            "name": "Papel x4"
+          }
         ],
         "searchPlaceholder": "Buscar produto...",
         "title": "Venda",
@@ -691,25 +884,54 @@
         "offline": {
           "leftTitle": "Venda local",
           "rightTitle": "Sem internet",
-          "lines": ["Total", "Pagamento", "Pendente"],
-          "rightLines": ["Caixa ativo", "Dados na fila", "Sem bloqueio"]
+          "lines": [
+            "Total",
+            "Pagamento",
+            "Pendente"
+          ],
+          "rightLines": [
+            "Caixa ativo",
+            "Dados na fila",
+            "Sem bloqueio"
+          ]
         },
         "sync": {
           "queueTitle": "Fila",
           "serverTitle": "Servidor",
-          "serverLines": ["Sync ok", "Histórico unificado", "Outros módulos"]
+          "serverLines": [
+            "Sync ok",
+            "Histórico unificado",
+            "Outros módulos"
+          ]
         },
         "printing": {
           "leftTitle": "Recibo pronto",
           "rightTitle": "Impressora térmica",
-          "leftLines": ["Venda #004218", "Status impresso", "Saída 80 mm"],
-          "rightLines": ["Ticket imediato", "Balcão", "Entrega"]
+          "leftLines": [
+            "Venda #004218",
+            "Status impresso",
+            "Saída 80 mm"
+          ],
+          "rightLines": [
+            "Ticket imediato",
+            "Balcão",
+            "Entrega"
+          ]
         }
       },
       "metrics": [
-        { "value": "0 interrupções", "label": "caixa contínuo" },
-        { "value": "Sync auto", "label": "eventos pendentes" },
-        { "value": "Recibo pronto", "label": "impressora térmica" }
+        {
+          "value": "0 interrupções",
+          "label": "caixa contínuo"
+        },
+        {
+          "value": "Sync auto",
+          "label": "eventos pendentes"
+        },
+        {
+          "value": "Recibo pronto",
+          "label": "impressora térmica"
+        }
       ]
     }
   },
@@ -918,6 +1140,490 @@
     "builtFor": {
       "prefix": "Feito para",
       "highlight": "varejo moderno"
+    }
+  },
+  "features-page": {
+    "hero": {
+      "title": "Recursos reais para operar sua loja",
+      "description": "Veja como o Mart POS organiza vendas, estoque, caixas, clientes e muito mais em um único sistema.",
+      "ctaPrimary": "Comece grátis"
+    },
+    "sections": [
+      {
+        "id": "products",
+        "label": "Produtos",
+        "title": "Produtos e estoque",
+        "description": "O Mart POS permite operar produtos reais da loja: simples, por apresentação, a granel e com variantes, com controle de estoque e visibilidade pública.",
+        "bullets": [
+          "Produtos simples, embalados, a granel e com variantes",
+          "Estoque e movimentações de inventário",
+          "SKU, código de barras, categorias e imagens",
+          "Status ativo e integração com o catálogo público"
+        ]
+      },
+      {
+        "id": "sales",
+        "label": "Vendas",
+        "title": "Vendas rápidas no POS",
+        "description": "A experiência de venda foi pensada para o caixa: buscar, escanear, adicionar ao carrinho e cobrar sem fricção.",
+        "bullets": [
+          "Busca manual e leitura de código de barras",
+          "Carrinho conectado ao caixa selecionado",
+          "Suporte para apresentações, variantes e produtos a granel",
+          "Fluxo otimizado para a rotina diária da loja"
+        ]
+      },
+      {
+        "id": "registers",
+        "label": "Caixas",
+        "title": "Caixas registradoras",
+        "description": "Cada caixa pode ser configurado, protegido com PIN e administrado de forma independente dentro da loja.",
+        "bullets": [
+          "Criação de caixas com PIN",
+          "Ativar, desativar e renomear caixas",
+          "Alterar PIN e selecionar o caixa ativo",
+          "Controle operacional por caixa"
+        ]
+      },
+      {
+        "id": "closures",
+        "label": "Fechamentos",
+        "title": "Aberturas e fechamentos de caixa",
+        "description": "O Mart POS registra toda a sessão de caixa para mostrar quanto deveria haver, quanto foi informado e o que aconteceu durante o turno.",
+        "bullets": [
+          "Abertura com valor inicial",
+          "Fechamento com valor final e validação por PIN",
+          "Cálculo do caixa esperado e da diferença",
+          "Vendas, reembolsos e impostos por sessão"
+        ]
+      },
+      {
+        "id": "history",
+        "label": "Histórico",
+        "title": "Histórico de vendas",
+        "description": "O histórico de vendas centraliza buscas, filtros, detalhes da venda e ações posteriores como devoluções ou cancelamentos.",
+        "bullets": [
+          "Busca por texto, número da venda ou cliente",
+          "Filtros por status da venda",
+          "Detalhes completos de produtos e pagamentos",
+          "Documentos fiscais, PDF e envio por e-mail"
+        ]
+      },
+      {
+        "id": "employees",
+        "label": "Funcionários",
+        "title": "Funcionários e permissões",
+        "description": "Sua equipe pode ser organizada por funções com convites, PINs e restrições de acesso conforme a responsabilidade.",
+        "bullets": [
+          "Convites por e-mail para admins e caixas",
+          "Funções, ativação e desativação",
+          "PIN do funcionário e controle de acesso",
+          "Permissões por função em todo o sistema"
+        ]
+      },
+      {
+        "id": "customers",
+        "label": "Clientes",
+        "title": "Clientes",
+        "description": "Gerencie clientes para agilizar as vendas, melhorar o acompanhamento e preparar a emissão eletrônica quando necessário.",
+        "bullets": [
+          "Lista e busca por loja",
+          "Criação e edição de contato",
+          "Ativação e desativação",
+          "Dados fiscais e proteção de informações sensíveis"
+        ]
+      },
+      {
+        "id": "settings",
+        "label": "Configuração",
+        "title": "Configuração da loja",
+        "description": "A loja pode ser configurada em identidade, localização, horários operacionais e fiscalidade em uma única área de trabalho.",
+        "bullets": [
+          "Nome, logo, endereço e telefone",
+          "Cidade, fuso horário, locale e dados operacionais",
+          "Perfil fiscal por ambiente",
+          "Credenciais e configuração do provedor fiscal"
+        ]
+      },
+      {
+        "id": "public-page",
+        "label": "Página pública",
+        "title": "Página pública e catálogo",
+        "description": "O Mart POS também inclui uma loja pública com catálogo, QR e botões de contato para compartilhar com clientes.",
+        "bullets": [
+          "Slug público configurável",
+          "Catálogo com busca de produtos",
+          "Horários, site, e-mail e WhatsApp",
+          "QR e visualização pública prontos para compartilhar"
+        ]
+      }
+    ],
+    "cta": {
+      "title": "Quer testar o Mart POS na sua loja?",
+      "description": "Crie sua conta e comece a configurar sua operação, seu catálogo e seu fluxo de vendas.",
+      "primary": "Criar conta",
+      "secondary": "Ver preços"
+    },
+    "previews": {
+      "products": {
+        "title": "Produtos",
+        "subtitle": "Estoque",
+        "sidebar": [
+          "Buscar produto",
+          "Código de barras",
+          "Estoque"
+        ],
+        "metrics": [
+          {
+            "label": "Produtos",
+            "value": "1.248"
+          },
+          {
+            "label": "Estoque baixo",
+            "value": "6"
+          },
+          {
+            "label": "Públicos",
+            "value": "328"
+          }
+        ],
+        "rows": [
+          {
+            "name": "Arroz Diana",
+            "meta": "Simples · SKU 1002",
+            "stock": "28 un"
+          },
+          {
+            "name": "Refrigerante 6 pack",
+            "meta": "Apresentação · código de barras",
+            "stock": "14 packs"
+          },
+          {
+            "name": "Banana",
+            "meta": "A granel · kg",
+            "stock": "56 kg"
+          },
+          {
+            "name": "Camiseta básica",
+            "meta": "Variante · tamanho/cor",
+            "stock": "32 un"
+          }
+        ]
+      },
+      "sales": {
+        "title": "Vendas",
+        "subtitle": "POS",
+        "sidebar": [
+          "Buscar",
+          "Escanear",
+          "Carrinho"
+        ],
+        "results": [
+          {
+            "name": "Café latte",
+            "price": "$12.000"
+          },
+          {
+            "name": "Croissant",
+            "price": "$8.000"
+          },
+          {
+            "name": "Suco de laranja",
+            "price": "$7.500"
+          },
+          {
+            "name": "Sanduíche",
+            "price": "$14.000"
+          }
+        ],
+        "cart": {
+          "title": "Carrinho",
+          "lines": [
+            {
+              "label": "2 itens",
+              "value": "$20.000"
+            },
+            {
+              "label": "Caixa",
+              "value": "Principal"
+            },
+            {
+              "label": "Pagamento",
+              "value": "Cartão"
+            },
+            {
+              "label": "Total",
+              "value": "$20.000",
+              "strong": true
+            }
+          ]
+        }
+      },
+      "registers": {
+        "title": "Caixas",
+        "subtitle": "Gestão de caixas",
+        "sidebar": [
+          "Caixa principal",
+          "Caixa auxiliar",
+          "PIN e status"
+        ],
+        "cards": [
+          {
+            "name": "Caixa principal",
+            "detail": "Ativo · PIN configurado",
+            "badge": "Aberto"
+          },
+          {
+            "name": "Caixa auxiliar",
+            "detail": "Ativo · PIN configurado",
+            "badge": "Fechado"
+          },
+          {
+            "name": "Caixa expresso",
+            "detail": "Desativado",
+            "badge": "Inativo"
+          }
+        ]
+      },
+      "closures": {
+        "title": "Fechamentos",
+        "subtitle": "Sessão de caixa",
+        "sidebar": [
+          "Abertura",
+          "Movimentos",
+          "Diferença"
+        ],
+        "currentShiftTitle": "Turno atual",
+        "lines": [
+          {
+            "label": "Abertura",
+            "value": "$150.000"
+          },
+          {
+            "label": "Esperado",
+            "value": "$480.000"
+          },
+          {
+            "label": "Informado",
+            "value": "$478.000"
+          },
+          {
+            "label": "Diferença",
+            "value": "-$2.000",
+            "strong": true
+          }
+        ],
+        "stats": [
+          {
+            "label": "Dinheiro",
+            "value": "$320.000"
+          },
+          {
+            "label": "Cartão",
+            "value": "$160.000"
+          },
+          {
+            "label": "Reembolsos",
+            "value": "2"
+          },
+          {
+            "label": "Duração",
+            "value": "8 h 21 min"
+          }
+        ]
+      },
+      "history": {
+        "title": "Histórico",
+        "subtitle": "Vendas",
+        "sidebar": [
+          "Buscar venda",
+          "Status",
+          "Fiscal"
+        ],
+        "rows": [
+          {
+            "sale": "#100231",
+            "status": "Concluída",
+            "total": "$58.900"
+          },
+          {
+            "sale": "#100232",
+            "status": "Devolvida",
+            "total": "$32.800"
+          },
+          {
+            "sale": "#100233",
+            "status": "Cancelada",
+            "total": "$19.500"
+          },
+          {
+            "sale": "#100234",
+            "status": "Concluída",
+            "total": "$86.000"
+          }
+        ]
+      },
+      "employees": {
+        "title": "Funcionários",
+        "subtitle": "Equipe",
+        "sidebar": [
+          "Equipe",
+          "Funções",
+          "Permissões"
+        ],
+        "rows": [
+          {
+            "name": "Laura Gómez",
+            "role": "Admin",
+            "status": "Ativa"
+          },
+          {
+            "name": "Carlos Ruiz",
+            "role": "Caixa",
+            "status": "Pendente"
+          },
+          {
+            "name": "Diana Vega",
+            "role": "Caixa",
+            "status": "Ativa"
+          },
+          {
+            "name": "Andrés Gil",
+            "role": "Caixa",
+            "status": "Inativo"
+          }
+        ]
+      },
+      "customers": {
+        "title": "Clientes",
+        "subtitle": "Diretório",
+        "sidebar": [
+          "Buscar cliente",
+          "Dados",
+          "Fiscal"
+        ],
+        "rows": [
+          {
+            "name": "María Pérez",
+            "detail": "+57 300 123 4567"
+          },
+          {
+            "name": "Juan Torres",
+            "detail": "juan@email.com"
+          },
+          {
+            "name": "Loja Rivera",
+            "detail": "NIF registrado"
+          }
+        ],
+        "activeBadge": "Ativo",
+        "cardTitle": "Ficha do cliente",
+        "cardLines": [
+          {
+            "label": "Status",
+            "value": "Ativo"
+          },
+          {
+            "label": "E-mail",
+            "value": "cliente@correo.com"
+          },
+          {
+            "label": "Fiscal",
+            "value": "Disponível"
+          }
+        ]
+      },
+      "settings": {
+        "title": "Configurações da loja",
+        "subtitle": "Configuração",
+        "sidebar": [
+          "Geral",
+          "Loja",
+          "Fiscal"
+        ],
+        "generalTitle": "Informações gerais",
+        "generalLines": [
+          {
+            "label": "Nome",
+            "value": "Loja Central"
+          },
+          {
+            "label": "Cidade",
+            "value": "Bogotá"
+          },
+          {
+            "label": "Fuso horário",
+            "value": "America/Bogota"
+          },
+          {
+            "label": "Locale",
+            "value": "es-CO"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Provedor",
+            "value": "Factus"
+          },
+          {
+            "label": "Ambiente",
+            "value": "Sandbox"
+          },
+          {
+            "label": "Numeração",
+            "value": "Pronta"
+          },
+          {
+            "label": "Credenciais",
+            "value": "Salvas"
+          }
+        ]
+      },
+      "public-page": {
+        "title": "Página pública",
+        "subtitle": "Catálogo",
+        "sidebar": [
+          "Loja pública",
+          "Catálogo",
+          "QR"
+        ],
+        "url": "martpos.app/s/loja-central",
+        "urlLabel": "Catálogo público",
+        "verifiedBadge": "Verificada",
+        "lines": [
+          {
+            "label": "WhatsApp",
+            "value": "Ativo"
+          },
+          {
+            "label": "Horários",
+            "value": "Configurados"
+          },
+          {
+            "label": "Web",
+            "value": "Disponível"
+          },
+          {
+            "label": "QR",
+            "value": "Compartilhável"
+          }
+        ],
+        "productSubtitle": "Produto público",
+        "products": [
+          {
+            "name": "Arroz Diana",
+            "price": "$6.500"
+          },
+          {
+            "name": "Óleo 1L",
+            "price": "$14.900"
+          },
+          {
+            "name": "Macarrão",
+            "price": "$4.200"
+          }
+        ]
+      }
     }
   }
 }

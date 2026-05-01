@@ -1,6 +1,8 @@
 {
   "hero": {
-    "pill": { "text": "Fast, clear, and reliable" },
+    "pill": {
+      "text": "Fast, clear, and reliable"
+    },
     "titles": {
       "line1": "POS System",
       "line2": "Built for your business"
@@ -243,50 +245,204 @@
       },
       "datasets": {
         "products": [
-          { "name": "Home Cleaning Bundle", "category": "Corner store and mini market" },
-          { "name": "Family Pack 24 pcs", "category": "Small supermarket" },
-          { "name": "Notebook + Pens Kit", "category": "Stationery" },
-          { "name": "Basic Tools Set", "category": "Hardware store" },
-          { "name": "Complete Home First Aid Kit", "category": "Pharmacy" },
-          { "name": "T-Shirt + Sneakers Bundle", "category": "Clothing and footwear" },
-          { "name": "Counter Candy Pack", "category": "Corner store and mini market" },
-          { "name": "Office Paper Ream x500", "category": "Stationery" },
-          { "name": "Hammer Drill 1/2", "category": "Hardware store" },
-          { "name": "Personal Care Set", "category": "Pharmacy" },
-          { "name": "Family Savings Basket", "category": "Small supermarket" },
-          { "name": "Back to School Kit", "category": "Stationery" },
-          { "name": "Pro Safety Boots", "category": "Clothing and footwear" },
-          { "name": "Express Cleaning Bundle", "category": "Corner store and mini market" },
-          { "name": "Mixed Screws Pack", "category": "Hardware store" },
-          { "name": "Primary School Kit", "category": "Stationery" },
-          { "name": "Daily Vitamins Set", "category": "Pharmacy" },
-          { "name": "Urban Sports Bundle", "category": "Clothing and footwear" },
-          { "name": "Weekly Basic Grocery Pack", "category": "Small supermarket" }
+          {
+            "name": "Home Cleaning Bundle",
+            "category": "Corner store and mini market"
+          },
+          {
+            "name": "Family Pack 24 pcs",
+            "category": "Small supermarket"
+          },
+          {
+            "name": "Notebook + Pens Kit",
+            "category": "Stationery"
+          },
+          {
+            "name": "Basic Tools Set",
+            "category": "Hardware store"
+          },
+          {
+            "name": "Complete Home First Aid Kit",
+            "category": "Pharmacy"
+          },
+          {
+            "name": "T-Shirt + Sneakers Bundle",
+            "category": "Clothing and footwear"
+          },
+          {
+            "name": "Counter Candy Pack",
+            "category": "Corner store and mini market"
+          },
+          {
+            "name": "Office Paper Ream x500",
+            "category": "Stationery"
+          },
+          {
+            "name": "Hammer Drill 1/2",
+            "category": "Hardware store"
+          },
+          {
+            "name": "Personal Care Set",
+            "category": "Pharmacy"
+          },
+          {
+            "name": "Family Savings Basket",
+            "category": "Small supermarket"
+          },
+          {
+            "name": "Back to School Kit",
+            "category": "Stationery"
+          },
+          {
+            "name": "Pro Safety Boots",
+            "category": "Clothing and footwear"
+          },
+          {
+            "name": "Express Cleaning Bundle",
+            "category": "Corner store and mini market"
+          },
+          {
+            "name": "Mixed Screws Pack",
+            "category": "Hardware store"
+          },
+          {
+            "name": "Primary School Kit",
+            "category": "Stationery"
+          },
+          {
+            "name": "Daily Vitamins Set",
+            "category": "Pharmacy"
+          },
+          {
+            "name": "Urban Sports Bundle",
+            "category": "Clothing and footwear"
+          },
+          {
+            "name": "Weekly Basic Grocery Pack",
+            "category": "Small supermarket"
+          }
         ],
         "employees": [
-          { "name": "Laura Sanchez", "email": "l***a@demo-store.com", "phone": "+1 *** *** 4567" },
-          { "name": "Carlos Mena", "email": "c****s@demo-store.com", "phone": "+1 *** *** 6543" },
-          { "name": "Anna Molina", "email": "a**@demo-store.com", "phone": "+1 *** *** 7788" },
-          { "name": "Julian Rojas", "email": "j****n@demo-store.com", "phone": "+1 *** *** 1144" },
-          { "name": "Maria Pardo", "email": "m***a@demo-store.com", "phone": "+1 *** *** 7733" },
-          { "name": "Sergio Leon", "email": "s****o@demo-store.com", "phone": "+1 *** *** 6611" },
-          { "name": "Paula Castillo", "email": "p***a@demo-store.com", "phone": "+1 *** *** 9922" },
-          { "name": "Andrew Mejia", "email": "a****s@demo-store.com", "phone": "+1 *** *** 4477" },
-          { "name": "Diana Cardenas", "email": "d***a@demo-store.com", "phone": "+1 *** *** 5512" },
-          { "name": "Philip Torres", "email": "f****e@demo-store.com", "phone": "+1 *** *** 2276" },
-          { "name": "Natalie Cruz", "email": "n****a@demo-store.com", "phone": "+1 *** *** 8804" }
+          {
+            "name": "Laura Sanchez",
+            "email": "l***a@demo-store.com",
+            "phone": "+1 *** *** 4567"
+          },
+          {
+            "name": "Carlos Mena",
+            "email": "c****s@demo-store.com",
+            "phone": "+1 *** *** 6543"
+          },
+          {
+            "name": "Anna Molina",
+            "email": "a**@demo-store.com",
+            "phone": "+1 *** *** 7788"
+          },
+          {
+            "name": "Julian Rojas",
+            "email": "j****n@demo-store.com",
+            "phone": "+1 *** *** 1144"
+          },
+          {
+            "name": "Maria Pardo",
+            "email": "m***a@demo-store.com",
+            "phone": "+1 *** *** 7733"
+          },
+          {
+            "name": "Sergio Leon",
+            "email": "s****o@demo-store.com",
+            "phone": "+1 *** *** 6611"
+          },
+          {
+            "name": "Paula Castillo",
+            "email": "p***a@demo-store.com",
+            "phone": "+1 *** *** 9922"
+          },
+          {
+            "name": "Andrew Mejia",
+            "email": "a****s@demo-store.com",
+            "phone": "+1 *** *** 4477"
+          },
+          {
+            "name": "Diana Cardenas",
+            "email": "d***a@demo-store.com",
+            "phone": "+1 *** *** 5512"
+          },
+          {
+            "name": "Philip Torres",
+            "email": "f****e@demo-store.com",
+            "phone": "+1 *** *** 2276"
+          },
+          {
+            "name": "Natalie Cruz",
+            "email": "n****a@demo-store.com",
+            "phone": "+1 *** *** 8804"
+          }
         ],
         "sales": [
-          { "customer": "Maria Gomez", "employee": "Laura Sanchez", "register": "Main Register", "invoiceStatus": "Validated by DIAN", "note": "Immediate delivery" },
-          { "customer": "Walk-in customer", "employee": "Carlos Mena", "register": "Main Register" },
-          { "customer": "North Distributors LLC", "employee": "Maria Pardo", "register": "Register 2", "invoiceStatus": "Accepted", "note": "Partial return for defective product" },
-          { "customer": "Anna Molina", "employee": "Julian Rojas", "register": "Main Register", "note": "Canceled due to duplicate charge" },
-          { "customer": "Walk-in customer", "employee": "Sergio Leon", "register": "Register 2", "note": "Cash payment" },
-          { "customer": "Luis Herrera", "employee": "Paula Castillo", "register": "Register 2", "invoiceStatus": "Validated by DIAN", "note": "Regular sale" },
-          { "customer": "Walk-in customer", "employee": "Andrew Mejia", "register": "Main Register" },
-          { "customer": "St. Joseph School", "employee": "Diana Cardenas", "register": "Register 3", "invoiceStatus": "Accepted", "note": "Return due to order adjustment" },
-          { "customer": "Walk-in customer", "employee": "Philip Torres", "register": "Main Register", "note": "Canceled due to item error" },
-          { "customer": "Martha Quintana", "employee": "Natalie Cruz", "register": "Register 2", "invoiceStatus": "Validated by DIAN", "note": "Mixed purchase" }
+          {
+            "customer": "Maria Gomez",
+            "employee": "Laura Sanchez",
+            "register": "Main Register",
+            "invoiceStatus": "Validated by DIAN",
+            "note": "Immediate delivery"
+          },
+          {
+            "customer": "Walk-in customer",
+            "employee": "Carlos Mena",
+            "register": "Main Register"
+          },
+          {
+            "customer": "North Distributors LLC",
+            "employee": "Maria Pardo",
+            "register": "Register 2",
+            "invoiceStatus": "Accepted",
+            "note": "Partial return for defective product"
+          },
+          {
+            "customer": "Anna Molina",
+            "employee": "Julian Rojas",
+            "register": "Main Register",
+            "note": "Canceled due to duplicate charge"
+          },
+          {
+            "customer": "Walk-in customer",
+            "employee": "Sergio Leon",
+            "register": "Register 2",
+            "note": "Cash payment"
+          },
+          {
+            "customer": "Luis Herrera",
+            "employee": "Paula Castillo",
+            "register": "Register 2",
+            "invoiceStatus": "Validated by DIAN",
+            "note": "Regular sale"
+          },
+          {
+            "customer": "Walk-in customer",
+            "employee": "Andrew Mejia",
+            "register": "Main Register"
+          },
+          {
+            "customer": "St. Joseph School",
+            "employee": "Diana Cardenas",
+            "register": "Register 3",
+            "invoiceStatus": "Accepted",
+            "note": "Return due to order adjustment"
+          },
+          {
+            "customer": "Walk-in customer",
+            "employee": "Philip Torres",
+            "register": "Main Register",
+            "note": "Canceled due to item error"
+          },
+          {
+            "customer": "Martha Quintana",
+            "employee": "Natalie Cruz",
+            "register": "Register 2",
+            "invoiceStatus": "Validated by DIAN",
+            "note": "Mixed purchase"
+          }
         ]
       },
       "common": {
@@ -322,7 +478,6 @@
       }
     }
   },
-
   "problem": {
     "title": "The current problem",
     "subtitle": "Traditional point-of-sale systems that slow down the business",
@@ -348,7 +503,6 @@
       "frequentErrors": "Frequent errors"
     }
   },
-
   "solution": {
     "title": "Complete system for your store",
     "subtitle": "Simple and built for your business",
@@ -404,7 +558,20 @@
     "salesChart": {
       "title": "Sales rhythm",
       "description": "POS with search, fast sales, PDF, and invoice by email",
-      "months": ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+      "months": [
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec"
+      ]
     },
     "employeesDiagram": {
       "main": {
@@ -514,7 +681,6 @@
       }
     }
   },
-
   "how-it-works": {
     "title": {
       "line1": "Set Up Your POS",
@@ -572,7 +738,14 @@
             "placeholder": "Business email"
           }
         },
-        "chartMonths": ["January", "February", "March", "April", "May", "June"],
+        "chartMonths": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June"
+        ],
         "chartLabels": {
           "desktop": "Desktop",
           "mobile": "Mobile"
@@ -580,9 +753,18 @@
       },
       "products": {
         "rows": [
-          { "name": "Tuna 170g", "price": "$4.900" },
-          { "name": "Cookies", "price": "$3.500" },
-          { "name": "Milk 1L", "price": "$4.200" }
+          {
+            "name": "Tuna 170g",
+            "price": "$4.900"
+          },
+          {
+            "name": "Cookies",
+            "price": "$3.500"
+          },
+          {
+            "name": "Milk 1L",
+            "price": "$4.200"
+          }
         ],
         "table": {
           "product": "Product",
@@ -612,10 +794,18 @@
       },
       "sell": {
         "products": [
-          { "name": "Tuna 170g" },
-          { "name": "Cookies" },
-          { "name": "Juice 1L" },
-          { "name": "Paper x4" }
+          {
+            "name": "Tuna 170g"
+          },
+          {
+            "name": "Cookies"
+          },
+          {
+            "name": "Juice 1L"
+          },
+          {
+            "name": "Paper x4"
+          }
         ],
         "searchPlaceholder": "Search product...",
         "title": "Sale",
@@ -628,7 +818,6 @@
       }
     }
   },
-
   "advanced-features": {
     "eyebrow": "Beyond checkout",
     "title": {
@@ -703,29 +892,57 @@
         "offline": {
           "leftTitle": "Local sale",
           "rightTitle": "No internet",
-          "lines": ["Total", "Payment", "Pending"],
-          "rightLines": ["Register live", "Queued data", "No block"]
+          "lines": [
+            "Total",
+            "Payment",
+            "Pending"
+          ],
+          "rightLines": [
+            "Register live",
+            "Queued data",
+            "No block"
+          ]
         },
         "sync": {
           "queueTitle": "Queue",
           "serverTitle": "Server",
-          "serverLines": ["Sync ok", "Unified history", "Other modules"]
+          "serverLines": [
+            "Sync ok",
+            "Unified history",
+            "Other modules"
+          ]
         },
         "printing": {
           "leftTitle": "Receipt ready",
           "rightTitle": "Thermal printer",
-          "leftLines": ["Sale #004218", "Printed status", "80 mm output"],
-          "rightLines": ["Instant ticket", "Counter", "Dispatch"]
+          "leftLines": [
+            "Sale #004218",
+            "Printed status",
+            "80 mm output"
+          ],
+          "rightLines": [
+            "Instant ticket",
+            "Counter",
+            "Dispatch"
+          ]
         }
       },
       "metrics": [
-        { "value": "0 interruptions", "label": "checkout continuity" },
-        { "value": "Auto sync", "label": "pending events" },
-        { "value": "Receipt ready", "label": "thermal printer" }
+        {
+          "value": "0 interruptions",
+          "label": "checkout continuity"
+        },
+        {
+          "value": "Auto sync",
+          "label": "pending events"
+        },
+        {
+          "value": "Receipt ready",
+          "label": "thermal printer"
+        }
       ]
     }
   },
-
   "how-it-works-cta": {
     "title": {
       "line1": "Try Mart POS",
@@ -734,7 +951,6 @@
     "description": "Set up your store, load your catalog, and start charging in minutes.",
     "button": "Start Now"
   },
-
   "features": {
     "title": "POS System",
     "subtitle": "Everything your business needs",
@@ -815,7 +1031,6 @@
       ]
     }
   },
-
   "pricing": {
     "title": "Plans and pricing",
     "subtitle": "For businesses of all sizes",
@@ -823,18 +1038,15 @@
       "monthly": "Monthly",
       "yearly": "Yearly 20% OFF"
     },
-
     "duration": {
       "month": "month",
       "year": "year",
       "monthlyEquivalent": "≈ {{value}} / month"
     },
-
     "billing": {
       "monthly": "billed monthly",
       "annually": "billed annually"
     },
-
     "buttons": {
       "getStarted": "Get started",
       "manageTrial": "Manage trial",
@@ -843,33 +1055,26 @@
       "upgrade": "Upgrade plan",
       "contactUs": "Contact Us"
     },
-
     "trial": {
       "active": "Your free trial is active."
     },
-
     "features": {
       "stores": "Up to {{value}} stores",
       "registers": "Up to {{value}} registers",
       "employees": "Up to {{value}} employees",
       "categories": "Up to {{value}} categories",
-
       "products": "Up to {{value}} products",
       "products_unlimited": "Unlimited products",
-
       "stockMovements": "Up to {{value}} inventory movements",
       "stockMovements_unlimited": "Unlimited movements",
-
       "sales": "Up to {{value}} sales per month",
       "sales_unlimited": "Unlimited sales",
-
       "employeePhoto": "Employee photos",
       "productImage": "Product image gallery",
       "employeeCards": "Employee QR cards",
       "watermarkFreeReceipts": "Watermark-free receipts"
     }
   },
-
   "testimonial": {
     "title": "Featured testimonial",
     "subtitle": "What our first users are saying",
@@ -880,7 +1085,6 @@
       "company": "Mart POS"
     }
   },
-
   "cta": {
     "title": "Start with Mart POS",
     "subtitle": "Sell from day one",
@@ -890,7 +1094,6 @@
       "login": "Log in"
     }
   },
-
   "faq": {
     "title": "Frequently asked questions",
     "subtitle": "Everything you need to know about Mart POS",
@@ -901,7 +1104,6 @@
       "cta": "Talk to support"
     }
   },
-
   "header": {
     "mobile": {
       "toggleMenu": "Toggle menu"
@@ -914,12 +1116,10 @@
       "startFree": "Start free"
     }
   },
-
   "blog": {
     "title": "Blog",
     "subtitle": "Latest Articles"
   },
-
   "footer": {
     "language": {
       "ariaLabel": "Change language"
@@ -948,6 +1148,490 @@
     "builtFor": {
       "prefix": "Built for",
       "highlight": "modern retail"
+    }
+  },
+  "features-page": {
+    "hero": {
+      "title": "Real features to run your store",
+      "description": "See how Mart POS organizes sales, inventory, registers, customers, and more in one system.",
+      "ctaPrimary": "Start free"
+    },
+    "sections": [
+      {
+        "id": "products",
+        "label": "Products",
+        "title": "Products and inventory",
+        "description": "Mart POS helps you manage real store products: simple items, packaged presentations, bulk products, and variants, all with stock control and public visibility.",
+        "bullets": [
+          "Simple, packaged, bulk, and variant products",
+          "Inventory stock and movement tracking",
+          "SKU, barcodes, categories, and images",
+          "Active status and public catalog integration"
+        ]
+      },
+      {
+        "id": "sales",
+        "label": "Sales",
+        "title": "Fast POS sales",
+        "description": "The selling flow is built for checkout speed: search, scan, add to cart, and charge with minimal friction.",
+        "bullets": [
+          "Manual search and barcode scanning",
+          "Cart linked to the selected register",
+          "Support for presentations, variants, and bulk products",
+          "Optimized flow for daily store operations"
+        ]
+      },
+      {
+        "id": "registers",
+        "label": "Registers",
+        "title": "Cash registers",
+        "description": "Each register can be configured, protected with a PIN, and managed independently inside the store.",
+        "bullets": [
+          "Create registers with PIN protection",
+          "Enable, disable, and rename registers",
+          "Change PIN and choose the active register",
+          "Operational control per register"
+        ]
+      },
+      {
+        "id": "closures",
+        "label": "Closings",
+        "title": "Register openings and closings",
+        "description": "Mart POS records the full cash session so you can see what should be in the register, what was reported, and what happened during the shift.",
+        "bullets": [
+          "Opening with starting cash",
+          "Closing with final cash and PIN validation",
+          "Expected cash and difference calculation",
+          "Sales, refunds, and taxes per session"
+        ]
+      },
+      {
+        "id": "history",
+        "label": "History",
+        "title": "Sales history",
+        "description": "Sales history centralizes search, filters, sale details, and follow-up actions such as returns or cancellations.",
+        "bullets": [
+          "Search by text, sale number, or customer",
+          "Filters by sale status",
+          "Full sale detail for items and payments",
+          "Fiscal documents, PDF export, and email sending"
+        ]
+      },
+      {
+        "id": "employees",
+        "label": "Employees",
+        "title": "Employees and permissions",
+        "description": "Your team can be organized by role with invitations, PINs, and access restrictions based on responsibility.",
+        "bullets": [
+          "Email invitations for admins and cashiers",
+          "Roles, activation, and deactivation",
+          "Employee PIN and access control",
+          "Role-based permissions across the system"
+        ]
+      },
+      {
+        "id": "customers",
+        "label": "Customers",
+        "title": "Customers",
+        "description": "Manage customers to speed up sales, improve follow-up, and prepare electronic invoicing when needed.",
+        "bullets": [
+          "Store-specific list and search",
+          "Create and edit contact details",
+          "Activation and deactivation",
+          "Tax data and sensitive information protection"
+        ]
+      },
+      {
+        "id": "settings",
+        "label": "Settings",
+        "title": "Store settings",
+        "description": "Configure store identity, location, operating hours, and fiscal setup from one workspace.",
+        "bullets": [
+          "Name, logo, address, and phone",
+          "City, timezone, locale, and operating data",
+          "Fiscal profile by environment",
+          "Fiscal provider credentials and setup"
+        ]
+      },
+      {
+        "id": "public-page",
+        "label": "Public page",
+        "title": "Public page and catalog",
+        "description": "Mart POS also includes a public storefront with catalog, QR code, and contact buttons you can share with customers.",
+        "bullets": [
+          "Configurable public slug",
+          "Catalog with product search",
+          "Hours, website, email, and WhatsApp",
+          "QR and public view ready to share"
+        ]
+      }
+    ],
+    "cta": {
+      "title": "Want to try Mart POS in your store?",
+      "description": "Create your account and start setting up your operations, catalog, and sales flow.",
+      "primary": "Create account",
+      "secondary": "See pricing"
+    },
+    "previews": {
+      "products": {
+        "title": "Products",
+        "subtitle": "Inventory",
+        "sidebar": [
+          "Search product",
+          "Barcode",
+          "Stock"
+        ],
+        "metrics": [
+          {
+            "label": "Products",
+            "value": "1,248"
+          },
+          {
+            "label": "Low stock",
+            "value": "6"
+          },
+          {
+            "label": "Public",
+            "value": "328"
+          }
+        ],
+        "rows": [
+          {
+            "name": "Diana Rice",
+            "meta": "Simple · SKU 1002",
+            "stock": "28 units"
+          },
+          {
+            "name": "Soda 6-pack",
+            "meta": "Presentation · Barcode",
+            "stock": "14 packs"
+          },
+          {
+            "name": "Banana",
+            "meta": "Bulk · kg",
+            "stock": "56 kg"
+          },
+          {
+            "name": "Basic T-shirt",
+            "meta": "Variant · size/color",
+            "stock": "32 units"
+          }
+        ]
+      },
+      "sales": {
+        "title": "Sales",
+        "subtitle": "POS",
+        "sidebar": [
+          "Search",
+          "Scan",
+          "Cart"
+        ],
+        "results": [
+          {
+            "name": "Latte coffee",
+            "price": "$12.00"
+          },
+          {
+            "name": "Croissant",
+            "price": "$8.00"
+          },
+          {
+            "name": "Orange juice",
+            "price": "$7.50"
+          },
+          {
+            "name": "Sandwich",
+            "price": "$14.00"
+          }
+        ],
+        "cart": {
+          "title": "Cart",
+          "lines": [
+            {
+              "label": "2 items",
+              "value": "$20.00"
+            },
+            {
+              "label": "Register",
+              "value": "Main"
+            },
+            {
+              "label": "Payment",
+              "value": "Card"
+            },
+            {
+              "label": "Total",
+              "value": "$20.00",
+              "strong": true
+            }
+          ]
+        }
+      },
+      "registers": {
+        "title": "Registers",
+        "subtitle": "Register management",
+        "sidebar": [
+          "Main register",
+          "Auxiliary register",
+          "PIN and status"
+        ],
+        "cards": [
+          {
+            "name": "Main register",
+            "detail": "Active · PIN configured",
+            "badge": "Open"
+          },
+          {
+            "name": "Auxiliary register",
+            "detail": "Active · PIN configured",
+            "badge": "Closed"
+          },
+          {
+            "name": "Express register",
+            "detail": "Disabled",
+            "badge": "Inactive"
+          }
+        ]
+      },
+      "closures": {
+        "title": "Closings",
+        "subtitle": "Cash session",
+        "sidebar": [
+          "Opening",
+          "Movements",
+          "Difference"
+        ],
+        "currentShiftTitle": "Current shift",
+        "lines": [
+          {
+            "label": "Opening",
+            "value": "$150,000"
+          },
+          {
+            "label": "Expected",
+            "value": "$480,000"
+          },
+          {
+            "label": "Reported",
+            "value": "$478,000"
+          },
+          {
+            "label": "Difference",
+            "value": "-$2,000",
+            "strong": true
+          }
+        ],
+        "stats": [
+          {
+            "label": "Cash",
+            "value": "$320,000"
+          },
+          {
+            "label": "Card",
+            "value": "$160,000"
+          },
+          {
+            "label": "Refunds",
+            "value": "2"
+          },
+          {
+            "label": "Duration",
+            "value": "8h 21m"
+          }
+        ]
+      },
+      "history": {
+        "title": "History",
+        "subtitle": "Sales",
+        "sidebar": [
+          "Search sale",
+          "Statuses",
+          "Fiscal"
+        ],
+        "rows": [
+          {
+            "sale": "#100231",
+            "status": "Completed",
+            "total": "$58,900"
+          },
+          {
+            "sale": "#100232",
+            "status": "Returned",
+            "total": "$32,800"
+          },
+          {
+            "sale": "#100233",
+            "status": "Canceled",
+            "total": "$19,500"
+          },
+          {
+            "sale": "#100234",
+            "status": "Completed",
+            "total": "$86,000"
+          }
+        ]
+      },
+      "employees": {
+        "title": "Employees",
+        "subtitle": "Team",
+        "sidebar": [
+          "Team",
+          "Roles",
+          "Permissions"
+        ],
+        "rows": [
+          {
+            "name": "Laura Gómez",
+            "role": "Admin",
+            "status": "Active"
+          },
+          {
+            "name": "Carlos Ruiz",
+            "role": "Cashier",
+            "status": "Pending"
+          },
+          {
+            "name": "Diana Vega",
+            "role": "Cashier",
+            "status": "Active"
+          },
+          {
+            "name": "Andrés Gil",
+            "role": "Cashier",
+            "status": "Inactive"
+          }
+        ]
+      },
+      "customers": {
+        "title": "Customers",
+        "subtitle": "Directory",
+        "sidebar": [
+          "Search customer",
+          "Details",
+          "Fiscal"
+        ],
+        "rows": [
+          {
+            "name": "María Pérez",
+            "detail": "+57 300 123 4567"
+          },
+          {
+            "name": "Juan Torres",
+            "detail": "juan@email.com"
+          },
+          {
+            "name": "Rivera Store",
+            "detail": "Registered tax ID"
+          }
+        ],
+        "activeBadge": "Active",
+        "cardTitle": "Customer profile",
+        "cardLines": [
+          {
+            "label": "Status",
+            "value": "Active"
+          },
+          {
+            "label": "Email",
+            "value": "cliente@correo.com"
+          },
+          {
+            "label": "Fiscal",
+            "value": "Available"
+          }
+        ]
+      },
+      "settings": {
+        "title": "Store settings",
+        "subtitle": "Configuration",
+        "sidebar": [
+          "General",
+          "Store",
+          "Fiscal"
+        ],
+        "generalTitle": "General information",
+        "generalLines": [
+          {
+            "label": "Name",
+            "value": "Central Store"
+          },
+          {
+            "label": "City",
+            "value": "Bogotá"
+          },
+          {
+            "label": "Timezone",
+            "value": "America/Bogota"
+          },
+          {
+            "label": "Locale",
+            "value": "es-CO"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Provider",
+            "value": "Factus"
+          },
+          {
+            "label": "Environment",
+            "value": "Sandbox"
+          },
+          {
+            "label": "Numbering",
+            "value": "Ready"
+          },
+          {
+            "label": "Credentials",
+            "value": "Saved"
+          }
+        ]
+      },
+      "public-page": {
+        "title": "Public page",
+        "subtitle": "Catalog",
+        "sidebar": [
+          "Public store",
+          "Catalog",
+          "QR"
+        ],
+        "url": "martpos.app/s/central-store",
+        "urlLabel": "Public catalog",
+        "verifiedBadge": "Verified",
+        "lines": [
+          {
+            "label": "WhatsApp",
+            "value": "Active"
+          },
+          {
+            "label": "Hours",
+            "value": "Configured"
+          },
+          {
+            "label": "Web",
+            "value": "Available"
+          },
+          {
+            "label": "QR",
+            "value": "Shareable"
+          }
+        ],
+        "productSubtitle": "Public product",
+        "products": [
+          {
+            "name": "Diana Rice",
+            "price": "$6,500"
+          },
+          {
+            "name": "Oil 1L",
+            "price": "$14,900"
+          },
+          {
+            "name": "Pasta",
+            "price": "$4,200"
+          }
+        ]
+      }
     }
   }
 }

@@ -1,5 +1,14 @@
 import Link from "next/link";
 
+import initTranslations from "@/i18n";
+import i18nConfig from "@/i18n-config";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
+import {
+  absoluteUrl,
+  constructMetadata,
+  getOpenGraphLocale,
+} from "@/lib/utils";
+
 import FeaturesHero from "@/components/marketing/features-hero";
 import DemoPlayer from "@/components/demo/demo-player";
 import Footer from "@/components/sections/footer";
@@ -35,11 +44,74 @@ import {
   IconUsersGroup,
   IconWorld,
 } from "@tabler/icons-react";
+import type { Metadata } from "next";
 import type { ComponentType, ReactNode } from "react";
 
 type Props = {
   params: Promise<{ lang: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const siteConfig = getSiteConfig(lang);
+  const { t } = await initTranslations(lang, ["metadata"]);
+  const baseUrl = siteConfig.url;
+  const pagePath = `/${lang}/features`;
+  const pageUrl = `${baseUrl}${pagePath}`;
+
+  const metadata = constructMetadata({
+    title: t("features.title"),
+    description: t("features.description"),
+    image: absoluteUrl(
+      `/${lang}/og?variant=brand&title=${encodeURIComponent(t("features.ogTitle"))}&subtitle=${encodeURIComponent(t("features.ogDescription"))}`,
+      lang,
+    ),
+    lang,
+  });
+
+  return {
+    ...metadata,
+    alternates: {
+      canonical: pageUrl,
+      languages: Object.fromEntries(
+        i18nConfig.locales.map((locale) => [
+          locale,
+          `${baseUrl}/${locale}/features`,
+        ]),
+      ),
+    },
+    openGraph: {
+      title: t("features.ogTitle"),
+      description: t("features.ogDescription"),
+      url: pageUrl,
+      siteName: "Mart POS",
+      images: [
+        {
+          url: absoluteUrl(
+            `/${lang}/og?variant=logo&title=${encodeURIComponent(t("features.ogTitle"))}&subtitle=${encodeURIComponent(t("features.ogDescription"))}`,
+            lang,
+          ),
+          width: 1200,
+          height: 630,
+          alt: t("features.ogTitle"),
+        },
+      ],
+      locale: getOpenGraphLocale(lang),
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("features.twitterTitle"),
+      description: t("features.twitterDescription"),
+      images: [
+        absoluteUrl(
+          `/${lang}/og?variant=brand&title=${encodeURIComponent(t("features.twitterTitle"))}&subtitle=${encodeURIComponent(t("features.twitterDescription"))}`,
+          lang,
+        ),
+      ],
+    },
+  };
+}
 
 type FeatureId =
   | "products"
@@ -62,162 +134,31 @@ type FeatureItem = {
 
 const previewTimeline = [{ type: "wait", delay: 2400 }] as const;
 
-function getCopy(lang: string) {
-  const es = !lang.startsWith("en");
-
-  const sections: FeatureItem[] = es
-    ? [
-        {
-          id: "products",
-          label: "Productos",
-          title: "Productos e inventario",
-          description:
-            "Mart POS permite operar productos reales de tienda: simples, por presentación, a granel y con variantes, con stock y visibilidad pública.",
-          bullets: [
-            "Productos simples, empaquetados, a granel y variantes",
-            "Stock y movimientos de inventario",
-            "SKU, código de barras, categorías e imágenes",
-            "Estado activo e integración con catálogo público",
-          ],
-        },
-        {
-          id: "sales",
-          label: "Ventas",
-          title: "Ventas rápidas en POS",
-          description:
-            "La experiencia de venta está pensada para caja: buscar, escanear, agregar al carrito y cobrar sin fricción.",
-          bullets: [
-            "Búsqueda manual y escaneo por código de barras",
-            "Carrito conectado a la caja seleccionada",
-            "Soporte para presentaciones, variantes y productos a granel",
-            "Flujo optimizado para uso diario en tienda",
-          ],
-        },
-        {
-          id: "registers",
-          label: "Cajas",
-          title: "Cajas registradoras",
-          description:
-            "Cada caja registradora puede configurarse, protegerse con PIN y administrarse de forma independiente dentro de la tienda.",
-          bullets: [
-            "Creación de cajas registradoras con PIN",
-            "Activar, desactivar y renombrar cajas",
-            "Cambio de PIN y selección de caja activa",
-            "Control operativo por register",
-          ],
-        },
-        {
-          id: "closures",
-          label: "Cierres",
-          title: "Aperturas y cierres de caja",
-          description:
-            "Mart POS registra la sesión de caja completa para saber cuánto debía haber, cuánto hubo y qué ocurrió durante el turno.",
-          bullets: [
-            "Apertura con monto inicial",
-            "Cierre con monto final y validación por PIN",
-            "Cálculo de efectivo esperado y diferencia",
-            "Ventas, reembolsos e impuestos por sesión",
-          ],
-        },
-        {
-          id: "history",
-          label: "Historial",
-          title: "Historial de ventas",
-          description:
-            "El historial de ventas centraliza búsquedas, filtros, detalle de la venta y acciones posteriores como devolución o cancelación.",
-          bullets: [
-            "Búsqueda por texto, número o cliente",
-            "Filtros por estado de la venta",
-            "Detalle completo de productos y pagos",
-            "Documentos fiscales, PDF y envío por email",
-          ],
-        },
-        {
-          id: "employees",
-          label: "Empleados",
-          title: "Empleados y permisos",
-          description:
-            "El equipo puede organizarse por roles con invitaciones, PIN y restricciones de acceso según el nivel del usuario.",
-          bullets: [
-            "Invitaciones por email para admins y cajeros",
-            "Roles, activación y desactivación",
-            "PIN del empleado y control de acceso",
-            "Permisos por rol dentro del sistema",
-          ],
-        },
-        {
-          id: "customers",
-          label: "Clientes",
-          title: "Clientes",
-          description:
-            "Los clientes pueden gestionarse para agilizar ventas, mejorar seguimiento y preparar facturación electrónica cuando aplique.",
-          bullets: [
-            "Listado y búsqueda por tienda",
-            "Creación y edición de contacto",
-            "Activación y desactivación",
-            "Datos fiscales y protección de información sensible",
-          ],
-        },
-        {
-          id: "settings",
-          label: "Configuración",
-          title: "Configuración de la tienda",
-          description:
-            "La tienda puede configurarse en identidad, ubicación, horarios operativos y fiscalidad desde una sola área de trabajo.",
-          bullets: [
-            "Nombre, logo, dirección y teléfono",
-            "Ciudad, timezone, locale y datos operativos",
-            "Perfil fiscal por ambiente",
-            "Credenciales y setup del proveedor fiscal",
-          ],
-        },
-        {
-          id: "public-page",
-          label: "Página pública",
-          title: "Página pública y catálogo",
-          description:
-            "Mart POS también incluye una tienda pública con catálogo, QR y botones de contacto para compartir con clientes.",
-          bullets: [
-            "Slug público configurable",
-            "Catálogo con búsqueda de productos",
-            "Horarios, sitio web, email y WhatsApp",
-            "QR y vista pública lista para compartir",
-          ],
-        },
-      ]
-    : [];
-
+function getCopy(t: Awaited<ReturnType<typeof initTranslations>>["t"]) {
   return {
     hero: {
-      title: es
-        ? "Funciones reales para operar tu tienda"
-        : "Real features to run your store",
-      description: es
-        ? "Conoce cómo Mart POS organiza ventas, inventario, cajas, clientes y más dentro de un solo sistema."
-        : "See how Mart POS organizes sales, inventory, registers, customers, and more in one system.",
-      ctaPrimary: es ? "Empieza gratis" : "Start free",
+      title: t("landing:features-page.hero.title"),
+      description: t("landing:features-page.hero.description"),
+      ctaPrimary: t("landing:features-page.hero.ctaPrimary"),
     },
-    sections,
+    sections: t("landing:features-page.sections", {
+      returnObjects: true,
+    }) as FeatureItem[],
     cta: {
-      title: es
-        ? "¿Quieres probar Mart POS en tu tienda?"
-        : "Want to try Mart POS in your store?",
-      description: es
-        ? "Crea tu cuenta y empieza a configurar tu operación, tu catálogo y tu flujo de ventas."
-        : "Create your account and start configuring your operations, catalog, and sales flow.",
-      primary: es ? "Crear cuenta" : "Create account",
-      secondary: es ? "Ver pricing" : "See pricing",
+      title: t("landing:features-page.cta.title"),
+      description: t("landing:features-page.cta.description"),
+      primary: t("landing:features-page.cta.primary"),
+      secondary: t("landing:features-page.cta.secondary"),
     },
+    previews: t("landing:features-page.previews", {
+      returnObjects: true,
+    }) as Record<string, unknown>,
   };
 }
 
-function Hero({
-  lang,
-  copy,
-}: {
-  lang: string;
-  copy: ReturnType<typeof getCopy>;
-}) {
+type FeaturePageCopy = ReturnType<typeof getCopy>;
+
+function Hero({ lang, copy }: { lang: string; copy: FeaturePageCopy }) {
   return (
     <FeaturesHero
       lang={lang}
@@ -252,13 +193,20 @@ function SidebarPill({
   );
 }
 
-function FeaturesContent({ sections }: { sections: FeatureItem[] }) {
+function FeaturesContent({
+  sections,
+  previews,
+}: {
+  sections: FeatureItem[];
+  previews: FeaturePageCopy["previews"];
+}) {
   return (
     <div>
       {sections.map((section, index) => (
         <FeatureSection
           key={section.id}
           section={section}
+          previews={previews}
           reverse={index % 2 === 1}
         />
       ))}
@@ -268,9 +216,11 @@ function FeaturesContent({ sections }: { sections: FeatureItem[] }) {
 
 function FeatureSection({
   section,
+  previews,
   reverse,
 }: {
   section: FeatureItem;
+  previews: FeaturePageCopy["previews"];
   reverse?: boolean;
 }) {
   return (
@@ -301,7 +251,7 @@ function FeatureSection({
           </div>
 
           <div className={cn(reverse && "lg:order-1")}>
-            <FeaturePlayer id={section.id} />
+            <FeaturePlayer id={section.id} previews={previews} />
           </div>
         </div>
       </div>
@@ -309,7 +259,13 @@ function FeatureSection({
   );
 }
 
-function FeaturePlayer({ id }: { id: FeatureId }) {
+function FeaturePlayer({
+  id,
+  previews,
+}: {
+  id: FeatureId;
+  previews: FeaturePageCopy["previews"];
+}) {
   return (
     <Card className="overflow-hidden pt-0">
       <DemoPlayer
@@ -326,15 +282,31 @@ function FeaturePlayer({ id }: { id: FeatureId }) {
         showCenterOverlayButton={false}
         cursor={false}
       >
-        {id === "products" ? <ProductsPreview /> : null}
-        {id === "sales" ? <SalesPreview /> : null}
-        {id === "registers" ? <RegistersPreview /> : null}
-        {id === "closures" ? <ClosuresPreview /> : null}
-        {id === "history" ? <HistoryPreview /> : null}
-        {id === "employees" ? <EmployeesPreview /> : null}
-        {id === "customers" ? <CustomersPreview /> : null}
-        {id === "settings" ? <SettingsPreview /> : null}
-        {id === "public-page" ? <PublicPagePreview /> : null}
+        {id === "products" ? (
+          <ProductsPreview preview={previews.products} />
+        ) : null}
+        {id === "sales" ? <SalesPreview preview={previews.sales} /> : null}
+        {id === "registers" ? (
+          <RegistersPreview preview={previews.registers} />
+        ) : null}
+        {id === "closures" ? (
+          <ClosuresPreview preview={previews.closures} />
+        ) : null}
+        {id === "history" ? (
+          <HistoryPreview preview={previews.history} />
+        ) : null}
+        {id === "employees" ? (
+          <EmployeesPreview preview={previews.employees} />
+        ) : null}
+        {id === "customers" ? (
+          <CustomersPreview preview={previews.customers} />
+        ) : null}
+        {id === "settings" ? (
+          <SettingsPreview preview={previews.settings} />
+        ) : null}
+        {id === "public-page" ? (
+          <PublicPagePreview preview={previews["public-page"]} />
+        ) : null}
       </DemoPlayer>
     </Card>
   );
@@ -370,52 +342,48 @@ function PreviewShell({
   );
 }
 
-function ProductsPreview() {
+function ProductsPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Productos"
-      subtitle="Inventario"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconSearch className="size-4 text-foreground" />}
-            label="Buscar producto"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconBarcode className="size-4 text-foreground" />}
-            label="Código de barras"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconPackage className="size-4 text-foreground" />}
-            label="Stock"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid gap-4">
           <div className="grid grid-cols-3 gap-3">
-            <MetricTile label="Productos" value="1.248" />
-            <MetricTile label="Bajo stock" value="6" />
-            <MetricTile label="Públicos" value="328" />
+            {preview.metrics.map((item: any) => (
+              <MetricTile
+                key={item.label}
+                label={item.label}
+                value={item.value}
+              />
+            ))}
           </div>
           <div className="grid gap-3">
-            <ProductRow
-              name="Arroz Diana"
-              meta="Simple · SKU 1002"
-              stock="28 und"
-            />
-            <ProductRow
-              name="Gaseosa 6 pack"
-              meta="Presentación · Barcode"
-              stock="14 pack"
-            />
-            <ProductRow name="Banano" meta="A granel · kg" stock="56 kg" />
-            <ProductRow
-              name="Camiseta básica"
-              meta="Variante · talla/color"
-              stock="32 und"
-            />
+            {preview.rows.map((item: any) => (
+              <ProductRow
+                key={item.name}
+                name={item.name}
+                meta={item.meta}
+                stock={item.stock}
+              />
+            ))}
           </div>
         </div>
       }
@@ -423,43 +391,52 @@ function ProductsPreview() {
   );
 }
 
-function SalesPreview() {
+function SalesPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Ventas"
-      subtitle="POS"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconSearch className="size-4 text-foreground" />}
-            label="Buscar"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconBarcode className="size-4 text-foreground" />}
-            label="Escanear"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconShoppingCart className="size-4 text-foreground" />}
-            label="Carrito"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid h-full grid-cols-[1.15fr_0.85fr] gap-4">
           <div className="grid gap-3">
-            <SearchResultRow name="Café latte" price="$12.000" />
-            <SearchResultRow name="Croissant" price="$8.000" />
-            <SearchResultRow name="Jugo naranja" price="$7.500" />
-            <SearchResultRow name="Sandwich" price="$14.000" />
+            {preview.results.map((item: any) => (
+              <SearchResultRow
+                key={item.name}
+                name={item.name}
+                price={item.price}
+              />
+            ))}
           </div>
           <div className="rounded-2xl border border-border bg-muted/20 p-4">
-            <div className="text-sm font-medium text-foreground">Carrito</div>
+            <div className="text-sm font-medium text-foreground">
+              {preview.cart.title}
+            </div>
             <div className="mt-4 grid gap-2">
-              <MiniLine label="2 items" value="$20.000" />
-              <MiniLine label="Caja" value="Principal" />
-              <MiniLine label="Pago" value="Tarjeta" />
-              <MiniLine label="Total" value="$20.000" strong />
+              {preview.cart.lines.map((item: any) => (
+                <MiniLine
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                  strong={item.strong}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -468,70 +445,63 @@ function SalesPreview() {
   );
 }
 
-function RegistersPreview() {
+function RegistersPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Cajas"
-      subtitle="Registers"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconCashRegister className="size-4 text-foreground" />}
-            label="Caja principal"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconCashRegister className="size-4 text-foreground" />}
-            label="Caja auxiliar"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconSettings className="size-4 text-foreground" />}
-            label="PIN y estado"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid gap-3">
-          <RegisterCard
-            name="Caja principal"
-            detail="Activa · PIN configurado"
-            badge="Abierta"
-          />
-          <RegisterCard
-            name="Caja auxiliar"
-            detail="Activa · PIN configurado"
-            badge="Cerrada"
-          />
-          <RegisterCard
-            name="Caja express"
-            detail="Desactivada"
-            badge="Inactiva"
-          />
+          {preview.cards.map((item: any) => (
+            <RegisterCard
+              key={item.name}
+              name={item.name}
+              detail={item.detail}
+              badge={item.badge}
+            />
+          ))}
         </div>
       }
     />
   );
 }
 
-function ClosuresPreview() {
+function ClosuresPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Cierres"
-      subtitle="Sesión de caja"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconClock className="size-4 text-foreground" />}
-            label="Apertura"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconReceipt2 className="size-4 text-foreground" />}
-            label="Movimientos"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconChartBar className="size-4 text-foreground" />}
-            label="Diferencia"
+            label={preview.sidebar[2]}
           />
         </>
       }
@@ -539,20 +509,27 @@ function ClosuresPreview() {
         <div className="grid grid-cols-[1fr_1fr] gap-4">
           <div className="rounded-2xl border border-border bg-background p-4">
             <div className="text-sm font-medium text-foreground">
-              Turno actual
+              {preview.currentShiftTitle}
             </div>
             <div className="mt-4 grid gap-2">
-              <MiniLine label="Apertura" value="$150.000" />
-              <MiniLine label="Esperado" value="$480.000" />
-              <MiniLine label="Reportado" value="$478.000" />
-              <MiniLine label="Diferencia" value="-$2.000" strong />
+              {preview.lines.map((item: any) => (
+                <MiniLine
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                  strong={item.strong}
+                />
+              ))}
             </div>
           </div>
           <div className="grid gap-2">
-            <StatusTile label="Cash" value="$320.000" />
-            <StatusTile label="Card" value="$160.000" />
-            <StatusTile label="Refunds" value="2" />
-            <StatusTile label="Duración" value="8h 21m" />
+            {preview.stats.map((item: any) => (
+              <StatusTile
+                key={item.label}
+                label={item.label}
+                value={item.value}
+              />
+            ))}
           </div>
         </div>
       }
@@ -560,111 +537,128 @@ function ClosuresPreview() {
   );
 }
 
-function HistoryPreview() {
+function HistoryPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Historial"
-      subtitle="Ventas"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconSearch className="size-4 text-foreground" />}
-            label="Buscar venta"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconReceipt2 className="size-4 text-foreground" />}
-            label="Estados"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconFileInvoice className="size-4 text-foreground" />}
-            label="Fiscal"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid gap-3">
-          <SaleHistoryRow sale="#100231" status="Completada" total="$58.900" />
-          <SaleHistoryRow sale="#100232" status="Devuelta" total="$32.800" />
-          <SaleHistoryRow sale="#100233" status="Cancelada" total="$19.500" />
-          <SaleHistoryRow sale="#100234" status="Completada" total="$86.000" />
+          {preview.rows.map((item: any) => (
+            <SaleHistoryRow
+              key={item.sale}
+              sale={item.sale}
+              status={item.status}
+              total={item.total}
+            />
+          ))}
         </div>
       }
     />
   );
 }
 
-function EmployeesPreview() {
+function EmployeesPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Empleados"
-      subtitle="Equipo"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconUsersGroup className="size-4 text-foreground" />}
-            label="Equipo"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconUserCircle className="size-4 text-foreground" />}
-            label="Roles"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconSettings className="size-4 text-foreground" />}
-            label="Permisos"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid gap-3">
-          <EmployeeRow name="Laura Gómez" role="Admin" status="Activa" />
-          <EmployeeRow name="Carlos Ruiz" role="Cajero" status="Pendiente" />
-          <EmployeeRow name="Diana Vega" role="Cajero" status="Activa" />
-          <EmployeeRow name="Andrés Gil" role="Cajero" status="Inactivo" />
+          {preview.rows.map((item: any) => (
+            <EmployeeRow
+              key={item.name}
+              name={item.name}
+              role={item.role}
+              status={item.status}
+            />
+          ))}
         </div>
       }
     />
   );
 }
 
-function CustomersPreview() {
+function CustomersPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Clientes"
-      subtitle="Directorio"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconSearch className="size-4 text-foreground" />}
-            label="Buscar cliente"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconUserCircle className="size-4 text-foreground" />}
-            label="Datos"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconFileInvoice className="size-4 text-foreground" />}
-            label="Fiscal"
+            label={preview.sidebar[2]}
           />
         </>
       }
       content={
         <div className="grid grid-cols-[1fr_0.9fr] gap-4">
           <div className="grid gap-3">
-            <CustomerRow name="María Pérez" detail="+57 300 123 4567" />
-            <CustomerRow name="Juan Torres" detail="juan@email.com" />
-            <CustomerRow name="Tienda Rivera" detail="NIT registrado" />
+            {preview.rows.map((item: any) => (
+              <CustomerRow
+                key={item.name}
+                name={item.name}
+                detail={item.detail}
+                statusLabel={preview.activeBadge}
+              />
+            ))}
           </div>
           <div className="rounded-2xl border border-border bg-muted/20 p-4">
             <div className="text-sm font-medium text-foreground">
-              Ficha del cliente
+              {preview.cardTitle}
             </div>
             <div className="mt-4 grid gap-2">
-              <MiniLine label="Estado" value="Activo" />
-              <MiniLine label="Email" value="cliente@correo.com" />
-              <MiniLine label="Fiscal" value="Disponible" />
+              {preview.cardLines.map((item: any) => (
+                <MiniLine
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -673,25 +667,25 @@ function CustomersPreview() {
   );
 }
 
-function SettingsPreview() {
+function SettingsPreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Store settings"
-      subtitle="Configuración"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconSettings className="size-4 text-foreground" />}
-            label="General"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconBuildingStore className="size-4 text-foreground" />}
-            label="Tienda"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconFileInvoice className="size-4 text-foreground" />}
-            label="Fiscal"
+            label={preview.sidebar[2]}
           />
         </>
       }
@@ -699,20 +693,26 @@ function SettingsPreview() {
         <div className="grid grid-cols-[1fr_1fr] gap-4">
           <div className="rounded-2xl border border-border bg-background p-4">
             <div className="text-sm font-medium text-foreground">
-              Información general
+              {preview.generalTitle}
             </div>
             <div className="mt-4 grid gap-2">
-              <MiniLine label="Nombre" value="Tienda Central" />
-              <MiniLine label="Ciudad" value="Bogotá" />
-              <MiniLine label="Timezone" value="America/Bogota" />
-              <MiniLine label="Locale" value="es-CO" />
+              {preview.generalLines.map((item: any) => (
+                <MiniLine
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                />
+              ))}
             </div>
           </div>
           <div className="grid gap-2">
-            <StatusTile label="Proveedor" value="Factus" />
-            <StatusTile label="Ambiente" value="Sandbox" />
-            <StatusTile label="Numeración" value="Lista" />
-            <StatusTile label="Credenciales" value="Guardadas" />
+            {preview.stats.map((item: any) => (
+              <StatusTile
+                key={item.label}
+                label={item.label}
+                value={item.value}
+              />
+            ))}
           </div>
         </div>
       }
@@ -720,25 +720,25 @@ function SettingsPreview() {
   );
 }
 
-function PublicPagePreview() {
+function PublicPagePreview({ preview }: { preview: any }) {
   return (
     <PreviewShell
-      title="Página pública"
-      subtitle="Catálogo"
+      title={preview.title}
+      subtitle={preview.subtitle}
       sidebar={
         <>
           <SidebarPill
             icon={<IconWorld className="size-4 text-foreground" />}
-            label="Tienda pública"
+            label={preview.sidebar[0]}
             active
           />
           <SidebarPill
             icon={<IconSearch className="size-4 text-foreground" />}
-            label="Catálogo"
+            label={preview.sidebar[1]}
           />
           <SidebarPill
             icon={<IconBarcode className="size-4 text-foreground" />}
-            label="QR"
+            label={preview.sidebar[2]}
           />
         </>
       }
@@ -748,25 +748,33 @@ function PublicPagePreview() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-foreground">
-                  martpos.app/s/tienda-central
+                  {preview.url}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Catálogo público
+                  {preview.urlLabel}
                 </div>
               </div>
-              <Badge variant="secondary">Verificada</Badge>
+              <Badge variant="secondary">{preview.verifiedBadge}</Badge>
             </div>
             <div className="mt-4 grid gap-2">
-              <MiniLine label="WhatsApp" value="Activo" />
-              <MiniLine label="Horarios" value="Configurados" />
-              <MiniLine label="Web" value="Disponible" />
-              <MiniLine label="QR" value="Compartible" />
+              {preview.lines.map((item: any) => (
+                <MiniLine
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                />
+              ))}
             </div>
           </div>
           <div className="grid gap-2">
-            <ProductCard name="Arroz Diana" price="$6.500" />
-            <ProductCard name="Aceite 1L" price="$14.900" />
-            <ProductCard name="Pasta" price="$4.200" />
+            {preview.products.map((item: any) => (
+              <ProductCard
+                key={item.name}
+                name={item.name}
+                price={item.price}
+                subtitle={preview.productSubtitle}
+              />
+            ))}
           </div>
         </div>
       }
@@ -916,35 +924,45 @@ function EmployeeRow({
   );
 }
 
-function CustomerRow({ name, detail }: { name: string; detail: string }) {
+function CustomerRow({
+  name,
+  detail,
+  statusLabel,
+}: {
+  name: string;
+  detail: string;
+  statusLabel: string;
+}) {
   return (
     <div className="flex items-center justify-between rounded-2xl border border-border bg-background px-4 py-3">
       <div>
         <div className="text-sm font-medium text-foreground">{name}</div>
         <div className="text-xs text-muted-foreground">{detail}</div>
       </div>
-      <Badge variant="outline">Activo</Badge>
+      <Badge variant="outline">{statusLabel}</Badge>
     </div>
   );
 }
 
-function ProductCard({ name, price }: { name: string; price: string }) {
+function ProductCard({
+  name,
+  price,
+  subtitle,
+}: {
+  name: string;
+  price: string;
+  subtitle: string;
+}) {
   return (
     <div className="rounded-2xl border border-border bg-background p-3">
       <div className="text-sm font-medium text-foreground">{name}</div>
-      <div className="mt-1 text-xs text-muted-foreground">Producto público</div>
+      <div className="mt-1 text-xs text-muted-foreground">{subtitle}</div>
       <div className="mt-3 text-sm font-semibold text-foreground">{price}</div>
     </div>
   );
 }
 
-function Cta({
-  lang,
-  copy,
-}: {
-  lang: string;
-  copy: ReturnType<typeof getCopy>;
-}) {
+function Cta({ lang, copy }: { lang: string; copy: FeaturePageCopy }) {
   return (
     <section className="bg-background">
       <div className="container mx-auto max-w-5xl px-4 py-16 text-center md:py-20">
@@ -970,14 +988,15 @@ function Cta({
 
 export default async function FeaturesPage({ params }: Props) {
   const { lang } = await params;
-  const copy = getCopy(lang);
+  const { t } = await initTranslations(lang, ["landing"]);
+  const copy = getCopy(t);
 
   return (
     <main>
       <Header />
       <div className="overflow-x-hidden">
         <Hero lang={lang} copy={copy} />
-        <FeaturesContent sections={copy.sections} />
+        <FeaturesContent sections={copy.sections} previews={copy.previews} />
         <Cta lang={lang} copy={copy} />
         <Footer lang={lang} />
       </div>

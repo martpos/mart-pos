@@ -7,7 +7,6 @@
     "twitterTitle": "Mart POS Colombia | POS moderno para Supermercados y tiendas",
     "twitterDescription": "Gestiona ventas e inventario con un POS en la nube diseñado para negocios colombianos. Rápido, seguro y sin instalaciones. Integración DIAN próximamente."
   },
-
   "login": {
     "title": "Iniciar Sesión | Mart POS Colombia",
     "description": "Accede a tu cuenta y gestiona ventas, inventario y tus tiendas en Colombia desde cualquier dispositivo. Mart POS es un sistema POS en la nube rápido y fácil de usar.",
@@ -16,7 +15,6 @@
     "twitterTitle": "Iniciar Sesión | Mart POS Colombia",
     "twitterDescription": "Ingresa a tu panel y controla tu negocio retail con Mart POS, el POS en la nube diseñado para Colombia."
   },
-
   "signup": {
     "title": "Crear Cuenta | Mart POS Colombia",
     "description": "Crea tu cuenta y comienza a vender con Mart POS, el sistema POS en la nube diseñado para Supermercados, tiendas de barrio y negocios retail en Colombia.",
@@ -25,7 +23,6 @@
     "twitterTitle": "Crear Cuenta | Mart POS Colombia",
     "twitterDescription": "Crea tu cuenta y usa el POS moderno diseñado para el comercio colombiano. Rápido, sencillo y listo para vender en minutos."
   },
-
   "reset_password": {
     "title": "Restablecer Contraseña | Mart POS Colombia",
     "description": "Restablece la contraseña de tu cuenta y recupera acceso a tu negocio en Mart POS de forma segura. Ideal para tiendas en Colombia que operan día a día.",
@@ -34,7 +31,6 @@
     "twitterTitle": "Restablecer Contraseña | Mart POS Colombia",
     "twitterDescription": "Recupera tu acceso y continúa gestionando tu tienda con Mart POS, el sistema POS en la nube para Colombia."
   },
-
   "update_password": {
     "title": "Actualizar Contraseña | Mart POS Colombia",
     "description": "Actualiza la contraseña de tu cuenta para mantener tu información segura y seguir gestionando tu tienda sin interrupciones.",
@@ -43,7 +39,6 @@
     "twitterTitle": "Actualizar Contraseña | Mart POS Colombia",
     "twitterDescription": "Mantén la seguridad de tu cuenta mientras gestionas tu negocio con Mart POS, el sistema POS en la nube diseñado para tiendas en Colombia."
   },
-
   "mpcore": {
     "title": "MPOS-Core | Impresión local para tiendas en Colombia",
     "description": "MPOS-Core permite a Mart POS imprimir tickets y facturas en impresoras USB locales. Ideal para supermercados, tiendas de barrio y negocios retail en Colombia.",
@@ -83,5 +78,13 @@
     "ogDescription": "Sistema POS para tiendas en Colombia. Compara planes, funciones y límites antes de elegir el plan adecuado para tu negocio.",
     "twitterTitle": "Comparar planes Mart POS Colombia",
     "twitterDescription": "Compara los planes de Mart POS en Colombia y elige el POS que mejor se adapte a tu negocio."
+  },
+  "features": {
+    "title": "Funciones | Mart POS Colombia",
+    "description": "Explora las funciones de Mart POS para ventas, inventario, cajas, empleados, clientes y catálogo público. Diseñado para negocios colombianos.",
+    "ogTitle": "Funciones de Mart POS para negocios en Colombia",
+    "ogDescription": "Descubre cómo Mart POS te ayuda a gestionar ventas, stock, cajas, empleados, clientes y catálogo público desde un solo POS en la nube para Colombia.",
+    "twitterTitle": "Funciones de Mart POS Colombia",
+    "twitterDescription": "Conoce las herramientas de Mart POS para vender más rápido, controlar inventario, gestionar cajas y operar tu negocio colombiano desde un solo lugar."
   }
 }

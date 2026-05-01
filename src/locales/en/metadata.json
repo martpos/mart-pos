@@ -42,10 +42,8 @@
   "mpcore": {
     "title": "MPOS-Core – Local USB printer connector",
     "description": "MPOS-Core is the official application that allows Mart POS to print receipts and invoices through locally connected USB printers. Fast, secure, and easy to use.",
-
     "ogTitle": "MPOS-Core – Local printing for Mart POS",
     "ogDescription": "Connect Mart POS with your USB printers and enable automatic local printing through MPOS-Core.",
-
     "twitterTitle": "MPOS-Core – Printing connector for Mart POS",
     "twitterDescription": "Print receipts and invoices from Mart POS in seconds using MPOS-Core and your local USB printers."
   },
@@ -80,5 +78,13 @@
     "ogDescription": "See the differences between Mart POS plans and choose the right option based on your business needs.",
     "twitterTitle": "Compare Mart POS Plans",
     "twitterDescription": "Compare features and limits across Mart POS plans to find the best fit for your business."
+  },
+  "features": {
+    "title": "Features | Mart POS",
+    "description": "Explore Mart POS features for sales, inventory, cash registers, employees, customers, and your public catalog. Built for modern retail stores.",
+    "ogTitle": "Mart POS Features for Modern Retail Stores",
+    "ogDescription": "See how Mart POS helps you run sales, stock, registers, employees, customers, and your public catalog from one cloud POS.",
+    "twitterTitle": "Mart POS Features",
+    "twitterDescription": "Discover the Mart POS tools for selling faster, managing inventory, controlling registers, and running your retail store in one place."
   }
 }

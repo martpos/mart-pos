@@ -78,5 +78,13 @@
     "ogDescription": "Analysez les différences entre les plans Mart POS et choisissez l'option idéale selon la taille et les besoins de votre activité.",
     "twitterTitle": "Comparer les plans Mart POS",
     "twitterDescription": "Comparez les fonctionnalités et les limites des plans Mart POS et prenez la meilleure décision pour votre entreprise."
+  },
+  "features": {
+    "title": "Fonctionnalités | Mart POS",
+    "description": "Découvrez les fonctionnalités de Mart POS pour les ventes, le stock, les caisses, les employés, les clients et le catalogue public. Conçu pour les commerces modernes.",
+    "ogTitle": "Fonctionnalités Mart POS pour les commerces modernes",
+    "ogDescription": "Découvrez comment Mart POS vous aide à gérer les ventes, le stock, les caisses, les employés, les clients et le catalogue public depuis un seul POS cloud.",
+    "twitterTitle": "Fonctionnalités de Mart POS",
+    "twitterDescription": "Découvrez les outils Mart POS pour vendre plus vite, gérer le stock, contrôler les caisses et faire tourner votre commerce depuis un seul endroit."
   }
 }
