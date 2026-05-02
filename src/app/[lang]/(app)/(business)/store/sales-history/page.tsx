@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
+import { buildDianDocumentUrl } from "@/lib/fiscal/countries/co/dian-links";
 import { cn } from "@/lib/utils";
 import { supportsElectronicInvoicingByCountry } from "@features/fiscal";
 import {
@@ -265,15 +266,6 @@ function maskEmail(email?: string | null) {
       ? `${domainName[0] || "*"}*`
       : `${domainName.slice(0, 2)}***`;
   return `${maskedLocal}@${maskedDomain}${tld ? `.${tld}` : ""}`;
-}
-
-function buildDianDocumentUrl(fiscal_uid: string, environment?: string | null) {
-  const baseUrl =
-    environment === "production"
-      ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
-      : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
-  return `${baseUrl}?${params.toString()}`;
 }
 
 function downloadBase64File(

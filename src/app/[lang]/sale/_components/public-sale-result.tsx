@@ -9,6 +9,7 @@ import { PageTitle, SectionTitle, Text } from "@/components/common/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
+import { buildDianDocumentUrl } from "@/lib/fiscal/countries/co/dian-links";
 import { IconChevronLeft, IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -136,18 +137,6 @@ function formatPaymentMethod(
   if (method === "card") return labels?.card || "Card";
   if (method === "transfer") return labels?.transfer || "Transfer";
   return value || "-";
-}
-
-function buildDianUrl(
-  fiscal_uid: string,
-  environment?: "sandbox" | "production" | null,
-) {
-  const baseUrl =
-    environment === "production"
-      ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
-      : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
-  return `${baseUrl}?${params.toString()}`;
 }
 
 async function loadBlackSvgAsPngDataUrl(path: string) {
@@ -300,7 +289,7 @@ async function downloadPublicSalePdf(
       : "";
   const qrUrl =
     data.has_dian_data && qrValue
-      ? buildDianUrl(qrValue, data.invoice.environment ?? null)
+      ? buildDianDocumentUrl(qrValue, data.invoice.environment ?? null)
       : publicSaleUrl;
 
   if (qrUrl) {
@@ -631,7 +620,7 @@ export function PublicSaleResult({ data }: { data: PublicSalePayload }) {
                 className="cursor-pointer"
                 onClick={() => {
                   if (!canViewDian) return;
-                  const dianUrl = buildDianUrl(
+                  const dianUrl = buildDianDocumentUrl(
                     cufe,
                     data.invoice.environment ?? null,
                   );

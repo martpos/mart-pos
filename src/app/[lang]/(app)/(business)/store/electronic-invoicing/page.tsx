@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { buildDianDocumentUrl } from "@/lib/fiscal/countries/co/dian-links";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -144,15 +145,6 @@ function hasFiscalProfileConfigured(profile: any) {
       String(profile.email || "").trim() &&
       String(profile.address || "").trim(),
   );
-}
-
-function buildDianDocumentUrl(fiscal_uid: string, environment?: string | null) {
-  const baseUrl =
-    environment === "production"
-      ? "https://catalogo-vpfe.dian.gov.co/User/SearchDocument"
-      : "https://catalogo-vpfe-hab.dian.gov.co/User/SearchDocument";
-  const params = new URLSearchParams({ DocumentKey: fiscal_uid });
-  return `${baseUrl}?${params.toString()}`;
 }
 
 function formatPaymentForm(value?: string | null) {
