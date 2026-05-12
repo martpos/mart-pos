@@ -3,6 +3,7 @@ export * from "./change-employee-pin";
 export * from "./clear-pos-employee-session";
 export * from "./create-invitation-employee";
 export * from "./delete-pending-invitation-employee";
+export * from "./get-employee-sales-summary";
 export * from "./get-store-employees";
 export * from "./resend-employee-invitation";
 export * from "./toggle-employee-status";

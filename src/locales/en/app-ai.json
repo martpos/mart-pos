@@ -1,39 +1,59 @@
 {
-  "comingSoon": {
+  "mvp": {
     "title": "Mart POS AI",
-    "description": "Your intelligent assistant for sales, inventory, and operational decisions.",
-    "features": {
-      "predictive": {
-        "title": "Predictive sales and stockout analysis",
-        "description": "Daily models to anticipate stockout risk."
-      },
-      "recommendations": {
-        "title": "Smart purchasing recommendations",
-        "description": "Suggestions based on turnover, margin, and seasonality."
-      },
-      "chat": {
-        "title": "Interactive chat with POS context",
-        "description": "Direct queries using real-time operational data."
-      }
+    "description": "Simple operational chat for sales, inventory, and product questions without distractions."
+  },
+  "status": {
+    "ready": "Ready",
+    "thinking": "Thinking"
+  },
+  "empty": {
+    "title": "Ask Mart POS AI",
+    "description": "Ask real questions about today's sales, top products, low stock, or product search.",
+    "heroTitle": "Hello, {{name}}.",
+    "heroSubtitle": "Ask about sales, inventory, and products using natural language.",
+    "defaultName": "team",
+    "actions": {
+      "salesToday": "Today's sales",
+      "topProducts": "Top products",
+      "lowStock": "Low stock",
+      "searchProducts": "Search products"
     }
   },
-  "panel": {
-    "title": "Mart POS Copilot",
-    "caption": "Real-time assistant",
-    "online": "Online",
-    "question": "What should I restock today?",
-    "answer": "Prioritize high-turnover beverages, bakery, and snacks.",
-    "inputPlaceholder": "Ask Mart POS AI...",
-    "send": "Send"
+  "composer": {
+    "placeholder": "Example: How are my sales today? Which products are low on stock?",
+    "hint": "Enter for newline · Ctrl/Cmd + Enter to send",
+    "send": "Send",
+    "add": "Add"
   },
-  "signals": {
-    "title": "Today's signals",
-    "stockRisk": "Stockout risk",
-    "stockRiskValue": "5 products",
-    "avgMargin": "Average margin",
-    "avgMarginValue": "28.7%",
-    "suggestedActions": "Suggested actions",
-    "suggestedActionsValue": "3 pending",
-    "searchPlaceholder": "Search insights..."
+  "context": {
+    "missingTitle": "Store context missing",
+    "missingDescription": "Select a store and make sure you have an active session before using the assistant."
+  },
+  "suggestions": {
+    "title": "Frequently asked",
+    "salesToday": {
+      "label": "Today's sales",
+      "prompt": "How are my sales going today?"
+    },
+    "topProducts": {
+      "label": "Top products",
+      "prompt": "Show me my top 5 products for today."
+    },
+    "lowStock": {
+      "label": "Low stock",
+      "prompt": "Which products are low on stock today?"
+    },
+    "searchProducts": {
+      "label": "Search product",
+      "prompt": "Search for products related to Coca-Cola."
+    }
+  },
+  "errors": {
+    "title": "Assistant error",
+    "generic": "The assistant response could not be completed."
+  },
+  "header": {
+    "newChat": "New chat"
   }
 }

@@ -2,7 +2,6 @@
 
 import { clearPosEmployeeSessionAction } from "@features/employees";
 import { clearActiveStoreSessionAction } from "@features/stores";
-import { getStoreBusinessOverviewAction } from "@features/stores";
 import { getStoresAction } from "@features/stores";
 import { FloatingPaths } from "@/components/marketing/floating-paths";
 import { Icons } from "@/components/common/icons";
@@ -56,22 +55,22 @@ const initialState: LoginState = {
   type: "info",
 };
 
-async function syncRecommendedEnvironmentOnLogin() {
+async function ensureStoreEnvironmentOnLogin() {
   const { data: stores, error: storesError } = await getStoresAction();
   if (storesError || !Array.isArray(stores) || stores.length === 0) return;
 
   const primaryStore = stores[0];
   if (!primaryStore?.id) return;
 
-  const { data: overview, error: overviewError } =
-    await getStoreBusinessOverviewAction(primaryStore.id);
-  if (overviewError || !overview) return;
+  const storeEnvironmentState = useStoreEnvironment.getState();
+  const currentEnvironment =
+    storeEnvironmentState.environmentByStore[primaryStore.id];
 
-  const recommendedEnvironment =
-    overview.recommended_environment === "live" ? "production" : "sandbox";
-  useStoreEnvironment
-    .getState()
-    .setEnvironment(primaryStore.id, recommendedEnvironment);
+  if (currentEnvironment === "sandbox" || currentEnvironment === "production") {
+    return;
+  }
+
+  storeEnvironmentState.setEnvironment(primaryStore.id, "sandbox");
 }
 
 function LoginInner() {
@@ -125,7 +124,7 @@ function LoginInner() {
 
       setStoreId("");
       setRegisterId("");
-      await syncRecommendedEnvironmentOnLogin();
+      await ensureStoreEnvironmentOnLogin();
 
       if (nextPath) {
         router.push(nextPath);

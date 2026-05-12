@@ -1,39 +1,59 @@
 {
-  "comingSoon": {
+  "mvp": {
     "title": "Mart POS AI",
-    "description": "Tu asistente inteligente para ventas, inventario y decisiones operativas.",
-    "features": {
-      "predictive": {
-        "title": "Análisis predictivo de ventas y agotados",
-        "description": "Modelos diarios para anticipar riesgo de quiebre."
-      },
-      "recommendations": {
-        "title": "Recomendaciones inteligentes de compra",
-        "description": "Sugerencias por rotación, margen y estacionalidad."
-      },
-      "chat": {
-        "title": "Chat interactivo con contexto del POS",
-        "description": "Consultas directas con datos operativos en tiempo real."
-      }
+    "description": "Chat operativo simple para consultar ventas, inventario y productos sin distracciones."
+  },
+  "status": {
+    "ready": "Listo",
+    "thinking": "Pensando"
+  },
+  "empty": {
+    "title": "Pregúntale a Mart POS AI",
+    "description": "Haz preguntas reales sobre ventas del día, top productos, stock bajo o búsqueda de productos.",
+    "heroTitle": "Hola, {{name}}.",
+    "heroSubtitle": "Consulta ventas, inventario y productos con lenguaje natural.",
+    "defaultName": "equipo",
+    "actions": {
+      "salesToday": "Ventas de hoy",
+      "topProducts": "Top productos",
+      "lowStock": "Stock bajo",
+      "searchProducts": "Buscar productos"
     }
   },
-  "panel": {
-    "title": "Copiloto Mart POS",
-    "caption": "Asistente en tiempo real",
-    "online": "En línea",
-    "question": "¿Qué debo reponer hoy?",
-    "answer": "Prioriza bebidas, panadería y snacks de alta rotación.",
-    "inputPlaceholder": "Pregunta a Mart POS AI...",
-    "send": "Enviar"
+  "composer": {
+    "placeholder": "Ej: ¿Cómo van mis ventas de hoy? ¿Qué productos tienen stock bajo?",
+    "hint": "Enter para nueva línea · Ctrl/Cmd + Enter para enviar",
+    "send": "Enviar",
+    "add": "Agregar"
   },
-  "signals": {
-    "title": "Señales de hoy",
-    "stockRisk": "Riesgo de agotado",
-    "stockRiskValue": "5 productos",
-    "avgMargin": "Margen promedio",
-    "avgMarginValue": "28.7%",
-    "suggestedActions": "Acciones sugeridas",
-    "suggestedActionsValue": "3 pendientes",
-    "searchPlaceholder": "Buscar insight..."
+  "context": {
+    "missingTitle": "Falta contexto de tienda",
+    "missingDescription": "Selecciona una tienda y asegúrate de tener una sesión activa para usar el asistente."
+  },
+  "suggestions": {
+    "title": "Preguntas frecuentes",
+    "salesToday": {
+      "label": "Ventas de hoy",
+      "prompt": "¿Cómo van mis ventas el día de hoy?"
+    },
+    "topProducts": {
+      "label": "Top productos",
+      "prompt": "Muéstrame mis 5 productos más vendidos de hoy."
+    },
+    "lowStock": {
+      "label": "Stock bajo",
+      "prompt": "¿Qué productos tienen stock bajo hoy?"
+    },
+    "searchProducts": {
+      "label": "Buscar producto",
+      "prompt": "Busca productos relacionados con Coca-Cola."
+    }
+  },
+  "errors": {
+    "title": "Error del asistente",
+    "generic": "No se pudo completar la respuesta del asistente."
+  },
+  "header": {
+    "newChat": "Nuevo chat"
   }
 }

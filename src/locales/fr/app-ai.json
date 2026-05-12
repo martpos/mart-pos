@@ -1,39 +1,59 @@
 {
-  "comingSoon": {
+  "mvp": {
     "title": "Mart POS AI",
-    "description": "Votre assistant intelligent pour les ventes, les stocks et les décisions opérationnelles.",
-    "features": {
-      "predictive": {
-        "title": "Analyse prédictive des ventes et des ruptures",
-        "description": "Modèles quotidiens pour anticiper le risque de rupture."
-      },
-      "recommendations": {
-        "title": "Recommandations d'achat intelligentes",
-        "description": "Suggestions selon la rotation, la marge et la saisonnalité."
-      },
-      "chat": {
-        "title": "Chat interactif avec contexte POS",
-        "description": "Consultations directes avec des données opérationnelles en temps réel."
-      }
+    "description": "Chat opérationnel simple pour les ventes, l'inventaire et les produits, sans distractions."
+  },
+  "status": {
+    "ready": "Prêt",
+    "thinking": "Réflexion"
+  },
+  "empty": {
+    "title": "Demandez à Mart POS AI",
+    "description": "Posez de vraies questions sur les ventes du jour, les meilleurs produits, le stock faible ou la recherche de produits.",
+    "heroTitle": "Bonjour, {{name}}.",
+    "heroSubtitle": "Interrogez les ventes, le stock et les produits en langage naturel.",
+    "defaultName": "équipe",
+    "actions": {
+      "salesToday": "Ventes du jour",
+      "topProducts": "Top produits",
+      "lowStock": "Stock faible",
+      "searchProducts": "Rechercher des produits"
     }
   },
-  "panel": {
-    "title": "Copilote Mart POS",
-    "caption": "Assistant en temps réel",
-    "online": "En ligne",
-    "question": "Que dois-je réapprovisionner aujourd'hui ?",
-    "answer": "Priorisez les boissons, la boulangerie et les snacks à forte rotation.",
-    "inputPlaceholder": "Demandez à Mart POS AI...",
-    "send": "Envoyer"
+  "composer": {
+    "placeholder": "Exemple : Comment vont mes ventes aujourd'hui ? Quels produits ont un stock faible ?",
+    "hint": "Entrée pour une nouvelle ligne · Ctrl/Cmd + Entrée pour envoyer",
+    "send": "Envoyer",
+    "add": "Ajouter"
   },
-  "signals": {
-    "title": "Signaux du jour",
-    "stockRisk": "Risque de rupture",
-    "stockRiskValue": "5 produits",
-    "avgMargin": "Marge moyenne",
-    "avgMarginValue": "28.7%",
-    "suggestedActions": "Actions suggérées",
-    "suggestedActionsValue": "3 en attente",
-    "searchPlaceholder": "Rechercher des insights..."
+  "context": {
+    "missingTitle": "Contexte du magasin manquant",
+    "missingDescription": "Sélectionnez un magasin et assurez-vous d'avoir une session active avant d'utiliser l'assistant."
+  },
+  "suggestions": {
+    "title": "Questions fréquentes",
+    "salesToday": {
+      "label": "Ventes du jour",
+      "prompt": "Comment vont mes ventes aujourd'hui ?"
+    },
+    "topProducts": {
+      "label": "Top produits",
+      "prompt": "Montre-moi mes 5 produits les plus vendus aujourd'hui."
+    },
+    "lowStock": {
+      "label": "Stock faible",
+      "prompt": "Quels produits ont un stock faible aujourd'hui ?"
+    },
+    "searchProducts": {
+      "label": "Rechercher un produit",
+      "prompt": "Recherche des produits liés à Coca-Cola."
+    }
+  },
+  "errors": {
+    "title": "Erreur de l'assistant",
+    "generic": "La réponse de l'assistant n'a pas pu être terminée."
+  },
+  "header": {
+    "newChat": "Nouveau chat"
   }
 }

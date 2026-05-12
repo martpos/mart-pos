@@ -34,6 +34,8 @@ export { setVariantChildActiveStatusAction } from "./actions/set-variant-child-a
 export { restoreVariantChildAction } from "./actions/restore-variant-child";
 export { searchProductsPOSAction } from "./actions/search-products-pos";
 export { getStockMovementsAction, type StockMovements } from "./actions/get-stock-movements";
+export { getDeadStockProductsAction } from "./actions/get-dead-stock-products";
+export { getInventoryOverviewAction } from "./actions/get-inventory-overview";
 export { getProductsAction } from "./actions/get-products";
 export { type MeasureUnit } from "./hooks/use-measure-units";
 

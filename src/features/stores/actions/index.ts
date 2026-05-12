@@ -9,5 +9,6 @@ export { setActiveStoreSessionAction } from "./set-active-store-session";
 export * from "./clear-active-store-session";
 export * from "./set-store-fiscal-data";
 export * from "./get-store-business-overview";
+export * from "./get-store-operational-overview";
 export * from "./store-public-profile";
 export * from "./get-public-store";

@@ -51,6 +51,7 @@ import {
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { formatDateTime as formatDateTimeValue } from "@/lib/format/date-time";
+import { formatMoneyDisplay, getCountryConfig } from "@/lib/finance/money";
 import {
   Dialog,
   DialogContent,
@@ -70,7 +71,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePOSSales, buildLocalSale } from "@features/pos";
 import { applyOptimisticSaleToStoreBusinessOverview } from "@features/stores";
 import { useStore, useStoreDateFormatter } from "@features/stores";
-import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+import { POS_COUNTRY_CONFIG, type CountryCode } from "@/lib/geo/country-config";
 import { downloadSalePdf } from "@features/pos";
 import { toast } from "sonner";
 import { useCurrentLocale } from "next-i18n-router/client";
@@ -176,11 +177,10 @@ function truncate(str: string, max: number) {
   return str.length > max ? str.slice(0, max) + "…" : str;
 }
 
-function formatCartItemPrice(item: CartItem, currencySymbol: string) {
-  const formatted = `${currencySymbol}${item.price.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+function formatCartItemPrice(item: CartItem, storeCountry: CountryCode) {
+  const formatted = formatMoneyDisplay(item.price, storeCountry, {
+    spaceBetweenSymbol: false,
+  });
 
   if (item.product_kind === "bulk") {
     const unit = item.sale_unit_label?.trim() || item.inventory_unit_label?.trim();
@@ -194,7 +194,13 @@ function formatCartItemPrice(item: CartItem, currencySymbol: string) {
   return formatted;
 }
 
-function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currencySymbol: string }) {
+function CartItemNameDisplay({
+  item,
+  storeCountry,
+}: {
+  item: CartItem;
+  storeCountry: CountryCode;
+}) {
   const { t } = useTranslation("app-sell");
   const parts = getCartItemNameParts(item);
   const displayName = parts ? parts.child : item.name;
@@ -203,7 +209,7 @@ function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currenc
   const lineTax = lineSubtotal * (item.tax / 100);
   const lineTotal = lineSubtotal + lineTax;
   const fmt = (n: number) =>
-    `${currencySymbol}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    formatMoneyDisplay(n, storeCountry, { spaceBetweenSymbol: false });
   const qtyDisplay = formatSaleItemQuantity(item);
 
   return (
@@ -219,7 +225,7 @@ function CartItemNameDisplay({ item, currencySymbol }: { item: CartItem; currenc
           <div className="text-sm text-muted-foreground leading-tight">{parts.parent}</div>
         )}
         <div className="mt-1 text-xs text-muted-foreground">
-          {formatCartItemPrice(item, currencySymbol)}
+          {formatCartItemPrice(item, storeCountry)}
         </div>
         <div className="mt-1 flex flex-col gap-0.5 border-t pt-1.5 text-xs text-muted-foreground">
           <span>
@@ -748,9 +754,10 @@ export function SidebarRight({
   const storeCountry = (activeStore as any)?.country ?? "US";
   const canUseElectronicInvoicing =
     supportsElectronicInvoicingByCountry(storeCountry);
-  const currencyConfig =
-    POS_COUNTRY_CONFIG[storeCountry] ?? POS_COUNTRY_CONFIG.US;
+  const currencyConfig = getCountryConfig(storeCountry);
   const currencySymbol = currencyConfig.symbol ?? "$";
+  const formatAmount = (value: number | null | undefined) =>
+    formatMoneyDisplay(value ?? 0, storeCountry, { spaceBetweenSymbol: false });
   const parsedEditQtyPreview = parseEditableQuantity(
     editQtyInput,
     cartItems.find((item) => item.id === openEditPopoverId) ?? null,
@@ -1769,10 +1776,7 @@ export function SidebarRight({
             ) : (
               <>
                 {t("sidebar.actions.charge")}
-                <span className="ml-2 tabular-nums">
-                  {currencySymbol}
-                  {totalValue.toLocaleString()}
-                </span>
+                <span className="ml-2 tabular-nums">{formatAmount(totalValue)}</span>
               </>
             )}
           </Button>
@@ -1870,7 +1874,10 @@ export function SidebarRight({
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <CartItemNameDisplay item={item} currencySymbol={currencySymbol} />
+                            <CartItemNameDisplay
+                              item={item}
+                              storeCountry={storeCountry}
+                            />
                             <Text asChild variant="caption">
                               <p>
                                 {getCartItemNameParts(item) && (
@@ -1878,11 +1885,7 @@ export function SidebarRight({
                                 )}
                                 {getCartItemPricePrefix(item) ?? ""}
                                 {getCartItemPricePrefix(item) ? " · " : ""}
-                                {currencySymbol}
-                                {item.price.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}
+                                {formatAmount(item.price)}
                               </p>
                             </Text>
                           </div>
@@ -1937,17 +1940,13 @@ export function SidebarRight({
                         </div>
                         <div className="flex justify-between">
                           <Text asChild variant="muted">
-                            <span>{t("sidebar.summary.total")}</span>
-                          </Text>
-                          <span className="font-semibold">
-                            {currencySymbol}
-                            {totalValue.toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
-                          </span>
-                        </div>
+                          <span>{t("sidebar.summary.total")}</span>
+                        </Text>
+                        <span className="font-semibold">
+                            {formatAmount(totalValue)}
+                        </span>
                       </div>
+                    </div>
 
                       <Button
                         variant="default"
@@ -2247,7 +2246,10 @@ export function SidebarRight({
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <CartItemNameDisplay item={item} currencySymbol={currencySymbol} />
+                        <CartItemNameDisplay
+                          item={item}
+                          storeCountry={storeCountry}
+                        />
                         <div className="flex items-center gap-2">
                           <Text asChild variant="caption">
                             <p>
@@ -2256,11 +2258,7 @@ export function SidebarRight({
                               )}
                               {getCartItemPricePrefix(item) ?? ""}
                               {getCartItemPricePrefix(item) ? " · " : ""}
-                              $
-                              {item.price.toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
+                              {formatAmount(item.price)}
                             </p>
                           </Text>
                           {overstocked(item) && (
@@ -2592,13 +2590,7 @@ export function SidebarRight({
                       <span>{t("sidebar.summary.subtotal")}</span>
                     </Text>
                     <Text asChild>
-                      <span>
-                        $
-                        {subtotalValue.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
-                      </span>
+                      <span>{formatAmount(subtotalValue)}</span>
                     </Text>
                   </div>
 
@@ -2607,13 +2599,7 @@ export function SidebarRight({
                       <span>{t("sidebar.summary.tax")}</span>
                     </Text>
                     <Text asChild>
-                      <span>
-                        $
-                        {taxValue.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
-                      </span>
+                      <span>{formatAmount(taxValue)}</span>
                     </Text>
                   </div>
 
@@ -2622,7 +2608,7 @@ export function SidebarRight({
                       <span>{t("sidebar.summary.discount")}</span>
                     </Text>
                     <Text asChild>
-                      <span>$0.00</span>
+                      <span>{formatAmount(0)}</span>
                     </Text>
                   </div>
 
@@ -2633,13 +2619,7 @@ export function SidebarRight({
                       <span>{t("sidebar.summary.total")}</span>
                     </Text>
                     <Text asChild weight="semibold" className="text-xl">
-                      <span>
-                        $
-                        {totalValue.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
-                      </span>
+                      <span>{formatAmount(totalValue)}</span>
                     </Text>
                   </div>
                 </div>
@@ -2915,18 +2895,14 @@ export function SidebarRight({
                       <div className="text-xs text-muted-foreground">
                         {t("sidebar.summary.total")}
                       </div>
-                      <div className="font-semibold">
-                        {currencySymbol}
-                        {sale.total.toLocaleString()}
-                      </div>
+                      <div className="font-semibold">{formatAmount(sale.total)}</div>
                     </div>
                     <div className="text-sm">
                       <div className="text-xs text-muted-foreground">
                         {t("sidebar.summary.received")}
                       </div>
                       <div className="font-semibold">
-                        {currencySymbol}
-                        {(sale.moneyReceived ?? 0).toLocaleString()}
+                        {formatAmount(sale.moneyReceived ?? 0)}
                       </div>
                     </div>
                   </div>
@@ -2974,8 +2950,8 @@ export function SidebarRight({
                       )}
                       {(sale.changeAmount ?? 0) > 0 && (
                         <span>
-                          {t("sidebar.summary.change")}: {currencySymbol}
-                          {(sale.changeAmount ?? 0).toLocaleString()}
+                          {t("sidebar.summary.change")}:{" "}
+                          {formatAmount(sale.changeAmount ?? 0)}
                         </span>
                       )}
                     </div>
@@ -3181,8 +3157,7 @@ export function SidebarRight({
                       {t("sidebar.summary.total")}
                     </div>
                     <div className="text-lg font-semibold">
-                      {currencySymbol}
-                      {normalizedDetailsSale.total.toLocaleString()}
+                      {formatAmount(normalizedDetailsSale.total)}
                     </div>
                   </div>
                   <div>
@@ -3190,10 +3165,7 @@ export function SidebarRight({
                       {t("sidebar.summary.received")}
                     </div>
                     <div className="text-lg font-semibold">
-                      {currencySymbol}
-                      {(
-                        normalizedDetailsSale.moneyReceived ?? 0
-                      ).toLocaleString()}
+                      {formatAmount(normalizedDetailsSale.moneyReceived ?? 0)}
                     </div>
                   </div>
                 </div>
@@ -3243,15 +3215,11 @@ export function SidebarRight({
                             <div className="min-w-0">
                               <div className="truncate">{i.name}</div>
                               <div className="text-[11px] text-muted-foreground">
-                                {i.qty} x {currencySymbol}
-                                {i.unit_price.toLocaleString()}
+                                {i.qty} x {formatAmount(i.unit_price)}
                               </div>
                             </div>
                             <span className="font-medium">
-                              {currencySymbol}
-                              {(
-                                i.total ?? i.unit_price * i.qty
-                              ).toLocaleString()}
+                              {formatAmount(i.total ?? i.unit_price * i.qty)}
                             </span>
                           </div>
                         ),
@@ -3266,8 +3234,7 @@ export function SidebarRight({
                     {t("sidebar.summary.subtotal")}
                   </span>
                   <span className="font-medium">
-                    {currencySymbol}
-                    {(normalizedDetailsSale.subtotal ?? 0).toLocaleString()}
+                    {formatAmount(normalizedDetailsSale.subtotal ?? 0)}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -3275,17 +3242,13 @@ export function SidebarRight({
                     {t("sidebar.summary.tax")}
                   </span>
                   <span className="font-medium">
-                    {currencySymbol}
-                    {(normalizedDetailsSale.tax ?? 0).toLocaleString()}
+                    {formatAmount(normalizedDetailsSale.tax ?? 0)}
                   </span>
                 </div>
                 <div className="border-t border-dashed" />
                 <div className="flex justify-between text-base font-semibold">
                   <span>{t("sidebar.summary.total")}</span>
-                  <span>
-                    {currencySymbol}
-                    {normalizedDetailsSale.total.toLocaleString()}
-                  </span>
+                  <span>{formatAmount(normalizedDetailsSale.total)}</span>
                 </div>
               </div>
 
@@ -3314,10 +3277,7 @@ export function SidebarRight({
                   <div className="sm:col-span-2">
                     {t("sidebar.summary.change")}:{" "}
                     <span className="text-foreground">
-                      {currencySymbol}
-                      {(
-                        normalizedDetailsSale.changeAmount ?? 0
-                      ).toLocaleString()}
+                      {formatAmount(normalizedDetailsSale.changeAmount ?? 0)}
                     </span>
                   </div>
                 )}
@@ -3701,18 +3661,14 @@ export function SidebarRight({
                     {t("sidebar.summary.total")}
                   </span>
                   <span className="font-medium">
-                    {currencySymbol}
-                    {totalValue.toLocaleString()}
+                    {formatAmount(totalValue)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
                     {t("sidebar.summary.change")}
                   </span>
-                  <span>
-                    {currencySymbol}
-                    {Math.max(0, (received ?? 0) - totalValue).toLocaleString()}
-                  </span>
+                  <span>{formatAmount(Math.max(0, (received ?? 0) - totalValue))}</span>
                 </div>
               </div>
             </div>
@@ -3768,8 +3724,7 @@ export function SidebarRight({
                       {t("sidebar.summary.total")}
                     </div>
                     <div className="text-xl font-semibold text-emerald-700">
-                      {currencySymbol}
-                      {saleSummary.total.toLocaleString()}
+                      {formatAmount(saleSummary.total)}
                     </div>
                   </div>
                   <div>
@@ -3777,8 +3732,7 @@ export function SidebarRight({
                       {t("sidebar.summary.received")}
                     </div>
                     <div className="text-base font-medium">
-                      {currencySymbol}
-                      {saleSummary.moneyReceived.toLocaleString()}
+                      {formatAmount(saleSummary.moneyReceived)}
                     </div>
                   </div>
                   <div>
@@ -3786,8 +3740,7 @@ export function SidebarRight({
                       {t("sidebar.summary.change")}
                     </div>
                     <div className="text-base font-semibold text-emerald-700">
-                      {currencySymbol}
-                      {saleSummary.change.toLocaleString()}
+                      {formatAmount(saleSummary.change)}
                     </div>
                   </div>
                   <div>

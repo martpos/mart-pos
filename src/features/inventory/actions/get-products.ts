@@ -66,8 +66,6 @@ export const getProductsAction = async (
         : {}),
     });
 
-    console.log(data);
-
     return {
       error: error ? serializeRpcError(error) : null,
       data: Array.isArray(data) ? data : [],

@@ -1,5 +1,6 @@
 export * from "./process-fiscal-invoice";
 export * from "./get-electronic-invoices";
+export * from "./get-fiscal-overview";
 export * from "./get-catalogs";
 export * from "./get-tributes";
 export * from "./get-numbering-ranges";
