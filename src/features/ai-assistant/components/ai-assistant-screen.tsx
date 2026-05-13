@@ -22,6 +22,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import {
   IconAlertCircle,
+  IconCheck,
   IconCopy,
   IconLayoutDashboard,
   IconPencil,
@@ -97,7 +98,7 @@ function MessageParts({
                     </MessageContent>
                   </Message>
 
-                  <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                  <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                     <Button
                       type="button"
                       variant="ghost"
@@ -117,7 +118,11 @@ function MessageParts({
                         if (textContent) onCopy?.(textContent);
                       }}
                     >
-                      <IconCopy className="size-3.5" />
+                      {copied ? (
+                        <IconCheck className="size-3.5 text-green-600 animate-in zoom-in-50 duration-200" />
+                      ) : (
+                        <IconCopy className="size-3.5" />
+                      )}
                     </Button>
 
                     <Button
@@ -514,7 +519,7 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
 
       {hasMessages ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-          <div className="mx-auto w-full max-w-3xl pb-4 pointer-events-auto">
+          <div className="mx-auto w-full max-w-3xl pointer-events-auto">
             {error ? (
               <Alert variant="destructive" className="mb-3">
                 <IconAlertCircle className="size-4" />

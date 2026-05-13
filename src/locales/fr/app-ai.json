@@ -21,7 +21,7 @@
     }
   },
   "composer": {
-    "placeholder": "Exemple : Comment vont mes ventes aujourd'hui ? Quels produits ont un stock faible ?",
+    "placeholder": "Posez une question…",
     "hint": "Entrée pour une nouvelle ligne · Ctrl/Cmd + Entrée pour envoyer",
     "send": "Envoyer",
     "add": "Ajouter"

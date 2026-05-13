@@ -21,7 +21,7 @@
     }
   },
   "composer": {
-    "placeholder": "Example: How are my sales today? Which products are low on stock?",
+    "placeholder": "Ask something…",
     "hint": "Enter for newline · Ctrl/Cmd + Enter to send",
     "send": "Send",
     "add": "Add"
