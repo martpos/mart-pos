@@ -53,6 +53,11 @@
     "title": "Error del asistente",
     "generic": "No se pudo completar la respuesta del asistente."
   },
+  "messageActions": {
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "edit": "Editar"
+  },
   "header": {
     "newChat": "Nuevo chat"
   }

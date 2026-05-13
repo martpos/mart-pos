@@ -10,6 +10,7 @@ test("buildAssistantSystemPrompt includes store and employee context", () => {
     employeeName: "Ana",
     employeeRole: "owner",
     environment: "production",
+    countryCode: "CO",
     currencyCode: "COP",
     timezone: "America/Bogota",
     locale: "es-CO",
@@ -27,6 +28,8 @@ test("buildAssistantSystemPrompt includes store and employee context", () => {
   assert.match(prompt, /No aceptes ni analices archivos, documentos o imágenes/);
   assert.match(prompt, /Markdown simple/);
   assert.match(prompt, /No ejecutes acciones destructivas/);
+  assert.match(prompt, /usa el símbolo monetario del país de la tienda/);
+  assert.match(prompt, /Símbolo monetario de tienda: \$/);
   assert.match(prompt, /search_customers/);
   assert.match(prompt, /get_sales_today/);
   assert.match(prompt, /get_sales_yesterday/);

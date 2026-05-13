@@ -5,6 +5,7 @@ export interface AssistantRequestContext {
   employeeName: string;
   employeeRole: string;
   environment: "sandbox" | "production";
+  countryCode?: string | null;
   currencyCode?: string | null;
   timezone?: string | null;
   locale?: string | null;

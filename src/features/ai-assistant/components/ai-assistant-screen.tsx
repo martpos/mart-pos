@@ -3,7 +3,6 @@
 import {
   Conversation,
   ConversationContent,
-  ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import {
   Message,
@@ -15,7 +14,6 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,8 +22,9 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import {
   IconAlertCircle,
-  IconArrowUp,
+  IconCopy,
   IconLayoutDashboard,
+  IconPencil,
   IconPlayerPlay,
   IconPlus,
   IconSearch,
@@ -51,8 +50,23 @@ const EMPTY_ACTION_ICONS = {
   searchProducts: IconSearch,
 } as const;
 
-function MessageParts({ message }: { message: UIMessage }) {
+function MessageParts({
+  message,
+  copied,
+  onCopy,
+  onEdit,
+}: {
+  message: UIMessage;
+  copied?: boolean;
+  onCopy?: (text: string) => void;
+  onEdit?: (text: string) => void;
+}) {
+  const { t } = useTranslation("app-ai");
   const textParts = message.parts.filter((part) => part.type === "text");
+  const textContent = textParts
+    .map((part) => part.text?.trim() ?? "")
+    .filter(Boolean)
+    .join("\n\n");
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -61,24 +75,93 @@ function MessageParts({ message }: { message: UIMessage }) {
         if (!content && message.role !== "assistant") return null;
 
         return (
-          <Message key={`${message.id}-text-${index}`} from={message.role}>
-            <MessageContent
-              className={cn(
-                message.role === "user"
-                  ? "max-w-[78%] rounded-md bg-muted"
-                  : "max-w-full px-0 py-0",
-              )}
-            >
+          <div
+            key={`${message.id}-text-${index}`}
+            className={cn(
+              "group flex w-full",
+              message.role === "user" ? "justify-end" : "justify-start",
+            )}
+          >
+            <div className="flex max-w-full items-start gap-2">
               {message.role === "assistant" ? (
-                <MessageResponse>{content || "..."}</MessageResponse>
+                <Message from={message.role}>
+                  <MessageContent className="max-w-full px-0 py-0">
+                    <MessageResponse>{content || "..."}</MessageResponse>
+                  </MessageContent>
+                </Message>
               ) : (
-                <p className="whitespace-pre-wrap text-sm">{content}</p>
+                <div className="flex min-w-full flex-col max-w-[78%] items-end gap-1">
+                  <Message from={message.role} className="w-full">
+                    <MessageContent className="inline-block rounded-md bg-muted">
+                      <p className="whitespace-pre-wrap text-sm">{content}</p>
+                    </MessageContent>
+                  </Message>
+
+                  <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-7 rounded-md text-muted-foreground"
+                      aria-label={
+                        copied
+                          ? t("messageActions.copied")
+                          : t("messageActions.copy")
+                      }
+                      title={
+                        copied
+                          ? t("messageActions.copied")
+                          : t("messageActions.copy")
+                      }
+                      onClick={() => {
+                        if (textContent) onCopy?.(textContent);
+                      }}
+                    >
+                      <IconCopy className="size-3.5" />
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-7 rounded-md text-muted-foreground"
+                      aria-label={t("messageActions.edit")}
+                      title={t("messageActions.edit")}
+                      onClick={() => {
+                        if (textContent) onEdit?.(textContent);
+                      }}
+                    >
+                      <IconPencil className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
               )}
-            </MessageContent>
-          </Message>
+            </div>
+          </div>
         );
       })}
     </div>
+  );
+}
+
+function ThinkingMessage() {
+  return (
+    <Message from="assistant">
+      <MessageContent className="max-w-full px-0 py-0">
+        <div className="flex items-center gap-1.5 py-2">
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="size-1.5 rounded-full bg-muted-foreground/55 animate-bounce"
+              style={{
+                animationDelay: `${dot * 0.14}s`,
+                animationDuration: "0.9s",
+              }}
+            />
+          ))}
+        </div>
+      </MessageContent>
+    </Message>
   );
 }
 
@@ -111,11 +194,13 @@ function EmptyComposer({
   input,
   setInput,
   onSubmit,
+  textareaRef,
   disabled,
 }: {
   input: string;
   setInput: (value: string) => void;
   onSubmit: () => void;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
   disabled?: boolean;
 }) {
   const { t } = useTranslation("app-ai");
@@ -130,10 +215,13 @@ function EmptyComposer({
         className="overflow-visible rounded-lg border p-2 transition-colors duration-200 focus-within:border-ring"
       >
         <PromptInputTextarea
+          ref={textareaRef}
           value={input}
           placeholder={t("composer.placeholder")}
           onChange={(event) => setInput(event.currentTarget.value)}
           onKeyDown={(event) => {
+            if (disabled) return;
+
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
               void onSubmit();
@@ -149,7 +237,7 @@ function EmptyComposer({
               size="icon-sm"
               className="rounded-md"
               aria-label={t("composer.add")}
-              disabled
+              disabled={disabled}
             >
               <IconPlus size={16} />
             </Button>
@@ -173,12 +261,14 @@ function EmptySplash({
   setInput,
   employeeName,
   onSubmit,
+  textareaRef,
   disabled,
 }: {
   input: string;
   setInput: (value: string) => void;
   employeeName?: string | null;
   onSubmit: () => void;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
   disabled?: boolean;
 }) {
   const { t } = useTranslation("app-ai");
@@ -198,6 +288,7 @@ function EmptySplash({
           input={input}
           setInput={setInput}
           onSubmit={onSubmit}
+          textareaRef={textareaRef}
           disabled={disabled}
         />
 
@@ -212,13 +303,16 @@ function ConversationComposer({
   setInput,
   onSubmit,
   status,
+  textareaRef,
 }: {
   input: string;
   setInput: (value: string) => void;
   onSubmit: () => void;
   status: "submitted" | "streaming" | "ready" | "error";
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
 }) {
   const { t } = useTranslation("app-ai");
+  const isBusy = status === "submitted" || status === "streaming";
 
   return (
     <PromptInput
@@ -229,10 +323,13 @@ function ConversationComposer({
       className="overflow-visible bg-background z-10 relative rounded-md border p-2 transition-colors duration-200 focus-within:border-ring"
     >
       <PromptInputTextarea
+        ref={textareaRef}
         value={input}
         placeholder={t("composer.placeholder")}
         onChange={(event) => setInput(event.currentTarget.value)}
         onKeyDown={(event) => {
+          if (isBusy) return;
+
           if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
             void onSubmit();
@@ -248,7 +345,7 @@ function ConversationComposer({
             size="icon-sm"
             className="rounded-md"
             aria-label={t("composer.add")}
-            disabled
+            disabled={isBusy}
           >
             <IconPlus size={16} />
           </Button>
@@ -256,7 +353,8 @@ function ConversationComposer({
 
         <div className="ml-auto flex items-center gap-1">
           <PromptInputSubmit
-            status={status ? "streaming" : "ready"}
+            status={status}
+            disabled={isBusy || !input.trim()}
             className="rounded-md"
           />
         </div>
@@ -270,6 +368,8 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [input, setInput] = useState("");
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
 
   const transport = useMemo(
     () =>
@@ -292,9 +392,20 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
   }, [messages, status]);
 
   useEffect(() => {
+    if (!copiedMessageId) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setCopiedMessageId(null);
+    }, 1800);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [copiedMessageId]);
+
+  useEffect(() => {
     const handleNewChat = () => {
       setMessages([]);
       setInput("");
+      setEditingMessageId(null);
       textareaRef.current?.focus();
     };
 
@@ -312,15 +423,59 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
   }, [setMessages]);
 
   const handleSend = async () => {
+    if (status === "submitted" || status === "streaming") return;
+
     const text = input.trim();
     if (!text) return;
 
-    await sendMessage({ text });
+    const messageIdToEdit = editingMessageId;
+    const editedMessageIndex = messageIdToEdit
+      ? messages.findIndex((message) => message.id === messageIdToEdit)
+      : -1;
+
     setInput("");
+    setEditingMessageId(null);
+    textareaRef.current?.focus();
+
+    try {
+      if (editedMessageIndex >= 0) {
+        setMessages((currentMessages) =>
+          currentMessages.slice(0, editedMessageIndex),
+        );
+      }
+
+      await sendMessage({ text });
+    } catch {
+      setInput(text);
+      setEditingMessageId(messageIdToEdit);
+      textareaRef.current?.focus();
+    }
+  };
+
+  const handleCopy = async (text: string, messageId: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMessageId(messageId);
+    } catch {
+      setCopiedMessageId(null);
+    }
+  };
+
+  const handleEdit = (text: string) => {
+    setInput(text);
     textareaRef.current?.focus();
   };
 
   const hasMessages = messages.length > 0;
+  const latestAssistantMessage = [...messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const latestAssistantText = latestAssistantMessage?.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text?.trim() ?? "")
+    .join("");
+  const isThinking =
+    status === "submitted" || (status === "streaming" && !latestAssistantText);
 
   return (
     <div className="relative flex h-[calc(100svh-8.5rem)] flex-col">
@@ -331,8 +486,18 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
           {hasMessages ? (
             <div className="mx-auto w-full max-w-3xl space-y-6">
               {messages.map((message) => (
-                <MessageParts key={message.id} message={message} />
+                <MessageParts
+                  key={message.id}
+                  message={message}
+                  copied={copiedMessageId === message.id}
+                  onCopy={(text) => void handleCopy(text, message.id)}
+                  onEdit={(text) => {
+                    setEditingMessageId(message.id);
+                    handleEdit(text);
+                  }}
+                />
               ))}
+              {isThinking ? <ThinkingMessage /> : null}
             </div>
           ) : (
             <EmptySplash
@@ -340,7 +505,8 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
               setInput={setInput}
               employeeName={context.employeeName}
               onSubmit={handleSend}
-              disabled={status === "streaming"}
+              textareaRef={textareaRef}
+              disabled={status === "submitted" || status === "streaming"}
             />
           )}
         </ConversationContent>
@@ -364,6 +530,7 @@ function AIAssistantChat({ context }: { context: AssistantRequestContext }) {
               setInput={setInput}
               onSubmit={handleSend}
               status={status}
+              textareaRef={textareaRef}
             />
           </div>
         </div>
@@ -388,6 +555,7 @@ export function AIAssistantScreen() {
       employeeName: currentEmployee.full_name,
       employeeRole: currentEmployee.role,
       environment,
+      countryCode: activeStore.country,
       currencyCode: activeStore.currency_code,
       timezone: activeStore.timezone,
       locale: activeStore.locale,

@@ -62,6 +62,7 @@ const contextSchema = z.object({
   employeeName: z.string().min(1),
   employeeRole: z.string().min(1),
   environment: z.enum(["sandbox", "production"]),
+  countryCode: z.string().nullable().optional(),
   currencyCode: z.string().nullable().optional(),
   timezone: z.string().nullable().optional(),
   locale: z.string().nullable().optional(),

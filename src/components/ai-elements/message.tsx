@@ -32,10 +32,7 @@ export function MessageContent({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("max-w-[90%] px-3 py-2 sm:max-w-[80%]", className)}
-      {...props}
-    >
+    <div className={cn("px-3 py-2 ", className)} {...props}>
       {children}
     </div>
   );

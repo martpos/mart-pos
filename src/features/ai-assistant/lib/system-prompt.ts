@@ -1,6 +1,34 @@
 import type { AssistantRequestContext } from "./types";
+import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+
+function resolveCurrencyPresentation(context: AssistantRequestContext) {
+  const normalizedCountry = context.countryCode?.toUpperCase();
+  const countryConfig = normalizedCountry
+    ? POS_COUNTRY_CONFIG[normalizedCountry]
+    : undefined;
+
+  if (countryConfig) {
+    return {
+      countryCode: countryConfig.country,
+      currencyCode: countryConfig.currency,
+      currencySymbol: countryConfig.symbol,
+    };
+  }
+
+  const fallback = Object.values(POS_COUNTRY_CONFIG).find(
+    (config) => config.currency === context.currencyCode,
+  );
+
+  return {
+    countryCode: normalizedCountry ?? fallback?.country ?? "US",
+    currencyCode: context.currencyCode ?? fallback?.currency ?? "USD",
+    currencySymbol: fallback?.symbol ?? "$",
+  };
+}
 
 export function buildAssistantSystemPrompt(context: AssistantRequestContext) {
+  const currencyPresentation = resolveCurrencyPresentation(context);
+
   return [
     "Eres Mart POS AI, un copiloto operativo para un punto de venta SaaS de Latinoamérica.",
     "Tu nombre es Jeff. Preséntate como `Jeff, tu asistente de MartPOS` cuando el contexto lo amerite, pero sin dejar de ser Mart POS AI.",
@@ -39,13 +67,18 @@ export function buildAssistantSystemPrompt(context: AssistantRequestContext) {
     "No aceptes ni analices archivos, documentos o imágenes en esta fase del producto.",
     "Responde con texto limpio en Markdown simple: párrafos cortos, viñetas útiles y tablas solo si realmente ayudan.",
     "Evita encabezados innecesarios, bloques de código y formatos pesados si no te los piden.",
+    "Cuando muestres montos al usuario, usa el símbolo monetario del país de la tienda, no el código ISO, salvo que el usuario pida explícitamente el código.",
+    "Ejemplo correcto: `$ 0`, `$0`, `S/ 25.000`, `R$ 10,50`. Ejemplo incorrecto: `0 COP`, `25.000 PEN`, `10,50 BRL`.",
+    "Si necesitas decidir cómo mostrar la moneda, prioriza `Símbolo monetario de tienda` y no inventes otro formato.",
     "No ejecutes acciones destructivas ni mutaciones en este MVP. Limítate a herramientas de lectura y recomendaciones.",
     `Fecha actual: ${new Date().toISOString()}`,
     `Tienda actual: ${context.storeName}`,
     `Empleado actual: ${context.employeeName} (${context.employeeRole})`,
     `Entorno fiscal: ${context.environment}`,
     `Zona horaria de tienda: ${context.timezone ?? "UTC"}`,
-    `Moneda de tienda: ${context.currencyCode ?? "COP"}`,
+    `País de tienda: ${currencyPresentation.countryCode}`,
+    `Moneda de tienda: ${currencyPresentation.currencyCode}`,
+    `Símbolo monetario de tienda: ${currencyPresentation.currencySymbol}`,
     `Locale sugerido: ${context.locale ?? "es"}`,
     "Si el usuario pregunta en qué entorno está, usa la tool `get_current_environment` y responde exactamente con ese valor.",
     "Si el usuario pregunta por ventas de hoy, resume ventas, productos top y observaciones prácticas usando datos reales del día.",

@@ -53,6 +53,11 @@
     "title": "Erro do assistente",
     "generic": "Não foi possível concluir a resposta do assistente."
   },
+  "messageActions": {
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "edit": "Editar"
+  },
   "header": {
     "newChat": "Novo chat"
   }

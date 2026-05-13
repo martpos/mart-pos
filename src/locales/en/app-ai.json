@@ -53,6 +53,11 @@
     "title": "Assistant error",
     "generic": "The assistant response could not be completed."
   },
+  "messageActions": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "edit": "Edit"
+  },
   "header": {
     "newChat": "New chat"
   }
