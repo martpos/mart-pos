@@ -64,6 +64,7 @@ import {
   IconCircleCheck,
   IconCreditCard,
   IconDialpad,
+  IconEdit,
   IconFileInvoice,
   IconHistory,
   IconInvoice,
@@ -342,6 +343,21 @@ const navMain: NavMain = [
     titleKey: "menu.ai",
     icon: IconBrain,
     url: "/ai",
+    groups: [
+      {
+        id: "1",
+        items: [
+          {
+            titleKey: "New Chat",
+            url: "/ai",
+            icon: IconEdit,
+            is_comming: false,
+            is_active: true,
+          },
+        ],
+        labelKey: "Hola",
+      },
+    ],
   },
   {
     titleKey: "command.routes.printersSettings",
@@ -431,7 +447,8 @@ export function POSSidebar({
   const [hasMounted, setHasMounted] = React.useState(false);
   const [nowTs, setNowTs] = React.useState(() => Date.now());
   const [onboardingDismissed, setOnboardingDismissed] = React.useState(false);
-  const [onboardingDelayElapsed, setOnboardingDelayElapsed] = React.useState(false);
+  const [onboardingDelayElapsed, setOnboardingDelayElapsed] =
+    React.useState(false);
   // Show "felicidades" only when canSwitchToProduction transitions false→true
   // in this session. prevCanSwitch starts null so the first load (reload with
   // completed state) never triggers — only a real in-session transition does.
@@ -461,9 +478,7 @@ export function POSSidebar({
   }, []);
 
   const isOnboardingDataReady =
-    hasHydrated &&
-    Boolean(storeAccess.overview) &&
-    environment === "sandbox";
+    hasHydrated && Boolean(storeAccess.overview) && environment === "sandbox";
   const onboardingSessionKey = React.useMemo(() => {
     if (!activeStoreId) return null;
     return `pos-sidebar-onboarding:${activeStoreId}:${environment}`;
@@ -472,7 +487,9 @@ export function POSSidebar({
   React.useEffect(() => {
     if (!onboardingSessionKey || typeof window === "undefined") return;
 
-    const dismissed = sessionStorage.getItem(`${onboardingSessionKey}:dismissed`);
+    const dismissed = sessionStorage.getItem(
+      `${onboardingSessionKey}:dismissed`,
+    );
     const shown = sessionStorage.getItem(`${onboardingSessionKey}:shown`);
 
     setOnboardingDismissed(dismissed === "1");
