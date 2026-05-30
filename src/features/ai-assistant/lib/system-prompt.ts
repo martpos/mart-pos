@@ -1,5 +1,5 @@
 import type { AssistantRequestContext } from "./types";
-import { POS_COUNTRY_CONFIG } from "@/lib/geo/country-config";
+import { POS_COUNTRY_CONFIG } from "../../../lib/geo/country-config.ts";
 
 function resolveCurrencyPresentation(context: AssistantRequestContext) {
   const normalizedCountry = context.countryCode?.toUpperCase();
